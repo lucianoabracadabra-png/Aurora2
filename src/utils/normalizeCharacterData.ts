@@ -1,0 +1,191 @@
+import { CharacterData } from '../types';
+import { createEmptyCharacterData } from '../initialState';
+
+export function normalizeCharacterData(parsed: any): CharacterData {
+  if (!parsed || typeof parsed !== 'object') return createEmptyCharacterData();
+
+  if (!parsed.identity) {
+    parsed.identity = {
+      name: 'Novo Personagem',
+      avatarUrl: '',
+      archetype: '',
+      height: '',
+      weight: '',
+      hair: '',
+      eyes: '',
+      skin: '',
+      age: '',
+      ideals: '',
+      origin: '',
+      languages: [],
+    };
+  } else {
+    if (parsed.identity.archetype === undefined) parsed.identity.archetype = '';
+    if (parsed.identity.background === undefined) parsed.identity.background = '';
+    if (!Array.isArray(parsed.identity.languages)) parsed.identity.languages = [];
+  }
+
+  if (!parsed.alignment) {
+    parsed.alignment = {
+      social: 0,
+      rational: 0,
+      moral: 0,
+      order: 0,
+      belief: 0,
+      change: 0,
+    };
+  } else {
+    if (parsed.alignment.social === undefined) parsed.alignment.social = parsed.alignment.altruism ?? 0;
+    if (parsed.alignment.rational === undefined) parsed.alignment.rational = parsed.alignment.logic ?? 0;
+    if (parsed.alignment.moral === undefined) parsed.alignment.moral = parsed.alignment.integrity ?? 0;
+    if (parsed.alignment.order === undefined) parsed.alignment.order = 0;
+    if (parsed.alignment.belief === undefined) parsed.alignment.belief = 0;
+    if (parsed.alignment.change === undefined) parsed.alignment.change = 0;
+  }
+
+  if (!parsed.personality) {
+    parsed.personality = { courage: 0, conviction: 0, serenity: 0 };
+  }
+
+  if (!parsed.attributes) {
+    parsed.attributes = {
+      physical: { strength: 0, dexterity: 0, agility: 0, constitution: 0 },
+      mental: { intelligence: 0, perception: 0, reasoning: 0, wisdom: 0 },
+      social: { empathy: 0, manipulation: 0, expression: 0, resilience: 0 },
+    };
+  }
+
+  if (!parsed.skills) {
+    parsed.skills = {
+      physical: { melee: 0, firearms: 0, archery: 0, throwing: 0, brawl: 0, combat: 0, stealth: 0, alertness: 0 },
+      mental: { academics: 0, traps: 0, intuition: 0, investigation: 0, medicine: 0, occultism: 0, security: 0, survival: 0 },
+      social: { bargain: 0, taming: 0, etiquette: 0, intimidation: 0, smoothTalk: 0, leadership: 0, riding: 0, seduction: 0 },
+    };
+  }
+
+  if (!parsed.domains) {
+    parsed.domains = { water: 0, air: 0, anima: 0, fire: 0, earth: 0 };
+  }
+
+  if (!parsed.customSkills) {
+    parsed.customSkills = { treinamentos: [], ciencias: [], artes: [] };
+  } else {
+    if (!parsed.customSkills.treinamentos) parsed.customSkills.treinamentos = [];
+    if (!parsed.customSkills.ciencias) parsed.customSkills.ciencias = [];
+    if (!parsed.customSkills.artes) parsed.customSkills.artes = [];
+  }
+
+  if (!parsed.manaSpent) {
+    parsed.manaSpent = { physical: 0, mental: 0, social: 0 };
+  }
+
+  if (!parsed.naturezaSpent) {
+    parsed.naturezaSpent = { water: 0, air: 0, anima: 0, fire: 0, earth: 0 };
+  }
+
+  const fitHealth = (arr: any, count: number) => {
+    const res = Array(count).fill('none');
+    if (Array.isArray(arr)) {
+      for (let i = 0; i < Math.min(arr.length, count); i++) {
+        res[i] = arr[i];
+      }
+    }
+    return res;
+  };
+
+  parsed.health = {
+    head: fitHealth(parsed.health?.head, 8),
+    torso: fitHealth(parsed.health?.torso, 20),
+    leftArm: fitHealth(parsed.health?.leftArm, 12),
+    rightArm: fitHealth(parsed.health?.rightArm, 12),
+    leftLeg: fitHealth(parsed.health?.leftLeg, 16),
+    rightLeg: fitHealth(parsed.health?.rightLeg, 16),
+  };
+
+  if (!parsed.traits || !Array.isArray(parsed.traits)) {
+    parsed.traits = [];
+  }
+
+  if (!parsed.abilities || !Array.isArray(parsed.abilities)) {
+    parsed.abilities = [];
+  }
+
+  if (!parsed.inventory) {
+    parsed.inventory = {
+      weapons: [],
+      armors: [],
+      projectiles: [],
+      accessories: [],
+      generalItems: [],
+      currency: {
+        gold: 0,
+        silver: 0,
+        copper: 0,
+        gems: '',
+        history: [],
+      },
+    };
+  } else {
+    if (!Array.isArray(parsed.inventory.weapons)) parsed.inventory.weapons = [];
+    if (!Array.isArray(parsed.inventory.armors)) parsed.inventory.armors = [];
+    if (!Array.isArray(parsed.inventory.projectiles)) parsed.inventory.projectiles = [];
+    if (!Array.isArray(parsed.inventory.accessories)) parsed.inventory.accessories = [];
+    if (!Array.isArray(parsed.inventory.generalItems)) parsed.inventory.generalItems = [];
+    if (!parsed.inventory.currency) {
+      parsed.inventory.currency = {
+        gold: 0,
+        silver: 0,
+        copper: 0,
+        gems: '',
+        history: [],
+      };
+    } else {
+      if (parsed.inventory.currency.silver > 100) parsed.inventory.currency.silver = 100;
+      if (parsed.inventory.currency.copper > 100) parsed.inventory.currency.copper = 100;
+      if (!Array.isArray(parsed.inventory.currency.history)) {
+        parsed.inventory.currency.history = [];
+      }
+    }
+  }
+
+  if (!parsed.spiritus) {
+    parsed.spiritus = {
+      fluxo: 3,
+      patrono: 4,
+      rachadura: Array(10).fill(false)
+    };
+  }
+
+  if (!parsed.focusConfig) {
+    parsed.focusConfig = {
+      distribution: 'padrao',
+      physical: 'F1',
+      mental: 'F2',
+      social: 'SF'
+    };
+  } else {
+    if ((parsed.focusConfig.physical as any) === 'Fe') parsed.focusConfig.physical = 'FE';
+    if ((parsed.focusConfig.physical as any) === 'F3') parsed.focusConfig.physical = 'SF';
+    if ((parsed.focusConfig.mental as any) === 'Fe') parsed.focusConfig.mental = 'FE';
+    if ((parsed.focusConfig.mental as any) === 'F3') parsed.focusConfig.mental = 'SF';
+    if ((parsed.focusConfig.social as any) === 'Fe') parsed.focusConfig.social = 'FE';
+    if ((parsed.focusConfig.social as any) === 'F3') parsed.focusConfig.social = 'SF';
+  }
+
+  if (!parsed.expBudget) {
+    parsed.expBudget = {
+      initial: 300,
+      campaign: 0
+    };
+  }
+
+  if (!parsed.gmModifiers || typeof parsed.gmModifiers !== 'object') {
+    parsed.gmModifiers = {};
+  }
+
+  if (!Array.isArray(parsed.notes)) {
+    parsed.notes = [];
+  }
+
+  return parsed;
+}

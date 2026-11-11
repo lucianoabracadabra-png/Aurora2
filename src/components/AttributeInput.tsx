@@ -1,0 +1,192 @@
+import React from 'react';
+import { GmModifier } from '../types';
+import { Wand2, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+
+export interface AttributeInputProps {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  theme: 'rose' | 'cyan' | 'emerald';
+  readonly: boolean;
+  onRoll?: () => void;
+  gmModifier?: GmModifier;
+  onConfigureGmModifier?: () => void;
+  onViewModifierDetails?: () => void;
+  isGmView?: boolean;
+}
+
+export const AttributeInput: React.FC<AttributeInputProps> = ({
+  label,
+  value,
+  onChange,
+  theme,
+  readonly,
+  onRoll,
+  gmModifier,
+  onConfigureGmModifier,
+  onViewModifierDetails,
+  isGmView = false,
+}) => {
+  const themeColors = {
+    rose: 'border-rose-500/20 text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.3)]',
+    cyan: 'border-cyan-500/20 text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.3)]',
+    emerald: 'border-emerald-500/20 text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]'
+  };
+
+  const displayLabel = label.length > 5 ? label.slice(0, 5) : label;
+  const bonus = gmModifier?.bonus ?? 0;
+  const condition = gmModifier?.condition ?? 'normal';
+  const hasModifier = bonus !== 0 || condition !== 'normal';
+
+  // Classes de borda e efeito para Vantagem e Desvantagem (borda reduzida)
+  let conditionBorderClass = '';
+  if (condition === 'vantagem') {
+    conditionBorderClass = 'ring-1 ring-emerald-400/80 border-emerald-400/60 shadow-[0_0_10px_rgba(52,211,153,0.25)] bg-emerald-950/20';
+  } else if (condition === 'desvantagem') {
+    conditionBorderClass = 'ring-1 ring-rose-400/80 border-rose-400/60 shadow-[0_0_10px_rgba(244,63,94,0.25)] bg-rose-950/20';
+  }
+
+  const tooltipText = hasModifier
+    ? `${label} (Base: ${value}${bonus !== 0 ? `, Bônus GM: ${bonus > 0 ? `+${bonus}` : bonus} = Total ${value + bonus}` : ''}${condition !== 'normal' ? `, ${condition.toUpperCase()}` : ''})`
+    : readonly ? (onRoll ? `Clique para rolar teste de ${label} (${value})` : label) : label;
+
+  const handleModifierClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isGmView && onConfigureGmModifier) {
+      onConfigureGmModifier();
+    } else if (onViewModifierDetails) {
+      onViewModifierDetails();
+    }
+  };
+
+  return (
+    <div
+      onClick={() => {
+        if (readonly && onRoll) onRoll();
+      }}
+      title={tooltipText}
+      className={`relative group/attr flex flex-col flex-1 items-center justify-center p-2 sm:p-2.5 rounded-xl border bg-white/[0.015] transition-all select-none ${
+        conditionBorderClass || themeColors[theme].split(' ')[0]
+      } ${
+        readonly && onRoll
+          ? 'cursor-pointer hover:bg-white/[0.05] hover:border-white/20 active:scale-[0.98]'
+          : ''
+      }`}
+    >
+      {/* Botão de Configuração do GM: EXCLUSIVO E RESTRITO AO GM (isGmView === true) */}
+      {isGmView && onConfigureGmModifier && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onConfigureGmModifier();
+          }}
+          className={`absolute top-1 right-1 p-1 rounded-md transition-all cursor-pointer z-20 ${
+            hasModifier
+              ? 'opacity-100 bg-amber-500/25 text-amber-300 border border-amber-500/40 shadow-[0_0_6px_rgba(245,158,11,0.3)]'
+              : 'opacity-0 group-hover/attr:opacity-90 hover:!opacity-100 bg-white/10 text-white/50 hover:text-amber-300 hover:bg-white/20'
+          }`}
+          title="Configurar Bônus e Vantagem/Desvantagem (Acesso Restrito ao GM)"
+        >
+          <Wand2 size={11} />
+        </button>
+      )}
+
+      {/* Rótulo do Atributo */}
+      <span
+        title={label}
+        className="text-[9px] uppercase tracking-widest text-white/50 mb-1 font-bold group-hover/attr:text-white/80 transition-colors text-center w-full truncate"
+      >
+        {displayLabel}
+      </span>
+
+      {/* Número do Atributo: PERFEITAMENTE CENTRALIZADO */}
+      <div className="flex items-center justify-center gap-1 sm:gap-1.5 my-auto w-full">
+        {!readonly && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange(Math.max(0, value - 1));
+            }}
+            className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/10 hover:bg-white/20 text-white/70 flex items-center justify-center text-[10px] sm:text-xs transition-colors cursor-pointer shrink-0"
+            title="Diminuir"
+          >
+            -
+          </button>
+        )}
+
+        {/* Valor Base Centralizado */}
+        {readonly ? (
+          <span className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center ${themeColors[theme].split(' ').slice(1).join(' ')}`}>
+            {value}
+          </span>
+        ) : (
+          <span
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange(value + 1);
+            }}
+            className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center cursor-pointer hover:scale-105 transition-transform ${themeColors[theme].split(' ').slice(1).join(' ')}`}
+            title="Clique para aumentar (+1)"
+          >
+            {value}
+          </span>
+        )}
+
+        {!readonly && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onChange(value + 1);
+            }}
+            className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/10 hover:bg-white/20 text-white/70 flex items-center justify-center text-[10px] sm:text-xs transition-colors cursor-pointer shrink-0"
+            title="Aumentar"
+          >
+            +
+          </button>
+        )}
+      </div>
+
+      {/* Tags de Condição e Bônus na Borda Inferior */}
+      {(condition !== 'normal' || bonus !== 0) && (
+        <div
+          onClick={handleModifierClick}
+          className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20 select-none cursor-pointer"
+        >
+          {condition === 'vantagem' && (
+            <span
+              className="flex items-center justify-center w-5 h-5 rounded-md bg-[#0b0816] border border-emerald-400 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.4)] hover:scale-110 transition-transform shrink-0"
+              title={isGmView ? "Vantagem (Clique para editar)" : "Vantagem (Clique para ver motivo)"}
+            >
+              <ArrowUpRight size={11} className="stroke-[3] text-emerald-400" />
+            </span>
+          )}
+          {condition === 'desvantagem' && (
+            <span
+              className="flex items-center justify-center w-5 h-5 rounded-md bg-[#0b0816] border border-rose-400 text-rose-300 shadow-[0_0_8px_rgba(244,63,94,0.4)] hover:scale-110 transition-transform shrink-0"
+              title={isGmView ? "Desvantagem (Clique para editar)" : "Desvantagem (Clique para ver motivo)"}
+            >
+              <ArrowDownRight size={11} className="stroke-[3] text-rose-400" />
+            </span>
+          )}
+          {bonus !== 0 && (
+            <span
+              className={`h-5 min-w-[20px] px-1 flex items-center justify-center rounded-md border text-[9px] font-mono font-bold leading-none shadow-md shrink-0 select-none hover:scale-110 transition-transform ${
+                bonus > 0
+                  ? 'bg-[#0b0816] border-emerald-400 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.3)]'
+                  : 'bg-[#0b0816] border-rose-400 text-rose-300 shadow-[0_0_8px_rgba(244,63,94,0.3)]'
+              }`}
+              title={`Bônus GM: ${bonus > 0 ? `+${bonus}` : bonus} (Base: ${value} + ${bonus} = ${value + bonus})`}
+            >
+              <span className="tabular-nums tracking-tight leading-none">
+                {bonus > 0 ? `+${bonus}` : bonus}
+              </span>
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
