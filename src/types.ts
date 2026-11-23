@@ -152,6 +152,11 @@ export type EquipmentSlot =
   // 3 Armas (Weapons)
   | 'main_hand' // 3.1 Mão Primária (Uma Mão / Duas Mãos)
   | 'off_hand' // 3.2 Mão Secundária (Uma Mão / Duas Mãos)
+  // 4 Acesso Rápido / ETC (4 slots dedicados)
+  | 'etc_1'
+  | 'etc_2'
+  | 'etc_3'
+  | 'etc_4'
   // Compatibilidade com dados legados
   | 'torso'
   | 'arm_left'
@@ -187,6 +192,7 @@ export type WeaponItem = {
   resistance?: number; // Resistência da arma
   durabilityMax?: number; // Durabilidade máxima da arma
   durabilityCurrent?: number; // Durabilidade atual da arma
+  magicalEffect?: string;
   extras?: string;
   description?: string;
   stars?: number; // 1 a 9
@@ -211,6 +217,7 @@ export type ArmorItem = {
   location: string;
   stored?: boolean;
   storageLocation?: string;
+  magicalEffect?: string;
   extras?: string;
   description?: string;
   stars?: number; // 1 a 9
@@ -233,6 +240,7 @@ export type ProjectileItem = {
   location: string;
   stored?: boolean;
   storageLocation?: string;
+  magicalEffect?: string;
   extras?: string;
   description?: string;
   stars?: number; // 1 a 9
@@ -247,6 +255,7 @@ export type AccessoryItem = {
   slot?: EquipmentSlot;
   typeAndDesc?: string;
   effect?: string;
+  magicalEffect?: string;
   description?: string;
   size?: string;
   weight: number; // em gramas
@@ -269,6 +278,7 @@ export type GeneralItem = {
   location: string;
   stored?: boolean;
   storageLocation?: string;
+  magicalEffect?: string;
   description?: string;
   stars?: number; // 1 a 9
   rarity?: string;

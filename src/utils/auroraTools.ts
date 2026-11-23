@@ -662,7 +662,11 @@ export const AURORA_TOOL_DEFINITIONS = [
         },
         slot: {
           type: 'string',
-          description: 'Slot de equipamento (main_hand, off_hand, head, chest, wrist, hands, waist, legs, feet, neck, back, finger, trinket).'
+          description: 'Slot de equipamento (main_hand, off_hand, head, shoulders, chest, wrist, hands, waist, legs, feet, neck, back, finger, trinket, etc_1, etc_2, etc_3, etc_4).'
+        },
+        magicalEffect: {
+          type: 'string',
+          description: 'Efeito mágico, encantamento rúnico ou propriedade sobrenatural do item (opcional).'
         },
         damage: {
           type: 'string',
@@ -1618,7 +1622,7 @@ export function executeAuroraTool(
 
       // 15. MANAGE INVENTORY ITEM
       case 'manage_inventory_item': {
-        const { action, category, name, quantity, description, slot, damage, resistance, ap, precision, range, reach, coverage, fraction, stars: rawStars } = args;
+        const { action, category, name, quantity, description, slot, magicalEffect, damage, resistance, ap, precision, range, reach, coverage, fraction, stars: rawStars } = args;
         const itemName = String(name || '').trim();
         if (!itemName) return { success: false, message: 'Nome do item não fornecido.' };
 
@@ -1640,6 +1644,7 @@ export function executeAuroraTool(
               name: itemName,
               category: 'weapon',
               equipped: false,
+              slot: slot || 'main_hand',
               thrust: { 
                 damage: damage || '1d4', 
                 type: 'per', 
@@ -1658,6 +1663,7 @@ export function executeAuroraTool(
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
+              magicalEffect: magicalEffect || undefined,
               description: description || ''
             });
           } else if (category === 'armor') {
@@ -1671,6 +1677,7 @@ export function executeAuroraTool(
               name: itemName,
               category: 'armor',
               equipped: false,
+              slot: slot || 'chest',
               slashing: armorFraction,
               bludgeoning: armorFraction,
               piercing: armorFraction,
@@ -1683,6 +1690,7 @@ export function executeAuroraTool(
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
+              magicalEffect: magicalEffect || undefined,
               description: description || ''
             });
           } else if (category === 'projectile') {
@@ -1691,6 +1699,7 @@ export function executeAuroraTool(
               name: itemName,
               category: 'projectile',
               equipped: false,
+              slot: slot || 'off_hand',
               damage: damage || '1d6',
               type: 'per',
               ap: typeof ap === 'number' ? ap : 0,
@@ -1701,6 +1710,7 @@ export function executeAuroraTool(
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
+              magicalEffect: magicalEffect || undefined,
               description: description || ''
             });
           } else if (category === 'accessory') {
@@ -1709,10 +1719,12 @@ export function executeAuroraTool(
               name: itemName,
               category: 'accessory',
               equipped: false,
+              slot: slot || 'trinket',
               weight: 100,
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
+              magicalEffect: magicalEffect || undefined,
               description: description || ''
             });
           } else {
@@ -1724,9 +1736,11 @@ export function executeAuroraTool(
               quantity: quantity || 1,
               weight: 200,
               equipped: false,
+              slot: slot || 'etc_1',
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
+              magicalEffect: magicalEffect || undefined,
               description: description || ''
             });
           }
@@ -1765,18 +1779,36 @@ export function executeAuroraTool(
           updatedData.inventory.weapons.forEach(w => {
             if (w.name.toLowerCase().includes(normName)) {
               w.equipped = isEquip;
+              if (slot) w.slot = slot;
               itemFound = true;
             }
           });
           updatedData.inventory.armors.forEach(a => {
             if (a.name.toLowerCase().includes(normName)) {
               a.equipped = isEquip;
+              if (slot) a.slot = slot;
               itemFound = true;
             }
           });
           updatedData.inventory.accessories.forEach(acc => {
             if (acc.name.toLowerCase().includes(normName)) {
               acc.equipped = isEquip;
+              if (slot) acc.slot = slot;
+              itemFound = true;
+            }
+          });
+          updatedData.inventory.generalItems.forEach(gen => {
+            if (gen.name.toLowerCase().includes(normName)) {
+              gen.equipped = isEquip;
+              if (slot) gen.slot = slot;
+              else if (isEquip && !gen.slot) gen.slot = 'etc_1';
+              itemFound = true;
+            }
+          });
+          updatedData.inventory.projectiles.forEach(proj => {
+            if (proj.name.toLowerCase().includes(normName)) {
+              proj.equipped = isEquip;
+              if (slot) proj.slot = slot;
               itemFound = true;
             }
           });

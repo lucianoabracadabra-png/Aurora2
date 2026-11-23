@@ -59,7 +59,7 @@ import { ModifierDetailsModal } from './components/ModifierDetailsModal';
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
 import { RestModal } from './components/RestModal';
 import { HeaderBar } from './components/HeaderBar';
-import { BottomNav } from './components/BottomNav';
+import { BottomNav, BottomNavSteps, NavTab } from './components/BottomNav';
 import { StorageApi, CharacterSummary, AuthSession } from './services/storageApi';
 import { realtimeSync } from './services/realtimeSync';
 
@@ -593,7 +593,15 @@ export default function App() {
     setIsAuthModalOpen(false);
   };
   const [isIdentityExpanded, setIsIdentityExpanded] = useState(false);
-  const [activeTab, setActiveTab] = useState<'profile' | 'stats' | 'inventory' | 'magic'>('profile');
+  const [activeTab, setActiveTab] = useState<NavTab>('profile');
+  const [navSubSteps, setNavSubSteps] = useState<BottomNavSteps>({
+    profile: 0,
+    stats: 0,
+    inventory: 0,
+  });
+  const [navToast, setNavToast] = useState<{ label: string; badgeClass: string } | null>(null);
+  const navToastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const programmaticScrollUntilRef = useRef<number>(0);
   const [diceRollRequest, setDiceRollRequest] = useState<DiceRollRequest | null>(null);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [guideInitialTab, setGuideInitialTab] = useState<'systemic' | 'mechanics' | 'crafting'>('systemic');
@@ -958,48 +966,191 @@ export default function App() {
   };
 
   useEffect(() => {
+    const getDocTop = (el: HTMLElement | null) =>
+      el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
+
     const handleScroll = () => {
+      if (Date.now() < programmaticScrollUntilRef.current) return;
+
       const identidade = document.getElementById('identidade');
+      const vantagens = document.getElementById('vantagens');
+      const dominios = document.getElementById('dominios');
       const fisico = document.getElementById('fisico');
+      const mental = document.getElementById('mental');
+      const social = document.getElementById('social');
+      const natureza = document.getElementById('natureza');
       const equipamentos = document.getElementById('equipamentos');
+      const invRiquezas = document.getElementById('inv-riquezas');
+      const invArmazem = document.getElementById('inv-armazem');
       const habEspeciais = document.getElementById('hab-especiais');
 
       if (!identidade || !fisico || !equipamentos || !habEspeciais) return;
 
-      const scrollPosition = window.scrollY + window.innerHeight / 3;
+      const scrollPosition = window.scrollY + Math.min(window.innerHeight / 3, 240);
+      const fisicoTop = getDocTop(fisico);
+      const equipamentosTop = getDocTop(equipamentos);
+      const habEspeciaisTop = getDocTop(habEspeciais);
 
-      if (scrollPosition < fisico.offsetTop) {
+      if (scrollPosition < fisicoTop) {
         setActiveTab('profile');
-      } else if (scrollPosition < equipamentos.offsetTop) {
+        let nextProfileStep = 0;
+        if (scrollPosition >= getDocTop(dominios) - 60) {
+          nextProfileStep = 2;
+        } else if (scrollPosition >= getDocTop(vantagens) - 60) {
+          nextProfileStep = 1;
+        }
+        setNavSubSteps((prev) =>
+          prev.profile === nextProfileStep ? prev : { ...prev, profile: nextProfileStep }
+        );
+      } else if (scrollPosition < equipamentosTop) {
         setActiveTab('stats');
-      } else if (scrollPosition < habEspeciais.offsetTop) {
+        let nextStatsStep = 0;
+        if (scrollPosition >= getDocTop(natureza) - 60) {
+          nextStatsStep = 3;
+        } else if (scrollPosition >= getDocTop(social) - 60) {
+          nextStatsStep = 2;
+        } else if (scrollPosition >= getDocTop(mental) - 60) {
+          nextStatsStep = 1;
+        }
+        setNavSubSteps((prev) =>
+          prev.stats === nextStatsStep ? prev : { ...prev, stats: nextStatsStep }
+        );
+      } else if (scrollPosition < habEspeciaisTop) {
         setActiveTab('inventory');
+        let nextInventoryStep = 0;
+        if (invArmazem && scrollPosition >= getDocTop(invArmazem) - 180) {
+          nextInventoryStep = 2;
+        } else if (invRiquezas && scrollPosition >= getDocTop(invRiquezas) - 60) {
+          nextInventoryStep = 1;
+        }
+        setNavSubSteps((prev) =>
+          prev.inventory === nextInventoryStep ? prev : { ...prev, inventory: nextInventoryStep }
+        );
       } else {
         setActiveTab('magic');
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    // Run once on mount to set initial tab
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (navToastTimeoutRef.current) {
+        clearTimeout(navToastTimeoutRef.current);
+      }
+    };
+  }, [Boolean(authSession), activeEnvironment]);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
+  const scrollToSection = (id: string, fallbackId?: string) => {
+    const element = document.getElementById(id) || (fallbackId ? document.getElementById(fallbackId) : null);
     if (element) {
       const offset = 80;
       const bodyRect = document.body.getBoundingClientRect().top;
       const elementRect = element.getBoundingClientRect().top;
       const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
+      const offsetPosition = Math.max(0, elementPosition - offset);
 
       window.scrollTo({
         top: offsetPosition,
         behavior: 'smooth'
       });
     }
+  };
+
+  const handleSelectBottomTab = (tab: NavTab) => {
+    const stopsByTab: Record<
+      NavTab,
+      { id: string; fallbackId?: string; label: string; badgeClass: string }[]
+    > = {
+      profile: [
+        {
+          id: 'identidade',
+          label: 'Identidade',
+          badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+        },
+        {
+          id: 'vantagens',
+          label: 'Vantagens & Personalidade',
+          badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+        },
+        {
+          id: 'dominios',
+          label: 'Domínios & Spiritus',
+          badgeClass: 'bg-[#090517]/95 border-fuchsia-400/45 text-fuchsia-200',
+        },
+      ],
+      stats: [
+        {
+          id: 'fisico',
+          label: 'Físico',
+          badgeClass: 'bg-[#17050c]/95 border-rose-400/50 text-rose-200',
+        },
+        {
+          id: 'mental',
+          label: 'Mental',
+          badgeClass: 'bg-[#04141b]/95 border-cyan-400/50 text-cyan-200',
+        },
+        {
+          id: 'social',
+          label: 'Social',
+          badgeClass: 'bg-[#041610]/95 border-emerald-400/50 text-emerald-200',
+        },
+        {
+          id: 'natureza',
+          label: 'Natureza & Pontos de Vida',
+          badgeClass: 'bg-[#0e061b]/95 border-violet-400/50 text-violet-200',
+        },
+      ],
+      inventory: [
+        {
+          id: 'inv-equipamentos',
+          fallbackId: 'equipamentos',
+          label: 'Espaços de Equipamento',
+          badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+        },
+        {
+          id: 'inv-riquezas',
+          fallbackId: 'equipamentos',
+          label: 'Riquezas & Mochila',
+          badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+        },
+        {
+          id: 'inv-armazem',
+          fallbackId: 'equipamentos',
+          label: 'Armazém & Depósito',
+          badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+        },
+      ],
+      magic: [
+        {
+          id: 'hab-especiais',
+          label: 'Habilidades Especiais',
+          badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/50 text-fuchsia-200',
+        },
+      ],
+    };
+
+    const stops = stopsByTab[tab];
+    const currentStep = tab === 'magic' ? 0 : navSubSteps[tab];
+    const nextStep = activeTab === tab ? (currentStep + 1) % stops.length : 0;
+    const target = stops[nextStep];
+
+    setActiveTab(tab);
+    if (tab !== 'magic') {
+      setNavSubSteps((prev) => ({ ...prev, [tab]: nextStep }));
+    }
+
+    setNavToast({ label: target.label, badgeClass: target.badgeClass });
+    if (navToastTimeoutRef.current) {
+      clearTimeout(navToastTimeoutRef.current);
+    }
+    navToastTimeoutRef.current = setTimeout(() => {
+      setNavToast(null);
+    }, 1500);
+
+    programmaticScrollUntilRef.current = Date.now() + 800;
+    scrollToSection(target.id, target.fallbackId);
   };
 
   if (!authSession) {
@@ -1514,7 +1665,9 @@ export default function App() {
       {activeEnvironment === 'sheet' && (
         <BottomNav
           activeTab={activeTab}
-          onNavigate={scrollToSection}
+          subSteps={navSubSteps}
+          onSelectTab={handleSelectBottomTab}
+          activeToast={navToast}
           notesCount={data.notes?.length || 0}
           onOpenNotes={() => setIsNotesModalOpen(true)}
         />

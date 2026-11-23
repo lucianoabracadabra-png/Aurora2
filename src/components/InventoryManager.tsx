@@ -38,7 +38,8 @@ import {
   MapPin,
   Boxes,
   User,
-  Hammer
+  Hammer,
+  Shuffle
 } from 'lucide-react';
 import { 
   Inventory, 
@@ -61,6 +62,21 @@ import {
   getMaxDrawbackPAReturn,
   GLOBAL_ABSOLUTE_LIMITS
 } from '../utils/itemRarities';
+import {
+  ACCESSORY_UTIL_PROPERTIES,
+  ArmorStatsDraft,
+  DICE_STEPS,
+  WeaponStatsDraft,
+  computeArmorBuildPA,
+  computeWeaponBuildPA,
+  parseDamageFormula,
+  randomizeAccessoryEffects,
+  randomizeArmorBuild,
+  randomizeWeaponBuild,
+  stepFormulaDie,
+  stepFormulaFlat,
+  stepReachString,
+} from '../utils/itemPaBuilder';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { NumericInput } from './ui/NumericInput';
 
@@ -86,9 +102,9 @@ export type AnyItem =
   | ProjectileItem 
   | AccessoryItem;
 
-export type SlotGroup = 'armor' | 'non_armor' | 'weapons';
+export type SlotGroup = 'armor' | 'non_armor' | 'weapons' | 'etc';
 
-// Definição dos Espaços de Equipamento Oficiais (WoW Canonical)
+// Definição dos Espaços de Equipamento Oficiais
 export type SlotDefinition = {
   id: EquipmentSlot;
   group: SlotGroup;
@@ -117,6 +133,12 @@ export const EQUIPMENT_SLOTS: SlotDefinition[] = [
   // Armas
   { id: 'main_hand', group: 'weapons', label: 'Mão Principal (1M/2M)', icon: Sword, description: 'Arma principal (Uma Mão / Duas Mãos: espadas, machados, lanças, arcos ou adagas)' },
   { id: 'off_hand', group: 'weapons', label: 'Mão Secundária (1M/2M)', icon: ShieldCheck, description: 'Mão secundária (Uma Mão / Duas Mãos: escudo, arma secundária, adaga ou projétil)' },
+
+  // 4 Espaços ETC / Acesso Rápido
+  { id: 'etc_1', group: 'etc', label: 'ETC 1 (Rápido)', icon: Wrench, description: 'Espaço rápido 1 para ferramentas, poções, kits e miscelânea' },
+  { id: 'etc_2', group: 'etc', label: 'ETC 2 (Rápido)', icon: FlaskConical, description: 'Espaço rápido 2 para poções, consumíveis e utilidades' },
+  { id: 'etc_3', group: 'etc', label: 'ETC 3 (Rápido)', icon: Flame, description: 'Espaço rápido 3 para tochas, suprimentos e objetos de cena' },
+  { id: 'etc_4', group: 'etc', label: 'ETC 4 (Rápido)', icon: Package, description: 'Espaço rápido 4 para itens diversos e miscelânea' },
 ];
 
 export type EquipmentCategoryKey =
@@ -440,8 +462,8 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     label: 'ETC / Miscelânea',
     groupLabel: 'ETC / MISC',
     kind: 'general',
-    defaultSlot: 'waist',
-    allowedSlots: ['waist', 'back', 'trinket', 'off_hand', 'main_hand'],
+    defaultSlot: 'etc_1',
+    allowedSlots: ['etc_1', 'etc_2', 'etc_3', 'etc_4', 'waist', 'back', 'trinket', 'off_hand', 'main_hand'],
     icon: Wrench,
     defaultWeight: 300,
     description: 'Ferramentas, rações, poções, cordas, tochas e objetos utilitários diversos',
@@ -475,6 +497,7 @@ export function normalizeSlot(slot?: EquipmentSlot): EquipmentSlot | undefined {
 // Dedução inteligente de slot caso o item não tenha um explicitamente configurado
 export function inferItemSlot(item: AnyItem): EquipmentSlot {
   if (item.slot) return normalizeSlot(item.slot) || item.slot;
+  if (item.category === 'general') return 'etc_1';
   const name = item.name.toLowerCase();
   const loc = (item.location || '').toLowerCase();
 
@@ -535,7 +558,7 @@ export function inferItemSlot(item: AnyItem): EquipmentSlot {
     return 'trinket';
   }
 
-  return 'chest';
+  return 'etc_1';
 }
 
 // Qualidade / Raridade canônica de 1★ a 9★ do Sistema Aurora
@@ -707,15 +730,21 @@ export const InventoryManager: React.FC<Props> = ({
   const [newCategory, setNewCategory] = useState<'general' | 'weapon' | 'armor' | 'projectile' | 'accessory'>('general');
   const [newGeneralItemType, setNewGeneralItemType] = useState<GeneralItem['itemType']>('supply');
   const [newItemName, setNewItemName] = useState('');
-  const [newItemSlot, setNewItemSlot] = useState<EquipmentSlot>('chest');
+  const [newItemSlot, setNewItemSlot] = useState<EquipmentSlot>('etc_1');
   const [newItemWeight, setNewItemWeight] = useState(1000);
   const [newItemSize, setNewItemSize] = useState('m');
-  const [newItemEquipped, setNewItemEquipped] = useState(false);
+  const [newItemDestination, setNewItemDestination] = useState<'bag' | 'equipped' | 'stored'>('bag');
+  const [newItemStorageLocation, setNewItemStorageLocation] = useState<string>('Carroça');
   const [newItemQuantity, setNewItemQuantity] = useState(1);
   const [newItemExtras, setNewItemExtras] = useState('');
+  const [newItemMagicalEffect, setNewItemMagicalEffect] = useState('');
   const [newItemDesc, setNewItemDesc] = useState('');
   const [newItemStars, setNewItemStars] = useState<number>(3);
   const [newItemPaSpent, setNewItemPaSpent] = useState<number>(0);
+  const [ignoreMagicInPA, setIgnoreMagicInPA] = useState<boolean>(true);
+  const [allowDrawbacksInRandomizer, setAllowDrawbacksInRandomizer] = useState<boolean>(false);
+  const [magicPaReserve, setMagicPaReserve] = useState<number>(0);
+  const [accessoryManualPa, setAccessoryManualPa] = useState<number>(0);
 
   // Estados específicos de arma / armadura / projétil (padrão 3★ V2)
   const [weaponThrustDmg, setWeaponThrustDmg] = useState('1d4');
@@ -1181,7 +1210,12 @@ export const InventoryManager: React.FC<Props> = ({
     if (item.equipped) {
       unequipItem(item);
     } else {
-      const slot = inferItemSlot(item);
+      let slot = inferItemSlot(item);
+      if (item.category === 'general' && !item.slot) {
+        const etcOrder: EquipmentSlot[] = ['etc_1', 'etc_2', 'etc_3', 'etc_4'];
+        const freeEtc = etcOrder.find(s => !equippedBySlot.has(s));
+        slot = freeEtc || 'etc_1';
+      }
       equipItemToSlot(item, slot);
     }
   };
@@ -1407,8 +1441,10 @@ export const InventoryManager: React.FC<Props> = ({
     setNewItemName(preset.name);
     setNewItemWeight(preset.weight);
     const presetStars = preset.stars ?? 3;
+    const presetPa = getItemCraftingBudget(presetStars).pa;
     setNewItemStars(presetStars);
-    setNewItemPaSpent(getItemCraftingBudget(presetStars).pa);
+    setNewItemPaSpent(presetPa);
+    setAccessoryManualPa(presetPa);
     if (preset.itemType) setNewGeneralItemType(preset.itemType);
     if (preset.reach) setWeaponReach(preset.reach);
     if (preset.thrustDmg) setWeaponThrustDmg(preset.thrustDmg);
@@ -1432,6 +1468,144 @@ export const InventoryManager: React.FC<Props> = ({
       setArmorDurability(preset.durability);
     }
     setNewItemExtras(preset.effects || '');
+  };
+
+  // Base 3★ (0 PA) da categoria selecionada e cálculo ao vivo de PA
+  const paCalcState = useMemo(() => {
+    const currentCat = EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey) || EQUIPMENT_CATEGORIES[0];
+    const zeroPreset = currentCat.presetTemplates.find(p => (p.stars ?? 3) === 3) || currentCat.presetTemplates[0];
+    const kind = currentCat.kind;
+
+    const baseWeapon: WeaponStatsDraft = {
+      thrustDmg: zeroPreset?.thrustDmg || '1d4',
+      thrustAP: zeroPreset?.thrustAP ?? 5,
+      thrustPre: zeroPreset?.thrustPre ?? 1,
+      swingDmg: zeroPreset?.swingDmg || '1d6',
+      swingAP: zeroPreset?.swingAP ?? 6,
+      swingPre: zeroPreset?.swingPre ?? 0,
+      reach: zeroPreset?.reach || '2',
+      resistance: zeroPreset?.resistance ?? 10,
+      durability: zeroPreset?.durability ?? 10,
+    };
+
+    const currentWeapon: WeaponStatsDraft = {
+      thrustDmg: weaponThrustDmg,
+      thrustAP: Number(weaponThrustAP) || 1,
+      thrustPre: Number(weaponThrustPre) || 0,
+      swingDmg: weaponSwingDmg,
+      swingAP: Number(weaponSwingAP) || 1,
+      swingPre: Number(weaponSwingPre) || 0,
+      reach: weaponReach,
+      resistance: Number(weaponResistance) || 0,
+      durability: Number(weaponDurability) || 0,
+    };
+
+    const baseArmor: ArmorStatsDraft = {
+      slashing: zeroPreset?.slashing ?? 3,
+      bludgeoning: zeroPreset?.bludgeoning ?? 3,
+      piercing: zeroPreset?.piercing ?? 4,
+      coverage: zeroPreset?.coverage ?? 2,
+      resistance: zeroPreset?.resistance ?? 10,
+      durability: zeroPreset?.durability ?? 8,
+    };
+
+    const currentArmor: ArmorStatsDraft = {
+      slashing: Number(armorSlashing) || 5,
+      bludgeoning: Number(armorBludgeoning) || 5,
+      piercing: Number(armorPiercing) || 5,
+      coverage: Number(armorCoverage) || 0,
+      resistance: Number(armorResistance) || 0,
+      durability: Number(armorDurability) || 0,
+    };
+
+    const breakdown = kind === 'weapon'
+      ? computeWeaponBuildPA(currentWeapon, baseWeapon, newItemStars)
+      : kind === 'armor'
+        ? computeArmorBuildPA(currentArmor, baseArmor, newItemStars)
+        : {
+            positivePA: Math.max(0, accessoryManualPa),
+            creditPA: Math.min(0, accessoryManualPa),
+            netPA: accessoryManualPa,
+            overDrawbackLimit: false,
+            maxAllowedCredit: getMaxDrawbackPAReturn(newItemStars),
+          };
+
+    const magicCost = ignoreMagicInPA ? 0 : (Number(magicPaReserve) || 0);
+    const totalNetPA = breakdown.netPA + magicCost;
+    const targetPA = Number(newItemPaSpent) || 0;
+    const diffFromTarget = totalNetPA - targetPA;
+
+    return {
+      kind,
+      baseWeapon,
+      baseArmor,
+      currentWeapon,
+      currentArmor,
+      breakdown,
+      magicCost,
+      totalNetPA,
+      targetPA,
+      diffFromTarget,
+      resolvedQuality: resolveItemRarityByPA(totalNetPA),
+    };
+  }, [
+    selectedEquipCategoryKey,
+    weaponThrustDmg,
+    weaponThrustAP,
+    weaponThrustPre,
+    weaponSwingDmg,
+    weaponSwingAP,
+    weaponSwingPre,
+    weaponReach,
+    weaponResistance,
+    weaponDurability,
+    armorSlashing,
+    armorBludgeoning,
+    armorPiercing,
+    armorCoverage,
+    armorResistance,
+    armorDurability,
+    newItemStars,
+    accessoryManualPa,
+    ignoreMagicInPA,
+    magicPaReserve,
+    newItemPaSpent,
+  ]);
+
+  const handleRandomizeProperties = () => {
+    const targetForPhysicalStats =
+      (Number(newItemPaSpent) || 0) - (ignoreMagicInPA ? 0 : (Number(magicPaReserve) || 0));
+
+    if (paCalcState.kind === 'weapon') {
+      const { stats } = randomizeWeaponBuild(paCalcState.baseWeapon, targetForPhysicalStats, {
+        allowDrawbacks: allowDrawbacksInRandomizer,
+        targetStars: newItemStars,
+      });
+      setWeaponThrustDmg(stats.thrustDmg);
+      setWeaponThrustAP(stats.thrustAP);
+      setWeaponThrustPre(stats.thrustPre);
+      setWeaponSwingDmg(stats.swingDmg);
+      setWeaponSwingAP(stats.swingAP);
+      setWeaponSwingPre(stats.swingPre);
+      setWeaponReach(stats.reach);
+      setWeaponResistance(stats.resistance);
+      setWeaponDurability(stats.durability);
+    } else if (paCalcState.kind === 'armor') {
+      const { stats } = randomizeArmorBuild(paCalcState.baseArmor, targetForPhysicalStats, {
+        allowDrawbacks: allowDrawbacksInRandomizer,
+        targetStars: newItemStars,
+      });
+      setArmorSlashing(stats.slashing);
+      setArmorBludgeoning(stats.bludgeoning);
+      setArmorPiercing(stats.piercing);
+      setArmorCoverage(stats.coverage);
+      setArmorResistance(stats.resistance);
+      setArmorDurability(stats.durability);
+    } else {
+      const res = randomizeAccessoryEffects(targetForPhysicalStats);
+      setNewItemExtras(res.extrasText);
+      setAccessoryManualPa(res.paTotal);
+    }
   };
 
   // ---------------------------------------------------------------------------
@@ -1505,9 +1679,17 @@ export const InventoryManager: React.FC<Props> = ({
     if (!newItemName.trim()) return;
 
     const id = `${newCategory[0]}_${Math.random().toString(36).substring(7)}`;
+    const isEquipped = newItemDestination === 'equipped';
+    const isStored = newItemDestination === 'stored';
+    const finalStorageLoc = isStored ? (newItemStorageLocation.trim() || 'Carroça') : undefined;
+    const magicalEffectVal = newItemMagicalEffect.trim() || undefined;
+
+    if (isStored && finalStorageLoc) {
+      addStorageLocation(finalStorageLoc);
+    }
 
     const unequipSlot = (list: any[]) => {
-      if (!newItemEquipped) return list;
+      if (!isEquipped) return list;
       return list.map(it => {
         if (it.equipped && inferItemSlot(it) === newItemSlot) {
           return { ...it, equipped: false, location: 'Mochila' };
@@ -1516,23 +1698,27 @@ export const InventoryManager: React.FC<Props> = ({
       });
     };
 
+    const resolvedStars = Math.max(1, Math.min(9, newItemStars || 3));
+
     if (newCategory === 'weapon') {
       const w: WeaponItem = {
         id,
         name: newItemName.trim(),
         category: 'weapon',
-        equipped: newItemEquipped,
+        equipped: isEquipped,
+        stored: isStored,
+        storageLocation: finalStorageLoc,
         slot: newItemSlot,
         thrust: {
           damage: weaponThrustDmg.trim() || '1d8',
           type: weaponThrustType,
-          ap: Number(weaponThrustAP) || 0,
+          ap: Number(weaponThrustAP) || 1,
           precision: Number(weaponThrustPre) || 0
         },
         swing: {
           damage: weaponSwingDmg.trim() || '1d6',
           type: weaponSwingType,
-          ap: Number(weaponSwingAP) || 0,
+          ap: Number(weaponSwingAP) || 1,
           precision: Number(weaponSwingPre) || 0
         },
         size: newItemSize,
@@ -1541,11 +1727,12 @@ export const InventoryManager: React.FC<Props> = ({
         resistance: Number(weaponResistance) || 10,
         durabilityMax: Number(weaponDurability) || 10,
         durabilityCurrent: Number(weaponDurability) || 10,
-        location: newItemEquipped ? 'Em Mãos' : 'Mochila',
+        location: isStored ? finalStorageLoc! : (isEquipped ? 'Em Mãos' : 'Mochila'),
+        magicalEffect: magicalEffectVal,
         extras: newItemExtras.trim(),
         description: newItemDesc.trim() || undefined,
-        stars: newItemStars,
-        rarity: ITEM_RARITIES[newItemStars].name
+        stars: resolvedStars,
+        rarity: ITEM_RARITIES[resolvedStars].name
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1560,7 +1747,9 @@ export const InventoryManager: React.FC<Props> = ({
         id,
         name: newItemName.trim(),
         category: 'armor',
-        equipped: newItemEquipped,
+        equipped: isEquipped,
+        stored: isStored,
+        storageLocation: finalStorageLoc,
         slot: newItemSlot,
         slashing: Number(armorSlashing) || 0,
         bludgeoning: Number(armorBludgeoning) || 0,
@@ -1571,11 +1760,12 @@ export const InventoryManager: React.FC<Props> = ({
         durabilityCurrent: Number(armorDurability) || 8,
         size: newItemSize,
         weight: Number(newItemWeight) || 0,
-        location: newItemEquipped ? 'Equipado' : 'Mochila',
+        location: isStored ? finalStorageLoc! : (isEquipped ? 'Equipado' : 'Mochila'),
+        magicalEffect: magicalEffectVal,
         extras: newItemExtras.trim(),
         description: newItemDesc.trim() || undefined,
-        stars: newItemStars,
-        rarity: ITEM_RARITIES[newItemStars].name
+        stars: resolvedStars,
+        rarity: ITEM_RARITIES[resolvedStars].name
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1590,7 +1780,9 @@ export const InventoryManager: React.FC<Props> = ({
         id,
         name: newItemName.trim(),
         category: 'projectile',
-        equipped: newItemEquipped,
+        equipped: isEquipped,
+        stored: isStored,
+        storageLocation: finalStorageLoc,
         slot: newItemSlot,
         damage: projDmg.trim() || '1d8',
         type: projType,
@@ -1599,11 +1791,12 @@ export const InventoryManager: React.FC<Props> = ({
         quantity: Math.max(1, Number(newItemQuantity) || 1),
         size: newItemSize,
         weight: Number(newItemWeight) || 0,
-        location: newItemEquipped ? 'Coldre' : 'Mochila',
+        location: isStored ? finalStorageLoc! : (isEquipped ? 'Coldre' : 'Mochila'),
+        magicalEffect: magicalEffectVal,
         extras: newItemExtras.trim(),
         description: newItemDesc.trim() || undefined,
-        stars: newItemStars,
-        rarity: ITEM_RARITIES[newItemStars].name
+        stars: resolvedStars,
+        rarity: ITEM_RARITIES[resolvedStars].name
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1618,16 +1811,19 @@ export const InventoryManager: React.FC<Props> = ({
         id,
         name: newItemName.trim(),
         category: 'accessory',
-        equipped: newItemEquipped,
+        equipped: isEquipped,
+        stored: isStored,
+        storageLocation: finalStorageLoc,
         slot: newItemSlot,
         typeAndDesc: 'Acessório Místico / Utilitário',
         effect: newItemExtras.trim(),
+        magicalEffect: magicalEffectVal,
         description: newItemDesc.trim() || undefined,
         size: newItemSize,
         weight: Number(newItemWeight) || 0,
-        location: newItemEquipped ? 'No Corpo' : 'Mochila',
-        stars: newItemStars,
-        rarity: ITEM_RARITIES[newItemStars].name
+        location: isStored ? finalStorageLoc! : (isEquipped ? 'No Corpo' : 'Mochila'),
+        stars: resolvedStars,
+        rarity: ITEM_RARITIES[resolvedStars].name
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1645,12 +1841,15 @@ export const InventoryManager: React.FC<Props> = ({
         itemType: newGeneralItemType || 'misc',
         quantity: Math.max(1, Number(newItemQuantity) || 1),
         weight: Number(newItemWeight) || 0,
-        equipped: newItemEquipped,
+        equipped: isEquipped,
+        stored: isStored,
+        storageLocation: finalStorageLoc,
         slot: newItemSlot,
-        location: newItemEquipped ? 'Cinto' : 'Mochila',
+        location: isStored ? finalStorageLoc! : (isEquipped ? 'Equipado (ETC)' : 'Mochila'),
+        magicalEffect: magicalEffectVal,
         description: newItemDesc.trim() || newItemExtras.trim(),
-        stars: newItemStars,
-        rarity: ITEM_RARITIES[newItemStars].name
+        stars: resolvedStars,
+        rarity: ITEM_RARITIES[resolvedStars].name
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1664,10 +1863,14 @@ export const InventoryManager: React.FC<Props> = ({
 
     setNewItemName('');
     setNewItemExtras('');
+    setNewItemMagicalEffect('');
     setNewItemDesc('');
     setNewItemStars(3);
     setNewItemPaSpent(0);
+    setMagicPaReserve(0);
+    setAccessoryManualPa(0);
     setNewItemQuantity(1);
+    setNewItemDestination('bag');
     setIsAddModalOpen(false);
   };
 
@@ -1678,24 +1881,27 @@ export const InventoryManager: React.FC<Props> = ({
     e.preventDefault();
     if (!editingItem) return;
 
+    const targetSlot = inferItemSlot(editingItem);
+
     onUpdateInventory(prev => {
       const updateInList = (list: any[]) => {
-        return list.map(it => (it.id === editingItem.id ? editingItem : it));
+        return list.map(it => {
+          if (it.id === editingItem.id) return editingItem;
+          if (editingItem.equipped && it.equipped && inferItemSlot(it) === targetSlot) {
+            return { ...it, equipped: false, location: 'Mochila' };
+          }
+          return it;
+        });
       };
 
-      if (editingItem.category === 'weapon') {
-        return { ...prev, weapons: updateInList(prev.weapons || []) };
-      }
-      if (editingItem.category === 'armor') {
-        return { ...prev, armors: updateInList(prev.armors || []) };
-      }
-      if (editingItem.category === 'projectile') {
-        return { ...prev, projectiles: updateInList(prev.projectiles || []) };
-      }
-      if (editingItem.category === 'accessory') {
-        return { ...prev, accessories: updateInList(prev.accessories || []) };
-      }
-      return { ...prev, generalItems: updateInList(prev.generalItems || []) };
+      return {
+        ...prev,
+        weapons: updateInList(prev.weapons || []),
+        armors: updateInList(prev.armors || []),
+        projectiles: updateInList(prev.projectiles || []),
+        accessories: updateInList(prev.accessories || []),
+        generalItems: updateInList(prev.generalItems || [])
+      };
     });
 
     if (selectedItem?.id === editingItem.id) {
@@ -2041,6 +2247,17 @@ export const InventoryManager: React.FC<Props> = ({
           </div>
         )}
 
+        {/* EFEITO MÁGICO / ENCANTAMENTO */}
+        {'magicalEffect' in item && item.magicalEffect && (
+          <div className="bg-violet-500/15 p-2.5 rounded-xl border border-violet-400/35 flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+              <Sparkles size={12} className="text-violet-400" />
+              <span>Efeito Mágico</span>
+            </span>
+            <p className="text-[11px] text-violet-100 leading-relaxed">{item.magicalEffect}</p>
+          </div>
+        )}
+
         {/* DESCRIÇÃO E HISTÓRIA DO ITEM */}
         {(('description' in item && item.description) || ('extras' in item && item.extras)) && (
           <div className="text-[11px] text-amber-200/80 italic bg-[#0f0a1c] p-2.5 rounded-xl border border-amber-500/20">
@@ -2244,16 +2461,17 @@ export const InventoryManager: React.FC<Props> = ({
     );
   };
 
-  // Separação em dois pilares de slots (7 slots em cada coluna)
+  // Separação em dois pilares de slots (7 slots em cada coluna) + 4 slots ETC
   const pillar1Slots = EQUIPMENT_SLOTS.slice(0, 7);
   const pillar2Slots = EQUIPMENT_SLOTS.slice(7, 14);
+  const etcQuickSlots = EQUIPMENT_SLOTS.slice(14, 18);
 
   return (
     <div className="flex flex-col gap-6 w-full relative">
       {/* ========================================================================= */}
-      {/* 1. SEÇÃO DE ESPAÇOS DE EQUIPAMENTO (DOIS PILARES DE SLOTS)                */}
+      {/* 1. SEÇÃO DE ESPAÇOS DE EQUIPAMENTO (DOIS PILARES + 4 SLOTS ETC)           */}
       {/* ========================================================================= */}
-      <div className="bg-[#050508]/40 backdrop-blur-xl border border-white/10 hover:border-amber-500/30 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-6 relative overflow-hidden transition-all duration-300">
+      <div id="inv-equipamentos" className="bg-[#050508]/40 backdrop-blur-xl border border-white/10 hover:border-amber-500/30 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-6 relative overflow-hidden transition-all duration-300">
         {/* Glows Místicos de Fundo */}
         <div className="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/10 rounded-full blur-[90px] pointer-events-none" />
 
@@ -2269,7 +2487,7 @@ export const InventoryManager: React.FC<Props> = ({
             </div>
             {/* Linha de baixo: resumo de slots e peso */}
             <div className="flex items-center gap-2 text-[11px] text-white/50 mt-0.5 font-mono">
-              <span>{EQUIPMENT_SLOTS.filter(s => equippedBySlot.has(s.id)).length} / 14 equipados</span>
+              <span>{EQUIPMENT_SLOTS.filter(s => equippedBySlot.has(s.id)).length} / {EQUIPMENT_SLOTS.length} equipados</span>
               <span className="text-white/20">·</span>
               <span>Carga: <strong className="text-amber-300 font-semibold">{formatWeight(equippedWeightG)}</strong></span>
             </div>
@@ -2288,12 +2506,28 @@ export const InventoryManager: React.FC<Props> = ({
             {pillar2Slots.map(renderSlotCard)}
           </div>
         </div>
+
+        {/* 4 ESPAÇOS ETC / ACESSO RÁPIDO */}
+        <div className="pt-4 border-t border-white/10 relative z-10 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] uppercase font-bold tracking-wider text-sky-300/90 flex items-center gap-1.5">
+              <Wrench size={13} className="text-sky-400" />
+              <span>Espaços ETC / Acesso Rápido</span>
+            </span>
+            <span className="text-[10px] font-mono text-white/40">
+              {etcQuickSlots.filter(s => equippedBySlot.has(s.id)).length} / 4 em uso
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            {etcQuickSlots.map(renderSlotCard)}
+          </div>
+        </div>
       </div>
 
       {/* ========================================================================= */}
       {/* 2. BOLSA DE RIQUEZAS (POSICIONADA SEPARADA ENTRE INVENTÁRIO E MOCHILA)     */}
       {/* ========================================================================= */}
-      <div className="bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-600/10 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-3.5 w-full transition-all">
+      <div id="inv-riquezas" className="bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-600/10 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-3.5 w-full transition-all">
         {/* Linha 1: Título e Botões de Ação Menores (+ e Histórico) + Saldo Consolidado */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -2659,7 +2893,7 @@ export const InventoryManager: React.FC<Props> = ({
         {/* ========================================================================= */}
         {/* BOTÃO ARMAZÉM: ABAIXO DAS CAIXAS DO INVENTÁRIO (ÍCONE, TÍTULO E QUANTIDADE) */}
         {/* ========================================================================= */}
-        <div className="pt-3 border-t border-white/10 mt-1">
+        <div id="inv-armazem" className="pt-3 border-t border-white/10 mt-1">
           <button
             type="button"
             onClick={() => setIsWarehouseModalOpen(true)}
@@ -2811,7 +3045,7 @@ export const InventoryManager: React.FC<Props> = ({
                       handleSelectEquipCategory(matchingCat.key);
                     }
                     setNewItemSlot(slotPickerTarget);
-                    setNewItemEquipped(true);
+                    setNewItemDestination('equipped');
                     setSlotPickerTarget(null);
                     setIsAddModalOpen(true);
                   }}
@@ -2895,134 +3129,18 @@ export const InventoryManager: React.FC<Props> = ({
 
             <form onSubmit={handleCreateNewItem} className="flex-1 min-h-0 flex flex-col overflow-hidden">
               <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar">
-                {/* RARIDADE E FORÇA DO ITEM (1★ A 9★) & CALCULADORA AUTOMÁTICA DE PA (PRIMEIRO NO MOBILE) */}
-                <div className="flex flex-col gap-2.5 bg-black/40 border border-amber-500/30 rounded-2xl p-3.5 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-[40px] pointer-events-none" />
-                  
-                  <div className="flex items-center justify-between relative z-10">
-                    <label className="text-[11px] font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles size={13} className="text-amber-400" />
-                      <span>Calculadora de PA & Raridade: {ITEM_RARITIES[newItemStars].starSymbol} {ITEM_RARITIES[newItemStars].name}</span>
-                    </label>
-
-                    {/* Botão para Abrir a Tabela de Regras de PA */}
-                    <button
-                      type="button"
-                      onClick={() => setShowPaQuickTable(true)}
-                      className="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-300 border border-amber-500/50 text-[10px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm"
-                      title="Ver Tabela Completa de Regras e Tetos de PA"
-                    >
-                      <Hammer size={12} />
-                      <span>Tabela de PA</span>
-                    </button>
-                  </div>
-
-                  {/* Input de Pontos de Aprimoramento (PA) — Ponto Zero: 3★ Comum = 0 PA */}
-                  <div className="flex flex-col gap-1.5 bg-black/50 border border-white/10 rounded-xl p-2.5 relative z-10">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] text-white/70 font-medium">
-                        Saldo Líquido de PA (Ponto Zero = 3★):
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const cur = Number(newItemPaSpent) || 0;
-                            const next = Math.max(-10, cur - 1);
-                            setNewItemPaSpent(next);
-                            const res = resolveItemRarityByPA(next);
-                            setNewItemStars(res.stars);
-                          }}
-                          className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer"
-                        >
-                          -
-                        </button>
-                        <NumericInput
-                          min={-10}
-                          max={50}
-                          allowNegative
-                          value={newItemPaSpent}
-                          onChange={(val) => {
-                            setNewItemPaSpent(val);
-                            const res = resolveItemRarityByPA(val);
-                            setNewItemStars(res.stars);
-                          }}
-                          className="w-14 bg-black border border-amber-500/40 rounded-lg p-1 text-center font-mono font-bold text-amber-300 text-xs focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const cur = Number(newItemPaSpent) || 0;
-                            const next = Math.min(50, cur + 1);
-                            setNewItemPaSpent(next);
-                            const res = resolveItemRarityByPA(next);
-                            setNewItemStars(res.stars);
-                          }}
-                          className="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Orçamento e Teto do Nível Calculado */}
-                    {(() => {
-                      const budget = getItemCraftingBudget(newItemStars);
-                      const maxReturn = getMaxDrawbackPAReturn(newItemStars);
-                      return (
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono pt-1.5 border-t border-white/10 text-white/60">
-                          <span>Orçamento: <strong className="text-amber-300">{budget.pa > 0 ? `+${budget.pa}` : budget.pa} PA</strong></span>
-                          <span>Teto Red. AP: <strong className="text-cyan-300">{budget.tetos.reducao_ap === 0 ? '0' : `${budget.tetos.reducao_ap} AP`}</strong></span>
-                          <span>{budget.pa > 3 ? 'Teto Créditos:' : 'Defeitos:'} <strong className="text-emerald-300">{budget.pa > 0 ? `até -${maxReturn} PA` : budget.pa < 0 ? `${budget.pa} PA` : '0 PA'}</strong></span>
-                        </div>
-                      );
-                    })()}
-                  </div>
-
-                  {/* Seletor Visual de Estrelas (1★ a 9★) */}
-                  <div className="grid grid-cols-3 sm:grid-cols-9 gap-1 relative z-10">
-                    {ITEM_RARITY_LIST.map((r) => {
-                      const isSelected = newItemStars === r.stars;
-                      const budget = getItemCraftingBudget(r.stars);
-                      return (
-                        <button
-                          key={r.stars}
-                          type="button"
-                          onClick={() => {
-                            setNewItemStars(r.stars);
-                            setNewItemPaSpent(budget.pa);
-                          }}
-                          className={`p-1.5 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
-                            isSelected
-                              ? `${r.bgGlow} ${r.border} ${r.text} shadow-sm ring-1 ring-amber-400/60 scale-105`
-                              : 'bg-white/[0.02] border-white/5 text-white/40 hover:text-white hover:bg-white/5'
-                          }`}
-                          title={`${r.starSymbol} ${r.name} (${budget.pa > 0 ? `+${budget.pa}` : budget.pa} PA): ${r.description}`}
-                        >
-                          <span className="font-mono font-bold text-[11px]">{r.starSymbol}</span>
-                          <span className="text-[9px] font-mono text-white/50">{budget.pa > 0 ? `+${budget.pa}` : budget.pa}PA</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <p className="text-[10px] text-white/60 italic px-1 leading-relaxed relative z-10">
-                    <strong>{ITEM_RARITIES[newItemStars].name}</strong>: "{ITEM_RARITIES[newItemStars].description}"
-                  </p>
-                </div>
-
-                {/* SELEÇÃO DE CATEGORIA DE EQUIPAMENTO (SISTEMA DE PARSING PRÉ-CONFIGURADO) */}
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
+                {/* 1. SELEÇÃO DE CATEGORIA DE EQUIPAMENTO (SISTEMA DE PARSING PRÉ-CONFIGURADO) */}
+                <div className="shrink-0 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <label className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
                       Categoria do Equipamento
                     </label>
-                    <span className="text-[10px] text-white/40 font-mono">
-                      Limita slots e atributos automaticamente
+                    <span className="text-[10px] text-white/40 font-mono text-right">
+                      Limita slots e atributos
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-32 overflow-y-auto pr-1 custom-scrollbar">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-1 custom-scrollbar">
                     {EQUIPMENT_CATEGORIES.map(cat => {
                       const isSelected = selectedEquipCategoryKey === cat.key;
                       const CatIcon = cat.icon;
@@ -3048,12 +3166,12 @@ export const InventoryManager: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {/* MODELOS PRÉ-CONFIGURADOS (PRESETS RÁPIDOS) */}
+                {/* 2. MODELOS PRÉ-CONFIGURADOS (PRESETS RÁPIDOS) */}
                 {(() => {
                   const currentCat = EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey);
                   if (!currentCat || currentCat.presetTemplates.length === 0) return null;
                   return (
-                    <div className="flex flex-col gap-1.5 bg-black/40 border border-white/5 rounded-2xl p-2.5">
+                    <div className="shrink-0 flex flex-col gap-1.5 bg-black/40 border border-white/5 rounded-2xl p-2.5">
                       <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
                         Modelos Pré-Configurados (Clique para preencher):
                       </span>
@@ -3073,14 +3191,14 @@ export const InventoryManager: React.FC<Props> = ({
                   );
                 })()}
 
-                {/* NOME E PESO */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* 3. NOME E PESO */}
+                <div className="shrink-0 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2 flex flex-col gap-1">
                     <label className="text-[11px] font-bold text-white/60">Nome do Equipamento *</label>
                     <input
                       type="text"
                       required
-                      placeholder="Vazio"
+                      placeholder="Ex: Espada Longa Rúnica..."
                       value={newItemName}
                       onChange={(e) => setNewItemName(e.target.value)}
                       className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-amber-500/50"
@@ -3110,51 +3228,117 @@ export const InventoryManager: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {/* ESPAÇO NO CORPO (LIMITADO PELA CATEGORIA SELECIONADA) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-bold text-white/60">Espaço no Corpo (Restrito)</label>
-                    <select
-                      value={newItemSlot}
-                      onChange={(e) => setNewItemSlot(e.target.value as EquipmentSlot)}
-                      className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none cursor-pointer"
-                    >
-                      {(() => {
-                        const currentCat = EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey);
-                        const allowed = currentCat ? currentCat.allowedSlots : EQUIPMENT_SLOTS.map(s => s.id);
-                        return EQUIPMENT_SLOTS.filter(s => allowed.includes(s.id)).map(s => (
-                          <option key={s.id} value={s.id}>{s.label}</option>
-                        ));
-                      })()}
-                    </select>
-                  </div>
-
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 self-end">
-                    <input
-                      type="checkbox"
-                      id="equipCheck"
-                      checked={newItemEquipped}
-                      onChange={(e) => setNewItemEquipped(e.target.checked)}
-                      className="rounded text-amber-500 focus:ring-0 cursor-pointer"
-                    />
-                    <label htmlFor="equipCheck" className="text-xs text-slate-200 cursor-pointer select-none">
-                      Equipar no corpo imediatamente
+                {/* 4. DESTINO DIRETO & ESPAÇO NO CORPO */}
+                <div className="shrink-0 flex flex-col gap-2.5 bg-black/35 border border-white/10 rounded-2xl p-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-bold text-white/70 uppercase tracking-wider">
+                      Destino do Item ao Salvar
                     </label>
                   </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setNewItemDestination('bag')}
+                      className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        newItemDestination === 'bag'
+                          ? 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-sm'
+                          : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <Backpack size={13} />
+                      <span>Mochila</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setNewItemDestination('equipped')}
+                      className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        newItemDestination === 'equipped'
+                          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-sm'
+                          : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <Check size={13} />
+                      <span>Equipar</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setNewItemDestination('stored')}
+                      className={`py-2 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        newItemDestination === 'stored'
+                          ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm'
+                          : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <Archive size={13} />
+                      <span>Armazenar</span>
+                    </button>
+                  </div>
+
+                  {newItemDestination === 'stored' ? (
+                    <div className="flex flex-col gap-2 pt-1 border-t border-white/10">
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                        <MapPin size={11} />
+                        <span>Onde guardar no Depósito? (Isento da carga pessoal)</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={newItemStorageLocation}
+                        onChange={(e) => setNewItemStorageLocation(e.target.value)}
+                        placeholder="Ex: Carroça, Estalagem, Cofre..."
+                        className="bg-black/60 border border-amber-500/30 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+                      />
+                      <div className="flex flex-wrap gap-1.5">
+                        {savedStorageLocations.map(loc => (
+                          <button
+                            key={loc}
+                            type="button"
+                            onClick={() => setNewItemStorageLocation(loc)}
+                            className={`px-2 py-0.5 rounded-lg text-[10px] border transition-colors cursor-pointer ${
+                              newItemStorageLocation.toLowerCase() === loc.toLowerCase()
+                                ? 'bg-amber-500/25 border-amber-400 text-amber-200 font-bold'
+                                : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
+                            }`}
+                          >
+                            {loc}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1 pt-1 border-t border-white/10">
+                      <label className="text-[10px] font-bold text-white/50 uppercase">Espaço no Corpo (Slot)</label>
+                      <select
+                        value={newItemSlot}
+                        onChange={(e) => setNewItemSlot(e.target.value as EquipmentSlot)}
+                        className="bg-black/60 border border-white/10 rounded-xl p-2 text-slate-200 focus:outline-none cursor-pointer"
+                      >
+                        {(() => {
+                          const currentCat = EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey);
+                          const allowed = currentCat ? currentCat.allowedSlots : EQUIPMENT_SLOTS.map(s => s.id);
+                          return EQUIPMENT_SLOTS.filter(s => allowed.includes(s.id)).map(s => (
+                            <option key={s.id} value={s.id}>{s.label}</option>
+                          ));
+                        })()}
+                      </select>
+                    </div>
+                  )}
                 </div>
 
-                {/* ATRIBUTOS ESPECÍFICOS DE ACORDO COM A CATEGORIA */}
+                {/* 5. ATRIBUTOS ESPECÍFICOS DE ACORDO COM A CATEGORIA */}
                 {(() => {
                   const currentCat = EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey);
                   const kind = currentCat ? currentCat.kind : newCategory;
 
                   if (kind === 'weapon') {
                     return (
-                      <div className="flex flex-col gap-2.5 bg-amber-500/[0.04] border border-amber-500/20 rounded-2xl p-3">
+                      <div className="shrink-0 flex flex-col gap-2.5 bg-amber-500/[0.04] border border-amber-500/20 rounded-2xl p-3">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
                           Atributos de Combate da Arma
                         </span>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div className="flex flex-col gap-1.5 bg-black/40 p-2.5 rounded-xl border border-white/5">
                             <span className="text-[10px] font-bold text-white/70">Estocada / Perfuração</span>
                             <div className="grid grid-cols-2 gap-1.5">
@@ -3201,7 +3385,7 @@ export const InventoryManager: React.FC<Props> = ({
                           </div>
 
                           <div className="flex flex-col gap-1.5 bg-black/40 p-2.5 rounded-xl border border-white/5">
-                            <span className="text-[10px] font-bold text-white/70">Balanço / Corte</span>
+                            <span className="text-[10px] font-bold text-white/70">Golpe / Corte</span>
                             <div className="grid grid-cols-2 gap-1.5">
                               <div>
                                 <span className="text-[9px] text-white/40">Dano</span>
@@ -3283,7 +3467,7 @@ export const InventoryManager: React.FC<Props> = ({
 
                   if (kind === 'armor') {
                     return (
-                      <div className="flex flex-col gap-2.5 bg-cyan-500/[0.04] border border-cyan-500/20 rounded-2xl p-3">
+                      <div className="shrink-0 flex flex-col gap-2.5 bg-cyan-500/[0.04] border border-cyan-500/20 rounded-2xl p-3">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
                           Defesas e Proteções (Divisor /N & Cobertura 0–5)
                         </span>
@@ -3291,7 +3475,7 @@ export const InventoryManager: React.FC<Props> = ({
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] text-white/40 uppercase">Corte (/N)</span>
                             <NumericInput
-                              min={0}
+                              min={2}
                               max={5}
                               value={armorSlashing}
                               onChange={(val) => setArmorSlashing(val)}
@@ -3301,7 +3485,7 @@ export const InventoryManager: React.FC<Props> = ({
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] text-white/40 uppercase">Esmag. (/N)</span>
                             <NumericInput
-                              min={0}
+                              min={2}
                               max={5}
                               value={armorBludgeoning}
                               onChange={(val) => setArmorBludgeoning(val)}
@@ -3311,7 +3495,7 @@ export const InventoryManager: React.FC<Props> = ({
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] text-white/40 uppercase">Perf. (/N)</span>
                             <NumericInput
-                              min={0}
+                              min={2}
                               max={5}
                               value={armorPiercing}
                               onChange={(val) => setArmorPiercing(val)}
@@ -3353,7 +3537,7 @@ export const InventoryManager: React.FC<Props> = ({
 
                   if (kind === 'general') {
                     return (
-                      <div className="flex flex-col gap-2.5 bg-sky-500/[0.04] border border-sky-500/20 rounded-2xl p-3">
+                      <div className="shrink-0 flex flex-col gap-2.5 bg-sky-500/[0.04] border border-sky-500/20 rounded-2xl p-3">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
                           Propriedades de Item Geral / ETC / Miscelânea
                         </span>
@@ -3383,7 +3567,7 @@ export const InventoryManager: React.FC<Props> = ({
                           </div>
                         </div>
                         <div className="flex flex-col gap-1">
-                          <span className="text-[9px] text-white/50 uppercase font-semibold">Efeito / Utilidade</span>
+                          <span className="text-[9px] text-white/50 uppercase font-semibold">Efeito / Utilidade Física</span>
                           <input
                             type="text"
                             value={newItemExtras}
@@ -3397,31 +3581,446 @@ export const InventoryManager: React.FC<Props> = ({
                   }
 
                   return (
-                    <div className="flex flex-col gap-1.5 bg-violet-500/[0.04] border border-violet-500/20 rounded-2xl p-3">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
-                        Efeito Místico / Propriedade Arcana
+                    <div className="shrink-0 flex flex-col gap-1.5 bg-sky-500/[0.04] border border-sky-500/20 rounded-2xl p-3">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                        Propriedade Estrutural / Utilidade do Acessório
                       </span>
                       <input
                         type="text"
                         value={newItemExtras}
                         onChange={(e) => setNewItemExtras(e.target.value)}
-                        placeholder="Vazio"
+                        placeholder="Ex: +1 Precisão condicional, foco ritual..."
                         className="bg-black/60 border border-white/10 rounded-xl p-2 text-slate-200 focus:outline-none"
                       />
                     </div>
                   );
                 })()}
 
-                {/* DESCRIÇÃO / NOTAS EXTRAS */}
-                <div className="flex flex-col gap-1">
+                {/* 6. CAMPO DEDICADO DE EFEITO MÁGICO / ENCANTAMENTO */}
+                <div className="shrink-0 flex flex-col gap-1.5 bg-violet-500/[0.06] border border-violet-500/25 rounded-2xl p-3">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+                    <Sparkles size={13} className="text-violet-400" />
+                    <span>Efeito Mágico / Encantamento (Opcional)</span>
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={newItemMagicalEffect}
+                    onChange={(e) => setNewItemMagicalEffect(e.target.value)}
+                    placeholder="Ex: Runas de fogo (+1d4 ígneo 1x/cena), absorve 1 magia por descanso, brilha perto de mortos-vivos..."
+                    className="bg-black/60 border border-violet-500/25 rounded-xl p-2.5 text-slate-100 placeholder:text-white/30 focus:outline-none focus:border-violet-400"
+                  />
+                </div>
+
+                {/* 7. DESCRIÇÃO / NOTAS EXTRAS */}
+                <div className="shrink-0 flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Descrição / Histórico</label>
                   <textarea
                     rows={2}
                     value={newItemDesc}
                     onChange={(e) => setNewItemDesc(e.target.value)}
-                    placeholder="Vazio"
+                    placeholder="História, aparência ou anotações do item..."
                     className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none"
                   />
+                </div>
+
+                {/* 8. CALCULADORA DE PA & RARIDADE (AO FINAL, POLIDA E COMPLETA) */}
+                <div className="shrink-0 flex flex-col gap-3 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4 relative overflow-hidden">
+                  <div className="absolute -top-8 -right-8 w-36 h-36 bg-amber-500/10 rounded-full blur-[45px] pointer-events-none" />
+
+                  {/* Cabeçalho da Calculadora */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 relative z-10">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles size={14} className="text-amber-400 shrink-0" />
+                      <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
+                        Calculadora de PA & Raridade:
+                      </span>
+                      <span className={`text-xs font-extrabold ${ITEM_RARITIES[newItemStars].text}`}>
+                        {ITEM_RARITIES[newItemStars].starSymbol} {ITEM_RARITIES[newItemStars].name}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPaQuickTable(true)}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/45 text-[10px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm"
+                      title="Ver Tabela Completa de Regras e Tetos de PA"
+                    >
+                      <Hammer size={12} />
+                      <span>Tabela de PA</span>
+                    </button>
+                  </div>
+
+                  {/* Seletor de Meta de PA + Qualidade (1★ a 9★) */}
+                  <div className="flex flex-col gap-2 bg-black/50 border border-white/10 rounded-xl p-2.5 relative z-10">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-white/75 font-semibold">
+                        Meta de PA (Ponto Zero = 3★):
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cur = Number(newItemPaSpent) || 0;
+                            const next = Math.max(-10, cur - 1);
+                            setNewItemPaSpent(next);
+                            setNewItemStars(resolveItemRarityByPA(next).stars);
+                          }}
+                          className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer"
+                        >
+                          -
+                        </button>
+                        <NumericInput
+                          min={-10}
+                          max={60}
+                          allowNegative
+                          value={newItemPaSpent}
+                          onChange={(val) => {
+                            setNewItemPaSpent(val);
+                            setNewItemStars(resolveItemRarityByPA(val).stars);
+                          }}
+                          className="w-16 bg-black border border-amber-500/40 rounded-lg p-1 text-center font-mono font-bold text-amber-300 text-xs focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cur = Number(newItemPaSpent) || 0;
+                            const next = Math.min(60, cur + 1);
+                            setNewItemPaSpent(next);
+                            setNewItemStars(resolveItemRarityByPA(next).stars);
+                          }}
+                          className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Grid de Estrelas 1★ a 9★ */}
+                    <div className="grid grid-cols-3 sm:grid-cols-9 gap-1">
+                      {ITEM_RARITY_LIST.map((r) => {
+                        const isSelected = newItemStars === r.stars;
+                        const budget = getItemCraftingBudget(r.stars);
+                        return (
+                          <button
+                            key={r.stars}
+                            type="button"
+                            onClick={() => {
+                              setNewItemStars(r.stars);
+                              setNewItemPaSpent(budget.pa);
+                            }}
+                            className={`p-1.5 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
+                              isSelected
+                                ? `${r.bgGlow} ${r.border} ${r.text} shadow-sm ring-1 ring-amber-400/60`
+                                : 'bg-white/[0.02] border-white/5 text-white/45 hover:text-white hover:bg-white/5'
+                            }`}
+                            title={`${r.starSymbol} ${r.name} (${budget.pa > 0 ? `+${budget.pa}` : budget.pa} PA)`}
+                          >
+                            <span className="font-mono font-bold text-[11px] leading-tight">{r.starSymbol}</span>
+                            <span className="text-[9px] font-mono opacity-75 leading-tight">{budget.pa > 0 ? `+${budget.pa}` : budget.pa}PA</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Aleatorizador Matemático + Opções de PA Mágico / Reduções */}
+                  <div className="flex flex-col gap-2 bg-black/50 border border-amber-500/20 rounded-xl p-2.5 relative z-10">
+                    <button
+                      type="button"
+                      onClick={handleRandomizeProperties}
+                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500/25 via-amber-500/35 to-yellow-500/25 hover:from-amber-500/35 hover:to-yellow-500/35 border border-amber-400/60 text-amber-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99] shadow-sm"
+                    >
+                      <Shuffle size={14} className="text-amber-300" />
+                      <span>
+                        Aleatorizar Propriedades para {(Number(newItemPaSpent) || 0) > 0 ? `+${newItemPaSpent}` : newItemPaSpent} PA
+                      </span>
+                    </button>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                      <label className="flex items-center gap-1.5 text-white/75 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={ignoreMagicInPA}
+                          onChange={(e) => setIgnoreMagicInPA(e.target.checked)}
+                          className="rounded text-violet-400 focus:ring-0 cursor-pointer"
+                        />
+                        <span>Ignorar efeito mágico no PA</span>
+                      </label>
+
+                      <label className="flex items-center gap-1.5 text-white/75 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={allowDrawbacksInRandomizer}
+                          onChange={(e) => setAllowDrawbacksInRandomizer(e.target.checked)}
+                          className="rounded text-amber-400 focus:ring-0 cursor-pointer"
+                        />
+                        <span>Permitir reduções (-PA)</span>
+                      </label>
+                    </div>
+
+                    {!ignoreMagicInPA && (
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+                        <span className="text-[10px] text-violet-300 font-semibold">
+                          PA reservado p/ Efeito Mágico:
+                        </span>
+                        <NumericInput
+                          min={0}
+                          max={40}
+                          value={magicPaReserve}
+                          onChange={(val) => setMagicPaReserve(val)}
+                          className="w-16 bg-black/70 border border-violet-500/40 rounded-lg p-1 text-center font-mono text-violet-300 text-xs focus:outline-none"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Resumo ao Vivo da Matemática V2 */}
+                  <div className="grid grid-cols-3 gap-2 bg-black/60 border border-white/10 rounded-xl p-2.5 text-center font-mono relative z-10">
+                    <div className="flex flex-col">
+                      <span className="text-[9px] text-white/45 uppercase">PA Atual (Build)</span>
+                      <strong className="text-xs text-amber-300">
+                        {paCalcState.totalNetPA > 0 ? `+${paCalcState.totalNetPA}` : paCalcState.totalNetPA} PA
+                      </strong>
+                    </div>
+                    <div className="flex flex-col border-x border-white/10">
+                      <span className="text-[9px] text-white/45 uppercase">Diferença p/ Meta</span>
+                      <strong
+                        className={`text-xs ${
+                          paCalcState.diffFromTarget === 0
+                            ? 'text-emerald-300'
+                            : paCalcState.diffFromTarget > 0
+                              ? 'text-rose-300'
+                              : 'text-sky-300'
+                        }`}
+                      >
+                        {paCalcState.diffFromTarget === 0
+                          ? 'Exato (0)'
+                          : paCalcState.diffFromTarget > 0
+                            ? `+${paCalcState.diffFromTarget} PA`
+                            : `${paCalcState.diffFromTarget} PA`}
+                      </strong>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[9px] text-white/45 uppercase">Qualidade Real</span>
+                      <strong className={`text-xs ${ITEM_RARITIES[paCalcState.resolvedQuality.stars].text}`}>
+                        {paCalcState.resolvedQuality.starSymbol}
+                      </strong>
+                    </div>
+                  </div>
+
+                  {paCalcState.breakdown.overDrawbackLimit && (
+                    <div className="text-[10px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-2.5 py-1.5 relative z-10">
+                      Atenção V2: Créditos por reduções ({paCalcState.breakdown.creditPA} PA) excedem o teto permitido (-{paCalcState.breakdown.maxAllowedCredit} PA).
+                    </div>
+                  )}
+
+                  {/* Ajustes Mínimos (Tweaks +/-) */}
+                  <div className="flex flex-col gap-2 bg-black/45 border border-white/10 rounded-xl p-2.5 relative z-10">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/70">
+                        Ajustes Mínimos (Tweaks +/-)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => applyPresetTemplate(
+                          EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey)?.presetTemplates[0] ||
+                          EQUIPMENT_CATEGORIES[0].presetTemplates[0]
+                        )}
+                        className="text-[10px] text-white/45 hover:text-amber-300 underline cursor-pointer"
+                      >
+                        Resetar Base 3★
+                      </button>
+                    </div>
+
+                    {paCalcState.kind === 'weapon' && (
+                      <div className="flex flex-col gap-2 text-[10px]">
+                        {/* Tweaks Estocada */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Est.Dado</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponThrustDmg(d => stepFormulaDie(d, -1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-amber-300 w-8 text-center">{DICE_STEPS[parseDamageFormula(weaponThrustDmg).dieIndex]}</span>
+                              <button type="button" onClick={() => setWeaponThrustDmg(d => stepFormulaDie(d, 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Est.Fixo</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponThrustDmg(d => stepFormulaFlat(d, -1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-amber-300 w-6 text-center">{parseDamageFormula(weaponThrustDmg).flatBonus >= 0 ? `+${parseDamageFormula(weaponThrustDmg).flatBonus}` : parseDamageFormula(weaponThrustDmg).flatBonus}</span>
+                              <button type="button" onClick={() => setWeaponThrustDmg(d => stepFormulaFlat(d, 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Est.AP</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponThrustAP(v => Math.max(1, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-cyan-300 w-5 text-center">{weaponThrustAP}</span>
+                              <button type="button" onClick={() => setWeaponThrustAP(v => Math.min(12, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Est.Prec</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponThrustPre(v => Math.max(-3, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-emerald-300 w-6 text-center">{weaponThrustPre >= 0 ? `+${weaponThrustPre}` : weaponThrustPre}</span>
+                              <button type="button" onClick={() => setWeaponThrustPre(v => Math.min(6, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Tweaks Golpe */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Glp.Dado</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponSwingDmg(d => stepFormulaDie(d, -1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-amber-300 w-8 text-center">{DICE_STEPS[parseDamageFormula(weaponSwingDmg).dieIndex]}</span>
+                              <button type="button" onClick={() => setWeaponSwingDmg(d => stepFormulaDie(d, 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Glp.Fixo</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponSwingDmg(d => stepFormulaFlat(d, -1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-amber-300 w-6 text-center">{parseDamageFormula(weaponSwingDmg).flatBonus >= 0 ? `+${parseDamageFormula(weaponSwingDmg).flatBonus}` : parseDamageFormula(weaponSwingDmg).flatBonus}</span>
+                              <button type="button" onClick={() => setWeaponSwingDmg(d => stepFormulaFlat(d, 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Glp.AP</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponSwingAP(v => Math.max(1, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-cyan-300 w-5 text-center">{weaponSwingAP}</span>
+                              <button type="button" onClick={() => setWeaponSwingAP(v => Math.min(12, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Glp.Prec</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponSwingPre(v => Math.max(-3, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-emerald-300 w-6 text-center">{weaponSwingPre >= 0 ? `+${weaponSwingPre}` : weaponSwingPre}</span>
+                              <button type="button" onClick={() => setWeaponSwingPre(v => Math.min(6, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Tweaks Gerais da Arma */}
+                        <div className="grid grid-cols-3 gap-1.5 bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Alc.</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponReach(r => stepReachString(r, -1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-amber-300">{weaponReach}</span>
+                              <button type="button" onClick={() => setWeaponReach(r => stepReachString(r, 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Res.</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponResistance(v => Math.max(1, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                              <span className="font-mono text-emerald-300">{weaponResistance}</span>
+                              <button type="button" onClick={() => setWeaponResistance(v => v + 1)} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-white/55">Dur.</span>
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setWeaponDurability(v => Math.max(2, v - 2))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-2</button>
+                              <span className="font-mono text-cyan-300">{weaponDurability}</span>
+                              <button type="button" onClick={() => setWeaponDurability(v => v + 2)} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+2</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {paCalcState.kind === 'armor' && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10px]">
+                        <div className="flex items-center justify-between bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <span className="text-white/55">Corte</span>
+                          <div className="flex items-center gap-1">
+                            <button type="button" onClick={() => setArmorSlashing(v => Math.min(5, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                            <span className="font-mono text-cyan-300">/{armorSlashing}</span>
+                            <button type="button" onClick={() => setArmorSlashing(v => Math.max(2, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <span className="text-white/55">Esmag.</span>
+                          <div className="flex items-center gap-1">
+                            <button type="button" onClick={() => setArmorBludgeoning(v => Math.min(5, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                            <span className="font-mono text-cyan-300">/{armorBludgeoning}</span>
+                            <button type="button" onClick={() => setArmorBludgeoning(v => Math.max(2, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <span className="text-white/55">Perf.</span>
+                          <div className="flex items-center gap-1">
+                            <button type="button" onClick={() => setArmorPiercing(v => Math.min(5, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                            <span className="font-mono text-cyan-300">/{armorPiercing}</span>
+                            <button type="button" onClick={() => setArmorPiercing(v => Math.max(2, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <span className="text-white/55">Cob.</span>
+                          <div className="flex items-center gap-1">
+                            <button type="button" onClick={() => setArmorCoverage(v => Math.max(0, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                            <span className="font-mono text-amber-300">{armorCoverage}</span>
+                            <button type="button" onClick={() => setArmorCoverage(v => Math.min(5, v + 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <span className="text-white/55">Res.</span>
+                          <div className="flex items-center gap-1">
+                            <button type="button" onClick={() => setArmorResistance(v => Math.max(1, v - 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                            <span className="font-mono text-emerald-300">{armorResistance}</span>
+                            <button type="button" onClick={() => setArmorResistance(v => v + 1)} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <span className="text-white/55">Dur.</span>
+                          <div className="flex items-center gap-1">
+                            <button type="button" onClick={() => setArmorDurability(v => Math.max(2, v - 2))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-2</button>
+                            <span className="font-mono text-slate-200">{armorDurability}</span>
+                            <button type="button" onClick={() => setArmorDurability(v => v + 2)} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+2</button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {(paCalcState.kind === 'accessory' || paCalcState.kind === 'general') && (
+                      <div className="flex flex-col gap-2 text-[10px]">
+                        <div className="flex flex-wrap gap-1">
+                          {ACCESSORY_UTIL_PROPERTIES.slice(0, 6).map(prop => (
+                            <button
+                              key={prop.id}
+                              type="button"
+                              onClick={() => {
+                                setNewItemExtras(prev => prev ? `${prev} + ${prop.text}` : prop.text);
+                                setAccessoryManualPa(v => v + prop.pa);
+                              }}
+                              className="px-2 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/40 text-white/75 hover:text-amber-200 transition-colors cursor-pointer"
+                            >
+                              + {prop.label} ({prop.pa}PA)
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-between bg-white/[0.02] p-2 rounded-lg border border-white/5">
+                          <span className="text-white/60">Ajuste Manual de PA do Item:</span>
+                          <div className="flex items-center gap-1.5">
+                            <button type="button" onClick={() => setAccessoryManualPa(v => Math.max(-10, v - 1))} className="w-6 h-6 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
+                            <span className="font-mono font-bold text-amber-300 w-10 text-center">{accessoryManualPa > 0 ? `+${accessoryManualPa}` : accessoryManualPa}</span>
+                            <button type="button" onClick={() => setAccessoryManualPa(v => Math.min(50, v + 1))} className="w-6 h-6 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="text-[10px] text-white/55 italic px-1 leading-relaxed relative z-10">
+                    <strong>{ITEM_RARITIES[newItemStars].name}</strong>: "{ITEM_RARITIES[newItemStars].description}"
+                  </p>
                 </div>
               </div>
 
@@ -3439,7 +4038,13 @@ export const InventoryManager: React.FC<Props> = ({
                   className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer flex items-center gap-1.5"
                 >
                   <Check size={16} />
-                  <span>Salvar Item</span>
+                  <span>
+                    {newItemDestination === 'stored'
+                      ? 'Salvar no Depósito'
+                      : newItemDestination === 'equipped'
+                        ? 'Salvar e Equipar'
+                        : 'Salvar Item'}
+                  </span>
                 </button>
               </div>
             </form>
@@ -3858,7 +4463,7 @@ export const InventoryManager: React.FC<Props> = ({
 
             <form onSubmit={handleSaveEditedItem} className="flex-1 min-h-0 flex flex-col overflow-hidden text-xs">
               <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar">
-                <div className="flex flex-col gap-1">
+                <div className="shrink-0 flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Nome do Item</label>
                   <input
                     type="text"
@@ -3869,7 +4474,7 @@ export const InventoryManager: React.FC<Props> = ({
                   />
                 </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="shrink-0 grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Espaço no Corpo</label>
                   <select
@@ -3895,7 +4500,7 @@ export const InventoryManager: React.FC<Props> = ({
               </div>
 
               {editingItem.category === 'general' && (
-                <div className="flex flex-col gap-1">
+                <div className="shrink-0 flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Classificação (ETC / Suprimentos)</label>
                   <select
                     value={editingItem.itemType || 'misc'}
@@ -3912,7 +4517,7 @@ export const InventoryManager: React.FC<Props> = ({
               )}
 
               {'quantity' in editingItem && typeof editingItem.quantity === 'number' && (
-                <div className="flex flex-col gap-1">
+                <div className="shrink-0 flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Quantidade</label>
                   <NumericInput
                     min={1}
@@ -3925,7 +4530,7 @@ export const InventoryManager: React.FC<Props> = ({
 
               {/* Detalhes específicos de Arma */}
               {editingItem.category === 'weapon' && (
-                <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-black/40 border border-white/10">
+                <div className="shrink-0 flex flex-col gap-2.5 p-3 rounded-xl bg-black/40 border border-white/10">
                   <span className="font-bold text-amber-400 text-xs">Ataques e Atributos da Arma:</span>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="flex flex-col gap-1">
@@ -3994,7 +4599,7 @@ export const InventoryManager: React.FC<Props> = ({
 
               {/* Detalhes de Armadura */}
               {editingItem.category === 'armor' && (
-                <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-black/40 border border-white/10">
+                <div className="shrink-0 flex flex-col gap-2.5 p-3 rounded-xl bg-black/40 border border-white/10">
                   <span className="font-bold text-cyan-400 text-xs">Proteção da Armadura:</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
@@ -4064,8 +4669,23 @@ export const InventoryManager: React.FC<Props> = ({
                 </div>
               )}
 
+              {/* Efeito Mágico */}
+              <div className="shrink-0 flex flex-col gap-1.5 bg-violet-500/[0.06] border border-violet-500/25 rounded-2xl p-3">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+                  <Sparkles size={13} className="text-violet-400" />
+                  <span>Efeito Mágico / Encantamento</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={editingItem.magicalEffect || ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, magicalEffect: e.target.value })}
+                  placeholder="Ex: Runas elementais, cargas arcanas, encantamentos..."
+                  className="bg-black/50 border border-violet-500/25 rounded-xl p-2 text-slate-100 placeholder:text-white/30 focus:outline-none focus:border-violet-400"
+                />
+              </div>
+
               {/* Descrição */}
-              <div className="flex flex-col gap-1">
+              <div className="shrink-0 flex flex-col gap-1">
                 <label className="text-[11px] font-bold text-white/60">Descrição / Notas</label>
                 <textarea
                   rows={2}
