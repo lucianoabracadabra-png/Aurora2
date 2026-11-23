@@ -1,4 +1,4 @@
-import { processAuroraChat } from '../_auroraEngine';
+import { processAuroraChat } from '../_auroraEngine.js';
 
 function parseBody(body: any) {
   if (!body) return {};

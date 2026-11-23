@@ -9,7 +9,7 @@ import {
   processAuroraChat,
   processForgeAbility,
   processSuggestAbilityFields,
-} from './api/_auroraEngine';
+} from './api/_auroraEngine.js';
 
 dotenv.config();
 

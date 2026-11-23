@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from '@google/genai';
-import { AURORA_TOOL_DEFINITIONS } from '../src/utils/auroraToolDefinitions';
+import { AURORA_TOOL_DEFINITIONS } from './_auroraToolDefinitions.js';
 
 function convertToGeminiType(typeStr: string): Type {
   switch (typeStr?.toLowerCase()) {

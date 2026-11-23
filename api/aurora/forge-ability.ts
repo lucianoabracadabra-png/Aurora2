@@ -1,4 +1,4 @@
-import { processForgeAbility } from '../_auroraEngine';
+import { processForgeAbility } from '../_auroraEngine.js';
 
 function parseBody(body: any) {
   if (!body) return {};

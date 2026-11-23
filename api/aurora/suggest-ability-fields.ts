@@ -1,4 +1,4 @@
-import { processSuggestAbilityFields } from '../_auroraEngine';
+import { processSuggestAbilityFields } from '../_auroraEngine.js';
 
 function parseBody(body: any) {
   if (!body) return {};
