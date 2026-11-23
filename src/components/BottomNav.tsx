@@ -22,26 +22,30 @@ const STATS_STEP_THEMES = [
   {
     label: 'Físico',
     activeClass:
-      'bg-rose-500/20 text-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.45)] border-rose-400/45',
-    dotClass: 'bg-rose-300 shadow-[0_0_6px_rgba(253,164,175,0.9)]',
+      'bg-rose-500/20 text-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.4)] border-transparent',
+    ringStroke: '#fb7185',
+    ringGlow: 'rgba(244,63,94,0.85)',
   },
   {
     label: 'Mental',
     activeClass:
-      'bg-cyan-500/20 text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.45)] border-cyan-400/45',
-    dotClass: 'bg-cyan-300 shadow-[0_0_6px_rgba(103,232,249,0.9)]',
+      'bg-cyan-500/20 text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.4)] border-transparent',
+    ringStroke: '#22d3ee',
+    ringGlow: 'rgba(34,211,238,0.85)',
   },
   {
     label: 'Social',
     activeClass:
-      'bg-emerald-500/20 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.45)] border-emerald-400/45',
-    dotClass: 'bg-emerald-300 shadow-[0_0_6px_rgba(110,231,183,0.9)]',
+      'bg-emerald-500/20 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.4)] border-transparent',
+    ringStroke: '#34d399',
+    ringGlow: 'rgba(16,185,129,0.85)',
   },
   {
     label: 'Natureza & Pontos de Vida',
     activeClass:
-      'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.45)] border-violet-400/45',
-    dotClass: 'bg-violet-300 shadow-[0_0_6px_rgba(196,181,253,0.9)]',
+      'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)] border-transparent',
+    ringStroke: '#a78bfa',
+    ringGlow: 'rgba(167,139,250,0.85)',
   },
 ] as const;
 
@@ -57,24 +61,73 @@ const INVENTORY_STEP_LABELS = [
   'Armazém',
 ];
 
-const StepDots: React.FC<{
+function polarToCartesian(cx: number, cy: number, radius: number, angleInDegrees: number) {
+  const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
+  return {
+    x: cx + radius * Math.cos(angleInRadians),
+    y: cy + radius * Math.sin(angleInRadians),
+  };
+}
+
+function describeArc(cx: number, cy: number, radius: number, startAngle: number, endAngle: number) {
+  const start = polarToCartesian(cx, cy, radius, endAngle);
+  const end = polarToCartesian(cx, cy, radius, startAngle);
+  const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+  return ['M', start.x, start.y, 'A', radius, radius, 0, largeArcFlag, 0, end.x, end.y].join(' ');
+}
+
+/**
+ * Xbox 360 Ring-of-Light style segmented border ring around circular switch buttons.
+ */
+const RingOfLight: React.FC<{
   count: number;
   activeIndex: number;
-  activeDotClass: string;
-}> = ({ count, activeIndex, activeDotClass }) => (
-  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-[3px] pointer-events-none">
-    {Array.from({ length: count }).map((_, idx) => (
-      <span
-        key={idx}
-        className={`rounded-full transition-all duration-200 ${
-          idx === activeIndex
-            ? `w-1.5 h-1 ${activeDotClass}`
-            : 'w-1 h-1 bg-white/30'
-        }`}
-      />
-    ))}
-  </span>
-);
+  isTabActive: boolean;
+  strokeColor: string;
+  glowColor: string;
+}> = ({ count, activeIndex, isTabActive, strokeColor, glowColor }) => {
+  const cx = 24;
+  const cy = 24;
+  const r = 21.25;
+  const gapDeg = count === 4 ? 22 : 24;
+  const spanDeg = (360 - count * gapDeg) / count;
+  // Offset so 4 quadrants mirror the classic X360 diagonal split (Top-Right, Bottom-Right, Bottom-Left, Top-Left)
+  const baseOffset = gapDeg / 2;
+
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="pointer-events-none absolute -inset-[2px] w-[calc(100%+4px)] h-[calc(100%+4px)] overflow-visible"
+      aria-hidden="true"
+    >
+      {Array.from({ length: count }).map((_, idx) => {
+        const startAngle = baseOffset + idx * (spanDeg + gapDeg);
+        const endAngle = startAngle + spanDeg;
+        const isLit = isTabActive && idx === activeIndex;
+        const d = describeArc(cx, cy, r, startAngle, endAngle);
+
+        return (
+          <path
+            key={idx}
+            d={d}
+            fill="none"
+            stroke={isLit ? strokeColor : isTabActive ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)'}
+            strokeWidth={isLit ? 2.75 : 1.75}
+            strokeLinecap="round"
+            style={
+              isLit
+                ? {
+                    filter: `drop-shadow(0 0 4px ${glowColor})`,
+                    transition: 'stroke 220ms ease, stroke-width 220ms ease, filter 220ms ease',
+                  }
+                : { transition: 'stroke 220ms ease, stroke-width 220ms ease' }
+            }
+          />
+        );
+      })}
+    </svg>
+  );
+};
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
@@ -101,80 +154,86 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         </div>
       )}
 
-      <div className="flex items-center gap-1.5">
-        {/* 1º Menu: Perfil (Identidade -> Vantagens & Personalidade -> Domínios & Spiritus) */}
+      <div className="flex items-center gap-2">
+        {/* 1º Menu: Perfil (3 quadrantes — Identidade -> Vantagens & Personalidade -> Domínios & Spiritus) */}
         <button
           type="button"
           onClick={() => onSelectTab('profile')}
-          className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border ${
+          className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
             activeTab === 'profile'
-              ? 'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)] border-violet-400/40'
-              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border-transparent'
+              ? 'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.35)]'
+              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
           }`}
           title={`Perfil: ${PROFILE_STEP_LABELS[subSteps.profile % 3]} (clique para alternar)`}
           aria-label="Perfil"
         >
-          <User
-            size={18}
-            className={`${activeTab === 'profile' ? 'drop-shadow-[0_0_8px_currentColor] -translate-y-0.5' : ''} transition-transform`}
-          />
           {activeTab === 'profile' && (
-            <StepDots
+            <RingOfLight
               count={3}
               activeIndex={subSteps.profile % 3}
-              activeDotClass="bg-violet-300 shadow-[0_0_6px_rgba(196,181,253,0.9)]"
+              isTabActive={true}
+              strokeColor="#c4b5fd"
+              glowColor="rgba(167,139,250,0.9)"
             />
           )}
+          <User
+            size={18}
+            className={`${activeTab === 'profile' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
+          />
         </button>
 
-        {/* 2º Menu: Atributos & Saúde (Físico -> Mental -> Social -> Natureza & PV) */}
+        {/* 2º Menu: Atributos & Saúde (4 quadrantes Xbox 360 — Físico -> Mental -> Social -> Natureza & PV) */}
         <button
           type="button"
           onClick={() => onSelectTab('stats')}
-          className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border ${
+          className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
             activeTab === 'stats'
               ? statsTheme.activeClass
-              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border-transparent'
+              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
           }`}
           title={`Atributos: ${statsTheme.label} (clique para alternar)`}
           aria-label="Atributos"
         >
-          <ScrollText
-            size={18}
-            className={`${activeTab === 'stats' ? 'drop-shadow-[0_0_8px_currentColor] -translate-y-0.5' : ''} transition-transform`}
-          />
           {activeTab === 'stats' && (
-            <StepDots
+            <RingOfLight
               count={4}
               activeIndex={subSteps.stats % 4}
-              activeDotClass={statsTheme.dotClass}
+              isTabActive={true}
+              strokeColor={statsTheme.ringStroke}
+              glowColor={statsTheme.ringGlow}
             />
           )}
+          <ScrollText
+            size={18}
+            className={`${activeTab === 'stats' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
+          />
         </button>
 
-        {/* 3º Menu: Mochila (Equipamentos -> Riquezas & Mochila -> Armazém) */}
+        {/* 3º Menu: Mochila (3 quadrantes — Equipamentos -> Riquezas & Mochila -> Armazém) */}
         <button
           type="button"
           onClick={() => onSelectTab('inventory')}
-          className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border ${
+          className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
             activeTab === 'inventory'
-              ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)] border-amber-400/40'
-              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border-transparent'
+              ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]'
+              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
           }`}
           title={`Mochila: ${INVENTORY_STEP_LABELS[subSteps.inventory % 3]} (clique para alternar)`}
           aria-label="Inventário"
         >
-          <Backpack
-            size={18}
-            className={`${activeTab === 'inventory' ? 'drop-shadow-[0_0_8px_currentColor] -translate-y-0.5' : ''} transition-transform`}
-          />
           {activeTab === 'inventory' && (
-            <StepDots
+            <RingOfLight
               count={3}
               activeIndex={subSteps.inventory % 3}
-              activeDotClass="bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.9)]"
+              isTabActive={true}
+              strokeColor="#fcd34d"
+              glowColor="rgba(245,158,11,0.9)"
             />
           )}
+          <Backpack
+            size={18}
+            className={`${activeTab === 'inventory' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
+          />
         </button>
 
         {/* 4º Menu: Habilidades Especiais */}
@@ -183,7 +242,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           onClick={() => onSelectTab('magic')}
           className={`flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border ${
             activeTab === 'magic'
-              ? 'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)] border-fuchsia-400/40'
+              ? 'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)] border-fuchsia-400/50'
               : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border-transparent'
           }`}
           title="Habilidades & Magia"

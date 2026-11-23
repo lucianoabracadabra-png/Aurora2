@@ -463,7 +463,7 @@ export const AURORA_TOOL_DEFINITIONS = [
   {
     name: 'manage_inventory_item',
     description:
-      'Adiciona, remove, equipa/desequipa ou ajusta a quantidade de armas, armaduras, projéteis, acessórios ou itens gerais/ETC. Para criação de novos equipamentos, siga estritamente o sistema Bruxo V2.0 (1★=-4 PA, 2★=-2 PA, 3★ Comum=0 PA base, 4★=+4 PA ... 9★ Mítico=+40 PA) e custos marginais.',
+      'Adiciona, remove, equipa/desequipa ou ajusta a quantidade de armas, armaduras, projéteis, acessórios ou itens gerais/ETC. Para criação de novos equipamentos, siga estritamente o sistema Bruxo V2.0 (1★=-4 PA, 2★=-2 PA, 3★ Comum=0 PA base, 4★=+4 PA ... 9★ Mítico=+40 PA). Nunca envie texto como "Alcance 2" em campos numéricos.',
     parameters: {
       type: 'object',
       properties: {
@@ -483,11 +483,20 @@ export const AURORA_TOOL_DEFINITIONS = [
         },
         stars: {
           type: 'number',
-          description: 'Qualidade em estrelas (1 a 9; 3★ é o padrão comum com 0 PA).',
+          description: 'Qualidade numérica em estrelas (1 a 9; 3★ é o padrão comum com 0 PA).',
         },
         quantity: {
           type: 'number',
-          description: 'Quantidade do item.',
+          description: 'Quantidade numérica do item.',
+        },
+        weight: {
+          type: 'number',
+          description: 'Peso narrativo numérico em gramas (ex: 1500 para 1,5 kg).',
+        },
+        mechanicalWeight: {
+          type: 'string',
+          enum: ['leve', 'medio', 'pesado'],
+          description: 'Peso mecânico de regras: "leve", "medio" ou "pesado".',
         },
         description: {
           type: 'string',
@@ -496,7 +505,13 @@ export const AURORA_TOOL_DEFINITIONS = [
         slot: {
           type: 'string',
           description:
-            'Slot de equipamento (main_hand, off_hand, head, shoulders, chest, wrist, hands, waist, legs, feet, neck, back, finger, trinket, etc_1, etc_2, etc_3, etc_4).',
+            'Slot principal de equipamento (main_hand, off_hand, head, shoulders, chest, wrist, hands, waist, legs, feet, neck, back, finger, trinket, etc_1, etc_2, etc_3, etc_4).',
+        },
+        slots: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Lista de múltiplos slots ocupados ao equipar (ex: ["legs", "feet"] para grevas, ["main_hand", "off_hand"] para arma de 2 mãos).',
         },
         magicalEffect: {
           type: 'string',
@@ -504,40 +519,87 @@ export const AURORA_TOOL_DEFINITIONS = [
         },
         damage: {
           type: 'string',
-          description: 'Fórmula de dano final calibrada para arma ou projétil (ex: "1d8+1", "1d6", "2d6").',
+          description: 'Fórmula de dano genérica se usar ataque único ou projétil (ex: "1d8+1", "1d6").',
         },
         ap: {
           type: 'number',
           description:
-            'Custo de AP do golpe (ex: 5 para leve, 6 para médio, 7 para pesado, com devidas reduções compradas via PA).',
+            'Custo numérico de AP do ataque (ex: 5 para leve, 6 para médio, 7 para pesado; mínimo 1).',
         },
         precision: {
           type: 'number',
-          description: 'Bônus de precisão da arma (respeitando o teto de precisão do nível).',
+          description: 'Bônus numérico de precisão da arma ou projétil (ex: 0, 1, 2).',
+        },
+        thrustDamage: {
+          type: 'string',
+          description: 'Fórmula de dano exclusiva do modo Estocada (ex: "1d6").',
+        },
+        thrustType: {
+          type: 'string',
+          enum: ['per', 'cor', 'esm'],
+          description: 'Tipo de dano da Estocada ("per", "cor" ou "esm").',
+        },
+        thrustAp: {
+          type: 'number',
+          description: 'AP numérico da Estocada.',
+        },
+        thrustPrecision: {
+          type: 'number',
+          description: 'Precisão numérica da Estocada.',
+        },
+        swingDamage: {
+          type: 'string',
+          description: 'Fórmula de dano exclusiva do modo Balanço (ex: "1d8+1").',
+        },
+        swingType: {
+          type: 'string',
+          enum: ['per', 'cor', 'esm'],
+          description: 'Tipo de dano do Balanço ("cor", "esm" ou "per").',
+        },
+        swingAp: {
+          type: 'number',
+          description: 'AP numérico do Balanço.',
+        },
+        swingPrecision: {
+          type: 'number',
+          description: 'Precisão numérica do Balanço.',
+        },
+        reach: {
+          type: 'number',
+          description:
+            'Alcance estritamente numérico em unidades/metros (ex: 0 para adagas, 2 para espadas, 25 para arcos). NÃO envie texto como "Alcance 2".',
         },
         range: {
           type: 'number',
-          description: 'Alcance do golpe em metros/níveis (padrão 2 para espadas, 1 para adagas, 3-4 para lanças/arcos).',
-        },
-        reach: {
-          type: 'string',
-          description: 'Alcance descritivo (ex: "Alcance 2", "Curto", "Médio", "Longo").',
+          description: 'Alias numérico opcional de alcance em metros/níveis.',
         },
         coverage: {
           type: 'number',
-          description: 'Porcentagem de cobertura de armadura (ex: 50, 60, 80).',
+          description: 'Nível numérico de cobertura da armadura de 0 a 5 (ex: 2 acolchoada, 4 malha, 5 placas fechadas).',
         },
         resistance: {
           type: 'number',
-          description: 'Resistência estrutural de armadura.',
+          description: 'Resistência estrutural numérica do item/armadura.',
         },
         durability: {
           type: 'number',
-          description: 'Durabilidade máxima e atual da peça.',
+          description: 'Durabilidade numérica máxima e atual da peça.',
         },
         fraction: {
           type: 'string',
-          description: 'Fração de absorção de dano da armadura (ex: "/5", "/4", "/3", "/2", "Sem Proteção").',
+          description: 'Fração padrão de absorção de dano da armadura (ex: "/5", "/4", "/3", "/2", "Sem Proteção").',
+        },
+        slashing: {
+          type: 'string',
+          description: 'Absorção cortante da armadura (ex: "/2", "/3", "/4", "/5").',
+        },
+        bludgeoning: {
+          type: 'string',
+          description: 'Absorção por esmagamento da armadura (ex: "/3", "/4", "/5").',
+        },
+        piercing: {
+          type: 'string',
+          description: 'Absorção perfurante da armadura (ex: "/2", "/4", "/5").',
         },
       },
       required: ['action', 'name'],
@@ -599,7 +661,153 @@ export const AURORA_TOOL_DEFINITIONS = [
     },
   },
 
-  // 18. RESETAR / ZERAR FICHA LIMPA
+  // 18. TESTE UNIVERSAL E INICIATIVA — RPG BRUXO (23/11/2026)
+  {
+    name: 'roll_skill_check',
+    description:
+      'Executa um Teste Universal oficial do RPG Bruxo (Versão consolidada 23/11/2026) ou Rolagem de Iniciativa lendo automaticamente Atributo e Perícia da ficha. No Teste Universal, rola-se a quantidade de d10 igual à Perícia (1 a 7), soma-se o Atributo (1 a 15) a CADA dado individualmente e compara-se com a Dificuldade (10 é apenas referência de calibração). Natural 10 explode sem limite; 1 natural nos dados-base cancela 1 sucesso (1 em dados explosivos não cancela). Vantagem/Desvantagem adicionam dados e descartam os menores/maiores. Em rollType="initiative", calcula floor((Agilidade+Expressão+Raciocínio)/3) + 2×sucessos(Prontidão d10 >= 7).',
+    parameters: {
+      type: 'object',
+      properties: {
+        rollType: {
+          type: 'string',
+          enum: ['universal', 'initiative'],
+          description: '"universal" (padrão) para Perícia d10 + Atributo >= Dificuldade; "initiative" para calcular Iniciativa completa pela ficha.',
+        },
+        attribute: {
+          type: 'string',
+          description: 'Nome do atributo somado a cada dado (ex: "Destreza", "Força", "Inteligência", "Percepção", "Empatia"). Obrigatório para rollType="universal".',
+        },
+        skill: {
+          type: 'string',
+          description: 'Nome da perícia padrão ou customizada cujo valor define a quantidade de d10 (ex: "Armas Brancas", "Furtividade", "Ocultismo", "Pontaria"). Obrigatório para rollType="universal".',
+        },
+        difficulty: {
+          type: 'number',
+          description: 'Dificuldade definida pelo narrador para cada dado ajustado igualar ou superar (padrão de calibração: 10).',
+        },
+        advantageDice: {
+          type: 'number',
+          description: 'Quantidade de Vantagens (positivo: adiciona +N d10 e descarta os N menores) ou Desvantagens (negativo: adiciona +|N| d10 e descarta os |N| maiores).',
+        },
+        bonusDice: {
+          type: 'number',
+          description: 'Alias opcional para advantageDice (positivo = vantagem, negativo = desvantagem).',
+        },
+        weaponPrecision: {
+          type: 'number',
+          description: 'Precisão base da arma ou ataque (opcional, padrão 0).',
+        },
+        targetCoverage: {
+          type: 'number',
+          description: 'Cobertura do alvo (0 a 5) para verificar se Precisão Total >= Cobertura abre a guarda (opcional).',
+        },
+        reason: {
+          type: 'string',
+          description: 'Descrição curta da ação testada.',
+        },
+      },
+      required: [],
+    },
+  },
+
+  // 19. CONSULTAR REGRAS DO RPG BRUXO (VERSÃO CONSOLIDADA 23/11/2026)
+  {
+    name: 'consult_system_rules',
+    description:
+      'Consulta o compêndio oficial de regras do RPG Bruxo (Versão consolidada — 23/11/2026) e Forja V2.0, separando explicitamente Regras Definidas, Referências de Trabalho e Mecânicas Pendentes. Use sempre que o jogador perguntar sobre regras.',
+    parameters: {
+      type: 'object',
+      properties: {
+        topic: {
+          type: 'string',
+          enum: [
+            'all',
+            'teste_universal',
+            'iniciativa_ap',
+            'defesa',
+            'acertos',
+            'cobertura_precisao',
+            'armaduras',
+            'dano_ferimentos',
+            'desgaste',
+            'folego',
+            'pendentes',
+            'hp_dano',
+            'mana_magia',
+            'combate_ap',
+            'peso',
+            'economia',
+            'forja_pa',
+            'pericias_atributos',
+          ],
+          description: 'Tópico de regra a consultar.',
+        },
+      },
+      required: ['topic'],
+    },
+  },
+
+  // 20. ATIVAR CÉREBRO / MÓDULO ESPECIALIZADO
+  {
+    name: 'activate_brain_module',
+    description:
+      'Ativa sob demanda um módulo especializado de instruções e fórmulas da Aurora ("forja_itens", "forja_habilidades", "narrativa_cenas", "regras_combate", "regras_pendentes", "economia_riquezas") antes de executar tarefas complexas.',
+    parameters: {
+      type: 'object',
+      properties: {
+        module: {
+          type: 'string',
+          enum: [
+            'forja_itens',
+            'forja_habilidades',
+            'narrativa_cenas',
+            'regras_combate',
+            'regras_pendentes',
+            'economia_riquezas',
+          ],
+          description: 'Módulo de conhecimento especializado a carregar.',
+        },
+      },
+      required: ['module'],
+    },
+  },
+
+  // 21. COMPOSIÇÃO DE CENA, NPC OU CONCEITO DE PERSONAGEM (APENAS SOB PEDIDO)
+  {
+    name: 'compose_scene_or_character',
+    description:
+      'Estrutura uma cena, NPC ou conceito de personagem SOMENTE quando o usuário pedir explicitamente para criar/descrever um NPC, cena ou ficha. Nunca use para avançar turnos de campanha por conta própria.',
+    parameters: {
+      type: 'object',
+      properties: {
+        kind: {
+          type: 'string',
+          enum: ['scene', 'npc', 'character_concept'],
+          description: 'Tipo de criação solicitada.',
+        },
+        title: {
+          type: 'string',
+          description: 'Título ou nome da cena, NPC ou personagem.',
+        },
+        summary: {
+          type: 'string',
+          description: 'Descrição estruturada com atmosfera, traços ou gancho solicitado.',
+        },
+        keyStats: {
+          type: 'string',
+          description: 'Atributos, perícias, equipamentos ou métricas sugeridas no Sistema Arcana (opcional).',
+        },
+        hooks: {
+          type: 'string',
+          description: 'Ganchos opcionais ou motivações (sem avançar turno narrativo automático).',
+        },
+      },
+      required: ['kind', 'title', 'summary'],
+    },
+  },
+
+  // 22. RESETAR / ZERAR FICHA LIMPA
   {
     name: 'reset_character_sheet',
     description: 'Zera e limpa todos os campos da ficha de personagem, retornando a um estado limpo inicial.',

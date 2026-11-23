@@ -171,6 +171,22 @@ export function normalizeCharacterData(parsed: any): CharacterData {
     if (!Array.isArray(parsed.inventory.projectiles)) parsed.inventory.projectiles = [];
     if (!Array.isArray(parsed.inventory.accessories)) parsed.inventory.accessories = [];
     if (!Array.isArray(parsed.inventory.generalItems)) parsed.inventory.generalItems = [];
+
+    const enforceStorageExclusion = (items: any[]) =>
+      items.map((it) => {
+        if (!it || typeof it !== 'object') return it;
+        if (it.stored) {
+          return { ...it, equipped: false, slot: undefined, slots: undefined };
+        }
+        return { ...it, stored: false, storageLocation: undefined };
+      });
+
+    parsed.inventory.weapons = enforceStorageExclusion(parsed.inventory.weapons);
+    parsed.inventory.armors = enforceStorageExclusion(parsed.inventory.armors);
+    parsed.inventory.projectiles = enforceStorageExclusion(parsed.inventory.projectiles);
+    parsed.inventory.accessories = enforceStorageExclusion(parsed.inventory.accessories);
+    parsed.inventory.generalItems = enforceStorageExclusion(parsed.inventory.generalItems);
+
     if (!parsed.inventory.currency) {
       parsed.inventory.currency = {
         gold: 0,

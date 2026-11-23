@@ -131,7 +131,7 @@ export function computeWeaponBuildPA(
   addPair(splitCostAndCredit(base.thrustAP - current.thrustAP, V2_MARGINAL_COSTS.arma_acao.ap_menos_1, V2_MARGINAL_COSTS.arma_acao.ap_mais_1_credito));
   addPair(splitCostAndCredit(current.thrustPre - base.thrustPre, V2_MARGINAL_COSTS.arma_acao.precisao_mais_1, V2_MARGINAL_COSTS.arma_acao.precisao_menos_1_credito));
 
-  // Golpe (Swing)
+  // Balanço (Swing)
   const baseSwing = parseDamageFormula(base.swingDmg);
   const curSwing = parseDamageFormula(current.swingDmg);
   addPair(splitCostAndCredit(curSwing.dieIndex - baseSwing.dieIndex, V2_MARGINAL_COSTS.arma_acao.dado_mais_1, V2_MARGINAL_COSTS.arma_acao.dado_menos_1_credito));

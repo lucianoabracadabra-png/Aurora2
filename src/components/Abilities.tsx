@@ -3,9 +3,8 @@ import { Ability, CharacterData } from '../types';
 import { 
   Plus, 
   X, 
-  CheckCircle2, 
+  Eye,
   EyeOff, 
-  SlidersHorizontal, 
   Zap, 
   Trash2, 
   Sparkles, 
@@ -15,16 +14,25 @@ import {
   Copy, 
   ArrowRight,
   Flame,
-  Shield,
-  Layers,
   Info,
-  Sliders,
   Pencil,
-  Loader2
+  Loader2,
+  BookOpen,
+  Tag
 } from 'lucide-react';
 import { Modal } from './ui/Modal';
-import { Button } from './ui/Button';
+import { CosmicCheckbox } from './ui/CosmicControls';
 import { ConfirmModal } from './ui/ConfirmModal';
+import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
+
+const ABILITY_TAG_PRESETS = [
+  'Ofensiva',
+  'Defensiva',
+  'Suporte',
+  'Utilitária',
+  'Elemental',
+  'Espiritual'
+] as const;
 
 export interface ForgedVariant {
   name: string;
@@ -88,7 +96,16 @@ export const Abilities: React.FC<Props> = ({
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [isAddingOpen, setIsAddingOpen] = useState(false);
   const [editingAbilityId, setEditingAbilityId] = useState<string | null>(null);
-  const [newAbility, setNewAbility] = useState({ name: '', description: '', mechanic: '', cost: '', inTraining: false });
+  const [newAbility, setNewAbility] = useState<{
+    name: string;
+    description: string;
+    mechanic: string;
+    cost: string;
+    inTraining: boolean;
+    tags: string[];
+  }>({ name: '', description: '', mechanic: '', cost: '', inTraining: false, tags: [] });
+  const [customTagInput, setCustomTagInput] = useState('');
+  const [managerTagFilter, setManagerTagFilter] = useState<string>('all');
   const [selectedAbility, setSelectedAbility] = useState<Ability | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSuggestingFields, setIsSuggestingFields] = useState(false);
@@ -124,23 +141,58 @@ export const Abilities: React.FC<Props> = ({
     return () => clearInterval(timer);
   }, [isForging]);
 
+  const resetAbilityForm = () => {
+    setNewAbility({ name: '', description: '', mechanic: '', cost: '', inTraining: false, tags: [] });
+    setCustomTagInput('');
+  };
+
+  const handleToggleAbilityTag = (tag: string) => {
+    const normalized = tag.trim();
+    if (!normalized) return;
+    setNewAbility((prev) => {
+      const exists = prev.tags.some((t) => t.toLowerCase() === normalized.toLowerCase());
+      return {
+        ...prev,
+        tags: exists
+          ? prev.tags.filter((t) => t.toLowerCase() !== normalized.toLowerCase())
+          : [...prev.tags, normalized]
+      };
+    });
+  };
+
+  const handleAddCustomTag = () => {
+    const clean = customTagInput.trim();
+    if (!clean) return;
+    setNewAbility((prev) => {
+      const exists = prev.tags.some((t) => t.toLowerCase() === clean.toLowerCase());
+      if (exists) return prev;
+      return { ...prev, tags: [...prev.tags, clean] };
+    });
+    setCustomTagInput('');
+  };
+
   const handleSave = () => {
-    if (!newAbility.name) return;
+    if (!newAbility.name.trim()) return;
+    const sanitizedTags = Array.from(new Set(newAbility.tags.map((t) => t.trim()).filter(Boolean)));
     if (editingAbilityId && update) {
       const existing = data.find(a => a.id === editingAbilityId);
       update({
         id: editingAbilityId,
         ...newAbility,
+        name: newAbility.name.trim(),
+        tags: sanitizedTags,
         selected: existing ? existing.selected : true
       });
       setEditingAbilityId(null);
     } else {
       add({
         ...newAbility,
+        name: newAbility.name.trim(),
+        tags: sanitizedTags,
         selected: true
       });
     }
-    setNewAbility({ name: '', description: '', mechanic: '', cost: '', inTraining: false });
+    resetAbilityForm();
     setIsAddingOpen(false);
   };
 
@@ -184,16 +236,18 @@ export const Abilities: React.FC<Props> = ({
     }
   };
 
-  const handleStartEdit = (ability: Ability, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleStartEdit = (ability: Ability, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     setEditingAbilityId(ability.id);
     setNewAbility({
       name: ability.name,
       cost: ability.cost || '',
       mechanic: ability.mechanic || '',
       description: ability.description || '',
-      inTraining: checkIsTraining(ability)
+      inTraining: checkIsTraining(ability),
+      tags: Array.isArray(ability.tags) ? [...ability.tags] : []
     });
+    setCustomTagInput('');
     setIsAddingOpen(true);
   };
 
@@ -300,14 +354,16 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         name: disp.name,
         cost: disp.cost,
         mechanic: disp.mechanic,
-        description: disp.description
+        description: disp.description,
+        tags: refiningAbility.tags?.length ? refiningAbility.tags : (forgedResult?.category ? [forgedResult.category] : [])
       });
       setSelectedAbility({
         ...refiningAbility,
         name: disp.name,
         cost: disp.cost,
         mechanic: disp.mechanic,
-        description: disp.description
+        description: disp.description,
+        tags: refiningAbility.tags?.length ? refiningAbility.tags : (forgedResult?.category ? [forgedResult.category] : [])
       });
     } else {
       add({
@@ -315,6 +371,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         cost: disp.cost,
         mechanic: disp.mechanic,
         description: disp.description,
+        tags: forgedResult?.category ? [forgedResult.category] : [],
         selected: true
       });
     }
@@ -331,39 +388,50 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
       name: disp.name,
       cost: disp.cost,
       mechanic: disp.mechanic,
-      description: disp.description
+      description: disp.description,
+      inTraining: false,
+      tags: forgedResult?.category ? [forgedResult.category] : []
     });
+    setCustomTagInput('');
     setIsAddingOpen(true);
     setIsAiForgeOpen(false);
-    setIsManagerOpen(true);
     setRefiningAbility(null);
   };
 
   // Filter abilities that should appear on the profile card (selected !== false)
   const profileAbilities = data.filter(a => a.selected !== false);
+  const trainingCount = data.filter(a => checkIsTraining(a)).length;
+  const availableManagerTags = Array.from(
+    new Set([
+      ...ABILITY_TAG_PRESETS,
+      ...data.flatMap((a) => (Array.isArray(a.tags) ? a.tags : [])).filter(Boolean)
+    ])
+  );
 
   const filteredManagerAbilities = data.filter(a => {
+    if (managerTagFilter !== 'all') {
+      const abilityTags = Array.isArray(a.tags) ? a.tags : [];
+      if (!abilityTags.some((t) => t.toLowerCase() === managerTagFilter.toLowerCase())) {
+        return false;
+      }
+    }
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
     return (
       a.name.toLowerCase().includes(term) ||
       (a.mechanic && a.mechanic.toLowerCase().includes(term)) ||
       (a.cost && a.cost.toLowerCase().includes(term)) ||
-      (a.description && a.description.toLowerCase().includes(term))
+      (a.description && a.description.toLowerCase().includes(term)) ||
+      (Array.isArray(a.tags) && a.tags.some((t) => t.toLowerCase().includes(term)))
     );
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Control Bar: Summary and Manager / AI Forge Triggers */}
-      <div className="flex flex-wrap items-center justify-between bg-white/[0.02] border border-white/5 rounded-xl p-2.5 px-3.5 text-xs gap-2">
-        <span className="text-white/60 font-medium">
-          Exibindo <strong className="text-fuchsia-300 font-bold font-mono">{profileAbilities.length}</strong> de <span className="font-mono text-white/50">{data.length}</span> habilidades
-        </span>
-
-        <div className="flex items-center gap-2">
-          {/* AI Ability Forge Button (Apenas para o Game Master) */}
-          {!readonly && isGamemaster && (
+    <div className="flex flex-col gap-3.5">
+      {/* Top Action Bar (apenas criação / forja rápida quando editável) */}
+      {!readonly && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {isGamemaster && (
             <button
               type="button"
               onClick={() => {
@@ -371,35 +439,47 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                 setForgePrompt('');
                 setIsAiForgeOpen(true);
               }}
-              className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600/40 via-fuchsia-600/40 to-pink-600/30 hover:from-violet-600/60 hover:to-pink-600/50 border border-fuchsia-400/50 hover:border-fuchsia-400 text-fuchsia-200 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(232,121,249,0.25)] hover:scale-[1.02] active:scale-95"
+              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600/40 via-fuchsia-600/40 to-pink-600/30 hover:from-violet-600/60 hover:to-pink-600/50 border border-fuchsia-400/50 hover:border-fuchsia-400 text-fuchsia-200 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(232,121,249,0.2)] active:scale-95"
               title="Criar habilidades especiais personalizadas com IA inteligente (Game Master)"
             >
-              <Sparkles size={12} className="text-fuchsia-300 animate-pulse" />
+              <Sparkles size={12} className="text-fuchsia-300" />
               <span>Forjar com IA</span>
             </button>
           )}
 
           <button
             type="button"
-            onClick={() => setIsManagerOpen(true)}
-            className="px-3 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/30 text-fuchsia-300 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_10px_rgba(232,121,249,0.15)] active:scale-95"
+            onClick={() => {
+              setEditingAbilityId(null);
+              resetAbilityForm();
+              setIsAddingOpen(true);
+            }}
+            className="px-3 py-1.5 rounded-xl bg-fuchsia-600/20 hover:bg-fuchsia-600/35 border border-fuchsia-500/40 text-fuchsia-200 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(232,121,249,0.15)] active:scale-95"
           >
-            <SlidersHorizontal size={12} />
-            <span>Gerenciar</span>
+            <Plus size={13} />
+            <span>Nova Habilidade</span>
           </button>
         </div>
-      </div>
+      )}
 
       {/* Main Profile View: Displays selected abilities */}
       {profileAbilities.length > 0 ? (
         <div className="flex flex-col gap-3">
           {profileAbilities.map((ability) => {
             const isTraining = checkIsTraining(ability);
+            const abilityTags = Array.isArray(ability.tags) ? ability.tags.filter(Boolean) : [];
             return (
               <div 
                 key={ability.id} 
-                onClick={() => setSelectedAbility(ability)}
-                className={`relative rounded-2xl p-4 flex flex-col gap-2 transition-all duration-300 cursor-pointer group shadow-sm ${
+                onClick={() => {
+                  if (!readonly) {
+                    handleStartEdit(ability);
+                  } else {
+                    setSelectedAbility(ability);
+                  }
+                }}
+                title={!readonly ? 'Clique para editar esta habilidade' : 'Clique para ver detalhes'}
+                className={`relative rounded-2xl p-4 flex flex-col gap-1.5 transition-all duration-300 cursor-pointer group shadow-sm ${
                   isTraining
                     ? 'bg-neutral-900/40 border border-neutral-700/50 hover:border-neutral-500/60 shadow-[0_0_12px_rgba(0,0,0,0.4)]'
                     : 'bg-white/[0.015] border border-fuchsia-500/20 hover:border-fuchsia-500/50 hover:shadow-[0_0_15px_rgba(232,121,249,0.1)]'
@@ -409,58 +489,93 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                   <button
                     type="button"
                     onClick={(e) => { 
-                    e.stopPropagation(); 
-                    toggleSelect(ability.id); 
-                  }}
-                  className="absolute top-4 right-4 text-white/30 hover:text-rose-400 transition-colors cursor-pointer p-1"
-                  title="Ocultar do perfil"
-                >
-                  <EyeOff size={14} />
-                </button>
-              )}
-              <h4 className={`font-medium text-sm pr-8 tracking-wide transition-colors flex items-center gap-2 ${
-                isTraining
-                  ? 'text-neutral-300 group-hover:text-neutral-100'
-                  : 'text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.4)] group-hover:text-fuchsia-300'
-              }`}>
-                <span>{ability.name}</span>
-                {isTraining && (
-                  <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-neutral-800/80 border border-neutral-700/80 text-neutral-400 font-semibold">
-                    Em Treinamento
-                  </span>
+                      e.stopPropagation(); 
+                      toggleSelect(ability.id); 
+                    }}
+                    className="absolute top-3.5 right-3.5 text-white/30 hover:text-rose-400 transition-colors cursor-pointer p-1"
+                    title="Ocultar do perfil"
+                  >
+                    <EyeOff size={14} />
+                  </button>
                 )}
-              </h4>
-              {ability.cost && (
-                <span className={`text-[10px] font-bold tracking-widest uppercase mt-0.5 ${
-                  isTraining ? 'text-neutral-400 font-mono' : 'text-fuchsia-300/90'
+                <h4 className={`font-medium text-sm pr-8 tracking-wide transition-colors flex flex-wrap items-center gap-2 ${
+                  isTraining
+                    ? 'text-neutral-300 group-hover:text-neutral-100'
+                    : 'text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.4)] group-hover:text-fuchsia-300'
                 }`}>
-                  Custo: {ability.cost}
-                </span>
-              )}
-              {ability.mechanic && (
-                <p className={`text-xs mt-1 leading-relaxed ${isTraining ? 'text-neutral-400' : 'text-white/70'}`}>
-                  <span className="text-white/40 uppercase tracking-widest text-[10px] mr-2 font-semibold">Mecânica:</span> 
-                  {ability.mechanic}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    ) : (
-      <div 
+                  <span>{ability.name}</span>
+                  {isTraining && (
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-semibold">
+                      · Em Treinamento
+                    </span>
+                  )}
+                </h4>
+                {(ability.cost || abilityTags.length > 0) && (
+                  <div className={`text-[10px] font-bold tracking-widest uppercase flex flex-wrap items-center gap-x-2 gap-y-0.5 ${
+                    isTraining ? 'text-neutral-400 font-mono' : 'text-fuchsia-300/90'
+                  }`}>
+                    {ability.cost && <span>Custo: {ability.cost}</span>}
+                    {ability.cost && abilityTags.length > 0 && (
+                      <span className="text-white/25" aria-hidden="true">·</span>
+                    )}
+                    {abilityTags.length > 0 && (
+                      <span className="text-violet-300/80 font-semibold">
+                        {abilityTags.join(' · ')}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {ability.mechanic && (
+                  <p className={`text-xs mt-1 leading-relaxed ${isTraining ? 'text-neutral-400' : 'text-white/70'}`}>
+                    <span className="text-white/40 uppercase tracking-widest text-[10px] mr-2 font-semibold">Mecânica:</span> 
+                    {ability.mechanic}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div 
+          onClick={() => setIsManagerOpen(true)}
+          className="p-8 border border-white/10 border-dashed rounded-2xl bg-white/[0.01] flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer hover:bg-white/[0.03] hover:border-fuchsia-500/30 transition-all group"
+        >
+          <Zap size={24} className="text-fuchsia-400/40 group-hover:text-fuchsia-400 transition-colors" />
+          <p className="text-xs text-white/60 font-medium">
+            Nenhuma habilidade selecionada para exibição no perfil.
+          </p>
+          <span className="text-[10px] uppercase font-bold tracking-wider text-fuchsia-300 bg-fuchsia-500/15 px-3 py-1 rounded-lg border border-fuchsia-500/30">
+            Abrir Grimório para selecionar ou criar
+          </span>
+        </div>
+      )}
+
+      {/* Barra Inferior do Grimório (inspirada no Armazém) */}
+      <button
+        type="button"
         onClick={() => setIsManagerOpen(true)}
-        className="p-8 border border-white/10 border-dashed rounded-2xl bg-white/[0.01] flex flex-col items-center justify-center gap-2.5 text-center cursor-pointer hover:bg-white/[0.03] hover:border-fuchsia-500/30 transition-all group"
+        className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-black/45 hover:bg-fuchsia-950/20 border border-white/10 hover:border-fuchsia-500/35 transition-all cursor-pointer group"
+        title="Abrir Grimório para gerenciar habilidades"
       >
-        <Zap size={24} className="text-fuchsia-400/40 group-hover:text-fuchsia-400 transition-colors" />
-        <p className="text-xs text-white/60 font-medium">
-          Nenhuma habilidade selecionada para exibição no perfil.
-        </p>
-        <span className="text-[10px] uppercase font-bold tracking-wider text-fuchsia-300 bg-fuchsia-500/15 px-3 py-1 rounded-lg border border-fuchsia-500/30">
-          Clique para selecionar ou forjar com IA
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BookOpen size={15} className="text-fuchsia-400 shrink-0 group-hover:scale-110 transition-transform" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/90">
+            Grimório
+          </span>
+          <span className="text-xs font-mono tabular-nums text-fuchsia-300 font-semibold">
+            ({profileAbilities.length} de {data.length})
+          </span>
+          {trainingCount > 0 && (
+            <span className="text-xs font-mono tabular-nums text-white/45" title="Habilidades em treinamento">
+              ({trainingCount})
+            </span>
+          )}
+        </div>
+        <span className="text-[10px] uppercase tracking-wider font-semibold text-white/45 group-hover:text-fuchsia-300 transition-colors flex items-center gap-1 shrink-0">
+          <span>Gerenciar</span>
+          <ArrowRight size={12} />
         </span>
-      </div>
-    )}
+      </button>
 
     {/* Special Ability Detail Modal */}
     {selectedAbility && (
@@ -474,7 +589,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
             : (selectedAbility.cost ? `Custo: ${selectedAbility.cost}` : undefined)
         }
         icon={<Zap size={20} className={checkIsTraining(selectedAbility) ? 'text-neutral-400' : 'text-fuchsia-400'} />}
-        theme={checkIsTraining(selectedAbility) ? 'slate' : 'amber'}
+        theme={checkIsTraining(selectedAbility) ? 'violet' : 'amber'}
         maxWidth="md"
         footer={
             !readonly ? (
@@ -492,18 +607,23 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                   <Sparkles size={13} className="text-fuchsia-300" />
                   <span>Aprimorar com IA</span>
                 </button>
-                <Button
-                  theme="amber"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => setSelectedAbility(null)}
+                  className="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/75 text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Fechar
-                </Button>
+                </button>
               </div>
             ) : undefined
           }
         >
           <div className="flex flex-col gap-4">
+            {Array.isArray(selectedAbility.tags) && selectedAbility.tags.length > 0 && (
+              <div className="text-[11px] uppercase tracking-wider font-semibold text-violet-300/85">
+                {selectedAbility.tags.join(' · ')}
+              </div>
+            )}
             {selectedAbility.mechanic && (
               <div className="flex flex-col gap-1.5 p-3.5 rounded-xl bg-white/[0.02] border border-white/5">
                 <span className="text-[10px] text-amber-400/80 uppercase tracking-widest font-bold">Mecânica de Jogo</span>
@@ -819,165 +939,98 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         </div>
       </Modal>
 
-      {/* Special Abilities Selector & Manager Panel Modal */}
+      {/* Grimório Selector & Manager Panel Modal */}
       <Modal
         isOpen={isManagerOpen}
         onClose={() => setIsManagerOpen(false)}
-        title="Painel de Habilidades Especiais"
-        subtitle="Clique em uma habilidade para ativar (✓) ou ocultar (👁) sua aparição no perfil"
-        icon={<Zap size={20} />}
+        title="Grimório de Habilidades"
+        subtitle="Clique no ícone de olho para exibir ou ocultar habilidades no perfil"
+        icon={<BookOpen size={20} />}
         theme="violet"
         maxWidth="2xl"
         footer={
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11px] text-white/40">
-              {profileAbilities.length} de {data.length} selecionadas para o perfil
+          <div className="flex items-center justify-between w-full gap-2">
+            <span className="text-[11px] text-white/45 font-mono tabular-nums">
+              {profileAbilities.length} de {data.length} no perfil
+              {trainingCount > 0 ? ` · ${trainingCount} em treinamento` : ''}
             </span>
-            <Button
-              theme="violet"
-              size="sm"
-              onClick={() => setIsManagerOpen(false)}
-            >
-              Concluído
-            </Button>
+            {!readonly && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingAbilityId(null);
+                  resetAbilityForm();
+                  setIsAddingOpen(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_14px_rgba(232,121,249,0.3)] active:scale-95"
+              >
+                <Plus size={14} />
+                <span>Nova Habilidade</span>
+              </button>
+            )}
           </div>
         }
       >
-        <div className="flex flex-col gap-5">
-          {/* Header Controls & Search */}
-          <div className="flex flex-col sm:flex-row gap-2.5 items-center justify-between bg-black/40 p-3 rounded-2xl border border-white/5">
-            <input
-              type="text"
-              placeholder="Buscar habilidade por nome, mecânica ou custo..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full sm:flex-1 bg-black/60 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-fuchsia-500/50"
-            />
-
-            {!readonly && (
-              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                {isGamemaster && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRefiningAbility(null);
-                      setForgePrompt('');
-                      setIsAiForgeOpen(true);
-                    }}
-                    className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600/40 to-fuchsia-600/40 hover:from-violet-600/60 hover:to-fuchsia-600/60 border border-fuchsia-400/40 text-fuchsia-200 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
-                    title="Forjar habilidade completa com IA (Game Master)"
-                  >
-                    <Sparkles size={13} className="text-fuchsia-300" />
-                    <span>Forjar com IA</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingAbilityId(null);
-                    setNewAbility({ name: '', description: '', mechanic: '', cost: '' });
-                    setIsAddingOpen(!isAddingOpen);
-                  }}
-                  className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(232,121,249,0.3)] active:scale-95"
-                >
-                  <Plus size={14} />
-                  <span>Nova Habilidade</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Form to Create/Edit Ability with in-place AI suggestion */}
-          {isAddingOpen && !readonly && (
-            <div className="bg-fuchsia-950/20 border border-fuchsia-500/40 rounded-2xl p-4 flex flex-col gap-3 shadow-[0_0_20px_rgba(232,121,249,0.15)] animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-fuchsia-300">
-                  {editingAbilityId ? 'Editar Habilidade' : 'Nova Habilidade'}
-                </h4>
-                <button
-                  type="button"
-                  disabled={isSuggestingFields}
-                  onClick={handleSuggestFields}
-                  className="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
-                  title="Completar os campos faltantes automaticamente com a IA"
-                >
-                  {isSuggestingFields ? (
-                    <Loader2 size={11} className="animate-spin text-fuchsia-300" />
-                  ) : (
-                    <Wand2 size={11} className="text-fuchsia-300" />
-                  )}
-                  <span>{isSuggestingFields ? 'Sugerindo...' : 'Sugerir com IA'}</span>
-                </button>
-              </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  placeholder="Nome"
-                  value={newAbility.name}
-                  onChange={(e) => setNewAbility({ ...newAbility, name: e.target.value })}
-                  className="bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/20"
-                />
-                <input
-                  type="text"
-                  placeholder="Custo"
-                  value={newAbility.cost}
-                  onChange={(e) => setNewAbility({ ...newAbility, cost: e.target.value })}
-                  className="bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/20"
-                />
-              </div>
-
+        <div className="flex flex-col gap-4">
+          {/* Header Controls, Search & Tag Filter */}
+          <div className="flex flex-col gap-2.5 bg-black/40 p-3 rounded-2xl border border-white/5">
+            <div className="flex flex-col sm:flex-row gap-2.5 items-center justify-between">
               <input
                 type="text"
-                placeholder="Mecânica"
-                value={newAbility.mechanic}
-                onChange={(e) => setNewAbility({ ...newAbility, mechanic: e.target.value })}
-                className="bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/20"
+                placeholder="Buscar habilidade por nome, tag, mecânica ou custo..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full sm:flex-1 bg-black/60 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-fuchsia-500/50"
               />
 
-              <textarea
-                placeholder="Descrição"
-                value={newAbility.description}
-                onChange={(e) => setNewAbility({ ...newAbility, description: e.target.value })}
-                className="bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-white/80 text-xs focus:outline-none focus:border-fuchsia-500 resize-none h-16 transition-colors placeholder:text-white/20 font-light"
-              />
-
-              {/* Checkbox de Habilidade em Treinamento */}
-              <label className="flex items-center gap-2.5 cursor-pointer select-none text-xs text-white/80 py-1 px-1 bg-black/40 rounded-xl border border-white/5 hover:border-white/10 transition-colors">
-                <input
-                  type="checkbox"
-                  checked={newAbility.inTraining}
-                  onChange={(e) => setNewAbility({ ...newAbility, inTraining: e.target.checked })}
-                  className="w-4 h-4 rounded border-white/20 text-fuchsia-500 focus:ring-fuchsia-400 bg-black/80 cursor-pointer accent-fuchsia-500"
-                />
-                <span className="text-[11px] font-medium text-white/80">
-                  Habilidade em Treinamento <span className="text-white/40 text-[10px] font-normal">(não concluída, exibida em tom neutro/cinza)</span>
-                </span>
-              </label>
-
-              <div className="flex gap-2 justify-end pt-1">
+              {!readonly && isGamemaster && (
                 <button
                   type="button"
                   onClick={() => {
-                    setIsAddingOpen(false);
-                    setEditingAbilityId(null);
-                    setNewAbility({ name: '', description: '', mechanic: '', cost: '', inTraining: false });
+                    setRefiningAbility(null);
+                    setForgePrompt('');
+                    setIsAiForgeOpen(true);
                   }}
-                  className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white/60 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600/40 to-fuchsia-600/40 hover:from-violet-600/60 hover:to-fuchsia-600/60 border border-fuchsia-400/40 text-fuchsia-200 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 shrink-0"
+                  title="Forjar habilidade completa com IA (Game Master)"
                 >
-                  Cancelar
+                  <Sparkles size={13} className="text-fuchsia-300" />
+                  <span>Forjar com IA</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className="px-5 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-[0_0_12px_rgba(232,121,249,0.3)]"
-                >
-                  Salvar
-                </button>
-              </div>
+              )}
             </div>
-          )}
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setManagerTagFilter('all')}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                  managerTagFilter === 'all'
+                    ? 'bg-fuchsia-500/20 border-fuchsia-400/50 text-fuchsia-200'
+                    : 'bg-white/[0.02] border-white/10 text-white/50 hover:text-white'
+                }`}
+              >
+                Todas
+              </button>
+              {availableManagerTags.map((tag) => {
+                const isActiveTag = managerTagFilter.toLowerCase() === tag.toLowerCase();
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setManagerTagFilter(isActiveTag ? 'all' : tag)}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                      isActiveTag
+                        ? 'bg-violet-500/25 border-violet-400/60 text-violet-200'
+                        : 'bg-white/[0.02] border-white/10 text-white/50 hover:text-white'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* List of ALL Abilities in Manager Panel with Toggle Click Selection */}
           <div className="flex flex-col gap-3 max-h-[50vh] overflow-y-auto pr-1 custom-scrollbar">
@@ -985,6 +1038,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
               filteredManagerAbilities.map((ability) => {
                 const isSelected = ability.selected !== false;
                 const isTraining = checkIsTraining(ability);
+                const abilityTags = Array.isArray(ability.tags) ? ability.tags.filter(Boolean) : [];
 
                 return (
                   <div
@@ -998,8 +1052,8 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                         : 'bg-white/[0.01] border-white/10 hover:border-white/25 text-white/50 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <div className="flex flex-col gap-1.5 flex-1 pr-2">
-                      <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-1 flex-1 pr-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h4 className={`font-bold text-sm tracking-wide ${
                           isSelected
                             ? isTraining
@@ -1010,18 +1064,25 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                           {ability.name}
                         </h4>
                         {isTraining && (
-                          <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-400 font-semibold">
-                            Em Treinamento
-                          </span>
-                        )}
-                        {ability.cost && (
-                          <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded border ${
-                            isTraining ? 'bg-neutral-800/80 border-neutral-700 text-neutral-300' : 'bg-white/5 border-white/10 text-fuchsia-300'
-                          }`}>
-                            {ability.cost}
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-semibold">
+                            · Em Treinamento
                           </span>
                         )}
                       </div>
+
+                      {(ability.cost || abilityTags.length > 0) && (
+                        <div className="text-[10px] font-mono font-semibold text-fuchsia-300/85 flex flex-wrap items-center gap-x-2">
+                          {ability.cost && <span>{ability.cost}</span>}
+                          {ability.cost && abilityTags.length > 0 && (
+                            <span className="text-white/25" aria-hidden="true">·</span>
+                          )}
+                          {abilityTags.length > 0 && (
+                            <span className="text-violet-300/85 uppercase tracking-wider">
+                              {abilityTags.join(' · ')}
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       {ability.mechanic && (
                         <p className="text-xs text-white/65 leading-relaxed">
@@ -1031,18 +1092,23 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      {/* Selection Toggle Badge */}
-                      <div className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
-                        isSelected
-                          ? 'bg-fuchsia-500/25 border-fuchsia-400/60 text-fuchsia-200 shadow-[0_0_10px_rgba(232,121,249,0.3)]'
-                          : 'bg-white/5 border-white/10 text-white/40'
-                      }`}>
-                        {isSelected ? <CheckCircle2 size={14} className="text-fuchsia-400" /> : <EyeOff size={14} />}
-                        <span className="text-[10px] uppercase tracking-wider">
-                          {isSelected ? 'No Perfil' : 'Oculta'}
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {/* Selection Toggle Icon Button */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleSelect(ability.id);
+                        }}
+                        className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-fuchsia-500/20 border-fuchsia-400/50 text-fuchsia-300 hover:bg-fuchsia-500/30 shadow-[0_0_10px_rgba(232,121,249,0.2)]'
+                            : 'bg-white/5 border-white/10 text-white/35 hover:text-white/80 hover:border-white/25'
+                        }`}
+                        title={isSelected ? 'Visível no perfil (clique para ocultar)' : 'Oculta do perfil (clique para exibir)'}
+                      >
+                        {isSelected ? <Eye size={15} /> : <EyeOff size={15} />}
+                      </button>
 
                       {/* Edit Button in Edit Mode */}
                       {!readonly && (
@@ -1076,10 +1142,218 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
               })
             ) : (
               <div className="py-8 text-center text-white/40 text-xs">
-                Nenhuma habilidade encontrada para "{searchTerm}".
+                Nenhuma habilidade encontrada{searchTerm ? ` para "${searchTerm}"` : ''}.
               </div>
             )}
           </div>
+        </div>
+      </Modal>
+
+      {/* Pop-up Dedicado para Criar ou Editar Habilidade Especial */}
+      <Modal
+        isOpen={isAddingOpen && !readonly}
+        onClose={() => {
+          setIsAddingOpen(false);
+          setEditingAbilityId(null);
+          resetAbilityForm();
+        }}
+        title={editingAbilityId ? `Editar: ${newAbility.name || 'Habilidade Especial'}` : 'Nova Habilidade Especial'}
+        subtitle="Edite nome, custo, tags, mecânica de regras, narrativa ou estado de treinamento"
+        icon={<Pencil size={18} className="text-fuchsia-400" />}
+        theme="violet"
+        maxWidth="lg"
+        footer={
+          <div className="flex items-center justify-between w-full gap-2">
+            <div className="flex items-center gap-2">
+              {editingAbilityId && (() => {
+                const targetAbility = data.find((a) => a.id === editingAbilityId);
+                if (!targetAbility) return null;
+                return (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAddingOpen(false);
+                        setConfirmDeleteAbility(targetAbility);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Trash2 size={13} />
+                      <span>Excluir</span>
+                    </button>
+                    {isGamemaster && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAddingOpen(false);
+                          setRefiningAbility(targetAbility);
+                          setForgePrompt(`Aprimorar e balancear: ${targetAbility.name}`);
+                          setIsAiForgeOpen(true);
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600/30 to-fuchsia-600/30 hover:from-violet-600/50 hover:to-fuchsia-600/50 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
+                      >
+                        <Sparkles size={13} className="text-fuchsia-300" />
+                        <span className="hidden sm:inline">Aprimorar com IA</span>
+                      </button>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+            <div className="flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddingOpen(false);
+                  setEditingAbilityId(null);
+                  resetAbilityForm();
+                }}
+                className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white/70 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={!newAbility.name.trim()}
+                onClick={handleSave}
+                className="px-5 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-40 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-[0_0_12px_rgba(232,121,249,0.3)]"
+              >
+                Salvar
+              </button>
+            </div>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] uppercase tracking-wider font-bold text-white/50">
+              Dados da Habilidade
+            </span>
+            <button
+              type="button"
+              disabled={isSuggestingFields}
+              onClick={handleSuggestFields}
+              className="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              title="Completar os campos faltantes automaticamente com a IA"
+            >
+              {isSuggestingFields ? (
+                <Loader2 size={11} className="animate-spin text-fuchsia-300" />
+              ) : (
+                <Wand2 size={11} className="text-fuchsia-300" />
+              )}
+              <span>{isSuggestingFields ? 'Sugerindo...' : 'Sugerir com IA'}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Nome</label>
+              <input
+                type="text"
+                placeholder="Nome da habilidade"
+                value={newAbility.name}
+                onChange={(e) => setNewAbility({ ...newAbility, name: e.target.value })}
+                className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Custo</label>
+              <input
+                type="text"
+                placeholder="Ex: 2 Mana Física, 3 Ticks"
+                value={newAbility.cost}
+                onChange={(e) => setNewAbility({ ...newAbility, cost: e.target.value })}
+                className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"
+              />
+            </div>
+          </div>
+
+          {/* Tags da Habilidade */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold flex items-center gap-1.5">
+              <Tag size={11} className="text-fuchsia-400" />
+              <span>Tags</span>
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {Array.from(new Set([...ABILITY_TAG_PRESETS, ...newAbility.tags])).map((tag) => {
+                const active = newAbility.tags.some((t) => t.toLowerCase() === tag.toLowerCase());
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => handleToggleAbilityTag(tag)}
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                      active
+                        ? 'bg-fuchsia-500/25 border-fuchsia-400/60 text-fuchsia-100'
+                        : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    {active && <Check size={10} />}
+                    <span>{tag}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex gap-2 mt-0.5">
+              <input
+                type="text"
+                placeholder="Adicionar tag personalizada (Enter)..."
+                value={customTagInput}
+                onChange={(e) => setCustomTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomTag();
+                  }
+                }}
+                className="flex-1 bg-black/60 border border-white/10 focus:border-fuchsia-500 rounded-xl px-3 py-1.5 text-white text-xs outline-none placeholder:text-white/25"
+              />
+              <button
+                type="button"
+                onClick={handleAddCustomTag}
+                disabled={!customTagInput.trim()}
+                className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-fuchsia-500/20 border border-white/10 text-xs font-semibold text-white/80 disabled:opacity-40 cursor-pointer transition-colors"
+              >
+                Adicionar
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Mecânica de Jogo</label>
+            <AutoGrowTextarea
+              minRows={3}
+              placeholder="Descreva regras, bônus, alcance, dano e testes..."
+              value={newAbility.mechanic}
+              onChange={(e) => setNewAbility({ ...newAbility, mechanic: e.target.value })}
+              className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Descrição & Narrativa</label>
+            <AutoGrowTextarea
+              minRows={4}
+              placeholder="Manifestação visual, lore ou detalhes extras..."
+              value={newAbility.description}
+              onChange={(e) => setNewAbility({ ...newAbility, description: e.target.value })}
+              className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white/85 text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25 font-light"
+            />
+          </div>
+
+          <CosmicCheckbox
+            theme="fuchsia"
+            checked={Boolean(newAbility.inTraining)}
+            onChange={(checked) => setNewAbility({ ...newAbility, inTraining: checked })}
+            label={
+              <span>
+                Habilidade em Treinamento{' '}
+                <span className="text-white/45 text-[11px] font-normal">
+                  (não concluída, exibida em tom neutro)
+                </span>
+              </span>
+            }
+          />
         </div>
       </Modal>
 

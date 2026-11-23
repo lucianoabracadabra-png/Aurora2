@@ -986,12 +986,17 @@ export default function App() {
 
       if (!identidade || !fisico || !equipamentos || !habEspeciais) return;
 
-      const scrollPosition = window.scrollY + Math.min(window.innerHeight / 3, 240);
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+      const docScrollHeight = document.documentElement.scrollHeight;
+      const isNearBottom = window.scrollY + viewportHeight >= docScrollHeight - 48;
+      const scrollPosition = window.scrollY + Math.min(viewportHeight / 3, 240);
       const fisicoTop = getDocTop(fisico);
       const equipamentosTop = getDocTop(equipamentos);
       const habEspeciaisTop = getDocTop(habEspeciais);
 
-      if (scrollPosition < fisicoTop) {
+      if (isNearBottom || scrollPosition >= habEspeciaisTop - 140) {
+        setActiveTab('magic');
+      } else if (scrollPosition < fisicoTop) {
         setActiveTab('profile');
         let nextProfileStep = 0;
         if (scrollPosition >= getDocTop(dominios) - 60) {
@@ -1015,7 +1020,7 @@ export default function App() {
         setNavSubSteps((prev) =>
           prev.stats === nextStatsStep ? prev : { ...prev, stats: nextStatsStep }
         );
-      } else if (scrollPosition < habEspeciaisTop) {
+      } else {
         setActiveTab('inventory');
         let nextInventoryStep = 0;
         if (invArmazem && scrollPosition >= getDocTop(invArmazem) - 180) {
@@ -1026,8 +1031,6 @@ export default function App() {
         setNavSubSteps((prev) =>
           prev.inventory === nextInventoryStep ? prev : { ...prev, inventory: nextInventoryStep }
         );
-      } else {
-        setActiveTab('magic');
       }
     };
 

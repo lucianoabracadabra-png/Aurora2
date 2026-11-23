@@ -16,6 +16,7 @@ import {
   Info
 } from 'lucide-react';
 import { CharacterData, BodyHealth, DamageType } from '../types';
+import { CosmicSlider } from './ui/CosmicControls';
 
 interface Props {
   isOpen: boolean;
@@ -456,14 +457,14 @@ export const RestModal: React.FC<Props> = ({
 
             <div className="flex items-center gap-3">
               <span className="text-[10px] font-mono text-white/40">0</span>
-              <input
-                type="range"
-                min="0"
-                max="10"
-                step="1"
+              <CosmicSlider
+                theme="cyan"
+                min={0}
+                max={10}
+                step={1}
                 value={restLevel}
-                onChange={(e) => setRestLevel(Number(e.target.value))}
-                className="w-full accent-cyan-400 h-2 bg-white/10 rounded-lg cursor-pointer"
+                onChange={setRestLevel}
+                ariaLabel="Intensidade do Descanso"
               />
               <span className="text-[10px] font-mono text-cyan-300 font-bold">10</span>
             </div>
@@ -541,14 +542,14 @@ export const RestModal: React.FC<Props> = ({
                       </div>
                     </div>
 
-                    <input
-                      type="range"
-                      min="0"
-                      max={totalManaRegen}
+                    <CosmicSlider
+                      theme={sphere.color as 'rose' | 'cyan' | 'emerald'}
+                      min={0}
+                      max={Math.max(1, totalManaRegen)}
                       disabled={isLocked || totalManaRegen <= 0}
                       value={assigned}
-                      onChange={(e) => handleManaSliderChange(sphere.key, Number(e.target.value))}
-                      className={`w-full ${sphere.barColor} h-2 bg-white/10 rounded-lg cursor-pointer disabled:cursor-not-allowed disabled:opacity-40`}
+                      onChange={(val) => handleManaSliderChange(sphere.key, val)}
+                      ariaLabel={`Regeneração de ${sphere.label}`}
                     />
                   </div>
                 );

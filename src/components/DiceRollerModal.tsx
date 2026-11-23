@@ -68,6 +68,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   const [selectedDie, setSelectedDie] = useState<DieType>('d8');
   const [rollModifier, setRollModifier] = useState<RollModifier>('normal');
   const [numericModifier, setNumericModifier] = useState<number>(0);
+  const [difficultyTarget, setDifficultyTarget] = useState<number>(10);
   const [isRolling, setIsRolling] = useState(false);
   const [landedAnimationKey, setLandedAnimationKey] = useState<number>(0);
   
@@ -181,6 +182,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     setAttributeRolls([]);
     setSkillResults([]);
     setNumericModifier(0);
+    setDifficultyTarget(10);
     setIsRolling(false);
 
     // Prioriza condição de GM configurada, depois fallback de dots === 0
@@ -730,7 +732,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                     : request.type === 'domain'
                       ? 'Rolagem de Domínio Elemental'
                       : request.type === 'damage'
-                        ? `Rolagem de Dano • ${request.actionName || 'Golpe'}`
+                        ? `Rolagem de Dano • ${request.actionName || 'Balanço'}`
                         : 'Rolagem de Perícia'}
               </span>
               <h3 className={`font-bold text-lg text-white flex items-center gap-2 ${themeColors.text} drop-shadow-[0_0_8px_currentColor]`}>
@@ -1036,7 +1038,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             <div className="flex flex-col gap-5">
               {/* Formula and type badge */}
               <div className="flex items-center justify-between bg-white/[0.02] border border-white/5 rounded-xl p-3 text-xs">
-                <span className="text-white/60">Fórmula do Golpe:</span>
+                <span className="text-white/60">Fórmula do Ataque:</span>
                 <div className="flex items-center gap-2 font-mono">
                   <span className="text-amber-400 font-bold text-sm bg-amber-500/10 px-2.5 py-0.5 rounded border border-amber-500/20">
                     {request.formula}
@@ -1340,63 +1342,130 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                   </div>
                 )}
 
-                {/* Nova Linha: Resultado da soma de cada face separadamente + atributo e/ou modificador (Apenas dados não descartados) */}
-                {(selectedAttribute || numericModifier !== 0) && skillResults.length > 0 && !isRolling && (() => {
+                {/* Nova Linha: Resultado da soma de cada face separadamente + contagem de sucessos RPG Bruxo (23/11/2026) */}
+                {skillResults.length > 0 && !isRolling && (() => {
                   const totalModifier = currentSelectedValue + numericModifier;
-                  // Mantém a cor da perícia testada no resultado
                   const skillThemeStyle = focusColorStyles[currentTheme] || focusColorStyles.violet;
                   const displayStyle = skillThemeStyle;
+                  const activeDice = skillResults.filter(die => !die.isDiscarded);
+                  const grossHits = activeDice.filter(d => (d.val + totalModifier) >= difficultyTarget).length;
+                  const baseOnes = activeDice.filter(d => !d.isExplosion && d.val === 1).length;
+                  const netSuccesses = grossHits - baseOnes;
+                  const precisionBonus =
+                    netSuccesses <= 3 ? 0 : netSuccesses === 4 ? 1 : netSuccesses === 5 ? 2 : netSuccesses === 6 ? 3 : 3 + (netSuccesses - 6);
 
                   let labelText = '';
                   if (selectedAttribute && numericModifier !== 0) {
                     labelText = `Faces + ${selectedAttribute.name} (+${currentSelectedValue}) ${numericModifier > 0 ? `+ Mod (+${numericModifier})` : `- Mod (${Math.abs(numericModifier)})`} (= ${totalModifier >= 0 ? `+${totalModifier}` : totalModifier}):`;
                   } else if (selectedAttribute) {
                     labelText = `Faces + ${selectedAttribute.name} (+${currentSelectedValue}):`;
-                  } else {
+                  } else if (numericModifier !== 0) {
                     labelText = `Faces + Modificador (${numericModifier > 0 ? `+${numericModifier}` : numericModifier}):`;
+                  } else {
+                    labelText = `Faces vs Dificuldade ${difficultyTarget}:`;
                   }
 
                   return (
                     <div className={`flex flex-col gap-2 p-3.5 border rounded-2xl animate-in fade-in-50 slide-in-from-top-1 duration-200 ${displayStyle.sumBox}`}>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className={`text-[10px] uppercase tracking-widest font-bold flex items-center gap-1 ${displayStyle.sumTitle}`}>
                           <Plus size={12} />
                           {labelText}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedAttribute(null);
-                            setNumericModifier(0);
-                          }}
-                          className="text-[10px] text-white/40 hover:text-rose-300 transition-colors cursor-pointer px-1.5 py-0.5 rounded hover:bg-white/5"
-                          title="Remover soma e modificador"
-                        >
-                          Limpar
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[9px] uppercase tracking-wider text-white/45 font-bold">Dif:</span>
+                          <div className="flex items-center gap-1 bg-black/40 border border-white/10 rounded-lg px-1 py-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setDifficultyTarget(d => Math.max(2, d - 1))}
+                              className="w-4 h-4 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <span className="text-xs font-mono font-bold text-amber-300 w-5 text-center">{difficultyTarget}</span>
+                            <button
+                              type="button"
+                              onClick={() => setDifficultyTarget(d => Math.min(30, d + 1))}
+                              className="w-4 h-4 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
+                          {(selectedAttribute || numericModifier !== 0) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedAttribute(null);
+                                setNumericModifier(0);
+                              }}
+                              className="text-[10px] text-white/40 hover:text-rose-300 transition-colors cursor-pointer px-1.5 py-0.5 rounded hover:bg-white/5"
+                              title="Remover soma e modificador"
+                            >
+                              Limpar
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <div className="p-2.5 bg-black/20 border border-white/5 rounded-xl min-h-[56px] max-h-48 overflow-y-auto flex flex-wrap gap-2 items-center justify-start custom-scrollbar">
-                        {skillResults.filter(die => !die.isDiscarded).map((die, idx) => {
+                        {activeDice.map((die, idx) => {
                           const sumVal = die.val + totalModifier;
+                          const isHit = sumVal >= difficultyTarget;
+                          const isBaseError = !die.isExplosion && die.val === 1;
                           return (
                             <div
                               key={`sum-${die.id}-${idx}`}
                               className={`relative px-3 py-1.5 rounded-xl border flex flex-col items-center justify-center min-w-[48px] transition-all ${
                                 die.val === 10
                                   ? 'bg-amber-500/20 border-amber-400/70 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
-                                  : displayStyle.dieCard
+                                  : isBaseError
+                                    ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+                                    : isHit
+                                      ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
+                                      : displayStyle.dieCard
                               }`}
                             >
                               <span className="text-base font-bold leading-tight">
                                 {sumVal}
                               </span>
                               <span className={`text-[8px] font-mono leading-none mt-0.5 ${die.val === 10 ? 'text-amber-200/60' : displayStyle.dieSubtext}`}>
-                                {die.val}{totalModifier >= 0 ? `+${totalModifier}` : `${totalModifier}`}
+                                {die.val}{totalModifier !== 0 ? (totalModifier > 0 ? `+${totalModifier}` : `${totalModifier}`) : ''}
+                                {isBaseError ? ' ✖' : isHit ? ' ✓' : ''}
                               </span>
                             </div>
                           );
                         })}
+                      </div>
+
+                      {/* Resumo de Sucessos Líquidos (RPG Bruxo 23/11/2026) */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono">
+                        <div className="flex items-center gap-2">
+                          <span className={`px-2.5 py-0.5 rounded-lg border font-bold ${
+                            netSuccesses >= 1
+                              ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                              : netSuccesses === 0
+                                ? 'bg-slate-500/20 border-white/15 text-slate-300'
+                                : 'bg-rose-500/20 border-rose-500/40 text-rose-300'
+                          }`}>
+                            {netSuccesses >= 1
+                              ? `${netSuccesses} Sucesso(s)`
+                              : netSuccesses === 0
+                                ? 'Falha Normal (0)'
+                                : netSuccesses === -1
+                                  ? 'Erro Crítico (-1)'
+                                  : `Falha Agravada (${netSuccesses})`}
+                          </span>
+                          {baseOnes > 0 && (
+                            <span className="text-[10px] text-rose-300/80">
+                              ({grossHits} acerto{grossHits === 1 ? '' : 's'} − {baseOnes} erro{baseOnes === 1 ? '' : 's'} base)
+                            </span>
+                          )}
+                        </div>
+                        {precisionBonus > 0 && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
+                            Precisão +{precisionBonus}
+                          </span>
+                        )}
                       </div>
                     </div>
                   );

@@ -47,6 +47,36 @@ export function normalizeCoinType(raw: any): ValidCoin | null {
   return null;
 }
 
+export function coerceNumber(val: any, fallback: number, min?: number, max?: number): number {
+  let num = fallback;
+  if (typeof val === 'number' && !isNaN(val)) {
+    num = val;
+  } else if (typeof val === 'string') {
+    const match = val.replace(',', '.').match(/-?\d+(\.\d+)?/);
+    if (match) {
+      const parsed = Number(match[0]);
+      if (!isNaN(parsed)) num = parsed;
+    }
+  }
+  if (min !== undefined) num = Math.max(min, num);
+  if (max !== undefined) num = Math.min(max, num);
+  return num;
+}
+
+export function coerceReach(reachVal: any, rangeVal?: any): string {
+  const raw = reachVal !== undefined && reachVal !== null && String(reachVal).trim() !== ''
+    ? String(reachVal).trim()
+    : rangeVal !== undefined && rangeVal !== null && String(rangeVal).trim() !== ''
+    ? String(rangeVal).trim()
+    : '2';
+  // Se vier "Alcance 2" ou similar, extrair apenas o número (mantendo unidade como "25m" se existir)
+  const unitMatch = raw.match(/(\d+(?:[.,]\d+)?\s*m)/i);
+  if (unitMatch) return unitMatch[1].replace(/\s+/g, '');
+  const numMatch = raw.match(/-?\d+/);
+  if (numMatch) return numMatch[0];
+  return '2';
+}
+
 export interface ToolExecutionResult {
   success: boolean;
   message: string;
@@ -54,6 +84,7 @@ export interface ToolExecutionResult {
   updatedData?: CharacterData;
   undoData?: CharacterData;
   description?: string;
+  toolData?: Record<string, any>;
   diceRoll?: {
     formula: string;
     rolls: number[];
@@ -100,7 +131,7 @@ export function buildCharacterContext(data: CharacterData): string {
 
     // Weapons list
     const weaponsList = (data.inventory?.weapons || []).map(w => 
-      `${w.name}${w.equipped ? ' [EQUIPADA]' : ''} (Perf: ${w.thrust?.damage || '-'}, Corte: ${w.swing?.damage || '-'})`
+      `${w.name}${w.equipped ? ' [EQUIPADA]' : ''} (Estocada: ${w.thrust?.damage || '-'}, Balanço: ${w.swing?.damage || '-'})`
     ).join('; ') || 'Nenhuma arma';
 
     // Armors list
@@ -195,6 +226,30 @@ export function buildCharacterContext(data: CharacterData): string {
   }
 }
 
+/**
+ * Generates an ultra-compact context summary for tool-driven AI calls.
+ * The AI must call query_character_sheet to inspect detailed sheet sections on demand.
+ */
+export function buildMinimalCharacterContext(data: CharacterData): string {
+  try {
+    const ident = data.identity || ({} as any);
+    const inv = data.inventory || ({} as any);
+    const totalItems =
+      (inv.weapons?.length || 0) +
+      (inv.armors?.length || 0) +
+      (inv.projectiles?.length || 0) +
+      (inv.accessories?.length || 0) +
+      (inv.generalItems?.length || 0);
+
+    return `RESUMO MÍNIMO DA FICHA ATIVA (Use 'query_character_sheet' para ler qualquer seção em detalhe):
+• Personagem: ${ident.name || 'Sem Nome'} | Arquétipo: ${ident.archetype || 'Não definido'} | Origem: ${ident.origin || '-'}
+• Idiomas registrados: ${(ident.languages || []).length} | Traços: ${(data.traits || []).length} | Habilidades: ${(data.abilities || []).length} | Itens no Inventário: ${totalItems}
+• IMPORTANTE: Não presuma números de atributos, perícias, moedas, mana, ferimentos ou itens de memória — chame 'query_character_sheet' com a seção desejada sempre que precisar consultar ou validar dados da ficha.`;
+  } catch {
+    return 'Ficha ativa carregada. Use query_character_sheet para consultar os campos.';
+  }
+}
+
 // Tool declarations moved to ./auroraToolDefinitions.ts for lightweight server/serverless sharing
 
 /**
@@ -218,12 +273,12 @@ export function executeAuroraTool(
         const sec = String(section || 'all').toLowerCase();
 
         if (sec === 'languages' || sec === 'idiomas') {
-          const list = ident.languages && Array.isArray(ident.languages) && ident.languages.length > 0
-            ? ident.languages.join(', ')
-            : 'Nenhum idioma registrado na ficha';
+          const langs = Array.isArray(ident.languages) ? ident.languages : [];
+          const list = langs.length > 0 ? langs.join(', ') : 'Nenhum idioma registrado na ficha';
           return {
             success: true,
             category: 'identity',
+            toolData: { section: 'languages', languages: langs },
             message: `🗣️ **Idiomas Conhecidos**: O personagem fala e compreende: **${list}**.`
           };
         }
@@ -232,7 +287,8 @@ export function executeAuroraTool(
           return {
             success: true,
             category: 'identity',
-            message: `👤 **Identidade**: Nome: **${ident.name || '-'}** | Origem: **${ident.origin || '-'}** | Ideais: **${ident.ideals || '-'}** | Idade: **${ident.age || '-'}** | Altura: **${ident.height || '-'}** | Peso: **${ident.weight || '-'}** | Cabelos: **${ident.hair || '-'}** | Olhos: **${ident.eyes || '-'}** | Pele: **${ident.skin || '-'}** | Idiomas: **${(ident.languages || []).join(', ') || 'Nenhum'}**.`
+            toolData: { section: 'identity', identity: ident },
+            message: `👤 **Identidade**: Nome: **${ident.name || '-'}** | Arquétipo: **${ident.archetype || '-'}** | Origem: **${ident.origin || '-'}** | Ideais: **${ident.ideals || '-'}** | Idade: **${ident.age || '-'}** | Altura: **${ident.height || '-'}** | Peso: **${ident.weight || '-'}** | Cabelos: **${ident.hair || '-'}** | Olhos: **${ident.eyes || '-'}** | Pele: **${ident.skin || '-'}** | Idiomas: **${(ident.languages || []).join(', ') || 'Nenhum'}**.`
           };
         }
 
@@ -241,6 +297,7 @@ export function executeAuroraTool(
           return {
             success: true,
             category: 'currency',
+            toolData: { section: 'currency', currency: cur },
             message: `💰 **Finanças**: **${cur.gold || 0}** PO (Ouro), **${cur.silver || 0}** PP (Prata), **${cur.copper || 0}** PC (Cobre)${cur.gems ? ` | Gemas: ${cur.gems}` : ''}.`
           };
         }
@@ -258,7 +315,22 @@ export function executeAuroraTool(
           return {
             success: true,
             category: 'mana',
+            toolData: {
+              section: 'mana',
+              physical: { available: pAvail, total: pTot, spent: updatedData.manaSpent?.physical || 0 },
+              mental: { available: mAvail, total: mTot, spent: updatedData.manaSpent?.mental || 0 },
+              social: { available: sAvail, total: sTot, spent: updatedData.manaSpent?.social || 0 },
+            },
             message: `⚡ **Mana**: Física (Vigor): ${pAvail}/${pTot} | Mental (Foco): ${mAvail}/${mTot} | Social (Graça): ${sAvail}/${sTot}.`
+          };
+        }
+
+        if (sec === 'natureza') {
+          return {
+            success: true,
+            category: 'mana',
+            toolData: { section: 'natureza', domains: updatedData.domains, naturezaSpent: updatedData.naturezaSpent },
+            message: `🌿 **Natureza & Domínios**: Domínios [Água: ${updatedData.domains?.water || 0}, Ar: ${updatedData.domains?.air || 0}, Ânima: ${updatedData.domains?.anima || 0}, Fogo: ${updatedData.domains?.fire || 0}, Terra: ${updatedData.domains?.earth || 0}] | Gastos [Água: ${updatedData.naturezaSpent?.water || 0}, Ar: ${updatedData.naturezaSpent?.air || 0}, Ânima: ${updatedData.naturezaSpent?.anima || 0}, Fogo: ${updatedData.naturezaSpent?.fire || 0}, Terra: ${updatedData.naturezaSpent?.earth || 0}].`
           };
         }
 
@@ -269,6 +341,7 @@ export function executeAuroraTool(
           return {
             success: true,
             category: 'attribute',
+            toolData: { section: 'attributes', attributes: updatedData.attributes },
             message: `🛡️ **Atributos**: Físicos [Força: ${p.strength}, Destreza: ${p.dexterity}, Agilidade: ${p.agility}, Constituição: ${p.constitution}] | Mentais [Inteligência: ${m.intelligence}, Percepção: ${m.perception}, Raciocínio: ${m.reasoning}, Sabedoria: ${m.wisdom}] | Sociais [Empatia: ${s.empathy}, Manipulação: ${s.manipulation}, Expressão: ${s.expression}, Resiliência: ${s.resilience}].`
           };
         }
@@ -280,7 +353,73 @@ export function executeAuroraTool(
           return {
             success: true,
             category: 'skill',
-            message: `🎯 **Perícias**: Físicas [Brancas: ${p.melee}, Atletismo: ${p.athletics}, Briga: ${p.brawl}, Combate: ${p.combat}, Condução: ${p.driving}, Furtividade: ${p.stealth}, Pontaria: ${p.marksmanship}, Prontidão: ${p.alertness}] | Mentais [Acadêmicos: ${m.academics}, Intuição: ${m.intuition}, Investigação: ${m.investigation}, Mecanismos: ${m.mechanisms}, Medicina: ${m.medicine}, Ocultismo: ${m.occultism}, Segurança: ${m.security}, Sobrevivência: ${m.survival}] | Sociais [Adestramento: ${s.taming}, Etiqueta: ${s.etiquette}, Intimidação: ${s.intimidation}, Liderança: ${s.leadership}, Performance: ${s.performance}, Persuasão: ${s.persuasion}, Sagacidade: ${s.sagacity}, Tradições: ${s.traditions}].`
+            toolData: { section: 'skills', skills: updatedData.skills, customSkills: updatedData.customSkills },
+            message: `🎯 **Perícias**: Físicas [Armas Brancas: ${p.melee}, Atletismo: ${p.athletics}, Briga: ${p.brawl}, Combate: ${p.combat}, Condução: ${p.driving}, Furtividade: ${p.stealth}, Pontaria: ${p.marksmanship}, Prontidão: ${p.alertness}] | Mentais [Acadêmicos: ${m.academics}, Intuição: ${m.intuition}, Investigação: ${m.investigation}, Mecanismos: ${m.mechanisms}, Medicina: ${m.medicine}, Ocultismo: ${m.occultism}, Segurança: ${m.security}, Sobrevivência: ${m.survival}] | Sociais [Adestramento: ${s.taming}, Etiqueta: ${s.etiquette}, Intimidação: ${s.intimidation}, Liderança: ${s.leadership}, Performance: ${s.performance}, Persuasão: ${s.persuasion}, Sagacidade: ${s.sagacity}, Tradições: ${s.traditions}].`
+          };
+        }
+
+        if (sec === 'customskills') {
+          const cs = updatedData.customSkills || { treinamentos: [], ciencias: [], artes: [] };
+          const tec = (cs.treinamentos || []).map(x => `${x.name} (${x.value})`).join(', ') || 'Nenhuma';
+          const con = (cs.ciencias || []).map(x => `${x.name} (${x.value})`).join(', ') || 'Nenhuma';
+          const din = (cs.artes || []).map(x => `${x.name} (${x.value})`).join(', ') || 'Nenhuma';
+          return {
+            success: true,
+            category: 'skill',
+            toolData: { section: 'customSkills', customSkills: cs },
+            message: `📚 **Perícias Customizadas**: Técnicas: [${tec}] | Conhecimentos: [${con}] | Dinâmicas: [${din}].`
+          };
+        }
+
+        if (sec === 'traits') {
+          const traits = updatedData.traits || [];
+          const summary = traits.map(t => `${t.name} (${t.type === 'advantage' ? 'Vantagem' : 'Desvantagem'}, ${t.value} pts)`).join(', ') || 'Nenhum traço';
+          return {
+            success: true,
+            category: 'trait',
+            toolData: { section: 'traits', traits },
+            message: `✨ **Vantagens & Desvantagens**: ${summary}.`
+          };
+        }
+
+        if (sec === 'abilities') {
+          const abs = updatedData.abilities || [];
+          const summary = abs.map(a => `${a.name} (${a.cost || '0'})${a.selected ? ' [Ativa]' : ''}`).join(', ') || 'Nenhuma habilidade';
+          return {
+            success: true,
+            category: 'ability',
+            toolData: { section: 'abilities', abilities: abs },
+            message: `🔮 **Habilidades**: ${summary}.`
+          };
+        }
+
+        if (sec === 'personality') {
+          const per = updatedData.personality || { courage: 1, conviction: 1, serenity: 1 };
+          return {
+            success: true,
+            category: 'personality',
+            toolData: { section: 'personality', personality: per },
+            message: `🦁 **Personalidade**: Coragem: ${per.courage}/5 | Convicção: ${per.conviction}/5 | Serenidade: ${per.serenity}/5.`
+          };
+        }
+
+        if (sec === 'alignment') {
+          const al = updatedData.alignment || ({} as any);
+          return {
+            success: true,
+            category: 'alignment',
+            toolData: { section: 'alignment', alignment: al },
+            message: `⚖️ **Alinhamento**: Social ${al.social ?? 0}% | Racional ${al.rational ?? 0}% | Moral ${al.moral ?? 0}% | Ordem ${al.order ?? 0}% | Crença ${al.belief ?? 0}% | Mudança ${al.change ?? 0}%.`
+          };
+        }
+
+        if (sec === 'domains') {
+          const dm = updatedData.domains || { water: 0, air: 0, anima: 0, fire: 0, earth: 0 };
+          return {
+            success: true,
+            category: 'domain',
+            toolData: { section: 'domains', domains: dm },
+            message: `🌊 **Domínios**: Água ${dm.water}/5 | Ar ${dm.air}/5 | Ânima ${dm.anima}/5 | Fogo ${dm.fire}/5 | Terra ${dm.earth}/5.`
           };
         }
 
@@ -293,6 +432,7 @@ export function executeAuroraTool(
           return {
             success: true,
             category: 'health',
+            toolData: { section: 'health', health: h },
             message: `❤️ **Saúde Corporal**: ${partsInfo}.`
           };
         }
@@ -301,19 +441,23 @@ export function executeAuroraTool(
           const inv = (updatedData.inventory || {}) as any;
           const w = (inv.weapons || []).map((x: any) => `${x.name}${x.equipped ? ' [equipada]' : ''}`).join(', ') || 'Nenhuma';
           const a = (inv.armors || []).map((x: any) => `${x.name}${x.equipped ? ' [equipada]' : ''}`).join(', ') || 'Nenhuma';
+          const p = (inv.projectiles || []).map((x: any) => `${x.name} (x${x.quantity})`).join(', ') || 'Nenhum';
+          const ac = (inv.accessories || []).map((x: any) => `${x.name}${x.equipped ? ' [equipado]' : ''}`).join(', ') || 'Nenhum';
           const g = (inv.generalItems || []).map((x: any) => `${x.name} (x${x.quantity})`).join(', ') || 'Nenhum';
           return {
             success: true,
             category: 'inventory',
-            message: `🎒 **Inventário**: Armas: ${w} | Armaduras: ${a} | Itens Gerais: ${g}.`
+            toolData: { section: 'inventory', inventory: inv },
+            message: `🎒 **Inventário**: Armas: ${w} | Armaduras: ${a} | Projéteis: ${p} | Acessórios: ${ac} | Itens Gerais: ${g}.`
           };
         }
 
-        if (sec === 'spiritus' || sec === 'fluxo' || sec === 'patrono') {
+        if (sec === 'spiritus' || sec === 'fluxo' || sec === 'patrono' || sec === 'flowandpatron') {
           const sp = updatedData.spiritus;
           return {
             success: true,
             category: 'spiritus',
+            toolData: { section: 'spiritus', spiritus: sp },
             message: `🔮 **Spiritus**: Fluxo: ${sp?.fluxo || 0} | Patrono: ${sp?.patrono || 0} | Rachadura Ativas: ${(sp?.rachadura || []).filter(Boolean).length}/10`
           };
         }
@@ -322,6 +466,7 @@ export function executeAuroraTool(
         return {
           success: true,
           category: 'query',
+          toolData: { section: 'all', summary: buildCharacterContext(updatedData) },
           message: buildCharacterContext(updatedData)
         };
       }
@@ -1039,126 +1184,206 @@ export function executeAuroraTool(
 
       // 15. MANAGE INVENTORY ITEM
       case 'manage_inventory_item': {
-        const { action, category, name, quantity, description, slot, magicalEffect, damage, resistance, ap, precision, range, reach, coverage, fraction, stars: rawStars } = args;
+        const {
+          action,
+          category,
+          name,
+          quantity,
+          description,
+          slot,
+          slots,
+          mechanicalWeight,
+          magicalEffect,
+          damage,
+          resistance,
+          ap,
+          precision,
+          range,
+          reach,
+          coverage,
+          fraction,
+          slashing,
+          bludgeoning,
+          piercing,
+          stars: rawStars,
+          thrustDamage,
+          thrustType,
+          thrustAp,
+          thrustPrecision,
+          swingDamage,
+          swingType,
+          swingAp,
+          swingPrecision,
+        } = args;
         const itemName = String(name || '').trim();
         if (!itemName) return { success: false, message: 'Nome do item não fornecido.' };
 
+        const resolveSlots = (fallbackSlot: EquipmentSlot): EquipmentSlot[] => {
+          if (Array.isArray(slots) && slots.length > 0) {
+            return slots.map((s: any) => String(s).trim() as EquipmentSlot).filter(Boolean);
+          }
+          if (slot && String(slot).trim()) {
+            return [String(slot).trim() as EquipmentSlot];
+          }
+          return [fallbackSlot];
+        };
+
+        const resolveMechWeight = (defaultW: 'leve' | 'medio' | 'pesado') =>
+          mechanicalWeight === 'leve' || mechanicalWeight === 'medio' || mechanicalWeight === 'pesado'
+            ? mechanicalWeight
+            : defaultW;
+
         if (action === 'add') {
           const newId = `item-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;
-          
+
           // Resolve canonical rarity and stars
-          const resolvedRarity = resolveItemRarity({ name: itemName, description, stars: rawStars });
-          const itemStars = (typeof rawStars === 'number' && rawStars >= 1 && rawStars <= 9) ? rawStars : resolvedRarity.stars;
+          const parsedStars = rawStars !== undefined ? coerceNumber(rawStars, 3, 1, 9) : undefined;
+          const resolvedRarity = resolveItemRarity({ name: itemName, description, stars: parsedStars });
+          const itemStars = parsedStars ?? resolvedRarity.stars;
           const craftingBudget = getItemCraftingBudget(itemStars);
 
           if (category === 'weapon') {
-            const weaponAp = typeof ap === 'number' ? Math.max(1, ap) : 6;
-            const weaponPrec = typeof precision === 'number' ? precision : 0;
-            const weaponReach = reach || (range !== undefined ? String(range) : '2');
+            const baseAp = coerceNumber(ap, 6, 1, 20);
+            const basePrec = coerceNumber(precision, 0, -5, 15);
+            const tAp = coerceNumber(thrustAp, Math.max(1, baseAp - 1), 1, 20);
+            const tPrec = coerceNumber(thrustPrecision, basePrec + 1, -5, 15);
+            const sAp = coerceNumber(swingAp, baseAp, 1, 20);
+            const sPrec = coerceNumber(swingPrecision, basePrec, -5, 15);
+            const weaponReach = coerceReach(reach, range);
+            const resolvedSlots = resolveSlots('main_hand');
+            const weaponRes = resistance !== undefined ? coerceNumber(resistance, 10, 0, 100) : 10;
+            const weaponDur = args.durability !== undefined ? coerceNumber(args.durability, 10, 1, 200) : 10;
+            const itemWeight = coerceNumber(args.weight, 1500, 0, 100000);
 
             updatedData.inventory.weapons.push({
               id: newId,
               name: itemName,
               category: 'weapon',
               equipped: false,
-              slot: slot || 'main_hand',
-              thrust: { 
-                damage: damage || '1d4', 
-                type: 'per', 
-                ap: Math.max(1, weaponAp - 1), 
-                precision: weaponPrec + 1 
+              slot: resolvedSlots[0],
+              slots: resolvedSlots,
+              thrust: {
+                damage: thrustDamage || damage || '1d4',
+                type: thrustType || 'per',
+                ap: tAp,
+                precision: tPrec,
               },
-              swing: { 
-                damage: damage || '1d6', 
-                type: 'cor', 
-                ap: weaponAp, 
-                precision: weaponPrec 
+              swing: {
+                damage: swingDamage || damage || '1d6',
+                type: swingType || 'cor',
+                ap: sAp,
+                precision: sPrec,
               },
               reach: weaponReach,
+              resistance: weaponRes,
+              durabilityMax: weaponDur,
+              durabilityCurrent: weaponDur,
               size: 'm',
-              weight: 1500,
+              weight: itemWeight,
+              mechanicalWeight: resolveMechWeight('medio'),
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
-              description: description || ''
+              description: description || '',
             });
           } else if (category === 'armor') {
             const armorFraction = fraction || '/5';
-            const armorCoverage = typeof coverage === 'number' ? Math.max(0, Math.min(5, coverage)) : 3;
-            const armorRes = typeof resistance === 'number' ? resistance : 10;
-            const armorDur = typeof args.durability === 'number' ? args.durability : 10;
+            const armorCoverage = coerceNumber(coverage, 3, 0, 5);
+            const armorRes = coerceNumber(resistance, 10, 0, 100);
+            const armorDur = coerceNumber(args.durability, 10, 1, 200);
+            const resolvedSlots = resolveSlots('chest');
+            const itemWeight = coerceNumber(args.weight, 4000, 0, 100000);
 
             updatedData.inventory.armors.push({
               id: newId,
               name: itemName,
               category: 'armor',
               equipped: false,
-              slot: slot || 'chest',
-              slashing: armorFraction,
-              bludgeoning: armorFraction,
-              piercing: armorFraction,
+              slot: resolvedSlots[0],
+              slots: resolvedSlots,
+              slashing: slashing || armorFraction,
+              bludgeoning: bludgeoning || armorFraction,
+              piercing: piercing || armorFraction,
               coverage: armorCoverage,
               resistance: armorRes,
               durabilityMax: armorDur,
               durabilityCurrent: armorDur,
               size: 'm',
-              weight: 4000,
+              weight: itemWeight,
+              mechanicalWeight: resolveMechWeight('pesado'),
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
-              description: description || ''
+              description: description || '',
             });
           } else if (category === 'projectile') {
+            const resolvedSlots = resolveSlots('off_hand');
+            const itemWeight = coerceNumber(args.weight, 500, 0, 50000);
+            const qty = coerceNumber(quantity, 20, 1, 9999);
+
             updatedData.inventory.projectiles.push({
               id: newId,
               name: itemName,
               category: 'projectile',
               equipped: false,
-              slot: slot || 'off_hand',
+              slot: resolvedSlots[0],
+              slots: resolvedSlots,
               damage: damage || '1d6',
               type: 'per',
-              ap: typeof ap === 'number' ? ap : 0,
-              precision: typeof precision === 'number' ? precision : 0,
-              quantity: quantity || 20,
+              ap: coerceNumber(ap, 0, 0, 20),
+              precision: coerceNumber(precision, 0, -5, 15),
+              quantity: qty,
               size: 'p',
-              weight: 500,
+              weight: itemWeight,
+              mechanicalWeight: resolveMechWeight('leve'),
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
-              description: description || ''
+              description: description || '',
             });
           } else if (category === 'accessory') {
+            const resolvedSlots = resolveSlots('trinket');
+            const itemWeight = coerceNumber(args.weight, 100, 0, 50000);
+
             updatedData.inventory.accessories.push({
               id: newId,
               name: itemName,
               category: 'accessory',
               equipped: false,
-              slot: slot || 'trinket',
-              weight: 100,
+              slot: resolvedSlots[0],
+              slots: resolvedSlots,
+              weight: itemWeight,
+              mechanicalWeight: resolveMechWeight('leve'),
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
-              description: description || ''
+              description: description || '',
             });
           } else {
+            const resolvedSlots = resolveSlots('etc_1');
+            const itemWeight = coerceNumber(args.weight, 200, 0, 50000);
+            const qty = coerceNumber(quantity, 1, 1, 9999);
+
             updatedData.inventory.generalItems.push({
               id: newId,
               name: itemName,
               category: 'general',
               itemType: 'misc',
-              quantity: quantity || 1,
-              weight: 200,
+              quantity: qty,
+              weight: itemWeight,
+              mechanicalWeight: resolveMechWeight('leve'),
               equipped: false,
-              slot: slot || 'etc_1',
+              slot: resolvedSlots[0],
+              slots: resolvedSlots,
               location: 'Mochila',
               stars: itemStars,
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
-              description: description || ''
+              description: description || '',
             });
           }
 
@@ -1169,8 +1394,9 @@ export function executeAuroraTool(
             category: 'inventory',
             updatedData,
             undoData,
+            toolData: { action: 'add', name: itemName, category: category || 'general', stars: itemStars, pa: craftingBudget.pa },
             description: `Adicionar ${itemName} [${rarityBadge}]`,
-            message: `🎒 **Item Adicionado**: "${itemName}" [**${rarityBadge}**] foi guardado no inventário com suas estatísticas e saldo calibrados!`
+            message: `🎒 **Item Adicionado**: "${itemName}" [**${rarityBadge}**] foi guardado no inventário com suas estatísticas calibradas!`,
           };
         } else if (action === 'remove') {
           const normName = itemName.toLowerCase();
@@ -1185,73 +1411,94 @@ export function executeAuroraTool(
             category: 'inventory',
             updatedData,
             undoData,
+            toolData: { action: 'remove', name: itemName },
             description: `Remover ${itemName}`,
-            message: `🗑️ **Item Removido**: "${itemName}" foi removido do inventário.`
+            message: `🗑️ **Item Removido**: "${itemName}" foi removido do inventário.`,
           };
         } else if (action === 'equip' || action === 'unequip') {
           const isEquip = action === 'equip';
           const normName = itemName.toLowerCase();
           let itemFound = false;
+          let targetId = '';
+          let targetSlots: EquipmentSlot[] = [];
 
-          updatedData.inventory.weapons.forEach(w => {
-            if (w.name.toLowerCase().includes(normName)) {
-              w.equipped = isEquip;
-              if (slot) w.slot = slot;
-              itemFound = true;
+          const explicitSlots = Array.isArray(slots) && slots.length > 0
+            ? slots.map((s: any) => String(s).trim() as EquipmentSlot).filter(Boolean)
+            : slot
+            ? [String(slot).trim() as EquipmentSlot]
+            : null;
+
+          const allLists = [
+            { items: updatedData.inventory.weapons, fallback: 'main_hand' as EquipmentSlot },
+            { items: updatedData.inventory.armors, fallback: 'chest' as EquipmentSlot },
+            { items: updatedData.inventory.accessories, fallback: 'trinket' as EquipmentSlot },
+            { items: updatedData.inventory.generalItems, fallback: 'etc_1' as EquipmentSlot },
+            { items: updatedData.inventory.projectiles, fallback: 'off_hand' as EquipmentSlot },
+          ];
+
+          for (const group of allLists) {
+            for (const item of group.items as any[]) {
+              if (!itemFound && item.name.toLowerCase().includes(normName)) {
+                itemFound = true;
+                targetId = item.id;
+                const currentSlots: EquipmentSlot[] =
+                  explicitSlots ||
+                  (Array.isArray(item.slots) && item.slots.length > 0
+                    ? item.slots
+                    : [item.slot || group.fallback]);
+                targetSlots = currentSlots;
+                item.equipped = isEquip;
+                if (isEquip) {
+                  item.slot = currentSlots[0];
+                  item.slots = currentSlots;
+                  item.stored = false;
+                }
+              }
             }
-          });
-          updatedData.inventory.armors.forEach(a => {
-            if (a.name.toLowerCase().includes(normName)) {
-              a.equipped = isEquip;
-              if (slot) a.slot = slot;
-              itemFound = true;
+          }
+
+          if (itemFound && isEquip && targetSlots.length > 0) {
+            for (const group of allLists) {
+              for (const other of group.items as any[]) {
+                if (other.id !== targetId && other.equipped) {
+                  const otherSlots: EquipmentSlot[] =
+                    Array.isArray(other.slots) && other.slots.length > 0
+                      ? other.slots
+                      : other.slot
+                      ? [other.slot]
+                      : [];
+                  if (otherSlots.some((s) => targetSlots.includes(s))) {
+                    other.equipped = false;
+                  }
+                }
+              }
             }
-          });
-          updatedData.inventory.accessories.forEach(acc => {
-            if (acc.name.toLowerCase().includes(normName)) {
-              acc.equipped = isEquip;
-              if (slot) acc.slot = slot;
-              itemFound = true;
-            }
-          });
-          updatedData.inventory.generalItems.forEach(gen => {
-            if (gen.name.toLowerCase().includes(normName)) {
-              gen.equipped = isEquip;
-              if (slot) gen.slot = slot;
-              else if (isEquip && !gen.slot) gen.slot = 'etc_1';
-              itemFound = true;
-            }
-          });
-          updatedData.inventory.projectiles.forEach(proj => {
-            if (proj.name.toLowerCase().includes(normName)) {
-              proj.equipped = isEquip;
-              if (slot) proj.slot = slot;
-              itemFound = true;
-            }
-          });
+          }
 
           return {
             success: itemFound,
             category: 'inventory',
             updatedData,
             undoData,
+            toolData: { action, name: itemName, equipped: isEquip, slots: targetSlots },
             description: `${isEquip ? 'Equipar' : 'Desequipar'} ${itemName}`,
             message: itemFound
               ? `⚔️ **Item ${isEquip ? 'Equipado' : 'Desequipado'}**: "${itemName}" agora está ${isEquip ? 'em uso' : 'guardado'}.`
-              : `Item "${itemName}" não encontrado no inventário.`
+              : `Item "${itemName}" não encontrado no inventário.`,
           };
         } else if (action === 'update_quantity') {
           const normName = itemName.toLowerCase();
+          const qty = coerceNumber(quantity, 1, 0, 9999);
           let found = false;
           updatedData.inventory.generalItems.forEach(i => {
             if (i.name.toLowerCase().includes(normName)) {
-              i.quantity = Math.max(0, quantity || 0);
+              i.quantity = qty;
               found = true;
             }
           });
           updatedData.inventory.projectiles.forEach(p => {
             if (p.name.toLowerCase().includes(normName)) {
-              p.quantity = Math.max(0, quantity || 0);
+              p.quantity = qty;
               found = true;
             }
           });
@@ -1261,10 +1508,11 @@ export function executeAuroraTool(
             category: 'inventory',
             updatedData,
             undoData,
+            toolData: { action: 'update_quantity', name: itemName, quantity: qty },
             description: `Atualizar quantidade de ${itemName}`,
             message: found
-              ? `📦 **Quantidade Atualizada**: "${itemName}" agora possui **${quantity}** unidades.`
-              : `Item "${itemName}" não encontrado.`
+              ? `📦 **Quantidade Atualizada**: "${itemName}" agora possui **${qty}** unidades.`
+              : `Item "${itemName}" não encontrado.`,
           };
         }
 
@@ -1285,7 +1533,7 @@ export function executeAuroraTool(
           };
         }
 
-        const num = typeof value === 'number' && !isNaN(value) ? Math.floor(value) : 1;
+        const num = coerceNumber(value, 1, 0, 20);
         const currentVal = isPatrono ? updatedData.spiritus.patrono : updatedData.spiritus.fluxo;
         let nextVal = currentVal;
 
@@ -1306,6 +1554,7 @@ export function executeAuroraTool(
           category: 'spiritus',
           updatedData,
           undoData,
+          toolData: { target, value: nextVal },
           description: `Atualização de ${label}`,
           message: `🔮 **${label}**: Valor atualizado para ${nextVal}.`
         };
@@ -1348,11 +1597,474 @@ export function executeAuroraTool(
           success: true,
           category: 'dice',
           diceRoll: { formula: `${count}d${sides}${mod !== 0 ? (mod > 0 ? `+${mod}` : `${mod}`) : ''}`, rolls, total, modifier: mod },
+          toolData: { formula: `${count}d${sides}${modStr}`, rolls, total, modifier: mod, reason: reason || null },
           message: `🎲 **Rolagem ${formula}**${reason ? ` (${reason})` : ''}: ${rollList}${modStr} = **${total}**!`
         };
       }
 
-      // 18. RESET CHARACTER SHEET
+      // 18. TESTE UNIVERSAL E INICIATIVA — RPG BRUXO (VERSÃO CONSOLIDADA 23/11/2026)
+      case 'roll_skill_check': {
+        const {
+          rollType,
+          attribute,
+          skill,
+          difficulty,
+          advantageDice,
+          bonusDice,
+          weaponPrecision,
+          targetCoverage,
+          reason,
+        } = args;
+
+        const normStr = (s: string) =>
+          String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+        const rawAdvantage =
+          advantageDice !== undefined
+            ? coerceNumber(advantageDice, 0, -10, 10)
+            : bonusDice !== undefined
+            ? coerceNumber(bonusDice, 0, -10, 10)
+            : 0;
+
+        // MODO INICIATIVA: floor(Velocidade/3) + 2 × sucessos(Prontidão d10 >= 7)
+        if (rollType === 'initiative' || normStr(skill) === 'iniciativa' || normStr(reason).includes('iniciativa')) {
+          const agi = updatedData.attributes?.physical?.agility || 0;
+          const exp = updatedData.attributes?.social?.expression || 0;
+          const rac = updatedData.attributes?.mental?.reasoning || 0;
+          const prontidao = updatedData.skills?.physical?.alertness || 0;
+          const velocidade = agi + exp + rac;
+          const baseInit = Math.floor(velocidade / 3);
+
+          const effAdv = prontidao === 0 && rawAdvantage === 0 ? -1 : rawAdvantage;
+          const basePool = Math.max(1, Math.min(7, prontidao));
+          const initialCount = basePool + Math.abs(effAdv);
+
+          const baseDice: { val: number; discarded: boolean }[] = [];
+          for (let i = 0; i < initialCount; i++) {
+            baseDice.push({ val: Math.floor(Math.random() * 10) + 1, discarded: false });
+          }
+
+          if (effAdv > 0) {
+            const indexed = baseDice.map((d, i) => ({ val: d.val, i })).sort((a, b) => a.val - b.val);
+            for (let k = 0; k < Math.min(effAdv, baseDice.length - 1); k++) {
+              baseDice[indexed[k].i].discarded = true;
+            }
+          } else if (effAdv < 0) {
+            const indexed = baseDice.map((d, i) => ({ val: d.val, i })).sort((a, b) => b.val - a.val);
+            for (let k = 0; k < Math.min(Math.abs(effAdv), baseDice.length - 1); k++) {
+              baseDice[indexed[k].i].discarded = true;
+            }
+          }
+
+          const explosionRolls: number[] = [];
+          const queue: number[] = [];
+          let hits = 0;
+          let baseOnes = 0;
+
+          baseDice.forEach((d) => {
+            if (d.discarded) return;
+            if (d.val >= 7) hits += 1;
+            if (d.val === 1) baseOnes += 1;
+            if (d.val === 10) queue.push(1);
+          });
+
+          let safety = 0;
+          while (queue.length > 0 && safety < 50) {
+            queue.shift();
+            safety++;
+            const v = Math.floor(Math.random() * 10) + 1;
+            explosionRolls.push(v);
+            if (v >= 7) hits += 1;
+            if (v === 10) queue.push(1);
+          }
+
+          const netSuccesses = Math.max(0, hits - baseOnes);
+          const totalInitiative = baseInit + 2 * netSuccesses;
+          const keptList = baseDice.map((d) => (d.discarded ? `~~${d.val}~~` : `${d.val}`));
+          const expStr = explosionRolls.length > 0 ? ` + Explosões [${explosionRolls.join(', ')}]` : '';
+
+          return {
+            success: true,
+            category: 'dice',
+            diceRoll: {
+              formula: `${initialCount}d10 (Prontidão >= 7)`,
+              rolls: [...baseDice.filter((d) => !d.discarded).map((d) => d.val), ...explosionRolls],
+              total: totalInitiative,
+              modifier: baseInit,
+            },
+            toolData: {
+              rollType: 'initiative',
+              velocidade,
+              agility: agi,
+              expression: exp,
+              reasoning: rac,
+              baseInit,
+              alertness: prontidao,
+              advantageDice: effAdv,
+              baseDice,
+              explosionRolls,
+              hits,
+              baseOnes,
+              netSuccesses,
+              totalInitiative,
+            },
+            message: `⚡ **Iniciativa RPG Bruxo**: Velocidade = ${agi} (AGI) + ${exp} (EXP) + ${rac} (RAC) = **${velocidade}** (base ⌊Vel/3⌋ = **${baseInit}**). Prontidão (${prontidao}) rolou [${keptList.join(', ')}]${expStr} com Dificuldade 7 → **${netSuccesses} sucesso(s)** (${hits} acertos - ${baseOnes} erro(s) base). **Iniciativa Total = ${baseInit} + 2×${netSuccesses} = ${totalInitiative}**!`,
+          };
+        }
+
+        // MODO TESTE UNIVERSAL: Perícia d10 + Atributo >= Dificuldade
+        const attrLookup: Record<string, { group: 'physical' | 'mental' | 'social'; key: string; label: string }> = {
+          forca: { group: 'physical', key: 'strength', label: 'Força' },
+          strength: { group: 'physical', key: 'strength', label: 'Força' },
+          destreza: { group: 'physical', key: 'dexterity', label: 'Destreza' },
+          dexterity: { group: 'physical', key: 'dexterity', label: 'Destreza' },
+          agilidade: { group: 'physical', key: 'agility', label: 'Agilidade' },
+          agility: { group: 'physical', key: 'agility', label: 'Agilidade' },
+          constituicao: { group: 'physical', key: 'constitution', label: 'Constituição' },
+          constitution: { group: 'physical', key: 'constitution', label: 'Constituição' },
+          inteligencia: { group: 'mental', key: 'intelligence', label: 'Inteligência' },
+          intelligence: { group: 'mental', key: 'intelligence', label: 'Inteligência' },
+          percepcao: { group: 'mental', key: 'perception', label: 'Percepção' },
+          perception: { group: 'mental', key: 'perception', label: 'Percepção' },
+          raciocinio: { group: 'mental', key: 'reasoning', label: 'Raciocínio' },
+          reasoning: { group: 'mental', key: 'reasoning', label: 'Raciocínio' },
+          sabedoria: { group: 'mental', key: 'wisdom', label: 'Sabedoria' },
+          wisdom: { group: 'mental', key: 'wisdom', label: 'Sabedoria' },
+          empatia: { group: 'social', key: 'empathy', label: 'Empatia' },
+          empathy: { group: 'social', key: 'empathy', label: 'Empatia' },
+          manipulacao: { group: 'social', key: 'manipulation', label: 'Manipulação' },
+          manipulation: { group: 'social', key: 'manipulation', label: 'Manipulação' },
+          expressao: { group: 'social', key: 'expression', label: 'Expressão' },
+          expression: { group: 'social', key: 'expression', label: 'Expressão' },
+          resiliencia: { group: 'social', key: 'resilience', label: 'Resiliência' },
+          resilience: { group: 'social', key: 'resilience', label: 'Resiliência' },
+        };
+
+        const skillLookup: Record<string, { group: 'physical' | 'mental' | 'social'; key: string; label: string }> = {
+          'armas brancas': { group: 'physical', key: 'melee', label: 'Armas Brancas' },
+          melee: { group: 'physical', key: 'melee', label: 'Armas Brancas' },
+          atletismo: { group: 'physical', key: 'athletics', label: 'Atletismo' },
+          athletics: { group: 'physical', key: 'athletics', label: 'Atletismo' },
+          briga: { group: 'physical', key: 'brawl', label: 'Briga' },
+          brawl: { group: 'physical', key: 'brawl', label: 'Briga' },
+          combate: { group: 'physical', key: 'combat', label: 'Combate' },
+          combat: { group: 'physical', key: 'combat', label: 'Combate' },
+          conducao: { group: 'physical', key: 'driving', label: 'Condução' },
+          driving: { group: 'physical', key: 'driving', label: 'Condução' },
+          furtividade: { group: 'physical', key: 'stealth', label: 'Furtividade' },
+          stealth: { group: 'physical', key: 'stealth', label: 'Furtividade' },
+          pontaria: { group: 'physical', key: 'marksmanship', label: 'Pontaria' },
+          marksmanship: { group: 'physical', key: 'marksmanship', label: 'Pontaria' },
+          prontidao: { group: 'physical', key: 'alertness', label: 'Prontidão' },
+          alertness: { group: 'physical', key: 'alertness', label: 'Prontidão' },
+          academicos: { group: 'mental', key: 'academics', label: 'Acadêmicos' },
+          academics: { group: 'mental', key: 'academics', label: 'Acadêmicos' },
+          intuicao: { group: 'mental', key: 'intuition', label: 'Intuição' },
+          intuition: { group: 'mental', key: 'intuition', label: 'Intuição' },
+          investigacao: { group: 'mental', key: 'investigation', label: 'Investigação' },
+          investigation: { group: 'mental', key: 'investigation', label: 'Investigação' },
+          mecanismos: { group: 'mental', key: 'mechanisms', label: 'Mecanismos' },
+          mechanisms: { group: 'mental', key: 'mechanisms', label: 'Mecanismos' },
+          medicina: { group: 'mental', key: 'medicine', label: 'Medicina' },
+          medicine: { group: 'mental', key: 'medicine', label: 'Medicina' },
+          ocultismo: { group: 'mental', key: 'occultism', label: 'Ocultismo' },
+          occultism: { group: 'mental', key: 'occultism', label: 'Ocultismo' },
+          seguranca: { group: 'mental', key: 'security', label: 'Segurança' },
+          security: { group: 'mental', key: 'security', label: 'Segurança' },
+          sobrevivencia: { group: 'mental', key: 'survival', label: 'Sobrevivência' },
+          survival: { group: 'mental', key: 'survival', label: 'Sobrevivência' },
+          adestramento: { group: 'social', key: 'taming', label: 'Adestramento' },
+          taming: { group: 'social', key: 'taming', label: 'Adestramento' },
+          etiqueta: { group: 'social', key: 'etiquette', label: 'Etiqueta' },
+          etiquette: { group: 'social', key: 'etiquette', label: 'Etiqueta' },
+          intimidacao: { group: 'social', key: 'intimidation', label: 'Intimidação' },
+          intimidation: { group: 'social', key: 'intimidation', label: 'Intimidação' },
+          lideranca: { group: 'social', key: 'leadership', label: 'Liderança' },
+          leadership: { group: 'social', key: 'leadership', label: 'Liderança' },
+          performance: { group: 'social', key: 'performance', label: 'Performance' },
+          persuasao: { group: 'social', key: 'persuasion', label: 'Persuasão' },
+          persuasion: { group: 'social', key: 'persuasion', label: 'Persuasão' },
+          sagacidade: { group: 'social', key: 'sagacity', label: 'Sagacidade' },
+          sagacity: { group: 'social', key: 'sagacity', label: 'Sagacidade' },
+          tradicoes: { group: 'social', key: 'traditions', label: 'Tradições' },
+          traditions: { group: 'social', key: 'traditions', label: 'Tradições' },
+        };
+
+        const aInfo = attrLookup[normStr(attribute)];
+        const attrVal = aInfo ? ((updatedData.attributes?.[aInfo.group] as any)?.[aInfo.key] || 0) : 0;
+        const attrLabel = aInfo ? aInfo.label : String(attribute || 'Atributo');
+
+        const sNorm = normStr(skill);
+        const sInfo = skillLookup[sNorm];
+        let skillVal = 0;
+        let skillLabel = String(skill || 'Perícia');
+
+        if (sInfo) {
+          skillVal = (updatedData.skills?.[sInfo.group] as any)?.[sInfo.key] || 0;
+          skillLabel = sInfo.label;
+        } else {
+          const allCustom = [
+            ...(updatedData.customSkills?.treinamentos || []),
+            ...(updatedData.customSkills?.ciencias || []),
+            ...(updatedData.customSkills?.artes || []),
+          ];
+          const foundCustom = allCustom.find((cs) => normStr(cs.name) === sNorm || normStr(cs.name).includes(sNorm));
+          if (foundCustom) {
+            skillVal = foundCustom.value || 0;
+            skillLabel = foundCustom.name;
+          }
+        }
+
+        const diffTarget = difficulty !== undefined ? coerceNumber(difficulty, 10, 2, 40) : 10;
+        const isZeroSkillPenalty = skillVal === 0 && rawAdvantage === 0;
+        const effAdvantage = isZeroSkillPenalty ? -1 : rawAdvantage;
+
+        const basePool = Math.max(1, Math.min(7, skillVal));
+        const extraRollCount = Math.abs(effAdvantage);
+        const totalInitialDice = Math.min(20, basePool + extraRollCount);
+
+        // 1. Rolar dados-base
+        const baseDice: { raw: number; adjusted: number; discarded: boolean; isHit: boolean; isBaseOne: boolean }[] = [];
+        for (let i = 0; i < totalInitialDice; i++) {
+          const raw = Math.floor(Math.random() * 10) + 1;
+          baseDice.push({
+            raw,
+            adjusted: raw + attrVal,
+            discarded: false,
+            isHit: false,
+            isBaseOne: false,
+          });
+        }
+
+        // 2. Aplicar descarte de Vantagem (menor) ou Desvantagem (maior) antes de acertos/explosões/erros
+        if (effAdvantage > 0) {
+          const sortedIdx = baseDice.map((d, i) => ({ val: d.raw, i })).sort((a, b) => a.val - b.val);
+          for (let k = 0; k < Math.min(effAdvantage, baseDice.length - 1); k++) {
+            baseDice[sortedIdx[k].i].discarded = true;
+          }
+        } else if (effAdvantage < 0) {
+          const sortedIdx = baseDice.map((d, i) => ({ val: d.raw, i })).sort((a, b) => b.val - a.val);
+          for (let k = 0; k < Math.min(Math.abs(effAdvantage), baseDice.length - 1); k++) {
+            baseDice[sortedIdx[k].i].discarded = true;
+          }
+        }
+
+        // 3. Contabilizar acertos, erros-base (1 natural) e fila de explosão (10 natural) nos mantidos
+        let hits = 0;
+        let baseOnes = 0;
+        const explosionQueue: number[] = [];
+
+        baseDice.forEach((d) => {
+          if (d.discarded) return;
+          if (d.adjusted >= diffTarget) {
+            d.isHit = true;
+            hits += 1;
+          }
+          if (d.raw === 1) {
+            d.isBaseOne = true;
+            baseOnes += 1;
+          }
+          if (d.raw === 10) {
+            explosionQueue.push(1);
+          }
+        });
+
+        // 4. Resolver explosões recursivas (1 em explosão NÃO cancela sucesso)
+        const explosionDice: { raw: number; adjusted: number; isHit: boolean }[] = [];
+        let safetyCount = 0;
+        while (explosionQueue.length > 0 && safetyCount < 50) {
+          explosionQueue.shift();
+          safetyCount++;
+          const raw = Math.floor(Math.random() * 10) + 1;
+          const adjusted = raw + attrVal;
+          const isHit = adjusted >= diffTarget;
+          if (isHit) hits += 1;
+          explosionDice.push({ raw, adjusted, isHit });
+          if (raw === 10) {
+            explosionQueue.push(1);
+          }
+        }
+
+        const netSuccesses = hits - baseOnes;
+        const positiveHits = Math.max(0, netSuccesses);
+        const precisionBonus =
+          positiveHits <= 3 ? 0 : positiveHits === 4 ? 1 : positiveHits === 5 ? 2 : positiveHits === 6 ? 3 : 3 + (positiveHits - 6);
+        const basePrec = weaponPrecision !== undefined ? coerceNumber(weaponPrecision, 0, -5, 15) : 0;
+        const totalPrecision = basePrec + precisionBonus;
+        const covCheck = targetCoverage !== undefined ? coerceNumber(targetCoverage, 0, 0, 5) : null;
+        const openedGuard = covCheck !== null && netSuccesses > 0 ? totalPrecision >= covCheck : covCheck !== null ? false : null;
+
+        let outcomeLabel = `${netSuccesses} sucesso(s)`;
+        if (netSuccesses === 0) outcomeLabel = 'Falha normal (0)';
+        else if (netSuccesses === -1) outcomeLabel = 'Erro crítico (-1)';
+        else if (netSuccesses <= -2) outcomeLabel = `Falha agravada (${netSuccesses})`;
+
+        const baseDisplay = baseDice.map((d) =>
+          d.discarded ? `~~${d.raw}~~` : `${d.raw}(=${d.adjusted}${d.raw === 10 ? '⚡' : d.raw === 1 ? '✖' : ''})`
+        );
+        const expDisplay =
+          explosionDice.length > 0
+            ? ` + Explosão [${explosionDice.map((e) => `${e.raw}(=${e.adjusted}${e.raw === 10 ? '⚡' : ''})`).join(', ')}]`
+            : '';
+
+        const condNote =
+          effAdvantage > 0
+            ? ` | Vantagem +${effAdvantage}d10`
+            : effAdvantage < 0
+            ? ` | Desvantagem +${Math.abs(effAdvantage)}d10${isZeroSkillPenalty ? ' (Perícia 0)' : ''}`
+            : '';
+
+        const guardText =
+          covCheck !== null
+            ? ` | Precisão Total: **${totalPrecision}** (arma ${basePrec >= 0 ? `+${basePrec}` : basePrec} + tabela +${precisionBonus}) vs Cobertura **${covCheck}** → ${
+                netSuccesses <= 0
+                  ? 'Ataque falhou'
+                  : openedGuard
+                  ? '**Abriu a guarda!**'
+                  : 'Acertou na armadura'
+              }`
+            : positiveHits >= 4
+            ? ` | Bônus de Precisão (tabela): **+${precisionBonus}**`
+            : '';
+
+        return {
+          success: true,
+          category: 'dice',
+          diceRoll: {
+            formula: `${totalInitialDice}d10 + ${attrVal} (Dif ${diffTarget})`,
+            rolls: [...baseDice.filter((d) => !d.discarded).map((d) => d.raw), ...explosionDice.map((e) => e.raw)],
+            total: netSuccesses,
+            modifier: attrVal,
+          },
+          toolData: {
+            rollType: 'universal',
+            attribute: attrLabel,
+            attributeValue: attrVal,
+            skill: skillLabel,
+            skillValue: skillVal,
+            difficulty: diffTarget,
+            advantageDice: effAdvantage,
+            baseDice,
+            explosionDice,
+            grossHits: hits,
+            baseOnes,
+            netSuccesses,
+            outcomeLabel,
+            precisionBonus,
+            totalPrecision,
+            targetCoverage: covCheck,
+            openedGuard,
+            reason: reason || null,
+          },
+          message: `🎲 **Teste Universal: ${skillLabel} (${skillVal}d10) + ${attrLabel} (+${attrVal}) vs Dif ${diffTarget}**${condNote}${reason ? ` — *${reason}*` : ''}\n• Dados: [${baseDisplay.join(', ')}]${expDisplay}\n• Resultado: **${outcomeLabel}** (${hits} acertos brutos - ${baseOnes} erro(s) base)${guardText}.`,
+        };
+      }
+
+      // 19. CONSULTAR REGRAS DO RPG BRUXO (VERSÃO CONSOLIDADA 23/11/2026)
+      case 'consult_system_rules': {
+        const topic = String(args.topic || 'all').toLowerCase();
+        const rules: Record<string, string> = {
+          teste_universal:
+            '**[Regra Definida] Teste Universal (RPG Bruxo 23/11/2026)**:\n• Combina **Perícia + Atributo** coerentes. A **Perícia** (1 a 7) define quantos **d10** são rolados; o **Atributo** (1 a 15; 3 = humano médio, 9 = extraordinário) é somado individualmente a **cada dado**.\n• Cada dado ajustado **>= Dificuldade** gera 1 sucesso *(Referência de Trabalho: Dif 10 é calibração para tarefas medianas)*.\n• **Explosão**: 10 natural gera outro d10 recursivamente sem limite (original continua valendo).\n• **Erro**: cada 1 natural nos **dados-base** cancela 1 sucesso; 1 em **dados explosivos** NÃO cancela.\n• **Falha**: 0 líquido = falha normal; −1 = erro crítico; <= −2 = falhas agravadas.\n• **Vantagem / Desvantagem**: +1d10 por instância (descarta menor na Vantagem / maior na Desvantagem). Dados descartados não geram sucessos, explosões nem erros críticos.',
+          iniciativa_ap:
+            '**[Regra Definida] Tempo, AP & Iniciativa**:\n• O combate usa **linha do tempo por AP / Ticks** (custo mínimo = 1 AP). Velocidade NÃO reduz custo de AP.\n• **Velocidade** = Agilidade + Expressão + Raciocínio.\n• **Iniciativa** = ⌊Velocidade / 3⌋ + 2 × sucessos(teste de **Prontidão em d10 >= 7**).',
+          defesa:
+            '**[Regra Definida / Parcial] Defesa Oposta**:\n• Esquivas e bloqueios exigem **>= 2 AP** e funcionam em oposição ao ataque.\n• Cada reação defensiva consecutiva acumula **+1 AP cumulativo** de custo/penalidade na linha do tempo *(Pendência: custo base exato por tipo de manobra e distância de esquiva ainda em calibração)*.',
+          acertos:
+            '**[Regra Definida] Tabela de Acertos → Precisão**:\n• **0 a 3 acertos**: +0 Precisão\n• **4 acertos**: +1 Precisão\n• **5 acertos**: +2 Precisão\n• **6 acertos**: +3 Precisão\n• **7+ acertos**: 3 + (acertos − 6) de Precisão.',
+          cobertura_precisao:
+            '**[Regra Definida] Cobertura vs Precisão**:\n• **Precisão Total** = Precisão da Arma/Ataque + Bônus da Tabela de Acertos.\n• A Cobertura do alvo varia de **0 a 5** (placas fechadas = 5).\n• Se **Precisão Total >= Cobertura**, o ataque encontra brecha e **abre a guarda**.',
+          armaduras:
+            '**[Regra Definida / Ref. Trabalho] Armaduras & Absorção (/N)**:\n• Escala de absorção: **/2** (melhor), **/3**, **/4**, **/5** (pior) até **0** (sem proteção), diferenciada entre Cortante, Perfurante e Esmagamento.\n• Cada peça possui **Resistência** estrutural e **Durabilidade** (alerta visual laranja <= 60%, vermelho <= 30%). *(Referência: impacto reduzido conforme fração /N quando não abre a guarda)*.\n• *Pendência*: relação numérica definitiva entre desgaste por impacto e redução de cobertura/absorção.',
+          dano_ferimentos:
+            '**[Regra Definida / Parcial] Dano Bruto & Ferimentos por Saturação**:\n• **Fórmula de Dano Bruto**: `dado da arma + floor(Força × multiplicador)` *(ex: multiplicadores por porte/golpe leve, médio ou pesado)*.\n• **Saturação Corporal (HP)**: cada caixa nas partes do corpo (Cabeça, Torso, Braços, Pernas) evolui `Vazio > Simples > Letal > Agravado`. Quando todas as caixas de uma parte preenchem, novos danos convertem os ferimentos mais leves ao próximo estágio. Regeneração de HP = Patrono + Constituição + Personalidade.\n• *Pendência*: limiares exatos de pontos de dano por parte do corpo e incapacitação localizada ainda estão em definição.',
+          desgaste:
+            '**[Mecânica Pendente] Desgaste de Equipamento**:\n• A existência de desgaste em armas e armaduras durante o combate está prevista no sistema, porém as taxas exatas de perda de Durabilidade/Resistência por bloqueio, aparo e impacto ainda são uma **Mecânica Pendente** (o narrador arbitra provisoriamente quando necessário).',
+          folego:
+            '**[Mecânica Pendente] Fôlego / Vigor em Combate**:\n• O sistema prevê consumo e recuperação de Fôlego/estamina em ações prolongadas, porém a fórmula final de reserva máxima, custos por ação e recuperação pós-combate ainda é uma **Mecânica Pendente**.',
+          pendentes:
+            '**[Seção 10 — Pendências Oficiais RPG Bruxo (NÃO INVENTAR REGRAS)]**:\n1. Custo exato de Fôlego por ataque/defesa e taxa de recuperação.\n2. Desgaste numérico exato de Durabilidade/Resistência ao defender ou bloquear.\n3. Distância de deslocamento em metros por AP e movimento tático completo.\n4. Limiares numéricos fechados de ferimentos por parte do corpo / nocaute.\n5. Regras finais de recarga/munição avançada e combate montado.\n*Diretriz: Quando o usuário perguntar sobre qualquer item acima, informe claramente que é uma Mecânica Pendente e ofereça apenas sugestões de trabalho se solicitado, sem afirmar como regra oficial.*',
+          hp_dano:
+            '**[Regra Definida] HP & Saturação Corporal**: Cada caixa evolui `Vazio > Simples > Letal > Agravado`. Ao preencher uma região, novos danos convertem caixas mais leves para o estágio seguinte. Regeneração = Patrono + Constituição + Personalidade. *(Fórmula de dano bruto: dado + ⌊Força × mult⌋)*',
+          mana_magia:
+            '**[Regra Definida] Mana, Natureza & Regeneração**: Mana Física (Vigor), Mental (Foco) e Social (Graça) têm reserva igual à soma dos 4 atributos do grupo. Regeneração = Domínio + Personalidade + Fluxo. Margem segura = Domínio Usado + Fluxo.',
+          combate_ap:
+            '**[Regra Definida] Combate & Linha do Tempo AP**: Velocidade = AGI + EXP + RAC; Iniciativa = ⌊Velocidade/3⌋ + 2×sucessos(Prontidão d10 >= 7). Ações custam AP (mínimo 1 AP). Defesas opostas exigem >= 2 AP e somam +1 AP cumulativo.',
+          peso:
+            '**[Referência de Trabalho] Peso Mecânico vs Narrativo**: Itens têm Peso Narrativo (gramas) para mochila/armazém e Peso Mecânico (`leve`, `medio`, `pesado`) como guia de porte em combate.',
+          economia:
+            '**[Regra Definida] Economia Canônica**: Apenas **Ouro (PO / gold)**, **Prata (PP / silver)** e **Cobre (PC / copper)** são moedas aceitas, além de gemas descritivas opcionais.',
+          forja_pa:
+            '**[Referência de Trabalho] Forja de Equipamentos Bruxo V2.0 (PA)**: Ponto Zero = 3★ Comum (0 PA). Orçamento: 1★=-4 | 2★=-2 | 3★=0 | 4★=+4 | 5★=+9 | 6★=+15 | 7★=+22 | 8★=+30 | 9★=+40 PA. Estrelas não concedem magia automaticamente.',
+          pericias_atributos:
+            '**[Regra Definida] Atributos & 24 Perícias**: 12 Atributos (escala 1 a 15; 3 humano médio, 9 extraordinário) em 3 grupos (Físico, Mental, Social) e 24 Perícias (escala 1 a 7 na regra universal; ficha padrão de 0 a 5 + especializações/customizadas em Técnicas, Conhecimentos e Dinâmicas).',
+        };
+
+        const selectedText =
+          topic === 'all'
+            ? [
+                rules.teste_universal,
+                rules.iniciativa_ap,
+                rules.defesa,
+                rules.acertos,
+                rules.cobertura_precisao,
+                rules.armaduras,
+                rules.dano_ferimentos,
+                rules.pendentes,
+                rules.mana_magia,
+                rules.forja_pa,
+              ].join('\n\n')
+            : rules[topic] || rules.all;
+
+        return {
+          success: true,
+          category: 'query',
+          toolData: { topic, content: selectedText },
+          message: `📖 **Compêndio RPG Bruxo — 23/11/2026 (${topic})**:\n${selectedText}`,
+        };
+      }
+
+      // 20. ATIVAR CÉREBRO / MÓDULO ESPECIALIZADO
+      case 'activate_brain_module': {
+        const mod = String(args.module || 'forja_itens');
+        const brains: Record<string, string> = {
+          forja_itens:
+            'CÉREBRO FORJA BRUXO V2.0 (Referência de Trabalho): 3★ Comum = 0 PA base. Orçamentos: 1★=-4, 2★=-2, 3★=0, 4★=+4, 5★=+9, 6★=+15, 7★=+22, 8★=+30, 9★=+40 PA. Perfis 3★ base: Espada Reta (Alc 2, Balanço 1d6 cor 6AP Prec 0, Estocada 1d4 per 5AP Prec +1); Adaga (Alc 0, Balanço 1d4 cor 5AP Prec +1, Estocada 1d4 per 4AP Prec +2); Katana 2M (Alc 2, Balanço 1d6 cor 6AP Prec 0, Estocada 1d4 per 5AP Prec +1); Armaduras: Acolchoada (/3 cor, /4 per, /3 esm, Cob 2), Malha (/2 cor, /4 per, /5 esm, Cob 4), Placas (/2 cor, /2 per, /3 esm, Cob 5). Custos marginais: -1 AP [4,5,6] (min 1 AP); +1 Precisão [3,4,5]; +1 passo dado [3,4,5]; +1 dano fixo [2,3,4]; +1 Alcance [2,3]; +1 Cobertura [3,5] (max 5); Armadura /5->/4 (+2), /4->/3 (+3), /3->/2 (+5). Preencha thrustDamage/thrustAp/thrustPrecision e swingDamage/swingAp/swingPrecision separadamente, e use alcance numérico (reach).',
+          forja_habilidades:
+            'CÉREBRO FORJA DE HABILIDADES ARCANA: Sempre preencher name, cost ("X Mana [Mental/Físico/Social] • Y Ticks" ou "X Natureza de [Elemento] • Y Ticks"), mechanic (Teste Universal: Perícia d10 + Atributo vs Dificuldade, dados de dano/efeito e alcance em metros) e description (manifestação sensorial e arcana).',
+          narrativa_cenas:
+            'CÉREBRO COMPOSIÇÃO SOB DEMANDA (SEM NARRAÇÃO DE TURNO DE MESTRE): Auxilia o usuário a estruturar descrições de cenas estáticas, NPCs ou conceitos de personagem EXCLUSIVAMENTE quando pedido. Proibido avançar eventos de campanha, controlar turnos de combate ou tomar decisões pelo Mestre.',
+          regras_combate:
+            'CÉREBRO COMBATE RPG BRUXO (23/11/2026): Teste Universal = Perícia d10 (1..7) + Atributo (1..15) individualmente >= Dificuldade (Dif 10 é referência de calibração). 10 natural explode sem limite; 1 natural nos dados-base cancela 1 sucesso (1 em explosão não cancela). Vantagem/Desvantagem adicionam +1d10 e descartam menor/maior sem gerar acertos, explosões ou erros. Velocidade = AGI + EXP + RAC; Iniciativa = floor(Velocidade/3) + 2×sucessos(Prontidão d10 >= 7). Tabela Acertos->Precisão: 0-3=+0, 4=+1, 5=+2, 6=+3, 7+=3+(acertos-6). Precisão Total >= Cobertura (0..5) abre guarda. Defesa >= 2 AP com +1 AP cumulativo. Dano bruto = dado + floor(Força × mult). HP corporal evolui Vazio > Simples > Letal > Agravado.',
+          regras_pendentes:
+            'CÉREBRO TRANSPARÊNCIA & PENDÊNCIAS (SEÇÃO 10-11 RPG BRUXO): NUNCA invente ou oficialize mecânicas pendentes: (1) custos e recuperação exata de Fôlego, (2) desgaste numérico por bloqueio/impacto, (3) deslocamento completo em metros por AP, (4) limiares fechados de dano por parte do corpo/nocaute, (5) recarga avançada/combate montado. Sempre informe ao usuário que está em status PENDENTE quando perguntado.',
+          economia_riquezas:
+            'CÉREBRO ECONOMIA ARCANA: Moedas estritamente PO (gold), PP (silver) e PC (copper), mais gemas textuais opcionais. Recuse platina/diamantes como moeda corrente.',
+        };
+
+        const brainSpec = brains[mod] || brains.regras_combate;
+        return {
+          success: true,
+          category: 'system',
+          toolData: { module: mod, instructions: brainSpec },
+          message: `🧠 **Módulo Especializado Carregado**: \`${mod}\`.`,
+        };
+      }
+
+      // 21. COMPOSIÇÃO DE CENA, NPC OU CONCEITO (APENAS SOB PEDIDO)
+      case 'compose_scene_or_character': {
+        const { kind, title, summary, keyStats, hooks } = args;
+        const kindLabel =
+          kind === 'npc' ? 'NPC' : kind === 'character_concept' ? 'Conceito de Personagem' : 'Cena';
+        return {
+          success: true,
+          category: 'query',
+          toolData: { kind: kind || 'scene', title, summary, keyStats: keyStats || null, hooks: hooks || null },
+          message: `📜 **${kindLabel}: ${title}**\n${summary}${keyStats ? `\n\n⚙️ **Estatísticas**: ${keyStats}` : ''}${hooks ? `\n🪝 **Ganchos**: ${hooks}` : ''}`,
+        };
+      }
+
+      // 22. RESET CHARACTER SHEET
       case 'reset_character_sheet': {
         const freshData = createEmptyCharacterData(updatedData.identity?.name || 'Aventureiro');
         return {
@@ -1360,6 +2072,7 @@ export function executeAuroraTool(
           category: 'system',
           updatedData: freshData,
           undoData,
+          toolData: { reset: true },
           description: 'Zerar ficha limpa',
           message: '✨ **Ficha Limpa**: Todos os campos da ficha foram zerados e reiniciados com sucesso!'
         };

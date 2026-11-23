@@ -85,6 +85,7 @@ export type Ability = {
   description: string;
   mechanic: string;
   cost: string;
+  tags?: string[];
   selected?: boolean;
   inTraining?: boolean;
 };
@@ -168,6 +169,8 @@ export type EquipmentSlot =
   | 'leg_right'
   | 'neck_back';
 
+export type MechanicalWeight = 'leve' | 'medio' | 'pesado';
+
 export type WeaponAttack = {
   damage: string; // ex: '1d10', '1d6', '2d10'
   type: string; // ex: 'per', 'cor', 'esm' (perfurante, cortante, esmagamento)
@@ -181,14 +184,16 @@ export type WeaponItem = {
   category: 'weapon';
   equipped: boolean;
   slot?: EquipmentSlot;
+  slots?: EquipmentSlot[];
   thrust: WeaponAttack;
   swing: WeaponAttack;
   size: string; // ex: 'g', 'gg'
-  weight: number; // em gramas, ex: 3000
+  weight: number; // peso narrativo em gramas, ex: 3000
+  mechanicalWeight?: MechanicalWeight; // peso mecânico para regras de combate
   location: string; // ex: 'Em Mãos', 'Cinto', 'Mochila'
   stored?: boolean; // Se true, o item está no armazém e não pesa no personagem
   storageLocation?: string; // Onde o item está guardado (ex: 'Carroça', 'Estalagem', 'Cofre')
-  reach?: string; // Alcance da arma: ex: 'Curto', '1m', '2m', 'Médio'
+  reach?: string; // Alcance numérico da arma: ex: '0', '1', '2', '25m'
   resistance?: number; // Resistência da arma
   durabilityMax?: number; // Durabilidade máxima da arma
   durabilityCurrent?: number; // Durabilidade atual da arma
@@ -197,6 +202,7 @@ export type WeaponItem = {
   description?: string;
   stars?: number; // 1 a 9
   rarity?: string;
+  imageUrl?: string;
 };
 
 export type ArmorItem = {
@@ -205,6 +211,7 @@ export type ArmorItem = {
   category: 'armor';
   equipped: boolean;
   slot?: EquipmentSlot;
+  slots?: EquipmentSlot[];
   slashing: number | string; // Cortante (Cor.)
   bludgeoning: number | string; // Esmagamento (Esm.)
   piercing: number | string; // Perfurante (Per.)
@@ -213,7 +220,8 @@ export type ArmorItem = {
   durabilityMax: number; // Durabilidade máxima
   durabilityCurrent: number; // Durabilidade restante
   size: string; // ex: 'gg', 'ggg'
-  weight: number; // em gramas
+  weight: number; // peso narrativo em gramas
+  mechanicalWeight?: MechanicalWeight;
   location: string;
   stored?: boolean;
   storageLocation?: string;
@@ -222,6 +230,7 @@ export type ArmorItem = {
   description?: string;
   stars?: number; // 1 a 9
   rarity?: string;
+  imageUrl?: string;
 };
 
 export type ProjectileItem = {
@@ -230,13 +239,15 @@ export type ProjectileItem = {
   category: 'projectile';
   equipped: boolean;
   slot?: EquipmentSlot;
+  slots?: EquipmentSlot[];
   damage: string;
   type: string;
   ap: number;
   precision: number;
   quantity: number;
   size: string;
-  weight: number; // em gramas
+  weight: number; // peso narrativo em gramas
+  mechanicalWeight?: MechanicalWeight;
   location: string;
   stored?: boolean;
   storageLocation?: string;
@@ -245,6 +256,7 @@ export type ProjectileItem = {
   description?: string;
   stars?: number; // 1 a 9
   rarity?: string;
+  imageUrl?: string;
 };
 
 export type AccessoryItem = {
@@ -253,17 +265,20 @@ export type AccessoryItem = {
   category: 'accessory';
   equipped: boolean;
   slot?: EquipmentSlot;
+  slots?: EquipmentSlot[];
   typeAndDesc?: string;
   effect?: string;
   magicalEffect?: string;
   description?: string;
   size?: string;
-  weight: number; // em gramas
+  weight: number; // peso narrativo em gramas
+  mechanicalWeight?: MechanicalWeight;
   location: string;
   stored?: boolean;
   storageLocation?: string;
   stars?: number; // 1 a 9
   rarity?: string;
+  imageUrl?: string;
 };
 
 export type GeneralItem = {
@@ -272,9 +287,11 @@ export type GeneralItem = {
   category: 'general';
   itemType?: 'consumable' | 'tool' | 'supply' | 'valuable' | 'misc';
   quantity: number;
-  weight: number; // em gramas por unidade
+  weight: number; // peso narrativo em gramas por unidade
+  mechanicalWeight?: MechanicalWeight;
   equipped: boolean;
   slot?: EquipmentSlot;
+  slots?: EquipmentSlot[];
   location: string;
   stored?: boolean;
   storageLocation?: string;
@@ -282,6 +299,7 @@ export type GeneralItem = {
   description?: string;
   stars?: number; // 1 a 9
   rarity?: string;
+  imageUrl?: string;
 };
 
 export type CurrencyTransaction = {

@@ -1,12 +1,12 @@
 import { CharacterData, DamageType } from '../types';
-import { safeJsonParse, normalizeCoinType } from './auroraTools';
+import { safeJsonParse, normalizeCoinType, executeAuroraTool } from './auroraTools';
 import { createEmptyCharacterData } from '../initialState';
 import { applyDamageWithEvolution } from './healthEvolution';
 
 export interface AuroraActionResult {
   success: boolean;
   message: string;
-  category?: 'personality' | 'mana' | 'attribute' | 'skill' | 'currency' | 'health' | 'domain' | 'flow' | 'dice' | 'query' | 'identity' | 'help' | 'unknown';
+  category?: 'personality' | 'mana' | 'attribute' | 'skill' | 'currency' | 'health' | 'domain' | 'flow' | 'dice' | 'query' | 'identity' | 'alignment' | 'inventory' | 'system' | 'help' | 'unknown';
   updatedData?: CharacterData;
   undoData?: CharacterData;
   description?: string;
@@ -131,15 +131,91 @@ export function parseAndExecuteAurora(
       success: true,
       category: 'help',
       message: 
-`✨ **Eu sou a Aurora!** Posso fazer alterações na sua ficha instantaneamente sem gastar IA:
-• **Personalidade**: "aumente a coragem um ponto", "coloque convicção em 4"
-• **Mana**: "tire 6 pontos de mana física", "gaste 3 de foco", "recupere toda a mana"
-• **Atributos**: "aumente agilidade em 1", "tire 1 de força"
-• **Perícias**: "aumente furtividade em 1", "coloque intuição em 3"
-• **Moedas**: "adicione 50 peças de ouro", "gastei 12 de prata"
-• **Vida**: "cure todos os ferimentos", "cure a cabeça"
-• **Dados**: "role 1d20", "role 2d10+4"
-• **Consultas**: "quanto de mana física eu tenho?", "qual minha coragem?"`
+`✨ **Eu sou a Aurora (NLP Offline)!** Comandos suportados instantaneamente sem IA:
+• **Testes RPG Bruxo (d10)**: "testar destreza + furtividade", "testar força + combate dif 12 vantagem", "rolar iniciativa"
+• **Regras (23/11/2026)**: "regra teste", "regra iniciativa", "regra defesa", "regra acertos", "regra cobertura", "regra armadura", "regra pendentes", "regra pa"
+• **Consultas**: "ver atributos", "ver perícias", "ver inventário", "ver saúde", "ver alinhamento", "ver domínios"
+• **Personalidade & Alinhamento**: "aumente a coragem 1", "alinhamento moral princípios", "mude racional para lógica"
+• **Atributos, Perícias & Domínios**: "aumente agilidade em 1", "coloque furtividade em 3", "domínio fogo em 2"
+• **Inventário**: "equipar adaga", "desequipar armadura", "adicionar item Tocha"
+• **Mana, Moedas & Vida**: "tire 6 de foco", "adicione 50 peças de ouro", "cure tudo", "2 dano letal torso"
+• **Dados**: "role 1d20", "role 2d10+4"`
+    };
+  }
+
+  // --- 1A. ROLAGEM DE INICIATIVA ("rolar iniciativa", "testar iniciativa", "iniciativa") ---
+  if (norm === 'iniciativa' || /^(?:testar|teste de|rolar|jogar|calcular)\s+iniciativa\b/.test(norm)) {
+    const vantCount = (norm.match(/\bvantagem\b/g) || []).length;
+    const desvCount = (norm.match(/\bdesvantagem\b/g) || []).length;
+    const res = executeAuroraTool(
+      'roll_skill_check',
+      { rollType: 'initiative', advantageDice: vantCount - desvCount },
+      currentData
+    );
+    return {
+      success: res.success,
+      category: 'dice',
+      diceRoll: res.diceRoll,
+      message: res.message,
+    };
+  }
+
+  // --- 1B. TESTE UNIVERSAL RPG BRUXO ("testar X + Y [dif N] [vantagem|desvantagem]") ---
+  const skillCheckMatch = norm.match(
+    /^(?:testar|teste de|rolar teste|rolar|fazer teste de)\s+([a-z\s]+?)\s*(?:\+|e|com)\s*([a-z\s]+?)(?:\s+(?:dif|dificuldade)\s*(\d+))?(?:\s+(vantagem|desvantagem))?(?:\s+([+-]\s*\d+))?$/
+  );
+  if (skillCheckMatch && !norm.match(/^\s*(?:role|rolar|jogar)?\s*\d*d\d+/)) {
+    const attrCandidate = skillCheckMatch[1].trim();
+    const skillCandidate = skillCheckMatch[2].trim();
+    const difficulty = skillCheckMatch[3] ? parseInt(skillCheckMatch[3], 10) : 10;
+    const condFlag = skillCheckMatch[4];
+    const bonusRaw = skillCheckMatch[5] ? parseInt(skillCheckMatch[5].replace(/\s+/g, ''), 10) : 0;
+    const advantageDice =
+      condFlag === 'vantagem' ? 1 : condFlag === 'desvantagem' ? -1 : isNaN(bonusRaw) ? 0 : bonusRaw;
+
+    const res = executeAuroraTool(
+      'roll_skill_check',
+      {
+        rollType: 'universal',
+        attribute: attrCandidate,
+        skill: skillCandidate,
+        difficulty,
+        advantageDice,
+      },
+      currentData
+    );
+    return {
+      success: res.success,
+      category: 'dice',
+      diceRoll: res.diceRoll,
+      message: res.message,
+    };
+  }
+
+  // --- 1C. CONSULTA DE REGRAS DO SISTEMA (RPG BRUXO 23/11/2026) ---
+  if (norm.startsWith('regra') || norm.startsWith('como funciona') || norm.includes('regra de ') || norm.includes('regras do ')) {
+    let topic = 'all';
+    if (norm.includes('teste') || norm.includes('explosao') || norm.includes('vantagem') || norm.includes('desvantagem')) topic = 'teste_universal';
+    else if (norm.includes('iniciativa') || norm.includes('velocidade') || norm.includes('ap') || norm.includes('tick')) topic = 'iniciativa_ap';
+    else if (norm.includes('defesa') || norm.includes('esquiva') || norm.includes('bloqueio')) topic = 'defesa';
+    else if (norm.includes('acerto') || norm.includes('tabela')) topic = 'acertos';
+    else if (norm.includes('cobertura') || norm.includes('precisao')) topic = 'cobertura_precisao';
+    else if (norm.includes('armadura') || norm.includes('absor')) topic = 'armaduras';
+    else if (norm.includes('desgaste')) topic = 'desgaste';
+    else if (norm.includes('folego') || norm.includes('estamina')) topic = 'folego';
+    else if (norm.includes('pendente') || norm.includes('pendencia')) topic = 'pendentes';
+    else if (norm.includes('hp') || norm.includes('dano') || norm.includes('ferimento') || norm.includes('saturacao') || norm.includes('agravado')) topic = 'dano_ferimentos';
+    else if (norm.includes('mana') || norm.includes('magia') || norm.includes('regen')) topic = 'mana_magia';
+    else if (norm.includes('peso')) topic = 'peso';
+    else if (norm.includes('economia') || norm.includes('moeda')) topic = 'economia';
+    else if (norm.includes('pa') || norm.includes('forja') || norm.includes('estrela')) topic = 'forja_pa';
+    else if (norm.includes('pericia') || norm.includes('atributo')) topic = 'pericias_atributos';
+
+    const res = executeAuroraTool('consult_system_rules', { topic }, currentData);
+    return {
+      success: res.success,
+      category: 'query',
+      message: res.message,
     };
   }
 
@@ -267,6 +343,41 @@ export function parseAndExecuteAurora(
         category: 'query',
         message: `🔮 **Habilidades**:\n${list || 'Nenhuma habilidade registrada.'}`
       };
+    }
+    // Atributos
+    if (norm.includes('atributo') || norm.includes('atributos')) {
+      const res = executeAuroraTool('query_character_sheet', { section: 'attributes' }, currentData);
+      return { success: res.success, category: 'query', message: res.message };
+    }
+    // Perícias
+    if (norm.includes('pericia') || norm.includes('pericias')) {
+      const res = executeAuroraTool('query_character_sheet', { section: 'skills' }, currentData);
+      return { success: res.success, category: 'query', message: res.message };
+    }
+    // Inventário / Mochila / Itens
+    if (norm.includes('inventario') || norm.includes('mochila') || norm.includes('itens') || norm.includes('equipamento') || norm.includes('armas') || norm.includes('armaduras')) {
+      const res = executeAuroraTool('query_character_sheet', { section: 'inventory' }, currentData);
+      return { success: res.success, category: 'query', message: res.message };
+    }
+    // Saúde / Vida / Ferimentos
+    if (norm.includes('saude') || norm.includes('vida') || norm.includes('ferimento') || norm.includes('hp')) {
+      const res = executeAuroraTool('query_character_sheet', { section: 'health' }, currentData);
+      return { success: res.success, category: 'query', message: res.message };
+    }
+    // Alinhamento
+    if (norm.includes('alinhamento')) {
+      const res = executeAuroraTool('query_character_sheet', { section: 'alignment' }, currentData);
+      return { success: res.success, category: 'query', message: res.message };
+    }
+    // Domínios
+    if (norm.includes('dominio') || norm.includes('dominios')) {
+      const res = executeAuroraTool('query_character_sheet', { section: 'domains' }, currentData);
+      return { success: res.success, category: 'query', message: res.message };
+    }
+    // Spiritus / Fluxo / Patrono
+    if (norm.includes('spiritus') || norm.includes('fluxo') || norm.includes('patrono')) {
+      const res = executeAuroraTool('query_character_sheet', { section: 'spiritus' }, currentData);
+      return { success: res.success, category: 'query', message: res.message };
     }
   }
 
@@ -755,7 +866,187 @@ export function parseAndExecuteAurora(
     };
   }
 
-  // --- 12. IDIOMAS (LANGUAGES) ---
+  // --- 12B. PERÍCIAS CUSTOMIZADAS EXISTENTES ---
+  if (currentData.customSkills) {
+    const categories: Array<{ key: 'treinamentos' | 'ciencias' | 'artes'; label: string }> = [
+      { key: 'treinamentos', label: 'Técnicas' },
+      { key: 'ciencias', label: 'Conhecimentos' },
+      { key: 'artes', label: 'Dinâmicas' },
+    ];
+    for (const cat of categories) {
+      const list = currentData.customSkills[cat.key] || [];
+      for (const cs of list) {
+        const csNorm = normalizeText(cs.name);
+        if (csNorm && norm.includes(csNorm)) {
+          const num = extractNumber(command, 1);
+          const updated = safeJsonParse<CharacterData>(JSON.stringify(currentData), currentData);
+          const target = updated.customSkills[cat.key].find((x) => x.id === cs.id);
+          if (target) {
+            const currentVal = target.value || 0;
+            let nextVal = currentVal;
+            if (isSet) nextVal = Math.max(0, Math.min(5, num));
+            else if (isDecrease) nextVal = Math.max(0, Math.min(5, currentVal - num));
+            else nextVal = Math.max(0, Math.min(5, currentVal + num));
+            target.value = nextVal;
+            const diff = nextVal - currentVal;
+            const diffText = diff > 0 ? `(+${diff})` : `(${diff})`;
+            return {
+              success: true,
+              category: 'skill',
+              updatedData: updated,
+              undoData: currentData,
+              message: `🎯 **Perícia Customizada (${cat.label})**: **${target.name}** alterada de **${currentVal}** para **${nextVal}** ${diffText}.`,
+              description: `Alterar ${target.name} para ${nextVal}`,
+            };
+          }
+        }
+      }
+    }
+  }
+
+  // --- 12C. ALINHAMENTO (6 EIXOS) ---
+  if (
+    norm.includes('alinhamento') ||
+    norm.includes('individualismo') || norm.includes('altruismo') ||
+    norm.includes('emocao') || norm.includes('logica') ||
+    norm.includes('resultados') || norm.includes('principios') ||
+    norm.includes('autonomia') || norm.includes('hierarquia') ||
+    norm.includes('ceticismo') || norm.includes('transformacao') || norm.includes('preservacao') ||
+    /\bfe\b/.test(norm)
+  ) {
+    let field: string | null = null;
+    let targetVal: number | null = null;
+
+    if (norm.includes('individualismo')) { field = 'social'; targetVal = 0; }
+    else if (norm.includes('altruismo')) { field = 'social'; targetVal = 100; }
+    else if (norm.includes('emocao')) { field = 'rational'; targetVal = 0; }
+    else if (norm.includes('logica')) { field = 'rational'; targetVal = 100; }
+    else if (norm.includes('resultados')) { field = 'moral'; targetVal = 0; }
+    else if (norm.includes('principios')) { field = 'moral'; targetVal = 100; }
+    else if (norm.includes('autonomia')) { field = 'order'; targetVal = 0; }
+    else if (norm.includes('hierarquia')) { field = 'order'; targetVal = 100; }
+    else if (norm.includes('ceticismo')) { field = 'belief'; targetVal = 0; }
+    else if (/\bfe\b/.test(norm) || norm.includes('crenca')) { field = 'belief'; targetVal = 100; }
+    else if (norm.includes('transformacao')) { field = 'change'; targetVal = 0; }
+    else if (norm.includes('preservacao') || norm.includes('mudanca')) { field = 'change'; targetVal = 100; }
+
+    if (!field) {
+      if (norm.includes('social')) field = 'social';
+      else if (norm.includes('racional')) field = 'rational';
+      else if (norm.includes('moral')) field = 'moral';
+      else if (norm.includes('ordem')) field = 'order';
+      else if (norm.includes('crenca')) field = 'belief';
+      else if (norm.includes('mudanca')) field = 'change';
+    }
+
+    if (field) {
+      const numeric = norm.match(/\b(\d+)\b/);
+      const finalVal = numeric ? Math.max(0, Math.min(100, parseInt(numeric[1], 10))) : (targetVal ?? 100);
+      const res = executeAuroraTool('modify_alignment', { field, value: finalVal }, currentData);
+      if (res.success && res.updatedData) {
+        return {
+          success: true,
+          category: 'alignment',
+          updatedData: res.updatedData,
+          undoData: res.undoData,
+          message: res.message,
+          description: res.description,
+        };
+      }
+    }
+  }
+
+  // --- 12D. DOMÍNIOS DE MAGIA ---
+  if (norm.includes('dominio')) {
+    const domMap: Record<string, 'water' | 'air' | 'anima' | 'fire' | 'earth'> = {
+      agua: 'water',
+      ar: 'air',
+      anima: 'anima',
+      fogo: 'fire',
+      terra: 'earth',
+    };
+    let foundDom: 'water' | 'air' | 'anima' | 'fire' | 'earth' | null = null;
+    for (const [k, v] of Object.entries(domMap)) {
+      if (new RegExp(`\\b${k}\\b`).test(norm)) {
+        foundDom = v;
+        break;
+      }
+    }
+    if (foundDom) {
+      const num = extractNumber(command, 1);
+      const actionType = isSet ? 'set' : isDecrease ? 'decrease' : 'increase';
+      const res = executeAuroraTool('modify_domain', { domain: foundDom, action: actionType, value: num }, currentData);
+      if (res.success && res.updatedData) {
+        return {
+          success: true,
+          category: 'domain',
+          updatedData: res.updatedData,
+          undoData: res.undoData,
+          message: res.message,
+          description: res.description,
+        };
+      }
+    }
+  }
+
+  // --- 12E. INVENTÁRIO (EQUIPAR / DESEQUIPAR / ADICIONAR ITEM / REMOVER ITEM) ---
+  const equipMatch = command.match(/^(?:equipe|equipar|vestir|vista|empunhar|empunhe)\s+(?:o|a|os|as)?\s*(.+)$/i);
+  if (equipMatch) {
+    const itemName = equipMatch[1].trim();
+    const res = executeAuroraTool('manage_inventory_item', { action: 'equip', name: itemName }, currentData);
+    return {
+      success: res.success,
+      category: 'inventory',
+      updatedData: res.updatedData,
+      undoData: res.undoData,
+      message: res.message,
+      description: res.description,
+    };
+  }
+
+  const unequipMatch = command.match(/^(?:desequipe|desequipar|guarde|guardar|tirar equipamento)\s+(?:o|a|os|as)?\s*(.+)$/i);
+  if (unequipMatch) {
+    const itemName = unequipMatch[1].trim();
+    const res = executeAuroraTool('manage_inventory_item', { action: 'unequip', name: itemName }, currentData);
+    return {
+      success: res.success,
+      category: 'inventory',
+      updatedData: res.updatedData,
+      undoData: res.undoData,
+      message: res.message,
+      description: res.description,
+    };
+  }
+
+  const addItemMatch = command.match(/^(?:adicione|adicionar|coloque|criar|crie)\s+(?:um|uma)?\s*item\s+(.+)$/i);
+  if (addItemMatch) {
+    const itemName = addItemMatch[1].trim();
+    const res = executeAuroraTool('manage_inventory_item', { action: 'add', category: 'general', name: itemName }, currentData);
+    return {
+      success: res.success,
+      category: 'inventory',
+      updatedData: res.updatedData,
+      undoData: res.undoData,
+      message: res.message,
+      description: res.description,
+    };
+  }
+
+  const removeItemMatch = command.match(/^(?:remova|remover|apague|apagar|exclua|excluir)\s+(?:o|a)?\s*item\s+(.+)$/i);
+  if (removeItemMatch) {
+    const itemName = removeItemMatch[1].trim();
+    const res = executeAuroraTool('manage_inventory_item', { action: 'remove', name: itemName }, currentData);
+    return {
+      success: res.success,
+      category: 'inventory',
+      updatedData: res.updatedData,
+      undoData: res.undoData,
+      message: res.message,
+      description: res.description,
+    };
+  }
+
+  // --- 13. IDIOMAS (LANGUAGES) ---
   if (norm.includes('idioma') || norm.includes('lingua')) {
     const updated = safeJsonParse<CharacterData>(JSON.stringify(currentData), currentData);
     if (!updated.identity.languages) updated.identity.languages = [];
@@ -797,10 +1088,10 @@ export function parseAndExecuteAurora(
     }
   }
 
-  // --- 13. FALLBACK INTELIGENTE COM SUGESTÃO ---
+  // --- 14. FALLBACK INTELIGENTE COM SUGESTÃO ---
   return {
     success: false,
     category: 'unknown',
-    message: `🤔 Não compreendi com exatidão o comando: *"${rawInput}"*.\n\n**Tente frases como:**\n• "aumente a coragem um ponto"\n• "tire 6 pontos de mana física"\n• "recupere toda a mana"\n• "adicione 20 moedas de ouro"\n• "role 1d20"\n• Digite **ajuda** para ver todos os comandos.`
+    message: `🤔 Não compreendi com exatidão o comando: *"${rawInput}"*.\n\n**Tente frases como:**\n• "testar destreza + furtividade"\n• "regra cobertura"\n• "ver atributos"\n• "equipar espada"\n• "tire 6 pontos de mana física"\n• "adicione 20 moedas de ouro"\n• Digite **ajuda** para ver todos os comandos.`
   };
 }

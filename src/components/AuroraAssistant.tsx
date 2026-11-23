@@ -17,11 +17,11 @@ import {
 } from 'lucide-react';
 import { CharacterData } from '../types';
 import { parseAndExecuteAurora } from '../utils/auroraParser';
-import { executeAuroraTool, buildCharacterContext, safeJsonParse, ToolExecutionResult } from '../utils/auroraTools';
+import { executeAuroraTool, buildMinimalCharacterContext, safeJsonParse, ToolExecutionResult } from '../utils/auroraTools';
 import { AuroraApiKeyGuideModal, GuideType } from './modals/AuroraApiKeyGuideModal';
 import { ConfirmModal } from './ui/ConfirmModal';
 
-export type AuroraProvider = 'nlp' | 'gemini' | 'groq';
+export type AuroraProvider = 'gemini' | 'groq' | 'nlp';
 
 interface ChatMessage {
   id: string;
@@ -102,13 +102,13 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
     }
   };
 
-  // Provider Mode Selection: NLP | GeminiAPI | GroqAPI
+  // Provider Mode Selection: GeminiAPI | GroqAPI | NLP (Padrão: GeminiAPI)
   const [provider, setProvider] = useState<AuroraProvider>(() => {
     try {
       const saved = localStorage.getItem('arcana_aurora_provider');
       if (saved === 'gemini' || saved === 'groq' || saved === 'nlp') return saved;
     } catch {}
-    return 'nlp';
+    return 'gemini';
   });
 
   // Model Selection per provider (first is default)
@@ -333,12 +333,12 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
       return;
     }
 
-    // --- MODE 2 & 3: LLM WITH FUNCTION CALLING (GEMINI / GROQ) ---
+    // --- MODE 2 & 3: LLM WITH MULTI-TURN FUNCTION CALLING (GEMINI / GROQ) ---
     setIsThinking(true);
 
     try {
       const activeKey = currentTab === 'gemini' ? geminiKey.trim() : groqKey.trim();
-      const characterContext = buildCharacterContext(characterData);
+      const characterContext = buildMinimalCharacterContext(characterData);
 
       // History specific to the active isolated tab (omit prior error banners)
       const currentTabHistory = (messagesByProvider[currentTab] || [])
@@ -350,43 +350,77 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         }));
       currentTabHistory.push({ role: 'user', content: trimmed });
 
-      const response = await fetch('/api/aurora/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          provider: currentTab,
-          apiKey: activeKey,
-          messages: currentTabHistory,
-          characterContext,
-          model: currentTab === 'gemini' ? geminiModel : groqModel
-        })
-      });
-
-      const responseText = await response.text();
-      let resData: any = {};
-      try {
-        resData = JSON.parse(responseText);
-      } catch {
-        throw new Error(`Erro de servidor (HTTP ${response.status}).`);
-      }
-
-      if (!response.ok || !resData.success) {
-        throw new Error(resData?.error || `Erro de conexão (${response.status})`);
-      }
-
       const auroraMsgId = `aurora-${Date.now() + 1}`;
-      const toolCalls = resData.toolCalls || [];
       const toolResults: ToolExecutionResult[] = [];
+      const visibleToolBadges: ToolExecutionResult[] = [];
       let latestSheet = safeJsonParse(JSON.stringify(characterData), characterData);
       let didModifySheet = false;
       const initialUndoSnapshot = safeJsonParse(JSON.stringify(characterData), characterData);
       const actionDescriptions: string[] = [];
 
-      // Execute each tool call safely with validation
-      if (Array.isArray(toolCalls) && toolCalls.length > 0) {
-        for (const tc of toolCalls) {
+      const toolInteractions: any[] = [];
+      let resData: any = null;
+      const MAX_TOOL_ROUNDS = 4;
+
+      for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+        const response = await fetch('/api/aurora/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: currentTab,
+            apiKey: activeKey,
+            messages: currentTabHistory,
+            characterContext,
+            model: currentTab === 'gemini' ? geminiModel : groqModel,
+            toolInteractions
+          })
+        });
+
+        const responseText = await response.text();
+        try {
+          resData = JSON.parse(responseText);
+        } catch {
+          throw new Error(`Erro de servidor (HTTP ${response.status}).`);
+        }
+
+        if (!response.ok || !resData.success) {
+          throw new Error(resData?.error || `Erro de conexão (${response.status})`);
+        }
+
+        const roundCalls = Array.isArray(resData.toolCalls) ? resData.toolCalls : [];
+        if (roundCalls.length === 0 || round === MAX_TOOL_ROUNDS) {
+          // Execute any trailing calls on final round if model still returned tools
+          if (roundCalls.length > 0) {
+            for (const tc of roundCalls) {
+              const execRes = executeAuroraTool(tc.name, tc.args, latestSheet);
+              toolResults.push(execRes);
+              if (execRes.updatedData || execRes.diceRoll || !execRes.success) {
+                visibleToolBadges.push(execRes);
+              }
+              if (execRes.success && execRes.updatedData) {
+                latestSheet = execRes.updatedData;
+                didModifySheet = true;
+                if (execRes.description) actionDescriptions.push(execRes.description);
+              }
+            }
+          }
+          break;
+        }
+
+        const roundResponses: any[] = [];
+        for (const tc of roundCalls) {
           const execRes = executeAuroraTool(tc.name, tc.args, latestSheet);
           toolResults.push(execRes);
+
+          const isSilentHelper =
+            tc.name === 'query_character_sheet' ||
+            tc.name === 'activate_brain_module' ||
+            tc.name === 'consult_system_rules';
+
+          if (!isSilentHelper || !execRes.success) {
+            visibleToolBadges.push(execRes);
+          }
+
           if (execRes.success && execRes.updatedData) {
             latestSheet = execRes.updatedData;
             didModifySheet = true;
@@ -394,7 +428,20 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
               actionDescriptions.push(execRes.description);
             }
           }
+
+          roundResponses.push({
+            id: tc.id,
+            name: tc.name,
+            result: execRes.toolData ?? { success: execRes.success, message: execRes.message }
+          });
         }
+
+        toolInteractions.push({
+          rawModelContent: resData.rawModelContent || null,
+          text: resData.text || '',
+          toolCalls: roundCalls,
+          toolResponses: roundResponses
+        });
       }
 
       let isUndoAvailable = false;
@@ -411,10 +458,11 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         isUndoAvailable = true;
       }
 
-      // Format response text with tool badges
-      let finalText = resData.text || '';
-      if (toolResults.length > 0) {
-        const toolBadgeText = toolResults
+      // Format response text with visible tool badges (avoid duplicate noise for silent reads/brains)
+      let finalText = resData?.text || '';
+      const badgesToRender = visibleToolBadges.length > 0 ? visibleToolBadges : (!finalText.trim() ? toolResults : []);
+      if (badgesToRender.length > 0) {
+        const toolBadgeText = badgesToRender
           .map((tr) => (tr.success ? `✨ ${tr.message}` : `⚠️ ${tr.message}`))
           .join('\n');
         finalText = finalText ? `${finalText}\n\n${toolBadgeText}` : toolBadgeText;
@@ -596,27 +644,13 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
             </div>
           </div>
 
-          {/* BARRA DE SELEÇÃO DE PROVEDOR: 3 CHATS ISOLADOS (NLP / GeminiAPI / GroqAPI) */}
+          {/* BARRA DE SELEÇÃO DE PROVEDOR: 3 CHATS ISOLADOS (GeminiAPI | GroqAPI | NLP) */}
           <div className="px-3 pt-2.5 pb-2 bg-black/40 border-b border-white/5 flex flex-col gap-1.5">
             <div 
               className="grid grid-cols-3 gap-1 p-1 bg-white/[0.03] border border-white/10 rounded-xl"
               role="tablist"
               aria-label="Escolher Modo da Aurora"
             >
-              <button
-                type="button"
-                onClick={() => setProvider('nlp')}
-                className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  provider === 'nlp'
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.3)]'
-                    : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
-                }`}
-                title="Chat NLP (Regras determinísticas offline sem IA)"
-              >
-                <ShieldCheck size={12} className="shrink-0" />
-                <span>NLP</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => setProvider('gemini')}
@@ -639,24 +673,29 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                     ? 'bg-amber-600/30 text-amber-200 border border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.35)]'
                     : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
                 }`}
-                title="Chat GroqAPI (Groq Llama 3.1 com resposta em milissegundos)"
+                title="Chat GroqAPI (Groq com resposta em milissegundos)"
               >
                 <Zap size={12} className="shrink-0" />
                 <span>GroqAPI</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setProvider('nlp')}
+                className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  provider === 'nlp'
+                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.3)]'
+                    : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
+                }`}
+                title="Chat NLP (Regras determinísticas offline sem IA)"
+              >
+                <ShieldCheck size={12} className="shrink-0" />
+                <span>NLP</span>
               </button>
             </div>
 
             {/* LINKS PARA CADA RESPECTIVO MODAL MINI-GUIA ONDE PEGAR AS CHAVES GRATUITAS */}
             <div className="flex items-center justify-between px-1 text-[10px] text-white/50">
-              <button
-                type="button"
-                onClick={() => setGuideModalType('nlp')}
-                className="hover:text-cyan-300 transition-colors flex items-center gap-1 underline underline-offset-2 cursor-pointer"
-                title="Abrir guia do modo NLP"
-              >
-                <span>ℹ️ Guia NLP</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => setGuideModalType('gemini')}
@@ -673,6 +712,15 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                 title="Abrir guia para pegar chave grátis do Groq"
               >
                 <span>⚡ Chave Groq Grátis</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setGuideModalType('nlp')}
+                className="hover:text-cyan-300 transition-colors flex items-center gap-1 underline underline-offset-2 cursor-pointer"
+                title="Abrir guia do modo NLP"
+              >
+                <span>ℹ️ Guia NLP</span>
               </button>
             </div>
 

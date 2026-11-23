@@ -1,8 +1,48 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Identity as IdentityType } from '../types';
-import { Check, Globe2, X, Camera, ZoomIn, Upload, RotateCcw, ScrollText, BookOpen } from 'lucide-react';
+import {
+  Check,
+  Globe2,
+  X,
+  Camera,
+  ZoomIn,
+  ZoomOut,
+  Search,
+  Upload,
+  RotateCcw,
+  ScrollText,
+  BookOpen,
+  Compass,
+  Map as MapIcon,
+  AlertCircle,
+  Loader2,
+  ShieldCheck,
+  MapPin,
+  Info,
+  Hammer,
+  Users,
+  Sparkles,
+} from 'lucide-react';
 import { Modal } from './ui/Modal';
+import {
+  ACCEPTED_INPUT_ACCEPT,
+  isWebmMedia,
+  sanitizeAvatarUrl,
+  uploadCharacterPortraitToSupabase,
+} from '../utils/imageUpload';
+import {
+  ATLAS_CIRCUIT_NOTES,
+  ATLAS_LANGUAGE_FAMILIES,
+  ATLAS_MAP_HEIGHT,
+  ATLAS_MAP_IMAGE_URL,
+  ATLAS_MAP_WIDTH,
+  ATLAS_ZONES,
+  AtlasMapZone,
+  LANGUAGE_TOOLTIPS,
+  LanguageTooltipInfo,
+} from '../data/atlasMereenData';
+
 const defaultPortrait = '/src/assets/images/character_portrait_1789770891084.jpg';
 
 type Props = {
@@ -11,15 +51,12 @@ type Props = {
   readonly?: boolean;
 };
 
-const LANGUAGE_FAMILIES = [
-  { root: 'Tantumá', dialects: ['Aztanak', 'Tupaguá', 'Mayantun', 'Anaské'] },
-  { root: 'Uhzdin', dialects: ['Voslank', 'Manzhufã', 'Han Gul', 'Ylavik'] },
-  { root: 'Eilen', dialects: ['Piogriessini', 'Battan', 'Semoari', 'Valius'] },
-  { root: "Ma'isha", dialects: ['Meemiri', 'Ofoês', 'Igbalim', 'Bagi'] },
-  { root: 'Kamarin', dialects: ['Rakai', 'Mairake', 'Huo-ni'] },
-  { root: 'Botokata', dialects: ['Tokamey', 'Bomatan', 'Akobo'] },
-  { root: 'Dongalin', dialects: ['Kahakaka', 'Ogoron'] }
-];
+function formatBytes(bytes: number): string {
+  if (!bytes) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 const InlineInput = ({ 
   label, 
@@ -56,117 +93,872 @@ const InlineInput = ({
   </div>
 );
 
-const LanguageSelector = ({ 
-  selectedLanguages: rawLanguages = [], 
+const AtlasModal = ({
+  isOpen,
+  onClose,
+  selectedLanguages,
+  onToggleLanguage,
+  readonly = false,
+  initialZoneId = '3',
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  selectedLanguages: string[];
+  onToggleLanguage: (lang: string) => void;
+  readonly?: boolean;
+  initialZoneId?: string;
+}) => {
+  const [activeZoneId, setActiveZoneId] = useState<string>(initialZoneId);
+  const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
+  const [showCircuits, setShowCircuits] = useState<boolean>(false);
+  const [zoneQuery, setZoneQuery] = useState<string>('');
+  const [mapZoom, setMapZoom] = useState<1 | 1.6>(1);
+
+  useEffect(() => {
+    if (isOpen && initialZoneId) {
+      setActiveZoneId(initialZoneId);
+    }
+  }, [isOpen, initialZoneId]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
+
+  const activeZone: AtlasMapZone =
+    ATLAS_ZONES.find((z) => z.id === activeZoneId) || ATLAS_ZONES[0];
+
+  const hoveredZone: AtlasMapZone | null = hoveredZoneId
+    ? ATLAS_ZONES.find((z) => z.id === hoveredZoneId) || null
+    : null;
+
+  const normalizedZoneQuery = zoneQuery.trim().toLowerCase();
+  const matchingZones = normalizedZoneQuery
+    ? ATLAS_ZONES.filter(
+        (z) =>
+          z.name.toLowerCase().includes(normalizedZoneQuery) ||
+          z.subtitle.toLowerCase().includes(normalizedZoneQuery) ||
+          z.code.toLowerCase().includes(normalizedZoneQuery) ||
+          (z.languageRoot && z.languageRoot.toLowerCase().includes(normalizedZoneQuery)) ||
+          z.dialects.some((d) => d.toLowerCase().includes(normalizedZoneQuery))
+      )
+    : [];
+
+  const macrorregions = ATLAS_ZONES.filter((z) => z.isMacrorregionBadge);
+  const siblingZones = ATLAS_ZONES.filter(
+    (z) => z.macrorregionId === activeZone.macrorregionId
+  );
+
+  // Layer ordering inside SVG: macrorregions underneath -> subregions -> numbered emblems on top
+  const macrorregionPolygons = ATLAS_ZONES.filter(
+    (z) => z.kind === 'macrorregiao' && !['1', '4', '10'].includes(z.id)
+  );
+  const clickablePolygons = ATLAS_ZONES.filter(
+    (z) => z.kind !== 'macrorregiao' || ['1', '4', '10'].includes(z.id)
+  );
+
+  const knowsZoneLanguage = (zone: AtlasMapZone) => {
+    if (zone.languageRoot && selectedLanguages.includes(zone.languageRoot)) return true;
+    return zone.dialects.some((d) => selectedLanguages.includes(d));
+  };
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+      onMouseDown={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="bg-[#07050f] border border-amber-500/30 rounded-2xl sm:rounded-[2rem] w-full max-w-6xl max-h-[94dvh] flex flex-col shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-white/10 bg-gradient-to-r from-amber-500/12 via-violet-500/8 to-transparent flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.22)] shrink-0">
+              <Compass size={20} />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-bold text-sm sm:text-base text-white truncate">
+                Atlas Geocultural e Linguístico de Mereen
+              </h3>
+              <p className="text-[11px] text-white/55 truncate">
+                Clique em qualquer região ou código numerado no mapa para consultar povos, ofícios, costumes e dialetos.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowCircuits((prev) => !prev)}
+              className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                showCircuits
+                  ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                  : 'bg-white/[0.04] border-white/10 text-white/70 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Info size={13} />
+              <span className="hidden sm:inline">Circuitos & Critério</span>
+              <span className="sm:hidden">Legenda</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              title="Fechar Atlas"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="p-3.5 sm:p-5 overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-4">
+          {/* Optional Collapsible Circuits & Cartographic Criteria Panel */}
+          {showCircuits && (
+            <div className="rounded-2xl border border-amber-500/25 bg-amber-950/15 p-3.5 sm:p-4 flex flex-col gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                <span className="font-bold text-amber-200 uppercase tracking-wider text-[11px]">
+                  Critério de Leitura · 7 Troncos · 24 Dialetos · 10 Macrorregiões
+                </span>
+                <span className="text-[11px] text-white/55">
+                  Um dialeto indica circuito de familiaridade, não etnia nem Estado único.
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {ATLAS_CIRCUIT_NOTES.map((item) => (
+                  <div
+                    key={item.name}
+                    className="rounded-xl bg-black/40 border border-white/10 p-2.5 flex flex-col gap-1"
+                  >
+                    <div className="flex items-center gap-2 font-semibold text-white/90 text-[11px]">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span>{item.name}</span>
+                    </div>
+                    <p className="text-[11px] text-white/60 leading-snug">{item.scope}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Interactive Map Canvas + Quick Macrorregion Strip */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+            {/* Left / Top: Interactive Map */}
+            <div className="xl:col-span-7 flex flex-col gap-2.5">
+              {/* Barra rápida de busca e zoom do mapa */}
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={zoneQuery}
+                      onChange={(e) => setZoneQuery(e.target.value)}
+                      placeholder="Buscar região, povo ou dialeto..."
+                      className="w-full bg-black/50 border border-white/10 focus:border-amber-400/50 rounded-xl pl-8 pr-7 py-1.5 text-xs text-white placeholder:text-white/30 outline-none"
+                    />
+                    {zoneQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setZoneQuery('')}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+                        title="Limpar busca"
+                      >
+                        <X size={12} />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMapZoom((z) => (z === 1 ? 1.6 : 1))}
+                    className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+                      mapZoom > 1
+                        ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                        : 'bg-white/[0.04] border-white/10 text-white/70 hover:text-white hover:bg-white/10'
+                    }`}
+                    title={mapZoom > 1 ? 'Reduzir zoom do mapa' : 'Ampliar mapa para explorar sub-regiões'}
+                  >
+                    {mapZoom > 1 ? <ZoomOut size={13} /> : <ZoomIn size={13} />}
+                    <span className="font-mono">{mapZoom === 1 ? '1x' : '1.6x'}</span>
+                  </button>
+                </div>
+
+                {matchingZones.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar">
+                    {matchingZones.slice(0, 10).map((z) => (
+                      <button
+                        key={`match-${z.id}`}
+                        type="button"
+                        onClick={() => {
+                          setActiveZoneId(z.id);
+                          setZoneQuery('');
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-amber-500/12 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] text-amber-100 flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <span className="font-mono text-amber-300 font-bold">{z.code}</span>
+                        <span>{z.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="relative rounded-2xl border border-amber-500/30 bg-[#0d0a12] overflow-auto custom-scrollbar shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
+                <div
+                  className="relative transition-all duration-200"
+                  style={{ width: mapZoom > 1 ? `${mapZoom * 100}%` : '100%' }}
+                >
+                <img
+                  src={ATLAS_MAP_IMAGE_URL}
+                  alt="Mapa Ilustrado do Atlas Geocultural e Linguístico de Mereen"
+                  className="w-full h-auto block select-none contrast-[1.03]"
+                  draggable={false}
+                />
+
+                {/* Clickable SVG Zone Overlay matched 1:1 to 1672x941 PNG */}
+                <svg
+                  viewBox={`0 0 ${ATLAS_MAP_WIDTH} ${ATLAS_MAP_HEIGHT}`}
+                  className="absolute inset-0 w-full h-full select-none"
+                  role="img"
+                  aria-label="Zonas interativas clicáveis do mapa de Mereen"
+                >
+                  {/* Background macrorregions (subtle clickable outlines) */}
+                  {macrorregionPolygons.map((zone) => {
+                    const isSelected = activeZone.id === zone.id;
+                    const isHovered = hoveredZoneId === zone.id;
+                    const isParentOfActive =
+                      activeZone.macrorregionId === zone.macrorregionId;
+
+                    return (
+                      <polygon
+                        key={`macro-poly-${zone.id}`}
+                        points={zone.polygon}
+                        fill={zone.color}
+                        fillOpacity={isSelected ? 0.2 : isHovered ? 0.14 : 0.01}
+                        stroke={zone.color}
+                        strokeOpacity={isSelected ? 0.85 : isHovered ? 0.65 : isParentOfActive ? 0.35 : 0}
+                        strokeWidth={isSelected ? 4 : 2.5}
+                        strokeDasharray="10 6"
+                        strokeLinejoin="round"
+                        className="cursor-pointer transition-all duration-150"
+                        onMouseEnter={() => setHoveredZoneId(zone.id)}
+                        onMouseLeave={() => setHoveredZoneId(null)}
+                        onClick={() => setActiveZoneId(zone.id)}
+                      />
+                    );
+                  })}
+
+                  {/* Specific Dialects & Special Islands / Continents */}
+                  {clickablePolygons.map((zone) => {
+                    const isSelected = activeZone.id === zone.id;
+                    const isHovered = hoveredZoneId === zone.id;
+                    const hasKnowledge = knowsZoneLanguage(zone);
+
+                    return (
+                      <g
+                        key={`zone-${zone.id}`}
+                        className="cursor-pointer"
+                        onMouseEnter={() => setHoveredZoneId(zone.id)}
+                        onMouseLeave={() => setHoveredZoneId(null)}
+                        onClick={() => setActiveZoneId(zone.id)}
+                      >
+                        <polygon
+                          points={zone.polygon}
+                          fill={zone.color}
+                          fillOpacity={isSelected ? 0.34 : isHovered ? 0.24 : 0.03}
+                          stroke={zone.color}
+                          strokeOpacity={
+                            isSelected ? 0.95 : isHovered ? 0.85 : hasKnowledge ? 0.42 : 0.14
+                          }
+                          strokeWidth={isSelected ? 4.5 : isHovered ? 3.5 : 1.5}
+                          strokeLinejoin="round"
+                          style={
+                            isSelected || isHovered
+                              ? { filter: `drop-shadow(0 0 12px ${zone.glow})` }
+                              : undefined
+                          }
+                        />
+
+                        {/* Pin highlight ring centered on the region's number/landmark */}
+                        {(isSelected || isHovered || hasKnowledge) && (
+                          <circle
+                            cx={zone.pin.x}
+                            cy={zone.pin.y}
+                            r={isSelected ? 34 : isHovered ? 29 : 22}
+                            fill="none"
+                            stroke={zone.color}
+                            strokeWidth={isSelected ? 4 : 2.5}
+                            strokeDasharray={isSelected ? undefined : '6 4'}
+                            style={
+                              isSelected
+                                ? { filter: `drop-shadow(0 0 10px ${zone.glow})` }
+                                : undefined
+                            }
+                          />
+                        )}
+                      </g>
+                    );
+                  })}
+
+                  {/* Dedicated top-layer circular hotspots on the 1..10 main numbered emblems */}
+                  {macrorregions.map((macro) => {
+                    const isSelected = activeZone.id === macro.id;
+                    const isHovered = hoveredZoneId === macro.id;
+                    return (
+                      <g
+                        key={`emblem-${macro.id}`}
+                        className="cursor-pointer"
+                        onMouseEnter={() => setHoveredZoneId(macro.id)}
+                        onMouseLeave={() => setHoveredZoneId(null)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveZoneId(macro.id);
+                        }}
+                      >
+                        <circle
+                          cx={macro.pin.x}
+                          cy={macro.pin.y}
+                          r={34}
+                          fill={macro.color}
+                          fillOpacity={isSelected ? 0.28 : isHovered ? 0.22 : 0.01}
+                          stroke={macro.color}
+                          strokeOpacity={isSelected ? 1 : isHovered ? 0.9 : 0.28}
+                          strokeWidth={isSelected ? 4 : 2}
+                        />
+                        <title>{`${macro.code} · ${macro.name} — ${macro.subtitle}`}</title>
+                      </g>
+                    );
+                  })}
+                </svg>
+                </div>
+
+                {/* Live Hover / Selection HUD overlay on map */}
+                <div className="pointer-events-none sticky bottom-2.5 left-2.5 right-2.5 p-2 flex items-center justify-between gap-2">
+                  <div className="px-3 py-1.5 rounded-xl bg-black/80 backdrop-blur-md border border-amber-400/35 text-xs text-white shadow-lg flex items-center gap-2 max-w-full">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: (hoveredZone || activeZone).color }}
+                    />
+                    <span className="font-mono font-bold text-amber-300 shrink-0">
+                      {(hoveredZone || activeZone).code}
+                    </span>
+                    <span className="font-semibold truncate">
+                      {(hoveredZone || activeZone).name}
+                    </span>
+                    <span className="hidden sm:inline text-white/55 truncate">
+                      — {(hoveredZone || activeZone).subtitle}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Macrorregion Index Bar (1..10) for swift direct selection */}
+              <div className="flex flex-wrap gap-1.5">
+                {macrorregions.map((macro) => {
+                  const isMacroGroupActive =
+                    activeZone.macrorregionId === macro.macrorregionId;
+                  return (
+                    <button
+                      key={macro.id}
+                      type="button"
+                      onClick={() => setActiveZoneId(macro.id)}
+                      className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                        isMacroGroupActive
+                          ? 'bg-amber-500/18 text-white border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+                          : 'bg-white/[0.03] text-white/65 border-white/10 hover:text-white hover:bg-white/[0.07]'
+                      }`}
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: macro.color }}
+                      />
+                      <span className="font-mono text-amber-300 font-bold">{macro.code}</span>
+                      <span>{macro.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Sub-region Navigation Tabs for the currently selected Macrorregion */}
+              {siblingZones.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/10">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-white/45 mr-1">
+                    Zonas de {activeZone.macrorregionTitle.split('·')[0].trim()}:
+                  </span>
+                  {siblingZones.map((sub) => {
+                    const isCurrent = sub.id === activeZone.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => setActiveZoneId(sub.id)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                          isCurrent
+                            ? 'bg-violet-500/25 border-violet-400/60 text-white shadow-sm'
+                            : 'bg-white/[0.02] border-white/10 text-white/65 hover:text-white hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        <span className="font-mono text-[10px] text-amber-300 font-bold">
+                          {sub.code}
+                        </span>
+                        <span>{sub.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Right / Bottom: Rich Structured Verbete Panel */}
+            <div className="xl:col-span-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 flex flex-col gap-3.5 max-h-[66dvh] xl:max-h-[600px] overflow-y-auto custom-scrollbar">
+              {/* Verbete Header */}
+              <div className="border-b border-white/10 pb-3 flex flex-col gap-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2 text-[11px] text-amber-300/90 font-medium">
+                      <span className="font-mono font-bold">{activeZone.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {activeZone.kind === 'macrorregiao'
+                          ? 'Macrorregião'
+                          : activeZone.kind === 'especial'
+                            ? 'Situação Linguística Especial'
+                            : 'Sub-região & Dialeto'}
+                      </span>
+                    </div>
+                    <h4 className="text-lg font-bold text-white mt-0.5 leading-tight">
+                      {activeZone.name}
+                    </h4>
+                    <p className="text-xs text-white/60 mt-0.5">{activeZone.subtitle}</p>
+                  </div>
+                </div>
+
+                <div className="text-[11px] text-white/50 flex items-center gap-1.5">
+                  <MapPin size={12} className="text-amber-400 shrink-0" />
+                  <span>{activeZone.circuitLabel}</span>
+                </div>
+              </div>
+
+              {/* Interactive Language Root & Dialects Section */}
+              <div className="flex flex-col gap-2 pb-3 border-b border-white/10">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] uppercase tracking-widest font-bold text-white/50">
+                    Línguas & Dialetos Presentes {readonly ? '' : '(clique p/ marcar na ficha)'}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {activeZone.languageRoot ? (
+                    <button
+                      type="button"
+                      disabled={readonly}
+                      onClick={() => onToggleLanguage(activeZone.languageRoot!)}
+                      className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-all flex items-center gap-1.5 ${
+                        selectedLanguages.includes(activeZone.languageRoot)
+                          ? 'bg-violet-500/25 border-violet-400/60 text-violet-100'
+                          : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/10'
+                      } ${readonly ? 'cursor-default' : 'cursor-pointer'}`}
+                    >
+                      {selectedLanguages.includes(activeZone.languageRoot) && (
+                        <Check size={12} />
+                      )}
+                      <span>Tronco: {activeZone.languageRoot}</span>
+                    </button>
+                  ) : (
+                    <span className="text-[11px] text-emerald-300/90 font-medium">
+                      Língua Contemporânea Iakaré (fora dos 24 dialetos)
+                    </span>
+                  )}
+
+                  {activeZone.dialects.map((dialect) => {
+                    const isKnown = selectedLanguages.includes(dialect);
+                    return (
+                      <button
+                        key={dialect}
+                        type="button"
+                        disabled={readonly}
+                        onClick={() => onToggleLanguage(dialect)}
+                        className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-all flex items-center gap-1 ${
+                          isKnown
+                            ? 'bg-violet-500/25 border-violet-400/60 text-violet-100'
+                            : 'bg-white/[0.02] border-white/10 text-slate-300 hover:bg-white/10'
+                        } ${readonly ? 'cursor-default' : 'cursor-pointer'}`}
+                      >
+                        {isKnown && <Check size={11} />}
+                        <span>{dialect}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Structured Atlas Details */}
+              <div className="flex flex-col gap-3 text-xs leading-relaxed text-slate-200">
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-amber-300/80 block mb-0.5">
+                    Território e Povoamento
+                  </span>
+                  <p className="text-slate-300">{activeZone.territorio}</p>
+                </div>
+
+                <div className="pt-2 border-t border-white/5">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-violet-300/80 flex items-center gap-1.5 mb-0.5">
+                    <Users size={11} />
+                    Povos Comparáveis (Referência Editorial)
+                  </span>
+                  <p className="text-slate-300">{activeZone.culturalParallels}</p>
+                </div>
+
+                <div className="pt-2 border-t border-white/5">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-cyan-300/80 block mb-0.5">
+                    Organização Social
+                  </span>
+                  <p className="text-slate-300">{activeZone.organizacaoSocial}</p>
+                </div>
+
+                <div className="pt-2 border-t border-white/5">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-emerald-300/80 block mb-0.5">
+                    Vida Cotidiana e Costumes
+                  </span>
+                  <p className="text-slate-300">{activeZone.vidaCotidiana}</p>
+                </div>
+
+                <div className="pt-2 border-t border-white/5">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-amber-300/80 flex items-center gap-1.5 mb-1">
+                    <Hammer size={11} />
+                    Saberes e Cultura Material
+                  </span>
+                  <div className="text-slate-200 font-medium">
+                    {activeZone.saberes.join(' · ')}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-white/5">
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-white/55 block mb-0.5">
+                    Lugares e Contatos
+                  </span>
+                  <p className="text-slate-300">{activeZone.lugaresContatos}</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-amber-500/[0.07] border border-amber-500/20 text-[11px] text-amber-100/90 leading-relaxed">
+                  <span className="font-bold text-amber-300 block mb-0.5">
+                    Nota de Delimitação
+                  </span>
+                  {activeZone.notaDelimitacao}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+interface TooltipAnchorState {
+  info: LanguageTooltipInfo;
+  rect: { top: number; bottom: number; left: number; width: number };
+}
+
+const LanguageFloatingTooltip = ({ anchor }: { anchor: TooltipAnchorState | null }) => {
+  if (!anchor || typeof document === 'undefined' || typeof window === 'undefined') return null;
+  const { info, rect } = anchor;
+
+  const tooltipWidth = Math.min(340, window.innerWidth - 24);
+  const centerX = rect.left + rect.width / 2;
+  const clampedLeft = Math.max(
+    12,
+    Math.min(window.innerWidth - tooltipWidth - 12, centerX - tooltipWidth / 2)
+  );
+  const showBelow = rect.top < 250;
+  const topPosition = showBelow ? rect.bottom + 8 : Math.max(12, rect.top - 8);
+
+  return createPortal(
+    <div
+      role="tooltip"
+      style={{
+        left: `${clampedLeft}px`,
+        top: `${topPosition}px`,
+        width: `${tooltipWidth}px`,
+        transform: showBelow ? 'translateY(0)' : 'translateY(-100%)',
+      }}
+      className="fixed z-[80] pointer-events-none rounded-2xl border border-violet-400/35 bg-[#090617]/96 backdrop-blur-xl p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.92)] text-left animate-in fade-in duration-100"
+    >
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: info.accentColor }}
+          />
+          <span className="font-bold text-sm text-white truncate">{info.name}</span>
+        </div>
+        <span className="text-[10px] font-mono text-amber-300 shrink-0">
+          {info.kind === 'tronco' ? 'Tronco' : info.root}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-1.5 mt-2 text-[11px] leading-snug">
+        <div>
+          <span className="text-amber-300/90 font-semibold">Onde é presente: </span>
+          <span className="text-slate-200">{info.wherePresent}</span>
+        </div>
+        <div>
+          <span className="text-violet-300/90 font-semibold">Usabilidade: </span>
+          <span className="text-slate-200">{info.usability}</span>
+        </div>
+        <div>
+          <span className="text-emerald-300/90 font-semibold">Ofícios: </span>
+          <span className="text-slate-300">{info.trades}</span>
+        </div>
+        <div className="text-[10px] text-white/55 pt-1 border-t border-white/5">
+          {info.caveat}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+const LanguageSelector = ({
+  selectedLanguages: rawLanguages = [],
   onChange,
-  readonly = false
-}: { 
-  selectedLanguages?: string[]; 
+  readonly = false,
+}: {
+  selectedLanguages?: string[];
   onChange: (languages: string[]) => void;
   readonly?: boolean;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isAtlasOpen, setIsAtlasOpen] = useState(false);
+  const [atlasInitialZone, setAtlasInitialZone] = useState<string>('3');
+  const [tooltipAnchor, setTooltipAnchor] = useState<TooltipAnchorState | null>(null);
+  const [pinnedInfo, setPinnedInfo] = useState<LanguageTooltipInfo | null>(
+    LANGUAGE_TOOLTIPS['Piogriessini']
+  );
+
   const selectedLanguages = Array.isArray(rawLanguages) ? rawLanguages : [];
 
   const toggleLanguage = (lang: string) => {
     if (readonly) return;
     if (selectedLanguages.includes(lang)) {
-      onChange(selectedLanguages.filter(l => l !== lang));
+      onChange(selectedLanguages.filter((l) => l !== lang));
     } else {
       onChange([...selectedLanguages, lang]);
     }
   };
 
+  const handleHoverLanguage = useCallback(
+    (name: string, el: HTMLElement | null) => {
+      const info = LANGUAGE_TOOLTIPS[name];
+      if (!info) return;
+      setPinnedInfo(info);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setTooltipAnchor({
+        info,
+        rect: {
+          top: rect.top,
+          bottom: rect.bottom,
+          left: rect.left,
+          width: rect.width,
+        },
+      });
+    },
+    []
+  );
+
+  const handleLeaveLanguage = useCallback(() => {
+    setTooltipAnchor(null);
+  }, []);
+
+  const openAtlasAtZone = (zoneId: string) => {
+    setTooltipAnchor(null);
+    setAtlasInitialZone(zoneId);
+    setIsOpen(false);
+    setIsAtlasOpen(true);
+  };
+
   return (
     <div className="w-full col-span-full mt-1">
-      <button
-        id="identity-languages-button"
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsOpen(true);
-        }}
-        className="language-selector-container w-full py-2 px-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-violet-500/10 hover:border-violet-500/30 text-white/80 hover:text-white transition-all flex items-center justify-between group cursor-pointer"
-        title="Clique para abrir o painel de idiomas"
-      >
-        <div className="flex items-center gap-2">
-          <Globe2 size={14} className="text-violet-400 group-hover:scale-110 transition-transform" />
-          <span className="text-xs font-semibold tracking-wide text-white/90">Idiomas</span>
-        </div>
-        <span className="text-[11px] font-mono font-bold text-violet-300 bg-violet-500/15 px-2.5 py-0.5 rounded-full border border-violet-500/30 group-hover:border-violet-500/50">
-          {selectedLanguages.length}
-        </span>
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          id="identity-languages-button"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsOpen(true);
+          }}
+          className="language-selector-container flex-1 py-2 px-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-violet-500/10 hover:border-violet-500/30 text-white/80 hover:text-white transition-all flex items-center justify-between group cursor-pointer"
+          title="Clique para abrir o painel de idiomas"
+        >
+          <div className="flex items-center gap-2">
+            <Globe2 size={14} className="text-violet-400 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-semibold tracking-wide text-white/90">Idiomas</span>
+          </div>
+          <span className="text-[11px] font-mono font-bold text-violet-300 bg-violet-500/15 px-2.5 py-0.5 rounded-full border border-violet-500/30 group-hover:border-violet-500/50">
+            {selectedLanguages.length}
+          </span>
+        </button>
+
+        <button
+          id="identity-atlas-button"
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setAtlasInitialZone('3');
+            setIsAtlasOpen(true);
+          }}
+          className="language-selector-container py-2 px-3.5 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] hover:bg-amber-500/15 hover:border-amber-400/50 text-amber-200 hover:text-white transition-all flex items-center gap-1.5 group cursor-pointer shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.1)]"
+          title="Abrir Atlas Geocultural & Linguístico de Mereen"
+        >
+          <MapIcon size={14} className="text-amber-300 group-hover:scale-110 transition-transform" />
+          <span className="text-xs font-bold tracking-wide">Atlas</span>
+        </button>
+      </div>
+
+      <AtlasModal
+        isOpen={isAtlasOpen}
+        onClose={() => setIsAtlasOpen(false)}
+        selectedLanguages={selectedLanguages}
+        onToggleLanguage={toggleLanguage}
+        readonly={readonly}
+        initialZoneId={atlasInitialZone}
+      />
+
+      {isOpen && <LanguageFloatingTooltip anchor={tooltipAnchor} />}
 
       {isOpen && typeof document !== 'undefined' && createPortal(
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-md" 
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md" 
           onClick={(e) => {
             e.stopPropagation();
+            setTooltipAnchor(null);
             setIsOpen(false);
           }}
           onMouseDown={(e) => {
             e.stopPropagation();
             if (e.target === e.currentTarget) {
+              setTooltipAnchor(null);
               setIsOpen(false);
             }
           }}
         >
           <div 
-            className="bg-[#050508] border border-white/10 rounded-[2rem] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden" 
+            className="bg-[#05050a] border border-white/15 rounded-2xl sm:rounded-[2rem] w-full max-w-3xl max-h-[88dvh] flex flex-col shadow-[0_20px_60px_rgba(0,0,0,0.92)] overflow-hidden" 
             onClick={e => e.stopPropagation()}
             onMouseDown={e => e.stopPropagation()}
           >
-            <div className="p-6 border-b border-white/5 bg-gradient-to-r from-violet-500/10 to-transparent relative">
-               <h3 className="font-bold text-lg text-white flex items-center gap-3">
-                  <Globe2 size={24} className="text-violet-400" />
+            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-violet-500/12 to-transparent relative flex items-start justify-between gap-4 shrink-0">
+              <div>
+                <h3 className="font-bold text-base sm:text-lg text-white flex items-center gap-2.5">
+                  <Globe2 size={22} className="text-violet-400" />
                   Painel de Idiomas
-               </h3>
-               <p className="text-xs text-white/40 mt-2 tracking-wide">
-                 {readonly ? 'Visualizando as raízes e dialetos que o personagem compreende.' : 'Selecione as raízes e dialetos que o personagem compreende.'}
-               </p>
-               <button 
-                 onClick={(e) => {
-                   e.stopPropagation();
-                   setIsOpen(false);
-                 }}
-                 className="absolute top-6 right-6 w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors"
-               >
-                 <X size={18} />
-               </button>
+                </h3>
+                <p className="text-xs text-white/50 mt-1 tracking-wide">
+                  {readonly
+                    ? 'Passe o mouse ou toque para ver onde cada idioma é falado e sua utilidade.'
+                    : 'Selecione os troncos/dialetos do personagem. Passe o mouse para ver região e usabilidade.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openAtlasAtZone(pinnedInfo?.mapZoneId || '3');
+                  }}
+                  className="px-3 py-1.5 rounded-xl border border-amber-500/35 bg-amber-500/12 hover:bg-amber-500/20 text-amber-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <MapIcon size={14} />
+                  <span>Abrir Atlas</span>
+                </button>
+                <button 
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTooltipAnchor(null);
+                    setIsOpen(false);
+                  }}
+                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
             
-            <div className="p-6 overflow-y-auto flex-1 custom-scrollbar">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {LANGUAGE_FAMILIES.map(family => {
+            <div
+              className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar"
+              onScroll={() => setTooltipAnchor(null)}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {ATLAS_LANGUAGE_FAMILIES.map(family => {
                    const isRootSelected = selectedLanguages.includes(family.root);
+                   const rootTooltip = LANGUAGE_TOOLTIPS[family.root];
                    return (
-                     <div key={family.root} className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 flex flex-col gap-3 transition-colors hover:bg-white/[0.03]">
-                       <div 
-                         className={`flex items-center justify-between p-2 -m-2 rounded-xl transition-colors ${readonly ? 'cursor-default' : 'cursor-pointer hover:bg-white/5'}`}
-                         onClick={() => toggleLanguage(family.root)}
-                       >
-                          <span className={`font-bold text-sm tracking-wide ${isRootSelected ? 'text-violet-300 drop-shadow-[0_0_8px_currentColor]' : 'text-slate-300'}`}>{family.root}</span>
-                          <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all flex-shrink-0 ${isRootSelected ? 'bg-violet-500 border-violet-400 shadow-[0_0_8px_rgba(139,92,246,0.6)]' : 'border-white/20 bg-black/20'} ${readonly && !isRootSelected ? 'opacity-30' : ''}`}>
-                            {isRootSelected && <Check size={12} className="text-white" />}
-                          </div>
+                     <div key={family.root} className="bg-white/[0.025] border border-white/10 rounded-2xl p-4 flex flex-col gap-3 transition-colors hover:bg-white/[0.04]">
+                       <div className="flex items-center justify-between gap-2">
+                         <button
+                           type="button"
+                           onMouseEnter={(e) => handleHoverLanguage(family.root, e.currentTarget)}
+                           onMouseLeave={handleLeaveLanguage}
+                           onFocus={(e) => handleHoverLanguage(family.root, e.currentTarget)}
+                           onBlur={handleLeaveLanguage}
+                           onClick={() => {
+                             if (rootTooltip) setPinnedInfo(rootTooltip);
+                             if (!readonly) toggleLanguage(family.root);
+                           }}
+                           className={`flex-1 flex items-center justify-between p-2 -m-2 rounded-xl transition-colors text-left ${readonly ? 'cursor-help' : 'cursor-pointer hover:bg-white/5'}`}
+                         >
+                           <span className="flex items-center gap-2 min-w-0">
+                             <span
+                               className="w-2 h-2 rounded-full shrink-0"
+                               style={{ backgroundColor: rootTooltip?.accentColor || '#a78bfa' }}
+                             />
+                             <span className={`font-bold text-sm tracking-wide truncate ${isRootSelected ? 'text-violet-300 drop-shadow-[0_0_8px_currentColor]' : 'text-slate-200'}`}>
+                               {family.root}
+                             </span>
+                           </span>
+                           <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all flex-shrink-0 ${isRootSelected ? 'bg-violet-500 border-violet-400 shadow-[0_0_8px_rgba(139,92,246,0.6)]' : 'border-white/20 bg-black/20'} ${readonly && !isRootSelected ? 'opacity-30' : ''}`}>
+                             {isRootSelected && <Check size={12} className="text-white" />}
+                           </div>
+                         </button>
                        </div>
                        
-                       <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/5">
+                       <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
                           {family.dialects.map(dialect => {
                             const isSelected = selectedLanguages.includes(dialect);
+                            const tip = LANGUAGE_TOOLTIPS[dialect];
                             return (
                               <button
                                 key={dialect}
-                                onClick={() => toggleLanguage(dialect)}
-                                disabled={readonly}
-                                className={`text-[9px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg border transition-all ${
+                                type="button"
+                                onMouseEnter={(e) => handleHoverLanguage(dialect, e.currentTarget)}
+                                onMouseLeave={handleLeaveLanguage}
+                                onFocus={(e) => handleHoverLanguage(dialect, e.currentTarget)}
+                                onBlur={handleLeaveLanguage}
+                                onClick={() => {
+                                  if (tip) setPinnedInfo(tip);
+                                  if (!readonly) toggleLanguage(dialect);
+                                }}
+                                className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 ${
                                   isSelected 
-                                    ? 'bg-violet-500/20 text-violet-300 border-violet-500/50 shadow-[0_0_10px_rgba(139,92,246,0.2)]'
-                                    : 'bg-white/[0.02] text-slate-400 border-white/5 hover:bg-white/5 hover:text-slate-300'
-                                } ${readonly ? 'cursor-default' : 'cursor-pointer'} ${readonly && !isSelected ? 'opacity-40' : ''}`}
+                                    ? 'bg-violet-500/22 text-violet-200 border-violet-400/55 shadow-[0_0_10px_rgba(139,92,246,0.2)]'
+                                    : 'bg-white/[0.025] text-slate-300 border-white/10 hover:bg-white/10 hover:text-white'
+                                } ${readonly ? 'cursor-help' : 'cursor-pointer'} ${readonly && !isSelected ? 'opacity-65' : ''}`}
                               >
-                                {dialect}
+                                {isSelected && <Check size={11} className="text-violet-300" />}
+                                <span>{dialect}</span>
                               </button>
                             );
                           })}
@@ -175,15 +967,57 @@ const LanguageSelector = ({
                    );
                 })}
               </div>
+
+              {/* Special linguistic note reminder (outside 24 dialects) */}
+              <div className="mt-4 px-3.5 py-2.5 rounded-xl bg-white/[0.02] border border-white/10 text-[11px] text-white/55 flex items-start gap-2">
+                <Sparkles size={13} className="text-amber-300 shrink-0 mt-0.5" />
+                <span>
+                  Casos especiais: <strong className="text-white/80">Falares dos Laores</strong> (Ailaor),{' '}
+                  <strong className="text-white/80">Língua Contemporânea Iakaré</strong> (Ari-Ka-Uè) e{' '}
+                  <strong className="text-white/80">Tradição Amuthina</strong> (Zimun) — explore cada um no Atlas.
+                </span>
+              </div>
             </div>
+
+            {/* Bottom Contextual Inspector Bar (works great on touch + direct Atlas jump) */}
+            {pinnedInfo && (
+              <div className="px-4 sm:px-6 py-3 border-t border-white/10 bg-[#080614] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 text-xs font-bold text-white">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: pinnedInfo.accentColor }}
+                    />
+                    <span>{pinnedInfo.name}</span>
+                    <span className="text-[11px] font-mono font-normal text-amber-300">
+                      {pinnedInfo.regionName}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300 mt-0.5 line-clamp-2">
+                    {pinnedInfo.usability}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => openAtlasAtZone(pinnedInfo.mapZoneId)}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 self-start sm:self-center"
+                >
+                  <MapPin size={13} />
+                  <span>Ver no Atlas</span>
+                </button>
+              </div>
+            )}
             
-            <div className="p-6 border-t border-white/5 bg-white/[0.01]">
+            <div className="px-4 sm:px-6 py-3.5 border-t border-white/10 bg-white/[0.015] shrink-0">
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setTooltipAnchor(null);
                   setIsOpen(false);
                 }}
-                className="w-full py-4 rounded-xl bg-violet-500 text-white font-bold text-xs uppercase tracking-widest hover:bg-violet-400 transition-colors shadow-[0_0_20px_rgba(139,92,246,0.3)]"
+                className="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs uppercase tracking-widest transition-colors shadow-[0_0_20px_rgba(139,92,246,0.3)] cursor-pointer"
               >
                 Fechar Painel
               </button>
@@ -202,12 +1036,51 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [avatarUrlInput, setAvatarUrlInput] = useState('');
   const [imgError, setImgError] = useState(false);
+  const [isUploadingPortrait, setIsUploadingPortrait] = useState(false);
+  const [uploadStatusText, setUploadStatusText] = useState('');
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadStatsBadge, setUploadStatsBadge] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   React.useEffect(() => {
     setImgError(false);
   }, [data.avatarUrl]);
 
-  const imageSrc = !imgError && data.avatarUrl ? data.avatarUrl : defaultPortrait;
+  const sanitizedCurrentUrl = data.avatarUrl ? sanitizeAvatarUrl(data.avatarUrl) : null;
+  const imageSrc = !imgError && sanitizedCurrentUrl ? sanitizedCurrentUrl : defaultPortrait;
+  const isVideoPortrait = isWebmMedia(imageSrc);
+
+  const handlePortraitFileSelect = async (file: File | undefined | null) => {
+    if (!file) return;
+    setUploadError(null);
+    setUploadStatsBadge(null);
+    setIsUploadingPortrait(true);
+    setUploadStatusText('Analisando imagem...');
+
+    const res = await uploadCharacterPortraitToSupabase(
+      file,
+      data.name || 'personagem',
+      (status) => setUploadStatusText(status)
+    );
+
+    setIsUploadingPortrait(false);
+    setUploadStatusText('');
+
+    if (!res.success || !res.publicUrl) {
+      setUploadError(res.error || 'Falha no envio da imagem.');
+      return;
+    }
+
+    setAvatarUrlInput(res.publicUrl);
+    update('avatarUrl', res.publicUrl);
+    if (res.wasCompressed) {
+      setUploadStatsBadge(
+        `Comprimido de ${formatBytes(res.originalBytes)} → ${formatBytes(res.finalBytes)}`
+      );
+    } else {
+      setUploadStatsBadge(`Enviado (${formatBytes(res.finalBytes)})`);
+    }
+  };
 
   return (
     <div className="relative transition-all duration-500 ease-in-out">
@@ -228,13 +1101,25 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
             }}
             title={readonly ? "Clique para ver em tela cheia (16:9 vertical)" : "Retrato do Personagem (16:9 vertical)"}
           >
-            <img 
-              src={imageSrc} 
-              alt={data.name || 'Retrato do Personagem'} 
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover/portrait:scale-105" 
-            />
+            {isVideoPortrait ? (
+              <video
+                src={imageSrc}
+                autoPlay
+                loop
+                muted
+                playsInline
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover/portrait:scale-105"
+              />
+            ) : (
+              <img 
+                src={imageSrc} 
+                alt={data.name || 'Retrato do Personagem'} 
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover/portrait:scale-105" 
+              />
+            )}
             
             {/* Degradê superior e inferior */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30 pointer-events-none" />
@@ -283,12 +1168,15 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
                   onClick={(e) => {
                     e.stopPropagation();
                     setAvatarUrlInput(data.avatarUrl || '');
+                    setUploadError(null);
+                    setUploadStatsBadge(null);
                     setIsAvatarModalOpen(true);
                   }}
                   className="text-[10px] py-1 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
-                  title="Colar link de imagem da web"
+                  title="Enviar imagem ou colar URL"
                 >
-                  <span>Alterar URL</span>
+                  <Upload size={10} />
+                  <span>Trocar Foto</span>
                 </button>
 
                 {data.avatarUrl && data.avatarUrl !== defaultPortrait && (
@@ -504,13 +1392,25 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
             </button>
 
             <div className="relative aspect-[9/16] w-full rounded-2xl overflow-hidden border border-violet-500/30 shadow-[0_0_50px_rgba(139,92,246,0.3)] bg-black">
-              <img 
-                src={imageSrc} 
-                alt={data.name || 'Retrato'} 
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="w-full h-full object-cover" 
-              />
+              {isVideoPortrait ? (
+                <video
+                  src={imageSrc}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  onError={() => setImgError(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <img 
+                  src={imageSrc} 
+                  alt={data.name || 'Retrato'} 
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="w-full h-full object-cover" 
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
               <div className="absolute bottom-4 inset-x-4 text-center">
                 <h4 className="text-sm uppercase font-bold tracking-widest text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
@@ -533,12 +1433,14 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
         document.body
       )}
 
-      {/* Modal para Trocar Foto / URL do Retrato */}
+      {/* Modal para Trocar Foto / Upload Supabase / URL do Retrato */}
       <Modal
         isOpen={isAvatarModalOpen}
-        onClose={() => setIsAvatarModalOpen(false)}
+        onClose={() => {
+          if (!isUploadingPortrait) setIsAvatarModalOpen(false);
+        }}
         title="Retrato do Personagem"
-        subtitle="Cole a URL de uma imagem na proporção 9:16 ou use a imagem padrão"
+        subtitle="Envie uma imagem (até 10 MB; maiores são comprimidas para < 1 MB) ou cole a URL"
         icon={<Camera size={18} />}
         theme="violet"
         maxWidth="md"
@@ -546,31 +1448,40 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
           <div className="flex items-center justify-between w-full gap-2">
             <button
               type="button"
+              disabled={isUploadingPortrait}
               onClick={() => {
                 update('avatarUrl', defaultPortrait);
                 setIsAvatarModalOpen(false);
               }}
-              className="px-3 py-2 text-xs font-semibold rounded-xl text-white/60 hover:text-white hover:bg-white/5 border border-white/10 transition-colors cursor-pointer"
+              className="px-3 py-2 text-xs font-semibold rounded-xl text-white/60 hover:text-white hover:bg-white/5 border border-white/10 transition-colors cursor-pointer disabled:opacity-40"
             >
               Usar Padrão
             </button>
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={isUploadingPortrait}
                 onClick={() => setIsAvatarModalOpen(false)}
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl text-white/60 hover:text-white transition-colors cursor-pointer"
+                className="px-3.5 py-2 text-xs font-semibold rounded-xl text-white/60 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
               >
                 Cancelar
               </button>
               <button
                 type="button"
+                disabled={isUploadingPortrait}
                 onClick={() => {
-                  if (avatarUrlInput.trim()) {
-                    update('avatarUrl', avatarUrlInput.trim());
+                  const trimmed = avatarUrlInput.trim();
+                  if (trimmed) {
+                    const clean = sanitizeAvatarUrl(trimmed);
+                    if (!clean) {
+                      setUploadError('URL inválida. Utilize apenas endereços seguros https:// ou caminhos de assets válidos.');
+                      return;
+                    }
+                    update('avatarUrl', clean);
                   }
                   setIsAvatarModalOpen(false);
                 }}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-[0_0_15px_rgba(167,139,250,0.3)] transition-all cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-[0_0_15px_rgba(167,139,250,0.3)] transition-all cursor-pointer disabled:opacity-40"
               >
                 Salvar Foto
               </button>
@@ -579,6 +1490,80 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
         }
       >
         <div className="flex flex-col gap-4">
+          {/* Upload direto para Supabase Storage */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-semibold tracking-wider uppercase text-violet-300/80 flex items-center gap-1.5">
+                <ShieldCheck size={13} className="text-emerald-400" />
+                <span>Upload Seguro (Supabase Storage)</span>
+              </label>
+              <span className="text-[10px] font-mono text-white/40">
+                JPG · JPEG · PNG · APNG · GIF · WEBP · JFIF · WEBM
+              </span>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={ACCEPTED_INPUT_ACCEPT}
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                handlePortraitFileSelect(f);
+              }}
+            />
+
+            <button
+              type="button"
+              disabled={isUploadingPortrait}
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (!isUploadingPortrait) {
+                  handlePortraitFileSelect(e.dataTransfer.files?.[0]);
+                }
+              }}
+              className="w-full py-5 px-4 rounded-2xl border border-dashed border-violet-400/40 bg-violet-500/[0.06] hover:bg-violet-500/10 hover:border-violet-400/70 transition-all flex flex-col items-center justify-center gap-2 text-center cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+            >
+              {isUploadingPortrait ? (
+                <>
+                  <Loader2 size={22} className="text-violet-300 animate-spin" />
+                  <span className="text-xs font-semibold text-violet-200">{uploadStatusText || 'Processando...'}</span>
+                </>
+              ) : (
+                <>
+                  <Upload size={20} className="text-violet-300" />
+                  <span className="text-xs font-bold text-white">Clique ou arraste um arquivo aqui</span>
+                  <span className="text-[10px] text-white/50">
+                    Limite: 10 MB · Imagens acima de 10 MB são reduzidas automaticamente para &le; 1 MB
+                  </span>
+                </>
+              )}
+            </button>
+
+            {uploadError && (
+              <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs flex items-start gap-2">
+                <AlertCircle size={15} className="text-rose-400 shrink-0 mt-0.5" />
+                <span>{uploadError}</span>
+              </div>
+            )}
+
+            {uploadStatsBadge && (
+              <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 text-xs flex items-center gap-2">
+                <Check size={14} className="text-emerald-400 shrink-0" />
+                <span>{uploadStatsBadge}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/25">
+            <div className="h-px flex-1 bg-white/10" />
+            <span>ou cole uma URL externa</span>
+            <div className="h-px flex-1 bg-white/10" />
+          </div>
+
           <div className="flex flex-col gap-1.5">
             <label className="text-[11px] font-semibold tracking-wider uppercase text-violet-300/80">
               URL da Imagem
@@ -586,25 +1571,39 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
             <input
               type="url"
               value={avatarUrlInput}
-              onChange={(e) => setAvatarUrlInput(e.target.value)}
+              onChange={(e) => {
+                setUploadError(null);
+                setAvatarUrlInput(e.target.value);
+              }}
               placeholder="https://exemplo.com/minha-imagem.jpg"
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 focus:border-violet-400 focus:outline-none text-sm text-white placeholder:text-white/20 transition-all"
-              autoFocus
             />
           </div>
-          {avatarUrlInput.trim() && (
-            <div className="flex flex-col items-center gap-2 pt-2">
+
+          {avatarUrlInput.trim() && sanitizeAvatarUrl(avatarUrlInput.trim()) && (
+            <div className="flex flex-col items-center gap-2 pt-1">
               <span className="text-[10px] uppercase font-bold tracking-wider text-white/40">Pré-visualização</span>
               <div className="w-24 aspect-[9/16] rounded-xl overflow-hidden border border-white/10 bg-black/40">
-                <img
-                  src={avatarUrlInput.trim()}
-                  alt="Pré-visualização"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
+                {isWebmMedia(avatarUrlInput.trim()) ? (
+                  <video
+                    src={sanitizeAvatarUrl(avatarUrlInput.trim())!}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={sanitizeAvatarUrl(avatarUrlInput.trim())!}
+                    alt="Pré-visualização"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                )}
               </div>
             </div>
           )}
