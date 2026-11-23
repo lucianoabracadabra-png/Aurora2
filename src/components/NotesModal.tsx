@@ -19,6 +19,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { CharacterNote } from '../types';
+import { ConfirmModal } from './ui/ConfirmModal';
 
 interface Props {
   isOpen: boolean;
@@ -144,6 +145,7 @@ export const NotesModal: React.FC<Props> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [confirmDeleteNote, setConfirmDeleteNote] = useState<CharacterNote | null>(null);
 
   // Active note currently being edited in Modal 2
   const activeNote = useMemo(() => {
@@ -236,14 +238,18 @@ export const NotesModal: React.FC<Props> = ({
     }
   };
 
-  // =========================================================================
-  // MODAL 2: EDITOR DA NOTA (Título -> Campo de Texto -> Configurações)
-  // =========================================================================
-  if (activeNote) {
-    const activeColor = COLOR_MAP[activeNote.color || 'amber'] || COLOR_MAP.amber;
-    const isPinnedOnScreen = pinnedOnScreenNoteId === activeNote.id;
+  const requestDeleteNote = (note: CharacterNote, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setConfirmDeleteNote(note);
+  };
 
-    return createPortal(
+  return (
+    <>
+      {activeNote
+        ? (() => {
+            const activeColor = COLOR_MAP[activeNote.color || 'amber'] || COLOR_MAP.amber;
+
+            return createPortal(
       <div 
         className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
         onClick={onClose}
@@ -381,7 +387,7 @@ export const NotesModal: React.FC<Props> = ({
                   {!readonly && (
                     <button
                       type="button"
-                      onClick={() => handleDeleteNote(activeNote.id)}
+                      onClick={() => requestDeleteNote(activeNote)}
                       className="p-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-all cursor-pointer"
                       title="Excluir nota"
                     >
@@ -395,13 +401,9 @@ export const NotesModal: React.FC<Props> = ({
         </div>
       </div>,
       document.body
-    );
-  }
-
-  // =========================================================================
-  // MODAL 1: LISTA DE ANOTAÇÕES (Com pesquisa e categorias por ícones)
-  // =========================================================================
-  return createPortal(
+            );
+          })()
+        : createPortal(
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
@@ -535,7 +537,7 @@ export const NotesModal: React.FC<Props> = ({
                       {!readonly && (
                         <button
                           type="button"
-                          onClick={(e) => handleDeleteNote(note.id, e)}
+                          onClick={(e) => requestDeleteNote(note, e)}
                           className="p-1 rounded text-white/30 hover:text-rose-400 cursor-pointer transition-colors"
                           title="Excluir nota"
                         >
@@ -563,9 +565,25 @@ export const NotesModal: React.FC<Props> = ({
               );
             })
           )}
+          </div>
         </div>
-      </div>
-    </div>,
-    document.body
+      </div>,
+      document.body
+    )}
+
+      <ConfirmModal
+        isOpen={!!confirmDeleteNote}
+        onClose={() => setConfirmDeleteNote(null)}
+        onConfirm={() => {
+          if (!confirmDeleteNote) return;
+          handleDeleteNote(confirmDeleteNote.id);
+          setConfirmDeleteNote(null);
+        }}
+        title="Excluir Anotação"
+        itemName={confirmDeleteNote?.title?.trim() || 'Nota sem título'}
+        message="Tem certeza que deseja excluir esta anotação permanentemente?"
+        confirmLabel="Excluir"
+      />
+    </>
   );
 };

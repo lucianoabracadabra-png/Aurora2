@@ -57,9 +57,49 @@ export function normalizeCharacterData(parsed: any): CharacterData {
 
   if (!parsed.skills) {
     parsed.skills = {
-      physical: { melee: 0, firearms: 0, archery: 0, throwing: 0, brawl: 0, combat: 0, stealth: 0, alertness: 0 },
-      mental: { academics: 0, traps: 0, intuition: 0, investigation: 0, medicine: 0, occultism: 0, security: 0, survival: 0 },
-      social: { bargain: 0, taming: 0, etiquette: 0, intimidation: 0, smoothTalk: 0, leadership: 0, riding: 0, seduction: 0 },
+      physical: { melee: 0, athletics: 0, brawl: 0, combat: 0, driving: 0, stealth: 0, marksmanship: 0, alertness: 0 },
+      mental: { academics: 0, intuition: 0, investigation: 0, mechanisms: 0, medicine: 0, occultism: 0, security: 0, survival: 0 },
+      social: { taming: 0, etiquette: 0, intimidation: 0, leadership: 0, performance: 0, persuasion: 0, sagacity: 0, traditions: 0 },
+    };
+  } else {
+    const oldPhys = parsed.skills.physical || {};
+    const oldMent = parsed.skills.mental || {};
+    const oldSoc = parsed.skills.social || {};
+
+    const oldMarksmanship = Math.max(Number(oldPhys.archery) || 0, Number(oldPhys.firearms) || 0);
+    const oldPersuasion = Math.max(Number(oldSoc.smoothTalk) || 0, Number(oldSoc.bargain) || 0);
+
+    parsed.skills = {
+      physical: {
+        melee: oldPhys.melee ?? 0,
+        athletics: oldPhys.athletics ?? oldPhys.throwing ?? 0,
+        brawl: oldPhys.brawl ?? 0,
+        combat: oldPhys.combat ?? 0,
+        driving: oldPhys.driving ?? oldSoc.riding ?? 0,
+        stealth: oldPhys.stealth ?? 0,
+        marksmanship: oldPhys.marksmanship ?? (oldMarksmanship || 0),
+        alertness: oldPhys.alertness ?? 0,
+      },
+      mental: {
+        academics: oldMent.academics ?? 0,
+        intuition: oldMent.intuition ?? 0,
+        investigation: oldMent.investigation ?? 0,
+        mechanisms: oldMent.mechanisms ?? oldMent.traps ?? 0,
+        medicine: oldMent.medicine ?? 0,
+        occultism: oldMent.occultism ?? 0,
+        security: oldMent.security ?? 0,
+        survival: oldMent.survival ?? 0,
+      },
+      social: {
+        taming: oldSoc.taming ?? 0,
+        etiquette: oldSoc.etiquette ?? 0,
+        intimidation: oldSoc.intimidation ?? 0,
+        leadership: oldSoc.leadership ?? 0,
+        performance: oldSoc.performance ?? oldSoc.seduction ?? 0,
+        persuasion: oldSoc.persuasion ?? (oldPersuasion || 0),
+        sagacity: oldSoc.sagacity ?? 0,
+        traditions: oldSoc.traditions ?? 0,
+      },
     };
   }
 

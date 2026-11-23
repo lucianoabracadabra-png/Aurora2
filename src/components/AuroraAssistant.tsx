@@ -19,6 +19,7 @@ import { CharacterData } from '../types';
 import { parseAndExecuteAurora } from '../utils/auroraParser';
 import { executeAuroraTool, buildCharacterContext, safeJsonParse, ToolExecutionResult } from '../utils/auroraTools';
 import { AuroraApiKeyGuideModal, GuideType } from './modals/AuroraApiKeyGuideModal';
+import { ConfirmModal } from './ui/ConfirmModal';
 
 export type AuroraProvider = 'nlp' | 'gemini' | 'groq';
 
@@ -147,6 +148,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   const [showKeyConfig, setShowKeyConfig] = useState(false);
   const [showKeySecret, setShowKeySecret] = useState(false);
   const [guideModalType, setGuideModalType] = useState<GuideType | null>(null);
+  const [showConfirmClear, setShowConfirmClear] = useState(false);
 
   const [input, setInput] = useState('');
   const [isListening, setIsListening] = useState(false);
@@ -568,7 +570,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
 
               <button
                 type="button"
-                onClick={handleClearHistory}
+                onClick={() => setShowConfirmClear(true)}
                 className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/40 hover:text-white transition-colors cursor-pointer"
                 title={`Limpar histórico da aba ${provider.toUpperCase()}`}
               >
@@ -911,6 +913,16 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
       <AuroraApiKeyGuideModal
         type={guideModalType}
         onClose={() => setGuideModalType(null)}
+      />
+
+      <ConfirmModal
+        isOpen={showConfirmClear}
+        onClose={() => setShowConfirmClear(false)}
+        onConfirm={handleClearHistory}
+        title="Limpar Histórico"
+        itemName={`Aba ${provider.toUpperCase()}`}
+        message="Tem certeza que deseja apagar todas as mensagens desta conversa?"
+        confirmLabel="Limpar"
       />
     </>
   );

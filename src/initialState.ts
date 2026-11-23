@@ -49,9 +49,9 @@ export const initialCharacterData: CharacterData = {
     social: { empathy: 2, manipulation: 1, expression: 2, resilience: 4 },
   },
   skills: {
-    physical: { melee: 3, firearms: 0, archery: 0, throwing: 1, brawl: 2, combat: 2, stealth: 1, alertness: 2 },
-    mental: { academics: 1, traps: 0, intuition: 2, investigation: 1, medicine: 0, occultism: 1, security: 0, survival: 3 },
-    social: { bargain: 1, taming: 2, etiquette: 1, intimidation: 2, smoothTalk: 0, leadership: 3, riding: 2, seduction: 0 },
+    physical: { melee: 3, athletics: 1, brawl: 2, combat: 2, driving: 2, stealth: 1, marksmanship: 0, alertness: 2 },
+    mental: { academics: 1, intuition: 2, investigation: 1, mechanisms: 0, medicine: 0, occultism: 1, security: 0, survival: 3 },
+    social: { taming: 2, etiquette: 1, intimidation: 2, leadership: 3, performance: 0, persuasion: 1, sagacity: 1, traditions: 1 },
   },
   customSkills: {
     treinamentos: [],
@@ -576,9 +576,9 @@ export const createEmptyCharacterData = (name: string = '', _color?: string): Ch
     social: { empathy: 1, manipulation: 1, expression: 1, resilience: 1 },
   },
   skills: {
-    physical: { melee: 1, firearms: 1, archery: 1, throwing: 1, brawl: 1, combat: 1, stealth: 1, alertness: 1 },
-    mental: { academics: 1, traps: 1, intuition: 1, investigation: 1, medicine: 1, occultism: 1, security: 1, survival: 1 },
-    social: { bargain: 1, taming: 1, etiquette: 1, intimidation: 1, smoothTalk: 1, leadership: 1, riding: 1, seduction: 1 },
+    physical: { melee: 1, athletics: 1, brawl: 1, combat: 1, driving: 1, stealth: 1, marksmanship: 1, alertness: 1 },
+    mental: { academics: 1, intuition: 1, investigation: 1, mechanisms: 1, medicine: 1, occultism: 1, security: 1, survival: 1 },
+    social: { taming: 1, etiquette: 1, intimidation: 1, leadership: 1, performance: 1, persuasion: 1, sagacity: 1, traditions: 1 },
   },
   customSkills: {
     treinamentos: [],

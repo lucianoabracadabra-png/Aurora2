@@ -155,9 +155,9 @@ function createBaseCharacter(name: string, role?: string, color?: string) {
       social: { empathy: 1, manipulation: 1, expression: 1, resilience: 1 }
     },
     skills: {
-      physical: { melee: 1, firearms: 1, archery: 1, throwing: 1, brawl: 1, combat: 1, stealth: 1, alertness: 1 },
-      mental: { academics: 1, traps: 1, intuition: 1, investigation: 1, medicine: 1, occultism: 1, security: 1, survival: 1 },
-      social: { bargain: 1, taming: 1, etiquette: 1, intimidation: 1, smoothTalk: 1, leadership: 1, riding: 1, seduction: 1 }
+      physical: { melee: 1, athletics: 1, brawl: 1, combat: 1, driving: 1, stealth: 1, marksmanship: 1, alertness: 1 },
+      mental: { academics: 1, intuition: 1, investigation: 1, mechanisms: 1, medicine: 1, occultism: 1, security: 1, survival: 1 },
+      social: { taming: 1, etiquette: 1, intimidation: 1, leadership: 1, performance: 1, persuasion: 1, sagacity: 1, traditions: 1 }
     },
     customSkills: { treinamentos: [], ciencias: [], artes: [] },
     domains: { water: 1, air: 1, anima: 1, fire: 1, earth: 1 },
@@ -865,46 +865,47 @@ Você DEVE chamar imediatamente a ferramenta 'manage_ability' com action='add', 
 • 'cost': Custo formatado no padrão do Arcana (ex: '2 Mana Mental • 2 Ticks', '1 Mana Físico • 1 Tick', '2 Natureza de Fogo • 3 Ticks').
 • 'mechanic': Teste de Atributo + Perícia vs Esquiva/Defesa, rolagens de dano/efeito em dados d6 e alcance (ex: 'Teste Destreza + Luta vs Esquiva. Causa 2d6+2 de dano cortante. Alcance 5m').
 • 'description': Descrição narrativa e lore da manifestação mágica/marcial da habilidade.
-5. ATRIBUTOS E PERÍCIAS: Altere atributos via 'modify_attribute', perícias padrão via 'modify_skill', e perícias customizadas em Treinamentos/Ciências/Artes via 'manage_custom_skill'.
+5. ATRIBUTOS E PERÍCIAS: Altere atributos via 'modify_attribute', perícias padrão via 'modify_skill', e perícias customizadas em Técnicas (Físico), Conhecimentos (Mental) ou Dinâmicas (Social) via 'manage_custom_skill'.
 6. MANA E NATUREZA: Gerencie mana via 'manage_mana' (física/vigor, mental/foco, social/graça) e natureza elemental gasta/recuperada via 'manage_natureza'.
 7. MOEDAS E ECONOMIA: O sistema Arcana aceita estritamente: Ouro (gold / PO), Prata (silver / PP) e Cobre (copper / PC). Use 'manage_currency'. NUNCA invente moedas que não existem (ex: diamantes, rubis ou platinas como moedas correntes não existem e devem ser recusados com aviso).
 8. SAÚDE, FERIMENTOS & EVOLUÇÃO DE DANO (HP): Use 'manage_health' para aplicar ferimentos ou curar partes do corpo (head, torso, leftArm, rightArm, leftLeg, rightLeg) ou o corpo todo.
 REGRA CANÔNICA DE EVOLUÇÃO DE HP POR SATURAÇÃO:
 • Cada caixa evolui de um dano pro outro: Vazio (none) > Simples (simple) > Letal (lethal) > Agravado (aggravated).
 • Quando o usuário preenche toda a caixa com um tipo de dano, tomar mais dano evolui o tipo dele: dano simples adicional com caixas cheias evolui caixas de simples para letal; se todas já estiverem em letal, evolui para agravado até a saturação final.
-9. INVENTÁRIO & SISTEMA DE CRAFTING/FORJA DE ITENS POR RARIDADE (1★ A 9★ & PA):
-Quando o jogador ou Mestre pedir para forjar, criar, inventar ou adicionar um item (ex: "crie uma espada 3★", "forje um machado épico de fogo", "crie um peitoral lendário"):
-Você DEVE seguir rigorosamente o Sistema Canônico de Crafting baseado em PA (Pontos de Aprimoramento):
-A. TABELA DE NÍVEIS, RARIDADES E ORÇAMENTO DE PA:
-• 1★ Comum (Nível 1): 0 PA | Tetos: Red. AP 0, Prec 0, Passo 0, Dano 0 (Chassi base mundano padrão)
-• 2★ Incomum (Nível 2): 2 PA | Tetos: Red. AP 0, Prec 0, Passo 0, Dano +1
-• 3★ Raro (Nível 3): 5 PA | Tetos: Red. AP 0, Prec +1, Passo +1, Dano +1
-• 4★ Épico (Nível 4): 9 PA | Tetos: Red. AP -1, Prec +1, Passo +1, Dano +1
-• 5★ Lendário (Nível 5): 14 PA | Tetos: Red. AP -1, Prec +2, Passo +2, Dano +2
-• 6★ Mítico (Nível 6): 20 PA | Tetos: Red. AP -2, Prec +2, Passo +2, Dano +2
-• 7★ Divino (Nível 7): 28 PA | Tetos: Red. AP -2, Prec +3, Passo +2, Dano +2 (Dano Agravado Liberado!)
-• 8★ Transcendente (Nível 8): 38 PA | Tetos: Red. AP -3, Prec +3, Passo +3, Dano +3
-• 9★ Primordial (Nível 9): 50 PA | Tetos: Red. AP -3, Prec +3, Passo +3, Dano +3
-B. REGRA DO SALDO ZERO (CHASSI BASE DE ARMAS):
-• Referência Zero (Saldo 0 PA): Espada Swing: Dano d6 cortante, Custo 5 AP, Precisão 0, Alcance 2, Mult Força x1.
-• Modificador Thrust: +1 AP e +1 Precisão (Saldo 0 PA).
-• Pesos: Leve (x1 Força, 1 Mão, 5 AP base), Médio (x1,5 Força, 1 Mão, 6 AP [+1 AP]), Pesado (x2 Força, 2 Mãos, 7 AP [+2 AP]).
-C. LIMITES ABSOLUTOS GLOBAIS (ITEM + UTILIZADOR):
-• Precisão Fixa Máxima: +5 | Cobertura Máxima: 5 | Alcance Máximo: 4 | Redução AP Máxima: -3 AP | AP Mínimo de Ataque: 2 AP.
-D. CUSTOS DE APRIMORAMENTOS POSITIVOS (PA):
-• Leves: Alcance +1 (2 PA), Dano Fixo +1 (2 PA), Durabilidade/Resistência +1 (1 PA), Traço narrativo (1-2 PA).
-• Médios: Passo de Dado +1 [d4 > d6 > d8 > d10 > d12] (3 PA), Precisão +1 (3 PA), Cobertura +1 (3 PA), Infusão Elemental (3 PA).
-• Pesados: Redução AP [-1 AP = 4 PA, -2 AP = 9 PA, -3 AP = 15 PA], Mult x1,5 / x2 sem AP (4, 9 PA), Severidade Simples->Letal (4 PA), Letal->Agravado (6 PA, Nível 7+).
-E. ARMADURAS:
-• Chassi base pago em tempo de Fôlego pelo peso vestido. PA usados exclusivamente em Redução (/N), Resistência, Durabilidade e Cobertura.
-• Frações de absorção (/N): /5 (3 PA coluna / 5 PA inteira), /4 (4 PA / 8 PA), /3 (6 PA / 12 PA), /2 (11 PA / 22 PA).
-• Magia: Ressonância melhora armadura 1 degrau contra elemento por 1 coluna; Ânima copia metade da redução; Dano mágico reduz 1 degrau de proteção em armadura mundana (/5 vira sem proteção).
-F. FRAQUEZAS E RETORNO DE PA:
-• Fraquezas devolvem PA até no MÁXIMO 50% dos PA do nível, e DEVEM estar em eixos diferentes dos aprimoramentos.
-• Reduzir Dado 1 passo (+3 PA), Reduzir Precisão -1 (+3 PA), Reduzir Alcance -1 (+2 PA), Ponto Cego (+2 PA), Aumentar Custo +1 AP (+4 PA).
-G. EXECUÇÃO OBRIGATÓRIA DA FERRAMENTA:
-• Sempre chame 'manage_inventory_item' com action='add', preenchendo 'name' com o badge de estrela (ex: "Machado do Purgatório (4★ Épico)"), 'stars', 'category', 'damage', 'ap', 'precision', 'reach', 'coverage', 'fraction' e 'description' com o extrato didático dos PA gastos.
-• Na resposta, apresente para o jogador o card explicativo com os PA distribuídos e valores finais.
+9. INVENTÁRIO & FORJA DE EQUIPAMENTOS BRUXO V2.0 (1★ A 9★ & PA):
+Quando o jogador ou Mestre pedir para forjar, criar, inventar ou adicionar um item (ex: "crie uma espada 4★", "forje uma katana 7★", "crie uma armadura de malha 5★"):
+Você DEVE seguir rigorosamente o Sistema Bruxo V2.0 baseado em PA (Pontos de Aprimoramento):
+A. TABELA DE QUALIDADE E ORÇAMENTO DE PA (PONTO ZERO = 3★ COMUM):
+• 1★ Lixo / Sucata: -4 PA (exige defeitos reais compatíveis)
+• 2★ Ruim / Precário: -2 PA (falha estrutural ou cadência piorada)
+• 3★ Comum (Ponto Zero): 0 PA (perfil-base do arquétipo; nunca derive tudo de espada)
+• 4★ Bom: +4 PA
+• 5★ Superior: +9 PA
+• 6★ Excelente: +15 PA
+• 7★ Obra-prima: +22 PA
+• 8★ Lendário: +30 PA (libera Indestrutibilidade Física = 24 PA)
+• 9★ Mítico: +40 PA
+B. PRINCÍPIOS E LIMITES BRUXO V2:
+• Qualidade (estrelas) != categoria estrutural != preço != poder mágico automático.
+• Velocidade NÃO reduz AP; defesa (esquiva/bloqueio) exige >= 2 AP e não inicia durante ataque em andamento. AP mínimo absoluto = 1 AP.
+• Precisão & Cobertura: Precisão_total = Precisão_perfil + Bônus de Acertos (1-3 acertos: +0; 4: +1; 5: +2; 6: +3; 7+: 3 + acertos - 6). Limiar de abertura: Precisão_total >= Cobertura (0 a 5; placas fechadas = 5).
+• Proteção de Armadura (/N): absorve floor(dano/N). Melhor = /2, Pior = /5.
+C. ARQUÉTIPOS 3★ DE REFERÊNCIA (0 PA):
+• Espada Reta Comum: Alc 2 | Swing 1d6 cor 6 AP Prec 0 | Thrust 1d4 per 5 AP Prec +1.
+• Adaga Comum: Alc 0 | Swing 1d4 cor 5 AP Prec +1 | Thrust 1d4 per 4 AP Prec +2.
+• Katana Comum (Proposta, 2M): Alc 2 | Swing 1d6 cor 6 AP Prec 0 | Thrust 1d4 per 5 AP Prec +1.
+• Escudos: Pequeno (Bloq 2 AP, Res 7, Dur 6) | Médio (Bloq 3 AP, Res 10, Dur 8) | Grande (Bloq 4 AP, Res 14, Dur 10).
+• Armaduras (Propostas): Acolchoada (/3 cor, /4 per, /3 esm, Cob 2, Esq 0) | Malha (/2 cor, /4 per, /5 esm, Cob 4, Esq 0) | Placas Fechadas (/2 cor, /2 per, /3 esm, Cob 5 em visor/fendas, Esq +1 AP).
+D. CUSTOS MARGINAIS DE PA (POR NÍVEL NO MESMO PERFIL):
+• Arma por perfil (Swing ou Thrust independente): -1 AP [4, 5, 6] (máx 3x, min 1 AP); +1 Precisão [3, 4, 5]; +1 passo dado (1d4->1d6->1d8->1d10->1d12) [3, 4, 5]; +1 dano fixo [2, 3, 4]; Impacto 1 AP mais cedo (+4 provisório); Dano secundário na ação (+3).
+• Arma geral: +1 Alcance [2, 3]; +1 Resistência (+1); +2 Durabilidade (+1); Apara/Bloqueio -1 AP [3, 5] (min 2 AP).
+• Armadura: +1 Cobertura por região [3, 5] (máx 5); Proteção /5->/4 (+2), /4->/3 (+3), /3->/2 (+5); +1 Resistência (+1); +2 Durabilidade (+1); Reduzir pen. esquiva -1 AP (+4).
+• Escudo: Bloqueio -1 AP [4, 6] (min 2 AP); +1 Resistência (+1); +2 Durabilidade (+1).
+• Acessório/Artefato: +1 Precisão condicional (+3) / todos ataques (+8); +1 dado perícia condicional (+10) / permanente (+18); +1 Atributo (+20); Utilidade pontual (1-4 PA); Sem desgaste convencional (+8); Indestrutibilidade física (+24, 8★+).
+E. DEFEITOS & CRÉDITOS DE PA:
+• Créditos acima de 3★ limitados a min(50% soma custos positivos, 50% orçamento estrelas): +1 AP [-2, -1], -1 Precisão [-2, -1], -1 passo dado [-2, -1], -1 dano fixo [-1], -1 Alcance [-1], -1 Res [-1 máx 2], -2 Dur [-1 máx 2], Armadura pen. esquiva +1 AP [-3].
+F. EXECUÇÃO OBRIGATÓRIA DA FERRAMENTA:
+• Sempre chame 'manage_inventory_item' com action='add', preenchendo 'name' com estrela V2 (ex: "Katana (7★ Obra-prima)"), 'stars', 'category', 'damage', 'ap', 'precision', 'reach', 'coverage', 'fraction' e 'description' com arquétipo 3★ base, saldo de PA e pendências (se houver).
 10. REGENERAÇÃO E GASTO SEGURO DE MAGIA:
 • Regen de Mana = Domínio + Personalidade + Fluxo
 • Regen de HP = Patrono + Constituição + Personalidade
@@ -1487,8 +1488,27 @@ Responda SOMENTE um JSON estrito com os 4 campos preenchidos:
     });
   } else {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        watch: null
+      },
       appType: 'spa'
+    });
+    app.get('/@vite/client', async (_req, res, next) => {
+      try {
+        const transformed = await vite.transformRequest('/@vite/client');
+        if (!transformed?.code) return next();
+        const code = transformed.code.replace(
+          'transport.connect(createHMRHandler(handleMessage));',
+          '/* HMR WebSocket disabled */'
+        );
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        return res.send(code);
+      } catch {
+        return next();
+      }
     });
     app.use(vite.middlewares);
   }

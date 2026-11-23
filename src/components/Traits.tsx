@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Trait } from '../types';
 import { Plus, X, Sparkles, AlertTriangle, ShieldCheck, Trash2, Edit3, Check } from 'lucide-react';
+import { ConfirmModal } from './ui/ConfirmModal';
+import { NumericInput } from './ui/NumericInput';
 
 type Props = {
   data: Trait[];
@@ -25,6 +27,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
   const [newValue, setNewValue] = useState<number>(1);
   const [newDesc, setNewDesc] = useState('');
   const [newType, setNewType] = useState<'advantage' | 'disadvantage'>('advantage');
+  const [confirmDeleteTrait, setConfirmDeleteTrait] = useState<Trait | null>(null);
 
   const advantages = data.filter(t => t.type === 'advantage');
   const disadvantages = data.filter(t => t.type === 'disadvantage');
@@ -63,8 +66,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
 
   const handleDeleteFromModal = () => {
     if (!selectedTrait) return;
-    remove(selectedTrait.id);
-    handleCloseDetailModal();
+    setConfirmDeleteTrait(selectedTrait);
   };
 
   const handleCreateNewTrait = (e: React.FormEvent) => {
@@ -126,7 +128,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        remove(trait.id);
+                        setConfirmDeleteTrait(trait);
                       }}
                       className="text-white/20 hover:text-rose-400 transition-colors p-1 rounded hover:bg-white/5 cursor-pointer"
                       title="Excluir"
@@ -185,7 +187,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        remove(trait.id);
+                        setConfirmDeleteTrait(trait);
                       }}
                       className="text-white/20 hover:text-rose-400 transition-colors p-1 rounded hover:bg-white/5 cursor-pointer"
                       title="Excluir"
@@ -317,11 +319,11 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
                       Valor (Pontos)
                     </label>
-                    <input
-                      type="number"
-                      min="1"
+                    <NumericInput
+                      min={1}
+                      fallbackValue={1}
                       value={editingValue}
-                      onChange={(e) => setEditingValue(Math.max(1, Number(e.target.value) || 1))}
+                      onChange={(val) => setEditingValue(Math.max(1, val))}
                       className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
                     />
                   </div>
@@ -493,11 +495,11 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
                     Valor (Pontos)
                   </label>
-                  <input
-                    type="number"
-                    min="1"
+                  <NumericInput
+                    min={1}
+                    fallbackValue={1}
                     value={newValue}
-                    onChange={(e) => setNewValue(Math.max(1, Number(e.target.value) || 1))}
+                    onChange={(val) => setNewValue(Math.max(1, val))}
                     className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
                   />
                 </div>
@@ -536,6 +538,23 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
         </div>,
         document.body
       )}
+
+      <ConfirmModal
+        isOpen={!!confirmDeleteTrait}
+        onClose={() => setConfirmDeleteTrait(null)}
+        onConfirm={() => {
+          if (!confirmDeleteTrait) return;
+          remove(confirmDeleteTrait.id);
+          if (selectedTrait?.id === confirmDeleteTrait.id) {
+            handleCloseDetailModal();
+          }
+          setConfirmDeleteTrait(null);
+        }}
+        title={confirmDeleteTrait?.type === 'disadvantage' ? 'Excluir Desvantagem' : 'Excluir Vantagem'}
+        itemName={confirmDeleteTrait?.name}
+        message="Tem certeza que deseja excluir este traço da ficha? Esta ação não pode ser desfeita."
+        confirmLabel="Excluir"
+      />
     </div>
   );
 };

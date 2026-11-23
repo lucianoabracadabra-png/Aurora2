@@ -211,33 +211,33 @@ export const ATTRIBUTE_TRANSLATIONS: Record<string, string> = {
 };
 
 export const SKILL_TRANSLATIONS: Record<string, string> = {
-  // Treinamentos (Físico)
+  // Técnicas (Físico)
   melee: 'Armas Brancas',
-  firearms: 'Armas de Fogo',
-  archery: 'Arquearia',
-  throwing: 'Arremesso',
+  athletics: 'Atletismo',
   brawl: 'Briga',
   combat: 'Combate',
+  driving: 'Condução',
   stealth: 'Furtividade',
+  marksmanship: 'Pontaria',
   alertness: 'Prontidão',
-  // Ciências (Mental)
+  // Conhecimentos (Mental)
   academics: 'Acadêmicos',
-  traps: 'Armadilhas',
   intuition: 'Intuição',
   investigation: 'Investigação',
+  mechanisms: 'Mecanismos',
   medicine: 'Medicina',
   occultism: 'Ocultismo',
   security: 'Segurança',
   survival: 'Sobrevivência',
-  // Artes (Social)
-  bargain: 'Barganha',
+  // Dinâmicas (Social)
   taming: 'Adestramento',
   etiquette: 'Etiqueta',
   intimidation: 'Intimidação',
-  smoothTalk: 'Lábia',
   leadership: 'Liderança',
-  riding: 'Montaria',
-  seduction: 'Sedução',
+  performance: 'Performance',
+  persuasion: 'Persuasão',
+  sagacity: 'Sagacidade',
+  traditions: 'Tradições',
 };
 
 export const PERSONALITY_TRANSLATIONS: Record<string, string> = {
@@ -486,7 +486,7 @@ export function getDetailedSheetExpBreakdown(data: CharacterData): DetailedTreeE
       subgroups: [
         {
           id: 'sub_skill_physical',
-          title: 'Eixo Físico: Treinamentos',
+          title: 'Eixo Físico: Técnicas',
           axisName: 'Físico',
           focus: focusConfig.physical,
           theme: 'rose',
@@ -495,7 +495,7 @@ export function getDetailedSheetExpBreakdown(data: CharacterData): DetailedTreeE
         },
         {
           id: 'sub_skill_mental',
-          title: 'Eixo Mental: Ciências',
+          title: 'Eixo Mental: Conhecimentos',
           axisName: 'Mental',
           focus: focusConfig.mental,
           theme: 'cyan',
@@ -504,7 +504,7 @@ export function getDetailedSheetExpBreakdown(data: CharacterData): DetailedTreeE
         },
         {
           id: 'sub_skill_social',
-          title: 'Eixo Social: Artes',
+          title: 'Eixo Social: Dinâmicas',
           axisName: 'Social',
           focus: focusConfig.social,
           theme: 'emerald',
@@ -574,7 +574,7 @@ export function getDetailedSheetExpBreakdown(data: CharacterData): DetailedTreeE
         },
         {
           id: 'sub_phys_skills',
-          title: 'Perícias Físicas (Treinamentos)',
+          title: 'Perícias Físicas (Técnicas)',
           axisName: 'Físico',
           focus: focusConfig.physical,
           theme: 'rose',
@@ -603,7 +603,7 @@ export function getDetailedSheetExpBreakdown(data: CharacterData): DetailedTreeE
         },
         {
           id: 'sub_ment_skills',
-          title: 'Perícias Mentais (Ciências)',
+          title: 'Perícias Mentais (Conhecimentos)',
           axisName: 'Mental',
           focus: focusConfig.mental,
           theme: 'cyan',
@@ -632,7 +632,7 @@ export function getDetailedSheetExpBreakdown(data: CharacterData): DetailedTreeE
         },
         {
           id: 'sub_soc_skills',
-          title: 'Perícias Sociais (Artes)',
+          title: 'Perícias Sociais (Dinâmicas)',
           axisName: 'Social',
           focus: focusConfig.social,
           theme: 'emerald',

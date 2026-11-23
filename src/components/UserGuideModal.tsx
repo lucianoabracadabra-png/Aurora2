@@ -37,11 +37,7 @@ import { getBodyHealthStats } from '../utils/healthEvolution';
 import { 
   ITEM_RARITY_LIST, 
   resolveItemRarity,
-  ITEM_CRAFTING_BUDGETS,
   GLOBAL_ABSOLUTE_LIMITS,
-  POSITIVE_ENHANCEMENT_COSTS,
-  ARMOR_FRACTION_COSTS,
-  DRAWBACKS_PA_RETURN,
   getItemCraftingBudget,
   getMaxDrawbackPAReturn
 } from '../utils/itemRarities';
@@ -167,7 +163,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
       title: 'Testes de Perícias & Reserva Automática',
       badge: 'Clique na Perícia',
       icon: <ScrollText size={16} className="text-cyan-400" />,
-      description: 'Ao clicar sobre qualquer perícia (Treinamentos, Ciências ou Artes), o sistema calcula a reserva somando os pontos da perícia ao atributo base associado.'
+      description: 'Ao clicar sobre qualquer perícia (Técnicas, Conhecimentos ou Dinâmicas), o sistema calcula a reserva somando os pontos da perícia ao atributo base associado.'
     },
     {
       id: 'skill_level_pulses',
@@ -340,10 +336,10 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
     },
     {
       id: 'item_rarities_ranking',
-      title: 'Ranking de Raridade & Força de Itens (1★ a 9★)',
-      badge: '1★ a 9★ (Primordial)',
+      title: 'Qualidade & Orçamento de PA — Bruxo V2.0 (1★ a 9★)',
+      badge: '3★ Comum = 0 PA | -4 a +40 PA',
       icon: <Star size={16} className="text-yellow-400" />,
-      description: 'A raridade e força de todos os itens é medida canonicamente pela quantidade de estrelas (* ou ★):\n• 1* Comum – O padrão básico do dia a dia.\n• 2* Incomum – Qualidade superior, apresentando pequenas melhorias em relação ao padrão.\n• 3* Raro – Escasso e valioso, com características únicas e difíceis de encontrar.\n• 4* Épico – Excepcionalmente poderoso e forjado com maestria.\n• 5* Lendário – Itens de grande renome, geralmente únicos e com poder inestimável.\n• 6* Mítico – Tão absurdamente raros que sua existência é considerada um mito.\n• 7* Divino – Imbuído com a essência e o poder de deuses ou entidades superiores.\n• 8* Transcendente – Ultrapassa as leis físicas e a realidade conhecida do seu universo.\n• 9* Primordial - O ápice perfeito e insuperável, a raridade final do sistema.',
+      description: 'Na especificação Bruxo V2.0, as estrelas medem o orçamento mecânico em PA relativo ao perfil comum:\n• 1★ Lixo / Sucata (-4 PA) – Defeituoso ou precário.\n• 2★ Ruim / Precário (-2 PA) – Falha estrutural ou cadência piorada.\n• 3★ Comum (0 PA) – Ponto Zero de referência (arquétipo-base).\n• 4★ Bom (+4 PA) – Fabricação aprimorada.\n• 5★ Superior (+9 PA) – Equipamento superior.\n• 6★ Excelente (+15 PA) – Excelência artesanal.\n• 7★ Obra-prima (+22 PA) – Forja de alta maestria.\n• 8★ Lendário (+30 PA) – Relíquia lendária; libera Indestrutibilidade.\n• 9★ Mítico (+40 PA) – Ápice mítico.',
       liveKey: 'item_rarities_ranking',
       renderLive: () => {
         if (!liveStats) return null;
@@ -570,16 +566,16 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
         </div>
 
         {mainTab === 'crafting' ? (
-          /* ABA DEDICADA DE FORJA & BALANCEAMENTO DE ITENS POR PA */
+          /* ABA DEDICADA DE FORJA & BALANCEAMENTO DE ITENS POR PA — BRUXO V2.0 */
           <div className="flex flex-col gap-3.5 max-h-[58vh] overflow-y-auto pr-1 custom-scrollbar text-xs">
-            {/* Seletor de Nível / Estrelas (1★ a 9★) */}
+            {/* Seletor de Qualidade / Estrelas (1★ a 9★) */}
             <div className="p-3 rounded-xl bg-black/40 border border-amber-500/30 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                   <Star size={13} className="text-amber-400 fill-amber-400" />
-                  Orçamento de PA por Raridade (Níveis 1★ a 9★)
+                  Orçamento de PA por Qualidade (Bruxo V2.0 — Ponto Zero = 3★)
                 </span>
-                <span className="text-[10px] text-white/50">Clique para inspecionar tetos</span>
+                <span className="text-[10px] text-white/50">Clique para inspecionar</span>
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-9 gap-1">
@@ -592,8 +588,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                       type="button"
                       onClick={() => setCraftingSelectedLevel(rarity.stars)}
                       className={`p-1.5 rounded-lg border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
-                        isSelected 
-                          ? `${rarity.border} ${rarity.bgGlow} ring-1 ring-amber-400/50 shadow-md scale-105` 
+                        isSelected
+                          ? `${rarity.border} ${rarity.bgGlow} ring-1 ring-amber-400/50 shadow-md scale-105`
                           : 'border-white/10 bg-white/[0.02] hover:bg-white/5 text-white/60 hover:text-white'
                       }`}
                     >
@@ -601,7 +597,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                         {rarity.starSymbol}
                       </span>
                       <span className="text-[9px] font-mono text-white/50 truncate w-full">
-                        {b.pa} PA
+                        {b.pa > 0 ? `+${b.pa}` : b.pa} PA
                       </span>
                     </button>
                   );
@@ -612,21 +608,23 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               {(() => {
                 const selectedBudget = getItemCraftingBudget(craftingSelectedLevel);
                 const maxDrawback = getMaxDrawbackPAReturn(craftingSelectedLevel);
-                const rarityDef = ITEM_RARITY_LIST.find(r => r.stars === craftingSelectedLevel) || ITEM_RARITY_LIST[0];
+                const rarityDef = ITEM_RARITY_LIST.find(r => r.stars === craftingSelectedLevel) || ITEM_RARITY_LIST[2];
 
                 return (
                   <div className={`mt-1.5 p-3 rounded-xl border ${rarityDef.border} ${rarityDef.bgGlow} flex flex-col gap-2`}>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <span className={`text-sm font-black ${rarityDef.text}`}>
                           {selectedBudget.stars}★ {selectedBudget.raridade}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-mono font-bold text-xs border border-amber-500/30">
-                          {selectedBudget.pa} PA disponíveis
+                          {selectedBudget.pa > 0 ? `+${selectedBudget.pa}` : selectedBudget.pa} PA
                         </span>
                       </div>
                       <span className="text-[10px] text-white/60 font-mono">
-                        Fraqueza máx: +{maxDrawback} PA (50%)
+                        {selectedBudget.pa <= 0
+                          ? `Defeitos necessários: ${Math.abs(selectedBudget.pa)} PA`
+                          : `Crédito máx defeitos: +${maxDrawback} PA (50%)`}
                       </span>
                     </div>
 
@@ -636,215 +634,136 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10px] font-mono mt-1">
                       <div className="p-1.5 rounded-lg bg-black/40 border border-white/10">
-                        <span className="text-white/40 block">Teto Redução AP:</span>
-                        <span className="font-bold text-amber-300">{selectedBudget.tetos.reducao_ap === 0 ? 'Nenhuma (0)' : `${selectedBudget.tetos.reducao_ap} AP`}</span>
+                        <span className="text-white/40 block">Redução AP Regular:</span>
+                        <span className="font-bold text-amber-300">{selectedBudget.tetos.reducao_ap === 0 ? '0 AP' : `${selectedBudget.tetos.reducao_ap} AP`}</span>
                       </div>
                       <div className="p-1.5 rounded-lg bg-black/40 border border-white/10">
-                        <span className="text-white/40 block">Teto Precisão:</span>
+                        <span className="text-white/40 block">Precisão Máx Perfil:</span>
                         <span className="font-bold text-cyan-300">+{selectedBudget.tetos.precisao}</span>
                       </div>
                       <div className="p-1.5 rounded-lg bg-black/40 border border-white/10">
-                        <span className="text-white/40 block">Teto Passo Dado:</span>
+                        <span className="text-white/40 block">Passos de Dado:</span>
                         <span className="font-bold text-emerald-300">+{selectedBudget.tetos.passo_dado} degraus</span>
                       </div>
                       <div className="p-1.5 rounded-lg bg-black/40 border border-white/10">
-                        <span className="text-white/40 block">Teto Dano Fixo:</span>
-                        <span className="font-bold text-purple-300">+{selectedBudget.tetos.dano_fixo}</span>
+                        <span className="text-white/40 block">Indestrutibilidade:</span>
+                        <span className={`font-bold ${selectedBudget.tetos.indestrutibilidade_sugerida ? 'text-cyan-300' : 'text-white/40'}`}>
+                          {selectedBudget.tetos.indestrutibilidade_sugerida ? '24 PA (8★+)' : 'Sug. 8★+'}
+                        </span>
                       </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[10px] pt-1 border-t border-white/10">
-                      <span className="text-white/60">Dano Agravado:</span>
-                      <span className={`font-bold ${selectedBudget.tetos.agravado_liberado ? 'text-rose-400' : 'text-white/30'}`}>
-                        {selectedBudget.tetos.agravado_liberado ? '✅ LIBERADO' : '🔒 Bloqueado (requer Nível 7★ Divino)'}
-                      </span>
                     </div>
                   </div>
                 );
               })()}
             </div>
 
-            {/* Regra do Saldo Zero do Chassi */}
+            {/* Arquétipos 3★ (Ponto Zero = 0 PA) */}
             <div className="p-3.5 rounded-xl bg-black/30 border border-white/10 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs text-slate-100 flex items-center gap-1.5">
                   <Scale size={14} className="text-cyan-400" />
-                  Regra do Saldo Zero (Chassi Base = 0 PA)
+                  Ponto Zero por Arquétipo Próprio (3★ Comum = 0 PA)
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                  Saldo Líquido = 0 PA
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                  Base 0 PA
                 </span>
               </div>
               <p className="text-[11px] text-white/70 leading-relaxed">
-                Toda arma básica começa com saldo de <strong>exatos 0 PA</strong>. Vantagens são contrabalanceadas por desvantagens no chassi base.
+                Cada categoria possui um perfil 3★ próprio (0 PA). Ataques Swing e Thrust têm custos e atributos independentes; Velocidade não reduz AP.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1">
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px]">
-                  <span className="font-bold text-emerald-300 block mb-0.5">Leve (1 Mão)</span>
-                  <p className="text-white/60 text-[10px]">Mult. Força x1 • Custo Base (5 AP) • Saldo 0 PA</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px] font-mono">
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10">
+                  <span className="font-bold text-amber-300 block mb-0.5">Espada Reta Comum (3★)</span>
+                  <span className="text-white/60 block">Swing: 1d6 cor • 6 AP • Prec 0</span>
+                  <span className="text-white/60 block">Thrust: 1d4 per • 5 AP • Prec +1 • Alc 2</span>
                 </div>
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px]">
-                  <span className="font-bold text-amber-300 block mb-0.5">Médio (1 Mão)</span>
-                  <p className="text-white/60 text-[10px]">Mult. Força x1,5 • +1 AP (6 AP) • Saldo 0 PA</p>
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10">
+                  <span className="font-bold text-cyan-300 block mb-0.5">Adaga Comum (3★)</span>
+                  <span className="text-white/60 block">Swing: 1d4 cor • 5 AP • Prec +1</span>
+                  <span className="text-white/60 block">Thrust: 1d4 per • 4 AP • Prec +2 • Alc 0</span>
                 </div>
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px]">
-                  <span className="font-bold text-rose-300 block mb-0.5">Pesado (2 Mãos)</span>
-                  <p className="text-white/60 text-[10px]">Mult. Força x2 • +2 AP (7 AP) • Saldo 0 PA</p>
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10">
+                  <span className="font-bold text-emerald-300 block mb-0.5">Escudos 3★ (P / M / G)</span>
+                  <span className="text-white/60 block">P: 2 AP, Res 7, Dur 6</span>
+                  <span className="text-white/60 block">M: 3 AP, Res 10, Dur 8 | G: 4 AP, R14, D10</span>
                 </div>
-              </div>
-              <div className="text-[10px] text-white/50 bg-black/40 p-2 rounded-lg font-mono">
-                • <strong>Swing Padrão</strong>: Dano d6 cortante, 5 AP, Precisão 0, Alcance 2.<br />
-                • <strong>Thrust (Estocada)</strong>: +1 AP (devolve PA virtual) e +1 Precisão (consome PA) = Saldo 0 PA.
               </div>
             </div>
 
-            {/* Custos de Aprimoramentos Positivos */}
+            {/* Custos Marginais V2 */}
             <div className="p-3.5 rounded-xl bg-black/30 border border-white/10 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs text-slate-100 flex items-center gap-1.5">
                   <Sparkles size={14} className="text-purple-400" />
-                  Catálogo de Aprimoramentos Positivos (Custos em PA)
+                  Custos Marginais de PA (V2.0)
                 </span>
-                <span className="text-[10px] font-mono text-purple-300">Gasto do Orçamento</span>
+                <span className="text-[10px] font-mono text-purple-300">Por perfil / item</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="font-bold text-[11px] text-emerald-400 block mb-1">Peso Leve (1 a 2 PA)</span>
+                  <span className="font-bold text-[11px] text-rose-400 block mb-1">Arma — Por Perfil</span>
                   <ul className="text-[10px] text-white/70 space-y-1 font-mono">
-                    <li>• Durabilidade +1: <strong>1 PA</strong></li>
-                    <li>• Resistência +1: <strong>1 PA</strong></li>
-                    <li>• Traço narrativo: <strong>1-2 PA</strong></li>
-                    <li>• Alcance +1 nível: <strong>2 PA</strong></li>
-                    <li>• Dano Fixo +1: <strong>2 PA</strong></li>
+                    <li>• -1 AP: <strong>+4, +5, +6 PA</strong> (mín 1)</li>
+                    <li>• +1 Precisão: <strong>+3, +4, +5 PA</strong></li>
+                    <li>• +1 Passo Dado: <strong>+3, +4, +5 PA</strong></li>
+                    <li>• +1 Dano Fixo: <strong>+2, +3, +4 PA</strong></li>
+                    <li>• Dano secundário: <strong>+3 PA</strong></li>
                   </ul>
                 </div>
                 <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="font-bold text-[11px] text-sky-400 block mb-1">Peso Médio (3 PA)</span>
+                  <span className="font-bold text-[11px] text-sky-400 block mb-1">Arma Geral & Escudo</span>
                   <ul className="text-[10px] text-white/70 space-y-1 font-mono">
-                    <li>• Passo de Dado +1: <strong>3 PA</strong> (d4 &gt; d6 &gt; d8 &gt; d10 &gt; d12)</li>
-                    <li>• Precisão +1: <strong>3 PA</strong></li>
-                    <li>• Cobertura Armadura +1: <strong>3 PA</strong></li>
-                    <li>• Infusão Elemental: <strong>3 PA</strong> (1 marca/acerto)</li>
+                    <li>• +1 Alcance: <strong>+2, +3 PA</strong></li>
+                    <li>• +1 Resistência: <strong>+1 PA</strong></li>
+                    <li>• +2 Durabilidade: <strong>+1 PA</strong></li>
+                    <li>• Apara -1 AP: <strong>+3, +5 PA</strong> (mín 2)</li>
+                    <li>• Escudo Bloq -1 AP: <strong>+4, +6 PA</strong> (mín 2)</li>
                   </ul>
                 </div>
                 <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="font-bold text-[11px] text-rose-400 block mb-1">Peso Pesado (4 a 15 PA)</span>
+                  <span className="font-bold text-[11px] text-amber-400 block mb-1">Armadura & Acessório</span>
                   <ul className="text-[10px] text-white/70 space-y-1 font-mono">
-                    <li>• Redução -1 AP: <strong>4 PA</strong></li>
-                    <li>• Redução -2 AP: <strong>9 PA</strong></li>
-                    <li>• Redução -3 AP: <strong>15 PA</strong></li>
-                    <li>• Mult. x1,5 s/ AP: <strong>4 PA</strong></li>
-                    <li>• Mult. x2 s/ AP: <strong>9 PA</strong></li>
-                    <li>• Simples &gt; Letal: <strong>4 PA</strong></li>
-                    <li>• Letal &gt; Agravado: <strong>6 PA</strong> (Nível 7★+)</li>
+                    <li>• +1 Cobertura: <strong>+3, +5 PA</strong> (máx 5)</li>
+                    <li>• Proteção: <strong>/5→/4 (+2), /4→/3 (+3), /3→/2 (+5)</strong></li>
+                    <li>• Precisão item: <strong>+3 cond. / +8 todos</strong></li>
+                    <li>• +1 Dado perícia: <strong>+10 cond. / +18 perm.</strong></li>
+                    <li>• Sem desgaste / Indestr.: <strong>+8 / +24 PA</strong></li>
                   </ul>
                 </div>
               </div>
             </div>
 
-            {/* Armaduras & Frações de Absorção */}
-            <div className="p-3.5 rounded-xl bg-black/30 border border-white/10 flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-slate-100 flex items-center gap-1.5">
-                  <Shield size={14} className="text-amber-400" />
-                  Sistema de Proteção de Armaduras (/N)
-                </span>
-                <span className="text-[10px] text-white/50">Pago em Fôlego + PA</span>
-              </div>
-              <p className="text-[11px] text-white/70">
-                O peso e cobertura da armadura são pagos pelo tempo de Fôlego do utilizador. Os PA melhoram as frações de absorção (/N):
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono">
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-center">
-                  <span className="text-amber-300 font-bold block text-xs">/5 (Divide por 5)</span>
-                  <span className="text-white/60">3 PA / tipo</span>
-                  <span className="text-white/40 block">5 PA inteira</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-center">
-                  <span className="text-sky-300 font-bold block text-xs">/4 (Divide por 4)</span>
-                  <span className="text-white/60">4 PA / tipo</span>
-                  <span className="text-white/40 block">8 PA inteira</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-center">
-                  <span className="text-purple-300 font-bold block text-xs">/3 (Divide por 3)</span>
-                  <span className="text-white/60">6 PA / tipo</span>
-                  <span className="text-white/40 block">12 PA inteira</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-center">
-                  <span className="text-rose-300 font-bold block text-xs">/2 (Divide por 2)</span>
-                  <span className="text-white/60">11 PA / tipo</span>
-                  <span className="text-white/40 block">22 PA inteira</span>
-                </div>
-              </div>
-              <div className="text-[10px] text-white/50 bg-black/40 p-2 rounded-lg font-mono">
-                • <strong>Ressonância Elemental</strong>: Ganha +1 degrau contra um elemento pelo custo de 1 coluna.<br />
-                • <strong>Dano Mágico</strong>: Armaduras mundanas sofrem penalidade de -1 degrau (/5 vira sem proteção).
-              </div>
-            </div>
-
-            {/* Fraquezas e Devolução de PA */}
-            <div className="p-3.5 rounded-xl bg-black/30 border border-white/10 flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-slate-100 flex items-center gap-1.5">
-                  <Coins size={14} className="text-amber-400" />
-                  Fraquezas e Retorno de PA (Máx. 50% do Nível)
-                </span>
-                <span className="text-[10px] font-mono text-amber-300">Eixos Diferentes</span>
-              </div>
-              <p className="text-[11px] text-white/70">
-                Você pode adicionar fraquezas deliberadas para recuperar PA, até ao teto de 50% dos PA do nível:
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[10px] font-mono text-center">
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="text-white/60 block">Dado -1 passo</span>
-                  <span className="font-bold text-emerald-400">+3 PA</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="text-white/60 block">Precisão -1</span>
-                  <span className="font-bold text-emerald-400">+3 PA</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="text-white/60 block">Alcance -1</span>
-                  <span className="font-bold text-emerald-400">+2 PA</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="text-white/60 block">Ponto Cego</span>
-                  <span className="font-bold text-emerald-400">+2 PA</span>
-                </div>
-                <div className="p-2 rounded-lg bg-white/[0.02] border border-white/10">
-                  <span className="text-white/60 block">Custo +1 AP</span>
-                  <span className="font-bold text-emerald-400">+4 PA</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Limites Absolutos Globais */}
+            {/* Defeitos e Limites */}
             <div className="p-3.5 rounded-xl bg-rose-950/20 border border-rose-500/30 flex flex-col gap-1.5">
               <span className="font-bold text-xs text-rose-300 flex items-center gap-1.5">
-                🛑 Limites Absolutos Globais (Item + Personagem)
+                🛑 Limites, Precisão vs Cobertura & Créditos de Defeitos
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[10px] font-mono text-center mt-1">
                 <div className="p-1.5 rounded-lg bg-black/40 border border-rose-500/20">
-                  <span className="text-white/50 block">Precisão Fixa:</span>
-                  <span className="font-bold text-rose-300">Máx. +5</span>
+                  <span className="text-white/50 block">AP Mín. Ataque:</span>
+                  <span className="font-bold text-rose-300">{GLOBAL_ABSOLUTE_LIMITS.ap_minimo_absoluto} AP</span>
+                </div>
+                <div className="p-1.5 rounded-lg bg-black/40 border border-rose-500/20">
+                  <span className="text-white/50 block">Defesa Mín.:</span>
+                  <span className="font-bold text-rose-300">{GLOBAL_ABSOLUTE_LIMITS.bloqueio_ap_minimo} AP</span>
                 </div>
                 <div className="p-1.5 rounded-lg bg-black/40 border border-rose-500/20">
                   <span className="text-white/50 block">Cobertura:</span>
-                  <span className="font-bold text-rose-300">Máx. 5</span>
+                  <span className="font-bold text-rose-300">0 a {GLOBAL_ABSOLUTE_LIMITS.cobertura_maxima}</span>
                 </div>
                 <div className="p-1.5 rounded-lg bg-black/40 border border-rose-500/20">
-                  <span className="text-white/50 block">Alcance:</span>
-                  <span className="font-bold text-rose-300">Máx. 4</span>
+                  <span className="text-white/50 block">Absorção /N:</span>
+                  <span className="font-bold text-rose-300">/2 a /5</span>
                 </div>
                 <div className="p-1.5 rounded-lg bg-black/40 border border-rose-500/20">
-                  <span className="text-white/50 block">Redução AP:</span>
-                  <span className="font-bold text-rose-300">Máx. -3 AP</span>
-                </div>
-                <div className="p-1.5 rounded-lg bg-black/40 border border-rose-500/20">
-                  <span className="text-white/50 block">AP Mínimo:</span>
-                  <span className="font-bold text-rose-300">2 AP (Humanos)</span>
+                  <span className="text-white/50 block">Defeito Máx:</span>
+                  <span className="font-bold text-rose-300">50% (4★+)</span>
                 </div>
               </div>
+              <p className="text-[10px] text-white/60 font-mono mt-1">
+                • Bônus de Acertos: 1–3 acertos (+0), 4 (+1), 5 (+2), 6 (+3), 7+ (+3+exc). Abertura se Precisão Total ≥ Cobertura.<br />
+                • Créditos de Defeito: +1 AP [-2,-1], -1 Precisão [-2,-1], -1 Dado [-2,-1], -1 Dano Fixo [-1], Armadura +1 AP Esquiva [-3].
+              </p>
             </div>
           </div>
         ) : (

@@ -1,0 +1,883 @@
+{
+  "schema": "bruxo.equipment-builder.v2.0",
+  "idioma": "pt-BR",
+  "status": "proposta_de_precificacao_para_simulacao",
+  "principios": [
+    "Qualidade (estrelas) != categoria estrutural != preco em moeda != raridade != origem magica.",
+    "Todo arquetipo novo possui um perfil 3 estrelas proprio, com 0 PA; nunca derive automaticamente todas as armas da espada.",
+    "Pontos de aprimoramento (PA) cobram mudancas MECANICAS relativas ao arquetipo 3 estrelas; variacoes meramente esteticas nao custam PA.",
+    "Cada modo de ataque tem dano, tipo, Precisao, AP e instante de impacto proprios; modos nao existentes nao devem ser inventados como obrigatorios.",
+    "Um efeito que nao tem resolucao mecanica definida nao recebe preco fechado sem indicar provisionalidade.",
+    "Velocidade determina iniciativa e reacoes, nao reduz AP de ataques; defesa exige AP e nao pode ser iniciada durante ataque em andamento.",
+    "Somente efeitos reais podem devolver PA, com limites de compensacao; categorias estruturais nao sao fragilidades automaticamente reembolsaveis."
+  ],
+  "fonte_precedencia": [
+    "decisoes_explicitas_mais_recentes_usuario",
+    "decisoes_confirmadas_anteriores_compativeis",
+    "documentos_antigos_apenas_como_referencia",
+    "propostas_de_custo_versao_atual"
+  ],
+  "qualidade_estrelas": {
+    "status": "PA_por_estrela_propostos_nao_confirmados",
+    "orçamento_pa": {
+      "1": -4,
+      "2": -2,
+      "3": 0,
+      "4": 4,
+      "5": 9,
+      "6": 15,
+      "7": 22,
+      "8": 30,
+      "9": 40
+    },
+    "rotulos": {
+      "1": "lixo_sucata",
+      "2": "ruim_precario",
+      "3": "comum",
+      "4": "bom",
+      "5": "superior",
+      "6": "excelente",
+      "7": "obra_prima",
+      "8": "lendario",
+      "9": "mitico"
+    },
+    "ponto_zero": "3 estrelas, item comum",
+    "regra_orcamento": "soma dos custos positivos e creditos negativos <= orcamento da qualidade; 1 e 2 estrelas devem resultar em saldo negativo compativel; 3 estrelas eh perfil-base 0 PA",
+    "limite_creditos_defeitos_acima_3_estrelas": "min(50% da soma dos custos positivos, 50% do orcamento de estrelas)",
+    "limite_reducoes_ap_propostas_por_perfil_comum": 3,
+    "ap_minimo_absoluto": 1,
+    "limites_criticos": "Nao comprar bonus repetidos ilimitados, nao repetir mesmo defeito, nao combinar efeitos mutuamente exclusivos; excecoes extraordinarias exigem Extra descrito."
+  },
+  "mecanicas_confirmadas": {
+    "tempo": {
+      "tipo": "linha_continua_sem_turnos",
+      "ap_minimo": 1,
+      "segundos_por_ap": "aprox_0_5_a_1_5_narrativo",
+      "velocidade": "Agilidade + Expressao + Raciocinio",
+      "iniciativa": "floor(velocidade/3) + 2*sucessos_prontidao",
+      "prontidao_dados": "pericia_d10",
+      "prontidao_sucesso_dado": ">=7",
+      "velocidade_reduz_ap": false,
+      "simultaneidade": "acoes simultaneas resolvidas simultaneamente",
+      "impacto_e_recuperacao": "partes do custo total, valores por perfil pendentes"
+    },
+    "ataque": {
+      "fases": [
+        "inicio",
+        "arco",
+        "impacto",
+        "respiro"
+      ],
+      "modo_comum_swing": "tende a mais dano e AP, menos Precisao",
+      "modo_comum_thrust": "tende a menos dano e AP, mais Precisao",
+      "nao_pode_abandonar_para_defender": true,
+      "interrupcao_por_dano_peso": "existe, formula ainda indefinida"
+    },
+    "defesa": {
+      "tipo": "teste_oposto",
+      "cancelamento": "1 sucesso defensivo cancela 1 sucesso ofensivo",
+      "esquiva_ap_minimo": 2,
+      "bloqueio_ap_minimo": 2,
+      "defesas_consecutivas_adicional_por_defesa": 1,
+      "ataque_em_andamento_impede_defesa": true,
+      "reinicio_penalidade": "nao_definido"
+    },
+    "precisao_cobertura": {
+      "formula": "Precisao_total = Precisao_do_perfil + bonus_de_acertos + modificadores_validos",
+      "bonus_acertos_1_a_6": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 2,
+        "6": 3
+      },
+      "bonus_acertos_7_mais": "3 + (acertos - 6), progressao de referencia para teste",
+      "limiar_abertura": "Precisao_total >= Cobertura da localizacao atingida; igualdade conta",
+      "cobertura_escala_sugerida": {
+        "min": 0,
+        "max": 5
+      },
+      "placas_fechadas": {
+        "cobertura": 5,
+        "status": "referencia_consolidada_para_ponto_fechado_com_fenda_muito_pequena"
+      },
+      "adaga_thrust": {
+        "precisao_perfil": 2,
+        "acertos_necessarios": 6,
+        "bonus_acertos": 3,
+        "precisao_total": 5,
+        "abertura": "viseira/fenda de placas fechadas",
+        "resultado": "atinge falha compativel com localizacao; o material nao protege naquela abertura"
+      },
+      "excedente_sobre_cobertura": "Se ainda incidir em material protegido, cada ponto excedente pode degradar temporariamente /2 -> /3 -> /4 -> /5 -> 0 conforme documento anterior; regra sujeita a revisao da ordem de resolucao",
+      "penetracao": "Extra opcional, nao atributo universal"
+    },
+    "protecao_armadura": {
+      "formato": "/N",
+      "absorcao": "floor(dano_bruto/N)",
+      "dano_recebido": "dano_bruto - absorcao",
+      "melhor": "/2",
+      "pior": "/5",
+      "protecao_zero": "nenhuma absorcao; abertura real igualmente ignora a materia daquela peca",
+      "localizacao": "calcular Cobertura e protecao da regiao atingida, nunca uma Cobertura global nao aplicavel"
+    },
+    "desgaste_escudo": {
+      "condicao": "dano do impacto > resistencia do escudo",
+      "durabilidade_perdida_por_ataque": 1,
+      "se_bloqueio_bem_sucedido": "dano ao corpo evitado"
+    }
+  },
+  "modelo_universal": {
+    "familias": [
+      "arma_corpo_a_corpo",
+      "arma_distancia",
+      "arma_arremesso",
+      "armadura",
+      "escudo",
+      "acessorio",
+      "ferramenta",
+      "municao",
+      "consumivel",
+      "foco_magico",
+      "artefato",
+      "equipamento_montaria",
+      "arma_cerco",
+      "objeto_utilitario"
+    ],
+    "identidade_item_campos": [
+      "id",
+      "nome",
+      "familia",
+      "subtipo",
+      "estrelas",
+      "pa_disponivel",
+      "forma_geometrica",
+      "materiais",
+      "comprimento_cm",
+      "massa_g",
+      "categoria_peso_mecanico",
+      "empunhadura",
+      "ocupacao_maos",
+      "slots_ocupados",
+      "zonas_cobertas",
+      "alcance",
+      "perfis_acao",
+      "protecoes_por_tipo",
+      "cobertura_por_regiao",
+      "resistencia",
+      "durabilidade",
+      "extras",
+      "requisitos",
+      "restricoes",
+      "custo_pontos",
+      "custo_monetario",
+      "status_campos"
+    ],
+    "distinguir": [
+      "formato_da_arma",
+      "empunhadura",
+      "massa_fisica",
+      "peso_mecanico",
+      "alcance",
+      "modo_de_ataque",
+      "material",
+      "qualidade",
+      "poder_magico"
+    ],
+    "tipos_dano": [
+      "cortante",
+      "perfurante",
+      "esmagamento",
+      "agravado",
+      "elemental_especificado"
+    ],
+    "tipos_acao": [
+      "swing",
+      "thrust",
+      "disparo",
+      "arremesso",
+      "golpe_escudo",
+      "cabo",
+      "gancho",
+      "apara",
+      "bloqueio",
+      "ativacao",
+      "recarga",
+      "preparacao"
+    ],
+    "slots_acessorios_propostos": [
+      "cabeca",
+      "pescoco",
+      "ombros",
+      "manto",
+      "torso",
+      "cintura",
+      "bracos",
+      "punhos",
+      "maos",
+      "anel_esquerdo",
+      "anel_direito",
+      "pernas",
+      "pes",
+      "amuleto",
+      "implemento",
+      "bolsa",
+      "sem_slot"
+    ],
+    "ocupacao_maos": "A exigencia de 2 maos nao eh por si so +PA ou -PA; avalie junto aos beneficios reais de empunhadura e a base do arquetipo.",
+    "peso_mecanico": "Massa fisica != categoria de peso mecanico; multiplicadores antigos x1/x1.5/x2 existem como referencia, mas nao sao automaticamente oficiais na V1 atual.",
+    "dados_dano_permitidos_base": [
+      "1d4",
+      "1d6",
+      "1d8",
+      "1d10",
+      "1d12"
+    ],
+    "dados_compostos": "2d4, 2d6, 2d8 etc requerem custeio por media, dispersao e efeitos nos limiares, nao +1 estagio cego"
+  },
+  "tabela_pa_proposta": {
+    "convencao": "valores positivos sao custos; creditos negativos sao rebates por desvantagem efetiva",
+    "arma_acao": {
+      "ap_menos_1_por_perfil": {
+        "custos_marginais": [
+          4,
+          5,
+          6
+        ],
+        "custos_acumulados": [
+          4,
+          9,
+          15
+        ],
+        "max_niveis_regulares": 3,
+        "min_ap_final": 1,
+        "nota": "reduz cadencia real, nao reduzir por Velocidade"
+      },
+      "ap_mais_1_por_perfil": {
+        "creditos_marginais": [
+          -2,
+          -1
+        ],
+        "max_niveis": 2
+      },
+      "precisao_mais_1_por_perfil": {
+        "custos_marginais": [
+          3,
+          4,
+          5
+        ],
+        "max_niveis_regulares": 3
+      },
+      "precisao_menos_1_por_perfil": {
+        "creditos_marginais": [
+          -2,
+          -1
+        ],
+        "max_niveis": 2
+      },
+      "dado_mais_1_estagio_por_perfil": {
+        "custos_marginais": [
+          3,
+          4,
+          5
+        ],
+        "ordem": [
+          "1d4",
+          "1d6",
+          "1d8",
+          "1d10",
+          "1d12"
+        ],
+        "max_niveis_regulares": 3
+      },
+      "dado_menos_1_estagio_por_perfil": {
+        "creditos_marginais": [
+          -2,
+          -1
+        ],
+        "ordem": [
+          "1d12",
+          "1d10",
+          "1d8",
+          "1d6",
+          "1d4"
+        ],
+        "max_niveis": 2
+      },
+      "dano_fixo_mais_1_por_perfil": {
+        "custos_marginais": [
+          2,
+          3,
+          4
+        ],
+        "max_niveis_regulares": 3
+      },
+      "dano_fixo_menos_1_por_perfil": {
+        "creditos_marginais": [
+          -1
+        ],
+        "max_niveis": 1,
+        "sem_dano_negativo": true
+      },
+      "impacto_1_ap_mais_cedo_mesmo_ap_total": {
+        "custo": 4,
+        "max_niveis": 1,
+        "status": "PROVISORIO_demanda_fases_e_regras_de_interrupcao"
+      },
+      "tipo_de_dano_secundario_na_mesma_acao": {
+        "custo": 3,
+        "exige_justificativa_fisica": true
+      },
+      "novo_perfil_de_ataque": {
+        "custo": null,
+        "status": "avaliar_perfil_inteiro_e_versatilidade_nao_dar_de_graca"
+      }
+    },
+    "arma_geral": {
+      "alcance_mais_1": {
+        "custos_marginais": [
+          2,
+          3
+        ],
+        "max_niveis_regulares": 2,
+        "exige_formato_compativel": true
+      },
+      "alcance_menos_1": {
+        "creditos_marginais": [
+          -1
+        ],
+        "max_niveis": 1,
+        "somente_se_limitar_uso_real": true
+      },
+      "resistencia_mais_1": {
+        "custo_por_ponto": 1
+      },
+      "resistencia_menos_1": {
+        "credito_por_ponto": -1,
+        "max_niveis": 2
+      },
+      "durabilidade_mais_2": {
+        "custo": 1
+      },
+      "durabilidade_menos_2": {
+        "credito": -1,
+        "max_niveis": 2
+      },
+      "apara_ou_bloqueio_menos_1_ap": {
+        "custos_marginais": [
+          3,
+          5
+        ],
+        "min_ap": 2
+      },
+      "apara_ou_bloqueio_mais_1_ap": {
+        "creditos_marginais": [
+          -2
+        ],
+        "max_niveis": 1
+      },
+      "peso_em_gramas": {
+        "custo": null,
+        "regra": "nao atribuir PA ao numero em gramas sem efeito de jogo"
+      },
+      "aumento_impacto_interrupcao": {
+        "custo": null,
+        "status": "formula_interrupcao_ainda_indefinida"
+      },
+      "multiplicador_forca": {
+        "custo": null,
+        "status": "precisa_validar_regras_atuais_de_empunhadura_e_forca"
+      },
+      "empunhadura_1_ou_2_maos": {
+        "custo": null,
+        "status": "troca_estrutural_do_arquetipo_nao_bonus_automatico"
+      }
+    },
+    "armadura": {
+      "cobertura_mais_1_por_regiao": {
+        "custos_marginais": [
+          3,
+          5
+        ],
+        "max_cobertura": 5
+      },
+      "cobertura_menos_1_por_regiao": {
+        "credito_por_ponto": -2,
+        "max_niveis": 1,
+        "nao_se_repetir_por_membros_irrelevantes": true
+      },
+      "melhoria_protecao_por_tipo_e_regiao": {
+        "transicoes": {
+          "5_para_4": 2,
+          "4_para_3": 3,
+          "3_para_2": 5
+        },
+        "sentido": "denominador /N menor = protecao maior",
+        "min_normal": 2
+      },
+      "piora_protecao_por_tipo_e_regiao": {
+        "transicoes": {
+          "2_para_3": -3,
+          "3_para_4": -2,
+          "4_para_5": -1
+        },
+        "nao_aplicar_se_regiao_ja_exposta": true
+      },
+      "aumentar_area_protegida": {
+        "custo": null,
+        "status": "custo_depende_da_regiao_e_do_ganho_de_cobertura"
+      },
+      "resistencia_mais_1": {
+        "custo": 1
+      },
+      "durabilidade_mais_2": {
+        "custo": 1
+      },
+      "penalidade_esquiva_mais_1_ap": {
+        "credito": -3,
+        "max_niveis": 1,
+        "exige_uso_efetivo": true
+      },
+      "reduzir_penalidade_esquiva_1_ap": {
+        "custo": 4,
+        "so_se_existir_penalidade_previa": true
+      },
+      "reducao_custo_de_folego": {
+        "custo": null,
+        "status": "formula_atual_de_fadiga_nao_consolidada"
+      },
+      "camadas_sobrepostas": {
+        "custo": null,
+        "status": "formula_de_empilhamento_nao_consolidada"
+      }
+    },
+    "escudo": {
+      "bloqueio_menos_1_ap": {
+        "custos_marginais": [
+          4,
+          6
+        ],
+        "min_ap": 2,
+        "nao_gratuito": true
+      },
+      "bloqueio_mais_1_ap": {
+        "credito_por_nivel": -2,
+        "max_niveis": 2
+      },
+      "resistencia_mais_1": {
+        "custo": 1
+      },
+      "durabilidade_mais_2": {
+        "custo": 1
+      },
+      "cobertura_passiva_mais_1": {
+        "custo": null,
+        "status": "requer_regra_de_cobertura_passiva_do_escudo"
+      },
+      "golpe_com_escudo": {
+        "custo": null,
+        "status": "precisa_perfil_de_ataque_separado"
+      }
+    },
+    "acessorio_ferramenta_artefato": {
+      "bonus_mais_1_precisao_em_1_acao_condicional": {
+        "custo": 3,
+        "requer_gatilho_especifico": true
+      },
+      "bonus_mais_1_precisao_em_todos_ataques": {
+        "custo": 8,
+        "max_niveis": 1
+      },
+      "bonus_mais_1_dado_em_1_pericia_em_condicao": {
+        "custo": 10,
+        "max_niveis": 1,
+        "status": "PRECO_EXPERIMENTAL_afeta_explosoes_e_6_7_acertos"
+      },
+      "bonus_mais_1_dado_em_1_pericia_sem_condicao": {
+        "custo": 18,
+        "max_niveis": 1,
+        "status": "PRECO_EXPERIMENTAL"
+      },
+      "bonus_mais_1_atributo": {
+        "custo": 20,
+        "max_niveis": 1,
+        "status": "PRECO_EXPERIMENTAL_altera_todos_os_dados_do_teste"
+      },
+      "propriedade_utilitaria_pontual": {
+        "custo_sugerido_min": 1,
+        "custo_sugerido_max": 4,
+        "exige_efeito_mecanico": true
+      },
+      "resistencia_elemental_condicional": {
+        "custo": null,
+        "status": "depende_tipo_de_dano_mecanica_e_frequencia"
+      },
+      "teleporte_invisibilidade_regeneracao_controle_mental": {
+        "custo": null,
+        "status": "NAO_PRECIFICAR_automaticamente_sem_subsistema_magico"
+      },
+      "indestrutibilidade_fisica": {
+        "custo": 24,
+        "qualidade_minima_sugerida": 8,
+        "nao_acumula_com": "nao_sofre_desgaste_convencional",
+        "nota": "somente integridade do objeto; nao protege o portador nem impede destruicao sobrenatural especifica"
+      },
+      "nao_sofre_desgaste_convencional": {
+        "custo": 8,
+        "nao_impede_destruicao_por_impacto_extremo": true
+      },
+      "recarga_limitada_ou_uso_unico": {
+        "multiplicador_pa": null,
+        "status": "calibrar_por_oportunidade_de_uso_e_duracao"
+      }
+    }
+  },
+  "modelos_3_estrelas": {
+    "status": "armas_espada_adaga_mais_consolidadas; demais_exemplos_propostos_para_gerador",
+    "espada_comum": {
+      "familia": "arma_corpo_a_corpo",
+      "subtipo": "espada_reta",
+      "qualidade": 3,
+      "alcance_proposto": 2,
+      "perfis": {
+        "swing": {
+          "dado": "1d6",
+          "tipo": "cortante",
+          "ap": 6,
+          "precisao_proposta": 0
+        },
+        "thrust": {
+          "dado": null,
+          "regra_dano": "menor que 1d6; 1d4 eh candidato, nao oficial",
+          "tipo": "perfurante",
+          "ap": 5,
+          "precisao_proposta": 1
+        }
+      }
+    },
+    "adaga_comum": {
+      "familia": "arma_corpo_a_corpo",
+      "subtipo": "adaga",
+      "qualidade": 3,
+      "alcance_proposto": 0,
+      "perfis": {
+        "swing": {
+          "dado": "1d4",
+          "tipo": "cortante",
+          "ap": 5,
+          "precisao_proposta": 1
+        },
+        "thrust": {
+          "dado": "1d4",
+          "tipo": "perfurante",
+          "ap": 4,
+          "precisao": 2
+        }
+      }
+    },
+    "katana_comum_proposta": {
+      "familia": "arma_corpo_a_corpo",
+      "subtipo": "espada_curva_um_gume",
+      "qualidade": 3,
+      "uso_primario": "duas_maos",
+      "uso_alternativo": "uma_mao_com_restricoes_pendentes",
+      "massa": "leve_a_media_fisica_sem_bonus_automatico",
+      "alcance_proposto": 2,
+      "perfis_propostos": {
+        "swing": {
+          "dado": "1d6",
+          "tipo": "cortante",
+          "ap": 6,
+          "precisao": 0
+        },
+        "thrust": {
+          "dado": "1d4",
+          "tipo": "perfurante",
+          "ap": 5,
+          "precisao": 1
+        }
+      },
+      "nota": "E um arquetipo de espada e nao uma espada generica com upgrade gratuito de dano; eventuais vantagens de duas maos devem ser compensadas ou precificadas depois da formula de Forca."
+    },
+    "armadura_acolchoada_proposta": {
+      "familia": "armadura",
+      "qualidade": 3,
+      "protecoes_propostas": {
+        "cortante": 3,
+        "perfurante": 4,
+        "esmagamento": 3
+      },
+      "cobertura_por_regiao": "proposta 2 nas regioes cobertas",
+      "regioes": "precisa_definir_modelo_roupa",
+      "penalidade_esquiva_ap": 0
+    },
+    "armadura_malha_proposta": {
+      "familia": "armadura",
+      "qualidade": 3,
+      "protecoes_propostas": {
+        "cortante": 2,
+        "perfurante": 4,
+        "esmagamento": 5
+      },
+      "cobertura_por_regiao": "proposta 4 nas regioes cobertas",
+      "regioes": "precisa_definir_modelo_malha",
+      "penalidade_esquiva_ap": 0
+    },
+    "placas_fechadas_proposta": {
+      "familia": "armadura",
+      "qualidade": 3,
+      "protecoes_propostas": {
+        "cortante": 2,
+        "perfurante": 2,
+        "esmagamento": 3
+      },
+      "cobertura_5_confirmada_para": "aberturas_minimas_de_regiao_fechada_elmo_viseira",
+      "cobertura_outras_regioes": "definir_por_peca_e_juntas",
+      "penalidade_esquiva_ap": "proposta +1",
+      "regra_comprovacao": "adaga Thrust +2 base +3 por 6 acertos = 5"
+    },
+    "escudo_pequeno_proposta": {
+      "familia": "escudo",
+      "qualidade": 3,
+      "bloqueio_ap": 2,
+      "resistencia_proposta": 7,
+      "durabilidade_proposta": 6,
+      "ocupacao_maos": 1
+    },
+    "escudo_medio_proposta": {
+      "familia": "escudo",
+      "qualidade": 3,
+      "bloqueio_ap": 3,
+      "resistencia_proposta": 10,
+      "durabilidade_proposta": 8,
+      "ocupacao_maos": 1
+    },
+    "escudo_grande_proposta": {
+      "familia": "escudo",
+      "qualidade": 3,
+      "bloqueio_ap": 4,
+      "resistencia_proposta": 14,
+      "durabilidade_proposta": 10,
+      "ocupacao_maos": 1
+    },
+    "anel_comum": {
+      "familia": "acessorio",
+      "qualidade": 3,
+      "slots": [
+        "anel_esquerdo",
+        "anel_direito"
+      ],
+      "perfis": {},
+      "bonus": [],
+      "pa": 0
+    },
+    "arco_comum": {
+      "familia": "arma_distancia",
+      "qualidade": 3,
+      "perfis": {
+        "disparo": {
+          "dado": null,
+          "ap": null,
+          "precisao": null
+        },
+        "recarga": {
+          "ap": null
+        }
+      },
+      "status": "pendente_ancoras_de_dano_tempo_alcance_para_arquearia"
+    }
+  },
+  "fabricacao_arquetipos": {
+    "workflow": [
+      "1 interpretar pedido e escolher familia, subtipo, geometria, material, tamanho, maos e contexto de uso",
+      "2 buscar arquetipo 3 estrelas mais proximo; se nao existir criar ficha-base PROPOSTA com contrapartidas e sem custo de PA",
+      "3 definir perfis de acoes existentes para o item: nao impor swing/thrust a arco, anel ou ferramenta",
+      "4 estabelecer zonas de cobertura, protecoes ou atributos utilitarios quando a familia exigir",
+      "5 confirmar referencias mecanicas: tipo de dano, precisao e cobertura, AP e bloqueio, resistencia e durabilidade",
+      "6 aplicar qualidade (estrelas) para obter PA disponivel",
+      "7 comprar melhorias conforme custos marginais e limites; desvantagens somente quando reais e com credito limitado",
+      "8 verificar requisitos de empunhadura, slots, massa e efeitos narrativos; nada de bonuses gratuitos por nome exotico",
+      "9 verificar consistencia com armadura fechada: adaga Thrust +2 e 6 acertos = Precisao 5 versus Cobertura 5",
+      "10 calcular saldo e entregar item, base 3 estrelas, diferencial, historico de custos e pendencias"
+    ],
+    "regra_nao_aprovado": "Se algum atributo essencial estiver indefinido, gerar estimativa marcada proposta e nao declarar que eh oficial.",
+    "esquema_saida_item": {
+      "nome": "string",
+      "familia": "enum",
+      "subtipo": "string",
+      "estrelas": "1..9",
+      "origem_base_3_estrelas": "id_or_description",
+      "status": "confirmado|proposto|incompleto",
+      "caracteristicas": {
+        "maos": "1|2|versatil|0",
+        "peso_fisico_g": "number|null",
+        "peso_mecanico": "leve|medio|pesado|null",
+        "alcance": "number|null",
+        "zonas_cobertas": "array",
+        "materiais": "array"
+      },
+      "perfis_acao": {
+        "swing|thrust|disparo|bloqueio|...": {
+          "dado": "string|null",
+          "tipo_dano": "string|null",
+          "precisao": "int|null",
+          "ap_total": "int|null",
+          "ap_ate_impacto": "int|null",
+          "ap_recuperacao": "int|null"
+        }
+      },
+      "protecao": {
+        "cortante": "N|null",
+        "perfurante": "N|null",
+        "esmagamento": "N|null",
+        "cobertura_por_regiao": "object"
+      },
+      "integridade": {
+        "resistencia": "number|null",
+        "durabilidade": "number|null",
+        "indestrutivel": "bool"
+      },
+      "extras": "array",
+      "modificacoes_pa": [
+        {
+          "regra": "id",
+          "alvo": "perfil|item|regiao|slot",
+          "niveis": "int",
+          "custo_pa": "int"
+        }
+      ],
+      "pa_disponivel": "int",
+      "pa_gasto_liquido": "int",
+      "pa_restante": "int",
+      "pendencias": "array"
+    }
+  },
+  "pendencias_prioritarias": [
+    "Dano exato de Thrust da espada comum: inferior ao Swing 1d6 mas nao aprovado.",
+    "Precisao oficial Swing adaga, Swing/Thrust espada e demais arquetipos, exceto Thrust da adaga +2.",
+    "Divisores de protecao e Cobertura por zona de cada tipo de armadura comum; somente Cobertura 5 da fenda fechada esta ancorada.",
+    "Resistencia e Durabilidade-base por material e categoria, incluindo definicao de desgaste de armas e armaduras.",
+    "Momento do Impacto e Respiro por modo de ataque; AP de bloqueio por item.",
+    "Formula de interrupcao por dano e massa e pesos de empunhadura sobre Forca.",
+    "Empilhamento de camadas de armadura, custo de fadiga e regra de posicionamento do escudo.",
+    "Custos de extras magicos, afinidade, raridade e precificacao em moeda: separar do PA.",
+    "Validacao por simulacao de todos os custos e orcamentos de estrelas.",
+    "Definir se o numero de acertos da escala ofensiva considera os sucessos antes ou depois de cancelamentos pela defesa oposta."
+  ],
+  "exemplos_de_construcao": {
+    "katana_7_estrelas_proposta": {
+      "base": "katana_comum_proposta",
+      "estrelas": 7,
+      "pa_disponivel": 22,
+      "mudancas": [
+        {
+          "alvo": "swing",
+          "modificacao": "dado_mais_1_estagio",
+          "de": "1d6",
+          "para": "1d8",
+          "pa": 3
+        },
+        {
+          "alvo": "swing",
+          "modificacao": "precisao_mais_1",
+          "de": 0,
+          "para": 1,
+          "pa": 3
+        },
+        {
+          "alvo": "swing",
+          "modificacao": "ap_menos_1",
+          "de": 6,
+          "para": 5,
+          "pa": 4
+        },
+        {
+          "alvo": "thrust",
+          "modificacao": "precisao_mais_1",
+          "de": 1,
+          "para": 2,
+          "pa": 3
+        },
+        {
+          "alvo": "thrust",
+          "modificacao": "ap_menos_1",
+          "de": 5,
+          "para": 4,
+          "pa": 4
+        },
+        {
+          "alvo": "item",
+          "modificacao": "resistencia_mais_3",
+          "pa": 3
+        },
+        {
+          "alvo": "item",
+          "modificacao": "durabilidade_mais_4",
+          "pa": 2
+        }
+      ],
+      "pa_gasto_liquido": 22,
+      "pa_restante": 0,
+      "status": "ilustrativo: perfil-base de katana nao foi homologado; incrementos de Resistencia e Durabilidade dependem de valores-base"
+    },
+    "escudo_medio_5_estrelas_proposta": {
+      "base": "escudo_medio_proposta",
+      "estrelas": 5,
+      "pa_disponivel": 9,
+      "mudancas": [
+        {
+          "alvo": "bloqueio",
+          "modificacao": "ap_menos_1",
+          "de": 3,
+          "para": 2,
+          "pa": 4
+        },
+        {
+          "alvo": "item",
+          "modificacao": "resistencia_mais_3",
+          "de": 10,
+          "para": 13,
+          "pa": 3
+        },
+        {
+          "alvo": "item",
+          "modificacao": "durabilidade_mais_4",
+          "de": 8,
+          "para": 12,
+          "pa": 2
+        }
+      ],
+      "pa_gasto_liquido": 9,
+      "pa_restante": 0,
+      "status": "proposto"
+    },
+    "armadura_malha_5_estrelas_proposta": {
+      "base": "armadura_malha_proposta",
+      "estrelas": 5,
+      "pa_disponivel": 9,
+      "mudancas": [
+        {
+          "alvo": "cobertura_torso",
+          "modificacao": "mais_1",
+          "de": 4,
+          "para": 5,
+          "pa": 3
+        },
+        {
+          "alvo": "protecao_perfurante_torso",
+          "modificacao": "/4_para_/3",
+          "pa": 3
+        },
+        {
+          "alvo": "item",
+          "modificacao": "resistencia_mais_3",
+          "pa": 3
+        }
+      ],
+      "pa_gasto_liquido": 9,
+      "pa_restante": 0,
+      "status": "proposto; protecoes e cobertura originais nao homologadas"
+    }
+  }
+}

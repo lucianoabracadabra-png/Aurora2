@@ -21,6 +21,8 @@ import { CombatEntity, CombatEntityType, CombatStep, BodyHealth, DamageType } fr
 import { HealthTracker } from './HealthTracker';
 import { StorageApi } from '../services/storageApi';
 import { realtimeSync } from '../services/realtimeSync';
+import { ConfirmModal } from './ui/ConfirmModal';
+import { NumericInput } from './ui/NumericInput';
 
 interface BattleTrackerEnvironmentProps {
   characterName?: string;
@@ -165,6 +167,11 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   // Modal de HP do combatente
   const [healthModalEntityId, setHealthModalEntityId] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<
+    | { type: 'reset' }
+    | { type: 'deleteEntity'; entityId: string; entityName: string }
+    | null
+  >(null);
 
   const chartScrollContainerRef = useRef<HTMLDivElement>(null);
   const currentTickLineRef = useRef<HTMLDivElement>(null);
@@ -508,21 +515,23 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     }));
   };
 
-  const resetBattle = () => {
-    if (window.confirm('Deseja reiniciar a batalha? Todas as bolinhas voltarão para o Tick 0.')) {
-      setState((prev) => ({
-        ...prev,
+  const performResetBattle = () => {
+    setState((prev) => ({
+      ...prev,
+      currentTick: 0,
+      previousTick: 0,
+      minTimespan: 15,
+      entities: prev.entities.map((e) => ({
+        ...e,
         currentTick: 0,
-        previousTick: 0,
-        minTimespan: 15,
-        entities: prev.entities.map((e) => ({
-          ...e,
-          currentTick: 0,
-          history: [],
-          steps: []
-        }))
-      }));
-    }
+        history: [],
+        steps: []
+      }))
+    }));
+  };
+
+  const resetBattle = () => {
+    setConfirmDialog({ type: 'reset' });
   };
 
   const handleSaveEntity = (e: React.FormEvent) => {
@@ -873,7 +882,11 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteEntity(entity.id);
+                        setConfirmDialog({
+                          type: 'deleteEntity',
+                          entityId: entity.id,
+                          entityName: entity.name
+                        });
                       }}
                       className="text-white/20 hover:text-rose-400 p-1 transition-colors cursor-pointer"
                       title="Remover Combatente"
@@ -994,12 +1007,12 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                   <div className="p-2 bg-black/60 border border-amber-400/30 rounded-lg flex items-center justify-between gap-2 text-[11px] mt-1">
                     <span>Subir quantos ticks?</span>
                     <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        min="1"
-                        max="50"
+                      <NumericInput
+                        min={1}
+                        max={50}
+                        fallbackValue={1}
                         value={customDelay}
-                        onChange={(e) => setCustomDelay(parseInt(e.target.value) || 1)}
+                        onChange={(val) => setCustomDelay(Math.max(1, Math.min(50, val)))}
                         className="w-10 px-1.5 py-0.5 bg-white/10 border border-white/20 rounded text-center font-mono font-bold text-white focus:outline-none focus:border-amber-400 text-xs"
                       />
                       <button
@@ -1191,11 +1204,11 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
                 <div>
                   <label className="text-white/70 block mb-1 font-semibold text-[11px]">Tick Inicial</label>
-                  <input
-                    type="number"
-                    min="0"
+                  <NumericInput
+                    min={0}
+                    fallbackValue={0}
                     value={newEntityTick}
-                    onChange={(e) => setNewEntityTick(parseInt(e.target.value) || 0)}
+                    onChange={(val) => setNewEntityTick(Math.max(0, val))}
                     className="w-full px-2.5 py-1 bg-white/5 border border-white/15 rounded-lg text-white font-mono focus:outline-none focus:border-amber-400 text-xs"
                   />
                 </div>
@@ -1203,14 +1216,11 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
               <div>
                 <label className="text-white/70 block mb-1 font-semibold text-[11px]">HP Inicial</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={newEntityHp || ''}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value);
-                    setNewEntityHp(isNaN(val) ? undefined : val);
-                  }}
+                <NumericInput
+                  min={1}
+                  fallbackValue={15}
+                  value={newEntityHp}
+                  onChange={(val) => setNewEntityHp(Math.max(1, val))}
                   className="w-full px-2.5 py-1 bg-white/5 border border-white/15 rounded-lg text-white font-mono focus:outline-none focus:border-amber-400 text-xs"
                 />
               </div>
@@ -1234,6 +1244,29 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={() => {
+          if (!confirmDialog) return;
+          if (confirmDialog.type === 'reset') {
+            performResetBattle();
+          } else {
+            deleteEntity(confirmDialog.entityId);
+          }
+          setConfirmDialog(null);
+        }}
+        tone={confirmDialog?.type === 'reset' ? 'warning' : 'danger'}
+        title={confirmDialog?.type === 'reset' ? 'Reiniciar Batalha' : 'Remover Combatente'}
+        itemName={confirmDialog?.type === 'deleteEntity' ? confirmDialog.entityName : undefined}
+        message={
+          confirmDialog?.type === 'reset'
+            ? 'Deseja reiniciar a batalha? Todas as bolinhas voltarão para o Tick 0.'
+            : 'Tem certeza que deseja remover este combatente da linha do tempo?'
+        }
+        confirmLabel={confirmDialog?.type === 'reset' ? 'Reiniciar' : 'Remover'}
+      />
 
     </main>
   );

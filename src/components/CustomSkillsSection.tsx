@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { DotRating } from './DotRating';
 import { CustomSkill, GmModifier } from '../types';
+import { ConfirmModal } from './ui/ConfirmModal';
 
 export interface CustomSkillsSectionProps {
   title: string;
@@ -33,6 +34,7 @@ export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
   isGmView,
 }) => {
   const [newSkill, setNewSkill] = useState('');
+  const [confirmDeleteSkill, setConfirmDeleteSkill] = useState<CustomSkill | null>(null);
   const titleColors = {
     rose: 'text-rose-400/60',
     cyan: 'text-cyan-400/60',
@@ -63,7 +65,7 @@ export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  remove(s.id);
+                  setConfirmDeleteSkill(s);
                 }} 
                 className="absolute -right-2 -top-2 w-6 h-6 bg-red-600/90 hover:bg-red-500 text-white rounded-full flex items-center justify-center shadow-[0_0_10px_rgba(239,68,68,0.6)] z-20 cursor-pointer transition-all hover:scale-110 active:scale-90 border border-white/20"
                 title={`Excluir perícia ${s.name}`}
@@ -93,6 +95,20 @@ export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
           </button>
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={!!confirmDeleteSkill}
+        onClose={() => setConfirmDeleteSkill(null)}
+        onConfirm={() => {
+          if (!confirmDeleteSkill) return;
+          remove(confirmDeleteSkill.id);
+          setConfirmDeleteSkill(null);
+        }}
+        title="Excluir Perícia"
+        itemName={confirmDeleteSkill?.name}
+        message="Tem certeza que deseja excluir esta perícia personalizada da ficha?"
+        confirmLabel="Excluir"
+      />
     </div>
   );
 };

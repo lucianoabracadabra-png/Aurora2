@@ -39,9 +39,36 @@ export type Attributes = {
 };
 
 export type Skills = {
-  physical: { melee: number; firearms: number; archery: number; throwing: number; brawl: number; combat: number; stealth: number; alertness: number };
-  mental: { academics: number; traps: number; intuition: number; investigation: number; medicine: number; occultism: number; security: number; survival: number };
-  social: { bargain: number; taming: number; etiquette: number; intimidation: number; smoothTalk: number; leadership: number; riding: number; seduction: number };
+  physical: {
+    melee: number;
+    athletics: number;
+    brawl: number;
+    combat: number;
+    driving: number;
+    stealth: number;
+    marksmanship: number;
+    alertness: number;
+  };
+  mental: {
+    academics: number;
+    intuition: number;
+    investigation: number;
+    mechanisms: number;
+    medicine: number;
+    occultism: number;
+    security: number;
+    survival: number;
+  };
+  social: {
+    taming: number;
+    etiquette: number;
+    intimidation: number;
+    leadership: number;
+    performance: number;
+    persuasion: number;
+    sagacity: number;
+    traditions: number;
+  };
 };
 
 export type Domains = {

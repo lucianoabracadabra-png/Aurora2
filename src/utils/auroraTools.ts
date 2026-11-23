@@ -131,10 +131,10 @@ export function buildCharacterContext(data: CharacterData): string {
       `${a.name} (Custo: ${a.cost || '0'}, Mecânica: ${a.mechanic || '-'})${a.selected ? ' [Ativa]' : ''}: ${a.description || ''}`
     ).join(' | ') || 'Nenhuma habilidade';
 
-    // Custom Skills (Treinamentos, Ciências, Artes)
-    const customTreinamentos = (data.customSkills?.treinamentos || []).map(s => `${s.name} (${s.value})`).join(', ') || 'Nenhum';
-    const customCiencias = (data.customSkills?.ciencias || []).map(s => `${s.name} (${s.value})`).join(', ') || 'Nenhuma';
-    const customArtes = (data.customSkills?.artes || []).map(s => `${s.name} (${s.value})`).join(', ') || 'Nenhuma';
+    // Custom Skills (Técnicas, Conhecimentos, Dinâmicas)
+    const customTecnicas = (data.customSkills?.treinamentos || []).map(s => `${s.name} (${s.value})`).join(', ') || 'Nenhum';
+    const customConhecimentos = (data.customSkills?.ciencias || []).map(s => `${s.name} (${s.value})`).join(', ') || 'Nenhum';
+    const customDinamicas = (data.customSkills?.artes || []).map(s => `${s.name} (${s.value})`).join(', ') || 'Nenhuma';
 
     return `FICHA COMPLETA DO PERSONAGEM (SISTEMA ARCANA):
 === IDENTIDADE ===
@@ -156,10 +156,10 @@ export function buildCharacterContext(data: CharacterData): string {
 • Sociais: Empatia: ${socAttrs.empathy || 0}, Manipulação: ${socAttrs.manipulation || 0}, Expressão: ${socAttrs.expression || 0}, Resiliência: ${socAttrs.resilience || 0}
 
 === PERÍCIAS (0 a 5) ===
-• Físicas: Armas Brancas: ${data.skills?.physical?.melee || 0}, Armas de Fogo: ${data.skills?.physical?.firearms || 0}, Arquearia: ${data.skills?.physical?.archery || 0}, Arremesso: ${data.skills?.physical?.throwing || 0}, Briga: ${data.skills?.physical?.brawl || 0}, Combate: ${data.skills?.physical?.combat || 0}, Furtividade: ${data.skills?.physical?.stealth || 0}, Prontidão: ${data.skills?.physical?.alertness || 0}
-• Mentais: Acadêmicos: ${data.skills?.mental?.academics || 0}, Armadilhas: ${data.skills?.mental?.traps || 0}, Intuição: ${data.skills?.mental?.intuition || 0}, Investigação: ${data.skills?.mental?.investigation || 0}, Medicina: ${data.skills?.mental?.medicine || 0}, Ocultismo: ${data.skills?.mental?.occultism || 0}, Segurança: ${data.skills?.mental?.security || 0}, Sobrevivência: ${data.skills?.mental?.survival || 0}
-• Sociais: Barganha: ${data.skills?.social?.bargain || 0}, Adestramento: ${data.skills?.social?.taming || 0}, Etiqueta: ${data.skills?.social?.etiquette || 0}, Intimidação: ${data.skills?.social?.intimidation || 0}, Lábia: ${data.skills?.social?.smoothTalk || 0}, Liderança: ${data.skills?.social?.leadership || 0}, Cavalgar: ${data.skills?.social?.riding || 0}, Sedução: ${data.skills?.social?.seduction || 0}
-• Customizadas: Treinamentos: [${customTreinamentos}] | Ciências: [${customCiencias}] | Artes: [${customArtes}]
+• Físicas: Armas Brancas: ${data.skills?.physical?.melee || 0}, Atletismo: ${data.skills?.physical?.athletics || 0}, Briga: ${data.skills?.physical?.brawl || 0}, Combate: ${data.skills?.physical?.combat || 0}, Condução: ${data.skills?.physical?.driving || 0}, Furtividade: ${data.skills?.physical?.stealth || 0}, Pontaria: ${data.skills?.physical?.marksmanship || 0}, Prontidão: ${data.skills?.physical?.alertness || 0}
+• Mentais: Acadêmicos: ${data.skills?.mental?.academics || 0}, Intuição: ${data.skills?.mental?.intuition || 0}, Investigação: ${data.skills?.mental?.investigation || 0}, Mecanismos: ${data.skills?.mental?.mechanisms || 0}, Medicina: ${data.skills?.mental?.medicine || 0}, Ocultismo: ${data.skills?.mental?.occultism || 0}, Segurança: ${data.skills?.mental?.security || 0}, Sobrevivência: ${data.skills?.mental?.survival || 0}
+• Sociais: Adestramento: ${data.skills?.social?.taming || 0}, Etiqueta: ${data.skills?.social?.etiquette || 0}, Intimidação: ${data.skills?.social?.intimidation || 0}, Liderança: ${data.skills?.social?.leadership || 0}, Performance: ${data.skills?.social?.performance || 0}, Persuasão: ${data.skills?.social?.persuasion || 0}, Sagacidade: ${data.skills?.social?.sagacity || 0}, Tradições: ${data.skills?.social?.traditions || 0}
+• Customizadas: Técnicas: [${customTecnicas}] | Conhecimentos: [${customConhecimentos}] | Dinâmicas: [${customDinamicas}]
 
 === VANTAGENS & HABILIDADES ===
 • Vantagens/Desvantagens: ${traitsList}
@@ -410,7 +410,7 @@ export const AURORA_TOOL_DEFINITIONS = [
         },
         name: {
           type: 'string',
-          description: 'Nome da perícia (armas brancas, armas de fogo, arquearia, arremesso, briga, combate, furtividade, prontidao, academicos, armadilhas, intuicao, investigacao, medicina, ocultismo, seguranca, sobrevivencia, barganha, adestramento, etiqueta, intimidacao, labia, lideranca, cavalgar, seducao).'
+          description: 'Nome da perícia (armas brancas, atletismo, briga, combate, conducao, furtividade, pontaria, prontidao, academicos, intuicao, investigacao, mecanismos, medicina, ocultismo, seguranca, sobrevivencia, adestramento, etiqueta, intimidacao, lideranca, performance, persuasao, sagacidade, tradicoes).'
         },
         action: {
           type: 'string',
@@ -429,14 +429,14 @@ export const AURORA_TOOL_DEFINITIONS = [
   // 8. PERÍCIAS CUSTOMIZADAS
   {
     name: 'manage_custom_skill',
-    description: 'Adiciona, atualiza ou remove perícias customizadas nas abas Treinamentos, Ciências ou Artes.',
+    description: 'Adiciona, atualiza ou remove perícias customizadas nas abas Técnicas, Conhecimentos ou Dinâmicas.',
     parameters: {
       type: 'object',
       properties: {
         category: {
           type: 'string',
-          enum: ['treinamentos', 'ciencias', 'artes'],
-          description: 'Categoria da perícia.'
+          enum: ['tecnicas', 'conhecimentos', 'dinamicas', 'treinamentos', 'ciencias', 'artes'],
+          description: 'Categoria da perícia (tecnicas, conhecimentos ou dinamicas).'
         },
         action: {
           type: 'string',
@@ -630,7 +630,7 @@ export const AURORA_TOOL_DEFINITIONS = [
   // 15. INVENTÁRIO (ARMAS, ARMADURAS, ITENS)
   {
     name: 'manage_inventory_item',
-    description: 'Adiciona, remove, equipa/desequipa ou ajusta a quantidade de armas, armaduras, projéteis, acessórios ou itens gerais. Para criação de novos itens mágicos ou aprimorados, siga estritamente o sistema de PA por raridade (1★ Comum a 9★ Primordial), saldo zero do chassi e tetos do nível.',
+    description: 'Adiciona, remove, equipa/desequipa ou ajusta a quantidade de armas, armaduras, projéteis, acessórios ou itens gerais/ETC. Para criação de novos equipamentos, siga estritamente o sistema Bruxo V2.0 (1★=-4 PA, 2★=-2 PA, 3★ Comum=0 PA base, 4★=+4 PA ... 9★ Mítico=+40 PA) e custos marginais.',
     parameters: {
       type: 'object',
       properties: {
@@ -646,11 +646,11 @@ export const AURORA_TOOL_DEFINITIONS = [
         },
         name: {
           type: 'string',
-          description: 'Nome do item (ex: "Espada Longa da Alvorada (3★ Raro)").'
+          description: 'Nome do item (ex: "Katana (7★ Obra-prima)").'
         },
         stars: {
           type: 'number',
-          description: 'Raridade em estrelas (1 a 9), correspondendo ao orçamento de PA do nível.'
+          description: 'Qualidade em estrelas (1 a 9; 3★ é o padrão comum com 0 PA).'
         },
         quantity: {
           type: 'number',
@@ -859,7 +859,7 @@ export function executeAuroraTool(
           return {
             success: true,
             category: 'skill',
-            message: `🎯 **Perícias**: Físicas [Brancas: ${p.melee}, Fogo: ${p.firearms}, Arquearia: ${p.archery}, Arremesso: ${p.throwing}, Briga: ${p.brawl}, Combate: ${p.combat}, Furtividade: ${p.stealth}, Prontidão: ${p.alertness}] | Mentais [Acadêmicos: ${m.academics}, Armadilhas: ${m.traps}, Intuição: ${m.intuition}, Investigação: ${m.investigation}, Medicina: ${m.medicine}, Ocultismo: ${m.occultism}, Segurança: ${m.security}, Sobrevivência: ${m.survival}] | Sociais [Barganha: ${s.bargain}, Adestramento: ${s.taming}, Etiqueta: ${s.etiquette}, Intimidação: ${s.intimidation}, Lábia: ${s.smoothTalk}, Liderança: ${s.leadership}, Cavalgar: ${s.riding}, Sedução: ${s.seduction}].`
+            message: `🎯 **Perícias**: Físicas [Brancas: ${p.melee}, Atletismo: ${p.athletics}, Briga: ${p.brawl}, Combate: ${p.combat}, Condução: ${p.driving}, Furtividade: ${p.stealth}, Pontaria: ${p.marksmanship}, Prontidão: ${p.alertness}] | Mentais [Acadêmicos: ${m.academics}, Intuição: ${m.intuition}, Investigação: ${m.investigation}, Mecanismos: ${m.mechanisms}, Medicina: ${m.medicine}, Ocultismo: ${m.occultism}, Segurança: ${m.security}, Sobrevivência: ${m.survival}] | Sociais [Adestramento: ${s.taming}, Etiqueta: ${s.etiquette}, Intimidação: ${s.intimidation}, Liderança: ${s.leadership}, Performance: ${s.performance}, Persuasão: ${s.persuasion}, Sagacidade: ${s.sagacity}, Tradições: ${s.traditions}].`
           };
         }
 
@@ -1223,29 +1223,38 @@ export function executeAuroraTool(
 
         const skillMap: Record<string, string> = {
           'armas brancas': 'melee', melee: 'melee',
-          'armas de fogo': 'firearms', firearms: 'firearms',
-          arquearia: 'archery', archery: 'archery',
-          arremesso: 'throwing', throwing: 'throwing',
+          atletismo: 'athletics', athletics: 'athletics',
           briga: 'brawl', brawl: 'brawl',
           combate: 'combat', combat: 'combat',
+          conducao: 'driving', driving: 'driving',
           furtividade: 'stealth', stealth: 'stealth',
+          pontaria: 'marksmanship', marksmanship: 'marksmanship',
           prontidao: 'alertness', alertness: 'alertness',
           academicos: 'academics', academics: 'academics',
-          armadilhas: 'traps', traps: 'traps',
           intuicao: 'intuition', intuition: 'intuition',
           investigacao: 'investigation', investigation: 'investigation',
+          mecanismos: 'mechanisms', mechanisms: 'mechanisms',
           medicina: 'medicine', medicine: 'medicine',
           ocultismo: 'occultism', occultism: 'occultism',
           seguranca: 'security', security: 'security',
           sobrevivencia: 'survival', survival: 'survival',
-          barganha: 'bargain', bargain: 'bargain',
           adestramento: 'taming', taming: 'taming',
           etiqueta: 'etiquette', etiquette: 'etiquette',
           intimidacao: 'intimidation', intimidation: 'intimidation',
-          labia: 'smoothTalk', smoothtalk: 'smoothTalk',
           lideranca: 'leadership', leadership: 'leadership',
-          cavalgar: 'riding', riding: 'riding',
-          seducao: 'seduction', seduction: 'seduction'
+          performance: 'performance',
+          persuasao: 'persuasion', persuasion: 'persuasion',
+          sagacidade: 'sagacity', sagacity: 'sagacity',
+          tradicoes: 'traditions', traditions: 'traditions',
+          // Aliases legados
+          'armas de fogo': 'marksmanship', firearms: 'marksmanship',
+          arquearia: 'marksmanship', archery: 'marksmanship',
+          arremesso: 'athletics', throwing: 'athletics',
+          armadilhas: 'mechanisms', traps: 'mechanisms',
+          barganha: 'persuasion', bargain: 'persuasion',
+          labia: 'persuasion', smoothtalk: 'persuasion',
+          cavalgar: 'driving', montaria: 'driving', riding: 'driving',
+          seducao: 'performance', seduction: 'performance'
         };
 
         const cleanKey = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1284,8 +1293,15 @@ export function executeAuroraTool(
       // 8. MANAGE CUSTOM SKILL
       case 'manage_custom_skill': {
         const { category, action, name, value } = args;
+        const normCat = String(category || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const validCategory: 'treinamentos' | 'ciencias' | 'artes' =
-          category === 'ciencias' ? 'ciencias' : category === 'artes' ? 'artes' : 'treinamentos';
+          normCat === 'ciencias' || normCat === 'conhecimentos'
+            ? 'ciencias'
+            : normCat === 'artes' || normCat === 'dinamicas'
+            ? 'artes'
+            : 'treinamentos';
+        const displayCategory =
+          validCategory === 'ciencias' ? 'Conhecimentos' : validCategory === 'artes' ? 'Dinâmicas' : 'Técnicas';
 
         if (!updatedData.customSkills) {
           updatedData.customSkills = { treinamentos: [], ciencias: [], artes: [] };
@@ -1306,7 +1322,7 @@ export function executeAuroraTool(
             updatedData,
             undoData,
             description: `Adicionar perícia ${skillName}`,
-            message: `✨ **Perícia Customizada Adicionada**: "${skillName}" (${skillVal} pontos) em ${validCategory}.`
+            message: `✨ **Perícia Customizada Adicionada**: "${skillName}" (${skillVal} pontos) em ${displayCategory}.`
           };
         } else if (action === 'remove') {
           updatedData.customSkills[validCategory] = updatedData.customSkills[validCategory].filter(
@@ -1615,9 +1631,9 @@ export function executeAuroraTool(
           const craftingBudget = getItemCraftingBudget(itemStars);
 
           if (category === 'weapon') {
-            const weaponAp = typeof ap === 'number' ? ap : 5;
+            const weaponAp = typeof ap === 'number' ? Math.max(1, ap) : 6;
             const weaponPrec = typeof precision === 'number' ? precision : 0;
-            const weaponReach = reach || (range !== undefined ? `Alcance ${range}` : 'Alcance 2');
+            const weaponReach = reach || (range !== undefined ? String(range) : '2');
 
             updatedData.inventory.weapons.push({
               id: newId,
@@ -1625,13 +1641,13 @@ export function executeAuroraTool(
               category: 'weapon',
               equipped: false,
               thrust: { 
-                damage: damage || '1d6', 
+                damage: damage || '1d4', 
                 type: 'per', 
-                ap: Math.max(0, weaponAp + 1), 
+                ap: Math.max(1, weaponAp - 1), 
                 precision: weaponPrec + 1 
               },
               swing: { 
-                damage: damage || '1d8', 
+                damage: damage || '1d6', 
                 type: 'cor', 
                 ap: weaponAp, 
                 precision: weaponPrec 
@@ -1646,9 +1662,9 @@ export function executeAuroraTool(
             });
           } else if (category === 'armor') {
             const armorFraction = fraction || '/5';
-            const armorCoverage = typeof coverage === 'number' ? coverage : 50;
+            const armorCoverage = typeof coverage === 'number' ? Math.max(0, Math.min(5, coverage)) : 3;
             const armorRes = typeof resistance === 'number' ? resistance : 10;
-            const armorDur = typeof args.durability === 'number' ? args.durability : 20;
+            const armorDur = typeof args.durability === 'number' ? args.durability : 10;
 
             updatedData.inventory.armors.push({
               id: newId,

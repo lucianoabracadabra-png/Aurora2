@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Check, Trash2, ArrowUpRight, ArrowDownRight, Wand2, ShieldAlert } from 'lucide-react';
 import { GmModifier, ModifierCondition } from '../types';
+import { ConfirmModal } from './ui/ConfirmModal';
 
 interface Props {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export const GmModifierModal: React.FC<Props> = ({
   const [condition, setCondition] = useState<ModifierCondition>('normal');
   const [conditionReason, setConditionReason] = useState<string>('');
   const [reasonsList, setReasonsList] = useState<string[]>([]);
+  const [showConfirmClear, setShowConfirmClear] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -297,7 +299,7 @@ export const GmModifierModal: React.FC<Props> = ({
           {currentModifier ? (
             <button
               type="button"
-              onClick={handleRemove}
+              onClick={() => setShowConfirmClear(true)}
               className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Trash2 size={14} />
@@ -326,6 +328,15 @@ export const GmModifierModal: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      <ConfirmModal
+        isOpen={showConfirmClear}
+        onClose={() => setShowConfirmClear(false)}
+        onConfirm={handleRemove}
+        title="Limpar Modificador"
+        itemName={targetName}
+        message="Tem certeza que deseja remover o modificador e todas as justificativas aplicados a este campo?"
+        confirmLabel="Limpar"
+      />
     </div>,
     document.body
   );

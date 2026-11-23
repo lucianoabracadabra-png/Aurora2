@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
+import { ConfirmModal } from './ui/ConfirmModal';
 
 export interface ForgedVariant {
   name: string;
@@ -91,6 +92,7 @@ export const Abilities: React.FC<Props> = ({
   const [selectedAbility, setSelectedAbility] = useState<Ability | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSuggestingFields, setIsSuggestingFields] = useState(false);
+  const [confirmDeleteAbility, setConfirmDeleteAbility] = useState<Ability | null>(null);
 
   // Helper para verificar se a habilidade está em treinamento (checkbox ou legado '*')
   const checkIsTraining = (a?: Ability | null) => {
@@ -1058,7 +1060,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            remove(ability.id);
+                            setConfirmDeleteAbility(ability);
                           }}
                           className="w-8 h-8 rounded-xl bg-white/5 hover:bg-rose-500/20 text-white/30 hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
                           title="Excluir habilidade definitivamente"
@@ -1078,6 +1080,23 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
           </div>
         </div>
       </Modal>
+
+      <ConfirmModal
+        isOpen={!!confirmDeleteAbility}
+        onClose={() => setConfirmDeleteAbility(null)}
+        onConfirm={() => {
+          if (!confirmDeleteAbility) return;
+          remove(confirmDeleteAbility.id);
+          if (selectedAbility?.id === confirmDeleteAbility.id) {
+            setSelectedAbility(null);
+          }
+          setConfirmDeleteAbility(null);
+        }}
+        title="Excluir Habilidade"
+        itemName={confirmDeleteAbility?.name}
+        message="Tem certeza que deseja excluir definitivamente esta habilidade da ficha?"
+        confirmLabel="Excluir"
+      />
     </div>
   );
 };

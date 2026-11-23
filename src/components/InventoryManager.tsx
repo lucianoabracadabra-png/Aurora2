@@ -57,8 +57,12 @@ import {
   ITEM_RARITY_LIST, 
   ItemRarityDefinition,
   resolveItemRarityByPA,
-  getItemCraftingBudget
+  getItemCraftingBudget,
+  getMaxDrawbackPAReturn,
+  GLOBAL_ABSOLUTE_LIMITS
 } from '../utils/itemRarities';
+import { ConfirmModal } from './ui/ConfirmModal';
+import { NumericInput } from './ui/NumericInput';
 
 type Props = {
   inventory: Inventory;
@@ -131,13 +135,14 @@ export type EquipmentCategoryKey =
   | 'acessorio_pescoco'
   | 'acessorio_costas'
   | 'acessorio_dedo'
-  | 'acessorio_reliquia';
+  | 'acessorio_reliquia'
+  | 'etc_misc';
 
 export interface EquipmentCategoryConfig {
   key: EquipmentCategoryKey;
   label: string;
-  groupLabel: 'Armas' | 'Escudos' | 'Armaduras' | 'Acessórios';
-  kind: 'weapon' | 'armor' | 'accessory';
+  groupLabel: 'Armas' | 'Escudos' | 'Armaduras' | 'Acessórios' | 'ETC / MISC';
+  kind: 'weapon' | 'armor' | 'accessory' | 'general';
   defaultSlot: EquipmentSlot;
   allowedSlots: EquipmentSlot[];
   icon: React.ComponentType<{ size?: number; className?: string }>;
@@ -146,6 +151,9 @@ export interface EquipmentCategoryConfig {
   presetTemplates: {
     name: string;
     weight: number;
+    stars?: number;
+    reach?: string;
+    itemType?: GeneralItem['itemType'];
     thrustDmg?: string;
     thrustType?: string;
     thrustAP?: number;
@@ -174,13 +182,14 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     defaultSlot: 'main_hand',
     allowedSlots: ['main_hand', 'off_hand'],
     icon: Sword,
-    defaultWeight: 1400,
-    description: 'Espadas de uma mão, machados de corte, maças e adagas de duelo',
+    defaultWeight: 1300,
+    description: 'Espadas, adagas, machados e maças equilibradas (arquétipos 3★ = 0 PA e referências V2)',
     presetTemplates: [
-      { name: 'Espada Longa de Aço', weight: 1400, thrustDmg: '1d8', thrustType: 'per', thrustAP: 4, thrustPre: 3, swingDmg: '1d8', swingType: 'cor', swingAP: 4, swingPre: 2 },
-      { name: 'Machado de Batalha de Uma Mão', weight: 1800, thrustDmg: '1d6', thrustType: 'esm', thrustAP: 3, thrustPre: 1, swingDmg: '1d8+1', swingType: 'cor', swingAP: 5, swingPre: 1 },
-      { name: 'Adaga de Lâmina Fina', weight: 400, thrustDmg: '1d4+1', thrustType: 'per', thrustAP: 3, thrustPre: 4, swingDmg: '1d4', swingType: 'cor', swingAP: 2, swingPre: 3 },
-      { name: 'Maça Ferrada Pesada', weight: 2000, thrustDmg: '1d6', thrustType: 'esm', thrustAP: 4, thrustPre: 1, swingDmg: '1d8', swingType: 'esm', swingAP: 6, swingPre: 1 }
+      { name: 'Espada Reta Comum', weight: 1300, stars: 3, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 5, thrustPre: 1, swingDmg: '1d6', swingType: 'cor', swingAP: 6, swingPre: 0, resistance: 10, durability: 10 },
+      { name: 'Adaga de Duelo', weight: 400, stars: 3, reach: '0', thrustDmg: '1d4', thrustType: 'per', thrustAP: 4, thrustPre: 2, swingDmg: '1d4', swingType: 'cor', swingAP: 5, swingPre: 1, resistance: 8, durability: 8 },
+      { name: 'Machado de Batalha 1M', weight: 1650, stars: 3, reach: '2', thrustDmg: '1d4', thrustType: 'esm', thrustAP: 5, thrustPre: 0, swingDmg: '1d8', swingType: 'cor', swingAP: 7, swingPre: 0, resistance: 11, durability: 10 },
+      { name: 'Maça Ferrada', weight: 1850, stars: 3, reach: '1', thrustDmg: '1d4', thrustType: 'esm', thrustAP: 5, thrustPre: 0, swingDmg: '1d8', swingType: 'esm', swingAP: 7, swingPre: 0, resistance: 12, durability: 12 },
+      { name: 'Espada Longa Superior (5★)', weight: 1400, stars: 5, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 4, thrustPre: 2, swingDmg: '1d6', swingType: 'cor', swingAP: 6, swingPre: 0, resistance: 11, durability: 12 }
     ]
   },
   {
@@ -191,13 +200,14 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     defaultSlot: 'main_hand',
     allowedSlots: ['main_hand'],
     icon: Sword,
-    defaultWeight: 3200,
-    description: 'Montantes de guerra, machados pesados, alabardas e martelos',
+    defaultWeight: 3000,
+    description: 'Katanas, montantes, alabardas e martelos pesados calibrados no padrão V2',
     presetTemplates: [
-      { name: 'Espadão Montante Nobre', weight: 3200, thrustDmg: '1d10', thrustType: 'per', thrustAP: 5, thrustPre: 2, swingDmg: '2d6', swingType: 'cor', swingAP: 6, swingPre: 2 },
-      { name: 'Machado de Guerra de Duas Mãos', weight: 3800, thrustDmg: '1d8', thrustType: 'esm', thrustAP: 4, thrustPre: 1, swingDmg: '2d6+2', swingType: 'cor', swingAP: 7, swingPre: 1 },
-      { name: 'Alabarda com Ponta Reforçada', weight: 2900, thrustDmg: '1d10+1', thrustType: 'per', thrustAP: 6, thrustPre: 3, swingDmg: '1d10', swingType: 'cor', swingAP: 5, swingPre: 2 },
-      { name: 'Martelo de Guerra de Placas', weight: 3600, thrustDmg: '1d8', thrustType: 'esm', thrustAP: 5, thrustPre: 1, swingDmg: '2d6+1', swingType: 'esm', swingAP: 8, swingPre: 1 }
+      { name: 'Katana Comum', weight: 1150, stars: 3, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 5, thrustPre: 1, swingDmg: '1d6', swingType: 'cor', swingAP: 6, swingPre: 0, resistance: 10, durability: 10 },
+      { name: 'Katana Obra-Prima (7★)', weight: 1100, stars: 7, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 4, thrustPre: 2, swingDmg: '1d8', swingType: 'cor', swingAP: 5, swingPre: 1, resistance: 13, durability: 14 },
+      { name: 'Espadão Montante', weight: 3000, stars: 3, reach: '3', thrustDmg: '1d6', thrustType: 'per', thrustAP: 6, thrustPre: 0, swingDmg: '1d10', swingType: 'cor', swingAP: 8, swingPre: 0, resistance: 12, durability: 12 },
+      { name: 'Alabarda de Infantaria', weight: 2800, stars: 3, reach: '4', thrustDmg: '1d8', thrustType: 'per', thrustAP: 6, thrustPre: 1, swingDmg: '1d8', swingType: 'cor', swingAP: 7, swingPre: 0, resistance: 12, durability: 10 },
+      { name: 'Martelo de Guerra 2M', weight: 3400, stars: 3, reach: '3', thrustDmg: '1d6', thrustType: 'esm', thrustAP: 6, thrustPre: 0, swingDmg: '1d10', swingType: 'esm', swingAP: 8, swingPre: 0, resistance: 14, durability: 12 }
     ]
   },
   {
@@ -208,12 +218,13 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     defaultSlot: 'main_hand',
     allowedSlots: ['main_hand', 'off_hand'],
     icon: Target,
-    defaultWeight: 1400,
-    description: 'Arcos curtos de caça, arcos longos e bestas de repetição',
+    defaultWeight: 1350,
+    description: 'Arcos curtos, arcos longos, bestas e fundas calibradas no padrão V2',
     presetTemplates: [
-      { name: 'Arco Curto de Caça', weight: 900, thrustDmg: '1d6', thrustType: 'per', thrustAP: 3, thrustPre: 3, swingDmg: '1d4', swingType: 'esm', swingAP: 1, swingPre: 1 },
-      { name: 'Arco Longo Recurvo', weight: 1400, thrustDmg: '1d8+1', thrustType: 'per', thrustAP: 5, thrustPre: 4, swingDmg: '1d4', swingType: 'esm', swingAP: 1, swingPre: 1 },
-      { name: 'Besta Leve de Repetição', weight: 2400, thrustDmg: '1d8', thrustType: 'per', thrustAP: 6, thrustPre: 4, swingDmg: '1d4', swingType: 'esm', swingAP: 1, swingPre: 1 }
+      { name: 'Arco Curto de Caça', weight: 900, stars: 3, reach: '25m', thrustDmg: '1d6', thrustType: 'per', thrustAP: 5, thrustPre: 1, swingDmg: '1d4', swingType: 'esm', swingAP: 3, swingPre: 0, resistance: 6, durability: 8 },
+      { name: 'Arco Longo Recurvo', weight: 1350, stars: 3, reach: '45m', thrustDmg: '1d8', thrustType: 'per', thrustAP: 6, thrustPre: 1, swingDmg: '1d4', swingType: 'esm', swingAP: 4, swingPre: 0, resistance: 7, durability: 8 },
+      { name: 'Besta Leve de Campo', weight: 2300, stars: 3, reach: '35m', thrustDmg: '1d8', thrustType: 'per', thrustAP: 6, thrustPre: 2, swingDmg: '1d4', swingType: 'esm', swingAP: 4, swingPre: 0, resistance: 9, durability: 10 },
+      { name: 'Funda de Couro Trançado', weight: 250, stars: 3, reach: '15m', thrustDmg: '1d4', thrustType: 'esm', thrustAP: 4, thrustPre: 1, swingDmg: '1d4', swingType: 'esm', swingAP: 3, swingPre: 0, resistance: 6, durability: 8 }
     ]
   },
 
@@ -227,15 +238,16 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['off_hand'],
     icon: ShieldCheck,
     defaultWeight: 3000,
-    description: 'Broqueis de duelo, escudos de infantaria em aço e escudos torre',
+    description: 'Broqueis (2 AP), escudos médios (3 AP) e escudos grandes (4 AP)',
     presetTemplates: [
-      { name: 'Broquel Redondo Ágil', weight: 1200, slashing: 1, bludgeoning: 1, piercing: 1, coverage: 2, resistance: 2, durability: 6 },
-      { name: 'Escudo de Infantaria de Aço', weight: 3000, slashing: 2, bludgeoning: 2, piercing: 2, coverage: 3, resistance: 3, durability: 8 },
-      { name: 'Escudo Torre / Pavês Reforçado', weight: 6000, slashing: 3, bludgeoning: 3, piercing: 3, coverage: 5, resistance: 4, durability: 10 }
+      { name: 'Escudo Pequeno / Broquel', weight: 1200, stars: 3, slashing: 4, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 7, durability: 6, effects: 'Bloqueio 2 AP' },
+      { name: 'Escudo Médio de Infantaria', weight: 3000, stars: 3, slashing: 3, bludgeoning: 3, piercing: 3, coverage: 3, resistance: 10, durability: 8, effects: 'Bloqueio 3 AP' },
+      { name: 'Escudo Médio Superior (5★)', weight: 3000, stars: 5, slashing: 3, bludgeoning: 3, piercing: 3, coverage: 3, resistance: 13, durability: 12, effects: 'Bloqueio 2 AP (-1 AP)' },
+      { name: 'Escudo Grande / Pavês', weight: 5800, stars: 3, slashing: 2, bludgeoning: 2, piercing: 2, coverage: 4, resistance: 14, durability: 10, effects: 'Bloqueio 4 AP' }
     ]
   },
 
-  // 3. ARMADURAS CORPORAIS
+  // 3. ARMADURAS CORPORAIS (Divisores /N e Cobertura 0-5)
   {
     key: 'armadura_cabeca',
     label: 'Cabeça (Elmo / Capuz)',
@@ -245,11 +257,11 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['head'],
     icon: Crown,
     defaultWeight: 1800,
-    description: 'Elmos com visor de combate, coifas de malha e tiaras arcanas',
+    description: 'Elmos com visor (Cob 5), coifas de malha e capuzes acolchoados',
     presetTemplates: [
-      { name: 'Elmo Fechado com Visor', weight: 2200, slashing: 2, bludgeoning: 2, piercing: 2, coverage: 3, resistance: 3, durability: 6 },
-      { name: 'Coifa de Malha de Aço', weight: 1400, slashing: 1, bludgeoning: 1, piercing: 1, coverage: 2, resistance: 2, durability: 5 },
-      { name: 'Capuz de Couro Reforçado', weight: 500, slashing: 1, bludgeoning: 0, piercing: 0, coverage: 1, resistance: 1, durability: 4 }
+      { name: 'Elmo Fechado com Viseira', weight: 2200, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 5, resistance: 14, durability: 10 },
+      { name: 'Coifa de Malha de Aço', weight: 1400, stars: 3, slashing: 2, bludgeoning: 5, piercing: 4, coverage: 4, resistance: 10, durability: 8 },
+      { name: 'Capuz Acolchoado de Viagem', weight: 500, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 6, durability: 6 }
     ]
   },
   {
@@ -261,27 +273,27 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['shoulders'],
     icon: Shield,
     defaultWeight: 1500,
-    description: 'Hombreiras de placas articuladas e mantos com proteção de ombro',
+    description: 'Hombreiras de placas articuladas e mantos reforçados',
     presetTemplates: [
-      { name: 'Hombreiras de Placas de Aço', weight: 1600, slashing: 2, bludgeoning: 1, piercing: 1, coverage: 2, resistance: 2, durability: 5 },
-      { name: 'Manto de Guarda com Placas', weight: 900, slashing: 1, bludgeoning: 1, piercing: 0, coverage: 2, resistance: 1, durability: 4 }
+      { name: 'Hombreiras de Placas de Aço', weight: 1600, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 12, durability: 9 },
+      { name: 'Manto de Guarda Acolchoado', weight: 900, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 7, durability: 6 }
     ]
   },
   {
     key: 'armadura_peitoral',
-    label: 'Peitoral (Couraça / Cota / Túnica)',
+    label: 'Peitoral (Couraça / Cota / Gibão)',
     groupLabel: 'Armaduras',
     kind: 'armor',
     defaultSlot: 'chest',
     allowedSlots: ['chest'],
     icon: Shirt,
     defaultWeight: 6500,
-    description: 'Couraças de placas de aço, cotas de malha nobre e gibões de couro',
+    description: 'Proteção por divisor /N (/2 melhor, /5 pior) e Cobertura 0–5 por região',
     presetTemplates: [
-      { name: 'Couraça de Placas Completa', weight: 9000, slashing: 4, bludgeoning: 3, piercing: 3, coverage: 5, resistance: 4, durability: 12 },
-      { name: 'Cota de Malha de Aço Nobre', weight: 6500, slashing: 3, bludgeoning: 1, piercing: 2, coverage: 4, resistance: 3, durability: 10 },
-      { name: 'Gibão de Couro Fervido', weight: 3000, slashing: 2, bludgeoning: 1, piercing: 1, coverage: 3, resistance: 2, durability: 8 },
-      { name: 'Túnica Acolchoada Reforçada', weight: 1800, slashing: 1, bludgeoning: 2, piercing: 0, coverage: 3, resistance: 1, durability: 6 }
+      { name: 'Gibão Acolchoado', weight: 1800, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 8, durability: 6 },
+      { name: 'Cota de Malha Comum', weight: 6500, stars: 3, slashing: 2, bludgeoning: 5, piercing: 4, coverage: 4, resistance: 12, durability: 10 },
+      { name: 'Cota de Malha Superior (5★)', weight: 6500, stars: 5, slashing: 2, bludgeoning: 5, piercing: 3, coverage: 5, resistance: 15, durability: 10 },
+      { name: 'Couraça de Placas Fechadas', weight: 9000, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 5, resistance: 16, durability: 12, effects: 'Penalidade de Esquiva +1 AP' }
     ]
   },
   {
@@ -293,10 +305,10 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['wrist'],
     icon: ShieldCheck,
     defaultWeight: 600,
-    description: 'Braçadeiras de combate em aço e braceletes reforçados',
+    description: 'Braçadeiras de aço e guardas de antebraço em couro',
     presetTemplates: [
-      { name: 'Braçadeiras de Combate em Aço', weight: 800, slashing: 1, bludgeoning: 1, piercing: 1, coverage: 2, resistance: 2, durability: 4 },
-      { name: 'Braceletes de Couro Batido', weight: 300, slashing: 1, bludgeoning: 0, piercing: 0, coverage: 1, resistance: 1, durability: 3 }
+      { name: 'Braçadeiras de Placas de Aço', weight: 800, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 3, resistance: 11, durability: 8 },
+      { name: 'Braceletes de Couro Batido', weight: 300, stars: 3, slashing: 3, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 6, durability: 5 }
     ]
   },
   {
@@ -308,10 +320,10 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['hands'],
     icon: Package,
     defaultWeight: 900,
-    description: 'Manoplas de ferro articuladas e luvas de combate',
+    description: 'Manoplas articuladas de aço e luvas de couro reforçado',
     presetTemplates: [
-      { name: 'Manoplas de Ferro Articuladas', weight: 1100, slashing: 1, bludgeoning: 1, piercing: 1, coverage: 2, resistance: 2, durability: 4 },
-      { name: 'Luvas de Couro com Rebites', weight: 350, slashing: 1, bludgeoning: 0, piercing: 0, coverage: 1, resistance: 1, durability: 3 }
+      { name: 'Manoplas de Ferro Articuladas', weight: 1100, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 12, durability: 8 },
+      { name: 'Luvas de Couro com Rebites', weight: 350, stars: 3, slashing: 3, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 6, durability: 5 }
     ]
   },
   {
@@ -323,9 +335,9 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['waist'],
     icon: Layers,
     defaultWeight: 600,
-    description: 'Cintos de suporte de combate e faixas blindadas',
+    description: 'Cintos com faixas metálicas e bolsas laterais',
     presetTemplates: [
-      { name: 'Cinto Reforçado com Placas', weight: 600, slashing: 1, bludgeoning: 1, piercing: 0, coverage: 1, resistance: 1, durability: 4 }
+      { name: 'Cinto Reforçado com Placas', weight: 600, stars: 3, slashing: 3, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 8, durability: 6 }
     ]
   },
   {
@@ -337,11 +349,11 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['legs'],
     icon: Layers,
     defaultWeight: 3500,
-    description: 'Grevas de placas articuladas e perneiras de malha',
+    description: 'Grevas de placas, perneiras de malha e calças reforçadas',
     presetTemplates: [
-      { name: 'Grevas de Placas Articuladas', weight: 4500, slashing: 3, bludgeoning: 2, piercing: 2, coverage: 4, resistance: 3, durability: 8 },
-      { name: 'Perneiras de Malha de Aço', weight: 3000, slashing: 2, bludgeoning: 1, piercing: 1, coverage: 3, resistance: 2, durability: 6 },
-      { name: 'Calças de Couro com Reforços', weight: 1500, slashing: 1, bludgeoning: 1, piercing: 0, coverage: 2, resistance: 1, durability: 5 }
+      { name: 'Grevas de Placas Articuladas', weight: 4500, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 14, durability: 10 },
+      { name: 'Perneiras de Malha de Aço', weight: 3000, stars: 3, slashing: 2, bludgeoning: 5, piercing: 4, coverage: 4, resistance: 11, durability: 8 },
+      { name: 'Calças Acolchoadas de Caça', weight: 1500, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 7, durability: 6 }
     ]
   },
   {
@@ -353,10 +365,10 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['feet'],
     icon: Footprints,
     defaultWeight: 1500,
-    description: 'Botas de placa reforçadas e coturnos de marcha',
+    description: 'Sabatonas de placa e botas reforçadas de marcha',
     presetTemplates: [
-      { name: 'Botas de Placa Reforçada', weight: 2000, slashing: 2, bludgeoning: 1, piercing: 1, coverage: 2, resistance: 2, durability: 5 },
-      { name: 'Coturnos de Marcha com Biqueira', weight: 1200, slashing: 1, bludgeoning: 1, piercing: 0, coverage: 1, resistance: 1, durability: 4 }
+      { name: 'Botas de Placa Reforçada', weight: 2000, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 12, durability: 8 },
+      { name: 'Coturnos de Couro com Biqueira', weight: 1200, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 8, durability: 6 }
     ]
   },
 
@@ -370,10 +382,10 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['neck'],
     icon: Sparkles,
     defaultWeight: 50,
-    description: 'Amuletos sagrados, colares e talismãs encantados',
+    description: 'Amuletos sagrados, colares e talismãs',
     presetTemplates: [
-      { name: 'Amuleto de Proteção Arcana', weight: 50, effects: '+1 em Resistência contra feitiços elementais' },
-      { name: 'Colar da Coragem Ancestral', weight: 40, effects: '+1 no limiar de compostura e proteção contra pânico' }
+      { name: 'Talismã de Ferro Simples', weight: 50, stars: 3, effects: 'Item simbólico ou foco pessoal sem bônus mecânico (0 PA)' },
+      { name: 'Amuleto de Precisão Condicional (4★)', weight: 50, stars: 4, effects: '+1 Precisão em ataque específico sob gatilho ritual (3 PA) + utilidade pontual (1 PA)' }
     ]
   },
   {
@@ -385,10 +397,10 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['back'],
     icon: Shield,
     defaultWeight: 500,
-    description: 'Capas de viagem, mantos constelares e mantas de guarda',
+    description: 'Capas de viagem, mantos de camuflagem e vestes de proteção',
     presetTemplates: [
-      { name: 'Capa de Veludo Noturno', weight: 600, effects: 'Camuflagem em sombras e proteção contra vento gélido' },
-      { name: 'Manto de Seda Élfica', weight: 350, effects: 'Reduz ruídos em deslocamentos furtivos' }
+      { name: 'Capa de Lã Impermeável', weight: 650, stars: 3, effects: 'Proteção narrativa contra chuva e vento frio (0 PA)' },
+      { name: 'Manto Sombrio Pontual (4★)', weight: 400, stars: 4, effects: 'Propriedade utilitária pontual em furtividade noturna (3 PA)' }
     ]
   },
   {
@@ -400,10 +412,10 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['finger'],
     icon: CircleDot,
     defaultWeight: 30,
-    description: 'Anéis arcanos, alianças de clã e selos mágicos',
+    description: 'Anéis comuns, selos de clã e anéis arcanos',
     presetTemplates: [
-      { name: 'Anel de Prata Encantado', weight: 30, effects: '+2 pontos na reserva máxima de Mana de Foco' },
-      { name: 'Aliança de Sangue Guerreiro', weight: 25, effects: '+1 no dano de acertos críticos' }
+      { name: 'Anel Comum / Selo de Clã', weight: 30, stars: 3, effects: 'Identificação pessoal ou sinete diplomático (0 PA)' },
+      { name: 'Anel do Duelista (5★)', weight: 25, stars: 5, effects: '+1 Precisão em todos os ataques (8 PA) + utilidade pontual (1 PA)' }
     ]
   },
   {
@@ -415,10 +427,33 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     allowedSlots: ['trinket'],
     icon: Sparkle,
     defaultWeight: 100,
-    description: 'Relíquias sagradas, fetiches espirituais e instrumentos rituais',
+    description: 'Relíquias místicas, focos espirituais e implementos rituais',
     presetTemplates: [
-      { name: 'Relíquia Sagrada da Alvorada', weight: 150, effects: 'Canaliza luz mística e afasta criaturas sombrias' },
-      { name: 'Fetiche Rúnico de Ossos', weight: 80, effects: '+1 em testes de sintonia com Natureza Anima' }
+      { name: 'Fetiche Rúnico Comum', weight: 80, stars: 3, effects: 'Implemento ritual básico sem bônus numéricos (0 PA)' },
+      { name: 'Relíquia Inquebrável (8★)', weight: 150, stars: 8, effects: 'Indestrutibilidade Física (24 PA) + foco utilitário (4 PA)' }
+    ]
+  },
+
+  // 5. ETC / MISC (Consumíveis, Ferramentas, Suprimentos, Utilidades)
+  {
+    key: 'etc_misc',
+    label: 'ETC / Miscelânea',
+    groupLabel: 'ETC / MISC',
+    kind: 'general',
+    defaultSlot: 'waist',
+    allowedSlots: ['waist', 'back', 'trinket', 'off_hand', 'main_hand'],
+    icon: Wrench,
+    defaultWeight: 300,
+    description: 'Ferramentas, rações, poções, cordas, tochas e objetos utilitários diversos',
+    presetTemplates: [
+      { name: 'Kit de Primeiros Socorros', weight: 600, stars: 3, itemType: 'tool', effects: 'Ataduras limpas e antisséptico para estabilizar ferimentos' },
+      { name: 'Ferramentas de Ladrão / Gazuas', weight: 450, stars: 3, itemType: 'tool', effects: 'Chaves de tensão e gazuas para Segurança / Mecanismos' },
+      { name: 'Ração de Viagem & Cantil', weight: 800, stars: 3, itemType: 'supply', effects: 'Suprimentos para 1 dia de marcha' },
+      { name: 'Corda de Cânhamo 15m & Gancho', weight: 1800, stars: 3, itemType: 'misc', effects: 'Suporta até 180kg em escaladas e ancoragem' },
+      { name: 'Tocha / Lamparina a Óleo', weight: 400, stars: 3, itemType: 'supply', effects: 'Iluminação em raio de 6m' },
+      { name: 'Pedra de Amolar & Óleo', weight: 300, stars: 3, itemType: 'tool', effects: 'Manutenção básica de lâminas e prevenção de ferrugem' },
+      { name: 'Poção de Alívio Menor (4★)', weight: 250, stars: 4, itemType: 'consumable', effects: 'Uso único: alivia 1 ferimento simples ao ingerir' },
+      { name: 'Objeto / Selo / Relíquia Menor', weight: 150, stars: 3, itemType: 'valuable', effects: 'Selo de passagem, mapa ou item diverso' }
     ]
   }
 ];
@@ -588,7 +623,7 @@ export const InventoryManager: React.FC<Props> = ({
   onOpenCraftingGuide
 }) => {
   // Estados de navegação e filtros
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState<'all' | 'weapons' | 'armors' | 'projectiles' | 'accessories' | 'supplies'>('all');
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState<'all' | 'weapons' | 'armors' | 'projectiles' | 'accessories' | 'supplies' | 'misc'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [bagViewMode, setBagViewMode] = useState<'grid' | 'list'>('grid');
   const [sortOption, setSortOption] = useState<'default' | 'name' | 'rarity' | 'weight'>('default');
@@ -596,6 +631,15 @@ export const InventoryManager: React.FC<Props> = ({
   // Hover & Tooltip flutuante de alta precisão
   const [hoveredTooltip, setHoveredTooltip] = useState<HoveredTooltipState>(null);
   const [selectedItem, setSelectedItem] = useState<AnyItem | null>(null);
+
+  // Estado para modal de confirmação de ações destrutivas
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    itemName?: string;
+    message: React.ReactNode;
+    confirmLabel?: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   // Estados do Armazém & Depósito de Itens
   const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
@@ -638,15 +682,30 @@ export const InventoryManager: React.FC<Props> = ({
     persistStorageLocations(updated.length > 0 ? updated : ['Carroça']);
   };
 
+  const requestRemoveStorageLocation = (locToRemove: string) => {
+    setConfirmDialog({
+      title: 'Remover Local Salvo',
+      itemName: locToRemove,
+      message: (
+        <>
+          Deseja remover <strong className="text-amber-300">{locToRemove}</strong> da lista de sugestões de armazenamento?
+        </>
+      ),
+      confirmLabel: 'Remover Local',
+      onConfirm: () => removeStorageLocation(locToRemove),
+    });
+  };
+
   // Modal para escolher item a equipar em um slot do Paperdoll
   const [slotPickerTarget, setSlotPickerTarget] = useState<EquipmentSlot | null>(null);
 
   // Modal de Consulta Rápida de PA e Orçamentos
   const [showPaQuickTable, setShowPaQuickTable] = useState(false);
 
-  // Modal de Adicionar Novo Item
+  // Modal de Adicionar Novo Item (Ponto Zero V2 = 3★ Comum, 0 PA)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newCategory, setNewCategory] = useState<'general' | 'weapon' | 'armor' | 'projectile' | 'accessory'>('general');
+  const [newGeneralItemType, setNewGeneralItemType] = useState<GeneralItem['itemType']>('supply');
   const [newItemName, setNewItemName] = useState('');
   const [newItemSlot, setNewItemSlot] = useState<EquipmentSlot>('chest');
   const [newItemWeight, setNewItemWeight] = useState(1000);
@@ -655,33 +714,33 @@ export const InventoryManager: React.FC<Props> = ({
   const [newItemQuantity, setNewItemQuantity] = useState(1);
   const [newItemExtras, setNewItemExtras] = useState('');
   const [newItemDesc, setNewItemDesc] = useState('');
-  const [newItemStars, setNewItemStars] = useState<number>(1);
+  const [newItemStars, setNewItemStars] = useState<number>(3);
   const [newItemPaSpent, setNewItemPaSpent] = useState<number>(0);
 
-  // Estados específicos de arma / armadura / projétil
-  const [weaponThrustDmg, setWeaponThrustDmg] = useState('1d8');
+  // Estados específicos de arma / armadura / projétil (padrão 3★ V2)
+  const [weaponThrustDmg, setWeaponThrustDmg] = useState('1d4');
   const [weaponThrustType, setWeaponThrustType] = useState('per');
-  const [weaponThrustAP, setWeaponThrustAP] = useState(4);
-  const [weaponThrustPre, setWeaponThrustPre] = useState(2);
+  const [weaponThrustAP, setWeaponThrustAP] = useState(5);
+  const [weaponThrustPre, setWeaponThrustPre] = useState(1);
   const [weaponSwingDmg, setWeaponSwingDmg] = useState('1d6');
   const [weaponSwingType, setWeaponSwingType] = useState('cor');
-  const [weaponSwingAP, setWeaponSwingAP] = useState(5);
-  const [weaponSwingPre, setWeaponSwingPre] = useState(1);
-  const [weaponReach, setWeaponReach] = useState('Corpo a Corpo');
+  const [weaponSwingAP, setWeaponSwingAP] = useState(6);
+  const [weaponSwingPre, setWeaponSwingPre] = useState(0);
+  const [weaponReach, setWeaponReach] = useState('2');
   const [weaponResistance, setWeaponResistance] = useState(10);
   const [weaponDurability, setWeaponDurability] = useState(10);
 
-  const [armorSlashing, setArmorSlashing] = useState(2);
-  const [armorBludgeoning, setArmorBludgeoning] = useState(2);
-  const [armorPiercing, setArmorPiercing] = useState(2);
-  const [armorCoverage, setArmorCoverage] = useState(8);
-  const [armorResistance, setArmorResistance] = useState(15);
+  const [armorSlashing, setArmorSlashing] = useState(3);
+  const [armorBludgeoning, setArmorBludgeoning] = useState(3);
+  const [armorPiercing, setArmorPiercing] = useState(4);
+  const [armorCoverage, setArmorCoverage] = useState(2);
+  const [armorResistance, setArmorResistance] = useState(10);
   const [armorDurability, setArmorDurability] = useState(8);
 
-  const [projDmg, setProjDmg] = useState('1d8');
-  const [projType, setProjType] = useState('cor');
+  const [projDmg, setProjDmg] = useState('1d6');
+  const [projType, setProjType] = useState('per');
   const [projAP, setProjAP] = useState(5);
-  const [projPre, setProjPre] = useState(3);
+  const [projPre, setProjPre] = useState(1);
 
   // Modal de Edição de Item Existente
   const [editingItem, setEditingItem] = useState<AnyItem | null>(null);
@@ -875,7 +934,16 @@ export const InventoryManager: React.FC<Props> = ({
       if (activeCategoryFilter === 'armors' && item.category !== 'armor') return false;
       if (activeCategoryFilter === 'projectiles' && item.category !== 'projectile') return false;
       if (activeCategoryFilter === 'accessories' && item.category !== 'accessory') return false;
-      if (activeCategoryFilter === 'supplies' && item.category !== 'general') return false;
+      if (activeCategoryFilter === 'supplies') {
+        if (item.category !== 'general') return false;
+        const isMiscType = item.itemType === 'misc' || item.itemType === 'tool' || item.itemType === 'valuable';
+        if (isMiscType) return false;
+      }
+      if (activeCategoryFilter === 'misc') {
+        if (item.category !== 'general') return false;
+        const isMiscType = item.itemType === 'misc' || item.itemType === 'tool' || item.itemType === 'valuable';
+        if (!isMiscType) return false;
+      }
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -1138,6 +1206,20 @@ export const InventoryManager: React.FC<Props> = ({
     }
   };
 
+  const requestDeleteItem = (item: AnyItem) => {
+    setConfirmDialog({
+      title: 'Excluir Equipamento / Item',
+      itemName: item.name,
+      message: (
+        <>
+          Tem certeza que deseja excluir permanentemente <strong className="text-rose-300">{item.name}</strong> do inventário? Esta ação não pode ser desfeita.
+        </>
+      ),
+      confirmLabel: 'Excluir Item',
+      onConfirm: () => deleteItem(item),
+    });
+  };
+
   const adjustQuantity = (item: AnyItem, delta: number) => {
     onUpdateInventory(prev => {
       if (item.category === 'general') {
@@ -1313,6 +1395,9 @@ export const InventoryManager: React.FC<Props> = ({
     setNewCategory(cat.kind);
     setNewItemSlot(cat.defaultSlot);
     setNewItemWeight(cat.defaultWeight);
+    if (cat.kind === 'general') {
+      setNewGeneralItemType('misc');
+    }
     if (cat.presetTemplates.length > 0) {
       applyPresetTemplate(cat.presetTemplates[0]);
     }
@@ -1321,6 +1406,11 @@ export const InventoryManager: React.FC<Props> = ({
   const applyPresetTemplate = (preset: typeof EQUIPMENT_CATEGORIES[0]['presetTemplates'][0]) => {
     setNewItemName(preset.name);
     setNewItemWeight(preset.weight);
+    const presetStars = preset.stars ?? 3;
+    setNewItemStars(presetStars);
+    setNewItemPaSpent(getItemCraftingBudget(presetStars).pa);
+    if (preset.itemType) setNewGeneralItemType(preset.itemType);
+    if (preset.reach) setWeaponReach(preset.reach);
     if (preset.thrustDmg) setWeaponThrustDmg(preset.thrustDmg);
     if (preset.thrustType) setWeaponThrustType(preset.thrustType);
     if (preset.thrustAP !== undefined) setWeaponThrustAP(preset.thrustAP);
@@ -1333,9 +1423,15 @@ export const InventoryManager: React.FC<Props> = ({
     if (preset.bludgeoning !== undefined) setArmorBludgeoning(preset.bludgeoning);
     if (preset.piercing !== undefined) setArmorPiercing(preset.piercing);
     if (preset.coverage !== undefined) setArmorCoverage(preset.coverage);
-    if (preset.resistance !== undefined) setArmorResistance(preset.resistance);
-    if (preset.durability !== undefined) setArmorDurability(preset.durability);
-    if (preset.effects) setNewItemExtras(preset.effects);
+    if (preset.resistance !== undefined) {
+      setWeaponResistance(preset.resistance);
+      setArmorResistance(preset.resistance);
+    }
+    if (preset.durability !== undefined) {
+      setWeaponDurability(preset.durability);
+      setArmorDurability(preset.durability);
+    }
+    setNewItemExtras(preset.effects || '');
   };
 
   // ---------------------------------------------------------------------------
@@ -1546,7 +1642,7 @@ export const InventoryManager: React.FC<Props> = ({
         id,
         name: newItemName.trim(),
         category: 'general',
-        itemType: 'supply',
+        itemType: newGeneralItemType || 'misc',
         quantity: Math.max(1, Number(newItemQuantity) || 1),
         weight: Number(newItemWeight) || 0,
         equipped: newItemEquipped,
@@ -1569,7 +1665,9 @@ export const InventoryManager: React.FC<Props> = ({
     setNewItemName('');
     setNewItemExtras('');
     setNewItemDesc('');
-    setNewItemStars(1);
+    setNewItemStars(3);
+    setNewItemPaSpent(0);
+    setNewItemQuantity(1);
     setIsAddModalOpen(false);
   };
 
@@ -1623,7 +1721,7 @@ export const InventoryManager: React.FC<Props> = ({
           className="w-full h-1 rounded-full mb-1" 
           style={{ 
             backgroundColor: rarity.color, 
-            boxShadow: (rarity.label === 'Comum' || rarity.label === 'Incomum' || rarity.label === 'Pobre') ? 'none' : `0 0 10px ${rarity.color}` 
+            boxShadow: rarity.stars <= 2 ? 'none' : `0 0 10px ${rarity.color}` 
           }} 
         />
 
@@ -1636,7 +1734,7 @@ export const InventoryManager: React.FC<Props> = ({
                 color: rarity.color,
                 borderColor: `${rarity.color}80`,
                 backgroundColor: `${rarity.color}15`,
-                boxShadow: (rarity.label === 'Comum' || rarity.label === 'Incomum' || rarity.label === 'Pobre') ? 'none' : `0 0 8px ${rarity.color}30`
+                boxShadow: rarity.stars <= 2 ? 'none' : `0 0 8px ${rarity.color}30`
               }}
             >
               {rarity.label}
@@ -2025,7 +2123,7 @@ export const InventoryManager: React.FC<Props> = ({
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    deleteItem(item);
+                    requestDeleteItem(item);
                   }}
                   className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition-all cursor-pointer"
                   title="Excluir Item do Personagem"
@@ -2296,12 +2394,13 @@ export const InventoryManager: React.FC<Props> = ({
           {/* LINHA 1: Tags de Categorias com Ícones Apenas (Expandindo ao Selecionar) */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-none border-b border-white/5">
             {[
-              { id: 'all' as const, label: 'Todos', count: allItems.length, icon: Package, activeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-              { id: 'weapons' as const, label: 'Armas', count: weapons.length, icon: Sword, activeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-              { id: 'armors' as const, label: 'Armaduras', count: armors.length, icon: Shield, activeCls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' },
-              { id: 'projectiles' as const, label: 'Projéteis', count: projectiles.length, icon: Target, activeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
-              { id: 'accessories' as const, label: 'Acessórios', count: accessories.length, icon: Sparkles, activeCls: 'bg-violet-500/20 text-violet-300 border-violet-500/40' },
-              { id: 'supplies' as const, label: 'Suprimentos', count: generalItems.length, icon: FlaskConical, activeCls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' }
+              { id: 'all' as const, label: 'Todos', count: allItems.filter(i => !i.stored).length, icon: Package, activeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+              { id: 'weapons' as const, label: 'Armas', count: weapons.filter(i => !i.stored).length, icon: Sword, activeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+              { id: 'armors' as const, label: 'Armaduras', count: armors.filter(i => !i.stored).length, icon: Shield, activeCls: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' },
+              { id: 'projectiles' as const, label: 'Projéteis', count: projectiles.filter(i => !i.stored).length, icon: Target, activeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+              { id: 'accessories' as const, label: 'Acessórios', count: accessories.filter(i => !i.stored).length, icon: Sparkles, activeCls: 'bg-violet-500/20 text-violet-300 border-violet-500/40' },
+              { id: 'supplies' as const, label: 'Suprimentos', count: generalItems.filter(i => !i.stored && i.itemType !== 'misc' && i.itemType !== 'tool' && i.itemType !== 'valuable').length, icon: FlaskConical, activeCls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+              { id: 'misc' as const, label: 'ETC / MISC', count: generalItems.filter(i => !i.stored && (i.itemType === 'misc' || i.itemType === 'tool' || i.itemType === 'valuable')).length, icon: Wrench, activeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
             ].map(tab => {
               const isSelected = activeCategoryFilter === tab.id;
               const IconComp = tab.icon;
@@ -2598,7 +2697,7 @@ export const InventoryManager: React.FC<Props> = ({
             className="bg-[#0b0817] border-2 rounded-3xl p-5 sm:p-6 shadow-2xl max-w-md w-full animate-in zoom-in-95 duration-200 relative max-h-[90vh] overflow-y-auto"
             style={{
               borderColor: getItemRarity(selectedItem).color,
-              boxShadow: (getItemRarity(selectedItem).label === 'Comum' || getItemRarity(selectedItem).label === 'Incomum' || getItemRarity(selectedItem).label === 'Pobre')
+              boxShadow: getItemRarity(selectedItem).stars <= 2
                 ? '0 20px 50px rgba(0,0,0,0.95)'
                 : `0 20px 50px rgba(0,0,0,0.95), 0 0 30px ${getItemRarity(selectedItem).color}50`
             }}
@@ -2611,7 +2710,7 @@ export const InventoryManager: React.FC<Props> = ({
               </div>
               <button 
                 onClick={() => setSelectedItem(null)}
-                className="text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="text-white/40 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -2638,7 +2737,7 @@ export const InventoryManager: React.FC<Props> = ({
               ? getItemRarity(hoveredTooltip.item).color 
               : 'rgba(245, 158, 11, 0.8)',
             boxShadow: hoveredTooltip.type === 'item'
-              ? ((getItemRarity(hoveredTooltip.item).label === 'Comum' || getItemRarity(hoveredTooltip.item).label === 'Incomum' || getItemRarity(hoveredTooltip.item).label === 'Pobre')
+              ? (getItemRarity(hoveredTooltip.item).stars <= 2
                   ? '0 20px 48px rgba(0,0,0,0.95)'
                   : `0 20px 48px rgba(0,0,0,0.95), 0 0 24px ${getItemRarity(hoveredTooltip.item).color}70, inset 0 0 16px ${getItemRarity(hoveredTooltip.item).color}15`)
               : '0 20px 48px rgba(0,0,0,0.85), 0 0 16px rgba(245,158,11,0.3)'
@@ -2818,18 +2917,18 @@ export const InventoryManager: React.FC<Props> = ({
                     </button>
                   </div>
 
-                  {/* Input de Pontos de Aprimoramento (PA) */}
+                  {/* Input de Pontos de Aprimoramento (PA) — Ponto Zero: 3★ Comum = 0 PA */}
                   <div className="flex flex-col gap-1.5 bg-black/50 border border-white/10 rounded-xl p-2.5 relative z-10">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] text-white/70 font-medium">
-                        Pontos de Aprimoramento (PA) Investidos:
+                        Saldo Líquido de PA (Ponto Zero = 3★):
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             const cur = Number(newItemPaSpent) || 0;
-                            const next = Math.max(0, cur - 1);
+                            const next = Math.max(-10, cur - 1);
                             setNewItemPaSpent(next);
                             const res = resolveItemRarityByPA(next);
                             setNewItemStars(res.stars);
@@ -2838,13 +2937,12 @@ export const InventoryManager: React.FC<Props> = ({
                         >
                           -
                         </button>
-                        <input
-                          type="number"
-                          min="0"
-                          max="50"
+                        <NumericInput
+                          min={-10}
+                          max={50}
+                          allowNegative
                           value={newItemPaSpent}
-                          onChange={(e) => {
-                            const val = Math.max(0, Number(e.target.value) || 0);
+                          onChange={(val) => {
                             setNewItemPaSpent(val);
                             const res = resolveItemRarityByPA(val);
                             setNewItemStars(res.stars);
@@ -2870,11 +2968,12 @@ export const InventoryManager: React.FC<Props> = ({
                     {/* Orçamento e Teto do Nível Calculado */}
                     {(() => {
                       const budget = getItemCraftingBudget(newItemStars);
+                      const maxReturn = getMaxDrawbackPAReturn(newItemStars);
                       return (
-                        <div className="flex items-center justify-between text-[10px] font-mono pt-1.5 border-t border-white/10 text-white/60">
-                          <span>Orçamento do Nível: <strong className="text-amber-300">{budget.pa} PA</strong></span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono pt-1.5 border-t border-white/10 text-white/60">
+                          <span>Orçamento: <strong className="text-amber-300">{budget.pa > 0 ? `+${budget.pa}` : budget.pa} PA</strong></span>
                           <span>Teto Red. AP: <strong className="text-cyan-300">{budget.tetos.reducao_ap === 0 ? '0' : `${budget.tetos.reducao_ap} AP`}</strong></span>
-                          <span>Teto Precisão: <strong className="text-emerald-300">+{budget.tetos.precisao}</strong></span>
+                          <span>{budget.pa > 3 ? 'Teto Créditos:' : 'Defeitos:'} <strong className="text-emerald-300">{budget.pa > 0 ? `até -${maxReturn} PA` : budget.pa < 0 ? `${budget.pa} PA` : '0 PA'}</strong></span>
                         </div>
                       );
                     })()}
@@ -2898,10 +2997,10 @@ export const InventoryManager: React.FC<Props> = ({
                               ? `${r.bgGlow} ${r.border} ${r.text} shadow-sm ring-1 ring-amber-400/60 scale-105`
                               : 'bg-white/[0.02] border-white/5 text-white/40 hover:text-white hover:bg-white/5'
                           }`}
-                          title={`${r.starSymbol} ${r.name} (${budget.pa} PA): ${r.description}`}
+                          title={`${r.starSymbol} ${r.name} (${budget.pa > 0 ? `+${budget.pa}` : budget.pa} PA): ${r.description}`}
                         >
                           <span className="font-mono font-bold text-[11px]">{r.starSymbol}</span>
-                          <span className="text-[9px] font-mono text-white/50">{budget.pa}PA</span>
+                          <span className="text-[9px] font-mono text-white/50">{budget.pa > 0 ? `+${budget.pa}` : budget.pa}PA</span>
                         </button>
                       );
                     })}
@@ -2990,10 +3089,10 @@ export const InventoryManager: React.FC<Props> = ({
 
                   <div className="flex flex-col gap-1">
                     <label className="text-[11px] font-bold text-white/60">Peso (gramas)</label>
-                    <input
-                      type="number"
+                    <NumericInput
+                      min={0}
                       value={newItemWeight}
-                      onChange={(e) => setNewItemWeight(Number(e.target.value))}
+                      onChange={(val) => setNewItemWeight(val)}
                       className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-200 font-mono focus:outline-none"
                     />
                     <div className="flex gap-1 mt-1">
@@ -3081,20 +3180,20 @@ export const InventoryManager: React.FC<Props> = ({
                                 </select>
                               </div>
                               <div>
-                                <span className="text-[9px] text-white/40">Penetração (AP)</span>
-                                <input
-                                  type="number"
+                                <span className="text-[9px] text-white/40">Custo (AP)</span>
+                                <NumericInput
+                                  min={1}
                                   value={weaponThrustAP}
-                                  onChange={(e) => setWeaponThrustAP(Number(e.target.value))}
+                                  onChange={(val) => setWeaponThrustAP(val)}
                                   className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs"
                                 />
                               </div>
                               <div>
                                 <span className="text-[9px] text-white/40">Precisão</span>
-                                <input
-                                  type="number"
+                                <NumericInput
+                                  allowNegative
                                   value={weaponThrustPre}
-                                  onChange={(e) => setWeaponThrustPre(Number(e.target.value))}
+                                  onChange={(val) => setWeaponThrustPre(val)}
                                   className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-emerald-300 text-xs"
                                 />
                               </div>
@@ -3126,20 +3225,20 @@ export const InventoryManager: React.FC<Props> = ({
                                 </select>
                               </div>
                               <div>
-                                <span className="text-[9px] text-white/40">Penetração (AP)</span>
-                                <input
-                                  type="number"
+                                <span className="text-[9px] text-white/40">Custo (AP)</span>
+                                <NumericInput
+                                  min={1}
                                   value={weaponSwingAP}
-                                  onChange={(e) => setWeaponSwingAP(Number(e.target.value))}
+                                  onChange={(val) => setWeaponSwingAP(val)}
                                   className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs"
                                 />
                               </div>
                               <div>
                                 <span className="text-[9px] text-white/40">Precisão</span>
-                                <input
-                                  type="number"
+                                <NumericInput
+                                  allowNegative
                                   value={weaponSwingPre}
-                                  onChange={(e) => setWeaponSwingPre(Number(e.target.value))}
+                                  onChange={(val) => setWeaponSwingPre(val)}
                                   className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-emerald-300 text-xs"
                                 />
                               </div>
@@ -3155,25 +3254,25 @@ export const InventoryManager: React.FC<Props> = ({
                               type="text"
                               value={weaponReach}
                               onChange={(e) => setWeaponReach(e.target.value)}
-                              placeholder="Ex: Corpo a Corpo, 2m..."
+                              placeholder="Ex: 0, 2, 25m..."
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-amber-300 text-xs"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] text-white/50 uppercase font-semibold">Resistência</span>
-                            <input
-                              type="number"
+                            <NumericInput
+                              min={0}
                               value={weaponResistance}
-                              onChange={(e) => setWeaponResistance(Number(e.target.value))}
+                              onChange={(val) => setWeaponResistance(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-emerald-300 text-xs"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] text-white/50 uppercase font-semibold">Durabilidade</span>
-                            <input
-                              type="number"
+                            <NumericInput
+                              min={0}
                               value={weaponDurability}
-                              onChange={(e) => setWeaponDurability(Number(e.target.value))}
+                              onChange={(val) => setWeaponDurability(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs"
                             />
                           </div>
@@ -3186,63 +3285,112 @@ export const InventoryManager: React.FC<Props> = ({
                     return (
                       <div className="flex flex-col gap-2.5 bg-cyan-500/[0.04] border border-cyan-500/20 rounded-2xl p-3">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                          Defesas e Proteções (Armadura / Escudo)
+                          Defesas e Proteções (Divisor /N & Cobertura 0–5)
                         </span>
                         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[9px] text-white/40 uppercase">Corte</span>
-                            <input
-                              type="number"
+                            <span className="text-[9px] text-white/40 uppercase">Corte (/N)</span>
+                            <NumericInput
+                              min={0}
+                              max={5}
                               value={armorSlashing}
-                              onChange={(e) => setArmorSlashing(Number(e.target.value))}
+                              onChange={(val) => setArmorSlashing(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[9px] text-white/40 uppercase">Esmag.</span>
-                            <input
-                              type="number"
+                            <span className="text-[9px] text-white/40 uppercase">Esmag. (/N)</span>
+                            <NumericInput
+                              min={0}
+                              max={5}
                               value={armorBludgeoning}
-                              onChange={(e) => setArmorBludgeoning(Number(e.target.value))}
+                              onChange={(val) => setArmorBludgeoning(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[9px] text-white/40 uppercase">Perf.</span>
-                            <input
-                              type="number"
+                            <span className="text-[9px] text-white/40 uppercase">Perf. (/N)</span>
+                            <NumericInput
+                              min={0}
+                              max={5}
                               value={armorPiercing}
-                              onChange={(e) => setArmorPiercing(Number(e.target.value))}
+                              onChange={(val) => setArmorPiercing(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[9px] text-white/40 uppercase">Cob.</span>
-                            <input
-                              type="number"
+                            <span className="text-[9px] text-white/40 uppercase">Cob. (0-5)</span>
+                            <NumericInput
+                              min={0}
+                              max={5}
                               value={armorCoverage}
-                              onChange={(e) => setArmorCoverage(Number(e.target.value))}
+                              onChange={(val) => setArmorCoverage(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-amber-300 text-xs"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] text-white/40 uppercase">Res.</span>
-                            <input
-                              type="number"
+                            <NumericInput
+                              min={0}
                               value={armorResistance}
-                              onChange={(e) => setArmorResistance(Number(e.target.value))}
+                              onChange={(val) => setArmorResistance(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-emerald-300 text-xs"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
                             <span className="text-[9px] text-white/40 uppercase">Durab.</span>
-                            <input
-                              type="number"
+                            <NumericInput
+                              min={0}
                               value={armorDurability}
-                              onChange={(e) => setArmorDurability(Number(e.target.value))}
+                              onChange={(val) => setArmorDurability(val)}
                               className="bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-slate-300 text-xs"
                             />
                           </div>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (kind === 'general') {
+                    return (
+                      <div className="flex flex-col gap-2.5 bg-sky-500/[0.04] border border-sky-500/20 rounded-2xl p-3">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                          Propriedades de Item Geral / ETC / Miscelânea
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[9px] text-white/50 uppercase font-semibold">Classificação</label>
+                            <select
+                              value={newGeneralItemType || 'misc'}
+                              onChange={(e) => setNewGeneralItemType(e.target.value as GeneralItem['itemType'])}
+                              className="bg-black/60 border border-white/10 rounded-xl p-2 text-slate-200 text-xs focus:outline-none cursor-pointer"
+                            >
+                              <option value="misc">ETC / Miscelânea</option>
+                              <option value="tool">Ferramenta / Kit</option>
+                              <option value="supply">Suprimento</option>
+                              <option value="consumable">Consumível / Poção</option>
+                              <option value="valuable">Valioso / Tesouro</option>
+                            </select>
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[9px] text-white/50 uppercase font-semibold">Quantidade</label>
+                            <NumericInput
+                              min={1}
+                              value={newItemQuantity}
+                              onChange={(val) => setNewItemQuantity(val)}
+                              className="bg-black/60 border border-white/10 rounded-xl p-2 text-center font-mono font-bold text-sky-300 text-xs focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9px] text-white/50 uppercase font-semibold">Efeito / Utilidade</span>
+                          <input
+                            type="text"
+                            value={newItemExtras}
+                            onChange={(e) => setNewItemExtras(e.target.value)}
+                            placeholder="Ex: Usos, cargas, regra utilitária..."
+                            className="bg-black/60 border border-white/10 rounded-xl p-2 text-slate-200 focus:outline-none"
+                          />
                         </div>
                       </div>
                     );
@@ -3333,17 +3481,17 @@ export const InventoryManager: React.FC<Props> = ({
             {/* Body */}
             <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex flex-col gap-4">
               <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3 text-amber-200 text-[11px] leading-relaxed">
-                <strong>Regra Fundamental:</strong> O poder bruto de um item é medido em <strong>PA (Pontos de Aprimoramento)</strong>. O chassi base de uma arma deve sempre ter saldo exato de 0 PA (vantagens compensadas por desvantagens). O investimento de PA determina os tetos máximos permitidos para o item.
+                <strong>Sistema Bruxo V2.0 (Ponto Zero = 3★):</strong> O item <strong>3★ Comum</strong> vale <strong>0 PA</strong> e representa o arquétipo base da categoria. Qualidades inferiores (<strong>1★ = -4 PA</strong>, <strong>2★ = -2 PA</strong>) exigem defeitos reais, e qualidades superiores (<strong>4★ = +4 PA</strong> até <strong>9★ = +40 PA</strong>) compram melhorias com custo marginal progressivo.
               </div>
 
               {/* Tabela dos 9 Níveis */}
               <div className="border border-white/10 rounded-2xl overflow-hidden bg-black/40">
                 <div className="grid grid-cols-6 gap-2 p-2.5 bg-white/5 border-b border-white/10 font-bold text-[10px] text-white/60 uppercase tracking-wider">
-                  <span className="col-span-2">Raridade & Nível</span>
-                  <span className="text-center">Orçamento</span>
+                  <span className="col-span-2">Qualidade & Nível</span>
+                  <span className="text-center">Saldo PA</span>
                   <span className="text-center">Red. AP</span>
                   <span className="text-center">Precisão</span>
-                  <span className="text-center">Dano Fixo</span>
+                  <span className="text-center">Dano / Dado</span>
                 </div>
 
                 <div className="divide-y divide-white/5 text-[11px] font-mono">
@@ -3370,19 +3518,19 @@ export const InventoryManager: React.FC<Props> = ({
                         </div>
 
                         <div className="text-center font-bold text-amber-300">
-                          {budget.pa} PA
+                          {budget.pa > 0 ? `+${budget.pa}` : budget.pa} PA
                         </div>
 
                         <div className="text-center text-cyan-300">
-                          {budget.tetos.reducao_ap === 0 ? '-' : `${budget.tetos.reducao_ap} AP`}
+                          {budget.tetos.reducao_ap === 0 ? '—' : `${budget.tetos.reducao_ap} AP`}
                         </div>
 
                         <div className="text-center text-emerald-300">
-                          {budget.tetos.precisao === 0 ? '-' : `+${budget.tetos.precisao}`}
+                          {budget.tetos.precisao === 0 ? '—' : `+${budget.tetos.precisao}`}
                         </div>
 
                         <div className="text-center text-rose-300 text-[10px]">
-                          {budget.tetos.dano_fixo === 0 ? '-' : budget.tetos.dano_fixo}
+                          {budget.tetos.dano_fixo === 0 ? '—' : `+${budget.tetos.dano_fixo}`}
                         </div>
                       </div>
                     );
@@ -3390,23 +3538,31 @@ export const InventoryManager: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* Limites Globais */}
+              {/* Custos Marginais V2 Rápidos */}
+              <div className="bg-black/40 border border-white/10 rounded-2xl p-3 text-[10px] font-mono text-white/70 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div><strong className="text-cyan-300">-1 AP Ataque:</strong> 4 / +5 / +6 PA (acum. 4 / 9 / 15)</div>
+                <div><strong className="text-emerald-300">+1 Precisão / +1 Dado:</strong> 3 / +4 / +5 PA</div>
+                <div><strong className="text-amber-300">+1 Cobertura (0–5):</strong> 3 / +5 PA por região</div>
+                <div><strong className="text-sky-300">Proteção /5→/4→/3→/2:</strong> +2 / +3 / +5 PA</div>
+              </div>
+
+              {/* Limites Globais V2 */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[10px] font-mono">
                 <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">Precisão Fixa Máx</span>
-                  <strong className="text-emerald-300 text-xs">+5</strong>
+                  <span className="text-white/40 block">AP Mín. Ataque</span>
+                  <strong className="text-emerald-300 text-xs">{GLOBAL_ABSOLUTE_LIMITS.ap_minimo_absoluto} AP</strong>
                 </div>
                 <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">Alcance Máximo</span>
-                  <strong className="text-sky-300 text-xs">4</strong>
+                  <span className="text-white/40 block">AP Mín. Defesa</span>
+                  <strong className="text-sky-300 text-xs">{GLOBAL_ABSOLUTE_LIMITS.bloqueio_ap_minimo} AP</strong>
                 </div>
                 <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">Redução AP Máx</span>
-                  <strong className="text-cyan-300 text-xs">-3 AP</strong>
+                  <span className="text-white/40 block">Cobertura Máx.</span>
+                  <strong className="text-cyan-300 text-xs">0 a {GLOBAL_ABSOLUTE_LIMITS.cobertura_maxima}</strong>
                 </div>
                 <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">AP Mínimo Humano</span>
-                  <strong className="text-amber-300 text-xs">2 AP</strong>
+                  <span className="text-white/40 block">Proteção /N</span>
+                  <strong className="text-amber-300 text-xs">/{GLOBAL_ABSOLUTE_LIMITS.protecao_pior_divisor} a /{GLOBAL_ABSOLUTE_LIMITS.protecao_melhor_divisor}</strong>
                 </div>
               </div>
             </div>
@@ -3729,23 +3885,39 @@ export const InventoryManager: React.FC<Props> = ({
 
                 <div className="flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Peso (em gramas)</label>
-                  <input
-                    type="number"
+                  <NumericInput
+                    min={0}
                     value={editingItem.weight || 0}
-                    onChange={(e) => setEditingItem({ ...editingItem, weight: Number(e.target.value) })}
+                    onChange={(val) => setEditingItem({ ...editingItem, weight: val })}
                     className="bg-black/40 border border-white/10 rounded-xl p-2.5 text-slate-200 font-mono focus:outline-none"
                   />
                 </div>
               </div>
 
+              {editingItem.category === 'general' && (
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-bold text-white/60">Classificação (ETC / Suprimentos)</label>
+                  <select
+                    value={editingItem.itemType || 'misc'}
+                    onChange={(e) => setEditingItem({ ...editingItem, itemType: e.target.value as GeneralItem['itemType'] })}
+                    className="bg-black/40 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none cursor-pointer"
+                  >
+                    <option value="misc">ETC / Miscelânea</option>
+                    <option value="tool">Ferramenta / Kit</option>
+                    <option value="supply">Suprimento</option>
+                    <option value="consumable">Consumível / Poção</option>
+                    <option value="valuable">Valioso / Tesouro</option>
+                  </select>
+                </div>
+              )}
+
               {'quantity' in editingItem && typeof editingItem.quantity === 'number' && (
                 <div className="flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Quantidade</label>
-                  <input
-                    type="number"
+                  <NumericInput
                     min={1}
                     value={editingItem.quantity}
-                    onChange={(e) => setEditingItem({ ...editingItem, quantity: Math.max(1, Number(e.target.value)) } as any)}
+                    onChange={(val) => setEditingItem({ ...editingItem, quantity: Math.max(1, val) } as any)}
                     className="bg-black/40 border border-white/10 rounded-xl p-2.5 text-slate-200 font-mono focus:outline-none"
                   />
                 </div>
@@ -3794,20 +3966,19 @@ export const InventoryManager: React.FC<Props> = ({
                     </div>
                     <div>
                       <span className="text-[10px] text-white/60">Resistência</span>
-                      <input
-                        type="number"
+                      <NumericInput
+                        min={0}
                         value={editingItem.resistance ?? 10}
-                        onChange={(e) => setEditingItem({ ...editingItem, resistance: Number(e.target.value) })}
+                        onChange={(val) => setEditingItem({ ...editingItem, resistance: val })}
                         className="w-full bg-black/60 border border-white/10 rounded p-1 text-white font-mono text-xs"
                       />
                     </div>
                     <div>
                       <span className="text-[10px] text-white/60">Durabilidade</span>
-                      <input
-                        type="number"
+                      <NumericInput
+                        min={0}
                         value={editingItem.durabilityMax ?? 10}
-                        onChange={(e) => {
-                          const max = Number(e.target.value);
+                        onChange={(max) => {
                           setEditingItem({ 
                             ...editingItem, 
                             durabilityMax: max,
@@ -3876,11 +4047,10 @@ export const InventoryManager: React.FC<Props> = ({
                     </div>
                     <div>
                       <span className="text-[10px] text-white/60">Durabilidade</span>
-                      <input
-                        type="number"
+                      <NumericInput
+                        min={0}
                         value={editingItem.durabilityMax}
-                        onChange={(e) => {
-                          const max = Number(e.target.value);
+                        onChange={(max) => {
                           setEditingItem({ 
                             ...editingItem, 
                             durabilityMax: max,
@@ -4015,7 +4185,7 @@ export const InventoryManager: React.FC<Props> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          removeStorageLocation(sug);
+                          requestRemoveStorageLocation(sug);
                         }}
                         className="pr-1.5 pl-0.5 py-1 text-white/30 hover:text-rose-400 cursor-pointer transition-colors"
                         title={`Remover "${sug}" dos locais salvos`}
@@ -4339,7 +4509,7 @@ export const InventoryManager: React.FC<Props> = ({
                         {!readonly && (
                           <button
                             type="button"
-                            onClick={() => deleteItem(item)}
+                            onClick={() => requestDeleteItem(item)}
                             className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition-colors cursor-pointer"
                             title="Excluir item permanentemente"
                           >
@@ -4356,6 +4526,16 @@ export const InventoryManager: React.FC<Props> = ({
         </div>,
         document.body
       )}
+
+      <ConfirmModal
+        isOpen={Boolean(confirmDialog)}
+        onClose={() => setConfirmDialog(null)}
+        onConfirm={() => confirmDialog?.onConfirm()}
+        title={confirmDialog?.title}
+        itemName={confirmDialog?.itemName}
+        message={confirmDialog?.message ?? ''}
+        confirmLabel={confirmDialog?.confirmLabel}
+      />
     </div>
   );
 };
