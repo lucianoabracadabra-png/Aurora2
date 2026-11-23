@@ -8,6 +8,12 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_fhOfzCrFNg8QW3ehyXEDCg_Qk-_bgDQ
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+function hasLocalExpressBackend(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app');
+}
+
 export interface CharacterSummary {
   id: string;
   username: string;
@@ -271,20 +277,22 @@ export const StorageApi = {
       logStorage('warn', 'register', `Supabase insert falhou: ${e?.message}`);
     }
 
-    // 2. Also notify backend server
-    try {
-      await fetch('/api/characters', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: cleanUser,
-          password: finalPassword,
-          name: charName,
-          color,
-          characterData: baseData
-        })
-      });
-    } catch {}
+    // 2. Also notify backend server (when running Express filesystem server)
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch('/api/characters', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: cleanUser,
+            password: finalPassword,
+            name: charName,
+            color,
+            characterData: baseData
+          })
+        });
+      } catch {}
+    }
 
     // 3. Update local cache
     const local = getLocalMasterData();
@@ -473,14 +481,16 @@ export const StorageApi = {
       logStorage('warn', 'saveCharacter', `Supabase update falhou: ${e?.message}`);
     }
 
-    // 2. Also notify backend server
-    try {
-      await fetch(`/api/characters/${cleanUser}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ character, color, name: charName })
-      });
-    } catch {}
+    // 2. Also notify backend server (when running Express filesystem server)
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch(`/api/characters/${cleanUser}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ character, color, name: charName })
+        });
+      } catch {}
+    }
 
     // 3. Update local cache
     const local = getLocalMasterData();
@@ -527,13 +537,15 @@ export const StorageApi = {
       await supabase.from('characters').delete().eq('username', cleanUser);
     } catch {}
 
-    try {
-      await fetch(`/api/characters/${cleanUser}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gmPassword })
-      });
-    } catch {}
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch(`/api/characters/${cleanUser}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gmPassword })
+        });
+      } catch {}
+    }
 
     const local = getLocalMasterData();
     if (local.characters && local.characters[cleanUser]) {
@@ -591,13 +603,15 @@ export const StorageApi = {
       await supabase.from('gamemaster').update(payload).eq('id', 'gm');
     } catch {}
 
-    try {
-      await fetch('/api/gm', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(update)
-      });
-    } catch {}
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch('/api/gm', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(update)
+        });
+      } catch {}
+    }
 
     const local = getLocalMasterData();
     if (!local.gamemaster) local.gamemaster = {};
@@ -723,14 +737,16 @@ export const StorageApi = {
       logStorage('warn', 'getBattleState', `Supabase query falhou: ${e?.message}`);
     }
 
-    // Try backend API
-    try {
-      const res = await fetch('/api/battle');
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && json.battle) return json.battle;
-      }
-    } catch {}
+    // Try backend API (when running Express filesystem server)
+    if (hasLocalExpressBackend()) {
+      try {
+        const res = await fetch('/api/battle');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.battle) return json.battle;
+        }
+      } catch {}
+    }
 
     const local = getLocalMasterData();
     return local.battle || null;
@@ -774,14 +790,16 @@ export const StorageApi = {
       logStorage('warn', 'saveBattleState', `Supabase upsert falhou: ${e?.message}`);
     }
 
-    // 2. Also notify backend server
-    try {
-      await fetch('/api/battle', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-    } catch {}
+    // 2. Also notify backend server (when running Express filesystem server)
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch('/api/battle', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch {}
+    }
 
     // 3. Update local cache
     const local = getLocalMasterData();

@@ -148,7 +148,8 @@ export const Abilities: React.FC<Props> = ({
   const handleSuggestFields = async () => {
     setIsSuggestingFields(true);
     try {
-      const provider = localStorage.getItem('arcana_aurora_provider') || 'gemini';
+      const savedProvider = localStorage.getItem('arcana_aurora_provider');
+      const provider = savedProvider === 'groq' ? 'groq' : 'gemini';
       const geminiKey = localStorage.getItem('arcana_aurora_gemini_key') || '';
       const groqKey = localStorage.getItem('arcana_aurora_groq_key') || '';
       const effectiveKey = provider === 'groq' ? groqKey : geminiKey;
@@ -219,7 +220,8 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
     setIsForging(true);
     setArcaneMsgIndex(0);
 
-    const provider = localStorage.getItem('arcana_aurora_provider') || 'gemini';
+    const savedProvider = localStorage.getItem('arcana_aurora_provider');
+    const provider = savedProvider === 'groq' ? 'groq' : 'gemini';
     const geminiKey = localStorage.getItem('arcana_aurora_gemini_key') || '';
     const groqKey = localStorage.getItem('arcana_aurora_groq_key') || '';
     const effectiveKey = provider === 'groq' ? groqKey : geminiKey;

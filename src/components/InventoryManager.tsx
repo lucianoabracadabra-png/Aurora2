@@ -4474,6 +4474,70 @@ export const InventoryManager: React.FC<Props> = ({
                   />
                 </div>
 
+                {/* Qualidade / Raridade (Estrelas 1★ a 9★) */}
+                {(() => {
+                  const editingRarity = getItemRarity(editingItem);
+                  return (
+                    <div className="shrink-0 flex flex-col gap-2 bg-black/40 border border-white/10 rounded-2xl p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-[11px] font-bold text-white/70 flex items-center gap-1.5">
+                          <Sparkles size={13} className="text-amber-400" />
+                          <span>Qualidade (Estrelas)</span>
+                        </label>
+                        <span
+                          className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border"
+                          style={{
+                            color: editingRarity.color,
+                            borderColor: `${editingRarity.color}80`,
+                            backgroundColor: `${editingRarity.color}15`,
+                            boxShadow: editingRarity.stars <= 2 ? 'none' : `0 0 8px ${editingRarity.color}30`
+                          }}
+                        >
+                          {editingRarity.label}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 sm:grid-cols-9 gap-1.5">
+                        {ITEM_RARITY_LIST.map((r) => {
+                          const isSelected = editingRarity.stars === r.stars;
+                          return (
+                            <button
+                              key={r.stars}
+                              type="button"
+                              onClick={() => {
+                                const nextItem: any = {
+                                  ...editingItem,
+                                  stars: r.stars,
+                                  rarity: r.name
+                                };
+                                if ('rarityStars' in nextItem) {
+                                  nextItem.rarityStars = r.stars;
+                                }
+                                setEditingItem(nextItem);
+                              }}
+                              className={`py-1.5 px-1 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
+                                isSelected
+                                  ? `${r.bgGlow} ${r.border} ${r.text} shadow-sm ring-1 ring-amber-400/60`
+                                  : 'bg-white/[0.02] border-white/10 text-white/50 hover:text-white hover:bg-white/5'
+                              }`}
+                              title={`${r.starSymbol} ${r.name} — ${r.description}`}
+                            >
+                              <span className="font-mono font-bold text-xs leading-tight">{r.starSymbol}</span>
+                              <span className="text-[9px] truncate max-w-full opacity-75 leading-tight mt-0.5">
+                                {r.name.split('/')[0].trim()}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <p className="text-[10px] text-white/50 italic leading-snug">
+                        {editingRarity.description}
+                      </p>
+                    </div>
+                  );
+                })()}
+
               <div className="shrink-0 grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
                   <label className="text-[11px] font-bold text-white/60">Espaço no Corpo</label>

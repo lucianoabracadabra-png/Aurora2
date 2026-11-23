@@ -73,9 +73,10 @@ const defaultWelcomeMessages: Record<AuroraProvider, ChatMessage[]> = {
 };
 
 export const GEMINI_AVAILABLE_MODELS = [
-  { id: 'models/gemini-2.5-flash', name: 'models/gemini-2.5-flash (Padrão)', label: 'Gemini 2.5 Flash' },
-  { id: 'models/gemini-3.8-flash', name: 'models/gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-  { id: 'models/gemini-3.1-pro-preview', name: 'models/gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro' },
+  { id: 'gemini-4-hydrogen', name: 'gemini-4-hydrogen (Padrão)', label: 'Gemini 4 Flash' },
+  { id: 'gemini-2.5-flash', name: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+  { id: 'gemini-3.1-flash-lite', name: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite' },
+  { id: 'gemini-4-neon', name: 'gemini-4-neon', label: 'Gemini 4 Pro' },
 ];
 
 export const GROQ_AVAILABLE_MODELS = [
@@ -113,7 +114,11 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   // Model Selection per provider (first is default)
   const [geminiModel, setGeminiModel] = useState<string>(() => {
     try {
-      return localStorage.getItem('arcana_aurora_gemini_model') || GEMINI_AVAILABLE_MODELS[0].id;
+      const saved = localStorage.getItem('arcana_aurora_gemini_model');
+      if (saved && saved !== 'models/gemini-3.8-flash' && saved !== 'gemini-3.8-flash') {
+        return saved;
+      }
+      return GEMINI_AVAILABLE_MODELS[0].id;
     } catch {
       return GEMINI_AVAILABLE_MODELS[0].id;
     }
@@ -335,11 +340,14 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
       const activeKey = currentTab === 'gemini' ? geminiKey.trim() : groqKey.trim();
       const characterContext = buildCharacterContext(characterData);
 
-      // History specific to the active isolated tab
-      const currentTabHistory = (messagesByProvider[currentTab] || []).slice(-8).map((m) => ({
-        role: m.sender === 'user' ? 'user' : 'assistant',
-        content: m.text
-      }));
+      // History specific to the active isolated tab (omit prior error banners)
+      const currentTabHistory = (messagesByProvider[currentTab] || [])
+        .filter((m) => !m.error)
+        .slice(-8)
+        .map((m) => ({
+          role: m.sender === 'user' ? 'user' : 'assistant',
+          content: m.text
+        }));
       currentTabHistory.push({ role: 'user', content: trimmed });
 
       const response = await fetch('/api/aurora/chat', {
@@ -358,8 +366,8 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
       let resData: any = {};
       try {
         resData = JSON.parse(responseText);
-      } catch (e) {
-        throw new Error('Falha ao processar resposta do servidor.');
+      } catch {
+        throw new Error(`Erro de servidor (HTTP ${response.status}).`);
       }
 
       if (!response.ok || !resData.success) {
@@ -728,7 +736,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                       <span>Modelo:</span>
                     </span>
                     <span className="text-cyan-300 text-[9px] font-mono">
-                      {provider === 'gemini' ? 'Padrão: models/gemini-2.5-flash' : 'Padrão: openai/gpt-oss-120b'}
+                      {provider === 'gemini' ? 'Padrão: gemini-4-hydrogen' : 'Padrão: openai/gpt-oss-120b'}
                     </span>
                   </div>
 
