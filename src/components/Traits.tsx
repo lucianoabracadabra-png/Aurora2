@@ -4,6 +4,7 @@ import { Trait } from '../types';
 import { Plus, X, Sparkles, AlertTriangle, ShieldCheck, Trash2, Edit3, Check } from 'lucide-react';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { NumericInput } from './ui/NumericInput';
+import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 
 type Props = {
   data: Trait[];
@@ -333,12 +334,12 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
                     Caixa de Detalhes / Regras / Descrição
                   </label>
-                  <textarea
-                    rows={4}
+                  <AutoGrowTextarea
+                    minRows={4}
                     value={editingDesc}
                     onChange={(e) => setEditingDesc(e.target.value)}
                     placeholder="Vazio"
-                    className="bg-black/50 border border-white/10 rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 resize-none leading-relaxed"
+                    className="bg-black/50 border border-white/10 rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 leading-relaxed"
                   />
                 </div>
 
@@ -509,12 +510,12 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                 <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
                   Caixa de Detalhes / Regras / Descrição
                 </label>
-                <textarea
-                  rows={4}
+                <AutoGrowTextarea
+                  minRows={4}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="Vazio"
-                  className="bg-black/50 border border-white/10 rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 resize-none leading-relaxed"
+                  className="bg-black/50 border border-white/10 rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 leading-relaxed"
                 />
               </div>
 

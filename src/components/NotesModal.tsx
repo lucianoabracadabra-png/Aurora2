@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { CharacterNote } from '../types';
 import { ConfirmModal } from './ui/ConfirmModal';
+import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 
 interface Props {
   isOpen: boolean;
@@ -300,12 +301,13 @@ export const NotesModal: React.FC<Props> = ({
 
             {/* 2. CAMPO DE TEXTO - Altura mínima garantida para não recuar no teclado mobile */}
             <div className="flex-1 flex flex-col min-h-[160px] sm:min-h-[220px]">
-              <textarea
+              <AutoGrowTextarea
+                minRows={7}
                 disabled={readonly}
                 value={activeNote.content}
                 onChange={(e) => handleUpdateActiveNote({ content: e.target.value })}
                 placeholder="Escreva sua anotação aqui..."
-                className="w-full flex-1 min-h-[150px] sm:min-h-[200px] bg-black/40 border border-white/10 focus:border-white/25 rounded-2xl p-4 text-slate-100 text-xs sm:text-sm font-sans leading-relaxed focus:outline-none resize-none custom-scrollbar placeholder:text-white/20 transition-all"
+                className="w-full min-h-[150px] sm:min-h-[200px] bg-black/40 border border-white/10 focus:border-white/25 rounded-2xl p-4 text-slate-100 text-xs sm:text-sm font-sans leading-relaxed focus:outline-none placeholder:text-white/20 transition-all"
               />
             </div>
 

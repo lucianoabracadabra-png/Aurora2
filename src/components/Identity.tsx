@@ -23,10 +23,14 @@ import {
   Hammer,
   Users,
   Sparkles,
+  Crop,
 } from 'lucide-react';
 import { Modal } from './ui/Modal';
+import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
+import { ImageCropModal } from './ui/ImageCropModal';
 import {
   ACCEPTED_INPUT_ACCEPT,
+  detectAnimatedOrVideoFile,
   isWebmMedia,
   sanitizeAvatarUrl,
   uploadCharacterPortraitToSupabase,
@@ -43,7 +47,7 @@ import {
   LanguageTooltipInfo,
 } from '../data/atlasMereenData';
 
-const defaultPortrait = '/src/assets/images/character_portrait_1789770891084.jpg';
+const defaultPortrait = '/assets/images/character_portrait_1789770891084.jpg';
 
 type Props = {
   data: IdentityType;
@@ -1040,6 +1044,8 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
   const [uploadStatusText, setUploadStatusText] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadStatsBadge, setUploadStatsBadge] = useState<string | null>(null);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
+  const [cropPreviewUrl, setCropPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   React.useEffect(() => {
@@ -1050,8 +1056,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
   const imageSrc = !imgError && sanitizedCurrentUrl ? sanitizedCurrentUrl : defaultPortrait;
   const isVideoPortrait = isWebmMedia(imageSrc);
 
-  const handlePortraitFileSelect = async (file: File | undefined | null) => {
-    if (!file) return;
+  const uploadPortraitDirectly = async (file: File) => {
     setUploadError(null);
     setUploadStatsBadge(null);
     setIsUploadingPortrait(true);
@@ -1080,6 +1085,19 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
     } else {
       setUploadStatsBadge(`Enviado (${formatBytes(res.finalBytes)})`);
     }
+  };
+
+  const handlePortraitFileSelect = async (file: File | undefined | null) => {
+    if (!file) return;
+    setUploadError(null);
+    setUploadStatsBadge(null);
+    const kind = await detectAnimatedOrVideoFile(file);
+    if (kind.isVideo) {
+      await uploadPortraitDirectly(file);
+      return;
+    }
+    setCropPreviewUrl(null);
+    setPendingCropFile(file);
   };
 
   return (
@@ -1341,11 +1359,12 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
                   )}
                 </div>
               ) : (
-                <textarea
+                <AutoGrowTextarea
+                  minRows={14}
                   value={data.background || ''}
                   onChange={(e) => update('background', e.target.value)}
                   placeholder={`Era uma vez nas terras místicas...\n\nEscreva aqui a crônica, antecedentes, traumas, motivações, vínculos, juramentos e os segredos do seu personagem com liberdade para parágrafos longos...`}
-                  className="w-full flex-1 min-h-[360px] sm:min-h-[460px] bg-transparent border-none outline-none text-slate-100 text-sm sm:text-base leading-relaxed placeholder:text-white/20 placeholder:italic resize-none font-sans custom-scrollbar whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                  className="w-full min-h-[340px] sm:min-h-[420px] bg-transparent border-none outline-none text-slate-100 text-sm sm:text-base leading-relaxed placeholder:text-white/20 placeholder:italic font-sans whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
                   autoFocus
                 />
               )}
@@ -1605,10 +1624,51 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
                   />
                 )}
               </div>
+              {!isWebmMedia(avatarUrlInput.trim()) && (
+                <button
+                  type="button"
+                  disabled={isUploadingPortrait}
+                  onClick={() => {
+                    setPendingCropFile(null);
+                    setCropPreviewUrl(sanitizeAvatarUrl(avatarUrlInput.trim())!);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-200 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40"
+                >
+                  <Crop size={13} />
+                  <span>Cortar / Dimensionar Imagem</span>
+                </button>
+              )}
             </div>
           )}
         </div>
       </Modal>
+
+      <ImageCropModal
+        isOpen={Boolean(pendingCropFile || cropPreviewUrl)}
+        file={pendingCropFile}
+        sourceUrl={cropPreviewUrl}
+        defaultAspect="9:16"
+        theme="violet"
+        title="Cortar & Dimensionar Retrato"
+        onCancel={() => {
+          setPendingCropFile(null);
+          setCropPreviewUrl(null);
+        }}
+        onConfirmCropped={(croppedFile) => {
+          setPendingCropFile(null);
+          setCropPreviewUrl(null);
+          void uploadPortraitDirectly(croppedFile);
+        }}
+        onSkipCropOriginal={
+          pendingCropFile
+            ? (originalFile) => {
+                setPendingCropFile(null);
+                setCropPreviewUrl(null);
+                void uploadPortraitDirectly(originalFile);
+              }
+            : undefined
+        }
+      />
     </div>
   );
 };

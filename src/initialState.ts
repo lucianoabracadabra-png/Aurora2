@@ -1,5 +1,5 @@
 import { CharacterData } from './types';
-const defaultPortrait = '/src/assets/images/character_portrait_1789770891084.jpg';
+const defaultPortrait = '/assets/images/character_portrait_1789770891084.jpg';
 
 export const initialCharacterData: CharacterData = {
   identity: {

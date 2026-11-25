@@ -380,7 +380,9 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         try {
           resData = JSON.parse(responseText);
         } catch {
-          throw new Error(`Erro de servidor (HTTP ${response.status}).`);
+          throw new Error(
+            `Erro de servidor (HTTP ${response.status}). Verifique os logs da API e as variáveis GEMINI_API_KEY / GROQ_API_KEY.`
+          );
         }
 
         if (!response.ok || !resData.success) {

@@ -44,7 +44,8 @@ import {
   Upload,
   Link2,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Crop
 } from 'lucide-react';
 import { 
   Inventory, 
@@ -139,8 +140,10 @@ import { ConfirmModal } from './ui/ConfirmModal';
 import { NumericInput } from './ui/NumericInput';
 import { CosmicCheckbox, CosmicSlider } from './ui/CosmicControls';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
+import { ImageCropModal } from './ui/ImageCropModal';
 import {
   ACCEPTED_INPUT_ACCEPT,
+  detectAnimatedOrVideoFile,
   sanitizeAvatarUrl,
   uploadItemImageToSupabase,
 } from '../utils/imageUpload';
@@ -1180,6 +1183,8 @@ export const InventoryManager: React.FC<Props> = ({
   const [itemImageStatusText, setItemImageStatusText] = useState('');
   const [itemImageError, setItemImageError] = useState<string | null>(null);
   const [itemImageStatsBadge, setItemImageStatsBadge] = useState<string | null>(null);
+  const [pendingItemCropFile, setPendingItemCropFile] = useState<File | null>(null);
+  const [itemCropSourceUrl, setItemCropSourceUrl] = useState<string | null>(null);
   const itemImageFileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Sistema de Categorias Pré-configuradas de Equipamentos & Parsing
@@ -1754,8 +1759,7 @@ export const InventoryManager: React.FC<Props> = ({
     setItemImageStatusText('');
   };
 
-  const handleItemImageFileSelect = async (file: File | undefined | null) => {
-    if (!file) return;
+  const uploadItemImageDirectly = async (file: File) => {
     setItemImageError(null);
     setItemImageStatsBadge(null);
     setItemImageUploading(true);
@@ -1786,6 +1790,19 @@ export const InventoryManager: React.FC<Props> = ({
     } else {
       setItemImageStatsBadge(`Enviado (${formatImageBytes(res.finalBytes)})`);
     }
+  };
+
+  const handleItemImageFileSelect = async (file: File | undefined | null) => {
+    if (!file) return;
+    setItemImageError(null);
+    setItemImageStatsBadge(null);
+    const kind = await detectAnimatedOrVideoFile(file);
+    if (kind.isVideo) {
+      await uploadItemImageDirectly(file);
+      return;
+    }
+    setItemCropSourceUrl(null);
+    setPendingItemCropFile(file);
   };
 
   const handleConfirmItemImageModal = () => {
@@ -3854,7 +3871,7 @@ export const InventoryManager: React.FC<Props> = ({
                         <ItemVisual item={it} size={18} fillContainer />
                       </div>
                       <div>
-                        <div className={`text-xs font-bold ${rarity.text}`}>{it.name}</div>
+                        <div className={`text-xs font-bold ${rarity.text}`}>{cleanItemTitle(it.name)}</div>
                         <div className="text-[10px] text-white/50">{formatWeight(it.weight || 0)}</div>
                       </div>
                     </div>
@@ -6228,9 +6245,10 @@ export const InventoryManager: React.FC<Props> = ({
                 {/* ========================================================= */}
                 {(() => {
                   const editingRarity = getItemRarity(editingItem);
+                  const budgetInfo = getItemCraftingBudget(editingRarity.stars);
                   return (
                     <div className="shrink-0 flex flex-col gap-2.5 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4">
-                      <div className="flex items-center justify-between gap-2 border-b border-amber-500/20 pb-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2">
                         <div className="flex items-center gap-2">
                           <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
                             03
@@ -6238,13 +6256,27 @@ export const InventoryManager: React.FC<Props> = ({
                           <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
                             Qualidade (Estrelas)
                           </span>
+                          <span
+                            className="text-[10px] font-bold uppercase tracking-wider"
+                            style={{ color: editingRarity.color }}
+                          >
+                            {editingRarity.label}
+                          </span>
                         </div>
-                        <span
-                          className="text-[10px] font-bold uppercase tracking-wider"
-                          style={{ color: editingRarity.color }}
-                        >
-                          {editingRarity.label}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-mono font-bold text-amber-200/80">
+                            Orçamento Base: {budgetInfo.pa > 0 ? `+${budgetInfo.pa}` : budgetInfo.pa} PA
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowPaQuickTable(true)}
+                            className="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                            title="Consultar Tabela de PA da Forja"
+                          >
+                            <Hammer size={11} />
+                            <span>Tabela PA</span>
+                          </button>
+                        </div>
                       </div>
 
                       <div className="grid grid-cols-3 sm:grid-cols-9 gap-1.5">
@@ -6399,7 +6431,7 @@ export const InventoryManager: React.FC<Props> = ({
                 <ItemIcon item={storageDialogItem} size={20} />
               </div>
               <div className="flex flex-col min-w-0">
-                <h4 className="text-sm font-bold text-white truncate">{storageDialogItem.name}</h4>
+                <h4 className="text-sm font-bold text-white truncate">{cleanItemTitle(storageDialogItem.name)}</h4>
                 <span className="text-[11px] font-mono text-amber-300/80">
                   Peso: {formatWeight(storageDialogItem.weight || 0)} (isento da carga transportada)
                 </span>
@@ -6632,7 +6664,7 @@ export const InventoryManager: React.FC<Props> = ({
                           <div className="w-6 h-6 rounded-md overflow-hidden flex items-center justify-center bg-black/50 shrink-0">
                             <ItemVisual item={item} size={16} fillContainer />
                           </div>
-                          <span className="text-xs text-white truncate font-medium">{item.name}</span>
+                          <span className="text-xs text-white truncate font-medium">{cleanItemTitle(item.name)}</span>
                         </div>
                         <span className="text-[10px] font-mono text-white/50 shrink-0">{formatWeight(item.weight || 0)}</span>
                       </button>
@@ -6950,7 +6982,7 @@ export const InventoryManager: React.FC<Props> = ({
             </div>
 
             <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-white/10 bg-black/40">
-              <div>
+              <div className="flex items-center gap-2">
                 {itemImageUrlDraft.trim() && (
                   <button
                     type="button"
@@ -6965,6 +6997,22 @@ export const InventoryManager: React.FC<Props> = ({
                     Remover Imagem
                   </button>
                 )}
+                {itemImageUrlDraft.trim() &&
+                  sanitizeAvatarUrl(itemImageUrlDraft.trim()) &&
+                  !isWebmMedia(itemImageUrlDraft.trim()) && (
+                    <button
+                      type="button"
+                      disabled={itemImageUploading}
+                      onClick={() => {
+                        setPendingItemCropFile(null);
+                        setItemCropSourceUrl(sanitizeAvatarUrl(itemImageUrlDraft.trim())!);
+                      }}
+                      className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 font-bold text-[11px] flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                    >
+                      <Crop size={13} />
+                      <span>Cortar / Dimensionar</span>
+                    </button>
+                  )}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -6990,6 +7038,33 @@ export const InventoryManager: React.FC<Props> = ({
         </div>,
         document.body
       )}
+
+      <ImageCropModal
+        isOpen={Boolean(pendingItemCropFile || itemCropSourceUrl)}
+        file={pendingItemCropFile}
+        sourceUrl={itemCropSourceUrl}
+        defaultAspect="1:1"
+        theme="amber"
+        title="Cortar & Dimensionar Imagem do Item"
+        onCancel={() => {
+          setPendingItemCropFile(null);
+          setItemCropSourceUrl(null);
+        }}
+        onConfirmCropped={(croppedFile) => {
+          setPendingItemCropFile(null);
+          setItemCropSourceUrl(null);
+          void uploadItemImageDirectly(croppedFile);
+        }}
+        onSkipCropOriginal={
+          pendingItemCropFile
+            ? (originalFile) => {
+                setPendingItemCropFile(null);
+                setItemCropSourceUrl(null);
+                void uploadItemImageDirectly(originalFile);
+              }
+            : undefined
+        }
+      />
 
       <ConfirmModal
         isOpen={Boolean(confirmDialog)}

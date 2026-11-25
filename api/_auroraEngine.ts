@@ -137,6 +137,11 @@ function isRetriableModelError(errStr: string): boolean {
     lower.includes('not_found') ||
     lower.includes('not found') ||
     lower.includes('not supported') ||
+    lower.includes('unsupported') ||
+    lower.includes('deprecated') ||
+    lower.includes('unknown model') ||
+    lower.includes('invalid_argument') ||
+    lower.includes('invalid argument') ||
     lower.includes('503') ||
     lower.includes('unavailable') ||
     lower.includes('high demand') ||
@@ -354,6 +359,16 @@ export async function processAuroraChat(body: any): Promise<{ status: number; pa
             success: false,
             error:
               'Os servidores da Gemini API estão passando por uma alta demanda temporária (Erro 503). Aguarde alguns segundos e tente novamente, ou utilize o modo Groq / NLP.',
+          },
+        };
+      }
+      const rawStatus = Number(err?.status || err?.code || 0);
+      if (rawStatus === 400 || lower.includes('invalid_argument') || lower.includes('invalid argument')) {
+        return {
+          status: 400,
+          payload: {
+            success: false,
+            error: `Requisição rejeitada pela Gemini API: ${errMessage || 'Verifique o modelo ou os parâmetros.'}`,
           },
         };
       }
@@ -673,15 +688,17 @@ export async function processForgeAbility(body: any): Promise<{ status: number; 
     };
   };
 
-  const effectiveKey =
+  const effectiveGeminiKey =
     apiKey && typeof apiKey === 'string' && apiKey.trim()
       ? apiKey.trim()
       : process.env.GEMINI_API_KEY || '';
+  const effectiveGroqKey =
+    apiKey && typeof apiKey === 'string' && apiKey.trim()
+      ? apiKey.trim()
+      : process.env.GROQ_API_KEY || '';
 
-  if (provider !== 'groq' && effectiveKey) {
-    try {
-      const ai = createGeminiClient(effectiveKey);
-      const systemPrompt = `Você é o Arquivista Arcano e Mestre Forjador de Habilidades Especiais do Sistema Arcana RPG.
+  const buildForgePrompts = () => {
+    const systemPrompt = `Você é o Arquivista Arcano e Mestre Forjador de Habilidades Especiais do Sistema Arcana RPG.
 Seu papel é criar, aprimorar ou balancear Habilidades Especiais marcantes, imersivas e prontas para uso no sistema Arcana.
 
 REGRAS E CUSTOS DO SISTEMA ARCANA:
@@ -728,10 +745,63 @@ Gere um JSON estrito com campos:
 
 Responda SOMENTE o JSON puro, sem blocos de código com crases triplas e sem texto fora do JSON.`;
 
-      const userMessage =
-        action === 'refine'
-          ? `Aprimore e balanceie mecanicamente a habilidade com foco em: ${userPrompt}`
-          : `Forje uma habilidade especial de alta qualidade sobre: ${userPrompt}`;
+    const userMessage =
+      action === 'refine'
+        ? `Aprimore e balanceie mecanicamente a habilidade com foco em: ${userPrompt}`
+        : `Forje uma habilidade especial de alta qualidade sobre: ${userPrompt}`;
+
+    return { systemPrompt, userMessage };
+  };
+
+  if (provider === 'groq' && effectiveGroqKey) {
+    try {
+      const { systemPrompt, userMessage } = buildForgePrompts();
+      const groqModels = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+      for (const modelCandidate of groqModels) {
+        try {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${effectiveGroqKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: modelCandidate,
+              messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userMessage },
+              ],
+              response_format: { type: 'json_object' },
+              temperature: 0.4,
+            }),
+          });
+          if (!res.ok) continue;
+          const data: any = await res.json();
+          const content = String(data?.choices?.[0]?.message?.content || '').trim();
+          const clean = content.replace(/^```json/, '').replace(/^```/, '').replace(/```$/, '').trim();
+          const parsed = JSON.parse(clean);
+          return {
+            status: 200,
+            payload: {
+              success: true,
+              provider: 'groq',
+              model: modelCandidate,
+              ability: parsed,
+            },
+          };
+        } catch {
+          continue;
+        }
+      }
+    } catch (err: any) {
+      console.warn('[ForgeAbility:Groq Error, using fallback]', err?.message);
+    }
+  }
+
+  if (provider !== 'groq' && effectiveGeminiKey) {
+    try {
+      const ai = createGeminiClient(effectiveGeminiKey);
+      const { systemPrompt, userMessage } = buildForgePrompts();
 
       for (const modelName of DEFAULT_GEMINI_MODELS) {
         try {
@@ -797,10 +867,14 @@ export async function processSuggestAbilityFields(
   const mechanic = String(currentFields.mechanic || '').trim();
   const description = String(currentFields.description || '').trim();
 
-  const effectiveKey =
+  const effectiveGeminiKey =
     apiKey && typeof apiKey === 'string' && apiKey.trim()
       ? apiKey.trim()
       : process.env.GEMINI_API_KEY || '';
+  const effectiveGroqKey =
+    apiKey && typeof apiKey === 'string' && apiKey.trim()
+      ? apiKey.trim()
+      : process.env.GROQ_API_KEY || '';
 
   const fallbackSuggest = () => ({
     name: name || 'Manto Espectral',
@@ -813,10 +887,7 @@ export async function processSuggestAbilityFields(
       'Uma manifestação mística que canaliza a essência arcana do personagem, moldando energia concentrada para impacto tático no campo de batalha.',
   });
 
-  if (effectiveKey && provider !== 'groq') {
-    try {
-      const ai = createGeminiClient(effectiveKey);
-      const systemPrompt = `Você é o Arquivista Arcano e Mestre do Sistema Arcana RPG.
+  const suggestSystemPrompt = `Você é o Arquivista Arcano e Mestre do Sistema Arcana RPG.
 O usuário está cadastrando ou editando uma Habilidade Especial e clicou em "Sugerir com IA".
 Sua tarefa é analisar os campos que o usuário JÁ PREENCHEU e COMPLETAR com precisão matemática e narrativa os campos que estiverem VAZIOS ou FALTANDO.
 
@@ -843,6 +914,57 @@ Responda SOMENTE um JSON estrito com os 4 campos preenchidos:
   "description": "..."
 }`;
 
+  if (provider === 'groq' && effectiveGroqKey) {
+    try {
+      const groqModels = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+      for (const modelCandidate of groqModels) {
+        try {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${effectiveGroqKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: modelCandidate,
+              messages: [
+                { role: 'system', content: suggestSystemPrompt },
+                { role: 'user', content: 'Gere os campos faltantes mantendo o que já foi preenchido.' },
+              ],
+              response_format: { type: 'json_object' },
+              temperature: 0.4,
+            }),
+          });
+          if (!res.ok) continue;
+          const data: any = await res.json();
+          const content = String(data?.choices?.[0]?.message?.content || '').trim();
+          const clean = content.replace(/^```json/, '').replace(/^```/, '').replace(/```$/, '').trim();
+          const parsed = JSON.parse(clean);
+          return {
+            status: 200,
+            payload: {
+              success: true,
+              ability: {
+                name: name || parsed.name || 'Nova Habilidade',
+                cost: cost || parsed.cost || '2 Mana Mental • 2 Ticks',
+                mechanic: mechanic || parsed.mechanic || 'Teste de Atributo + Perícia vs Esquiva.',
+                description: description || parsed.description || 'Descrição da habilidade.',
+              },
+            },
+          };
+        } catch {
+          continue;
+        }
+      }
+    } catch (err: any) {
+      console.warn('[SuggestAbilityFields:Groq Error, using fallback]', err?.message);
+    }
+  }
+
+  if (effectiveGeminiKey && provider !== 'groq') {
+    try {
+      const ai = createGeminiClient(effectiveGeminiKey);
+
       for (const modelName of DEFAULT_GEMINI_MODELS) {
         try {
           const response = await ai.models.generateContent({
@@ -851,7 +973,7 @@ Responda SOMENTE um JSON estrito com os 4 campos preenchidos:
               { role: 'user', parts: [{ text: 'Gere os campos faltantes mantendo o que já foi preenchido.' }] },
             ],
             config: {
-              systemInstruction: systemPrompt,
+              systemInstruction: suggestSystemPrompt,
               responseMimeType: 'application/json',
             },
           });

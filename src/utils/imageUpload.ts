@@ -38,6 +38,10 @@ export function sanitizeAvatarUrl(rawUrl: string): string | null {
   const trimmed = String(rawUrl || '').trim();
   if (!trimmed) return null;
 
+  if (trimmed === '/src/assets/images/character_portrait_1789770891084.jpg') {
+    return '/assets/images/character_portrait_1789770891084.jpg';
+  }
+
   if (trimmed.startsWith('/src/assets/') || trimmed.startsWith('/assets/')) {
     if (trimmed.includes('..')) return null;
     return trimmed;
@@ -52,6 +56,20 @@ export function sanitizeAvatarUrl(rawUrl: string): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Checks whether a local File is a WebM video or potentially animated image (GIF/APNG/WebP).
+ */
+export async function detectAnimatedOrVideoFile(file: File): Promise<{ isVideo: boolean; isAnimated: boolean }> {
+  const ext = getNormalizedExtension(file.name);
+  if (ext === 'webm') return { isVideo: true, isAnimated: true };
+  if (ext === 'gif') return { isVideo: false, isAnimated: true };
+  if (ext === 'apng' || ext === 'png') {
+    const apng = await isAnimatedPng(file).catch(() => false);
+    return { isVideo: false, isAnimated: apng };
+  }
+  return { isVideo: false, isAnimated: false };
 }
 
 /**
