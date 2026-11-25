@@ -8,6 +8,7 @@ export interface AtlasMapZone {
   kind: 'macrorregiao' | 'dialeto' | 'especial';
   languageRoot: string | null;
   dialects: string[];
+  circuitId: AtlasCircuitId;
   circuitLabel: string;
   color: string;
   glow: string;
@@ -40,8 +41,11 @@ export interface LanguageTooltipInfo {
 
 export const ATLAS_MAP_WIDTH = 1672;
 export const ATLAS_MAP_HEIGHT = 941;
-export const ATLAS_MAP_IMAGE_URL =
+export const ATLAS_MAP_BORDERLESS_IMAGE_URL =
+  '/assets/aistudio/Mapa-m_ndi_fant_stico_sem_fronteiras_coloridas_4e5154f1.png';
+export const ATLAS_MAP_BORDERED_IMAGE_URL =
   '/assets/aistudio/a_detailed_vintage_fantasy_atlas_map_illustration_b071a7df.png';
+export const ATLAS_MAP_IMAGE_URL = ATLAS_MAP_BORDERLESS_IMAGE_URL;
 
 export const ATLAS_LANGUAGE_FAMILIES: { root: string; code: string; dialects: string[] }[] = [
   { root: 'Tantumá', code: '6', dialects: ['Aztanak', 'Tupaguá', 'Mayantun', 'Anaské'] },
@@ -53,28 +57,36 @@ export const ATLAS_LANGUAGE_FAMILIES: { root: string; code: string; dialects: st
   { root: 'Dongalin', code: '9', dialects: ['Kahakaka', 'Ogoron'] },
 ];
 
-export const ATLAS_CIRCUIT_NOTES = [
-  {
-    name: 'Circuito Dourado (Oeste & Sul Austral)',
-    color: '#fbbf24',
-    scope: 'Tantumá (6), Tobokata (8) e borda austral de Zimun (10)',
-  },
-  {
-    name: 'Circuito Salmão / Vermelho',
-    color: '#fb7185',
-    scope: "Mereen (3), Ari-Ka-Uè (4), Ma'isha (7) e borda de Abudonga (9)",
-  },
-  {
-    name: 'Circuito Verde',
-    color: '#34d399',
-    scope: "Ailaor (1), Kuzde (2) e Ra'Kama / Mei-Huon (5)",
-  },
-  {
-    name: 'Nota Cartográfica',
-    color: '#94a3b8',
-    scope: 'As quatro cores do mapa indicam circuitos geoculturais e comerciais de contato — não soberanias nem alianças políticas obrigatórias.',
-  },
-];
+// Circuitos de contato geocultural; não são troncos linguísticos nem soberanias.
+export const ATLAS_CIRCUITS = {
+  gold: { name: 'Amarelo-ouro', color: '#C6A04F', glow: 'rgba(198,160,79,0.18)', scope: 'Ailaor (1), Tantumá (6) e Zimun (10)' },
+  olive: { name: 'Verde-oliva', color: '#89934F', glow: 'rgba(137,147,79,0.18)', scope: 'Kuzde (2), Ra’Kama e Mei-Huon (5), Tobokata (8)' },
+  rust: { name: 'Marrom-avermelhado', color: '#AD6950', glow: 'rgba(173,105,80,0.18)', scope: 'Mereen (3) e Ari-Ka-Uè (4)' },
+  rose: { name: 'Rosa-antigo', color: '#C17E82', glow: 'rgba(193,126,130,0.18)', scope: 'Ma’isha (7) e Abudonga (9)' },
+} as const;
+
+export type AtlasCircuitId = keyof typeof ATLAS_CIRCUITS;
+export const ATLAS_CIRCUIT_NOTES = Object.values(ATLAS_CIRCUITS);
+
+// Curvas quadráticas locais: suavizam as quinas sem deslocar os limites inteiros.
+// A geometria de referência continua editável em polygon (coordenadas 1672×941).
+export function atlasRoundedPath(polygon: string, radius = 14): string {
+  const pts = polygon.trim().split(/\s+/).map(p => p.split(',').map(Number));
+  const n = pts.length;
+  if (n < 3 || pts.some(p => p.length !== 2 || p.some(v => !Number.isFinite(v)))) return '';
+  const toward = (a: number[], b: number[], distance: number) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const t = len ? Math.min(distance / len, 0.24) : 0;
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  };
+  const fmt = (p: number[]) => p.map(v => Number(v.toFixed(2))).join(' ');
+  const corners = pts.map((p, i) => ({
+    p,
+    entry: toward(p, pts[(i + n - 1) % n], radius),
+    exit: toward(p, pts[(i + 1) % n], radius),
+  }));
+  return corners.map((c, i) => `${i === 0 ? 'M' : 'L'} ${fmt(c.entry)} Q ${fmt(c.p)} ${fmt(c.exit)}`).join(' ') + ' Z';
+}
 
 export const ATLAS_ZONES: AtlasMapZone[] = [
   // =========================================================================
@@ -90,9 +102,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'especial',
     languageRoot: 'Uhzdin',
     dialects: ['Ylavik'],
-    circuitLabel: 'Circuito Ártico · Contato Sazonal com Orieth (2.1)',
-    color: '#38bdf8',
-    glow: 'rgba(56,189,248,0.55)',
+    circuitId: 'gold',
+    circuitLabel: 'Circuito Amarelo-ouro · Contato Sazonal com Orieth (2.1)',
+    color: ATLAS_CIRCUITS.gold.color,
+    glow: ATLAS_CIRCUITS.gold.glow,
     culturalParallels: 'Comunidades árticas e subárticas de tundra, fiordes e costas frias.',
     territorio:
       'Faixa setentrional extrema de tundras geladas, fiordes e costas frias ao norte de Kuzde e Mereen.',
@@ -104,8 +117,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '1 · Ailaor; contato sazonal com comunidades Ylavik do norte de Orieth (2.1).',
     notaDelimitacao:
       'Os Falares dos Laores permanecem caso linguístico especial fora dos 24 dialetos oficiais: compartilham raiz afim a Ylavik de Kuzde, não são um quinto dialeto Uhzdin cadastrado.',
-    polygon: '345,0 1125,0 1090,60 950,75 825,100 680,102 555,82 405,65',
-    pin: { x: 728, y: 52 },
+    polygon: '339,0 1121,0 1088,21 1041,35 988,41 942,57 885,69 817,86 758,101 696,92 643,83 597,65 544,55 488,41 432,30 386,17',
+    pin: { x: 720, y: 50 },
     isMacrorregionBadge: true,
   },
 
@@ -122,9 +135,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'macrorregiao',
     languageRoot: 'Uhzdin',
     dialects: ['Voslank', 'Manzhufã', 'Han Gul', 'Ylavik'],
-    circuitLabel: 'Circuito Verde · Contato com Ailaor (1), Mereen (3) e Mei-Huon (5.2)',
-    color: '#a78bfa',
-    glow: 'rgba(167,139,250,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Contato com Ailaor (1), Mereen (3) e Mei-Huon (5.2)',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Matrizes germânicas, eslavas, báltico-escandinavas, mongólicas, túrquicas e coreanas.',
     territorio:
       'Grande massa continental setentrional reunindo taigas, lagos, grandes rios, cidades alpinas e principados agrícolas em Orieth (2.1), as estepes caravaneiras de Iseon (2.2) e a península de Choson (2.3). Os Montes Kuzdine separam ambientes sem interromper as rotas.',
@@ -136,8 +150,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '2.1 Orieth · 2.2 Iseon · 2.3 Choson; rotas para Ailaor (1), Mereen (3) e Mei-Huon (5.2).',
     notaDelimitacao:
       'Os quatro dialetos de Uhzdin (Voslank, Manzhufã, Han Gul e Ylavik) indicam circuitos linguísticos de familiaridade e não correspondem a um império único.',
-    polygon: '790,95 1105,68 1285,80 1445,178 1420,255 1265,305 1065,302 820,220',
-    pin: { x: 1212, y: 112 },
+    polygon: '791,142 829,110 887,97 938,81 988,85 1047,58 1106,66 1167,76 1207,66 1267,54 1299,59 1329,104 1356,120 1400,147 1449,184 1434,205 1392,216 1360,245 1322,252 1278,280 1248,309 1197,304 1146,289 1100,293 1045,303 996,295 961,293 930,272 924,231 899,212 858,203 827,184 797,167',
+    pin: { x: 1213, y: 108 },
     isMacrorregionBadge: true,
   },
   {
@@ -150,9 +164,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Uhzdin',
     dialects: ['Ylavik', 'Voslank'],
-    circuitLabel: 'Circuito Verde · Rio Volga-Kuz & Ost-Orien',
-    color: '#a78bfa',
-    glow: 'rgba(167,139,250,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Rio Volga-Kuz & Ost-Orien',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Ylavik (germânicas/alpinas, bálticas, finlandesas, escandinavas) e Voslank (eslavas russas, polonesas, ucranianas e bielorrussas).',
     territorio:
       'A metade oeste e centro-leste de Orieth combina zonas germânico-alpinas de lagos e costas frias ao norte (Ylavik) com bacias fluviais, campos agrícolas e fortalezas continentais ao centro-leste (Voslank).',
@@ -164,8 +179,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '2.1 · Orieth; Rio Volga-Kuz; Ost-Orien; contato com Ailaor (1) e norte de Mereen (3).',
     notaDelimitacao:
       'Voslank e Ylavik não são nacionalidades únicas; pessoas de vários reinos, feudos e principados podem falá-los.',
-    polygon: '792,150 935,95 1105,70 1192,102 1152,248 1062,300 928,282 815,212',
-    pin: { x: 1048, y: 202 },
+    polygon: '791,142 829,110 887,97 938,81 988,85 1047,58 1106,66 1140,80 1150,129 1159,171 1148,221 1167,261 1197,304 1146,289 1100,293 1045,303 996,295 961,293 930,272 924,231 899,212 858,203 827,184 797,167',
+    pin: { x: 1033, y: 193 },
   },
   {
     id: '2.2',
@@ -177,9 +192,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Uhzdin',
     dialects: ['Manzhufã'],
-    circuitLabel: 'Circuito Verde · Karak-Iseon & Corredor Verde',
-    color: '#c084fc',
-    glow: 'rgba(192,132,252,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Karak-Iseon & Corredor Verde',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Matrizes mongólicas, túrquicas, cazaques, siberianas, manchus e tungúsicas.',
     territorio:
       'A leste dos Montes Kuzdine, vastas estepes, pastagens e planaltos são cortados por itinerários caravaneiros ligando Kuzde às terras orientais.',
@@ -191,8 +207,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '2.2 · Iseon; Karak-Iseon; Corredor Verde; proximidade com Choson (2.3) e Ra’Kama (5.1).',
     notaDelimitacao:
       'A predominância das rotas móveis caravaneiras não elimina cidades de entreposto e sociedades sedentárias.',
-    polygon: '1192,102 1285,84 1365,138 1362,202 1262,245 1160,248',
-    pin: { x: 1268, y: 168 },
+    polygon: '1140,80 1167,76 1207,66 1267,54 1299,59 1329,104 1356,120 1400,147 1449,184 1398,188 1361,179 1323,189 1288,210 1248,230 1211,249 1167,261 1148,221 1159,171 1150,129',
+    pin: { x: 1273, y: 165 },
   },
   {
     id: '2.3',
@@ -204,9 +220,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Uhzdin',
     dialects: ['Han Gul'],
-    circuitLabel: 'Circuito Verde · Fronteira Cultural com Mei-Huon (5.2)',
-    color: '#818cf8',
-    glow: 'rgba(129,140,248,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Fronteira Cultural com Mei-Huon (5.2)',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Matriz coreana.',
     territorio:
       'Península oriental de Iseon situada entre a costa de Kuzde e o norte de Mei-Huon, reunindo influências de estepes, portos e vales orientais.',
@@ -218,8 +235,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '2.3 · Choson; contato intenso com Huo-ni em Mei-Huon (5.2) e Manzhufã (2.2).',
     notaDelimitacao:
       'Han Gul pertence ao tronco linguístico Uhzdin, mesmo estando na borda cultural de Kamarin (Mei-Huon).',
-    polygon: '1262,245 1362,175 1448,185 1435,248 1368,288 1272,302',
-    pin: { x: 1345, y: 218 },
+    polygon: '1167,261 1211,249 1248,230 1288,210 1323,189 1361,179 1398,188 1449,184 1434,205 1392,216 1360,245 1322,252 1278,280 1248,309 1197,304',
+    pin: { x: 1345, y: 219 },
   },
 
   // =========================================================================
@@ -235,9 +252,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'macrorregiao',
     languageRoot: 'Eilen',
     dialects: ['Piogriessini', 'Battan', 'Semoari', 'Valius'],
-    circuitLabel: 'Circuito Salmão · Portos do Mar Interior & Imprensa de Kana',
-    color: '#fb7185',
-    glow: 'rgba(251,113,133,0.55)',
+    circuitId: 'rust',
+    circuitLabel: 'Circuito Marrom-avermelhado · Portos do Mar Interior & Imprensa de Kana',
+    color: ATLAS_CIRCUITS.rust.color,
+    glow: ATLAS_CIRCUITS.rust.glow,
     culturalParallels: 'Matrizes ibéricas, lusófonas, itálicas, atlânticas, célticas, helênicas, balcânicas, amazigh e púnico-mediterrâneas.',
     territorio:
       'Costas e arquipélagos em anel ao redor do Mar Interior, reunindo os portos ocidentais (3.1), o norte atlântico (3.2), o centro itálico (3.3), o oriente helênico (3.4) e a costa sul (3.5).',
@@ -249,8 +267,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '3.1 a 3.5 · Kana; circulação por todo o Mar Interior e contatos com Ma’isha (7) e Kuzde (2).',
     notaDelimitacao:
       'O movimento do mar e dos impressos cria familiaridade em Mereen sem uniformizar culturas nem impor uma língua materna única.',
-    polygon: '332,315 410,185 575,165 735,178 810,278 785,445 675,535 505,548 375,470',
-    pin: { x: 715, y: 276 },
+    polygon: '306,300 320,249 351,213 401,188 458,175 518,171 566,156 634,152 701,151 764,161 802,187 823,235 822,292 825,338 811,387 790,434 758,477 705,517 644,539 582,552 535,566 480,560 431,536 388,507 363,464 355,427 328,387 309,345',
+    pin: { x: 715, y: 277 },
     isMacrorregionBadge: true,
   },
   {
@@ -263,9 +281,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Eilen',
     dialects: ['Piogriessini'],
-    circuitLabel: 'Circuito Salmão · Portos Atlânticos & Kana',
-    color: '#fb7185',
-    glow: 'rgba(251,113,133,0.55)',
+    circuitId: 'rust',
+    circuitLabel: 'Circuito Marrom-avermelhado · Portos Atlânticos & Kana',
+    color: ATLAS_CIRCUITS.rust.color,
+    glow: ATLAS_CIRCUITS.rust.glow,
     culturalParallels: 'Portugueses, espanhóis e repertórios cotidianos lusófonos brasileiros (além do eixo romano-itálico com 3.3).',
     territorio:
       'Portos e promontórios ocidentais do arco de Mereen voltados tanto ao Mar Interior quanto ao oceano em direção a Tantumá.',
@@ -277,8 +296,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '3.1 · Ocidente Ibérico-Lusófono; eixo com 3.3 Centro Itálico e Kana.',
     notaDelimitacao:
       'Embora Piogriessini circule amplamente no comércio e nos impressos, não é língua materna obrigatória de todo Mereen.',
-    polygon: '328,312 422,315 445,428 388,442 325,382',
-    pin: { x: 376, y: 372 },
+    polygon: '306,314 339,311 380,324 413,339 431,369 436,406 465,431 440,459 417,475 382,460 359,426 329,390 311,357',
+    pin: { x: 376, y: 370 },
   },
   {
     id: '3.2',
@@ -290,9 +309,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Eilen',
     dialects: ['Battan'],
-    circuitLabel: 'Circuito Salmão · Arquipélagos do Noroeste',
-    color: '#60a5fa',
-    glow: 'rgba(96,165,250,0.55)',
+    circuitId: 'rust',
+    circuitLabel: 'Circuito Marrom-avermelhado · Arquipélagos do Noroeste',
+    color: ATLAS_CIRCUITS.rust.color,
+    glow: ATLAS_CIRCUITS.rust.glow,
     culturalParallels: 'Matrizes inglesa, irlandesa, escocesa, francesa e britônica.',
     territorio:
       'Costas e arquipélagos do norte de Mereen combinando ilhas recortadas, estuários, colinas verdes e portos pesqueiros e mercantis.',
@@ -304,8 +324,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '3.2 · Norte Atlântico e Celta; contatos com Piogriessini e com Orieth (2.1).',
     notaDelimitacao:
       'A diversidade dos arquipélagos de Battan não se reduz a uma única cultura céltica.',
-    polygon: '345,295 385,205 545,165 715,175 685,248 565,258 445,302',
-    pin: { x: 478, y: 242 },
+    polygon: '306,300 320,249 351,213 401,188 458,175 518,171 566,156 634,152 701,151 724,176 690,216 646,231 598,249 551,248 505,272 462,285 431,309 413,339 380,324 339,311 306,314',
+    pin: { x: 480, y: 248 },
   },
   {
     id: '3.3',
@@ -317,9 +337,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Eilen',
     dialects: ['Piogriessini'],
-    circuitLabel: 'Circuito Salmão · Polo de Imprensa & Finanças (Kana)',
-    color: '#f472b6',
-    glow: 'rgba(244,114,182,0.55)',
+    circuitId: 'rust',
+    circuitLabel: 'Circuito Marrom-avermelhado · Polo de Imprensa & Finanças (Kana)',
+    color: ATLAS_CIRCUITS.rust.color,
+    glow: ATLAS_CIRCUITS.rust.glow,
     culturalParallels: 'Matrizes romanas e italianas em articulação mercantil com o eixo ibérico-lusófono (3.1).',
     territorio:
       'Cidades monumentais, repúblicas mercantis e oficinas especializadas na margem central do Mar Interior.',
@@ -331,8 +352,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '3.3 · Centro Itálico; Kana; conexão direta com 3.1 e norte de Kuzde (2).',
     notaDelimitacao:
       'Kana é polo de comunicação e comércio, sem exercer soberania política sobre todo Mereen.',
-    polygon: '568,355 688,268 712,368 682,452 572,458',
-    pin: { x: 642, y: 392 },
+    polygon: '603,344 629,319 659,304 691,317 709,351 712,390 698,429 676,457 631,461 587,450 556,437 578,401',
+    pin: { x: 641, y: 391 },
   },
   {
     id: '3.4',
@@ -344,9 +365,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Eilen',
     dialects: ['Valius'],
-    circuitLabel: 'Circuito Salmão · Escolas, Tratados & Portos Orientais',
-    color: '#38bdf8',
-    glow: 'rgba(56,189,248,0.55)',
+    circuitId: 'rust',
+    circuitLabel: 'Circuito Marrom-avermelhado · Escolas, Tratados & Portos Orientais',
+    color: ATLAS_CIRCUITS.rust.color,
+    glow: ATLAS_CIRCUITS.rust.glow,
     culturalParallels: 'Matrizes grega, egeia e balcânica.',
     territorio:
       'Enseadas, penínsulas e passagens insulares no leste de Mereen, próximas às portas das rotas continentais e a Bag’Batè.',
@@ -358,8 +380,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '3.4 · Oriente Helênico e Balcânico; registro escrito de prestígio em tratados e escolas.',
     notaDelimitacao:
       'Seu prestígio escrito não significa que todos os estudiosos ou todos os livros do mundo usem Valius.',
-    polygon: '695,280 798,245 815,372 775,458 688,448',
-    pin: { x: 744, y: 376 },
+    polygon: '701,151 764,161 802,187 823,235 822,292 825,338 811,387 790,434 758,477 714,473 676,457 698,429 712,390 709,351 691,317 659,304 648,268 646,231 690,216 724,176',
+    pin: { x: 747, y: 373 },
   },
   {
     id: '3.5',
@@ -371,9 +393,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Eilen',
     dialects: ['Semoari'],
-    circuitLabel: 'Circuito Salmão · Cabotagem com Ma’isha (7.1 / 7.2)',
-    color: '#fb923c',
-    glow: 'rgba(251,146,60,0.55)',
+    circuitId: 'rust',
+    circuitLabel: 'Circuito Marrom-avermelhado · Cabotagem com Ma’isha (7.1 / 7.2)',
+    color: ATLAS_CIRCUITS.rust.color,
+    glow: ATLAS_CIRCUITS.rust.glow,
     culturalParallels: 'Povos amazigh/berberes, fenícios, cartagineses e egípcios litorâneos.',
     territorio:
       'Costa meridional do Mar Interior reunindo cidades de enseada e comunidades de regiões secas próximas às rotas norte de Ma’isha.',
@@ -385,8 +408,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '3.5 · Bacia Mediterrânea Sul; contatos frequentes com Ofoês (7.1) e Bagi (7.2).',
     notaDelimitacao:
       'A referência ao Egito litorâneo não estabelece um rio contínuo cruzando o mar até Bag’Batè.',
-    polygon: '385,438 518,438 665,455 678,535 515,552 402,495',
-    pin: { x: 575, y: 486 },
+    polygon: '417,475 440,459 465,431 507,440 556,437 587,450 631,461 676,457 714,473 758,477 705,517 644,539 582,552 535,566 480,560 431,536 388,507',
+    pin: { x: 562, y: 486 },
   },
 
   // =========================================================================
@@ -402,9 +425,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'especial',
     languageRoot: null,
     dialects: [],
-    circuitLabel: 'Isolamento Autônomo no Centro do Mar Interior',
-    color: '#10b981',
-    glow: 'rgba(16,185,129,0.6)',
+    circuitId: 'rust',
+    circuitLabel: 'Circuito Marrom-avermelhado · Isolamento Autônomo no Centro do Mar Interior',
+    color: ATLAS_CIRCUITS.rust.color,
+    glow: ATLAS_CIRCUITS.rust.glow,
     culturalParallels: 'Comunidade isolada de selva antiga (proximidade espiritual/cultural com matrizes Tupaguá, sem identidade linguística).',
     territorio:
       'Ilha central protegida no interior do mar de Mereen, coberta por selva antiga, ruínas ancestrais e alta concentração de Ânima.',
@@ -416,8 +440,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '4 · Ilha Primordial; vínculo cultural distante com Tupaguá (6.4), mas sem contato livre.',
     notaDelimitacao:
       'A Língua Originária da humanidade perdeu-se há milênios e não é falada pelos Iakaré. Sua Língua Contemporânea Iakaré evoluiu de forma independente (fora dos 24 dialetos).',
-    polygon: '468,340 518,278 588,285 596,385 535,415 468,392',
-    pin: { x: 535, y: 344 },
+    polygon: '443,343 455,312 482,289 512,274 547,258 577,260 603,281 618,312 616,345 599,375 569,400 539,415 507,414 473,403 447,383 438,361',
+    pin: { x: 535, y: 342 },
     isMacrorregionBadge: true,
   },
 
@@ -434,9 +458,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'macrorregiao',
     languageRoot: 'Kamarin',
     dialects: ['Rakai', 'Mairake', 'Huo-ni'],
-    circuitLabel: 'Circuito Verde · Cordilheira de Kama, Vales de Monção e Arco Insular',
-    color: '#2dd4bf',
-    glow: 'rgba(45,212,191,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Cordilheira de Kama, Vales de Monção e Arco Insular',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Matrizes indianas, dravídicas, himalaias, do Sudeste Asiático, sínicas e japonesas.',
     territorio:
       'Grande conjunto oriental abaixo dos Montes Kuzdine conectando os vales irrigados e montanhas de Ra’Kama (5.1) ao litoral, estuários e arquipélagos de Mei-Huon (5.2).',
@@ -448,8 +473,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '5.1 Ra’Kama · 5.2 Mei-Huon · Cordilheira de Kama · Corredor Verde; contatos com Choson (2.3) e Tobokata (8).',
     notaDelimitacao:
       'Os três dialetos de Kamarin (Rakai, Mairake e Huo-ni) cobrem ambientes muito distintos sem unificar culturas locais.',
-    polygon: '930,308 1150,295 1300,308 1458,242 1468,378 1435,468 1285,405 1135,405 948,390',
-    pin: { x: 1328, y: 346 },
+    polygon: '919,328 957,302 1012,294 1065,296 1116,307 1172,315 1229,323 1278,310 1319,281 1367,256 1414,226 1447,221 1465,245 1468,289 1459,335 1475,382 1471,431 1456,460 1430,467 1391,450 1339,433 1301,418 1255,411 1203,395 1140,395 1084,386 1022,389 973,388 935,373 922,354',
+    pin: { x: 1329, y: 342 },
     isMacrorregionBadge: true,
   },
   {
@@ -462,9 +487,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Kamarin',
     dialects: ['Rakai', 'Mairake'],
-    circuitLabel: 'Circuito Verde · Cordilheira de Kama, Kama-Puri & Corredor Verde',
-    color: '#2dd4bf',
-    glow: 'rgba(45,212,191,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Cordilheira de Kama, Kama-Puri & Corredor Verde',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Norte da Índia, Bangladesh, Nepal, Tibete/himalaias, matrizes dravídicas (Rakai); Myanmar, Tailândia, Laos, Camboja e Vietnã nos vales de monção (Mairake).',
     territorio:
       'Planícies fluviais férteis, vales da Cordilheira de Kama, planaltos meridionais e deltas dos Vales das Monções.',
@@ -476,8 +502,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '5.1 · Ra’Kama; Cordilheira de Kama; Kama-Puri; Corredor Verde; Mairake liga a 5.2 e Tobokata (8).',
     notaDelimitacao:
       'O norte indo-gangético e o sul dravídico continuam distintos dentro de Rakai; Mairake é dialeto de transição, não cultura única.',
-    polygon: '930,312 1150,302 1295,312 1295,405 1135,405 955,390',
-    pin: { x: 1162, y: 356 },
+    polygon: '919,328 957,302 1012,294 1065,296 1116,307 1172,315 1229,323 1278,310 1301,321 1315,352 1301,380 1301,418 1255,411 1203,395 1140,395 1084,386 1022,389 973,388 935,373 922,354',
+    pin: { x: 1176, y: 355 },
   },
   {
     id: '5.2',
@@ -489,9 +515,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Kamarin',
     dialects: ['Huo-ni', 'Mairake'],
-    circuitLabel: 'Circuito Verde · Porto Mei-Huon & Navegação Insular',
-    color: '#14b8a6',
-    glow: 'rgba(20,184,166,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Porto Mei-Huon & Navegação Insular',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Tradições chinesas regionais, japonesas e taiwanesas (Huo-ni); Filipinas, Malásia e Indonésia nos arquipélagos meridionais (Mairake).',
     territorio:
       'Dos grandes vales agrícolas do litoral continental aos arcos insulares orientais e meridionais de Mei-Huon.',
@@ -503,8 +530,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '5.2 · Mei-Huon; Porto Mei-Huon; fronteira com Choson (2.3) e rotas para Tobokata (8).',
     notaDelimitacao:
       'O circuito Huo-ni não exige que culturas sínicas e japonesas compartilhem a mesma história ou gramática.',
-    polygon: '1295,312 1395,260 1458,242 1465,378 1438,468 1345,442 1300,385',
-    pin: { x: 1400, y: 368 },
+    polygon: '1278,310 1319,281 1367,256 1414,226 1447,221 1465,245 1468,289 1459,335 1475,382 1471,431 1456,460 1430,467 1391,450 1339,433 1301,418 1301,380 1315,352 1301,321',
+    pin: { x: 1396, y: 373 },
   },
 
   // =========================================================================
@@ -520,9 +547,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'macrorregiao',
     languageRoot: 'Tantumá',
     dialects: ['Mayantun', 'Anaské', 'Aztanak', 'Tupaguá'],
-    circuitLabel: 'Circuito Dourado · Confederação Marítima Ocidental',
-    color: '#34d399',
-    glow: 'rgba(52,211,153,0.55)',
+    circuitId: 'gold',
+    circuitLabel: 'Circuito Amarelo-ouro · Confederação Marítima Ocidental',
+    color: ATLAS_CIRCUITS.gold.color,
+    glow: ATLAS_CIRCUITS.gold.glow,
     culturalParallels: 'Matrizes indígenas das Américas (mesoamericanas, andinas, amazônicas e norte-ameríndias).',
     territorio:
       'Arquipélago ocidental composto por quatro ilhas independentes: montanhas agrícolas ao norte (6.1), planícies ventosas a leste (6.2), planaltos vulcânicos ao sul (6.3) e rios florestais a oeste (6.4).',
@@ -534,8 +562,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '6.1 Mayantun · 6.2 Anaské · 6.3 Aztanak · 6.4 Tupaguá.',
     notaDelimitacao:
       'As associações elementais (Terra, Ar, Fogo, Água) exprimem relação histórica com a paisagem e ofícios, não determinação psicológica nem religião obrigatória.',
-    polygon: '42,415 152,320 278,348 332,462 278,585 205,642 85,555 44,475',
-    pin: { x: 201, y: 452 },
+    polygon: '27,405 49,374 91,353 119,323 164,315 206,293 248,303 278,319 302,358 311,394 340,422 357,453 371,497 365,528 340,547 309,560 285,601 258,634 225,651 200,650 170,633 152,601 113,577 86,569 56,548 30,518 22,477 23,436',
+    pin: { x: 200, y: 456 },
     isMacrorregionBadge: true,
   },
   {
@@ -548,9 +576,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Tantumá',
     dialects: ['Mayantun'],
-    circuitLabel: 'Circuito Dourado · Confederação de Tantumá',
-    color: '#a3e635',
-    glow: 'rgba(163,230,53,0.55)',
+    circuitId: 'gold',
+    circuitLabel: 'Circuito Amarelo-ouro · Confederação de Tantumá',
+    color: ATLAS_CIRCUITS.gold.color,
+    glow: ATLAS_CIRCUITS.gold.glow,
     culturalParallels: 'Povos maias, quéchuas, aimarás, mapuches e tradições Pueblo.',
     territorio:
       'Na ilha norte de Tantumá, altitudes, vales, florestas montanas e cordilheiras sustentam núcleos agrícolas e construtivos diversos.',
@@ -562,8 +591,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '6.1 · Ilha da Terra; navegação regular entre as ilhas de Tantumá.',
     notaDelimitacao:
       'A associação à Terra indica permanência e manejo territorial, não crença ou modo de vida idêntico para todos.',
-    polygon: '115,348 205,316 278,348 258,425 152,422',
-    pin: { x: 208, y: 372 },
+    polygon: '113,356 136,324 169,313 206,300 245,312 272,334 289,362 288,391 270,419 242,432 212,426 184,437 153,423 126,405 113,382',
+    pin: { x: 213, y: 360 },
   },
   {
     id: '6.2',
@@ -575,9 +604,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Tantumá',
     dialects: ['Anaské'],
-    circuitLabel: 'Circuito Dourado · Confederação de Tantumá',
-    color: '#38bdf8',
-    glow: 'rgba(56,189,248,0.55)',
+    circuitId: 'gold',
+    circuitLabel: 'Circuito Amarelo-ouro · Confederação de Tantumá',
+    color: ATLAS_CIRCUITS.gold.color,
+    glow: ATLAS_CIRCUITS.gold.glow,
     culturalParallels: 'Lakota, Cheyenne, Diné/Navajo, comunidades algonquinas e Haudenosaunee/Iroquesas.',
     territorio:
       'A ilha oriental abre-se em pradarias, cânions, planaltos ventosos e florestas temperadas ligadas por extensos caminhos terrestres.',
@@ -589,8 +619,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '6.2 · Ilha do Ar; rotas marítimas para as demais ilhas de Tantumá.',
     notaDelimitacao:
       'O Ar simboliza circulação de pessoas e conhecimentos, não nomadismo universal.',
-    polygon: '242,412 305,392 332,462 315,530 242,505',
-    pin: { x: 301, y: 456 },
+    polygon: '289,403 297,386 314,399 330,419 347,448 357,482 356,508 335,528 308,522 286,500 258,487 253,467 270,433',
+    pin: { x: 299, y: 453 },
   },
   {
     id: '6.3',
@@ -602,9 +632,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Tantumá',
     dialects: ['Aztanak'],
-    circuitLabel: 'Circuito Dourado · Confederação de Tantumá',
-    color: '#f97316',
-    glow: 'rgba(249,115,22,0.55)',
+    circuitId: 'gold',
+    circuitLabel: 'Circuito Amarelo-ouro · Confederação de Tantumá',
+    color: ATLAS_CIRCUITS.gold.color,
+    glow: ATLAS_CIRCUITS.gold.glow,
     culturalParallels: 'Povos nahuas/mexicas, mixtecas, zapotecas e culturas mesoamericanas dos planaltos.',
     territorio:
       'Na ilha vulcânica do sul, centros de povoamento ocupam planaltos férteis, caldeiras e vales cultiváveis onde cidades de pedra convivem com extração mineral.',
@@ -616,8 +647,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '6.3 · Ilha do Fogo; travessias e trocas entre as demais ilhas de Tantumá.',
     notaDelimitacao:
       'A associação ao Fogo expressa paisagem vulcânica e tradição técnica, não temperamento guerreiro.',
-    polygon: '95,512 255,505 282,585 205,642 125,605 85,555',
-    pin: { x: 201, y: 548 },
+    polygon: '91,521 118,500 151,489 188,495 219,483 250,495 275,519 290,550 284,581 266,613 238,640 214,646 189,630 171,601 146,585 111,575 88,556',
+    pin: { x: 212, y: 554 },
   },
   {
     id: '6.4',
@@ -629,9 +660,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Tantumá',
     dialects: ['Tupaguá'],
-    circuitLabel: 'Circuito Dourado · Vinculação Cultural Ancestral com Ari-Ka-Uè (4)',
-    color: '#22d3ee',
-    glow: 'rgba(34,211,238,0.55)',
+    circuitId: 'gold',
+    circuitLabel: 'Circuito Amarelo-ouro · Vinculação Cultural Ancestral com Ari-Ka-Uè (4)',
+    color: ATLAS_CIRCUITS.gold.color,
+    glow: ATLAS_CIRCUITS.gold.glow,
     culturalParallels: 'Povos tupi-guarani, arawak, macro-jê e sociedades indígenas amazônicas e litorâneas.',
     territorio:
       'Grandes rios, florestas tropicais, várzeas, manguezais e litorais úmidos articulados por canais e cursos d’água.',
@@ -643,8 +675,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '6.4 · Ilha da Água; proximidade cultural ancestral com Ari-Ka-Uè (4), mas sem contato livre.',
     notaDelimitacao:
       'O vínculo com Ânima e os Iakaré é cultural e espiritual; não implica identidade de idioma nem maior ancestralidade biológica.',
-    polygon: '44,418 152,418 165,495 102,518 45,475',
-    pin: { x: 108, y: 452 },
+    polygon: '39,427 61,410 92,408 119,422 140,440 153,467 141,485 117,496 82,496 54,489 38,468 30,449',
+    pin: { x: 94, y: 459 },
   },
 
   // =========================================================================
@@ -660,9 +692,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'macrorregiao',
     languageRoot: "Ma'isha",
     dialects: ['Ofoês', 'Bagi', 'Igbalim', 'Meemiri'],
-    circuitLabel: 'Circuito Salmão · Federação Austral (Circuitos de Cooperação)',
-    color: '#fbbf24',
-    glow: 'rgba(251,191,36,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Federação Austral (Circuitos de Cooperação)',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Matrizes sahelianas, centro e oeste-africanas, orientais e nordeste africano, levantinas e mesopotâmicas.',
     territorio:
       'Extenso continente austral abrangendo o noroeste saheliano de Ofoá (7.1), os vales e desertos de Bag’Batè (7.2), as florestas e rios de Igbô (7.3), os planaltos e costas de Nairóbi (7.4) e a ilha de mediação Iluilu (7.5).',
@@ -674,8 +707,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '7.1 Ofoá · 7.2 Bag’Batè · 7.3 Igbô · 7.4 Nairóbi · 7.5 Iluilu; conexões com Mereen (3.5), Tobokata (8) e Zimun (10).',
     notaDelimitacao:
       'Ma’isha reúne exatamente 4 dialetos (Meemiri, Ofoês, Igbalim, Bagi). Iluilu (7.5) é ilha multilingue e não cria um quinto dialeto.',
-    polygon: '775,455 875,365 985,405 1152,425 1135,545 1030,638 825,625 720,602',
-    pin: { x: 936, y: 503 },
+    polygon: '711,576 726,547 750,514 776,493 798,458 826,434 858,427 872,444 888,460 903,474 917,472 897,440 876,415 861,379 866,350 885,341 905,354 924,376 959,391 987,394 1023,390 1058,389 1095,397 1129,415 1157,444 1162,465 1145,487 1151,518 1130,549 1105,566 1081,585 1050,611 1024,625 984,639 948,640 923,629 891,633 855,637 819,624 778,619 742,608 720,596',
+    pin: { x: 947, y: 512 },
     isMacrorregionBadge: true,
   },
   {
@@ -688,9 +721,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: "Ma'isha",
     dialects: ['Ofoês'],
-    circuitLabel: 'Circuito Salmão · Ligação Saheliana com Bacia Sul de Mereen (3.5)',
-    color: '#fbbf24',
-    glow: 'rgba(251,191,36,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Ligação Saheliana com Bacia Sul de Mereen (3.5)',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Mauritânia, Mali, Níger, Chade e Sudão como matrizes de comunidades sahelianas.',
     territorio:
       'Faixas de deserto, oásis, savanas e rios do Sahel atravessados por caminhos de longa distância entre o sul de Mereen e o interior de Ma’isha.',
@@ -702,8 +736,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '7.1 · Ofoá; vias entre costa sul de Mereen (3.5), Bag’Batè (7.2) e centros de Ma’isha.',
     notaDelimitacao:
       'Ofoá não é um deserto uniforme: savanas, rios e cidades formam parte essencial da região.',
-    polygon: '785,432 875,365 928,405 925,525 795,525 775,475',
-    pin: { x: 848, y: 480 },
+    polygon: '754,513 776,493 798,458 826,434 858,427 872,444 888,460 903,474 917,472 928,496 927,522 898,535 861,529 831,525 798,538 770,538',
+    pin: { x: 842, y: 480 },
   },
   {
     id: '7.2',
@@ -715,9 +749,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: "Ma'isha",
     dialects: ['Bagi'],
-    circuitLabel: 'Circuito Salmão · Planaltos de Amuth & Fendas de Men-Aj',
-    color: '#f59e0b',
-    glow: 'rgba(245,158,11,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Planaltos de Amuth & Fendas de Men-Aj',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Alto Egito e Núbia, tradições hebraicas e aramaicas levantinas, fenícios, civilizações mesopotâmicas, povos árabes e matrizes iranianas.',
     territorio:
       'Vales irrigados entre grandes rios, o Levante, desertos abrigando as Fendas de Men-Aj e os Planaltos de Amuth.',
@@ -729,8 +764,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '7.2 · Bag’Batè; Planaltos de Amuth; Fendas de Men-Aj; relação histórica com Zimun (10).',
     notaDelimitacao:
       'A língua amuthina de Zimun mantém trajetória própria influenciada por Bagi; Bagi não representa todas as línguas do Nordeste.',
-    polygon: '945,425 1065,395 1158,425 1120,475 965,495',
-    pin: { x: 1056, y: 428 },
+    polygon: '861,379 866,350 885,341 905,354 924,376 959,391 987,394 1023,390 1058,389 1095,397 1129,415 1157,444 1162,465 1145,487 1111,478 1077,467 1045,472 1014,484 985,497 960,495 928,496 917,472 897,440 876,415',
+    pin: { x: 1065, y: 430 },
   },
   {
     id: '7.3',
@@ -742,9 +777,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: "Ma'isha",
     dialects: ['Igbalim'],
-    circuitLabel: 'Circuito Salmão · Rotas Fluviais & Cabotagem rumo a Iluilu (7.5)',
-    color: '#10b981',
-    glow: 'rgba(16,185,129,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Rotas Fluviais & Cabotagem rumo a Iluilu (7.5)',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Matrizes do Golfo da Guiné (Nigéria, Gana, Benin, Togo, Camarões), Congo, Angola e tradições bantas.',
     territorio:
       'Centro-sul de florestas tropicais, grandes rios, mosaicos de savana e planaltos meridionais ricos em recursos.',
@@ -756,8 +792,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '7.3 · Igbô; rotas interiores e de cabotagem em direção a Iluilu (7.5).',
     notaDelimitacao:
       'Os paralelos abrangem povos distintos; o tronco Ma’isha serve como circuito de familiaridade narrativa.',
-    polygon: '722,555 815,505 945,525 945,625 825,625 720,602',
-    pin: { x: 882, y: 555 },
+    polygon: '711,576 726,547 750,514 754,513 770,538 798,538 831,525 861,529 898,535 927,522 949,547 953,576 938,605 923,629 891,633 855,637 819,624 778,619 742,608 720,596',
+    pin: { x: 887, y: 559 },
   },
   {
     id: '7.4',
@@ -769,9 +805,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: "Ma'isha",
     dialects: ['Meemiri'],
-    circuitLabel: 'Circuito Salmão · Comércio Oceânico & Entrepostos em Tobokata (8)',
-    color: '#eab308',
-    glow: 'rgba(234,179,8,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Comércio Oceânico & Entrepostos em Tobokata (8)',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Etíopes, eritreus, somalis, quenianos, tanzanianos e ugandenses, incluindo tradições costeiras suaílis.',
     territorio:
       'Planaltos orientais, vales elevados, lagos e cidades portuárias da costa voltada ao oceano oriental.',
@@ -783,8 +820,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '7.4 · Nairóbi; 7.5 · Iluilu; entrepostos Nairóbi em Tobokata (8).',
     notaDelimitacao:
       'Nairóbi designa tanto a região continental/costeira quanto os entrepostos de sua diáspora comercial, não uma cidade única.',
-    polygon: '945,505 1075,485 1075,585 965,638 935,605',
-    pin: { x: 1012, y: 550 },
+    polygon: '928,496 960,495 985,497 1014,484 1045,472 1068,487 1079,518 1076,550 1065,584 1050,611 1024,625 984,639 948,640 923,629 938,605 953,576 949,547 927,522',
+    pin: { x: 1006, y: 548 },
   },
   {
     id: '7.5',
@@ -796,9 +833,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'especial',
     languageRoot: "Ma'isha",
     dialects: ['Meemiri', 'Igbalim', 'Bagi', 'Ofoês'],
-    circuitLabel: 'Circuito Salmão · Lugar de Encontro da Federação Austral',
-    color: '#fde047',
-    glow: 'rgba(253,224,71,0.6)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Lugar de Encontro da Federação Austral',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Entroncamento cosmopolita de mercadores e diplomatas dos reinos de Ma’isha e rotas oceânicas.',
     territorio:
       'Metrópole situada em ilha própria ao largo da costa oriental de Ma’isha, diante de Nairóbi e Bag’Batè.',
@@ -810,8 +848,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '7.5 · Iluilu; ponto de convergência de Meemiri (7.4), Igbalim (7.3), Bagi (7.2) e Ofoês (7.1).',
     notaDelimitacao:
       'Iluilu é uma metrópole-ilha e lugar de contato multilingue: não constitui nem cria um quinto dialeto de Ma’isha.',
-    polygon: '1078,468 1138,468 1144,538 1078,538',
-    pin: { x: 1107, y: 499 },
+    polygon: '1082,490 1097,481 1121,488 1136,501 1142,521 1131,542 1115,558 1097,555 1083,537 1079,517',
+    pin: { x: 1109, y: 513 },
   },
 
   // =========================================================================
@@ -827,9 +865,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'macrorregiao',
     languageRoot: 'Botokata',
     dialects: ['Tokamey', 'Bomatan', 'Akobo'],
-    circuitLabel: 'Circuito Dourado · Portos Livres & Entrepostos de Diáspora',
-    color: '#fb7185',
-    glow: 'rgba(251,113,133,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Portos Livres & Entrepostos de Diáspora',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Matriz oceânica Tobata em contato com comerciantes tai/khmer, malaio-indonésios, filipinos e suaílis.',
     territorio:
       'Arco de ilhas, atóis e recifes entre Mei-Huon (5.2) e Abudonga (9), pontuado por portos livres e entrepostos comerciais.',
@@ -841,8 +880,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '8 · Tobokata; 8.1 · Tobata; entrepostos Katan, Elbar, Basu e Nairóbi.',
     notaDelimitacao:
       'Atenção à grafia intencional: Tobokata é a macrorregião geográfica (8), enquanto Botokata é o nome da família linguística. Akobo é falar de contato portuário.',
-    polygon: '1220,440 1370,430 1435,468 1405,505 1245,492',
-    pin: { x: 1328, y: 461 },
+    polygon: '1208,419 1228,413 1255,425 1288,435 1327,436 1360,446 1395,455 1425,473 1444,495 1450,519 1435,539 1403,548 1366,544 1330,549 1295,552 1263,561 1232,557 1210,541 1206,521 1218,498 1225,475 1211,453',
+    pin: { x: 1327, y: 466 },
     isMacrorregionBadge: true,
   },
   {
@@ -855,9 +894,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Botokata',
     dialects: ['Tokamey', 'Bomatan', 'Akobo'],
-    circuitLabel: 'Circuito Dourado · Porto Tobata & Ilhas Centrais e Meridionais',
-    color: '#f43f5e',
-    glow: 'rgba(244,63,94,0.55)',
+    circuitId: 'olive',
+    circuitLabel: 'Circuito Verde-oliva · Porto Tobata & Ilhas Centrais e Meridionais',
+    color: ATLAS_CIRCUITS.olive.color,
+    glow: ATLAS_CIRCUITS.olive.glow,
     culturalParallels: 'Matrizes polinésias e micronésias de navegação (Tokamey) e tradições maori e oceânicas meridionais (Bomatan).',
     territorio:
       'Ilhas centrais e meridionais de Tobata entre recifes, atóis e mares abertos onde o espaço marítimo vale tanto quanto a terra firme.',
@@ -869,8 +909,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '8.1 · Porto Tobata; intercâmbio constante com Mei-Huon (5.2) e Abudonga (9).',
     notaDelimitacao:
       'Tokamey e Bomatan representam tradições oceânicas distintas dentro de Botokata; nenhum deles sozinho define todos os habitantes de Tobokata.',
-    polygon: '1255,492 1412,492 1402,558 1265,556',
-    pin: { x: 1328, y: 513 },
+    polygon: '1228,504 1263,484 1292,488 1327,494 1363,487 1400,496 1427,512 1435,539 1403,548 1366,544 1330,549 1295,552 1263,561 1232,557 1210,541 1206,521',
+    pin: { x: 1327, y: 514 },
   },
 
   // =========================================================================
@@ -886,9 +926,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'macrorregiao',
     languageRoot: 'Dongalin',
     dialects: ['Kahakaka', 'Ogoron'],
-    circuitLabel: 'Circuito Salmão · Dongi-Aba & Conexão com Tobokata (8)',
-    color: '#f97316',
-    glow: 'rgba(249,115,22,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Dongi-Aba & Conexão com Tobokata (8)',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Matrizes de povos aborígenes australianos (Kahakaka) e comunidades papuas e melanésias (Ogoron).',
     territorio:
       'Grande continente austral em que o extenso deserto Dongi (9.1) contrasta com as montanhas e ilhas úmidas das Terras Setentrionais (9.2).',
@@ -900,8 +941,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '9.1 Dongi continental · 9.2 Terras Setentrionais · Dongi-Aba · travessias para Tobokata (8).',
     notaDelimitacao:
       'Dongalin é uma classificação operacional do RPG e não reivindica parentesco linguístico real único entre línguas papuas e australianas.',
-    polygon: '1152,615 1255,565 1425,548 1502,592 1578,660 1515,765 1315,752 1170,680',
-    pin: { x: 1488, y: 626 },
+    polygon: '1154,644 1175,611 1211,586 1253,557 1291,546 1332,546 1365,550 1405,542 1447,546 1482,556 1522,570 1556,597 1579,631 1583,660 1568,691 1549,715 1534,748 1497,762 1456,763 1416,749 1380,734 1337,740 1305,741 1266,720 1231,714 1194,692 1165,669',
+    pin: { x: 1493, y: 624 },
     isMacrorregionBadge: true,
   },
   {
@@ -914,9 +955,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Dongalin',
     dialects: ['Kahakaka'],
-    circuitLabel: 'Circuito Salmão · Ponto de Contato em Dongi-Aba',
-    color: '#f97316',
-    glow: 'rgba(249,115,22,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Ponto de Contato em Dongi-Aba',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Diversos povos aborígenes australianos de ecossistemas distintos.',
     territorio:
       'Interior desértico e grandes distâncias alternadas com litorais e áreas de recursos sazonais reconhecidas por caminhos específicos.',
@@ -928,8 +970,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '9.1 · Dongi continental; Deserto Dongi; contato externo em Dongi-Aba.',
     notaDelimitacao:
       'Não presumir que todos os povos do continente compartilhem costumes ou ancestralidade linguística uniformes.',
-    polygon: '1152,615 1495,605 1578,660 1515,765 1315,752 1170,680',
-    pin: { x: 1363, y: 645 },
+    polygon: '1154,644 1175,611 1211,586 1236,597 1264,612 1306,617 1348,620 1387,609 1417,599 1452,600 1481,616 1516,621 1556,597 1579,631 1583,660 1568,691 1549,715 1534,748 1497,762 1456,763 1416,749 1380,734 1337,740 1305,741 1266,720 1231,714 1194,692 1165,669',
+    pin: { x: 1365, y: 648 },
   },
   {
     id: '9.2',
@@ -941,9 +983,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'dialeto',
     languageRoot: 'Dongalin',
     dialects: ['Ogoron'],
-    circuitLabel: 'Circuito Salmão · Mares Rasos e Recifes rumo a Tobokata (8)',
-    color: '#fb923c',
-    glow: 'rgba(251,146,60,0.55)',
+    circuitId: 'rose',
+    circuitLabel: 'Circuito Rosa-antigo · Mares Rasos e Recifes rumo a Tobokata (8)',
+    color: ATLAS_CIRCUITS.rose.color,
+    glow: ATLAS_CIRCUITS.rose.glow,
     culturalParallels: 'Povos papuas e melanésios de ampla diversidade histórica e cultural.',
     territorio:
       'Montanhas úmidas, florestas densas, vales de encosta e ilhas setentrionais contrastantes com o deserto meridional.',
@@ -955,8 +998,8 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '9.2 · Terras Setentrionais; mares rasos e recifes que levam a Tobokata (8).',
     notaDelimitacao:
       'Dongalin agrupa Ogoron e Kahakaka por conveniência cartográfica de campanha, sem impor origem linguística única.',
-    polygon: '1250,565 1425,548 1495,585 1425,620 1255,615',
-    pin: { x: 1338, y: 588 },
+    polygon: '1211,586 1253,557 1291,546 1332,546 1365,550 1405,542 1447,546 1482,556 1522,570 1556,597 1516,621 1481,616 1452,600 1417,599 1387,609 1348,620 1306,617 1264,612 1236,597',
+    pin: { x: 1334, y: 578 },
   },
 
   // =========================================================================
@@ -972,9 +1015,10 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     kind: 'especial',
     languageRoot: "Ma'isha",
     dialects: ['Bagi'],
-    circuitLabel: 'Circuito Dourado Meridional · Memória dos Planaltos de Amuth (7.2)',
-    color: '#cbd5e1',
-    glow: 'rgba(203,213,225,0.55)',
+    circuitId: 'gold',
+    circuitLabel: 'Circuito Amarelo-ouro · Memória dos Planaltos de Amuth (7.2)',
+    color: ATLAS_CIRCUITS.gold.color,
+    glow: ATLAS_CIRCUITS.gold.glow,
     culturalParallels: 'Pequenos assentamentos austrais próximos a vales geotérmicos ligados à diáspora histórica dos Planaltos de Amuth.',
     territorio:
       'Continente austral de geleiras, cordilheiras nevadas e vales geotérmicos habitáveis no extremo sul do mundo conhecido.',
@@ -986,11 +1030,20 @@ export const ATLAS_ZONES: AtlasMapZone[] = [
     lugaresContatos: '10 · Terras Amuthine; relação histórica com os Planaltos de Amuth em Bag’Batè (7.2).',
     notaDelimitacao:
       'A Tradição Amuthina mantém trajetória própria e conservadora influenciada por Bagi, mas não é simples Bagi arcaico e permanece fora dos 24 dialetos.',
-    polygon: '50,785 450,765 855,745 1295,775 1622,795 1622,938 50,938',
-    pin: { x: 853, y: 847 },
+    polygon: '0,851 86,815 166,787 224,779 286,759 343,735 403,736 472,739 532,743 598,759 653,759 708,747 764,724 831,714 892,718 961,740 1016,765 1071,774 1135,774 1194,792 1260,804 1321,808 1387,822 1451,830 1512,836 1577,857 1672,882 1672,941 0,941',
+    pin: { x: 861, y: 843 },
     isMacrorregionBadge: true,
   },
 ];
+
+// O contorno de Mereen tem um vazio independente para Ari-Ka-Uè.
+// fillRule="evenodd" no SVG preserva o recorte visual e a área de clique.
+const ariKaUe = ATLAS_ZONES.find(zone => zone.id === '4');
+export const ATLAS_ZONE_PATHS: Readonly<Record<string, string>> = Object.fromEntries(
+  ATLAS_ZONES.map(zone => [zone.id,
+    atlasRoundedPath(zone.polygon) + (zone.id === '3' && ariKaUe ? ` ${atlasRoundedPath(ariKaUe.polygon)}` : '')
+  ])
+);
 
 export const LANGUAGE_TOOLTIPS: Record<string, LanguageTooltipInfo> = {
   // ======================= TRONCO TANTUMÁ =======================

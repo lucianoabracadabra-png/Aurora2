@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -14,10 +14,12 @@ import {
 } from 'lucide-react';
 import {
   ATLAS_CIRCUIT_NOTES,
+  ATLAS_MAP_BORDERED_IMAGE_URL,
+  ATLAS_MAP_BORDERLESS_IMAGE_URL,
   ATLAS_MAP_HEIGHT,
-  ATLAS_MAP_IMAGE_URL,
   ATLAS_MAP_WIDTH,
   ATLAS_ZONES,
+  ATLAS_ZONE_PATHS,
   AtlasMapZone,
 } from '../../data/atlasMereenData';
 
@@ -41,12 +43,20 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [activeZoneId, setActiveZoneId] = useState<string>(initialZoneId);
   const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
   const [showCircuits, setShowCircuits] = useState<boolean>(false);
+  const [showContours, setShowContours] = useState<boolean>(true);
+  const [mapVariant, setMapVariant] = useState<'borderless' | 'bordered'>('borderless');
+  const svgId = useId().replace(/:/g, '');
   const [zoneQuery, setZoneQuery] = useState<string>('');
   const [mapZoom, setMapZoom] = useState<1 | 1.6>(1);
+  const activeMapImageUrl =
+    mapVariant === 'borderless'
+      ? ATLAS_MAP_BORDERLESS_IMAGE_URL
+      : ATLAS_MAP_BORDERED_IMAGE_URL;
 
   useEffect(() => {
     if (isOpen && initialZoneId) {
       setActiveZoneId(initialZoneId);
+      setHoveredZoneId(null);
     }
   }, [isOpen, initialZoneId]);
 
@@ -76,13 +86,16 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     (z) => z.macrorregionId === activeZone.macrorregionId
   );
 
-  // Layer ordering inside SVG: macrorregions underneath -> subregions -> numbered emblems on top
-  const macrorregionPolygons = ATLAS_ZONES.filter(
-    (z) => z.kind === 'macrorregiao' && !['1', '4', '10'].includes(z.id)
-  );
-  const clickablePolygons = ATLAS_ZONES.filter(
-    (z) => z.kind !== 'macrorregiao' || ['1', '4', '10'].includes(z.id)
-  );
+  // Áreas-mãe abaixo das subdivisões; medalhões numerados sempre no topo.
+  const macrorregionPolygons = macrorregions;
+  const clickablePolygons = ATLAS_ZONES.filter((z) => !z.isMacrorregionBadge);
+  const activateZone = (zoneId: string) => setActiveZoneId(zoneId);
+  const onZoneKeyDown = (event: React.KeyboardEvent<SVGElement>, zoneId: string) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      activateZone(zoneId);
+    }
+  };
 
   const knowsZoneLanguage = (zone: AtlasMapZone) => {
     if (zone.languageRoot && selectedLanguages.includes(zone.languageRoot)) return true;
@@ -102,7 +115,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
       }}
     >
       <div
-        className="bg-[#07050f] border border-amber-500/30 rounded-2xl sm:rounded-[2rem] w-full max-w-6xl max-h-[94dvh] flex flex-col shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-[#07050f] border border-amber-500/30 rounded-2xl sm:rounded-[2rem] w-full max-w-[1440px] max-h-[94dvh] flex flex-col shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
       >
@@ -158,7 +171,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   Critério de Leitura · 7 Troncos · 24 Dialetos · 10 Macrorregiões
                 </span>
                 <span className="text-[11px] text-white/55">
-                  Um dialeto indica circuito de familiaridade, não etnia nem Estado único.
+                  As quatro cores indicam familiaridade geocultural e comercial, não troncos linguísticos, soberanias ou alianças obrigatórias.
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -169,7 +182,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   >
                     <div className="flex items-center gap-2 font-semibold text-white/90 text-[11px]">
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        className="w-3 h-3 rounded-sm shrink-0"
                         style={{ backgroundColor: item.color }}
                       />
                       <span>{item.name}</span>
@@ -184,7 +197,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
           {/* Interactive Map Canvas + Quick Macrorregion Strip */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             {/* Left / Top: Interactive Map */}
-            <div className="xl:col-span-7 flex flex-col gap-2.5">
+            <div className="xl:col-span-8 flex flex-col gap-2.5">
               {/* Barra rápida de busca e zoom do mapa */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
@@ -223,6 +236,56 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   </button>
                 </div>
 
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-white/55">
+                  <span>Contornos geoculturais · subdivisões sob interação</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <div
+                      role="group"
+                      aria-label="Estilo do mapa-base"
+                      className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.03] p-0.5"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={mapVariant === 'borderless'}
+                        onClick={() => setMapVariant('borderless')}
+                        className={`px-2 py-0.5 rounded-[5px] transition-colors cursor-pointer ${
+                          mapVariant === 'borderless'
+                            ? 'bg-amber-500/20 text-amber-200 border border-amber-400/35'
+                            : 'text-white/55 hover:text-white/85 border border-transparent'
+                        }`}
+                        title="Usar mapa limpo sem fronteiras coloridas pintadas na arte"
+                      >
+                        Mapa: Sem bordas
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={mapVariant === 'bordered'}
+                        onClick={() => setMapVariant('bordered')}
+                        className={`px-2 py-0.5 rounded-[5px] transition-colors cursor-pointer ${
+                          mapVariant === 'bordered'
+                            ? 'bg-amber-500/20 text-amber-200 border border-amber-400/35'
+                            : 'text-white/55 hover:text-white/85 border border-transparent'
+                        }`}
+                        title="Usar mapa ilustrado original com bordas pintadas"
+                      >
+                        Com bordas
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={showContours}
+                      onClick={() => setShowContours((prev) => !prev)}
+                      className={`px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                        showContours
+                          ? 'border-amber-400/35 text-amber-200 bg-amber-500/10'
+                          : 'border-white/10 text-white/50 hover:text-white/80'
+                      }`}
+                    >
+                      {showContours ? 'Contornos: ativos' : 'Contornos: ocultos'}
+                    </button>
+                  </div>
+                </div>
+
                 {matchingZones.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar">
                     {matchingZones.slice(0, 10).map((z) => (
@@ -249,122 +312,190 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   style={{ width: mapZoom > 1 ? `${mapZoom * 100}%` : '100%' }}
                 >
                   <img
-                    src={ATLAS_MAP_IMAGE_URL}
-                    alt="Mapa Ilustrado do Atlas Geocultural e Linguístico de Mereen"
+                    src={activeMapImageUrl}
+                    alt={
+                      mapVariant === 'borderless'
+                        ? 'Mapa Ilustrado sem fronteiras coloridas do Atlas Geocultural e Linguístico de Mereen'
+                        : 'Mapa Ilustrado com bordas do Atlas Geocultural e Linguístico de Mereen'
+                    }
                     className="w-full h-auto block select-none contrast-[1.03]"
                     draggable={false}
                   />
 
-                  {/* Clickable SVG Zone Overlay matched 1:1 to 1672x941 PNG */}
+                  {/* Camada vetorial separada da arte original. Coordenadas nativas 1672 × 941. */}
                   <svg
                     viewBox={`0 0 ${ATLAS_MAP_WIDTH} ${ATLAS_MAP_HEIGHT}`}
                     className="absolute inset-0 w-full h-full select-none"
-                    role="img"
-                    aria-label="Zonas interativas clicáveis do mapa de Mereen"
+                    role="group"
+                    aria-label="Zonas interativas do atlas de Mereen"
                   >
-                    {/* Background macrorregions (subtle clickable outlines) */}
-                    {macrorregionPolygons.map((zone) => {
-                      const isSelected = activeZone.id === zone.id;
-                      const isHovered = hoveredZoneId === zone.id;
-                      const isParentOfActive =
-                        activeZone.macrorregionId === zone.macrorregionId;
+                    <defs>
+                      {macrorregions.map((macro) => (
+                        <clipPath key={macro.id} id={`${svgId}-macro-${macro.id}`}>
+                          <path d={ATLAS_ZONE_PATHS[macro.id]} clipRule="evenodd" />
+                        </clipPath>
+                      ))}
+                    </defs>
 
+                    {/* 1. Macrorregiões: contorno cartográfico contínuo, sem brilho neon. */}
+                    {macrorregionPolygons.map((zone) => {
+                      const selected = activeZoneId === zone.id;
+                      const hovered = hoveredZoneId === zone.id;
+                      const parent = activeZone.macrorregionId === zone.id;
+                      const visible = showContours || selected || hovered || parent;
+                      const opacity = selected ? 1 : hovered ? 0.92 : parent ? 0.76 : 0.53;
                       return (
-                        <polygon
-                          key={`macro-poly-${zone.id}`}
-                          points={zone.polygon}
-                          fill={zone.color}
-                          fillOpacity={isSelected ? 0.2 : isHovered ? 0.14 : 0.01}
-                          stroke={zone.color}
-                          strokeOpacity={isSelected ? 0.85 : isHovered ? 0.65 : isParentOfActive ? 0.35 : 0}
-                          strokeWidth={isSelected ? 4 : 2.5}
-                          strokeDasharray="10 6"
-                          strokeLinejoin="round"
-                          className="cursor-pointer transition-all duration-150"
+                        <g
+                          key={`macro-${zone.id}`}
+                          className="cursor-pointer outline-none"
                           onMouseEnter={() => setHoveredZoneId(zone.id)}
                           onMouseLeave={() => setHoveredZoneId(null)}
-                          onClick={() => setActiveZoneId(zone.id)}
-                        />
+                          onClick={() => activateZone(zone.id)}
+                        >
+                          <title>{`${zone.code} · ${zone.name}`}</title>
+                          <path
+                            d={ATLAS_ZONE_PATHS[zone.id]}
+                            fillRule="evenodd"
+                            fill={zone.color}
+                            fillOpacity={selected ? 0.105 : hovered ? 0.08 : 0}
+                            stroke="none"
+                            pointerEvents="fill"
+                            className="transition-[fill-opacity] duration-150"
+                          />
+                          {visible && (
+                            <g pointerEvents="none" fill="none" strokeLinejoin="round" strokeLinecap="round">
+                              <path
+                                d={ATLAS_ZONE_PATHS[zone.id]}
+                                stroke="#382B20"
+                                strokeOpacity={opacity * 0.72}
+                                strokeWidth={selected ? 3.6 : 2.7}
+                                vectorEffect="non-scaling-stroke"
+                              />
+                              <path
+                                d={ATLAS_ZONE_PATHS[zone.id]}
+                                stroke={zone.color}
+                                strokeOpacity={opacity}
+                                strokeWidth={selected ? 2.1 : 1.35}
+                                vectorEffect="non-scaling-stroke"
+                              />
+                            </g>
+                          )}
+                        </g>
                       );
                     })}
 
-                    {/* Specific Dialects & Special Islands / Continents */}
+                    {/* 2. Subdivisões: limites de contato, recortados pela região-mãe.
+                        Transparência no repouso para preservar os acidentes geográficos. */}
                     {clickablePolygons.map((zone) => {
-                      const isSelected = activeZone.id === zone.id;
-                      const isHovered = hoveredZoneId === zone.id;
+                      const selected = activeZoneId === zone.id;
+                      const hovered = hoveredZoneId === zone.id;
                       const hasKnowledge = knowsZoneLanguage(zone);
-
                       return (
                         <g
                           key={`zone-${zone.id}`}
-                          className="cursor-pointer"
+                          clipPath={`url(#${svgId}-macro-${zone.macrorregionId})`}
+                          className="cursor-pointer outline-none"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${zone.code} ${zone.name}`}
+                          aria-pressed={selected}
+                          onFocus={() => setHoveredZoneId(zone.id)}
+                          onBlur={() => setHoveredZoneId(null)}
                           onMouseEnter={() => setHoveredZoneId(zone.id)}
                           onMouseLeave={() => setHoveredZoneId(null)}
-                          onClick={() => setActiveZoneId(zone.id)}
+                          onClick={() => activateZone(zone.id)}
+                          onKeyDown={(event) => onZoneKeyDown(event, zone.id)}
                         >
-                          <polygon
-                            points={zone.polygon}
+                          <title>{`${zone.code} · ${zone.name}`}</title>
+                          <path
+                            d={ATLAS_ZONE_PATHS[zone.id]}
                             fill={zone.color}
-                            fillOpacity={isSelected ? 0.34 : isHovered ? 0.24 : 0.03}
-                            stroke={zone.color}
-                            strokeOpacity={
-                              isSelected ? 0.95 : isHovered ? 0.85 : hasKnowledge ? 0.42 : 0.14
-                            }
-                            strokeWidth={isSelected ? 4.5 : isHovered ? 3.5 : 1.5}
-                            strokeLinejoin="round"
-                            style={
-                              isSelected || isHovered
-                                ? { filter: `drop-shadow(0 0 12px ${zone.glow})` }
-                                : undefined
-                            }
+                            fillOpacity={selected ? 0.18 : hovered ? 0.12 : 0}
+                            stroke="none"
+                            pointerEvents="fill"
+                            className="transition-[fill-opacity] duration-150"
                           />
-
-                          {/* Pin highlight ring centered on the region's number/landmark */}
-                          {(isSelected || isHovered || hasKnowledge) && (
+                          {(selected || hovered) && (
+                            <g pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                              <path
+                                d={ATLAS_ZONE_PATHS[zone.id]}
+                                stroke="#382B20"
+                                strokeOpacity={0.8}
+                                strokeWidth={3.3}
+                                vectorEffect="non-scaling-stroke"
+                              />
+                              <path
+                                d={ATLAS_ZONE_PATHS[zone.id]}
+                                stroke={zone.color}
+                                strokeOpacity={0.98}
+                                strokeWidth={selected ? 1.9 : 1.5}
+                                strokeDasharray={selected ? undefined : '5 3'}
+                                vectorEffect="non-scaling-stroke"
+                              />
+                            </g>
+                          )}
+                          {hasKnowledge && (
                             <circle
                               cx={zone.pin.x}
                               cy={zone.pin.y}
-                              r={isSelected ? 34 : isHovered ? 29 : 22}
+                              r={18}
                               fill="none"
-                              stroke={zone.color}
-                              strokeWidth={isSelected ? 4 : 2.5}
-                              strokeDasharray={isSelected ? undefined : '6 4'}
-                              style={
-                                isSelected
-                                  ? { filter: `drop-shadow(0 0 10px ${zone.glow})` }
-                                  : undefined
-                              }
+                              stroke="#F2DCA5"
+                              strokeOpacity={0.9}
+                              strokeWidth={1.2}
+                              strokeDasharray="2 3"
+                              vectorEffect="non-scaling-stroke"
+                              pointerEvents="none"
                             />
                           )}
                         </g>
                       );
                     })}
 
-                    {/* Dedicated top-layer circular hotspots on the 1..10 main numbered emblems */}
+                    {/* 3. Medalhões: hotspots transparentes, sem repintar a numeração. */}
                     {macrorregions.map((macro) => {
-                      const isSelected = activeZone.id === macro.id;
-                      const isHovered = hoveredZoneId === macro.id;
+                      const selected = activeZoneId === macro.id;
+                      const hovered = hoveredZoneId === macro.id;
+                      const known = knowsZoneLanguage(macro);
                       return (
                         <g
                           key={`emblem-${macro.id}`}
-                          className="cursor-pointer"
+                          className="cursor-pointer outline-none"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${macro.code} ${macro.name}`}
+                          aria-pressed={selected}
+                          onFocus={() => setHoveredZoneId(macro.id)}
+                          onBlur={() => setHoveredZoneId(null)}
                           onMouseEnter={() => setHoveredZoneId(macro.id)}
                           onMouseLeave={() => setHoveredZoneId(null)}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveZoneId(macro.id);
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            activateZone(macro.id);
                           }}
+                          onKeyDown={(event) => onZoneKeyDown(event, macro.id)}
                         >
                           <circle
                             cx={macro.pin.x}
                             cy={macro.pin.y}
-                            r={34}
-                            fill={macro.color}
-                            fillOpacity={isSelected ? 0.28 : isHovered ? 0.22 : 0.01}
-                            stroke={macro.color}
-                            strokeOpacity={isSelected ? 1 : isHovered ? 0.9 : 0.28}
-                            strokeWidth={isSelected ? 4 : 2}
+                            r={36}
+                            fill="transparent"
+                            pointerEvents="all"
                           />
+                          {(selected || hovered || known) && (
+                            <circle
+                              cx={macro.pin.x}
+                              cy={macro.pin.y}
+                              r={39}
+                              fill="none"
+                              stroke={selected || hovered ? macro.color : '#F2DCA5'}
+                              strokeOpacity={selected || hovered ? 1 : 0.85}
+                              strokeWidth={selected ? 2 : 1.3}
+                              strokeDasharray={selected || hovered ? undefined : '2 3'}
+                              vectorEffect="non-scaling-stroke"
+                              pointerEvents="none"
+                            />
+                          )}
                           <title>{`${macro.code} · ${macro.name} — ${macro.subtitle}`}</title>
                         </g>
                       );
@@ -434,11 +565,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                         onClick={() => setActiveZoneId(sub.id)}
                         className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
                           isCurrent
-                            ? 'bg-violet-500/25 border-violet-400/60 text-white shadow-sm'
+                            ? 'bg-white/[0.08] border-white/25 text-white shadow-sm'
                             : 'bg-white/[0.02] border-white/10 text-white/65 hover:text-white hover:bg-white/[0.06]'
                         }`}
                       >
-                        <span className="font-mono text-[10px] text-amber-300 font-bold">
+                        <span className="font-mono text-[10px] font-bold" style={{ color: sub.color }}>
                           {sub.code}
                         </span>
                         <span>{sub.name}</span>
@@ -450,7 +581,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             </div>
 
             {/* Right / Bottom: Rich Structured Verbete Panel */}
-            <div className="xl:col-span-5 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 flex flex-col gap-3.5 max-h-[66dvh] xl:max-h-[600px] overflow-y-auto custom-scrollbar">
+            <div className="xl:col-span-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 flex flex-col gap-3.5 max-h-[66dvh] xl:max-h-[600px] overflow-y-auto custom-scrollbar">
               {/* Verbete Header */}
               <div className="border-b border-white/10 pb-3 flex flex-col gap-2">
                 <div className="flex items-start justify-between gap-2">
