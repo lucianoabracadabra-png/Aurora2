@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   Sword, 
@@ -18,11 +18,6 @@ import {
   Coins, 
   FlaskConical, 
   Wrench, 
-  Flame,
-  Footprints,
-  Shirt,
-  Crown,
-  Layers,
   ArrowRightLeft,
   Info,
   Scale,
@@ -30,22 +25,12 @@ import {
   ArrowUpDown,
   Grid,
   List,
-  Sparkle,
-  CircleDot,
   History,
   Archive,
-  ChevronRight,
   MapPin,
-  Boxes,
-  User,
   Hammer,
   Shuffle,
   Image as ImageIcon,
-  Upload,
-  Link2,
-  Loader2,
-  AlertCircle,
-  Crop
 } from 'lucide-react';
 import { 
   Inventory, 
@@ -59,58 +44,6 @@ import {
   EquipmentSlot,
   MechanicalWeight
 } from '../types';
-import {
-  GiKatana,
-  GiBroadsword,
-  GiDaggers,
-  GiPocketBow,
-  GiBowArrow,
-  GiCrossbow,
-  GiBattleAxe,
-  GiWarhammer,
-  GiMaceHead,
-  GiSpearHook,
-  GiTrident,
-  GiShield,
-  GiRoundShield,
-  GiHelmet,
-  GiVisoredHelm,
-  GiBreastplate,
-  GiChestArmor,
-  GiGloves,
-  GiGauntlet,
-  GiBeltArmor,
-  GiLegArmor,
-  GiGreaves,
-  GiBoots,
-  GiLeatherBoot,
-  GiCloak,
-  GiRing,
-  GiNecklace,
-  GiGemPendant,
-  GiPotionBall,
-  GiHealthPotion,
-  GiScrollUnfurled,
-  GiTorch,
-  GiLantern,
-  GiKeyring,
-  GiLockpicks,
-  GiCoins,
-  GiBackpack,
-  GiRopeCoil,
-  GiQuiver,
-  GiArrowCluster,
-  GiCrystalWand,
-  GiSpellBook,
-  GiSparkles,
-  GiFire,
-  GiSnowflake1,
-  GiLightningTrio,
-  GiPoisonBottle,
-  GiDeathSkull,
-  GiFeather,
-  GiWrench
-} from 'react-icons/gi';
 import { 
   resolveItemRarity, 
   ITEM_RARITIES, 
@@ -140,13 +73,51 @@ import { ConfirmModal } from './ui/ConfirmModal';
 import { NumericInput } from './ui/NumericInput';
 import { CosmicCheckbox, CosmicSlider } from './ui/CosmicControls';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
-import { ImageCropModal } from './ui/ImageCropModal';
+import { SectionVaultBar } from './ui/SectionVaultBar';
+import { isWebmMedia, sanitizeAvatarUrl } from '../utils/imageUpload';
 import {
-  ACCEPTED_INPUT_ACCEPT,
-  detectAnimatedOrVideoFile,
-  sanitizeAvatarUrl,
-  uploadItemImageToSupabase,
-} from '../utils/imageUpload';
+  AnyItem,
+  SlotGroup,
+  SlotDefinition,
+  EQUIPMENT_SLOTS,
+  EquipmentCategoryKey,
+  EquipmentCategoryConfig,
+  EQUIPMENT_CATEGORIES,
+  normalizeSlot,
+  inferItemSlot,
+  getItemSlots,
+  MECHANICAL_WEIGHT_LABELS,
+  cleanItemTitle,
+  suggestMechanicalWeight,
+  inferMechanicalWeight,
+  getSuggestedSlotsForCategory,
+  getSelectableSlotsList,
+  getItemRarity,
+  normalizeCurrency,
+} from '../utils/inventoryCatalog';
+import { ItemIcon, ItemVisual, ItemShowcaseBanner } from './inventory/ItemVisuals';
+import { PaQuickTableModal } from './inventory/PaQuickTableModal';
+import { CurrencyMoveModal, CurrencyHistoryModal } from './inventory/CurrencyModals';
+import { StorageLocationModal, WarehouseModal } from './inventory/WarehouseModals';
+import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
+
+export type { AnyItem, SlotGroup, SlotDefinition, EquipmentCategoryKey, EquipmentCategoryConfig };
+export {
+  EQUIPMENT_SLOTS,
+  EQUIPMENT_CATEGORIES,
+  normalizeSlot,
+  inferItemSlot,
+  getItemSlots,
+  MECHANICAL_WEIGHT_LABELS,
+  cleanItemTitle,
+  suggestMechanicalWeight,
+  inferMechanicalWeight,
+  getSuggestedSlotsForCategory,
+  getSelectableSlotsList,
+  getItemRarity,
+  normalizeCurrency,
+  ItemIcon,
+};
 
 type Props = {
   inventory: Inventory;
@@ -163,877 +134,11 @@ type Props = {
   onOpenCraftingGuide?: () => void;
 };
 
-export type AnyItem = 
-  | GeneralItem 
-  | WeaponItem 
-  | ArmorItem 
-  | ProjectileItem 
-  | AccessoryItem;
-
-export type SlotGroup = 'armor' | 'non_armor' | 'weapons' | 'etc';
-
-// Definição dos Espaços de Equipamento Oficiais
-export type SlotDefinition = {
-  id: EquipmentSlot;
-  group: SlotGroup;
-  label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  description: string;
-};
-
-export const EQUIPMENT_SLOTS: SlotDefinition[] = [
-  // Armaduras
-  { id: 'head', group: 'armor', label: 'Cabeça', icon: Crown, description: 'Elmos, coifas, tiaras e capuzes' },
-  { id: 'shoulders', group: 'armor', label: 'Ombros', icon: Shield, description: 'Ombreiras de placas, mantas de guarda e proteções de ombro' },
-  { id: 'chest', group: 'armor', label: 'Peitoral', icon: Shirt, description: 'Couraças, cotas de malha, hauberks e peitorais' },
-  { id: 'wrist', group: 'armor', label: 'Pulsos', icon: ShieldCheck, description: 'Braçadeiras de combate, guardas de antebraço e braceletes' },
-  { id: 'hands', group: 'armor', label: 'Mãos', icon: Package, description: 'Manoplas de ferro, luvas de couro e empunhaduras' },
-  { id: 'waist', group: 'armor', label: 'Cintura', icon: Layers, description: 'Cintos utilitários, faixas de suporte e fivelas reforçadas' },
-  { id: 'legs', group: 'armor', label: 'Pernas', icon: Layers, description: 'Calças reforçadas, grevas e perneiras' },
-  { id: 'feet', group: 'armor', label: 'Pés', icon: Footprints, description: 'Botas de viagem, sapatos de couro e coturnos' },
-
-  // Não-Armaduras
-  { id: 'neck', group: 'non_armor', label: 'Pescoço', icon: Sparkles, description: 'Amuletos sagrados, colares, gargantilhas e talismãs' },
-  { id: 'back', group: 'non_armor', label: 'Costas', icon: Shield, description: 'Capas de viagem, mantos constelares e mantas de guarda' },
-  { id: 'finger', group: 'non_armor', label: 'Dedo', icon: CircleDot, description: 'Anéis arcanos, alianças de clã e selos mágicos' },
-  { id: 'trinket', group: 'non_armor', label: 'Berloque', icon: Sparkle, description: 'Relíquias místicas, instrumentos rituais e fetiches' },
-
-  // Armas
-  { id: 'main_hand', group: 'weapons', label: 'Mão Principal', icon: Sword, description: 'Arma principal (uma ou duas mãos)' },
-  { id: 'off_hand', group: 'weapons', label: 'Mão Secundária', icon: ShieldCheck, description: 'Escudo, arma secundária, adaga ou projétil' },
-
-  // 4 Espaços Misc
-  { id: 'etc_1', group: 'etc', label: 'Misc', icon: Wrench, description: 'Ferramentas, poções, kits e miscelânea' },
-  { id: 'etc_2', group: 'etc', label: 'Misc', icon: FlaskConical, description: 'Poções, consumíveis e utilidades' },
-  { id: 'etc_3', group: 'etc', label: 'Misc', icon: Flame, description: 'Tochas, suprimentos e objetos de cena' },
-  { id: 'etc_4', group: 'etc', label: 'Misc', icon: Package, description: 'Itens diversos e miscelânea' },
-];
-
-export type EquipmentCategoryKey =
-  | 'arma_1m'
-  | 'arma_2m'
-  | 'arma_distancia'
-  | 'projeteis'
-  | 'escudo'
-  | 'armadura_cabeca'
-  | 'armadura_ombros'
-  | 'armadura_peitoral'
-  | 'armadura_pulsos'
-  | 'armadura_maos'
-  | 'armadura_cintura'
-  | 'armadura_pernas'
-  | 'armadura_pes'
-  | 'acessorio_pescoco'
-  | 'acessorio_costas'
-  | 'acessorio_dedo'
-  | 'acessorio_reliquia'
-  | 'etc_misc';
-
-export interface EquipmentCategoryConfig {
-  key: EquipmentCategoryKey;
-  label: string;
-  groupLabel: 'Armas' | 'Projéteis' | 'Escudos' | 'Armaduras' | 'Acessórios' | 'Misc';
-  kind: 'weapon' | 'armor' | 'projectile' | 'accessory' | 'general';
-  defaultSlot: EquipmentSlot;
-  allowedSlots: EquipmentSlot[];
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  defaultWeight: number;
-  description: string;
-  presetTemplates: {
-    name: string;
-    weight: number;
-    stars?: number;
-    reach?: string;
-    quantity?: number;
-    itemType?: GeneralItem['itemType'];
-    thrustDmg?: string;
-    thrustType?: string;
-    thrustAP?: number;
-    thrustPre?: number;
-    swingDmg?: string;
-    swingType?: string;
-    swingAP?: number;
-    swingPre?: number;
-    projDmg?: string;
-    projType?: string;
-    projAP?: number;
-    projPre?: number;
-    slashing?: number;
-    bludgeoning?: number;
-    piercing?: number;
-    coverage?: number;
-    resistance?: number;
-    durability?: number;
-    effects?: string;
-  }[];
-}
-
-export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
-  // 1. ARMAS
-  {
-    key: 'arma_1m',
-    label: 'Uma Mão',
-    groupLabel: 'Armas',
-    kind: 'weapon',
-    defaultSlot: 'main_hand',
-    allowedSlots: ['main_hand', 'off_hand'],
-    icon: Sword,
-    defaultWeight: 1300,
-    description: 'Espadas, adagas, machados e maças equilibradas',
-    presetTemplates: [
-      { name: 'Espada Reta Comum', weight: 1300, stars: 3, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 5, thrustPre: 1, swingDmg: '1d6', swingType: 'cor', swingAP: 6, swingPre: 0, resistance: 10, durability: 10 },
-      { name: 'Adaga de Duelo', weight: 400, stars: 3, reach: '0', thrustDmg: '1d4', thrustType: 'per', thrustAP: 4, thrustPre: 2, swingDmg: '1d4', swingType: 'cor', swingAP: 5, swingPre: 1, resistance: 8, durability: 8 },
-      { name: 'Machado de Batalha', weight: 1650, stars: 3, reach: '2', thrustDmg: '1d4', thrustType: 'esm', thrustAP: 5, thrustPre: 0, swingDmg: '1d8', swingType: 'cor', swingAP: 7, swingPre: 0, resistance: 11, durability: 10 },
-      { name: 'Maça Ferrada', weight: 1850, stars: 3, reach: '1', thrustDmg: '1d4', thrustType: 'esm', thrustAP: 5, thrustPre: 0, swingDmg: '1d8', swingType: 'esm', swingAP: 7, swingPre: 0, resistance: 12, durability: 12 },
-      { name: 'Espada Longa Reforçada', weight: 1400, stars: 5, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 4, thrustPre: 2, swingDmg: '1d6', swingType: 'cor', swingAP: 6, swingPre: 0, resistance: 11, durability: 12 }
-    ]
-  },
-  {
-    key: 'arma_2m',
-    label: 'Duas Mãos',
-    groupLabel: 'Armas',
-    kind: 'weapon',
-    defaultSlot: 'main_hand',
-    allowedSlots: ['main_hand', 'off_hand'],
-    icon: Sword,
-    defaultWeight: 3000,
-    description: 'Katanas, montantes, alabardas e martelos pesados',
-    presetTemplates: [
-      { name: 'Katana Comum', weight: 1150, stars: 3, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 5, thrustPre: 1, swingDmg: '1d6', swingType: 'cor', swingAP: 6, swingPre: 0, resistance: 10, durability: 10 },
-      { name: 'Katana Forjada de Mestre', weight: 1100, stars: 7, reach: '2', thrustDmg: '1d4', thrustType: 'per', thrustAP: 4, thrustPre: 2, swingDmg: '1d8', swingType: 'cor', swingAP: 5, swingPre: 1, resistance: 13, durability: 14 },
-      { name: 'Espadão Montante', weight: 3000, stars: 3, reach: '3', thrustDmg: '1d6', thrustType: 'per', thrustAP: 6, thrustPre: 0, swingDmg: '1d10', swingType: 'cor', swingAP: 8, swingPre: 0, resistance: 12, durability: 12 },
-      { name: 'Alabarda de Infantaria', weight: 2800, stars: 3, reach: '4', thrustDmg: '1d8', thrustType: 'per', thrustAP: 6, thrustPre: 1, swingDmg: '1d8', swingType: 'cor', swingAP: 7, swingPre: 0, resistance: 12, durability: 10 },
-      { name: 'Martelo de Guerra', weight: 3400, stars: 3, reach: '3', thrustDmg: '1d6', thrustType: 'esm', thrustAP: 6, thrustPre: 0, swingDmg: '1d10', swingType: 'esm', swingAP: 8, swingPre: 0, resistance: 14, durability: 12 }
-    ]
-  },
-  {
-    key: 'arma_distancia',
-    label: 'À Distância',
-    groupLabel: 'Armas',
-    kind: 'weapon',
-    defaultSlot: 'main_hand',
-    allowedSlots: ['main_hand', 'off_hand'],
-    icon: Target,
-    defaultWeight: 1350,
-    description: 'Arcos, bestas e fundas',
-    presetTemplates: [
-      { name: 'Arco Curto de Caça', weight: 900, stars: 3, reach: '25m', thrustDmg: '1d6', thrustType: 'per', thrustAP: 5, thrustPre: 1, swingDmg: '1d4', swingType: 'esm', swingAP: 3, swingPre: 0, resistance: 6, durability: 8 },
-      { name: 'Arco Longo Recurvo', weight: 1350, stars: 3, reach: '45m', thrustDmg: '1d8', thrustType: 'per', thrustAP: 6, thrustPre: 1, swingDmg: '1d4', swingType: 'esm', swingAP: 4, swingPre: 0, resistance: 7, durability: 8 },
-      { name: 'Besta Leve de Campo', weight: 2300, stars: 3, reach: '35m', thrustDmg: '1d8', thrustType: 'per', thrustAP: 6, thrustPre: 2, swingDmg: '1d4', swingType: 'esm', swingAP: 4, swingPre: 0, resistance: 9, durability: 10 },
-      { name: 'Funda de Couro Trançado', weight: 250, stars: 3, reach: '15m', thrustDmg: '1d4', thrustType: 'esm', thrustAP: 4, thrustPre: 1, swingDmg: '1d4', swingType: 'esm', swingAP: 3, swingPre: 0, resistance: 6, durability: 8 }
-    ]
-  },
-
-  // 2. PROJÉTEIS
-  {
-    key: 'projeteis',
-    label: 'Projéteis',
-    groupLabel: 'Projéteis',
-    kind: 'projectile',
-    defaultSlot: 'off_hand',
-    allowedSlots: ['off_hand', 'etc_1', 'waist'],
-    icon: Target,
-    defaultWeight: 40,
-    description: 'Flechas, virotes de besta, esferas de funda e dardos',
-    presetTemplates: [
-      { name: 'Flecha de Caça', weight: 40, stars: 3, quantity: 20, projDmg: '1d6', projType: 'per', projAP: 5, projPre: 1 },
-      { name: 'Flecha Perfurante de Aço', weight: 50, stars: 4, quantity: 12, projDmg: '1d8', projType: 'per', projAP: 4, projPre: 1, effects: 'Ponta estreita perfurante contra malha e placas' },
-      { name: 'Virote de Besta', weight: 60, stars: 3, quantity: 15, projDmg: '1d8', projType: 'per', projAP: 5, projPre: 1 },
-      { name: 'Esfera de Funda', weight: 50, stars: 3, quantity: 20, projDmg: '1d4', projType: 'esm', projAP: 4, projPre: 1 },
-      { name: 'Dardo de Arremesso', weight: 220, stars: 3, quantity: 6, projDmg: '1d4', projType: 'per', projAP: 4, projPre: 1, effects: 'Arremesso equilibrado' },
-      { name: 'Flecha Alquímica Inflamável', weight: 70, stars: 5, quantity: 6, projDmg: '1d6', projType: 'per', projAP: 5, projPre: 0, effects: 'Ponta embebida em óleo inflamável' }
-    ]
-  },
-
-  // 3. ESCUDOS
-  {
-    key: 'escudo',
-    label: 'Escudo',
-    groupLabel: 'Escudos',
-    kind: 'armor',
-    defaultSlot: 'off_hand',
-    allowedSlots: ['off_hand'],
-    icon: ShieldCheck,
-    defaultWeight: 3000,
-    description: 'Broqueis, escudos médios e escudos grandes',
-    presetTemplates: [
-      { name: 'Escudo Pequeno / Broquel', weight: 1200, stars: 3, slashing: 4, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 7, durability: 6, effects: 'Bloqueio 2 AP' },
-      { name: 'Escudo Médio de Infantaria', weight: 3000, stars: 3, slashing: 3, bludgeoning: 3, piercing: 3, coverage: 3, resistance: 10, durability: 8, effects: 'Bloqueio 3 AP' },
-      { name: 'Escudo Médio Reforçado', weight: 3000, stars: 5, slashing: 3, bludgeoning: 3, piercing: 3, coverage: 3, resistance: 13, durability: 12, effects: 'Bloqueio 2 AP (-1 AP)' },
-      { name: 'Escudo Grande / Pavês', weight: 5800, stars: 3, slashing: 2, bludgeoning: 2, piercing: 2, coverage: 4, resistance: 14, durability: 10, effects: 'Bloqueio 4 AP' }
-    ]
-  },
-
-  // 4. ARMADURAS CORPORAIS
-  {
-    key: 'armadura_cabeca',
-    label: 'Cabeça',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'head',
-    allowedSlots: ['head'],
-    icon: Crown,
-    defaultWeight: 1800,
-    description: 'Elmos, coifas e capuzes',
-    presetTemplates: [
-      { name: 'Elmo Fechado com Viseira', weight: 2200, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 5, resistance: 14, durability: 10 },
-      { name: 'Coifa de Malha de Aço', weight: 1400, stars: 3, slashing: 2, bludgeoning: 5, piercing: 4, coverage: 4, resistance: 10, durability: 8 },
-      { name: 'Capuz Acolchoado de Viagem', weight: 500, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 6, durability: 6 }
-    ]
-  },
-  {
-    key: 'armadura_ombros',
-    label: 'Ombros',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'shoulders',
-    allowedSlots: ['shoulders'],
-    icon: Shield,
-    defaultWeight: 1500,
-    description: 'Hombreiras e mantos reforçados',
-    presetTemplates: [
-      { name: 'Hombreiras de Placas de Aço', weight: 1600, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 12, durability: 9 },
-      { name: 'Manto de Guarda Acolchoado', weight: 900, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 7, durability: 6 }
-    ]
-  },
-  {
-    key: 'armadura_peitoral',
-    label: 'Peitoral',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'chest',
-    allowedSlots: ['chest'],
-    icon: Shirt,
-    defaultWeight: 6500,
-    description: 'Couraças, cotas de malha e gibões',
-    presetTemplates: [
-      { name: 'Gibão Acolchoado', weight: 1800, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 8, durability: 6 },
-      { name: 'Cota de Malha Comum', weight: 6500, stars: 3, slashing: 2, bludgeoning: 5, piercing: 4, coverage: 4, resistance: 12, durability: 10 },
-      { name: 'Cota de Malha Reforçada', weight: 6500, stars: 5, slashing: 2, bludgeoning: 5, piercing: 3, coverage: 5, resistance: 15, durability: 10 },
-      { name: 'Couraça de Placas Fechadas', weight: 9000, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 5, resistance: 16, durability: 12, effects: 'Penalidade de Esquiva +1 AP' }
-    ]
-  },
-  {
-    key: 'armadura_pulsos',
-    label: 'Pulsos',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'wrist',
-    allowedSlots: ['wrist'],
-    icon: ShieldCheck,
-    defaultWeight: 600,
-    description: 'Braçadeiras e guardas de antebraço',
-    presetTemplates: [
-      { name: 'Braçadeiras de Placas de Aço', weight: 800, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 3, resistance: 11, durability: 8 },
-      { name: 'Braceletes de Couro Batido', weight: 300, stars: 3, slashing: 3, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 6, durability: 5 }
-    ]
-  },
-  {
-    key: 'armadura_maos',
-    label: 'Mãos',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'hands',
-    allowedSlots: ['hands'],
-    icon: Package,
-    defaultWeight: 900,
-    description: 'Manoplas e luvas reforçadas',
-    presetTemplates: [
-      { name: 'Manoplas de Ferro Articuladas', weight: 1100, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 12, durability: 8 },
-      { name: 'Luvas de Couro com Rebites', weight: 350, stars: 3, slashing: 3, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 6, durability: 5 }
-    ]
-  },
-  {
-    key: 'armadura_cintura',
-    label: 'Cintura',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'waist',
-    allowedSlots: ['waist'],
-    icon: Layers,
-    defaultWeight: 600,
-    description: 'Cintos e faixas reforçadas',
-    presetTemplates: [
-      { name: 'Cinto Reforçado com Placas', weight: 600, stars: 3, slashing: 3, bludgeoning: 4, piercing: 4, coverage: 2, resistance: 8, durability: 6 }
-    ]
-  },
-  {
-    key: 'armadura_pernas',
-    label: 'Pernas',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'legs',
-    allowedSlots: ['legs', 'feet'],
-    icon: Layers,
-    defaultWeight: 3500,
-    description: 'Grevas, perneiras e calças reforçadas',
-    presetTemplates: [
-      { name: 'Grevas de Placas Articuladas', weight: 4500, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 14, durability: 10 },
-      { name: 'Perneiras de Malha de Aço', weight: 3000, stars: 3, slashing: 2, bludgeoning: 5, piercing: 4, coverage: 4, resistance: 11, durability: 8 },
-      { name: 'Calças Acolchoadas de Caça', weight: 1500, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 7, durability: 6 }
-    ]
-  },
-  {
-    key: 'armadura_pes',
-    label: 'Pés',
-    groupLabel: 'Armaduras',
-    kind: 'armor',
-    defaultSlot: 'feet',
-    allowedSlots: ['feet'],
-    icon: Footprints,
-    defaultWeight: 1500,
-    description: 'Sabatonas e botas reforçadas',
-    presetTemplates: [
-      { name: 'Botas de Placa Reforçada', weight: 2000, stars: 3, slashing: 2, bludgeoning: 3, piercing: 2, coverage: 4, resistance: 12, durability: 8 },
-      { name: 'Coturnos de Couro com Biqueira', weight: 1200, stars: 3, slashing: 3, bludgeoning: 3, piercing: 4, coverage: 2, resistance: 8, durability: 6 }
-    ]
-  },
-
-  // 5. ACESSÓRIOS & MÁGICOS
-  {
-    key: 'acessorio_pescoco',
-    label: 'Pescoço',
-    groupLabel: 'Acessórios',
-    kind: 'accessory',
-    defaultSlot: 'neck',
-    allowedSlots: ['neck'],
-    icon: Sparkles,
-    defaultWeight: 50,
-    description: 'Amuletos, colares e talismãs',
-    presetTemplates: [
-      { name: 'Talismã de Ferro Simples', weight: 50, stars: 3, effects: 'Item simbólico ou foco pessoal sem bônus mecânico' },
-      { name: 'Amuleto de Precisão Condicional', weight: 50, stars: 4, effects: '+1 Precisão em ataque específico sob gatilho ritual + utilidade pontual' }
-    ]
-  },
-  {
-    key: 'acessorio_costas',
-    label: 'Costas',
-    groupLabel: 'Acessórios',
-    kind: 'accessory',
-    defaultSlot: 'back',
-    allowedSlots: ['back'],
-    icon: Shield,
-    defaultWeight: 500,
-    description: 'Capas e mantos',
-    presetTemplates: [
-      { name: 'Capa de Lã Impermeável', weight: 650, stars: 3, effects: 'Proteção narrativa contra chuva e vento frio' },
-      { name: 'Manto Sombrio', weight: 400, stars: 4, effects: 'Propriedade utilitária pontual em furtividade noturna' }
-    ]
-  },
-  {
-    key: 'acessorio_dedo',
-    label: 'Dedo',
-    groupLabel: 'Acessórios',
-    kind: 'accessory',
-    defaultSlot: 'finger',
-    allowedSlots: ['finger'],
-    icon: CircleDot,
-    defaultWeight: 30,
-    description: 'Anéis, alianças e selos',
-    presetTemplates: [
-      { name: 'Anel / Selo de Clã', weight: 30, stars: 3, effects: 'Identificação pessoal ou sinete diplomático' },
-      { name: 'Anel do Duelista', weight: 25, stars: 5, effects: '+1 Precisão em todos os ataques + utilidade pontual' }
-    ]
-  },
-  {
-    key: 'acessorio_reliquia',
-    label: 'Berloque',
-    groupLabel: 'Acessórios',
-    kind: 'accessory',
-    defaultSlot: 'trinket',
-    allowedSlots: ['trinket'],
-    icon: Sparkle,
-    defaultWeight: 100,
-    description: 'Relíquias, focos e fetiches',
-    presetTemplates: [
-      { name: 'Fetiche Rúnico Comum', weight: 80, stars: 3, effects: 'Implemento ritual básico sem bônus numéricos' },
-      { name: 'Relíquia Inquebrável', weight: 150, stars: 8, effects: 'Indestrutibilidade Física + foco utilitário' }
-    ]
-  },
-
-  // 6. MISC (Consumíveis, Ferramentas, Suprimentos, Utilidades)
-  {
-    key: 'etc_misc',
-    label: 'Miscelânea',
-    groupLabel: 'Misc',
-    kind: 'general',
-    defaultSlot: 'etc_1',
-    allowedSlots: ['etc_1', 'waist', 'back', 'trinket', 'off_hand', 'main_hand'],
-    icon: Wrench,
-    defaultWeight: 300,
-    description: 'Ferramentas, rações, poções, cordas e utilitários',
-    presetTemplates: [
-      { name: 'Kit de Primeiros Socorros', weight: 600, stars: 3, itemType: 'tool', effects: 'Ataduras limpas e antisséptico para estabilizar ferimentos' },
-      { name: 'Ferramentas de Ladrão / Gazuas', weight: 450, stars: 3, itemType: 'tool', effects: 'Chaves de tensão e gazuas para Segurança / Mecanismos' },
-      { name: 'Ração de Viagem & Cantil', weight: 800, stars: 3, itemType: 'supply', effects: 'Suprimentos para 1 dia de marcha' },
-      { name: 'Corda de Cânhamo 15m & Gancho', weight: 1800, stars: 3, itemType: 'misc', effects: 'Suporta até 180kg em escaladas e ancoragem' },
-      { name: 'Tocha / Lamparina a Óleo', weight: 400, stars: 3, itemType: 'supply', effects: 'Iluminação em raio de 6m' },
-      { name: 'Pedra de Amolar & Óleo', weight: 300, stars: 3, itemType: 'tool', effects: 'Manutenção básica de lâminas e prevenção de ferrugem' },
-      { name: 'Poção de Alívio Menor', weight: 250, stars: 4, itemType: 'consumable', effects: 'Uso único: alivia 1 ferimento simples ao ingerir' },
-      { name: 'Selo / Mapa / Objeto Diverso', weight: 150, stars: 3, itemType: 'valuable', effects: 'Selo de passagem, mapa ou item diverso' }
-    ]
-  }
-];
-
-// Normalização para dados legados
-export function normalizeSlot(slot?: EquipmentSlot): EquipmentSlot | undefined {
-  if (!slot) return undefined;
-  if (slot === 'torso') return 'chest';
-  if (slot === 'arm_left' || slot === 'arm_right') return 'wrist';
-  if (slot === 'hands_main') return 'main_hand';
-  if (slot === 'hands_off') return 'off_hand';
-  if (slot === 'hands_gloves') return 'hands';
-  if (slot === 'leg_left') return 'legs';
-  if (slot === 'leg_right') return 'feet';
-  if (slot === 'neck_back') return 'neck';
-  return slot;
-}
-
-// Dedução inteligente de slot caso o item não tenha um explicitamente configurado
-export function inferItemSlot(item: AnyItem): EquipmentSlot {
-  if (item.slot) return normalizeSlot(item.slot) || item.slot;
-  if (item.category === 'general') return 'etc_1';
-  const name = item.name.toLowerCase();
-  const loc = (item.location || '').toLowerCase();
-
-  // 1 Armaduras
-  if (name.includes('coifa') || name.includes('elmo') || name.includes('capacete') || name.includes('máscara') || name.includes('tiara') || name.includes('chapéu')) {
-    return 'head';
-  }
-  if (name.includes('ombro') || name.includes('ombreira')) {
-    return 'shoulders';
-  }
-  if (name.includes('couraça') || name.includes('hauberk') || name.includes('peitoral') || name.includes('camisa') || name.includes('cota') || name.includes('túnica')) {
-    return 'chest';
-  }
-  if (name.includes('braçadeira') || name.includes('pulso') || name.includes('bracelete')) {
-    return 'wrist';
-  }
-  if (name.includes('luva') || name.includes('manopla')) {
-    return 'hands';
-  }
-  if (name.includes('cinto') || name.includes('cintura') || name.includes('faixa')) {
-    return 'waist';
-  }
-  if (name.includes('calça') || name.includes('perneira') || name.includes('greva')) {
-    return 'legs';
-  }
-  if (name.includes('bota') || name.includes('sapato') || name.includes('calçado')) {
-    return 'feet';
-  }
-
-  // 2 Não-Armaduras
-  if (name.includes('colar') || name.includes('gargantilha') || (name.includes('amuleto') && loc.includes('pescoço')) || loc.includes('pescoço')) {
-    return 'neck';
-  }
-  if (name.includes('manto') || name.includes('capa') || loc.includes('costas') || name.includes('mochila')) {
-    return 'back';
-  }
-  if (name.includes('anel') || name.includes('aliança') || name.includes('dedo')) {
-    return 'finger';
-  }
-  if (name.includes('berloque') || name.includes('relíquia') || name.includes('tambor') || name.includes('fetiche') || name.includes('amuleto')) {
-    return 'trinket';
-  }
-
-  // 3 Armas
-  if (name.includes('escudo') || name.includes('broquel') || name.includes('mambele') || name.includes('faca') || name.includes('dardo') || name.includes('flecha')) {
-    return 'off_hand';
-  }
-  if (item.category === 'weapon') {
-    return 'main_hand';
-  }
-  if (item.category === 'projectile') {
-    return 'off_hand';
-  }
-  if (item.category === 'armor') {
-    return 'chest';
-  }
-  if (item.category === 'accessory') {
-    return 'trinket';
-  }
-
-  return 'etc_1';
-}
-
-export function getItemSlots(item: AnyItem): EquipmentSlot[] {
-  if (Array.isArray(item.slots) && item.slots.length > 0) {
-    const normalized = item.slots.map(s => normalizeSlot(s) || s);
-    return Array.from(new Set(normalized));
-  }
-  return [inferItemSlot(item)];
-}
-
-export const MECHANICAL_WEIGHT_LABELS: Record<MechanicalWeight, string> = {
-  leve: 'Leve',
-  medio: 'Médio',
-  pesado: 'Pesado',
-};
-
-export function cleanItemTitle(name: string): string {
-  if (!name) return '';
-  return name.replace(/\s*\([1-9][★*](?:\s+[^)]+)?\)\s*$/i, '').trim() || name;
-}
-
-export function suggestMechanicalWeight(grams: number, category?: AnyItem['category']): MechanicalWeight {
-  const w = Number(grams) || 0;
-  if (category === 'projectile' || category === 'accessory') {
-    if (w <= 1000) return 'leve';
-    if (w <= 3500) return 'medio';
-    return 'pesado';
-  }
-  if (category === 'armor') {
-    if (w <= 1200) return 'leve';
-    if (w <= 4500) return 'medio';
-    return 'pesado';
-  }
-  if (w <= 1000) return 'leve';
-  if (w <= 3500) return 'medio';
-  return 'pesado';
-}
-
-export function inferMechanicalWeight(item: AnyItem): MechanicalWeight {
-  if (item.mechanicalWeight) return item.mechanicalWeight;
-  return suggestMechanicalWeight(Number(item.weight) || 0, item.category);
-}
-
-export function getSuggestedSlotsForCategory(category: AnyItem['category']): EquipmentSlot[] {
-  if (category === 'weapon') return ['main_hand', 'off_hand'];
-  if (category === 'armor') return ['head', 'shoulders', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet', 'off_hand'];
-  if (category === 'projectile') return ['off_hand', 'etc_1', 'waist'];
-  if (category === 'accessory') return ['neck', 'back', 'finger', 'trinket'];
-  return ['etc_1', 'waist', 'back', 'trinket', 'off_hand', 'main_hand'];
-}
-
-export function getSelectableSlotsList(allowedSlots: EquipmentSlot[], activeSlots: EquipmentSlot[], showAll: boolean): SlotDefinition[] {
-  const hasEtcActive = activeSlots.some(s => s.startsWith('etc_'));
-  const hasEtcAllowed = allowedSlots.some(s => s.startsWith('etc_'));
-  const base = EQUIPMENT_SLOTS.filter(s => {
-    if (s.id === 'etc_2' || s.id === 'etc_3' || s.id === 'etc_4') return false;
-    if (showAll) return true;
-    if (s.id === 'etc_1') return hasEtcAllowed || hasEtcActive;
-    return allowedSlots.includes(s.id) || activeSlots.includes(s.id);
-  });
-  return base;
-}
-
-// Qualidade / Raridade canônica de 1★ a 9★ do Sistema Aurora
-export function getItemRarity(item: AnyItem): {
-  color: string;
-  border: string;
-  glow: string;
-  bgGlow: string;
-  badgeBg: string;
-  text: string;
-  label: string;
-  stars: number;
-  starSymbol: string;
-  description: string;
-} {
-  const r = resolveItemRarity(item);
-  return {
-    color: r.color,
-    border: r.border,
-    glow: r.glow,
-    bgGlow: r.bgGlow,
-    badgeBg: r.badgeBg,
-    text: r.text,
-    label: `${r.starSymbol} ${r.name}`,
-    stars: r.stars,
-    starSymbol: r.starSymbol,
-    description: r.description
-  };
-}
-
-// Ícone visual customizado por tags/palavras-chave do item (Game-Icons + camadas elementais/mágicas)
-export const ItemIcon: React.FC<{ item: AnyItem; size?: number; className?: string }> = ({ item, size = 18, className = '' }) => {
-  const rawName = (item.name || '').toLowerCase();
-  const mag = ('magicalEffect' in item && item.magicalEffect ? item.magicalEffect : '').toLowerCase();
-  const desc = ('description' in item && item.description ? item.description : '').toLowerCase();
-  const extras = ('extras' in item && item.extras ? item.extras : '').toLowerCase();
-  const tagText = `${rawName} ${mag} ${desc} ${extras}`;
-  const primarySlot = getItemSlots(item)[0];
-
-  let MainIcon: React.ComponentType<{ size?: number; className?: string }> = GiBackpack;
-  let defaultColor = 'text-sky-400';
-
-  if (item.category === 'weapon') {
-    defaultColor = 'text-amber-400';
-    if (rawName.includes('katana') || rawName.includes('odachi') || rawName.includes('wakizashi') || rawName.includes('sabre') || rawName.includes('cimitarra')) {
-      MainIcon = GiKatana;
-    } else if (rawName.includes('adaga') || rawName.includes('punhal') || rawName.includes('faca') || rawName.includes('estilete') || rawName.includes('kukri')) {
-      MainIcon = GiDaggers;
-    } else if (rawName.includes('besta') || rawName.includes('balestra')) {
-      MainIcon = GiCrossbow;
-    } else if (rawName.includes('arco curto') || rawName.includes('funda')) {
-      MainIcon = GiPocketBow;
-    } else if (rawName.includes('arco')) {
-      MainIcon = GiBowArrow;
-    } else if (rawName.includes('machado') || rawName.includes('alabarda') || rawName.includes('machadinha')) {
-      MainIcon = GiBattleAxe;
-    } else if (rawName.includes('martelo') || rawName.includes('marreta')) {
-      MainIcon = GiWarhammer;
-    } else if (rawName.includes('maça') || rawName.includes('maca') || rawName.includes('clava') || rawName.includes('mangual') || rawName.includes('porrete')) {
-      MainIcon = GiMaceHead;
-    } else if (rawName.includes('tridente') || rawName.includes('forquilha')) {
-      MainIcon = GiTrident;
-    } else if (rawName.includes('lança') || rawName.includes('lanca') || rawName.includes('pique') || rawName.includes('glaive') || rawName.includes('bastão')) {
-      MainIcon = GiSpearHook;
-    } else if (rawName.includes('cajado') || rawName.includes('varinha') || rawName.includes('cetro')) {
-      MainIcon = GiCrystalWand;
-      defaultColor = 'text-violet-300';
-    } else {
-      MainIcon = GiBroadsword;
-    }
-  } else if (item.category === 'projectile') {
-    defaultColor = 'text-emerald-400';
-    if (rawName.includes('aljava') || rawName.includes('coldre')) {
-      MainIcon = GiQuiver;
-    } else {
-      MainIcon = GiArrowCluster;
-    }
-  } else if (item.category === 'armor') {
-    defaultColor = 'text-cyan-400';
-    if (rawName.includes('broquel') || rawName.includes('redondo')) {
-      MainIcon = GiRoundShield;
-    } else if (rawName.includes('escudo') || rawName.includes('pavês') || rawName.includes('paves') || primarySlot === 'off_hand') {
-      MainIcon = GiShield;
-    } else if (rawName.includes('viseira') || rawName.includes('fechado') || rawName.includes('elmo')) {
-      MainIcon = GiVisoredHelm;
-      defaultColor = 'text-cyan-300';
-    } else if (rawName.includes('coifa') || rawName.includes('capuz') || rawName.includes('coroa') || rawName.includes('tiara') || primarySlot === 'head') {
-      MainIcon = GiHelmet;
-      defaultColor = 'text-cyan-300';
-    } else if (rawName.includes('bota') || rawName.includes('coturno') || rawName.includes('sabatona') || rawName.includes('sapato') || primarySlot === 'feet') {
-      MainIcon = rawName.includes('couro') ? GiLeatherBoot : GiBoots;
-      defaultColor = 'text-amber-300';
-    } else if (rawName.includes('greva')) {
-      MainIcon = GiGreaves;
-      defaultColor = 'text-cyan-300';
-    } else if (rawName.includes('perneira') || rawName.includes('calça') || rawName.includes('calca') || primarySlot === 'legs') {
-      MainIcon = GiLegArmor;
-      defaultColor = 'text-cyan-300';
-    } else if (rawName.includes('manopla')) {
-      MainIcon = GiGauntlet;
-    } else if (rawName.includes('luva') || rawName.includes('braçadeira') || rawName.includes('bracelete') || primarySlot === 'hands' || primarySlot === 'wrist') {
-      MainIcon = GiGloves;
-    } else if (rawName.includes('cinto') || rawName.includes('faixa') || primarySlot === 'waist') {
-      MainIcon = GiBeltArmor;
-      defaultColor = 'text-amber-300';
-    } else if (rawName.includes('couraça') || rawName.includes('placa')) {
-      MainIcon = GiBreastplate;
-    } else {
-      MainIcon = GiChestArmor;
-    }
-  } else if (item.category === 'accessory') {
-    defaultColor = 'text-violet-400';
-    if (rawName.includes('anel') || rawName.includes('aliança') || rawName.includes('selo') || primarySlot === 'finger') {
-      MainIcon = GiRing;
-      defaultColor = 'text-amber-300';
-    } else if (rawName.includes('colar') || rawName.includes('gargantilha') || primarySlot === 'neck') {
-      MainIcon = GiNecklace;
-    } else if (rawName.includes('capa') || rawName.includes('manto') || primarySlot === 'back') {
-      MainIcon = GiCloak;
-      defaultColor = 'text-indigo-300';
-    } else if (rawName.includes('cajado') || rawName.includes('foco') || rawName.includes('varinha')) {
-      MainIcon = GiCrystalWand;
-    } else {
-      MainIcon = GiGemPendant;
-    }
-  } else {
-    // Itens Gerais / ETC / Misc
-    defaultColor = 'text-sky-400';
-    if (rawName.includes('veneno') || rawName.includes('toxina') || rawName.includes('ácido') || rawName.includes('acido')) {
-      MainIcon = GiPoisonBottle;
-      defaultColor = 'text-lime-400';
-    } else if (rawName.includes('poção') || rawName.includes('pocao') || rawName.includes('elixir') || rawName.includes('unguento') || rawName.includes('antídoto')) {
-      MainIcon = rawName.includes('vida') || rawName.includes('cura') || rawName.includes('alívio') ? GiHealthPotion : GiPotionBall;
-      defaultColor = 'text-rose-400';
-    } else if (rawName.includes('grimório') || rawName.includes('grimorio') || rawName.includes('livro') || rawName.includes('tomo')) {
-      MainIcon = GiSpellBook;
-      defaultColor = 'text-violet-300';
-    } else if (rawName.includes('pergaminho') || rawName.includes('mapa') || rawName.includes('carta')) {
-      MainIcon = GiScrollUnfurled;
-      defaultColor = 'text-amber-200';
-    } else if (rawName.includes('lamparina') || rawName.includes('lanterna')) {
-      MainIcon = GiLantern;
-      defaultColor = 'text-amber-400';
-    } else if (rawName.includes('tocha') || rawName.includes('pederneira') || rawName.includes('fogo')) {
-      MainIcon = GiTorch;
-      defaultColor = 'text-orange-400';
-    } else if (rawName.includes('corda') || rawName.includes('gancho')) {
-      MainIcon = GiRopeCoil;
-      defaultColor = 'text-amber-300';
-    } else if (rawName.includes('gazua') || rawName.includes('arrombamento')) {
-      MainIcon = GiLockpicks;
-      defaultColor = 'text-slate-300';
-    } else if (rawName.includes('chave')) {
-      MainIcon = GiKeyring;
-      defaultColor = 'text-amber-300';
-    } else if (rawName.includes('moeda') || rawName.includes('gema') || rawName.includes('ouro') || rawName.includes('tesouro')) {
-      MainIcon = GiCoins;
-      defaultColor = 'text-amber-400';
-    } else if (rawName.includes('pena') || rawName.includes('tinta')) {
-      MainIcon = GiFeather;
-      defaultColor = 'text-sky-300';
-    } else if (rawName.includes('ferramenta') || rawName.includes('kit') || rawName.includes('amolar') || rawName.includes('martelo')) {
-      MainIcon = GiWrench;
-      defaultColor = 'text-yellow-400';
-    } else {
-      MainIcon = GiBackpack;
-    }
-  }
-
-  // Camada de Overlay (Tag Elemental ou Mágica)
-  let LayerIcon: React.ComponentType<{ size?: number; className?: string }> | null = null;
-  let layerColor = '';
-  if (tagText.includes('fogo') || tagText.includes('chama') || tagText.includes('ígneo') || tagText.includes('igneo') || tagText.includes('brasa')) {
-    LayerIcon = GiFire;
-    layerColor = 'text-orange-400';
-  } else if (tagText.includes('gelo') || tagText.includes('gélido') || tagText.includes('gelido') || tagText.includes('glacial') || tagText.includes('neve')) {
-    LayerIcon = GiSnowflake1;
-    layerColor = 'text-cyan-300';
-  } else if (tagText.includes('raio') || tagText.includes('elétrico') || tagText.includes('eletrico') || tagText.includes('relâmpago') || tagText.includes('trovão')) {
-    LayerIcon = GiLightningTrio;
-    layerColor = 'text-yellow-300';
-  } else if (tagText.includes('necro') || tagText.includes('sombri') || tagText.includes('maldiç') || tagText.includes('caveira')) {
-    LayerIcon = GiDeathSkull;
-    layerColor = 'text-purple-300';
-  } else if (mag.length > 0 || rawName.includes('rúnic') || rawName.includes('runic') || rawName.includes('mágic') || rawName.includes('arcano')) {
-    LayerIcon = GiSparkles;
-    layerColor = 'text-violet-300';
-  }
-
-  const badgeSize = Math.max(9, Math.round(size * 0.48));
-
-  return (
-    <span className="relative inline-flex items-center justify-center shrink-0">
-      <MainIcon size={size} className={className || defaultColor} />
-      {LayerIcon && (
-        <span
-          className={`absolute -top-1 -right-1.5 rounded-full bg-[#090614]/90 p-[1px] ${layerColor} drop-shadow-[0_0_4px_currentColor] pointer-events-none`}
-        >
-          <LayerIcon size={badgeSize} />
-        </span>
-      )}
-    </span>
-  );
-};
-
-function isWebmMedia(url: string): boolean {
-  if (!url) return false;
-  return /\.webm(?:$|\?|#)/i.test(url.trim());
-}
-
-function formatImageBytes(bytes: number): string {
-  if (!bytes) return '0 B';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-const ItemVisual: React.FC<{
-  item: AnyItem;
-  size?: number;
-  className?: string;
-  fillContainer?: boolean;
-}> = ({ item, size = 22, className = '', fillContainer = false }) => {
-  const [imgError, setImgError] = useState(false);
-  const safeUrl = item.imageUrl ? sanitizeAvatarUrl(item.imageUrl) : null;
-
-  useEffect(() => {
-    setImgError(false);
-  }, [safeUrl]);
-
-  if (safeUrl && !imgError) {
-    const mediaCls = fillContainer
-      ? `w-full h-full object-cover ${className}`
-      : `w-full h-full object-cover rounded-lg ${className}`;
-    return isWebmMedia(safeUrl) ? (
-      <video
-        src={safeUrl}
-        autoPlay
-        loop
-        muted
-        playsInline
-        onError={() => setImgError(true)}
-        className={mediaCls}
-      />
-    ) : (
-      <img
-        src={safeUrl}
-        alt={item.name}
-        referrerPolicy="no-referrer"
-        onError={() => setImgError(true)}
-        className={mediaCls}
-      />
-    );
-  }
-
-  return <ItemIcon item={item} size={size} className={className} />;
-};
-
-const ItemShowcaseBanner: React.FC<{
-  url: string;
-  alt: string;
-  borderColor: string;
-  compact?: boolean;
-}> = ({ url, alt, borderColor, compact = false }) => {
-  const [imgError, setImgError] = useState(false);
-  const safeUrl = sanitizeAvatarUrl(url);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [safeUrl]);
-
-  if (!safeUrl || imgError) return null;
-
-  return (
-    <div
-      className={`relative w-full overflow-hidden rounded-2xl border bg-[#06040d] ${
-        compact ? 'h-24' : 'h-40 sm:h-48'
-      }`}
-      style={{ borderColor: `${borderColor}55` }}
-    >
-      {isWebmMedia(safeUrl) ? (
-        <video
-          src={safeUrl}
-          autoPlay
-          loop
-          muted
-          playsInline
-          onError={() => setImgError(true)}
-          className="w-full h-full object-cover"
-        />
-      ) : (
-        <img
-          src={safeUrl}
-          alt={alt}
-          referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className="w-full h-full object-cover"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#080512]/80 via-transparent to-black/25 pointer-events-none" />
-    </div>
-  );
-};
-
 // Tipo do Tooltip Flutuante
 type HoveredTooltipState = 
   | { type: 'item'; item: AnyItem; x: number; y: number }
   | { type: 'slot'; slot: SlotDefinition; x: number; y: number }
   | null;
-
-// Normalizador de moedas: 100 Cobre = 1 Prata (máx 99 Cobre), 100 Prata = 1 Ouro (máx 99 Prata)
-export const normalizeCurrency = (gold: number = 0, silver: number = 0, copper: number = 0) => {
-  const totalCopper = Math.max(0, (Math.floor(gold || 0) * 10000) + (Math.floor(silver || 0) * 100) + Math.floor(copper || 0));
-  const g = Math.floor(totalCopper / 10000);
-  const rem = totalCopper % 10000;
-  const s = Math.floor(rem / 100);
-  const c = rem % 100;
-  return { gold: g, silver: s, copper: c, totalCopper };
-};
 
 export const InventoryManager: React.FC<Props> = ({
   inventory,
@@ -1063,11 +168,8 @@ export const InventoryManager: React.FC<Props> = ({
 
   // Estados do Armazém & Depósito de Itens
   const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
-  const [warehouseSearchQuery, setWarehouseSearchQuery] = useState('');
-  const [warehouseLocationFilter, setWarehouseLocationFilter] = useState<string>('all');
   const [storageDialogItem, setStorageDialogItem] = useState<AnyItem | null>(null);
   const [storageLocationInput, setStorageLocationInput] = useState<string>('Carroça');
-  const [isPickingItemToStore, setIsPickingItemToStore] = useState(false);
 
   // Locais de armazenamento salvos e persistentes com histórico
   const [savedStorageLocations, setSavedStorageLocations] = useState<string[]>(() => {
@@ -1178,14 +280,7 @@ export const InventoryManager: React.FC<Props> = ({
 
   // Modal Dedicado de Configuração de Imagem do Item (Upload ou Link)
   const [itemImageModalTarget, setItemImageModalTarget] = useState<null | 'create' | 'edit'>(null);
-  const [itemImageUrlDraft, setItemImageUrlDraft] = useState('');
-  const [itemImageUploading, setItemImageUploading] = useState(false);
-  const [itemImageStatusText, setItemImageStatusText] = useState('');
-  const [itemImageError, setItemImageError] = useState<string | null>(null);
-  const [itemImageStatsBadge, setItemImageStatsBadge] = useState<string | null>(null);
-  const [pendingItemCropFile, setPendingItemCropFile] = useState<File | null>(null);
-  const [itemCropSourceUrl, setItemCropSourceUrl] = useState<string | null>(null);
-  const itemImageFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [itemImageInitialUrl, setItemImageInitialUrl] = useState('');
 
   // Sistema de Categorias Pré-configuradas de Equipamentos & Parsing
   const [selectedEquipCategoryKey, setSelectedEquipCategoryKey] = useState<EquipmentCategoryKey>('arma_1m');
@@ -1201,14 +296,10 @@ export const InventoryManager: React.FC<Props> = ({
 
   // Fallbacks de segurança e Moeda Normalizada (100 Cobre = 1 Prata, 100 Prata = 1 Ouro)
   const rawCurrency: Currency = inventory.currency || { gold: 0, silver: 0, copper: 0, gems: '' };
-  const normalizedCurrency = useMemo(() => {
-    const totalCopper = Math.max(0, (Math.floor(rawCurrency.gold || 0) * 10000) + (Math.floor(rawCurrency.silver || 0) * 100) + Math.floor(rawCurrency.copper || 0));
-    const g = Math.floor(totalCopper / 10000);
-    const rem = totalCopper % 10000;
-    const s = Math.floor(rem / 100);
-    const c = rem % 100;
-    return { gold: g, silver: s, copper: c, totalCopper };
-  }, [rawCurrency.gold, rawCurrency.silver, rawCurrency.copper]);
+  const normalizedCurrency = useMemo(
+    () => normalizeCurrency(rawCurrency.gold || 0, rawCurrency.silver || 0, rawCurrency.copper || 0),
+    [rawCurrency.gold, rawCurrency.silver, rawCurrency.copper]
+  );
 
   const currency: Currency = {
     ...rawCurrency,
@@ -1329,24 +420,6 @@ export const InventoryManager: React.FC<Props> = ({
     });
     return Array.from(locSet);
   }, [warehouseItems, savedStorageLocations]);
-
-  // Filtragem e busca dos itens do Armazém
-  const filteredWarehouseItems = useMemo(() => {
-    let list = warehouseItems;
-    if (warehouseLocationFilter !== 'all') {
-      list = list.filter(item => (item.storageLocation || item.location || '').trim().toLowerCase() === warehouseLocationFilter.toLowerCase());
-    }
-    if (warehouseSearchQuery.trim()) {
-      const q = warehouseSearchQuery.toLowerCase();
-      list = list.filter(item => {
-        const matchName = item.name.toLowerCase().includes(q);
-        const matchLoc = (item.storageLocation || item.location || '').toLowerCase().includes(q);
-        const matchDesc = 'description' in item && typeof item.description === 'string' && item.description.toLowerCase().includes(q);
-        return matchName || matchLoc || matchDesc;
-      });
-    }
-    return list;
-  }, [warehouseItems, warehouseLocationFilter, warehouseSearchQuery]);
 
   const formatWeight = (g: number) => {
     if (g >= 1000) {
@@ -1753,76 +826,15 @@ export const InventoryManager: React.FC<Props> = ({
 
   const openItemImageModal = (target: 'create' | 'edit', currentUrl?: string) => {
     setItemImageModalTarget(target);
-    setItemImageUrlDraft(currentUrl || '');
-    setItemImageError(null);
-    setItemImageStatsBadge(null);
-    setItemImageStatusText('');
+    setItemImageInitialUrl(currentUrl || '');
   };
 
-  const uploadItemImageDirectly = async (file: File) => {
-    setItemImageError(null);
-    setItemImageStatsBadge(null);
-    setItemImageUploading(true);
-    setItemImageStatusText('Analisando arquivo...');
-
-    const scopeName =
-      itemImageModalTarget === 'edit'
-        ? editingItem?.name || 'item'
-        : newItemName || 'novo-item';
-
-    const res = await uploadItemImageToSupabase(file, scopeName, (status) =>
-      setItemImageStatusText(status)
-    );
-
-    setItemImageUploading(false);
-    setItemImageStatusText('');
-
-    if (!res.success || !res.publicUrl) {
-      setItemImageError(res.error || 'Falha no envio da imagem.');
-      return;
-    }
-
-    setItemImageUrlDraft(res.publicUrl);
-    if (res.wasCompressed) {
-      setItemImageStatsBadge(
-        `Comprimido de ${formatImageBytes(res.originalBytes)} → ${formatImageBytes(res.finalBytes)}`
-      );
-    } else {
-      setItemImageStatsBadge(`Enviado (${formatImageBytes(res.finalBytes)})`);
-    }
-  };
-
-  const handleItemImageFileSelect = async (file: File | undefined | null) => {
-    if (!file) return;
-    setItemImageError(null);
-    setItemImageStatsBadge(null);
-    const kind = await detectAnimatedOrVideoFile(file);
-    if (kind.isVideo) {
-      await uploadItemImageDirectly(file);
-      return;
-    }
-    setItemCropSourceUrl(null);
-    setPendingItemCropFile(file);
-  };
-
-  const handleConfirmItemImageModal = () => {
-    const trimmed = itemImageUrlDraft.trim();
-    let nextUrl: string | undefined = undefined;
-    if (trimmed) {
-      const safe = sanitizeAvatarUrl(trimmed);
-      if (!safe) {
-        setItemImageError('URL inválida. Utilize apenas endereços seguros https:// ou caminhos de assets válidos.');
-        return;
-      }
-      nextUrl = safe;
-    }
-
+  const handleConfirmItemImageUrl = (nextUrl: string | undefined) => {
     if (itemImageModalTarget === 'create') {
       setNewItemImageUrl(nextUrl || '');
     } else if (itemImageModalTarget === 'edit' && editingItem) {
       setEditingItem({ ...editingItem, imageUrl: nextUrl });
     }
-    setItemImageModalTarget(null);
   };
 
   const recordTransaction = (coin: 'gold' | 'silver' | 'copper', delta: number, reason?: string) => {
@@ -3683,31 +2695,17 @@ export const InventoryManager: React.FC<Props> = ({
         )}
 
         {/* ========================================================================= */}
-        {/* BOTÃO ARMAZÉM: ABAIXO DAS CAIXAS DO INVENTÁRIO (ÍCONE, TÍTULO E QUANTIDADE) */}
+        {/* BOTÃO ARMAZÉM: ABAIXO DAS CAIXAS DO INVENTÁRIO (ESTÉTICA UNIFICADA)       */}
         {/* ========================================================================= */}
-        <div id="inv-armazem" className="pt-3 border-t border-white/10 mt-1">
-          <button
-            type="button"
-            onClick={() => setIsWarehouseModalOpen(true)}
-            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-950/30 via-[#0e0a1b] to-amber-950/30 border border-amber-500/30 hover:border-amber-400/80 hover:bg-amber-500/15 text-amber-200 transition-all flex items-center justify-between shadow-[0_4px_20px_rgba(245,158,11,0.12)] group cursor-pointer"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)] group-hover:scale-105 group-hover:border-amber-400 transition-transform shrink-0">
-                <Archive size={17} />
-              </div>
-              <span className="text-xs uppercase font-extrabold tracking-widest text-amber-300">
-                Armazém & Depósito
-              </span>
-              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-200">
-                {warehouseItems.length} {warehouseItems.length === 1 ? 'item' : 'itens'}
-              </span>
-            </div>
-
-            <div className="w-8 h-8 rounded-lg bg-white/5 group-hover:bg-amber-500/20 flex items-center justify-center text-white/50 group-hover:text-amber-300 transition-colors">
-              <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </button>
-        </div>
+        <SectionVaultBar
+          id="inv-armazem"
+          theme="amber"
+          icon={<Archive size={16} />}
+          title="Armazém & Depósito"
+          meta={`${warehouseItems.length} ${warehouseItems.length === 1 ? 'item' : 'itens'}`}
+          onClick={() => setIsWarehouseModalOpen(true)}
+          titleAttr="Abrir Armazém & Depósito para gerenciar itens guardados"
+        />
 
       </div>
 
@@ -5105,391 +4103,45 @@ export const InventoryManager: React.FC<Props> = ({
         document.body
       )}
 
-      {/* ========================================================================= */}
-      {/* 6.1 MODAL DE TABELA RÁPIDA DE PA E ORÇAMENTOS                              */}
-      {/* ========================================================================= */}
-      {showPaQuickTable && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setShowPaQuickTable(false)}
-        >
-          <div 
-            className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full max-h-[85vh] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200"
-            onClick={e => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
-              <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-                <Hammer size={18} className="text-amber-400" />
-                <div className="flex items-center gap-2">
-                  <span className="uppercase tracking-wider">Tabela de PA & Orçamentos de Criação</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono">1★ a 9★</span>
-                </div>
-              </div>
-              <button 
-                type="button"
-                onClick={() => setShowPaQuickTable(false)} 
-                className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      <PaQuickTableModal
+        isOpen={showPaQuickTable}
+        onClose={() => setShowPaQuickTable(false)}
+        selectedStars={newItemStars}
+        onSelectStars={(stars, pa) => {
+          setNewItemStars(stars);
+          setNewItemPaSpent(pa);
+        }}
+        onOpenCraftingGuide={onOpenCraftingGuide}
+      />
 
-            {/* Body */}
-            <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex flex-col gap-4">
-              <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3 text-amber-200 text-[11px] leading-relaxed">
-                <strong>Sistema Bruxo V2.0 (Ponto Zero = 3★):</strong> O item <strong>3★ Comum</strong> vale <strong>0 PA</strong> e representa o arquétipo base da categoria. Qualidades inferiores (<strong>1★ = -4 PA</strong>, <strong>2★ = -2 PA</strong>) exigem defeitos reais, e qualidades superiores (<strong>4★ = +4 PA</strong> até <strong>9★ = +40 PA</strong>) compram melhorias com custo marginal progressivo.
-              </div>
+      <CurrencyMoveModal
+        isOpen={isCurrencyModalOpen}
+        onClose={() => {
+          setMoveGold('');
+          setMoveSilver('');
+          setMoveCopper('');
+          setMoveReason('');
+          setIsCurrencyModalOpen(false);
+        }}
+        normalizedCurrency={normalizedCurrency}
+        moveOpType={moveOpType}
+        onToggleOpType={() => setMoveOpType((prev) => (prev === 'income' ? 'expense' : 'income'))}
+        moveGold={moveGold}
+        setMoveGold={setMoveGold}
+        moveSilver={moveSilver}
+        setMoveSilver={setMoveSilver}
+        moveCopper={moveCopper}
+        setMoveCopper={setMoveCopper}
+        moveReason={moveReason}
+        setMoveReason={setMoveReason}
+        onConfirm={handleConfirmCurrencyMovement}
+      />
 
-              {/* Tabela dos 9 Níveis */}
-              <div className="border border-white/10 rounded-2xl overflow-hidden bg-black/40">
-                <div className="grid grid-cols-6 gap-2 p-2.5 bg-white/5 border-b border-white/10 font-bold text-[10px] text-white/60 uppercase tracking-wider">
-                  <span className="col-span-2">Qualidade & Nível</span>
-                  <span className="text-center">Saldo PA</span>
-                  <span className="text-center">Red. AP</span>
-                  <span className="text-center">Precisão</span>
-                  <span className="text-center">Dano / Dado</span>
-                </div>
-
-                <div className="divide-y divide-white/5 text-[11px] font-mono">
-                  {ITEM_RARITY_LIST.map((r) => {
-                    const budget = getItemCraftingBudget(r.stars);
-                    const isSelectedInModal = newItemStars === r.stars;
-
-                    return (
-                      <div 
-                        key={r.stars} 
-                        onClick={() => {
-                          setNewItemStars(r.stars);
-                          setNewItemPaSpent(budget.pa);
-                          setShowPaQuickTable(false);
-                        }}
-                        className={`grid grid-cols-6 gap-2 p-2.5 items-center transition-colors cursor-pointer hover:bg-white/5 ${
-                          isSelectedInModal ? `${r.bgGlow} ring-1 ring-amber-400/50` : ''
-                        }`}
-                        title="Clique para selecionar este nível no item"
-                      >
-                        <div className="col-span-2 flex items-center gap-2">
-                          <span className={`font-bold ${r.text}`}>{r.starSymbol}</span>
-                          <span className="text-slate-200 font-sans font-medium text-xs">{r.name}</span>
-                        </div>
-
-                        <div className="text-center font-bold text-amber-300">
-                          {budget.pa > 0 ? `+${budget.pa}` : budget.pa} PA
-                        </div>
-
-                        <div className="text-center text-cyan-300">
-                          {budget.tetos.reducao_ap === 0 ? '—' : `${budget.tetos.reducao_ap} AP`}
-                        </div>
-
-                        <div className="text-center text-emerald-300">
-                          {budget.tetos.precisao === 0 ? '—' : `+${budget.tetos.precisao}`}
-                        </div>
-
-                        <div className="text-center text-rose-300 text-[10px]">
-                          {budget.tetos.dano_fixo === 0 ? '—' : `+${budget.tetos.dano_fixo}`}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Custos Marginais V2 Rápidos */}
-              <div className="bg-black/40 border border-white/10 rounded-2xl p-3 text-[10px] font-mono text-white/70 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <div><strong className="text-cyan-300">-1 AP Ataque:</strong> 4 / +5 / +6 PA (acum. 4 / 9 / 15)</div>
-                <div><strong className="text-emerald-300">+1 Precisão / +1 Dado:</strong> 3 / +4 / +5 PA</div>
-                <div><strong className="text-amber-300">+1 Cobertura (0–5):</strong> 3 / +5 PA por região</div>
-                <div><strong className="text-sky-300">Proteção /5→/4→/3→/2:</strong> +2 / +3 / +5 PA</div>
-              </div>
-
-              {/* Limites Globais V2 */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[10px] font-mono">
-                <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">AP Mín. Ataque</span>
-                  <strong className="text-emerald-300 text-xs">{GLOBAL_ABSOLUTE_LIMITS.ap_minimo_absoluto} AP</strong>
-                </div>
-                <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">AP Mín. Defesa</span>
-                  <strong className="text-sky-300 text-xs">{GLOBAL_ABSOLUTE_LIMITS.bloqueio_ap_minimo} AP</strong>
-                </div>
-                <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">Cobertura Máx.</span>
-                  <strong className="text-cyan-300 text-xs">0 a {GLOBAL_ABSOLUTE_LIMITS.cobertura_maxima}</strong>
-                </div>
-                <div className="bg-black/30 border border-white/5 rounded-xl p-2 text-center">
-                  <span className="text-white/40 block">Proteção /N</span>
-                  <strong className="text-amber-300 text-xs">/{GLOBAL_ABSOLUTE_LIMITS.protecao_pior_divisor} a /{GLOBAL_ABSOLUTE_LIMITS.protecao_melhor_divisor}</strong>
-                </div>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="flex items-center justify-between p-4 border-t border-white/10 shrink-0 bg-black/40">
-              {onOpenCraftingGuide && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowPaQuickTable(false);
-                    onOpenCraftingGuide();
-                  }}
-                  className="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold transition-all cursor-pointer flex items-center gap-1.5 text-xs"
-                >
-                  <Hammer size={14} />
-                  <span>Manual Completo no Guia</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setShowPaQuickTable(false)}
-                className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer transition-all ml-auto text-xs"
-              >
-                Entendido
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* ========================================================================= */}
-      {/* 8. MODAL: MOVIMENTAÇÃO DE MOEDAS (BOLSA DE RIQUEZAS)                      */}
-      {/* ========================================================================= */}
-      {isCurrencyModalOpen && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => {
-            setMoveGold('');
-            setMoveSilver('');
-            setMoveCopper('');
-            setMoveReason('');
-            setIsCurrencyModalOpen(false);
-          }}
-        >
-          <div 
-            className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-                <Coins size={18} />
-                <span className="uppercase tracking-wider">Movimentar Moedas</span>
-              </div>
-              <button 
-                onClick={() => {
-                  setMoveGold('');
-                  setMoveSilver('');
-                  setMoveCopper('');
-                  setMoveReason('');
-                  setIsCurrencyModalOpen(false);
-                }} 
-                className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Menção Única de Saldo Total Consolidado */}
-            <div className="bg-black/50 border border-white/10 rounded-2xl p-3 flex items-center justify-between text-xs shadow-inner">
-              <span className="text-white/60 font-medium">Saldo Atual na Bolsa:</span>
-              <div className="flex items-center gap-2 font-mono font-bold">
-                <span className="text-amber-300">{normalizedCurrency.gold} O</span>
-                <span className="text-white/30">·</span>
-                <span className="text-slate-200">{normalizedCurrency.silver} P</span>
-                <span className="text-white/30">·</span>
-                <span className="text-orange-400">{normalizedCurrency.copper} C</span>
-              </div>
-            </div>
-
-            {/* Linha Principal de Slots: [ + / - ] [ QTD OURO ] [ QTD PRATA ] [ QTD COBRE ] */}
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 items-stretch">
-              {/* Slot 1: Toggle [ + / - ] */}
-              <button
-                type="button"
-                onClick={() => setMoveOpType(prev => prev === 'income' ? 'expense' : 'income')}
-                className={`rounded-2xl border-2 flex flex-col items-center justify-center p-2.5 sm:p-3 transition-all cursor-pointer shadow-md active:scale-95 select-none ${
-                  moveOpType === 'income'
-                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_15px_rgba(52,211,153,0.25)]'
-                    : 'bg-rose-500/20 border-rose-400 text-rose-300 hover:bg-rose-500/30 shadow-[0_0_15px_rgba(244,63,94,0.25)]'
-                }`}
-                title="Clique para alternar entre Adicionar (+) e Subtrair (-)"
-              >
-                <div className="w-8 h-8 rounded-full flex items-center justify-center bg-black/40 border border-current">
-                  {moveOpType === 'income' ? (
-                    <Plus size={20} className="stroke-[3]" />
-                  ) : (
-                    <Minus size={20} className="stroke-[3]" />
-                  )}
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider mt-1.5 leading-none">
-                  {moveOpType === 'income' ? 'Adicionar' : 'Subtrair'}
-                </span>
-              </button>
-
-              {/* Slot 2: [ QTD OURO ] */}
-              <div className="bg-black/50 border border-amber-500/40 rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-inner focus-within:border-amber-400 focus-within:ring-1 focus-within:ring-amber-400">
-                <div className="flex items-center gap-1 text-[11px] font-bold text-amber-400">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.8)] shrink-0" />
-                  <span>Ouro (O)</span>
-                </div>
-                <input
-                  type="number"
-                  min={0}
-                  placeholder="1"
-                  value={moveGold}
-                  onChange={(e) => setMoveGold(e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                  className="w-full bg-transparent text-center font-mono font-bold text-lg sm:text-xl text-amber-300 focus:outline-none placeholder:text-white/20"
-                />
-              </div>
-
-              {/* Slot 3: [ QTD PRATA ] */}
-              <div className="bg-black/50 border border-slate-300/40 rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-inner focus-within:border-slate-300 focus-within:ring-1 focus-within:ring-slate-300">
-                <div className="flex items-center gap-1 text-[11px] font-bold text-slate-200">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-300 shadow-[0_0_6px_rgba(203,213,225,0.8)] shrink-0" />
-                  <span>Prata (P)</span>
-                </div>
-                <input
-                  type="number"
-                  min={0}
-                  placeholder="1"
-                  value={moveSilver}
-                  onChange={(e) => setMoveSilver(e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                  className="w-full bg-transparent text-center font-mono font-bold text-lg sm:text-xl text-slate-200 focus:outline-none placeholder:text-white/20"
-                />
-              </div>
-
-              {/* Slot 4: [ QTD COBRE ] */}
-              <div className="bg-black/50 border border-orange-500/40 rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center gap-1.5 shadow-inner focus-within:border-orange-400 focus-within:ring-1 focus-within:ring-orange-400">
-                <div className="flex items-center gap-1 text-[11px] font-bold text-orange-400">
-                  <span className="w-2.5 h-2.5 rounded-full bg-orange-400 shadow-[0_0_6px_rgba(251,146,60,0.8)] shrink-0" />
-                  <span>Cobre (C)</span>
-                </div>
-                <input
-                  type="number"
-                  min={0}
-                  placeholder="1"
-                  value={moveCopper}
-                  onChange={(e) => setMoveCopper(e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10) || 0))}
-                  className="w-full bg-transparent text-center font-mono font-bold text-lg sm:text-xl text-orange-400 focus:outline-none placeholder:text-white/20"
-                />
-              </div>
-            </div>
-
-            {/* Motivo Opcional */}
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-white/50 uppercase">Motivo / Descrição (Opcional)</label>
-              <input
-                type="text"
-                placeholder="Vazio"
-                value={moveReason}
-                onChange={(e) => setMoveReason(e.target.value)}
-                className="bg-black/60 border border-white/10 rounded-xl p-2 text-slate-200 focus:outline-none focus:border-amber-500/50"
-              />
-            </div>
-
-            {/* Ações: Cancelar / Confirmar */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-              <button
-                type="button"
-                onClick={() => {
-                  setMoveGold('');
-                  setMoveSilver('');
-                  setMoveCopper('');
-                  setMoveReason('');
-                  setIsCurrencyModalOpen(false);
-                }}
-                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer font-medium"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmCurrencyMovement}
-                className={`px-5 py-2 rounded-xl font-bold transition-all cursor-pointer shadow-md ${
-                  moveOpType === 'income'
-                    ? 'bg-emerald-500 hover:bg-emerald-600 text-black shadow-emerald-500/20'
-                    : 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/20'
-                }`}
-              >
-                Confirmar {moveOpType === 'income' ? 'Incremento' : 'Decremento'}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* ========================================================================= */}
-      {/* 9. MODAL: HISTÓRICO DE TRANSAÇÕES DA BOLSA                                */}
-      {/* ========================================================================= */}
-      {isHistoryModalOpen && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setIsHistoryModalOpen(false)}
-        >
-          <div 
-            className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-                <History size={18} />
-                <span className="uppercase tracking-wider">Histórico de Transações</span>
-              </div>
-              <button onClick={() => setIsHistoryModalOpen(false)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1">
-              {(!currency.history || currency.history.length === 0) ? (
-                <div className="text-center py-8 text-white/40 italic">
-                  Nenhuma transação registrada na bolsa.
-                </div>
-              ) : (
-                currency.history.map(tx => {
-                  const isInc = tx.type === 'income';
-                  const coinName = tx.coin === 'gold' ? 'Ouro (O)' : tx.coin === 'silver' ? 'Prata (P)' : 'Cobre (C)';
-                  return (
-                    <div
-                      key={tx.id}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-white/15 transition-all"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className={`px-2 py-0.5 rounded-md font-mono font-bold text-xs border ${
-                          isInc
-                            ? 'text-emerald-400 bg-emerald-950/60 border-emerald-500/30'
-                            : 'text-rose-400 bg-rose-950/60 border-rose-500/30'
-                        }`}>
-                          {isInc ? '+' : '-'}{tx.amount}
-                        </span>
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-white/90">{tx.reason || (isInc ? 'Incremento' : 'Decremento')}</span>
-                          <span className="text-[10px] text-white/40 font-mono">{coinName}</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] text-white/30 font-mono">
-                        {new Date(tx.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-white/10">
-              <button
-                type="button"
-                onClick={() => setIsHistoryModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
-              >
-                Fechar
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      <CurrencyHistoryModal
+        isOpen={isHistoryModalOpen}
+        onClose={() => setIsHistoryModalOpen(false)}
+        history={currency.history}
+      />
 
       {/* ========================================================================= */}
       {/* 7. MODAL: EDITAR ITEM EXISTENTE                                           */}
@@ -6399,671 +5051,46 @@ export const InventoryManager: React.FC<Props> = ({
         document.body
       )}
 
-      {/* ========================================================================= */}
-      {/* 8. MODAL DE ARMAZENAMENTO: DEFINIR LOCAL DE GUARDA (CARROÇA, ESTALAGEM)   */}
-      {/* ========================================================================= */}
-      {storageDialogItem && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
-          onClick={() => setStorageDialogItem(null)}
-        >
-          <div 
-            className="bg-[#0b0817] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl max-w-md w-full animate-in zoom-in-95 duration-200 relative text-left"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-sm uppercase tracking-wider">
-                <Archive size={18} />
-                <span>Armazenar no Depósito</span>
-              </div>
-              <button 
-                type="button"
-                onClick={() => setStorageDialogItem(null)}
-                className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors"
-                title="Fechar"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      <StorageLocationModal
+        item={storageDialogItem}
+        storageLocationInput={storageLocationInput}
+        setStorageLocationInput={setStorageLocationInput}
+        savedStorageLocations={savedStorageLocations}
+        formatWeight={formatWeight}
+        onClose={() => setStorageDialogItem(null)}
+        onRequestRemoveLocation={requestRemoveStorageLocation}
+        onRetrieveToBag={retrieveItemFromStorage}
+        onSendToStorage={sendItemToStorage}
+      />
 
-            <div className="flex items-center gap-3 bg-white/[0.02] border border-white/5 rounded-2xl p-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-black/40 border border-white/10 flex items-center justify-center shrink-0">
-                <ItemIcon item={storageDialogItem} size={20} />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <h4 className="text-sm font-bold text-white truncate">{cleanItemTitle(storageDialogItem.name)}</h4>
-                <span className="text-[11px] font-mono text-amber-300/80">
-                  Peso: {formatWeight(storageDialogItem.weight || 0)} (isento da carga transportada)
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-white/70 flex items-center gap-1.5">
-                <MapPin size={12} className="text-amber-400" />
-                <span>Onde o item está sendo armazenado?</span>
-              </label>
-
-              <input 
-                type="text"
-                value={storageLocationInput}
-                onChange={e => setStorageLocationInput(e.target.value)}
-                placeholder="Ex: Carroça, Estalagem da Rosa, Cofre da Guilda..."
-                className="w-full bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-white/30 focus:outline-none transition-colors"
-                autoFocus
-                onKeyDown={e => {
-                  if (e.key === 'Enter') {
-                    sendItemToStorage(storageDialogItem, storageLocationInput);
-                  }
-                }}
-              />
-
-              {/* Sugestões Rápidas de Locais & Histórico com Remoção */}
-              <div className="flex flex-col gap-1.5 pt-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-white/50 font-medium">Locais Salvos / Sugestões:</span>
-                  <span className="text-[9px] text-white/30 italic">Clique para usar • × para apagar</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 max-h-28 overflow-y-auto custom-scrollbar p-0.5">
-                  {savedStorageLocations.map(sug => (
-                    <div 
-                      key={sug}
-                      className="group flex items-center bg-white/5 hover:bg-amber-500/20 text-white/80 hover:text-amber-200 border border-white/10 hover:border-amber-400/40 rounded-lg text-[10px] transition-colors"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setStorageLocationInput(sug)}
-                        className="px-2 py-1 cursor-pointer font-medium"
-                      >
-                        {sug}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          requestRemoveStorageLocation(sug);
-                        }}
-                        className="pr-1.5 pl-0.5 py-1 text-white/30 hover:text-rose-400 cursor-pointer transition-colors"
-                        title={`Remover "${sug}" dos locais salvos`}
-                      >
-                        <X size={10} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 pt-4 mt-2 border-t border-white/10">
-                {storageDialogItem.stored ? (
-                  <button
-                    type="button"
-                    onClick={() => retrieveItemFromStorage(storageDialogItem)}
-                    className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Backpack size={13} />
-                    <span>Mover para Mochila</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setStorageDialogItem(null)}
-                    className="px-3 py-2 rounded-xl text-white/50 hover:text-white text-xs cursor-pointer"
-                  >
-                    Cancelar
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => sendItemToStorage(storageDialogItem, storageLocationInput)}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(245,158,11,0.4)] cursor-pointer ml-auto flex items-center gap-1.5"
-                >
-                  <Archive size={14} />
-                  <span>{storageDialogItem.stored ? 'Atualizar Local' : 'Confirmar Armazenamento'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* ========================================================================= */}
-      {/* 9. MODAL PRINCIPAL DO ARMAZÉM & DEPÓSITO DE ITENS                         */}
-      {/* ========================================================================= */}
-      {isWarehouseModalOpen && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
-          onClick={() => {
-            setIsWarehouseModalOpen(false);
-            setIsPickingItemToStore(false);
-          }}
-        >
-          <div 
-            className="bg-[#0b0818] border border-amber-500/40 rounded-3xl w-full max-w-3xl h-[88vh] max-h-[820px] flex flex-col shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden text-left animate-in zoom-in-95 duration-200"
-            onClick={e => e.stopPropagation()}
-          >
-            {/* Header do Armazém */}
-            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-amber-950/40 via-yellow-950/20 to-transparent flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.3)] shrink-0">
-                  <Archive size={22} />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
-                    <span>Armazém & Depósito</span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-200">
-                      {warehouseItems.length} {warehouseItems.length === 1 ? 'item' : 'itens'}
-                    </span>
-                  </h3>
-                  <p className="text-xs text-white/50 tracking-wide mt-0.5">
-                    Itens guardados em carroças, estalagens ou cofres • Isentos da carga pessoal
-                  </p>
-                </div>
-              </div>
-
-              <button 
-                type="button"
-                onClick={() => {
-                  setIsWarehouseModalOpen(false);
-                  setIsPickingItemToStore(false);
-                }}
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/40 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                title="Fechar"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Resumo de Locais do Armazém: 3/4 para Tags e 1/4 para o Botão */}
-            <div className="px-5 sm:px-6 py-3 border-b border-white/5 bg-black/40 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shrink-0">
-              {/* Box 1 (3/4): Tags com Itens Guardados (sem scrollbar feia) */}
-              <div className="w-full md:w-3/4 flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
-                <button
-                  type="button"
-                  onClick={() => setWarehouseLocationFilter('all')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                    warehouseLocationFilter === 'all'
-                      ? 'bg-amber-500/25 border border-amber-400 text-amber-200'
-                      : 'bg-white/5 border border-white/10 text-white/60 hover:text-white'
-                  }`}
-                >
-                  Todos ({warehouseItems.length})
-                </button>
-                {availableLocations
-                  .filter(loc => warehouseItems.some(i => (i.storageLocation || i.location || '').toLowerCase() === loc.toLowerCase()))
-                  .map(loc => {
-                    const count = warehouseItems.filter(i => (i.storageLocation || i.location || '').toLowerCase() === loc.toLowerCase()).length;
-                    return (
-                      <button
-                        key={loc}
-                        type="button"
-                        onClick={() => setWarehouseLocationFilter(loc)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                          warehouseLocationFilter.toLowerCase() === loc.toLowerCase()
-                            ? 'bg-amber-500/25 border border-amber-400 text-amber-200'
-                            : 'bg-white/5 border border-white/10 text-white/60 hover:text-white'
-                        }`}
-                      >
-                        <MapPin size={11} className="text-amber-400" />
-                        <span>{loc}</span>
-                        <span className="text-[10px] opacity-70">({count})</span>
-                      </button>
-                    );
-                  })}
-              </div>
-
-              {/* Box 2 (1/4): Botão Guardar item */}
-              <div className="w-full md:w-1/4 flex items-center justify-end">
-                {!readonly && (
-                  <button
-                    type="button"
-                    onClick={() => setIsPickingItemToStore(!isPickingItemToStore)}
-                    className="w-full md:w-auto px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Plus size={13} />
-                    <span>Guardar item</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Subpainel para Escolher Item da Mochila para Guardar */}
-            {isPickingItemToStore && (
-              <div className="p-4 bg-amber-950/20 border-b border-amber-500/20 flex flex-col gap-2 shrink-0 animate-in slide-in-from-top-2 duration-150">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Backpack size={14} />
-                    <span>Selecione um item da mochila para guardar no armazém:</span>
-                  </span>
-                  <button 
-                    type="button"
-                    onClick={() => setIsPickingItemToStore(false)}
-                    className="text-white/40 hover:text-white text-xs cursor-pointer"
-                  >
-                    Fechar
-                  </button>
-                </div>
-
-                {bagItems.length === 0 ? (
-                  <p className="text-xs text-white/40 italic py-2">Sua mochila ativa não possui itens disponíveis para guardar.</p>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto custom-scrollbar p-1">
-                    {bagItems.map(item => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setStorageLocationInput(warehouseLocationFilter !== 'all' ? warehouseLocationFilter : 'Carroça');
-                          setStorageDialogItem(item);
-                          setIsPickingItemToStore(false);
-                        }}
-                        className="p-2 rounded-xl bg-black/40 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400 text-left flex items-center justify-between gap-2 transition-all cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-6 h-6 rounded-md overflow-hidden flex items-center justify-center bg-black/50 shrink-0">
-                            <ItemVisual item={item} size={16} fillContainer />
-                          </div>
-                          <span className="text-xs text-white truncate font-medium">{cleanItemTitle(item.name)}</span>
-                        </div>
-                        <span className="text-[10px] font-mono text-white/50 shrink-0">{formatWeight(item.weight || 0)}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Barra de Busca de Itens Armazenados */}
-            <div className="px-5 sm:px-6 py-2.5 border-b border-white/5 bg-black/20 flex items-center justify-between gap-3 shrink-0">
-              <div className="relative flex-1">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
-                <input 
-                  type="text"
-                  value={warehouseSearchQuery}
-                  onChange={e => setWarehouseSearchQuery(e.target.value)}
-                  placeholder="Buscar itens guardados no armazém..."
-                  className="w-full bg-black/40 border border-white/10 rounded-xl pl-9 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-amber-400/60"
-                />
-              </div>
-            </div>
-
-            {/* Lista dos Itens Armazenados */}
-            <div className="p-5 sm:p-6 overflow-y-auto flex-1 custom-scrollbar flex flex-col gap-2.5">
-              {filteredWarehouseItems.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-center text-white/40">
-                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/30">
-                    <Boxes size={28} />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-white/70">Nenhum item encontrado no armazém</h4>
-                    <p className="text-xs text-white/40 max-w-sm mt-1">
-                      {warehouseSearchQuery || warehouseLocationFilter !== 'all' 
-                        ? 'Tente ajustar os filtros ou a busca acima.' 
-                        : 'Você pode guardar itens da mochila clicando no pequeno ícone de baú ao lado de editar/excluir.'}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                filteredWarehouseItems.map(item => {
-                  const rarity = getItemRarity(item);
-                  const loc = item.storageLocation || item.location || 'Carroça';
-
-                  return (
-                    <div
-                      key={`warehouse_${item.id}`}
-                      className="p-3 sm:p-3.5 rounded-2xl bg-black/40 border border-white/10 hover:border-amber-500/40 flex items-center justify-between gap-3 transition-all"
-                    >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div 
-                          className={`w-11 h-11 rounded-xl flex items-center justify-center bg-black/60 border ${rarity.border} shrink-0 overflow-hidden cursor-pointer`}
-                          onClick={() => setSelectedItem(item)}
-                          title="Clique para inspecionar o item"
-                        >
-                          <ItemVisual item={item} size={20} fillContainer />
-                        </div>
-
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span 
-                              className="text-xs sm:text-sm font-bold truncate cursor-pointer hover:underline"
-                              style={{ color: rarity.color }}
-                              onClick={() => setSelectedItem(item)}
-                            >
-                              {cleanItemTitle(item.name)}
-                            </span>
-                            <span className="text-[10px] font-mono text-amber-300/80 flex items-center gap-1 shrink-0">
-                              <MapPin size={11} className="text-amber-400" />
-                              <span>{loc}</span>
-                            </span>
-                          </div>
-
-                          {/* Mínimo de Atributos do Item */}
-                          <div className="flex items-center gap-2 text-[10px] font-mono mt-0.5 truncate">
-                            {item.category === 'weapon' && (
-                              <span className="text-amber-300/90 truncate">
-                                Estocada: {item.thrust.damage} ({item.thrust.type}) · Balanço: {item.swing.damage} ({item.swing.type}) · AP {item.thrust.ap}/{item.swing.ap}
-                              </span>
-                            )}
-                            {item.category === 'armor' && (
-                              <span className="text-cyan-300/90 truncate">
-                                Corte +{item.slashing} • Esmag +{item.bludgeoning} • Perf +{item.piercing} • Cob {item.coverage}
-                              </span>
-                            )}
-                            {item.category === 'projectile' && (
-                              <span className="text-emerald-300/90 truncate">
-                                Dano: {item.damage} ({item.type}) • AP {item.ap} • Prec +{item.precision}
-                              </span>
-                            )}
-                            {item.category === 'accessory' && (
-                              <span className="text-violet-300/90 truncate">
-                                {item.typeAndDesc || item.extras || 'Acessório Místico'}
-                              </span>
-                            )}
-                            {item.category === 'general' && (
-                              <span className="text-sky-300/90 truncate">
-                                {'quantity' in item && typeof item.quantity === 'number' && item.quantity > 1 ? `Qtd: ${item.quantity}` : (item.description || item.extras || 'Suprimento / Utilidade')}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {/* Botão de Alterar Local (somente ícone) */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setStorageLocationInput(loc);
-                            setStorageDialogItem(item);
-                          }}
-                          className="p-2 rounded-xl bg-white/5 hover:bg-amber-500/20 text-white/60 hover:text-amber-300 border border-white/10 transition-colors cursor-pointer"
-                          title={`Local de Armazenamento: "${loc}". Clique para alterar`}
-                        >
-                          <MapPin size={14} />
-                        </button>
-
-                        {/* Botão Retirar para Mochila (somente ícone) */}
-                        <button
-                          type="button"
-                          onClick={() => retrieveItemFromStorage(item)}
-                          className="p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40 transition-colors cursor-pointer"
-                          title="Mover de volta para a mochila do personagem"
-                        >
-                          <Backpack size={14} />
-                        </button>
-
-                        {/* Botão Equipar Diretamente no Personagem (somente ícone, desloca o item atual do slot para a mochila) */}
-                        <button
-                          type="button"
-                          onClick={() => equipItemDirectlyFromStorage(item)}
-                          className="p-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 transition-colors cursor-pointer"
-                          title="Equipar diretamente no personagem (o item atual do slot vai para a mochila)"
-                        >
-                          <User size={14} />
-                        </button>
-
-                        {/* Excluir (somente ícone) */}
-                        {!readonly && (
-                          <button
-                            type="button"
-                            onClick={() => requestDeleteItem(item)}
-                            className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition-colors cursor-pointer"
-                            title="Excluir item permanentemente"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL DEDICADO: CONFIGURAR IMAGEM DO ITEM (LINK OU UPLOAD)                 */}
-      {/* ========================================================================= */}
-      {itemImageModalTarget && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
-          onClick={() => {
-            if (!itemImageUploading) setItemImageModalTarget(null);
-          }}
-        >
-          <div
-            className="bg-[#0b0817] border border-amber-500/45 rounded-3xl max-w-md w-full shadow-[0_25px_70px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 bg-white/[0.02]">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                <ImageIcon size={16} />
-                <span>Configurar Imagem do Item</span>
-              </div>
-              <button
-                type="button"
-                disabled={itemImageUploading}
-                onClick={() => setItemImageModalTarget(null)}
-                className="text-white/40 hover:text-white p-1 rounded-lg disabled:opacity-30 cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="p-5 flex flex-col gap-4">
-              {/* Prévia e Área de Upload / Drag-and-Drop */}
-              <div
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (!itemImageUploading) {
-                    const f = e.dataTransfer.files?.[0];
-                    if (f) void handleItemImageFileSelect(f);
-                  }
-                }}
-                onClick={() => {
-                  if (!itemImageUploading) itemImageFileInputRef.current?.click();
-                }}
-                className={`relative w-full h-48 rounded-2xl border-2 border-dashed transition-all overflow-hidden flex flex-col items-center justify-center cursor-pointer group ${
-                  itemImageUploading
-                    ? 'border-amber-400/60 bg-amber-500/10'
-                    : 'border-white/15 hover:border-amber-400/60 bg-black/50 hover:bg-black/70'
-                }`}
-              >
-                <input
-                  ref={itemImageFileInputRef}
-                  type="file"
-                  accept={ACCEPTED_INPUT_ACCEPT}
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = '';
-                    if (f) void handleItemImageFileSelect(f);
-                  }}
-                />
-
-                {itemImageUploading ? (
-                  <div className="flex flex-col items-center gap-2 text-amber-300">
-                    <Loader2 size={28} className="animate-spin" />
-                    <span className="text-xs font-semibold">{itemImageStatusText || 'Enviando...'}</span>
-                  </div>
-                ) : itemImageUrlDraft.trim() && sanitizeAvatarUrl(itemImageUrlDraft.trim()) ? (
-                  <>
-                    {isWebmMedia(itemImageUrlDraft.trim()) ? (
-                      <video
-                        src={sanitizeAvatarUrl(itemImageUrlDraft.trim())!}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-contain bg-[#06040d]"
-                      />
-                    ) : (
-                      <img
-                        src={sanitizeAvatarUrl(itemImageUrlDraft.trim())!}
-                        alt="Prévia da imagem do item"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain bg-[#06040d]"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 text-amber-200">
-                      <Upload size={22} />
-                      <span className="text-xs font-bold">Clique ou arraste para substituir</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex flex-col items-center gap-2 text-center px-4">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 group-hover:scale-105 transition-transform">
-                      <Upload size={20} />
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-xs font-bold text-slate-200">
-                        Clique ou arraste um arquivo aqui
-                      </span>
-                      <span className="text-[10px] text-white/45">
-                        JPG, PNG, JFIF ou WebM animado (compressão automática)
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {itemImageStatsBadge && (
-                <div className="flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2">
-                  <Check size={13} className="shrink-0" />
-                  <span>{itemImageStatsBadge}</span>
-                </div>
-              )}
-
-              {itemImageError && (
-                <div className="flex items-center gap-1.5 text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
-                  <AlertCircle size={13} className="shrink-0" />
-                  <span>{itemImageError}</span>
-                </div>
-              )}
-
-              {/* Campo de Link Direto */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold text-white/70 flex items-center gap-1.5">
-                  <Link2 size={12} className="text-amber-400" />
-                  <span>Ou cole o Link (URL) da Imagem</span>
-                </label>
-                <div className="relative flex items-center">
-                  <input
-                    type="url"
-                    value={itemImageUrlDraft}
-                    onChange={(e) => {
-                      setItemImageUrlDraft(e.target.value);
-                      setItemImageError(null);
-                    }}
-                    placeholder="https://exemplo.com/espada.png"
-                    className="w-full bg-black/50 border border-white/15 focus:border-amber-400/60 rounded-xl pl-3 pr-8 py-2.5 text-slate-200 text-xs focus:outline-none"
-                  />
-                  {itemImageUrlDraft && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setItemImageUrlDraft('');
-                        setItemImageError(null);
-                        setItemImageStatsBadge(null);
-                      }}
-                      className="absolute right-2.5 text-white/40 hover:text-white cursor-pointer"
-                      title="Limpar link"
-                    >
-                      <X size={14} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-white/10 bg-black/40">
-              <div className="flex items-center gap-2">
-                {itemImageUrlDraft.trim() && (
-                  <button
-                    type="button"
-                    disabled={itemImageUploading}
-                    onClick={() => {
-                      setItemImageUrlDraft('');
-                      setItemImageError(null);
-                      setItemImageStatsBadge(null);
-                    }}
-                    className="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-[11px] cursor-pointer disabled:opacity-40"
-                  >
-                    Remover Imagem
-                  </button>
-                )}
-                {itemImageUrlDraft.trim() &&
-                  sanitizeAvatarUrl(itemImageUrlDraft.trim()) &&
-                  !isWebmMedia(itemImageUrlDraft.trim()) && (
-                    <button
-                      type="button"
-                      disabled={itemImageUploading}
-                      onClick={() => {
-                        setPendingItemCropFile(null);
-                        setItemCropSourceUrl(sanitizeAvatarUrl(itemImageUrlDraft.trim())!);
-                      }}
-                      className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-200 font-bold text-[11px] flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
-                    >
-                      <Crop size={13} />
-                      <span>Cortar / Dimensionar</span>
-                    </button>
-                  )}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={itemImageUploading}
-                  onClick={() => setItemImageModalTarget(null)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer disabled:opacity-40"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  disabled={itemImageUploading}
-                  onClick={handleConfirmItemImageModal}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 shadow-[0_0_15px_rgba(245,158,11,0.3)]"
-                >
-                  <Check size={14} />
-                  <span>Confirmar Imagem</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      <ImageCropModal
-        isOpen={Boolean(pendingItemCropFile || itemCropSourceUrl)}
-        file={pendingItemCropFile}
-        sourceUrl={itemCropSourceUrl}
-        defaultAspect="1:1"
-        theme="amber"
-        title="Cortar & Dimensionar Imagem do Item"
-        onCancel={() => {
-          setPendingItemCropFile(null);
-          setItemCropSourceUrl(null);
+      <WarehouseModal
+        isOpen={isWarehouseModalOpen}
+        onClose={() => setIsWarehouseModalOpen(false)}
+        readonly={readonly}
+        warehouseItems={warehouseItems}
+        bagItems={bagItems}
+        availableLocations={availableLocations}
+        formatWeight={formatWeight}
+        onInspectItem={(item) => setSelectedItem(item)}
+        onOpenLocationDialog={(item, defaultLoc) => {
+          setStorageLocationInput(defaultLoc);
+          setStorageDialogItem(item);
         }}
-        onConfirmCropped={(croppedFile) => {
-          setPendingItemCropFile(null);
-          setItemCropSourceUrl(null);
-          void uploadItemImageDirectly(croppedFile);
-        }}
-        onSkipCropOriginal={
-          pendingItemCropFile
-            ? (originalFile) => {
-                setPendingItemCropFile(null);
-                setItemCropSourceUrl(null);
-                void uploadItemImageDirectly(originalFile);
-              }
-            : undefined
+        onRetrieveToBag={retrieveItemFromStorage}
+        onEquipFromStorage={equipItemDirectlyFromStorage}
+        onRequestDeleteItem={requestDeleteItem}
+      />
+
+      <ItemImageConfigModal
+        isOpen={Boolean(itemImageModalTarget)}
+        initialUrl={itemImageInitialUrl}
+        scopeName={
+          itemImageModalTarget === 'edit'
+            ? editingItem?.name || 'item'
+            : newItemName || 'novo-item'
         }
+        onClose={() => setItemImageModalTarget(null)}
+        onConfirm={handleConfirmItemImageUrl}
       />
 
       <ConfirmModal

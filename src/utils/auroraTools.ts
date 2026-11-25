@@ -3,6 +3,8 @@ import { createEmptyCharacterData } from '../initialState';
 import { applyDamageWithEvolution } from './healthEvolution';
 import { resolveItemRarity, getItemCraftingBudget } from './itemRarities';
 import { AURORA_TOOL_DEFINITIONS } from './auroraToolDefinitions';
+import { AURORA_BRAIN_MODULES, getCompendiumRulesText } from '../data/auroraRulesCompendium';
+import { rollDiceFormula, rollInitiativeCheck, rollUniversalSkillCheck } from './diceEngine';
 
 export { AURORA_TOOL_DEFINITIONS };
 
@@ -1563,42 +1565,30 @@ export function executeAuroraTool(
       // 17. ROLL DICE
       case 'roll_dice': {
         const { formula, reason } = args;
-        const normFormula = String(formula || '').toLowerCase().replace(/\s+/g, '');
-        const match = normFormula.match(/^(\d*)d(\d+)([+-]\d+)?$/);
-
-        if (!match) {
-          return {
-            success: false,
-            message: `Formato de dado inválido: "${formula}". Use ex: 1d20, 2d10+4, 3d6-1.`
-          };
+        const result = rollDiceFormula(String(formula || ''));
+        if ('error' in result) {
+          return { success: false, message: result.error };
         }
 
-        const count = parseInt(match[1] || '1', 10);
-        const sides = parseInt(match[2], 10);
-        const mod = match[3] ? parseInt(match[3], 10) : 0;
-
-        if (count < 1 || count > 50 || sides < 2 || sides > 1000) {
-          return { success: false, message: 'Quantidade ou lados dos dados fora do limite permitido (1-50 dados, 2-1000 lados).' };
-        }
-
-        const rolls: number[] = [];
-        let sum = 0;
-        for (let i = 0; i < count; i++) {
-          const val = Math.floor(Math.random() * sides) + 1;
-          rolls.push(val);
-          sum += val;
-        }
-
-        const total = sum + mod;
-        const modStr = mod !== 0 ? (mod > 0 ? ` + ${mod}` : ` - ${Math.abs(mod)}`) : '';
-        const rollList = rolls.length > 1 ? ` [${rolls.join(', ')}]` : ` [${rolls[0]}]`;
+        const rollList = result.rolls.length > 1 ? ` [${result.rolls.join(', ')}]` : ` [${result.rolls[0]}]`;
 
         return {
           success: true,
           category: 'dice',
-          diceRoll: { formula: `${count}d${sides}${mod !== 0 ? (mod > 0 ? `+${mod}` : `${mod}`) : ''}`, rolls, total, modifier: mod },
-          toolData: { formula: `${count}d${sides}${modStr}`, rolls, total, modifier: mod, reason: reason || null },
-          message: `🎲 **Rolagem ${formula}**${reason ? ` (${reason})` : ''}: ${rollList}${modStr} = **${total}**!`
+          diceRoll: {
+            formula: result.compactFormula,
+            rolls: result.rolls,
+            total: result.total,
+            modifier: result.modifier,
+          },
+          toolData: {
+            formula: `${result.count}d${result.sides}${result.spacedModifierStr}`,
+            rolls: result.rolls,
+            total: result.total,
+            modifier: result.modifier,
+            reason: reason || null,
+          },
+          message: `🎲 **Rolagem ${formula}**${reason ? ` (${reason})` : ''}: ${rollList}${result.spacedModifierStr} = **${result.total}**!`,
         };
       }
 
@@ -1632,83 +1622,44 @@ export function executeAuroraTool(
           const exp = updatedData.attributes?.social?.expression || 0;
           const rac = updatedData.attributes?.mental?.reasoning || 0;
           const prontidao = updatedData.skills?.physical?.alertness || 0;
-          const velocidade = agi + exp + rac;
-          const baseInit = Math.floor(velocidade / 3);
 
-          const effAdv = prontidao === 0 && rawAdvantage === 0 ? -1 : rawAdvantage;
-          const basePool = Math.max(1, Math.min(7, prontidao));
-          const initialCount = basePool + Math.abs(effAdv);
-
-          const baseDice: { val: number; discarded: boolean }[] = [];
-          for (let i = 0; i < initialCount; i++) {
-            baseDice.push({ val: Math.floor(Math.random() * 10) + 1, discarded: false });
-          }
-
-          if (effAdv > 0) {
-            const indexed = baseDice.map((d, i) => ({ val: d.val, i })).sort((a, b) => a.val - b.val);
-            for (let k = 0; k < Math.min(effAdv, baseDice.length - 1); k++) {
-              baseDice[indexed[k].i].discarded = true;
-            }
-          } else if (effAdv < 0) {
-            const indexed = baseDice.map((d, i) => ({ val: d.val, i })).sort((a, b) => b.val - a.val);
-            for (let k = 0; k < Math.min(Math.abs(effAdv), baseDice.length - 1); k++) {
-              baseDice[indexed[k].i].discarded = true;
-            }
-          }
-
-          const explosionRolls: number[] = [];
-          const queue: number[] = [];
-          let hits = 0;
-          let baseOnes = 0;
-
-          baseDice.forEach((d) => {
-            if (d.discarded) return;
-            if (d.val >= 7) hits += 1;
-            if (d.val === 1) baseOnes += 1;
-            if (d.val === 10) queue.push(1);
+          const initRes = rollInitiativeCheck({
+            agility: agi,
+            expression: exp,
+            reasoning: rac,
+            alertness: prontidao,
+            rawAdvantage,
           });
 
-          let safety = 0;
-          while (queue.length > 0 && safety < 50) {
-            queue.shift();
-            safety++;
-            const v = Math.floor(Math.random() * 10) + 1;
-            explosionRolls.push(v);
-            if (v >= 7) hits += 1;
-            if (v === 10) queue.push(1);
-          }
-
-          const netSuccesses = Math.max(0, hits - baseOnes);
-          const totalInitiative = baseInit + 2 * netSuccesses;
-          const keptList = baseDice.map((d) => (d.discarded ? `~~${d.val}~~` : `${d.val}`));
-          const expStr = explosionRolls.length > 0 ? ` + Explosões [${explosionRolls.join(', ')}]` : '';
+          const keptList = initRes.baseDice.map((d) => (d.discarded ? `~~${d.val}~~` : `${d.val}`));
+          const expStr = initRes.explosionRolls.length > 0 ? ` + Explosões [${initRes.explosionRolls.join(', ')}]` : '';
 
           return {
             success: true,
             category: 'dice',
             diceRoll: {
-              formula: `${initialCount}d10 (Prontidão >= 7)`,
-              rolls: [...baseDice.filter((d) => !d.discarded).map((d) => d.val), ...explosionRolls],
-              total: totalInitiative,
-              modifier: baseInit,
+              formula: `${initRes.initialCount}d10 (Prontidão >= 7)`,
+              rolls: [...initRes.baseDice.filter((d) => !d.discarded).map((d) => d.val), ...initRes.explosionRolls],
+              total: initRes.totalInitiative,
+              modifier: initRes.baseInit,
             },
             toolData: {
               rollType: 'initiative',
-              velocidade,
+              velocidade: initRes.velocidade,
               agility: agi,
               expression: exp,
               reasoning: rac,
-              baseInit,
+              baseInit: initRes.baseInit,
               alertness: prontidao,
-              advantageDice: effAdv,
-              baseDice,
-              explosionRolls,
-              hits,
-              baseOnes,
-              netSuccesses,
-              totalInitiative,
+              advantageDice: initRes.advantageDice,
+              baseDice: initRes.baseDice,
+              explosionRolls: initRes.explosionRolls,
+              hits: initRes.hits,
+              baseOnes: initRes.baseOnes,
+              netSuccesses: initRes.netSuccesses,
+              totalInitiative: initRes.totalInitiative,
             },
-            message: `⚡ **Iniciativa RPG Bruxo**: Velocidade = ${agi} (AGI) + ${exp} (EXP) + ${rac} (RAC) = **${velocidade}** (base ⌊Vel/3⌋ = **${baseInit}**). Prontidão (${prontidao}) rolou [${keptList.join(', ')}]${expStr} com Dificuldade 7 → **${netSuccesses} sucesso(s)** (${hits} acertos - ${baseOnes} erro(s) base). **Iniciativa Total = ${baseInit} + 2×${netSuccesses} = ${totalInitiative}**!`,
+            message: `⚡ **Iniciativa RPG Bruxo**: Velocidade = ${agi} (AGI) + ${exp} (EXP) + ${rac} (RAC) = **${initRes.velocidade}** (base ⌊Vel/3⌋ = **${initRes.baseInit}**). Prontidão (${prontidao}) rolou [${keptList.join(', ')}]${expStr} com Dificuldade 7 → **${initRes.netSuccesses} sucesso(s)** (${initRes.hits} acertos - ${initRes.baseOnes} erro(s) base). **Iniciativa Total = ${initRes.baseInit} + 2×${initRes.netSuccesses} = ${initRes.totalInitiative}**!`,
           };
         }
 
@@ -1816,124 +1767,53 @@ export function executeAuroraTool(
         }
 
         const diffTarget = difficulty !== undefined ? coerceNumber(difficulty, 10, 2, 40) : 10;
-        const isZeroSkillPenalty = skillVal === 0 && rawAdvantage === 0;
-        const effAdvantage = isZeroSkillPenalty ? -1 : rawAdvantage;
+        const basePrec = weaponPrecision !== undefined ? coerceNumber(weaponPrecision, 0, -5, 15) : 0;
+        const covCheck = targetCoverage !== undefined ? coerceNumber(targetCoverage, 0, 0, 5) : null;
 
-        const basePool = Math.max(1, Math.min(7, skillVal));
-        const extraRollCount = Math.abs(effAdvantage);
-        const totalInitialDice = Math.min(20, basePool + extraRollCount);
-
-        // 1. Rolar dados-base
-        const baseDice: { raw: number; adjusted: number; discarded: boolean; isHit: boolean; isBaseOne: boolean }[] = [];
-        for (let i = 0; i < totalInitialDice; i++) {
-          const raw = Math.floor(Math.random() * 10) + 1;
-          baseDice.push({
-            raw,
-            adjusted: raw + attrVal,
-            discarded: false,
-            isHit: false,
-            isBaseOne: false,
-          });
-        }
-
-        // 2. Aplicar descarte de Vantagem (menor) ou Desvantagem (maior) antes de acertos/explosões/erros
-        if (effAdvantage > 0) {
-          const sortedIdx = baseDice.map((d, i) => ({ val: d.raw, i })).sort((a, b) => a.val - b.val);
-          for (let k = 0; k < Math.min(effAdvantage, baseDice.length - 1); k++) {
-            baseDice[sortedIdx[k].i].discarded = true;
-          }
-        } else if (effAdvantage < 0) {
-          const sortedIdx = baseDice.map((d, i) => ({ val: d.raw, i })).sort((a, b) => b.val - a.val);
-          for (let k = 0; k < Math.min(Math.abs(effAdvantage), baseDice.length - 1); k++) {
-            baseDice[sortedIdx[k].i].discarded = true;
-          }
-        }
-
-        // 3. Contabilizar acertos, erros-base (1 natural) e fila de explosão (10 natural) nos mantidos
-        let hits = 0;
-        let baseOnes = 0;
-        const explosionQueue: number[] = [];
-
-        baseDice.forEach((d) => {
-          if (d.discarded) return;
-          if (d.adjusted >= diffTarget) {
-            d.isHit = true;
-            hits += 1;
-          }
-          if (d.raw === 1) {
-            d.isBaseOne = true;
-            baseOnes += 1;
-          }
-          if (d.raw === 10) {
-            explosionQueue.push(1);
-          }
+        const checkRes = rollUniversalSkillCheck({
+          skillValue: skillVal,
+          attributeValue: attrVal,
+          difficulty: diffTarget,
+          rawAdvantage,
+          basePrecision: basePrec,
+          targetCoverage: covCheck,
         });
 
-        // 4. Resolver explosões recursivas (1 em explosão NÃO cancela sucesso)
-        const explosionDice: { raw: number; adjusted: number; isHit: boolean }[] = [];
-        let safetyCount = 0;
-        while (explosionQueue.length > 0 && safetyCount < 50) {
-          explosionQueue.shift();
-          safetyCount++;
-          const raw = Math.floor(Math.random() * 10) + 1;
-          const adjusted = raw + attrVal;
-          const isHit = adjusted >= diffTarget;
-          if (isHit) hits += 1;
-          explosionDice.push({ raw, adjusted, isHit });
-          if (raw === 10) {
-            explosionQueue.push(1);
-          }
-        }
-
-        const netSuccesses = hits - baseOnes;
-        const positiveHits = Math.max(0, netSuccesses);
-        const precisionBonus =
-          positiveHits <= 3 ? 0 : positiveHits === 4 ? 1 : positiveHits === 5 ? 2 : positiveHits === 6 ? 3 : 3 + (positiveHits - 6);
-        const basePrec = weaponPrecision !== undefined ? coerceNumber(weaponPrecision, 0, -5, 15) : 0;
-        const totalPrecision = basePrec + precisionBonus;
-        const covCheck = targetCoverage !== undefined ? coerceNumber(targetCoverage, 0, 0, 5) : null;
-        const openedGuard = covCheck !== null && netSuccesses > 0 ? totalPrecision >= covCheck : covCheck !== null ? false : null;
-
-        let outcomeLabel = `${netSuccesses} sucesso(s)`;
-        if (netSuccesses === 0) outcomeLabel = 'Falha normal (0)';
-        else if (netSuccesses === -1) outcomeLabel = 'Erro crítico (-1)';
-        else if (netSuccesses <= -2) outcomeLabel = `Falha agravada (${netSuccesses})`;
-
-        const baseDisplay = baseDice.map((d) =>
+        const baseDisplay = checkRes.baseDice.map((d) =>
           d.discarded ? `~~${d.raw}~~` : `${d.raw}(=${d.adjusted}${d.raw === 10 ? '⚡' : d.raw === 1 ? '✖' : ''})`
         );
         const expDisplay =
-          explosionDice.length > 0
-            ? ` + Explosão [${explosionDice.map((e) => `${e.raw}(=${e.adjusted}${e.raw === 10 ? '⚡' : ''})`).join(', ')}]`
+          checkRes.explosionDice.length > 0
+            ? ` + Explosão [${checkRes.explosionDice.map((e) => `${e.raw}(=${e.adjusted}${e.raw === 10 ? '⚡' : ''})`).join(', ')}]`
             : '';
 
         const condNote =
-          effAdvantage > 0
-            ? ` | Vantagem +${effAdvantage}d10`
-            : effAdvantage < 0
-            ? ` | Desvantagem +${Math.abs(effAdvantage)}d10${isZeroSkillPenalty ? ' (Perícia 0)' : ''}`
+          checkRes.advantageDice > 0
+            ? ` | Vantagem +${checkRes.advantageDice}d10`
+            : checkRes.advantageDice < 0
+            ? ` | Desvantagem +${Math.abs(checkRes.advantageDice)}d10${checkRes.isZeroSkillPenalty ? ' (Perícia 0)' : ''}`
             : '';
 
         const guardText =
           covCheck !== null
-            ? ` | Precisão Total: **${totalPrecision}** (arma ${basePrec >= 0 ? `+${basePrec}` : basePrec} + tabela +${precisionBonus}) vs Cobertura **${covCheck}** → ${
-                netSuccesses <= 0
+            ? ` | Precisão Total: **${checkRes.totalPrecision}** (arma ${basePrec >= 0 ? `+${basePrec}` : basePrec} + tabela +${checkRes.precisionBonus}) vs Cobertura **${covCheck}** → ${
+                checkRes.netSuccesses <= 0
                   ? 'Ataque falhou'
-                  : openedGuard
+                  : checkRes.openedGuard
                   ? '**Abriu a guarda!**'
                   : 'Acertou na armadura'
               }`
-            : positiveHits >= 4
-            ? ` | Bônus de Precisão (tabela): **+${precisionBonus}**`
+            : checkRes.netSuccesses >= 4
+            ? ` | Bônus de Precisão (tabela): **+${checkRes.precisionBonus}**`
             : '';
 
         return {
           success: true,
           category: 'dice',
           diceRoll: {
-            formula: `${totalInitialDice}d10 + ${attrVal} (Dif ${diffTarget})`,
-            rolls: [...baseDice.filter((d) => !d.discarded).map((d) => d.raw), ...explosionDice.map((e) => e.raw)],
-            total: netSuccesses,
+            formula: `${checkRes.totalInitialDice}d10 + ${attrVal} (Dif ${diffTarget})`,
+            rolls: [...checkRes.baseDice.filter((d) => !d.discarded).map((d) => d.raw), ...checkRes.explosionDice.map((e) => e.raw)],
+            total: checkRes.netSuccesses,
             modifier: attrVal,
           },
           toolData: {
@@ -1943,78 +1823,27 @@ export function executeAuroraTool(
             skill: skillLabel,
             skillValue: skillVal,
             difficulty: diffTarget,
-            advantageDice: effAdvantage,
-            baseDice,
-            explosionDice,
-            grossHits: hits,
-            baseOnes,
-            netSuccesses,
-            outcomeLabel,
-            precisionBonus,
-            totalPrecision,
+            advantageDice: checkRes.advantageDice,
+            baseDice: checkRes.baseDice,
+            explosionDice: checkRes.explosionDice,
+            grossHits: checkRes.grossHits,
+            baseOnes: checkRes.baseOnes,
+            netSuccesses: checkRes.netSuccesses,
+            outcomeLabel: checkRes.outcomeLabel,
+            precisionBonus: checkRes.precisionBonus,
+            totalPrecision: checkRes.totalPrecision,
             targetCoverage: covCheck,
-            openedGuard,
+            openedGuard: checkRes.openedGuard,
             reason: reason || null,
           },
-          message: `🎲 **Teste Universal: ${skillLabel} (${skillVal}d10) + ${attrLabel} (+${attrVal}) vs Dif ${diffTarget}**${condNote}${reason ? ` — *${reason}*` : ''}\n• Dados: [${baseDisplay.join(', ')}]${expDisplay}\n• Resultado: **${outcomeLabel}** (${hits} acertos brutos - ${baseOnes} erro(s) base)${guardText}.`,
+          message: `🎲 **Teste Universal: ${skillLabel} (${skillVal}d10) + ${attrLabel} (+${attrVal}) vs Dif ${diffTarget}**${condNote}${reason ? ` — *${reason}*` : ''}\n• Dados: [${baseDisplay.join(', ')}]${expDisplay}\n• Resultado: **${checkRes.outcomeLabel}** (${checkRes.grossHits} acertos brutos - ${checkRes.baseOnes} erro(s) base)${guardText}.`,
         };
       }
 
       // 19. CONSULTAR REGRAS DO RPG BRUXO (VERSÃO CONSOLIDADA 23/11/2026)
       case 'consult_system_rules': {
         const topic = String(args.topic || 'all').toLowerCase();
-        const rules: Record<string, string> = {
-          teste_universal:
-            '**[Regra Definida] Teste Universal (RPG Bruxo 23/11/2026)**:\n• Combina **Perícia + Atributo** coerentes. A **Perícia** (1 a 7) define quantos **d10** são rolados; o **Atributo** (1 a 15; 3 = humano médio, 9 = extraordinário) é somado individualmente a **cada dado**.\n• Cada dado ajustado **>= Dificuldade** gera 1 sucesso *(Referência de Trabalho: Dif 10 é calibração para tarefas medianas)*.\n• **Explosão**: 10 natural gera outro d10 recursivamente sem limite (original continua valendo).\n• **Erro**: cada 1 natural nos **dados-base** cancela 1 sucesso; 1 em **dados explosivos** NÃO cancela.\n• **Falha**: 0 líquido = falha normal; −1 = erro crítico; <= −2 = falhas agravadas.\n• **Vantagem / Desvantagem**: +1d10 por instância (descarta menor na Vantagem / maior na Desvantagem). Dados descartados não geram sucessos, explosões nem erros críticos.',
-          iniciativa_ap:
-            '**[Regra Definida] Tempo, AP & Iniciativa**:\n• O combate usa **linha do tempo por AP / Ticks** (custo mínimo = 1 AP). Velocidade NÃO reduz custo de AP.\n• **Velocidade** = Agilidade + Expressão + Raciocínio.\n• **Iniciativa** = ⌊Velocidade / 3⌋ + 2 × sucessos(teste de **Prontidão em d10 >= 7**).',
-          defesa:
-            '**[Regra Definida / Parcial] Defesa Oposta**:\n• Esquivas e bloqueios exigem **>= 2 AP** e funcionam em oposição ao ataque.\n• Cada reação defensiva consecutiva acumula **+1 AP cumulativo** de custo/penalidade na linha do tempo *(Pendência: custo base exato por tipo de manobra e distância de esquiva ainda em calibração)*.',
-          acertos:
-            '**[Regra Definida] Tabela de Acertos → Precisão**:\n• **0 a 3 acertos**: +0 Precisão\n• **4 acertos**: +1 Precisão\n• **5 acertos**: +2 Precisão\n• **6 acertos**: +3 Precisão\n• **7+ acertos**: 3 + (acertos − 6) de Precisão.',
-          cobertura_precisao:
-            '**[Regra Definida] Cobertura vs Precisão**:\n• **Precisão Total** = Precisão da Arma/Ataque + Bônus da Tabela de Acertos.\n• A Cobertura do alvo varia de **0 a 5** (placas fechadas = 5).\n• Se **Precisão Total >= Cobertura**, o ataque encontra brecha e **abre a guarda**.',
-          armaduras:
-            '**[Regra Definida / Ref. Trabalho] Armaduras & Absorção (/N)**:\n• Escala de absorção: **/2** (melhor), **/3**, **/4**, **/5** (pior) até **0** (sem proteção), diferenciada entre Cortante, Perfurante e Esmagamento.\n• Cada peça possui **Resistência** estrutural e **Durabilidade** (alerta visual laranja <= 60%, vermelho <= 30%). *(Referência: impacto reduzido conforme fração /N quando não abre a guarda)*.\n• *Pendência*: relação numérica definitiva entre desgaste por impacto e redução de cobertura/absorção.',
-          dano_ferimentos:
-            '**[Regra Definida / Parcial] Dano Bruto & Ferimentos por Saturação**:\n• **Fórmula de Dano Bruto**: `dado da arma + floor(Força × multiplicador)` *(ex: multiplicadores por porte/golpe leve, médio ou pesado)*.\n• **Saturação Corporal (HP)**: cada caixa nas partes do corpo (Cabeça, Torso, Braços, Pernas) evolui `Vazio > Simples > Letal > Agravado`. Quando todas as caixas de uma parte preenchem, novos danos convertem os ferimentos mais leves ao próximo estágio. Regeneração de HP = Patrono + Constituição + Personalidade.\n• *Pendência*: limiares exatos de pontos de dano por parte do corpo e incapacitação localizada ainda estão em definição.',
-          desgaste:
-            '**[Mecânica Pendente] Desgaste de Equipamento**:\n• A existência de desgaste em armas e armaduras durante o combate está prevista no sistema, porém as taxas exatas de perda de Durabilidade/Resistência por bloqueio, aparo e impacto ainda são uma **Mecânica Pendente** (o narrador arbitra provisoriamente quando necessário).',
-          folego:
-            '**[Mecânica Pendente] Fôlego / Vigor em Combate**:\n• O sistema prevê consumo e recuperação de Fôlego/estamina em ações prolongadas, porém a fórmula final de reserva máxima, custos por ação e recuperação pós-combate ainda é uma **Mecânica Pendente**.',
-          pendentes:
-            '**[Seção 10 — Pendências Oficiais RPG Bruxo (NÃO INVENTAR REGRAS)]**:\n1. Custo exato de Fôlego por ataque/defesa e taxa de recuperação.\n2. Desgaste numérico exato de Durabilidade/Resistência ao defender ou bloquear.\n3. Distância de deslocamento em metros por AP e movimento tático completo.\n4. Limiares numéricos fechados de ferimentos por parte do corpo / nocaute.\n5. Regras finais de recarga/munição avançada e combate montado.\n*Diretriz: Quando o usuário perguntar sobre qualquer item acima, informe claramente que é uma Mecânica Pendente e ofereça apenas sugestões de trabalho se solicitado, sem afirmar como regra oficial.*',
-          hp_dano:
-            '**[Regra Definida] HP & Saturação Corporal**: Cada caixa evolui `Vazio > Simples > Letal > Agravado`. Ao preencher uma região, novos danos convertem caixas mais leves para o estágio seguinte. Regeneração = Patrono + Constituição + Personalidade. *(Fórmula de dano bruto: dado + ⌊Força × mult⌋)*',
-          mana_magia:
-            '**[Regra Definida] Mana, Natureza & Regeneração**: Mana Física (Vigor), Mental (Foco) e Social (Graça) têm reserva igual à soma dos 4 atributos do grupo. Regeneração = Domínio + Personalidade + Fluxo. Margem segura = Domínio Usado + Fluxo.',
-          combate_ap:
-            '**[Regra Definida] Combate & Linha do Tempo AP**: Velocidade = AGI + EXP + RAC; Iniciativa = ⌊Velocidade/3⌋ + 2×sucessos(Prontidão d10 >= 7). Ações custam AP (mínimo 1 AP). Defesas opostas exigem >= 2 AP e somam +1 AP cumulativo.',
-          peso:
-            '**[Referência de Trabalho] Peso Mecânico vs Narrativo**: Itens têm Peso Narrativo (gramas) para mochila/armazém e Peso Mecânico (`leve`, `medio`, `pesado`) como guia de porte em combate.',
-          economia:
-            '**[Regra Definida] Economia Canônica**: Apenas **Ouro (PO / gold)**, **Prata (PP / silver)** e **Cobre (PC / copper)** são moedas aceitas, além de gemas descritivas opcionais.',
-          forja_pa:
-            '**[Referência de Trabalho] Forja de Equipamentos Bruxo V2.0 (PA)**: Ponto Zero = 3★ Comum (0 PA). Orçamento: 1★=-4 | 2★=-2 | 3★=0 | 4★=+4 | 5★=+9 | 6★=+15 | 7★=+22 | 8★=+30 | 9★=+40 PA. Estrelas não concedem magia automaticamente.',
-          pericias_atributos:
-            '**[Regra Definida] Atributos & 24 Perícias**: 12 Atributos (escala 1 a 15; 3 humano médio, 9 extraordinário) em 3 grupos (Físico, Mental, Social) e 24 Perícias (escala 1 a 7 na regra universal; ficha padrão de 0 a 5 + especializações/customizadas em Técnicas, Conhecimentos e Dinâmicas).',
-        };
-
-        const selectedText =
-          topic === 'all'
-            ? [
-                rules.teste_universal,
-                rules.iniciativa_ap,
-                rules.defesa,
-                rules.acertos,
-                rules.cobertura_precisao,
-                rules.armaduras,
-                rules.dano_ferimentos,
-                rules.pendentes,
-                rules.mana_magia,
-                rules.forja_pa,
-              ].join('\n\n')
-            : rules[topic] || rules.all;
+        const selectedText = getCompendiumRulesText(topic);
 
         return {
           success: true,
@@ -2027,22 +1856,7 @@ export function executeAuroraTool(
       // 20. ATIVAR CÉREBRO / MÓDULO ESPECIALIZADO
       case 'activate_brain_module': {
         const mod = String(args.module || 'forja_itens');
-        const brains: Record<string, string> = {
-          forja_itens:
-            'CÉREBRO FORJA BRUXO V2.0 (Referência de Trabalho): 3★ Comum = 0 PA base. Orçamentos: 1★=-4, 2★=-2, 3★=0, 4★=+4, 5★=+9, 6★=+15, 7★=+22, 8★=+30, 9★=+40 PA. Perfis 3★ base: Espada Reta (Alc 2, Balanço 1d6 cor 6AP Prec 0, Estocada 1d4 per 5AP Prec +1); Adaga (Alc 0, Balanço 1d4 cor 5AP Prec +1, Estocada 1d4 per 4AP Prec +2); Katana 2M (Alc 2, Balanço 1d6 cor 6AP Prec 0, Estocada 1d4 per 5AP Prec +1); Armaduras: Acolchoada (/3 cor, /4 per, /3 esm, Cob 2), Malha (/2 cor, /4 per, /5 esm, Cob 4), Placas (/2 cor, /2 per, /3 esm, Cob 5). Custos marginais: -1 AP [4,5,6] (min 1 AP); +1 Precisão [3,4,5]; +1 passo dado [3,4,5]; +1 dano fixo [2,3,4]; +1 Alcance [2,3]; +1 Cobertura [3,5] (max 5); Armadura /5->/4 (+2), /4->/3 (+3), /3->/2 (+5). Preencha thrustDamage/thrustAp/thrustPrecision e swingDamage/swingAp/swingPrecision separadamente, e use alcance numérico (reach).',
-          forja_habilidades:
-            'CÉREBRO FORJA DE HABILIDADES ARCANA: Sempre preencher name, cost ("X Mana [Mental/Físico/Social] • Y Ticks" ou "X Natureza de [Elemento] • Y Ticks"), mechanic (Teste Universal: Perícia d10 + Atributo vs Dificuldade, dados de dano/efeito e alcance em metros) e description (manifestação sensorial e arcana).',
-          narrativa_cenas:
-            'CÉREBRO COMPOSIÇÃO SOB DEMANDA (SEM NARRAÇÃO DE TURNO DE MESTRE): Auxilia o usuário a estruturar descrições de cenas estáticas, NPCs ou conceitos de personagem EXCLUSIVAMENTE quando pedido. Proibido avançar eventos de campanha, controlar turnos de combate ou tomar decisões pelo Mestre.',
-          regras_combate:
-            'CÉREBRO COMBATE RPG BRUXO (23/11/2026): Teste Universal = Perícia d10 (1..7) + Atributo (1..15) individualmente >= Dificuldade (Dif 10 é referência de calibração). 10 natural explode sem limite; 1 natural nos dados-base cancela 1 sucesso (1 em explosão não cancela). Vantagem/Desvantagem adicionam +1d10 e descartam menor/maior sem gerar acertos, explosões ou erros. Velocidade = AGI + EXP + RAC; Iniciativa = floor(Velocidade/3) + 2×sucessos(Prontidão d10 >= 7). Tabela Acertos->Precisão: 0-3=+0, 4=+1, 5=+2, 6=+3, 7+=3+(acertos-6). Precisão Total >= Cobertura (0..5) abre guarda. Defesa >= 2 AP com +1 AP cumulativo. Dano bruto = dado + floor(Força × mult). HP corporal evolui Vazio > Simples > Letal > Agravado.',
-          regras_pendentes:
-            'CÉREBRO TRANSPARÊNCIA & PENDÊNCIAS (SEÇÃO 10-11 RPG BRUXO): NUNCA invente ou oficialize mecânicas pendentes: (1) custos e recuperação exata de Fôlego, (2) desgaste numérico por bloqueio/impacto, (3) deslocamento completo em metros por AP, (4) limiares fechados de dano por parte do corpo/nocaute, (5) recarga avançada/combate montado. Sempre informe ao usuário que está em status PENDENTE quando perguntado.',
-          economia_riquezas:
-            'CÉREBRO ECONOMIA ARCANA: Moedas estritamente PO (gold), PP (silver) e PC (copper), mais gemas textuais opcionais. Recuse platina/diamantes como moeda corrente.',
-        };
-
-        const brainSpec = brains[mod] || brains.regras_combate;
+        const brainSpec = AURORA_BRAIN_MODULES[mod] || AURORA_BRAIN_MODULES.regras_combate;
         return {
           success: true,
           category: 'system',

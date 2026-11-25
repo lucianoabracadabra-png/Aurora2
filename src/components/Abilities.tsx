@@ -12,7 +12,6 @@ import {
   RefreshCw, 
   Check, 
   Copy, 
-  ArrowRight,
   Flame,
   Info,
   Pencil,
@@ -24,6 +23,7 @@ import { Modal } from './ui/Modal';
 import { CosmicCheckbox } from './ui/CosmicControls';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
+import { SectionVaultBar } from './ui/SectionVaultBar';
 
 const ABILITY_TAG_PRESETS = [
   'Ofensiva',
@@ -550,32 +550,24 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         </div>
       )}
 
-      {/* Barra Inferior do Grimório (inspirada no Armazém) */}
-      <button
-        type="button"
+      {/* Barra Inferior do Grimório (estética unificada com Armazém & Depósito) */}
+      <SectionVaultBar
+        theme="fuchsia"
+        icon={<BookOpen size={16} />}
+        title="Grimório"
+        meta={
+          <>
+            <span>{profileAbilities.length} de {data.length}</span>
+            {trainingCount > 0 && (
+              <span className="text-white/45" title="Habilidades em treinamento">
+                {' '}· {trainingCount} em treino
+              </span>
+            )}
+          </>
+        }
         onClick={() => setIsManagerOpen(true)}
-        className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-black/45 hover:bg-fuchsia-950/20 border border-white/10 hover:border-fuchsia-500/35 transition-all cursor-pointer group"
-        title="Abrir Grimório para gerenciar habilidades"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <BookOpen size={15} className="text-fuchsia-400 shrink-0 group-hover:scale-110 transition-transform" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/90">
-            Grimório
-          </span>
-          <span className="text-xs font-mono tabular-nums text-fuchsia-300 font-semibold">
-            ({profileAbilities.length} de {data.length})
-          </span>
-          {trainingCount > 0 && (
-            <span className="text-xs font-mono tabular-nums text-white/45" title="Habilidades em treinamento">
-              ({trainingCount})
-            </span>
-          )}
-        </div>
-        <span className="text-[10px] uppercase tracking-wider font-semibold text-white/45 group-hover:text-fuchsia-300 transition-colors flex items-center gap-1 shrink-0">
-          <span>Gerenciar</span>
-          <ArrowRight size={12} />
-        </span>
-      </button>
+        titleAttr="Abrir Grimório para gerenciar habilidades"
+      />
 
     {/* Special Ability Detail Modal */}
     {selectedAbility && (

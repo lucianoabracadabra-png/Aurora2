@@ -91,8 +91,9 @@ const RingOfLight: React.FC<{
   const r = 21.25;
   const gapDeg = count === 4 ? 22 : 24;
   const spanDeg = (360 - count * gapDeg) / count;
-  // Offset so 4 quadrants mirror the classic X360 diagonal split (Top-Right, Bottom-Right, Bottom-Left, Top-Left)
-  const baseOffset = gapDeg / 2;
+  // Start at Top-Left (esquerda superior) and progress clockwise (sentido horário)
+  const stepDeg = 360 / count;
+  const baseOffset = 360 - stepDeg + gapDeg / 2;
 
   return (
     <svg
