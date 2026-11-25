@@ -43,6 +43,8 @@ export const ATLAS_MAP_WIDTH = 1672;
 export const ATLAS_MAP_HEIGHT = 941;
 export const ATLAS_MAP_BORDERLESS_IMAGE_URL =
   '/assets/aistudio/Mapa-m_ndi_fant_stico_sem_fronteiras_coloridas_4e5154f1.png';
+export const ATLAS_MAP_CLEAN_IMAGE_URL =
+  '/assets/aistudio/Atlas_Fant_stico_em_Pergaminho_Antigo_d9b2d22e.png';
 export const ATLAS_MAP_BORDERED_IMAGE_URL =
   '/assets/aistudio/a_detailed_vintage_fantasy_atlas_map_illustration_b071a7df.png';
 export const ATLAS_MAP_IMAGE_URL = ATLAS_MAP_BORDERLESS_IMAGE_URL;
