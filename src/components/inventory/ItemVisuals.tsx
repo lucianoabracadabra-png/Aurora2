@@ -245,8 +245,8 @@ export const ItemVisual: React.FC<{
 
   if (safeUrl && !imgError) {
     const mediaCls = fillContainer
-      ? `w-full h-full object-cover ${className}`
-      : `w-full h-full object-cover rounded-lg ${className}`;
+      ? `w-full h-full object-contain ${className}`
+      : `w-full h-full object-contain rounded-lg ${className}`;
     return isWebmMedia(safeUrl) ? (
       <video
         src={safeUrl}
@@ -286,33 +286,35 @@ export const ItemShowcaseBanner: React.FC<{
 
   if (!safeUrl || imgError) return null;
 
+  const sizeLimitCls = compact ? 'max-h-36' : 'max-h-64 sm:max-h-80';
+
   return (
-    <div
-      className={`relative w-full overflow-hidden rounded-2xl border bg-[#06040d] ${
-        compact ? 'h-24' : 'h-40 sm:h-48'
-      }`}
-      style={{ borderColor: `${borderColor}55` }}
-    >
-      {isWebmMedia(safeUrl) ? (
-        <video
-          src={safeUrl}
-          autoPlay
-          loop
-          muted
-          playsInline
-          onError={() => setImgError(true)}
-          className="w-full h-full object-cover"
-        />
-      ) : (
-        <img
-          src={safeUrl}
-          alt={alt}
-          referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className="w-full h-full object-cover"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#080512]/80 via-transparent to-black/25 pointer-events-none" />
+    <div className="flex justify-center w-full">
+      <div
+        className="relative inline-block max-w-full overflow-hidden rounded-2xl border bg-[#06040d]"
+        style={{ borderColor: `${borderColor}55` }}
+      >
+        {isWebmMedia(safeUrl) ? (
+          <video
+            src={safeUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            onError={() => setImgError(true)}
+            className={`block w-auto max-w-full h-auto ${sizeLimitCls}`}
+          />
+        ) : (
+          <img
+            src={safeUrl}
+            alt={alt}
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className={`block w-auto max-w-full h-auto ${sizeLimitCls}`}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080512]/70 via-transparent to-black/20 pointer-events-none" />
+      </div>
     </div>
   );
 };

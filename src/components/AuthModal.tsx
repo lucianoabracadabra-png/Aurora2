@@ -287,12 +287,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
           <div>
             <h3 className="text-base font-black text-white flex items-center gap-2">
-              <span>Autenticação & Persistência</span>
+              <span>Login</span>
             </h3>
-            <p className="text-[11px] text-violet-300/80 font-mono flex items-center gap-1.5">
-              <Sparkles size={12} className="text-cyan-400" />
-              <span>Sincronização em Nuvem & Cache Local</span>
-            </p>
           </div>
         </div>
         {!isInitialScreen && onClose && (
@@ -494,10 +490,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {/* 1. PLAYER LOGIN TAB */}
       {tab === 'player' && (
         <form onSubmit={handlePlayerLogin} className="flex flex-col gap-3.5">
-          <div className="text-[11px] text-white/60 bg-white/[0.02] border border-white/5 rounded-xl p-2.5 leading-relaxed">
-            Cada ficha possui persistência independente. Informe seu login e senha para carregar sua ficha.
-          </div>
-
           {/* Quick-Select available sheets - só preenche o login */}
           {internalList.length > 0 && (
             <div>
@@ -585,20 +577,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div>
             <label className="text-xs font-semibold text-white/80 block mb-1 flex items-center gap-1.5">
               <Key size={13} className="text-amber-400" />
-              <span>Senha do Game Master</span>
+              <span>Senha</span>
             </label>
             <input
               type="password"
               required
               autoFocus
-              placeholder="saidaquiburro"
+              placeholder="Digite a senha"
               value={gmPassword}
               onChange={(e) => setGmPassword(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-black/50 border border-amber-400/40 focus:border-amber-400 rounded-xl text-white text-xs outline-none transition-colors"
             />
-            <p className="text-[10px] text-amber-300/60 mt-1">
-              Dica da mesa: A senha do Game Master é <strong className="text-amber-300 font-mono">saidaquiburro</strong>
-            </p>
           </div>
 
           <div className="pt-1">

@@ -158,7 +158,9 @@ export const ItemImageConfigModal: React.FC<ItemImageConfigModalProps> = ({
                 onClick={() => {
                   if (!uploading) fileInputRef.current?.click();
                 }}
-                className={`relative w-full h-48 rounded-2xl border-2 border-dashed transition-all overflow-hidden flex flex-col items-center justify-center cursor-pointer group ${
+                className={`relative w-full rounded-2xl border-2 border-dashed transition-all overflow-hidden flex flex-col items-center justify-center cursor-pointer group ${
+                  safeDraft && !uploading ? 'p-3 min-h-[10rem]' : 'h-48'
+                } ${
                   uploading
                     ? 'border-amber-400/60 bg-amber-500/10'
                     : 'border-white/15 hover:border-amber-400/60 bg-black/50 hover:bg-black/70'
@@ -182,7 +184,7 @@ export const ItemImageConfigModal: React.FC<ItemImageConfigModalProps> = ({
                     <span className="text-xs font-semibold">{statusText || 'Enviando...'}</span>
                   </div>
                 ) : safeDraft ? (
-                  <>
+                  <div className="relative inline-block max-w-full overflow-hidden rounded-xl border border-amber-500/35 bg-[#06040d]">
                     {isWebmMedia(safeDraft) ? (
                       <video
                         src={safeDraft}
@@ -190,21 +192,21 @@ export const ItemImageConfigModal: React.FC<ItemImageConfigModalProps> = ({
                         loop
                         muted
                         playsInline
-                        className="w-full h-full object-contain bg-[#06040d]"
+                        className="block w-auto max-w-full h-auto max-h-60"
                       />
                     ) : (
                       <img
                         src={safeDraft}
                         alt="Prévia da imagem do item"
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain bg-[#06040d]"
+                        className="block w-auto max-w-full h-auto max-h-60"
                       />
                     )}
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 text-amber-200">
+                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1.5 text-amber-200 px-3 text-center">
                       <Upload size={22} />
                       <span className="text-xs font-bold">Clique ou arraste para substituir</span>
                     </div>
-                  </>
+                  </div>
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-center px-4">
                     <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 group-hover:scale-105 transition-transform">

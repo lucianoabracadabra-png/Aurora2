@@ -3020,7 +3020,7 @@ export const InventoryManager: React.FC<Props> = ({
                     <div className="sm:col-span-2 flex items-center justify-between gap-2 bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5">
                       <div className="flex items-center gap-2 min-w-0">
                         {newItemImageUrl && sanitizeAvatarUrl(newItemImageUrl) ? (
-                          <div className="w-8 h-8 rounded-lg overflow-hidden border border-amber-500/40 bg-black/60 shrink-0">
+                          <div className="h-8 w-auto max-w-[72px] rounded-lg overflow-hidden border border-amber-500/40 bg-black/60 shrink-0 inline-block">
                             {isWebmMedia(newItemImageUrl) ? (
                               <video
                                 src={sanitizeAvatarUrl(newItemImageUrl)!}
@@ -3028,14 +3028,14 @@ export const InventoryManager: React.FC<Props> = ({
                                 loop
                                 muted
                                 playsInline
-                                className="w-full h-full object-cover"
+                                className="block h-full w-auto max-w-full"
                               />
                             ) : (
                               <img
                                 src={sanitizeAvatarUrl(newItemImageUrl)!}
                                 alt="Prévia do item"
                                 referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover"
+                                className="block h-full w-auto max-w-full"
                               />
                             )}
                           </div>
@@ -4217,7 +4217,7 @@ export const InventoryManager: React.FC<Props> = ({
                   <div className="flex items-center justify-between gap-3 bg-black/35 border border-white/10 rounded-xl p-2.5">
                     <div className="flex items-center gap-3 min-w-0">
                       {editingItem.imageUrl && sanitizeAvatarUrl(editingItem.imageUrl) ? (
-                        <div className="w-10 h-10 rounded-lg overflow-hidden border border-amber-500/40 bg-black/60 shrink-0">
+                        <div className="h-10 w-auto max-w-[96px] rounded-lg overflow-hidden border border-amber-500/40 bg-black/60 shrink-0 inline-block">
                           {isWebmMedia(editingItem.imageUrl) ? (
                             <video
                               src={sanitizeAvatarUrl(editingItem.imageUrl)!}
@@ -4225,14 +4225,14 @@ export const InventoryManager: React.FC<Props> = ({
                               loop
                               muted
                               playsInline
-                              className="w-full h-full object-cover"
+                              className="block h-full w-auto max-w-full"
                             />
                           ) : (
                             <img
                               src={sanitizeAvatarUrl(editingItem.imageUrl)!}
                               alt={cleanItemTitle(editingItem.name)}
                               referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
+                              className="block h-full w-auto max-w-full"
                             />
                           )}
                         </div>

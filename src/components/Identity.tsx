@@ -449,27 +449,28 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
               <X size={18} />
             </button>
 
-            <div className="relative aspect-[9/16] w-full rounded-2xl overflow-hidden border border-violet-500/30 shadow-[0_0_50px_rgba(139,92,246,0.3)] bg-black">
-              {isVideoPortrait ? (
-                <video
-                  src={imageSrc}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  onError={() => setImgError(true)}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <img 
-                  src={imageSrc} 
-                  alt={data.name || 'Retrato'} 
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="w-full h-full object-cover" 
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
+            <div className="flex justify-center w-full">
+              <div className="relative inline-block max-w-full rounded-2xl overflow-hidden border border-violet-500/30 shadow-[0_0_50px_rgba(139,92,246,0.3)] bg-black">
+                {isVideoPortrait ? (
+                  <video
+                    src={imageSrc}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    onError={() => setImgError(true)}
+                    className="block w-auto max-w-full h-auto max-h-[80dvh]"
+                  />
+                ) : (
+                  <img 
+                    src={imageSrc} 
+                    alt={data.name || 'Retrato'} 
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="block w-auto max-w-full h-auto max-h-[80dvh]" 
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
               <div className="absolute bottom-4 inset-x-4 text-center">
                 <h4 className="text-sm uppercase font-bold tracking-widest text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                   {data.name || 'Personagem'}
@@ -484,6 +485,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
                     {data.origin}
                   </p>
                 )}
+              </div>
               </div>
             </div>
           </div>
@@ -641,7 +643,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
           {avatarUrlInput.trim() && sanitizeAvatarUrl(avatarUrlInput.trim()) && (
             <div className="flex flex-col items-center gap-2 pt-1">
               <span className="text-[10px] uppercase font-bold tracking-wider text-white/40">Pré-visualização</span>
-              <div className="w-24 aspect-[9/16] rounded-xl overflow-hidden border border-white/10 bg-black/40">
+              <div className="relative inline-block max-w-[180px] rounded-xl overflow-hidden border border-white/10 bg-black/40">
                 {isWebmMedia(avatarUrlInput.trim()) ? (
                   <video
                     src={sanitizeAvatarUrl(avatarUrlInput.trim())!}
@@ -649,14 +651,14 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
                     loop
                     muted
                     playsInline
-                    className="w-full h-full object-cover"
+                    className="block w-auto max-w-full h-auto max-h-48"
                   />
                 ) : (
                   <img
                     src={sanitizeAvatarUrl(avatarUrlInput.trim())!}
                     alt="Pré-visualização"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="block w-auto max-w-full h-auto max-h-48"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
                     }}
