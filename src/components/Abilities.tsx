@@ -552,6 +552,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
 
       {/* Barra Inferior do Grimório (estética unificada com Armazém & Depósito) */}
       <SectionVaultBar
+        id="hab-grimorio"
         theme="fuchsia"
         icon={<BookOpen size={16} />}
         title="Grimório"

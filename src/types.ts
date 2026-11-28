@@ -171,6 +171,12 @@ export type EquipmentSlot =
 
 export type MechanicalWeight = 'leve' | 'medio' | 'pesado';
 
+export type ItemCustomValue = {
+  id?: string;
+  name: string;
+  value: string;
+};
+
 export type WeaponAttack = {
   damage: string; // ex: '1d10', '1d6', '2d10'
   type: string; // ex: 'per', 'cor', 'esm' (perfurante, cortante, esmagamento)
@@ -200,6 +206,7 @@ export type WeaponItem = {
   magicalEffect?: string;
   extras?: string;
   description?: string;
+  customValues?: ItemCustomValue[];
   stars?: number; // 1 a 9
   rarity?: string;
   imageUrl?: string;
@@ -228,6 +235,7 @@ export type ArmorItem = {
   magicalEffect?: string;
   extras?: string;
   description?: string;
+  customValues?: ItemCustomValue[];
   stars?: number; // 1 a 9
   rarity?: string;
   imageUrl?: string;
@@ -254,6 +262,7 @@ export type ProjectileItem = {
   magicalEffect?: string;
   extras?: string;
   description?: string;
+  customValues?: ItemCustomValue[];
   stars?: number; // 1 a 9
   rarity?: string;
   imageUrl?: string;
@@ -270,6 +279,7 @@ export type AccessoryItem = {
   effect?: string;
   magicalEffect?: string;
   description?: string;
+  customValues?: ItemCustomValue[];
   size?: string;
   weight: number; // peso narrativo em gramas
   mechanicalWeight?: MechanicalWeight;
@@ -297,6 +307,7 @@ export type GeneralItem = {
   storageLocation?: string;
   magicalEffect?: string;
   description?: string;
+  customValues?: ItemCustomValue[];
   stars?: number; // 1 a 9
   rarity?: string;
   imageUrl?: string;
@@ -373,6 +384,9 @@ export interface CombatEntity {
   notes?: string;
   defaultDelay?: number;
   health?: BodyHealth;
+  initiative?: number;
+  consecutiveDefenses?: number;
+  conditions?: string[];
 }
 
 export interface BattleTrackerState {

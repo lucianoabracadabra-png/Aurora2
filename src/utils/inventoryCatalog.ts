@@ -24,6 +24,7 @@ import {
   GeneralItem,
   EquipmentSlot,
   MechanicalWeight,
+  ItemCustomValue,
 } from '../types';
 import { resolveItemRarity } from './itemRarities';
 
@@ -128,6 +129,7 @@ export interface EquipmentCategoryConfig {
     resistance?: number;
     durability?: number;
     effects?: string;
+    customValues?: ItemCustomValue[];
   }[];
 }
 
@@ -433,6 +435,18 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
       { name: 'Tocha / Lamparina a Óleo', weight: 400, stars: 3, itemType: 'supply', effects: 'Iluminação em raio de 6m' },
       { name: 'Pedra de Amolar & Óleo', weight: 300, stars: 3, itemType: 'tool', effects: 'Manutenção básica de lâminas e prevenção de ferrugem' },
       { name: 'Poção de Alívio Menor', weight: 250, stars: 4, itemType: 'consumable', effects: 'Uso único: alivia 1 ferimento simples ao ingerir' },
+      {
+        name: 'Montaria de Viagem (Cavalo)',
+        weight: 0,
+        stars: 3,
+        itemType: 'misc',
+        effects: 'Montaria adestrada para deslocamento e carga em viagem',
+        customValues: [
+          { name: 'Movimento', value: '12' },
+          { name: 'Cansaço', value: '0/6' },
+          { name: 'Carga Máx.', value: '120 kg' },
+        ],
+      },
       { name: 'Selo / Mapa / Objeto Diverso', weight: 150, stars: 3, itemType: 'valuable', effects: 'Selo de passagem, mapa ou item diverso' }
     ]
   }
@@ -609,3 +623,69 @@ export const normalizeCurrency = (gold: number = 0, silver: number = 0, copper: 
   const c = rem % 100;
   return { gold: g, silver: s, copper: c, totalCopper };
 };
+
+export const CUSTOM_VALUE_PRESETS: { name: string; defaultValue: string }[] = [
+  { name: 'Movimento', defaultValue: '12' },
+  { name: 'Cansaço', defaultValue: '0/6' },
+  { name: 'Carga', defaultValue: '120 kg' },
+  { name: 'Usos', defaultValue: '3/3' },
+  { name: 'Fôlego', defaultValue: '6/6' },
+  { name: 'Bônus', defaultValue: '+1' },
+];
+
+export function sanitizeCustomValues(raw: unknown): ItemCustomValue[] {
+  if (!raw) return [];
+
+  if (Array.isArray(raw)) {
+    const result: ItemCustomValue[] = [];
+    raw.forEach((entry, idx) => {
+      if (!entry || typeof entry !== 'object') return;
+      const obj = entry as Record<string, unknown>;
+      const name = String(obj.name ?? obj.label ?? obj.key ?? '').trim();
+      const rawVal = obj.value ?? obj.val ?? obj.amount ?? '';
+      const value =
+        typeof rawVal === 'number' || typeof rawVal === 'boolean'
+          ? String(rawVal)
+          : String(rawVal ?? '').trim();
+      if (!name || value === '') return;
+      result.push({
+        id: typeof obj.id === 'string' && obj.id ? obj.id : `cv_${idx}_${name.toLowerCase().replace(/\s+/g, '_')}`,
+        name,
+        value,
+      });
+    });
+    return result;
+  }
+
+  if (typeof raw === 'object') {
+    return Object.entries(raw as Record<string, unknown>)
+      .map(([k, v], idx) => ({
+        id: `cv_${idx}_${k.toLowerCase().replace(/\s+/g, '_')}`,
+        name: String(k).trim(),
+        value: typeof v === 'number' || typeof v === 'boolean' ? String(v) : String(v ?? '').trim(),
+      }))
+      .filter((entry) => entry.name && entry.value !== '');
+  }
+
+  return [];
+}
+
+/**
+ * Lê automaticamente valores customizados do JSON do item em múltiplas convenções possíveis
+ * (customValues, custom_values, customAttributes, stats).
+ */
+export function getItemCustomValues(item: any): { id: string; name: string; value: string }[] {
+  if (!item || typeof item !== 'object') return [];
+  const rawSource =
+    item.customValues ??
+    item.custom_values ??
+    item.customAttributes ??
+    item.customStats ??
+    null;
+
+  return sanitizeCustomValues(rawSource).map((entry, idx) => ({
+    id: entry.id || `cv_${idx}`,
+    name: entry.name,
+    value: entry.value,
+  }));
+}

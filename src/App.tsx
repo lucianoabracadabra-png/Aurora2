@@ -59,7 +59,8 @@ import { ModifierDetailsModal } from './components/ModifierDetailsModal';
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
 import { RestModal } from './components/RestModal';
 import { HeaderBar } from './components/HeaderBar';
-import { BottomNav, BottomNavSteps, NavTab } from './components/BottomNav';
+import { BottomNav, BottomNavSteps, NavTab, SHEET_ANCHORS, SheetAnchorItem } from './components/BottomNav';
+import { smoothScrollToElement, triggerAnchorHighlight } from './utils/smoothScroll';
 import { StorageApi, CharacterSummary, AuthSession } from './services/storageApi';
 import { realtimeSync } from './services/realtimeSync';
 
@@ -594,6 +595,7 @@ export default function App() {
   };
   const [isIdentityExpanded, setIsIdentityExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>('profile');
+  const [activeAnchorId, setActiveAnchorId] = useState<string>('identidade');
   const [navSubSteps, setNavSubSteps] = useState<BottomNavSteps>({
     profile: 0,
     stats: 0,
@@ -970,6 +972,7 @@ export default function App() {
       el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
 
     const handleScroll = () => {
+      if (activeEnvironment !== 'sheet') return;
       if (Date.now() < programmaticScrollUntilRef.current) return;
 
       const identidade = document.getElementById('identidade');
@@ -993,6 +996,19 @@ export default function App() {
       const fisicoTop = getDocTop(fisico);
       const equipamentosTop = getDocTop(equipamentos);
       const habEspeciaisTop = getDocTop(habEspeciais);
+
+      let matchedAnchorId = 'identidade';
+      if (isNearBottom) {
+        matchedAnchorId = SHEET_ANCHORS[SHEET_ANCHORS.length - 1]?.id || 'hab-especiais';
+      } else {
+        for (const anchor of SHEET_ANCHORS) {
+          const el = document.getElementById(anchor.id);
+          if (el && getDocTop(el) <= scrollPosition + 48) {
+            matchedAnchorId = anchor.id;
+          }
+        }
+      }
+      setActiveAnchorId((prev) => (prev === matchedAnchorId ? prev : matchedAnchorId));
 
       if (isNearBottom || scrollPosition >= habEspeciaisTop - 140) {
         setActiveTab('magic');
@@ -1046,19 +1062,60 @@ export default function App() {
   }, [Boolean(authSession), activeEnvironment]);
 
   const scrollToSection = (id: string, fallbackId?: string) => {
-    const element = document.getElementById(id) || (fallbackId ? document.getElementById(fallbackId) : null);
-    if (element) {
-      const offset = 80;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = Math.max(0, elementPosition - offset);
+    smoothScrollToElement(id, {
+      fallbackId,
+      offset: 84,
+      highlight: true,
+      highlightDelayMs: 500,
+    });
+  };
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+  const handleToggleEnvironment = (nextEnv: 'sheet' | 'battleTracker') => {
+    programmaticScrollUntilRef.current = Date.now() + 950;
+    setActiveEnvironment(nextEnv);
+
+    if (nextEnv === 'sheet') {
+      setActiveTab('profile');
+      setActiveAnchorId('identidade');
+      setNavSubSteps((prev) => ({ ...prev, profile: 0 }));
     }
+
+    const entryAnchorId = nextEnv === 'battleTracker' ? 'bt-timeline' : 'identidade';
+    window.requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const entryEl = document.getElementById(entryAnchorId);
+        if (entryEl) {
+          triggerAnchorHighlight(entryEl, 1150, 500);
+        }
+      }, 45);
+    });
+  };
+
+  const handleSelectAnchor = (anchor: SheetAnchorItem) => {
+    setActiveTab(anchor.tab);
+    setActiveAnchorId(anchor.id);
+    if (anchor.tab !== 'magic' && typeof anchor.step === 'number') {
+      setNavSubSteps((prev) => ({ ...prev, [anchor.tab]: anchor.step! }));
+    }
+
+    const badgeByTab: Record<NavTab, string> = {
+      profile: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+      stats: 'bg-[#04141b]/95 border-cyan-400/45 text-cyan-200',
+      inventory: 'bg-[#171104]/95 border-amber-400/45 text-amber-200',
+      magic: 'bg-[#18051a]/95 border-fuchsia-400/45 text-fuchsia-200',
+    };
+
+    setNavToast({ label: anchor.label, badgeClass: badgeByTab[anchor.tab] });
+    if (navToastTimeoutRef.current) {
+      clearTimeout(navToastTimeoutRef.current);
+    }
+    navToastTimeoutRef.current = setTimeout(() => {
+      setNavToast(null);
+    }, 1500);
+
+    programmaticScrollUntilRef.current = Date.now() + 800;
+    scrollToSection(anchor.id, anchor.tab === 'inventory' ? 'equipamentos' : undefined);
   };
 
   const handleSelectBottomTab = (tab: NavTab) => {
@@ -1140,6 +1197,7 @@ export default function App() {
     const target = stops[nextStep];
 
     setActiveTab(tab);
+    setActiveAnchorId(target.id);
     if (tab !== 'magic') {
       setNavSubSteps((prev) => ({ ...prev, [tab]: nextStep }));
     }
@@ -1193,7 +1251,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#02000c] text-slate-200 font-sans pb-24 selection:bg-violet-500/30 relative overflow-hidden">
+    <div className="min-h-screen bg-[#02000c] text-slate-200 font-sans pb-24 selection:bg-violet-500/30 relative overflow-x-clip">
       {/* Dynamic Galaxy Aurora Background with 3 Parallax Star Layers */}
       <GalaxyAuroraBackground />
 
@@ -1201,7 +1259,7 @@ export default function App() {
         syncStatus={syncStatus}
         onRefreshSync={() => loadCharactersFromFileSystem(false)}
         activeEnvironment={activeEnvironment}
-        onToggleEnvironment={(env) => setActiveEnvironment(env)}
+        onToggleEnvironment={handleToggleEnvironment}
         authSession={authSession}
         onOpenAuth={() => {
           setAuthModalTab('player');
@@ -1252,7 +1310,7 @@ export default function App() {
           activeCharacterData={data}
           loggedUsername={authSession?.username || (isGmView ? 'gamemaster' : undefined)}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
-          onSwitchToSheet={() => setActiveEnvironment('sheet')}
+          onSwitchToSheet={() => handleToggleEnvironment('sheet')}
         />
       ) : (
         <main className="p-3 sm:p-5 max-w-lg mx-auto relative z-0 flex flex-col gap-6 pb-28">
@@ -1664,16 +1722,58 @@ export default function App() {
         </main>
       )}
 
-      {/* Fixed Bottom Navigation (Sheet Environment Only) */}
+      {/* Fixed Bottom Navigation & Desktop Anchor Rail (Sheet Environment Only) */}
       {activeEnvironment === 'sheet' && (
-        <BottomNav
-          activeTab={activeTab}
-          subSteps={navSubSteps}
-          onSelectTab={handleSelectBottomTab}
-          activeToast={navToast}
-          notesCount={data.notes?.length || 0}
-          onOpenNotes={() => setIsNotesModalOpen(true)}
-        />
+        <>
+          <aside
+            aria-label="Índice lateral de âncoras da ficha"
+            className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col gap-1 bg-[#050313]/85 backdrop-blur-xl border border-white/10 rounded-2xl p-2 shadow-[0_12px_35px_rgba(0,0,0,0.65)] max-h-[78dvh] overflow-y-auto scrollbar-none"
+          >
+            <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/35 px-2 pt-0.5 pb-1 border-b border-white/10">
+              Âncoras
+            </span>
+            {SHEET_ANCHORS.map((anchor) => {
+              const isExactAnchor = anchor.id === activeAnchorId;
+              const isTabMatch = anchor.tab === activeTab;
+              return (
+                <button
+                  key={anchor.id}
+                  type="button"
+                  onClick={() => handleSelectAnchor(anchor)}
+                  className={`px-2 py-1 rounded-lg text-[10px] text-left transition-all cursor-pointer border whitespace-nowrap flex items-center gap-1.5 ${
+                    isExactAnchor
+                      ? `${anchor.accentClass} bg-white/[0.08] font-bold shadow-[0_0_12px_rgba(255,255,255,0.08)]`
+                      : isTabMatch
+                      ? `${anchor.accentClass} bg-white/[0.03] opacity-80`
+                      : 'border-transparent text-white/45 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 transition-all ${
+                      isExactAnchor ? 'bg-current scale-110' : 'bg-transparent'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>{anchor.label}</span>
+                </button>
+              );
+            })}
+          </aside>
+
+          <BottomNav
+            activeTab={activeTab}
+            subSteps={navSubSteps}
+            onSelectTab={handleSelectBottomTab}
+            onSelectAnchor={handleSelectAnchor}
+            activeToast={navToast}
+            notesCount={data.notes?.length || 0}
+            onOpenNotes={() => setIsNotesModalOpen(true)}
+            onOpenRest={() => setIsRestModalOpen(true)}
+            onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
+            onOpenGuide={() => setIsGuideOpen(true)}
+            onOpenAurora={() => setIsAuroraOpen(true)}
+          />
+        </>
       )}
 
       {/* Dice Roller Tool */}

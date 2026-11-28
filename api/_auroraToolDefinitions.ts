@@ -463,13 +463,13 @@ export const AURORA_TOOL_DEFINITIONS = [
   {
     name: 'manage_inventory_item',
     description:
-      'Adiciona, remove, equipa/desequipa ou ajusta a quantidade de armas, armaduras, projéteis, acessórios ou itens gerais/ETC. Para criação de novos equipamentos, siga estritamente o sistema Bruxo V2.0 (1★=-4 PA, 2★=-2 PA, 3★ Comum=0 PA base, 4★=+4 PA ... 9★ Mítico=+40 PA). Nunca envie texto como "Alcance 2" em campos numéricos.',
+      'Adiciona, remove, equipa/desequipa, ajusta quantidade ou atualiza valores customizados (ex: Movimento, Cansaço, Carga) de armas, armaduras, projéteis, acessórios ou itens gerais/ETC. Para criação de novos equipamentos, siga estritamente o sistema Bruxo V2.0 (1★=-4 PA, 2★=-2 PA, 3★ Comum=0 PA base, 4★=+4 PA ... 9★ Mítico=+40 PA). Nunca envie texto como "Alcance 2" em campos numéricos.',
     parameters: {
       type: 'object',
       properties: {
         action: {
           type: 'string',
-          enum: ['add', 'remove', 'equip', 'unequip', 'update_quantity'],
+          enum: ['add', 'remove', 'equip', 'unequip', 'update_quantity', 'update_custom_values'],
           description: 'Ação a executar.',
         },
         category: {
@@ -501,6 +501,18 @@ export const AURORA_TOOL_DEFINITIONS = [
         description: {
           type: 'string',
           description: 'Descrição completa, notas de lore e extrato dos PA gastos/chassi.',
+        },
+        customValues: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', description: 'Nome do valor/atributo (ex: Movimento, Cansaço, Carga).' },
+              value: { type: 'string', description: 'Valor referente (ex: 12, 4/4, 60 kg).' },
+            },
+            required: ['name', 'value'],
+          },
+          description: 'Lista de atributos/valores customizados automatizados do item (ex: montaria com Movimento, Cansaço, Carga).',
         },
         slot: {
           type: 'string',

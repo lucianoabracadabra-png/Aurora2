@@ -1,6 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { smoothScrollToElement } from '../../utils/smoothScroll';
+
+export interface ModalAnchor {
+  id: string;
+  label: string;
+}
 
 export interface ModalProps {
   isOpen: boolean;
@@ -10,6 +16,7 @@ export interface ModalProps {
   icon?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  anchors?: ModalAnchor[];
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
   theme?: 'violet' | 'rose' | 'cyan' | 'emerald' | 'amber';
   className?: string;
@@ -20,31 +27,36 @@ const themeStyles = {
     border: 'border-violet-500/30',
     iconBg: 'bg-violet-500/15 border-violet-500/30 text-violet-300 shadow-[0_0_12px_rgba(167,139,250,0.25)]',
     glow: 'shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_30px_rgba(167,139,250,0.15)]',
-    titleText: 'text-violet-300'
+    titleText: 'text-violet-300',
+    anchorHover: 'hover:border-violet-400/50 hover:text-violet-200 hover:bg-violet-500/15'
   },
   rose: {
     border: 'border-rose-500/30',
     iconBg: 'bg-rose-500/15 border-rose-500/30 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.25)]',
     glow: 'shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_30px_rgba(244,63,94,0.15)]',
-    titleText: 'text-rose-300'
+    titleText: 'text-rose-300',
+    anchorHover: 'hover:border-rose-400/50 hover:text-rose-200 hover:bg-rose-500/15'
   },
   cyan: {
     border: 'border-cyan-500/30',
     iconBg: 'bg-cyan-500/15 border-cyan-500/30 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)]',
     glow: 'shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_30px_rgba(34,211,238,0.15)]',
-    titleText: 'text-cyan-300'
+    titleText: 'text-cyan-300',
+    anchorHover: 'hover:border-cyan-400/50 hover:text-cyan-200 hover:bg-cyan-500/15'
   },
   emerald: {
     border: 'border-emerald-500/30',
     iconBg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.25)]',
     glow: 'shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_30px_rgba(52,211,153,0.15)]',
-    titleText: 'text-emerald-300'
+    titleText: 'text-emerald-300',
+    anchorHover: 'hover:border-emerald-400/50 hover:text-emerald-200 hover:bg-emerald-500/15'
   },
   amber: {
     border: 'border-amber-500/30',
     iconBg: 'bg-amber-500/15 border-amber-500/30 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)]',
     glow: 'shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_30px_rgba(245,158,11,0.15)]',
-    titleText: 'text-amber-300'
+    titleText: 'text-amber-300',
+    anchorHover: 'hover:border-amber-400/50 hover:text-amber-200 hover:bg-amber-500/15'
   }
 };
 
@@ -67,10 +79,13 @@ export const Modal: React.FC<ModalProps> = ({
   icon,
   children,
   footer,
+  anchors,
   maxWidth = 'lg',
   theme = 'violet',
   className = ''
 }) => {
+  const bodyRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -134,8 +149,33 @@ export const Modal: React.FC<ModalProps> = ({
           </button>
         </div>
 
+        {/* Sticky Smooth Anchors Strip (optional) */}
+        {anchors && anchors.length > 0 && (
+          <div className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/40 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0 relative z-10">
+            {anchors.map((anchor) => (
+              <button
+                key={anchor.id}
+                type="button"
+                onClick={() =>
+                  smoothScrollToElement(anchor.id, {
+                    container: bodyRef.current,
+                    offset: 12,
+                    highlight: true,
+                  })
+                }
+                className={`px-2.5 py-1 rounded-lg bg-white/[0.03] border border-white/10 text-[10px] font-semibold uppercase tracking-wider text-white/60 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${style.anchorHover}`}
+              >
+                {anchor.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Modal Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-6 overscroll-contain scrollbar-thin scrollbar-thumb-white/10 relative z-10">
+        <div
+          ref={bodyRef}
+          className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-3.5 sm:p-6 overscroll-contain scrollbar-thin scrollbar-thumb-white/10 relative z-10"
+        >
           {children}
         </div>
 

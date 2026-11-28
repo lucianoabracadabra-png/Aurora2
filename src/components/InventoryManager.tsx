@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   Sword, 
@@ -42,7 +42,8 @@ import {
   Currency,
   CurrencyTransaction,
   EquipmentSlot,
-  MechanicalWeight
+  MechanicalWeight,
+  ItemCustomValue,
 } from '../types';
 import { 
   resolveItemRarity, 
@@ -94,10 +95,14 @@ import {
   getSelectableSlotsList,
   getItemRarity,
   normalizeCurrency,
+  getItemCustomValues,
+  sanitizeCustomValues,
 } from '../utils/inventoryCatalog';
+import { smoothScrollToElement } from '../utils/smoothScroll';
 import { ItemIcon, ItemVisual, ItemShowcaseBanner } from './inventory/ItemVisuals';
 import { PaQuickTableModal } from './inventory/PaQuickTableModal';
 import { CurrencyMoveModal, CurrencyHistoryModal } from './inventory/CurrencyModals';
+import { ItemCustomValuesEditor } from './inventory/ItemCustomValuesEditor';
 import { StorageLocationModal, WarehouseModal } from './inventory/WarehouseModals';
 import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
 
@@ -248,6 +253,9 @@ export const InventoryManager: React.FC<Props> = ({
   const [allowDrawbacksInRandomizer, setAllowDrawbacksInRandomizer] = useState<boolean>(false);
   const [magicPaReserve, setMagicPaReserve] = useState<number>(0);
   const [accessoryManualPa, setAccessoryManualPa] = useState<number>(0);
+  const [newItemCustomValues, setNewItemCustomValues] = useState<ItemCustomValue[]>([]);
+  const createModalBodyRef = useRef<HTMLDivElement>(null);
+  const editModalBodyRef = useRef<HTMLDivElement>(null);
 
   // Estados específicos de arma / armadura / projétil (padrão 3★ V2)
   const [weaponThrustDmg, setWeaponThrustDmg] = useState('1d4');
@@ -1014,6 +1022,7 @@ export const InventoryManager: React.FC<Props> = ({
       setArmorDurability(preset.durability);
     }
     setNewItemExtras(preset.effects || '');
+    setNewItemCustomValues(sanitizeCustomValues(preset.customValues));
   };
 
   // Base 3★ (0 PA) da categoria selecionada e cálculo ao vivo de PA
@@ -1253,6 +1262,8 @@ export const InventoryManager: React.FC<Props> = ({
 
     const resolvedStars = Math.max(1, Math.min(9, newItemStars || 3));
     const resolvedImageUrl = sanitizeAvatarUrl(newItemImageUrl || '') || undefined;
+    const cleanedCustomValues = sanitizeCustomValues(newItemCustomValues);
+    const customValuesProp = cleanedCustomValues.length > 0 ? cleanedCustomValues : undefined;
 
     if (newCategory === 'weapon') {
       const w: WeaponItem = {
@@ -1290,6 +1301,7 @@ export const InventoryManager: React.FC<Props> = ({
         stars: resolvedStars,
         rarity: ITEM_RARITIES[resolvedStars].name,
         imageUrl: resolvedImageUrl,
+        customValues: customValuesProp,
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1326,6 +1338,7 @@ export const InventoryManager: React.FC<Props> = ({
         stars: resolvedStars,
         rarity: ITEM_RARITIES[resolvedStars].name,
         imageUrl: resolvedImageUrl,
+        customValues: customValuesProp,
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1360,6 +1373,7 @@ export const InventoryManager: React.FC<Props> = ({
         stars: resolvedStars,
         rarity: ITEM_RARITIES[resolvedStars].name,
         imageUrl: resolvedImageUrl,
+        customValues: customValuesProp,
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1389,6 +1403,7 @@ export const InventoryManager: React.FC<Props> = ({
         stars: resolvedStars,
         rarity: ITEM_RARITIES[resolvedStars].name,
         imageUrl: resolvedImageUrl,
+        customValues: customValuesProp,
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1418,6 +1433,7 @@ export const InventoryManager: React.FC<Props> = ({
         stars: resolvedStars,
         rarity: ITEM_RARITIES[resolvedStars].name,
         imageUrl: resolvedImageUrl,
+        customValues: customValuesProp,
       };
       onUpdateInventory(prev => ({
         ...prev,
@@ -1434,6 +1450,7 @@ export const InventoryManager: React.FC<Props> = ({
     setNewItemMagicalEffect('');
     setNewItemDesc('');
     setNewItemImageUrl('');
+    setNewItemCustomValues([]);
     setNewItemStars(3);
     setNewItemPaSpent(0);
     setMagicPaReserve(0);
@@ -1474,6 +1491,7 @@ export const InventoryManager: React.FC<Props> = ({
       stars: item.stars,
       rarity: item.rarity,
       imageUrl: item.imageUrl,
+      customValues: getItemCustomValues(item).length > 0 ? getItemCustomValues(item) : undefined,
     };
     const existingExtras = ('extras' in item ? item.extras : 'effect' in item ? item.effect : '') || '';
 
@@ -1553,6 +1571,8 @@ export const InventoryManager: React.FC<Props> = ({
       }
     }
 
+    const cleanedEditCustomValues = sanitizeCustomValues(getItemCustomValues(editingItem));
+
     const normalizedItem: AnyItem = {
       ...editingItem,
       name: cleanItemTitle(editingItem.name.trim()) || editingItem.name,
@@ -1563,6 +1583,7 @@ export const InventoryManager: React.FC<Props> = ({
       slot: targetSlots[0],
       slots: targetSlots,
       imageUrl: editingItem.imageUrl ? sanitizeAvatarUrl(editingItem.imageUrl) || undefined : undefined,
+      customValues: cleanedEditCustomValues.length > 0 ? cleanedEditCustomValues : undefined,
     };
 
     onUpdateInventory(prev => {
@@ -2040,6 +2061,34 @@ export const InventoryManager: React.FC<Props> = ({
           </div>
         )}
 
+        {/* VALORES CUSTOMIZADOS AUTOMÁTICOS (Lidos do JSON ou inseridos no item) */}
+        {(() => {
+          const itemCustomVals = getItemCustomValues(item);
+          if (itemCustomVals.length === 0) return null;
+          return (
+            <div className="bg-sky-500/[0.06] border border-sky-400/20 rounded-xl p-2.5 flex flex-col gap-1.5">
+              <span className="text-[9px] font-bold uppercase tracking-widest text-sky-300/80">
+                Atributos Customizados
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {itemCustomVals.map((entry, idx) => (
+                  <div
+                    key={entry.id || `${entry.name}-${idx}`}
+                    className="flex items-center justify-between gap-2 bg-black/50 px-2.5 py-1.5 rounded-lg border border-white/10 min-w-0"
+                  >
+                    <span className="text-[10px] text-white/60 uppercase font-semibold truncate">
+                      {entry.name}
+                    </span>
+                    <span className="text-xs font-mono tabular-nums font-bold text-sky-200 shrink-0">
+                      {entry.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* PESO NARRATIVO + PORTE (NO FINAL DE TODAS AS INFORMAÇÕES) */}
         <div className="grid grid-cols-2 gap-2">
           <div className="flex items-center justify-between bg-black/50 px-3 py-2 rounded-xl border border-white/10">
@@ -2278,7 +2327,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 1. SEÇÃO DE ESPAÇOS DE EQUIPAMENTO (DOIS PILARES + 4 SLOTS ETC)           */}
       {/* ========================================================================= */}
-      <div id="inv-equipamentos" className="bg-[#050508]/40 backdrop-blur-xl border border-white/10 hover:border-amber-500/30 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-6 relative overflow-hidden transition-all duration-300">
+      <div id="inv-equipamentos" className="scroll-mt-24 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 hover:border-amber-500/30 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-6 relative overflow-hidden transition-all duration-300">
         {/* Glows Místicos de Fundo */}
         <div className="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/10 rounded-full blur-[90px] pointer-events-none" />
 
@@ -2329,7 +2378,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 2. BOLSA DE RIQUEZAS (POSICIONADA SEPARADA ENTRE INVENTÁRIO E MOCHILA)     */}
       {/* ========================================================================= */}
-      <div id="inv-riquezas" className="bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-600/10 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-3.5 w-full transition-all">
+      <div id="inv-riquezas" className="scroll-mt-24 snap-start bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-600/10 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-3.5 w-full transition-all">
         {/* Linha 1: Título e Botões de Ação Menores (+ e Histórico) + Saldo Consolidado */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -2919,11 +2968,40 @@ export const InventoryManager: React.FC<Props> = ({
             </div>
 
             <form onSubmit={handleCreateNewItem} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar">
+              <div className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/40 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+                {[
+                  { id: 'create-stage-1', label: '01 Base' },
+                  { id: 'create-stage-2', label: '02 Stats & Valores' },
+                  { id: 'create-stage-3', label: '03 Qualidade & PA' },
+                  { id: 'create-stage-4', label: '04 Magia & Notas' },
+                ].map((stage) => (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onClick={() =>
+                      smoothScrollToElement(stage.id, {
+                        container: createModalBodyRef.current,
+                        offset: 12,
+                        highlight: true,
+                      })
+                    }
+                    className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/50 text-[10px] font-semibold uppercase tracking-wider text-white/60 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    {stage.label}
+                  </button>
+                ))}
+              </div>
+              <div
+                ref={createModalBodyRef}
+                className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
+              >
                 {/* ========================================================= */}
                 {/* ETAPA 1 · BASE (CATEGORIA, MODELO, NOME, IMAGEM, DESTINO) */}
                 {/* ========================================================= */}
-                <div className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4">
+                <div
+                  id="create-stage-1"
+                  className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
@@ -3548,6 +3626,12 @@ export const InventoryManager: React.FC<Props> = ({
                           </div>
                         )}
 
+                        {/* Valores Customizados (Atributos extras livres para montarias, kits, itens especiais) */}
+                        <ItemCustomValuesEditor
+                          values={newItemCustomValues}
+                          onChange={setNewItemCustomValues}
+                        />
+
                         {/* Peso & Porte ao final da Etapa 2 (com sugestão automática por gramas/categoria) */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-white/10">
                           <div className="flex flex-col gap-1">
@@ -3606,7 +3690,10 @@ export const InventoryManager: React.FC<Props> = ({
                 {/* ========================================================= */}
                 {/* ETAPA 3 · QUALIDADE & PA (CALCULADORA + TWEAKS +/-)       */}
                 {/* ========================================================= */}
-                <div className="shrink-0 flex flex-col gap-3 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4 relative overflow-hidden">
+                <div
+                  id="create-stage-3"
+                  className="shrink-0 flex flex-col gap-3 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4 relative overflow-hidden"
+                >
                   <div className="absolute -top-8 -right-8 w-36 h-36 bg-amber-500/10 rounded-full blur-[45px] pointer-events-none" />
 
                   {/* Cabeçalho da Etapa 3 / Calculadora */}
@@ -4019,7 +4106,10 @@ export const InventoryManager: React.FC<Props> = ({
                 {/* ========================================================= */}
                 {/* ETAPA 4 · MAGIA & DESCRIÇÃO                               */}
                 {/* ========================================================= */}
-                <div className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4">
+                <div
+                  id="create-stage-4"
+                  className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-500/40 text-violet-300 font-mono font-bold text-[10px]">
@@ -4166,11 +4256,40 @@ export const InventoryManager: React.FC<Props> = ({
             </div>
 
             <form onSubmit={handleSaveEditedItem} className="flex-1 min-h-0 flex flex-col overflow-hidden text-xs">
-              <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar">
+              <div className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/40 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+                {[
+                  { id: 'edit-stage-1', label: '01 Base' },
+                  { id: 'edit-stage-2', label: '02 Stats & Valores' },
+                  { id: 'edit-stage-3', label: '03 Qualidade' },
+                  { id: 'edit-stage-4', label: '04 Magia & Notas' },
+                ].map((stage) => (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onClick={() =>
+                      smoothScrollToElement(stage.id, {
+                        container: editModalBodyRef.current,
+                        offset: 12,
+                        highlight: true,
+                      })
+                    }
+                    className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/50 text-[10px] font-semibold uppercase tracking-wider text-white/60 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    {stage.label}
+                  </button>
+                ))}
+              </div>
+              <div
+                ref={editModalBodyRef}
+                className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
+              >
                 {/* ========================================================= */}
                 {/* ETAPA 1 · BASE (NOME, CATEGORIA, IMAGEM, DESTINO & SLOTS) */}
                 {/* ========================================================= */}
-                <div className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4">
+                <div
+                  id="edit-stage-1"
+                  className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
@@ -4426,7 +4545,10 @@ export const InventoryManager: React.FC<Props> = ({
                 {/* ========================================================= */}
                 {/* ETAPA 2 · STATS & CARGA (ATRIBUTOS DA CATEGORIA + PESO)   */}
                 {/* ========================================================= */}
-                <div className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4">
+                <div
+                  id="edit-stage-2"
+                  className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-mono font-bold text-[10px]">
@@ -4839,6 +4961,12 @@ export const InventoryManager: React.FC<Props> = ({
                     </div>
                   )}
 
+                  {/* Valores Customizados */}
+                  <ItemCustomValuesEditor
+                    values={getItemCustomValues(editingItem)}
+                    onChange={(nextValues) => setEditingItem({ ...editingItem, customValues: nextValues })}
+                  />
+
                   {/* Peso & Porte ao final da Etapa 2 */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2.5 border-t border-white/10">
                     <div className="flex flex-col gap-1">
@@ -4899,7 +5027,10 @@ export const InventoryManager: React.FC<Props> = ({
                   const editingRarity = getItemRarity(editingItem);
                   const budgetInfo = getItemCraftingBudget(editingRarity.stars);
                   return (
-                    <div className="shrink-0 flex flex-col gap-2.5 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4">
+                    <div
+                      id="edit-stage-3"
+                      className="shrink-0 flex flex-col gap-2.5 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4"
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2">
                         <div className="flex items-center gap-2">
                           <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
@@ -4975,7 +5106,10 @@ export const InventoryManager: React.FC<Props> = ({
                 {/* ========================================================= */}
                 {/* ETAPA 4 · MAGIA & DESCRIÇÃO                               */}
                 {/* ========================================================= */}
-                <div className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4">
+                <div
+                  id="edit-stage-4"
+                  className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-500/40 text-violet-300 font-mono font-bold text-[10px]">

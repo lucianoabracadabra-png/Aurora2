@@ -5,6 +5,7 @@ import { resolveItemRarity, getItemCraftingBudget } from './itemRarities';
 import { AURORA_TOOL_DEFINITIONS } from './auroraToolDefinitions';
 import { AURORA_BRAIN_MODULES, getCompendiumRulesText } from '../data/auroraRulesCompendium';
 import { rollDiceFormula, rollInitiativeCheck, rollUniversalSkillCheck } from './diceEngine';
+import { getItemCustomValues, sanitizeCustomValues } from './inventoryCatalog';
 
 export { AURORA_TOOL_DEFINITIONS };
 
@@ -131,29 +132,34 @@ export function buildCharacterContext(data: CharacterData): string {
       });
     }
 
+    const formatInlineCustomValues = (item: any) => {
+      const vals = getItemCustomValues(item);
+      return vals.length > 0 ? ` {${vals.map((v) => `${v.name}: ${v.value}`).join(', ')}}` : '';
+    };
+
     // Weapons list
     const weaponsList = (data.inventory?.weapons || []).map(w => 
-      `${w.name}${w.equipped ? ' [EQUIPADA]' : ''} (Estocada: ${w.thrust?.damage || '-'}, Balanço: ${w.swing?.damage || '-'})`
+      `${w.name}${w.equipped ? ' [EQUIPADA]' : ''} (Estocada: ${w.thrust?.damage || '-'}, Balanço: ${w.swing?.damage || '-'})${formatInlineCustomValues(w)}`
     ).join('; ') || 'Nenhuma arma';
 
     // Armors list
     const armorsList = (data.inventory?.armors || []).map(a => 
-      `${a.name}${a.equipped ? ' [EQUIPADA]' : ''} (Res: ${a.resistance || 0}, Cob: ${a.coverage || 0}%, Dur: ${a.durabilityCurrent}/${a.durabilityMax})`
+      `${a.name}${a.equipped ? ' [EQUIPADA]' : ''} (Res: ${a.resistance || 0}, Cob: ${a.coverage || 0}, Dur: ${a.durabilityCurrent}/${a.durabilityMax})${formatInlineCustomValues(a)}`
     ).join('; ') || 'Nenhuma armadura';
 
     // General Items list
     const itemsList = (data.inventory?.generalItems || []).map(i => 
-      `${i.name} (x${i.quantity || 1})`
+      `${i.name} (x${i.quantity || 1})${formatInlineCustomValues(i)}`
     ).join(', ') || 'Nenhum item geral';
 
     // Projectiles
     const projList = (data.inventory?.projectiles || []).map(p => 
-      `${p.name} (x${p.quantity || 1}, Dano: ${p.damage || '-'})`
+      `${p.name} (x${p.quantity || 1}, Dano: ${p.damage || '-'})${formatInlineCustomValues(p)}`
     ).join(', ') || 'Nenhum projétil';
 
     // Accessories
     const accList = (data.inventory?.accessories || []).map(acc => 
-      `${acc.name}${acc.equipped ? ' [EQUIPADO]' : ''}`
+      `${acc.name}${acc.equipped ? ' [EQUIPADO]' : ''}${formatInlineCustomValues(acc)}`
     ).join(', ') || 'Nenhum acessório';
 
     // Traits (Vantagens e Desvantagens)
@@ -441,11 +447,15 @@ export function executeAuroraTool(
 
         if (sec === 'inventory' || sec === 'inventario') {
           const inv = (updatedData.inventory || {}) as any;
-          const w = (inv.weapons || []).map((x: any) => `${x.name}${x.equipped ? ' [equipada]' : ''}`).join(', ') || 'Nenhuma';
-          const a = (inv.armors || []).map((x: any) => `${x.name}${x.equipped ? ' [equipada]' : ''}`).join(', ') || 'Nenhuma';
-          const p = (inv.projectiles || []).map((x: any) => `${x.name} (x${x.quantity})`).join(', ') || 'Nenhum';
-          const ac = (inv.accessories || []).map((x: any) => `${x.name}${x.equipped ? ' [equipado]' : ''}`).join(', ') || 'Nenhum';
-          const g = (inv.generalItems || []).map((x: any) => `${x.name} (x${x.quantity})`).join(', ') || 'Nenhum';
+          const fmtCustom = (item: any) => {
+            const vals = getItemCustomValues(item);
+            return vals.length > 0 ? ` [${vals.map((v) => `${v.name}: ${v.value}`).join(', ')}]` : '';
+          };
+          const w = (inv.weapons || []).map((x: any) => `${x.name}${x.equipped ? ' [equipada]' : ''}${fmtCustom(x)}`).join(', ') || 'Nenhuma';
+          const a = (inv.armors || []).map((x: any) => `${x.name}${x.equipped ? ' [equipada]' : ''}${fmtCustom(x)}`).join(', ') || 'Nenhuma';
+          const p = (inv.projectiles || []).map((x: any) => `${x.name} (x${x.quantity})${fmtCustom(x)}`).join(', ') || 'Nenhum';
+          const ac = (inv.accessories || []).map((x: any) => `${x.name}${x.equipped ? ' [equipado]' : ''}${fmtCustom(x)}`).join(', ') || 'Nenhum';
+          const g = (inv.generalItems || []).map((x: any) => `${x.name} (x${x.quantity})${fmtCustom(x)}`).join(', ') || 'Nenhum';
           return {
             success: true,
             category: 'inventory',
@@ -1243,6 +1253,9 @@ export function executeAuroraTool(
           const resolvedRarity = resolveItemRarity({ name: itemName, description, stars: parsedStars });
           const itemStars = parsedStars ?? resolvedRarity.stars;
           const craftingBudget = getItemCraftingBudget(itemStars);
+          const resolvedCustomValues = sanitizeCustomValues(
+            args.customValues ?? args.custom_values ?? args.customAttributes ?? args.customStats
+          );
 
           if (category === 'weapon') {
             const baseAp = coerceNumber(ap, 6, 1, 20);
@@ -1288,6 +1301,7 @@ export function executeAuroraTool(
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
               description: description || '',
+              customValues: resolvedCustomValues.length > 0 ? resolvedCustomValues : undefined,
             });
           } else if (category === 'armor') {
             const armorFraction = fraction || '/5';
@@ -1319,6 +1333,7 @@ export function executeAuroraTool(
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
               description: description || '',
+              customValues: resolvedCustomValues.length > 0 ? resolvedCustomValues : undefined,
             });
           } else if (category === 'projectile') {
             const resolvedSlots = resolveSlots('off_hand');
@@ -1345,6 +1360,7 @@ export function executeAuroraTool(
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
               description: description || '',
+              customValues: resolvedCustomValues.length > 0 ? resolvedCustomValues : undefined,
             });
           } else if (category === 'accessory') {
             const resolvedSlots = resolveSlots('trinket');
@@ -1364,6 +1380,7 @@ export function executeAuroraTool(
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
               description: description || '',
+              customValues: resolvedCustomValues.length > 0 ? resolvedCustomValues : undefined,
             });
           } else {
             const resolvedSlots = resolveSlots('etc_1');
@@ -1386,6 +1403,7 @@ export function executeAuroraTool(
               rarity: craftingBudget.raridade,
               magicalEffect: magicalEffect || undefined,
               description: description || '',
+              customValues: resolvedCustomValues.length > 0 ? resolvedCustomValues : undefined,
             });
           }
 
@@ -1514,6 +1532,39 @@ export function executeAuroraTool(
             description: `Atualizar quantidade de ${itemName}`,
             message: found
               ? `📦 **Quantidade Atualizada**: "${itemName}" agora possui **${qty}** unidades.`
+              : `Item "${itemName}" não encontrado.`,
+          };
+        } else if (action === 'update_custom_values') {
+          const normName = itemName.toLowerCase();
+          const nextValues = sanitizeCustomValues(
+            args.customValues ?? args.custom_values ?? args.customAttributes ?? args.customStats
+          );
+          let found = false;
+          const allLists = [
+            updatedData.inventory.weapons,
+            updatedData.inventory.armors,
+            updatedData.inventory.projectiles,
+            updatedData.inventory.accessories,
+            updatedData.inventory.generalItems,
+          ];
+          for (const list of allLists) {
+            for (const item of list as any[]) {
+              if (!found && item.name.toLowerCase().includes(normName)) {
+                item.customValues = nextValues.length > 0 ? nextValues : undefined;
+                found = true;
+              }
+            }
+          }
+
+          return {
+            success: found,
+            category: 'inventory',
+            updatedData,
+            undoData,
+            toolData: { action: 'update_custom_values', name: itemName, customValues: nextValues },
+            description: `Atualizar valores customizados de ${itemName}`,
+            message: found
+              ? `📊 **Valores Customizados Atualizados**: "${itemName}" agora possui ${nextValues.length > 0 ? nextValues.map(v => `${v.name}: ${v.value}`).join(', ') : 'nenhum valor customizado'}.`
               : `Item "${itemName}" não encontrado.`,
           };
         }
