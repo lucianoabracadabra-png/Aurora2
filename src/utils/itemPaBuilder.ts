@@ -5,6 +5,10 @@ import {
   getMaxDrawbackPAReturn,
   sumMarginalCost,
 } from './itemRarities';
+import {
+  findDiceGrowthLevelIndex,
+  stepDiceGrowthFormula,
+} from '../data/diceGrowth';
 
 export const DICE_STEPS = ['1d4', '1d6', '1d8', '1d10', '1d12'] as const;
 
@@ -39,21 +43,24 @@ export type PABreakdown = {
 
 export function parseDamageFormula(formula: string): {
   dieIndex: number;
+  growthLevelIndex: number;
   flatBonus: number;
   customDie: string | null;
+  dieLabel: string;
 } {
   const clean = String(formula || '1d6').replace(/\s+/g, '').toLowerCase();
   const match = clean.match(/^(\d+d\d+)([+-]\d+)?$/);
   if (!match) {
-    return { dieIndex: 1, flatBonus: 0, customDie: null };
+    return { dieIndex: 1, growthLevelIndex: 1, flatBonus: 0, customDie: null, dieLabel: '1d6' };
   }
   const diePart = match[1];
   const flatBonus = match[2] ? parseInt(match[2], 10) || 0 : 0;
   const idx = DICE_STEPS.indexOf(diePart as (typeof DICE_STEPS)[number]);
+  const growthLevelIndex = findDiceGrowthLevelIndex(diePart);
   if (idx === -1) {
-    return { dieIndex: 1, flatBonus, customDie: diePart };
+    return { dieIndex: 1, growthLevelIndex, flatBonus, customDie: diePart, dieLabel: diePart };
   }
-  return { dieIndex: idx, flatBonus, customDie: null };
+  return { dieIndex: idx, growthLevelIndex, flatBonus, customDie: null, dieLabel: diePart };
 }
 
 export function formatDamageFormula(
@@ -69,14 +76,12 @@ export function formatDamageFormula(
 }
 
 export function stepFormulaDie(formula: string, delta: number): string {
-  const parsed = parseDamageFormula(formula);
-  const nextIdx = Math.max(0, Math.min(DICE_STEPS.length - 1, parsed.dieIndex + delta));
-  return formatDamageFormula(nextIdx, parsed.flatBonus, null);
+  return stepDiceGrowthFormula(formula, delta);
 }
 
 export function stepFormulaFlat(formula: string, delta: number): string {
   const parsed = parseDamageFormula(formula);
-  const nextFlat = Math.max(-2, Math.min(5, parsed.flatBonus + delta));
+  const nextFlat = Math.max(-5, Math.min(10, parsed.flatBonus + delta));
   return formatDamageFormula(parsed.dieIndex, nextFlat, parsed.customDie);
 }
 
@@ -125,7 +130,7 @@ export function computeWeaponBuildPA(
   // Estocada (Thrust)
   const baseThrust = parseDamageFormula(base.thrustDmg);
   const curThrust = parseDamageFormula(current.thrustDmg);
-  addPair(splitCostAndCredit(curThrust.dieIndex - baseThrust.dieIndex, V2_MARGINAL_COSTS.arma_acao.dado_mais_1, V2_MARGINAL_COSTS.arma_acao.dado_menos_1_credito));
+  addPair(splitCostAndCredit(curThrust.growthLevelIndex - baseThrust.growthLevelIndex, V2_MARGINAL_COSTS.arma_acao.dado_mais_1, V2_MARGINAL_COSTS.arma_acao.dado_menos_1_credito));
   addPair(splitCostAndCredit(curThrust.flatBonus - baseThrust.flatBonus, V2_MARGINAL_COSTS.arma_acao.dano_fixo_mais_1, V2_MARGINAL_COSTS.arma_acao.dano_fixo_menos_1_credito));
   // Lower AP is positive improvement!
   addPair(splitCostAndCredit(base.thrustAP - current.thrustAP, V2_MARGINAL_COSTS.arma_acao.ap_menos_1, V2_MARGINAL_COSTS.arma_acao.ap_mais_1_credito));
@@ -134,7 +139,7 @@ export function computeWeaponBuildPA(
   // Balanço (Swing)
   const baseSwing = parseDamageFormula(base.swingDmg);
   const curSwing = parseDamageFormula(current.swingDmg);
-  addPair(splitCostAndCredit(curSwing.dieIndex - baseSwing.dieIndex, V2_MARGINAL_COSTS.arma_acao.dado_mais_1, V2_MARGINAL_COSTS.arma_acao.dado_menos_1_credito));
+  addPair(splitCostAndCredit(curSwing.growthLevelIndex - baseSwing.growthLevelIndex, V2_MARGINAL_COSTS.arma_acao.dado_mais_1, V2_MARGINAL_COSTS.arma_acao.dado_menos_1_credito));
   addPair(splitCostAndCredit(curSwing.flatBonus - baseSwing.flatBonus, V2_MARGINAL_COSTS.arma_acao.dano_fixo_mais_1, V2_MARGINAL_COSTS.arma_acao.dano_fixo_menos_1_credito));
   addPair(splitCostAndCredit(base.swingAP - current.swingAP, V2_MARGINAL_COSTS.arma_acao.ap_menos_1, V2_MARGINAL_COSTS.arma_acao.ap_mais_1_credito));
   addPair(splitCostAndCredit(current.swingPre - base.swingPre, V2_MARGINAL_COSTS.arma_acao.precisao_mais_1, V2_MARGINAL_COSTS.arma_acao.precisao_menos_1_credito));

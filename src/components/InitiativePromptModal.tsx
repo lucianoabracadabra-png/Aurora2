@@ -55,7 +55,7 @@ export const InitiativePromptModal: React.FC<InitiativePromptModalProps> = ({
       onClose={onDismiss}
       theme="cyan"
       maxWidth="md"
-      placement="top"
+      placement="center"
       title="Chamada de Iniciativa"
       subtitle={`Solicitada por ${prompt.requestedBy} · ${characterName}`}
       icon={<ShieldAlert size={18} />}

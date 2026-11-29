@@ -17,6 +17,7 @@ import {
   Pencil,
   Shield,
   RefreshCw,
+  LogOut,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -121,23 +122,11 @@ export const SHEET_STOPS_BY_TAB: Record<NavTab, SheetStopItem[]> = {
       label: 'Mochila do Aventureiro',
       badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
     },
-    {
-      id: 'inv-armazem',
-      fallbackId: 'equipamentos',
-      label: 'Armazém & Depósito',
-      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
-    },
   ],
   magic: [
     {
       id: 'hab-especiais',
       label: 'Habilidades Especiais',
-      badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/50 text-fuchsia-200',
-    },
-    {
-      id: 'hab-grimorio',
-      fallbackId: 'hab-especiais',
-      label: 'Grimório',
       badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/50 text-fuchsia-200',
     },
   ],
@@ -251,6 +240,7 @@ export interface BottomNavProps {
   onRefreshSync: () => void;
   authSession: AuthSession | null;
   onOpenAuth: () => void;
+  onLogout: () => void;
   characterName: string;
   activeCharUsername: string;
   canEdit: boolean;
@@ -345,10 +335,9 @@ const INVENTORY_STEP_LABELS = [
   'Equipamentos',
   'Bolsa de Riquezas',
   'Mochila do Aventureiro',
-  'Armazém & Depósito',
 ];
 
-const MAGIC_STEP_LABELS = ['Habilidades Especiais', 'Grimório'];
+const MAGIC_STEP_LABELS = ['Habilidades Especiais'];
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleInDegrees: number) {
   const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
@@ -378,6 +367,34 @@ const RingOfLight: React.FC<{
   const cx = 24;
   const cy = 24;
   const r = 21.25;
+
+  if (count <= 1) {
+    return (
+      <svg
+        viewBox="0 0 48 48"
+        className="pointer-events-none absolute -inset-[2px] w-[calc(100%+4px)] h-[calc(100%+4px)] overflow-visible"
+        aria-hidden="true"
+      >
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill="none"
+          stroke={isTabActive ? strokeColor : 'rgba(255,255,255,0.07)'}
+          strokeWidth={isTabActive ? 2.75 : 1.75}
+          style={
+            isTabActive
+              ? {
+                  filter: `drop-shadow(0 0 4px ${glowColor})`,
+                  transition: 'stroke 220ms ease, stroke-width 220ms ease, filter 220ms ease',
+                }
+              : { transition: 'stroke 220ms ease, stroke-width 220ms ease' }
+          }
+        />
+      </svg>
+    );
+  }
+
   const gapDeg = count >= 5 ? 16 : count === 4 ? 22 : count === 3 ? 24 : 28;
   const spanDeg = (360 - count * gapDeg) / count;
   const stepDeg = 360 / count;
@@ -433,6 +450,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onRefreshSync,
   authSession,
   onOpenAuth,
+  onLogout,
   characterName,
   activeCharUsername,
   canEdit,
@@ -595,39 +613,35 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             </button>
           </div>
 
-          {/* Account, Edit Lock & GM View Controls */}
+          {/* Account, Edit Lock & Logout (single clean row) + GM View ONLY when GM login */}
           <div className="flex flex-col gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setIsMainMenuOpen(false);
-                onOpenAuth();
-              }}
-              className={`w-full min-h-[44px] px-3 rounded-2xl border flex items-center justify-between gap-2.5 text-xs font-semibold cursor-pointer transition-all active:scale-[0.99] ${
-                authSession?.role === 'gamemaster'
-                  ? 'bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/20'
-                  : 'bg-violet-500/12 border-violet-400/35 text-violet-200 hover:bg-violet-500/20'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-1.5 items-stretch">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onOpenAuth();
+                }}
+                className={`min-h-[44px] px-3 rounded-2xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-all active:scale-[0.99] min-w-0 ${
+                  authSession?.role === 'gamemaster'
+                    ? 'bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/20'
+                    : 'bg-violet-500/12 border-violet-400/35 text-violet-200 hover:bg-violet-500/20'
+                }`}
+                title="Trocar de conta"
+              >
                 {authSession?.role === 'gamemaster' ? (
-                  <Crown size={15} className="text-amber-400 shrink-0" />
+                  <Crown size={14} className="text-amber-400 shrink-0" />
                 ) : (
-                  <User size={15} className="text-violet-400 shrink-0" />
+                  <User size={14} className="text-violet-400 shrink-0" />
                 )}
                 <span className="truncate">{accountLabel}</span>
-              </div>
-              <span className="text-[10px] uppercase tracking-wider font-bold text-white/50 whitespace-nowrap shrink-0">
-                Trocar conta
-              </span>
-            </button>
+              </button>
 
-            <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 onClick={onToggleEdit}
                 disabled={!canEdit}
-                className={`min-h-[44px] px-3 rounded-2xl border flex items-center gap-2 text-xs font-semibold transition-all whitespace-nowrap ${
+                className={`min-h-[44px] px-2.5 rounded-2xl border flex items-center justify-center gap-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                   !canEdit
                     ? 'bg-amber-500/10 border-amber-400/25 text-amber-300/70 cursor-not-allowed'
                     : isEditing
@@ -647,7 +661,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 ) : (
                   <Pencil size={14} className="shrink-0" />
                 )}
-                <span className="truncate">
+                <span>
                   {!canEdit ? 'Protegida' : isEditing ? 'Editando' : 'Travada'}
                 </span>
               </button>
@@ -656,9 +670,25 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 type="button"
                 onClick={() => {
                   setIsMainMenuOpen(false);
+                  onLogout();
+                }}
+                className="min-h-[44px] px-2.5 rounded-2xl border bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap shrink-0"
+                title="Sair da conta"
+                aria-label="Sair da conta"
+              >
+                <LogOut size={14} className="shrink-0" />
+                <span>Sair</span>
+              </button>
+            </div>
+
+            {authSession?.role === 'gamemaster' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
                   onToggleGmView();
                 }}
-                className={`min-h-[44px] px-3 rounded-2xl border flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                className={`w-full min-h-[44px] px-3 rounded-2xl border flex items-center justify-center gap-2 text-xs font-semibold transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
                   isGmView
                     ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_14px_rgba(245,158,11,0.2)]'
                     : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/70 hover:text-white'
@@ -668,9 +698,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   size={14}
                   className={isGmView ? 'text-amber-400 shrink-0' : 'text-white/45 shrink-0'}
                 />
-                <span className="truncate">{isGmView ? 'Mestre (Ativo)' : 'Modo Mestre'}</span>
+                <span>{isGmView ? 'Modo Mestre (Ativo)' : 'Modo Mestre'}</span>
               </button>
-            </div>
+            )}
           </div>
 
           {/* Utility Modals */}
@@ -801,7 +831,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               />
             </button>
 
-            {/* 3º Switch: Inventário & Mochila (4 paradas — Equipamentos -> Bolsa -> Mochila -> Armazém) */}
+            {/* 3º Switch: Inventário & Mochila (3 paradas — Equipamentos -> Bolsa -> Mochila) */}
             <button
               type="button"
               onClick={() => onSelectTab('inventory')}
@@ -810,7 +840,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]'
                   : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
               }`}
-              title={`Inventário (${inventoryIdx + 1}/4): ${INVENTORY_STEP_LABELS[inventoryIdx]}`}
+              title={`Inventário (${inventoryIdx + 1}/3): ${INVENTORY_STEP_LABELS[inventoryIdx]}`}
               aria-label={`Inventário: ${INVENTORY_STEP_LABELS[inventoryIdx]}`}
             >
               {activeTab === 'inventory' && (
@@ -828,7 +858,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               />
             </button>
 
-            {/* 4º Switch: Habilidades & Grimório (2 paradas — Habilidades Especiais -> Grimório) */}
+            {/* 4º Switch: Habilidades Especiais (1 parada) */}
             <button
               type="button"
               onClick={() => onSelectTab('magic')}
@@ -837,7 +867,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   ? 'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)]'
                   : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
               }`}
-              title={`Magia & Grimório (${magicIdx + 1}/2): ${MAGIC_STEP_LABELS[magicIdx]}`}
+              title={`Habilidades Especiais (${MAGIC_STEP_LABELS[magicIdx]})`}
               aria-label={`Habilidades: ${MAGIC_STEP_LABELS[magicIdx]}`}
             >
               {activeTab === 'magic' && (

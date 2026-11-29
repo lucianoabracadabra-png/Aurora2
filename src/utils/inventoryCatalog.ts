@@ -27,6 +27,7 @@ import {
   ItemCustomValue,
 } from '../types';
 import { resolveItemRarity } from './itemRarities';
+import { ARSENAL_V2_PRESETS } from '../data/arsenalCatalogV2';
 
 export type AnyItem =
   | GeneralItem
@@ -93,6 +94,35 @@ export type EquipmentCategoryKey =
   | 'acessorio_reliquia'
   | 'etc_misc';
 
+export interface EquipmentPresetTemplate {
+  name: string;
+  weight: number;
+  stars?: number;
+  reach?: string;
+  quantity?: number;
+  itemType?: GeneralItem['itemType'];
+  thrustDmg?: string;
+  thrustType?: string;
+  thrustAP?: number;
+  thrustPre?: number;
+  swingDmg?: string;
+  swingType?: string;
+  swingAP?: number;
+  swingPre?: number;
+  projDmg?: string;
+  projType?: string;
+  projAP?: number;
+  projPre?: number;
+  slashing?: number;
+  bludgeoning?: number;
+  piercing?: number;
+  coverage?: number;
+  resistance?: number;
+  durability?: number;
+  effects?: string;
+  customValues?: ItemCustomValue[];
+}
+
 export interface EquipmentCategoryConfig {
   key: EquipmentCategoryKey;
   label: string;
@@ -103,37 +133,25 @@ export interface EquipmentCategoryConfig {
   icon: ComponentType<{ size?: number; className?: string }>;
   defaultWeight: number;
   description: string;
-  presetTemplates: {
-    name: string;
-    weight: number;
-    stars?: number;
-    reach?: string;
-    quantity?: number;
-    itemType?: GeneralItem['itemType'];
-    thrustDmg?: string;
-    thrustType?: string;
-    thrustAP?: number;
-    thrustPre?: number;
-    swingDmg?: string;
-    swingType?: string;
-    swingAP?: number;
-    swingPre?: number;
-    projDmg?: string;
-    projType?: string;
-    projAP?: number;
-    projPre?: number;
-    slashing?: number;
-    bludgeoning?: number;
-    piercing?: number;
-    coverage?: number;
-    resistance?: number;
-    durability?: number;
-    effects?: string;
-    customValues?: ItemCustomValue[];
-  }[];
+  presetTemplates: EquipmentPresetTemplate[];
 }
 
-export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
+function mergePresetLists(
+  baseList: EquipmentPresetTemplate[],
+  v2List: EquipmentPresetTemplate[]
+): EquipmentPresetTemplate[] {
+  const seen = new Set<string>();
+  const merged: EquipmentPresetTemplate[] = [];
+  for (const item of [...baseList, ...v2List]) {
+    const key = item.name.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(item);
+  }
+  return merged;
+}
+
+const BASE_EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
   // 1. ARMAS
   {
     key: 'arma_1m',
@@ -451,6 +469,11 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = [
     ]
   }
 ];
+
+export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = BASE_EQUIPMENT_CATEGORIES.map((cat) => ({
+  ...cat,
+  presetTemplates: mergePresetLists(cat.presetTemplates, ARSENAL_V2_PRESETS[cat.key] || []),
+}));
 
 export function normalizeSlot(slot?: EquipmentSlot): EquipmentSlot | undefined {
   if (!slot) return undefined;

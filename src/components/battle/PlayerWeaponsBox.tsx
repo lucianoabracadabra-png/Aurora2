@@ -1,8 +1,15 @@
-import React from 'react';
-import { Swords, Dices, Minus, Plus } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Swords, Dices, Minus, Plus, SlidersHorizontal, RotateCcw, Check } from 'lucide-react';
 import { BentoBox } from '../BentoBox';
 import { CombatEntity, WeaponItem } from '../../types';
-import { CombatVelocityProfile, getWeaponDefaultSkill } from '../../utils/combatTrackerHelpers';
+import {
+  CombatVelocityProfile,
+  DEFAULT_ATTACK_SKILL_KIT,
+  SkillCatalogGroup,
+  SkillCatalogOption,
+  formatDamageTypeShort,
+  getWeaponDefaultSkill,
+} from '../../utils/combatTrackerHelpers';
 import { UniversalSkillCheckResult } from '../../utils/diceEngine';
 
 export interface AttackRollFeedback {
@@ -17,13 +24,16 @@ export interface AttackRollFeedback {
   damageRolls: number[];
 }
 
-export type AttackSkillKey = 'melee' | 'combat' | 'marksmanship' | 'brawl';
+export type AttackSkillKey = string;
 export type AttackAttrKey = 'dexterity' | 'strength';
 
 interface PlayerWeaponsBoxProps {
   equippedWeapons: WeaponItem[];
   combatProfile: CombatVelocityProfile;
   controlledEntity: CombatEntity | null;
+  skillCatalog: SkillCatalogOption[];
+  skillKitKeys: string[];
+  onChangeSkillKit: (keys: string[]) => void;
   attackSkillKey: AttackSkillKey;
   onChangeSkillKey: (key: AttackSkillKey) => void;
   attackAttrKey: AttackAttrKey;
@@ -59,10 +69,15 @@ const COVERAGE_PRESETS: { value: number | null; label: string; hint: string }[] 
   { value: 5, label: '5', hint: 'Armadura de Placas' },
 ];
 
+const SKILL_GROUPS_ORDER: SkillCatalogGroup[] = ['Físicas', 'Mentais', 'Sociais', 'Custom'];
+
 export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
   equippedWeapons,
   combatProfile,
   controlledEntity,
+  skillCatalog,
+  skillKitKeys,
+  onChangeSkillKit,
   attackSkillKey,
   onChangeSkillKey,
   attackAttrKey,
@@ -75,12 +90,47 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
   onAdvanceAction,
   onRollWeaponAttack,
 }) => {
-  const skillOptions: { key: AttackSkillKey; shortLabel: string; value: number }[] = [
-    { key: 'melee', shortLabel: 'Brancas', value: combatProfile.melee },
-    { key: 'combat', shortLabel: 'Combate', value: combatProfile.combat },
-    { key: 'marksmanship', shortLabel: 'Pontaria', value: combatProfile.marksmanship },
-    { key: 'brawl', shortLabel: 'Briga', value: combatProfile.brawl },
-  ];
+  const [showKitConfig, setShowKitConfig] = useState(false);
+
+  const kitSkillOptions = useMemo(() => {
+    const validKeys = skillKitKeys.length > 0 ? skillKitKeys : [...DEFAULT_ATTACK_SKILL_KIT];
+    const resolved = validKeys
+      .map((k) => skillCatalog.find((opt) => opt.key === k))
+      .filter((opt): opt is SkillCatalogOption => Boolean(opt));
+    if (resolved.length > 0) return resolved;
+    return skillCatalog.filter((opt) =>
+      (DEFAULT_ATTACK_SKILL_KIT as readonly string[]).includes(opt.key)
+    );
+  }, [skillCatalog, skillKitKeys]);
+
+  const groupedCatalog = useMemo(() => {
+    return SKILL_GROUPS_ORDER.map((group) => ({
+      group,
+      items: skillCatalog.filter((item) => item.group === group),
+    })).filter((entry) => entry.items.length > 0);
+  }, [skillCatalog]);
+
+  const handleToggleKitSkill = (key: string) => {
+    const exists = skillKitKeys.includes(key);
+    if (exists) {
+      if (skillKitKeys.length <= 1) return; // Keep at least 1 skill in the kit
+      const next = skillKitKeys.filter((k) => k !== key);
+      onChangeSkillKit(next);
+      if (attackSkillKey === key) {
+        onChangeSkillKey(next[0]);
+      }
+      return;
+    }
+    onChangeSkillKit([...skillKitKeys, key]);
+  };
+
+  const handleRestoreDefaultKit = () => {
+    const defaults = [...DEFAULT_ATTACK_SKILL_KIT];
+    onChangeSkillKit(defaults);
+    if (!defaults.includes(attackSkillKey as (typeof DEFAULT_ATTACK_SKILL_KIT)[number])) {
+      onChangeSkillKey(defaults[0]);
+    }
+  };
 
   const activeCoverageHint =
     COVERAGE_PRESETS.find((c) => c.value === targetCoverage)?.hint || '';
@@ -98,15 +148,83 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
         }
       >
         <div className="flex flex-col gap-4">
-          {/* 1. Touch-First Combat Calibration (Skill, Attribute, Difficulty, Target Coverage) */}
+          {/* 1. Touch-First Combat Calibration (Skill Kit, Attribute, Difficulty, Target Coverage) */}
           <div className="flex flex-col gap-3 p-3.5 rounded-2xl bg-black/45 border border-white/10">
-            {/* Skill Segmented Grid */}
-            <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-white/60">
-                Perícia do Golpe
-              </span>
+            {/* Skill Segmented Grid + Configurable Kit */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-white/60">
+                  Perícia do Golpe
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowKitConfig((prev) => !prev)}
+                  className={`min-h-[36px] px-2.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+                    showKitConfig
+                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                      : 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white/70 hover:text-white'
+                  }`}
+                >
+                  <SlidersHorizontal size={12} />
+                  <span>{showKitConfig ? 'Fechar Kit' : 'Configurar Kit'}</span>
+                </button>
+              </div>
+
+              {showKitConfig && (
+                <div className="p-3 rounded-xl bg-[#070411]/90 border border-amber-400/30 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-amber-300">
+                      Kit de Perícias Rápidas ({kitSkillOptions.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRestoreDefaultKit}
+                      className="min-h-[32px] px-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-semibold text-white/75 flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                    >
+                      <RotateCcw size={11} />
+                      <span>Restaurar Padrão</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
+                    {groupedCatalog.map(({ group, items }) => (
+                      <div key={group} className="flex flex-col gap-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40">
+                          {group}
+                        </span>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+                          {items.map((item) => {
+                            const selected = skillKitKeys.includes(item.key);
+                            return (
+                              <button
+                                key={item.key}
+                                type="button"
+                                onClick={() => handleToggleKitSkill(item.key)}
+                                className={`min-h-[36px] px-2 rounded-lg border text-[11px] font-medium flex items-center justify-between gap-1.5 cursor-pointer transition-colors ${
+                                  selected
+                                    ? 'bg-amber-500/18 border-amber-400/55 text-amber-200'
+                                    : 'bg-white/[0.02] border-white/10 text-white/55 hover:text-white'
+                                }`}
+                              >
+                                <span className="flex items-center gap-1 truncate">
+                                  {selected && <Check size={11} className="text-amber-300 shrink-0" />}
+                                  <span className="truncate">{item.shortLabel}</span>
+                                </span>
+                                <span className="font-mono tabular-nums text-[10px] font-bold shrink-0">
+                                  {item.value}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {skillOptions.map((opt) => {
+                {kitSkillOptions.map((opt) => {
                   const isActive = attackSkillKey === opt.key;
                   return (
                     <button
@@ -235,12 +353,15 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
                     ? `Dur ${weapon.durabilityCurrent}/${weapon.durabilityMax}`
                     : null;
 
+                const thrustType = formatDamageTypeShort(weapon.thrust.type);
+                const swingType = formatDamageTypeShort(weapon.swing.type);
+
                 return (
                   <div
                     key={weapon.id}
                     className="p-3.5 rounded-2xl bg-black/45 border border-amber-500/25 flex flex-col gap-3"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
                       <div className="min-w-0">
                         <h3 className="font-bold text-amber-200 text-sm truncate">
                           {weapon.name}
@@ -264,16 +385,35 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {/* Estocada */}
                       <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3 flex flex-col gap-2.5">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-cyan-300 uppercase tracking-wider">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[11px] text-cyan-300 uppercase tracking-wider">
                             Estocada
                           </span>
-                          <span className="font-mono tabular-nums text-white/90">
-                            {weapon.thrust.damage || '—'} · Prec{' '}
-                            {weapon.thrust.precision >= 0
-                              ? `+${weapon.thrust.precision}`
-                              : weapon.thrust.precision}
+                          <span className="font-mono tabular-nums text-[11px] font-bold text-cyan-200/90">
+                            {weapon.thrust.ap} AP
                           </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5 text-center bg-black/35 rounded-lg p-1.5 border border-white/5">
+                          <div>
+                            <div className="text-[9px] uppercase text-white/40">Dano</div>
+                            <div className="font-mono tabular-nums text-xs font-bold text-white">
+                              {weapon.thrust.damage || '—'}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] uppercase text-white/40">Tipo</div>
+                            <div className="font-mono text-xs font-bold text-cyan-200">
+                              {thrustType}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] uppercase text-white/40">Prec</div>
+                            <div className="font-mono tabular-nums text-xs font-bold text-white">
+                              {weapon.thrust.precision >= 0
+                                ? `+${weapon.thrust.precision}`
+                                : weapon.thrust.precision}
+                            </div>
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <button
@@ -315,16 +455,35 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
 
                       {/* Balanço */}
                       <div className="bg-white/[0.03] border border-white/10 rounded-xl p-3 flex flex-col gap-2.5">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-amber-300 uppercase tracking-wider">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[11px] text-amber-300 uppercase tracking-wider">
                             Balanço
                           </span>
-                          <span className="font-mono tabular-nums text-white/90">
-                            {weapon.swing.damage || '—'} · Prec{' '}
-                            {weapon.swing.precision >= 0
-                              ? `+${weapon.swing.precision}`
-                              : weapon.swing.precision}
+                          <span className="font-mono tabular-nums text-[11px] font-bold text-amber-200/90">
+                            {weapon.swing.ap} AP
                           </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5 text-center bg-black/35 rounded-lg p-1.5 border border-white/5">
+                          <div>
+                            <div className="text-[9px] uppercase text-white/40">Dano</div>
+                            <div className="font-mono tabular-nums text-xs font-bold text-white">
+                              {weapon.swing.damage || '—'}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] uppercase text-white/40">Tipo</div>
+                            <div className="font-mono text-xs font-bold text-amber-200">
+                              {swingType}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[9px] uppercase text-white/40">Prec</div>
+                            <div className="font-mono tabular-nums text-xs font-bold text-white">
+                              {weapon.swing.precision >= 0
+                                ? `+${weapon.swing.precision}`
+                                : weapon.swing.precision}
+                            </div>
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <button

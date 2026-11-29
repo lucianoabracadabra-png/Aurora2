@@ -1176,9 +1176,7 @@ export default function App() {
       const equipamentos = document.getElementById('inv-equipamentos') || document.getElementById('equipamentos');
       const invRiquezas = document.getElementById('inv-riquezas');
       const invMochila = document.getElementById('inv-mochila');
-      const invArmazem = document.getElementById('inv-armazem');
       const habEspeciais = document.getElementById('hab-especiais');
-      const habGrimorio = document.getElementById('hab-grimorio');
 
       if (!identidade || !fisico || !equipamentos || !habEspeciais) return;
 
@@ -1192,13 +1190,7 @@ export default function App() {
 
       if (isNearBottom || scrollPosition >= habEspeciaisTop - 140) {
         setActiveTab('magic');
-        let nextMagicStep = 0;
-        if (isNearBottom || (habGrimorio && scrollPosition >= getDocTop(habGrimorio) - 180)) {
-          nextMagicStep = 1;
-        }
-        setNavSubSteps((prev) =>
-          prev.magic === nextMagicStep ? prev : { ...prev, magic: nextMagicStep }
-        );
+        setNavSubSteps((prev) => (prev.magic === 0 ? prev : { ...prev, magic: 0 }));
       } else if (scrollPosition < fisicoTop) {
         setActiveTab('profile');
         let nextProfileStep = 0;
@@ -1232,9 +1224,7 @@ export default function App() {
       } else {
         setActiveTab('inventory');
         let nextInventoryStep = 0;
-        if (invArmazem && scrollPosition >= getDocTop(invArmazem) - 180) {
-          nextInventoryStep = 3;
-        } else if (invMochila && scrollPosition >= getDocTop(invMochila) - 60) {
+        if (invMochila && scrollPosition >= getDocTop(invMochila) - 60) {
           nextInventoryStep = 2;
         } else if (invRiquezas && scrollPosition >= getDocTop(invRiquezas) - 60) {
           nextInventoryStep = 1;
@@ -1992,6 +1982,7 @@ export default function App() {
           setAuthModalTab('player');
           setIsAuthModalOpen(true);
         }}
+        onLogout={handleLogout}
         characterName={data.identity?.name || ''}
         activeCharUsername={activeChar?.username || ''}
         canEdit={canEditActiveCharacter}

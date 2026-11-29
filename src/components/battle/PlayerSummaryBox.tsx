@@ -140,7 +140,7 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
           {/* Active Combatant Tactical Controls */}
           {controlledEntity ? (
             <div className="flex flex-col gap-3.5">
-              {/* Entity Identity + Health + Undo Header */}
+              {/* Entity Identity + Health Header */}
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
@@ -155,32 +155,17 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onOpenHealthModal(controlledEntity.id)}
-                    className="min-h-[40px] px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/30 text-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                    title="Abrir painel corporal de HP"
-                  >
-                    <Heart size={13} className="text-rose-400" />
-                    <span className="font-mono tabular-nums">
-                      {wounds.totalDamage > 0 ? `${wounds.totalDamage} dano` : 'Ileso'}
-                    </span>
-                  </button>
-
-                  {((controlledEntity.steps && controlledEntity.steps.length > 0) ||
-                    (controlledEntity.history && controlledEntity.history.length > 0)) && (
-                    <button
-                      type="button"
-                      onClick={() => onUndoStep(controlledEntity.id)}
-                      className="min-h-[40px] px-3 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-white/75 hover:text-rose-200 text-xs flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                      title="Desfazer último gasto de AP"
-                    >
-                      <Undo2 size={13} />
-                      <span>Desfazer</span>
-                    </button>
-                  )}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenHealthModal(controlledEntity.id)}
+                  className="min-h-[40px] px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/30 text-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  title="Abrir painel corporal de HP"
+                >
+                  <Heart size={13} className="text-rose-400" />
+                  <span className="font-mono tabular-nums">
+                    {wounds.totalDamage > 0 ? `${wounds.totalDamage} dano` : 'Ileso'}
+                  </span>
+                </button>
               </div>
 
               {/* Defensive Reactions */}
@@ -226,9 +211,23 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
 
               {/* Manual AP Stepper */}
               <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
-                <span className="text-[11px] font-semibold text-white/55">
-                  Gasto Manual de AP (Movimento / Ação)
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-white/55">
+                    Gasto Manual de AP (Movimento / Ação)
+                  </span>
+                  {((controlledEntity.steps && controlledEntity.steps.length > 0) ||
+                    (controlledEntity.history && controlledEntity.history.length > 0)) && (
+                    <button
+                      type="button"
+                      onClick={() => onUndoStep(controlledEntity.id)}
+                      className="min-h-[34px] px-2.5 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-white/75 hover:text-rose-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      title="Desfazer último gasto de AP"
+                    >
+                      <Undo2 size={12} />
+                      <span>Desfazer</span>
+                    </button>
+                  )}
+                </div>
                 <div className="grid grid-cols-5 gap-1.5">
                   {[1, 2, 3, 5].map((ap) => (
                     <button

@@ -36,8 +36,8 @@ Este documento registra os critérios de auditoria técnica, unificação de reg
 
 ### 5. Reusabilidade Estética & Portal Stacking
 - **Verificações**:
-  - `Modal.tsx` renderiza via `createPortal(..., document.body)` com `z-[80]` (acima do `HeaderBar` em `z-40`) e `placement="top"` (`pt-16 sm:pt-20`, `max-h-[calc(100dvh-5.5rem)]`) impedindo cortes pelo menu superior.
-  - `ConfirmModal.tsx` renderiza via portal (`z-[95]`) com alinhamento superior (`pt-20 sm:pt-24`).
+  - `Modal.tsx` renderiza via `createPortal(..., document.body)` com `z-[80]` (acima do `HeaderBar` / barras fixas) e `placement="center"` (`items-center py-4`, `max-h-[90dvh]`) exibindo todos os pop-ups centralizados na tela.
+  - `ConfirmModal.tsx` renderiza via portal (`z-[95]`) centralizado (`items-center justify-center p-4`).
   - Zero overlays `fixed inset-0` inline dentro de `BattleTrackerEnvironment.tsx`, `MiniCharacterSheetModal.tsx` e `InitiativePromptModal.tsx` — todos usam `<Modal>`.
   - `Domains.tsx`, `NaturezaTracker.tsx` e `HealthTracker.tsx` marcam os cards internos com `data-glow-card="true"`, e `smoothScroll.ts` ilumina diretamente esses cards sem criar caixas externas em `#dominios`, `#natureza` e `#hp`.
 
@@ -45,6 +45,13 @@ Este documento registra os critérios de auditoria técnica, unificação de reg
 - **Verificações**:
   - Controles primários interativos nos modais de combate respeitam alvos táteis móveis (`min-h-[44px]` / `min-h-[48px]`).
   - Uso consistente de `tabular-nums`, tema espacial translúcido (`bg-[#06040f]`), e zero chamadas bloqueantes (`window.alert`, `window.open`).
+
+### 7. Navegação, Rolagem, Arsenal V2, Crescimento de Dado & Kit de Perícias
+- **Verificações**:
+  - `BottomNav` exclui `inv-armazem` e `hab-grimorio` dos stops, exibe a barra compacta `[conta] [edit] [Sair]` e restringe `Modo Mestre` exclusivamente ao login mestre.
+  - `DiceRollerModal` exibe dificuldade compacta em linha única (`grid-cols-6`) sem rótulos verbosos nem `(+1d)`.
+  - `diceGrowth.ts` implementa os 100 níveis não-lineares de crescimento de dados e `arsenalCatalogV2.ts` alimenta o catálogo expandido em `InventoryManager` com abas reais, `Local de Uso`, `Todos`/`Padrão`, `WeaponCombatEditor`, `DiceGrowthModal`, duplo-clique para equipar e segurar para editar.
+  - `BattleTrackerEnvironment` + `PlayerSummaryBox` + `PlayerWeaponsBox` posicionam `Desfazer` junto ao bloco de AP manual e oferecem configuração persistente do `Kit de Perícias` para ataques com qualquer perícia da ficha.
 
 ---
 

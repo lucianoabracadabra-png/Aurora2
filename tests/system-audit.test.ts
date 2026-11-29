@@ -121,7 +121,7 @@ test('1.4 MiniCharacterSheetModal usa identity.archetype, abbreviateSkillName3 e
   assert.doesNotMatch(miniSrc, /function short5/);
   assert.match(miniSrc, /onOpenHealthModal/);
   assert.match(miniSrc, /<button[\s\S]*onClick=\{\(\)\s*=>\s*onOpenHealthModal\?\.\(\)\}/);
-  assert.match(miniSrc, /placement="top"/);
+  assert.match(miniSrc, /placement="center"/);
 });
 
 test('1.5 BattleTrackerEnvironment sincroniza HP da Mini Ficha bidirecionalmente com App', () => {
@@ -304,28 +304,42 @@ test('4.1 zero definições duplicadas de saúde padrão, handles ou lookups inl
 });
 
 // ============================================================================
-// 5. REUSABILIDADE ESTÉTICA & PORTAL STACKING (CORREÇÃO DOS MODAIS E BRILHO)
+// 5. REUSABILIDADE ESTÉTICA & PORTAL STACKING (MODAIS CENTRALIZADOS E BRILHO)
 // ============================================================================
-test('5.1 modais do Battle Tracker usam Portal + topo da viewport e zero overlays inline presos em z-0', () => {
+test('5.1 modais pop-up usam Portal centralizado no meio da tela e zero overlays inline soltos', () => {
   const modalSrc = readWorkspaceFile('src/components/ui/Modal.tsx');
   const confirmSrc = readWorkspaceFile('src/components/ui/ConfirmModal.tsx');
   const btSrc = readWorkspaceFile('src/components/BattleTrackerEnvironment.tsx');
   const miniSrc = readWorkspaceFile('src/components/battle/MiniCharacterSheetModal.tsx');
   const initSrc = readWorkspaceFile('src/components/InitiativePromptModal.tsx');
+  const diceSrc = readWorkspaceFile('src/components/DiceRollerModal.tsx');
+  const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
-  // Portal & Stacking acima do HeaderBar (z-40)
+  // Portal & Stacking acima do HeaderBar (z-40) com centralização padrão
   assert.match(modalSrc, /createPortal\(modalContent,\s*document\.body\)/);
   assert.match(modalSrc, /zIndexClass\s*=\s*'z-\[80\]'/);
-  assert.match(modalSrc, /placement\s*=\s*'top'/);
-  assert.match(modalSrc, /items-start pt-5 sm:pt-8 pb-6/);
+  assert.match(modalSrc, /placement\s*=\s*'center'/);
+  assert.match(modalSrc, /'items-center py-4'/);
   assert.match(confirmSrc, /createPortal\(/);
   assert.match(confirmSrc, /z-\[95\]/);
-  assert.match(confirmSrc, /items-start justify-center pt-6 sm:pt-10/);
+  assert.match(confirmSrc, /items-center justify-center p-4/);
 
-  // Zero overlays `fixed inset-0` soltos dentro dos componentes de combate
-  assert.doesNotMatch(btSrc, /fixed inset-0/);
-  assert.doesNotMatch(miniSrc, /fixed inset-0/);
-  assert.doesNotMatch(initSrc, /fixed inset-0/);
+  // Nenhum modal em src/components força placement="top", e componentes com <Modal> não usam fixed inset-0 inline
+  for (const file of [btSrc, miniSrc, initSrc, growthModalSrc]) {
+    assert.doesNotMatch(file, /placement="top"/);
+    assert.doesNotMatch(file, /fixed inset-0/);
+  }
+  for (const portalSrc of [diceSrc, invSrc]) {
+    assert.doesNotMatch(portalSrc, /placement="top"/);
+    assert.match(portalSrc, /createPortal\(/);
+    const fixedLines = portalSrc.match(/className="fixed inset-0[^"]*"/g) || [];
+    assert.ok(fixedLines.length >= 1);
+    for (const line of fixedLines) {
+      assert.match(line, /items-center/);
+      assert.match(line, /justify-center/);
+    }
+  }
 });
 
 test('5.2 brilho de chegada ilumina apenas os cards internos em Domínios, Natureza e Pontos de Vida', () => {
@@ -370,3 +384,109 @@ test('6.1 conformidade com diretrizes táteis e proibição de dialogs bloqueant
   assert.match(initSrc, /min-h-\[48px\]/);
   assert.match(btSrc, /min-h-\[44px\]/);
 });
+
+// ============================================================================
+// 7. MENU INFERIOR, ROLAGEM DE DADOS, ARSENAL V2, DICE GROWTH & BATTLE TRACKER UX
+// ============================================================================
+test('7.1 BottomNav exclui Armazém/Grimório, exibe tira [conta][edit][Sair] e restringe Modo Mestre', () => {
+  const navSrc = readWorkspaceFile('src/components/BottomNav.tsx');
+  const appSrc = readWorkspaceFile('src/App.tsx');
+
+  assert.doesNotMatch(navSrc, /inv-armazem/);
+  assert.doesNotMatch(navSrc, /hab-grimorio/);
+  assert.match(navSrc, /authSession\?\.role === 'gamemaster'/);
+  assert.match(navSrc, /onLogout/);
+  assert.match(navSrc, /Sair/);
+  assert.match(appSrc, /onLogout=\{handleLogout\}/);
+});
+
+test('7.2 DiceRollerModal mantém layout compacto na mesma linha de dificuldade sem verbosidade', () => {
+  const diceSrc = readWorkspaceFile('src/components/DiceRollerModal.tsx');
+
+  assert.match(diceSrc, /grid-cols-6/);
+  assert.match(diceSrc, /Dificuldade/);
+  assert.doesNotMatch(diceSrc, /\(\+1d\)/);
+  assert.doesNotMatch(diceSrc, /Muito Fácil/);
+  assert.doesNotMatch(diceSrc, /Difícil/);
+  assert.doesNotMatch(diceSrc, /tamanho do dado/);
+});
+
+test('7.3 Dice Growth (100 níveis) e catálogo Arsenal V2 integrados ao construtor de PA', async () => {
+  const {
+    DICE_GROWTH_LEVELS,
+    applyDiceGrowthSelection,
+    stepDiceGrowthFormula,
+  } = await import('../src/data/diceGrowth');
+  const { ARSENAL_V2_PRESETS } = await import('../src/data/arsenalCatalogV2');
+  const { EQUIPMENT_CATEGORIES } = await import('../src/utils/inventoryCatalog');
+
+  assert.equal(DICE_GROWTH_LEVELS.length, 100);
+  assert.equal(DICE_GROWTH_LEVELS[0].options[0].dice, '1d4');
+  assert.equal(stepDiceGrowthFormula('1d4', 1), '1d6');
+  assert.equal(stepDiceGrowthFormula('1d10', 1), '2d6');
+  assert.equal(stepDiceGrowthFormula('2d6+2', 1), '2d8+2');
+  assert.equal(applyDiceGrowthSelection('1d8+3', '2d6'), '2d6+3');
+
+  assert.ok(Object.keys(ARSENAL_V2_PRESETS).length > 0);
+  const totalV2Items = Object.values(ARSENAL_V2_PRESETS).reduce(
+    (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+    0
+  );
+  assert.ok(totalV2Items >= 40, 'Catálogo V2 deve fornecer dezenas de modelos pré-configurados');
+
+  const arma1m = EQUIPMENT_CATEGORIES.find((c) => c.key === 'arma_1m');
+  assert.ok(arma1m && arma1m.presetTemplates.length >= 10);
+});
+
+test('7.4 InventoryManager usa abas reais, categoria expansível, Local de Uso, DiceGrowthModal e touch gestures', () => {
+  const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const weaponEditorSrc = readWorkspaceFile('src/components/inventory/WeaponCombatEditor.tsx');
+  const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
+
+  assert.match(invSrc, /showCategoryPicker/);
+  assert.match(invSrc, /Local de Uso/);
+  assert.doesNotMatch(invSrc, /Local de Uso \/ Slots/);
+  assert.match(invSrc, /Padrão/);
+  assert.match(invSrc, /Todos/);
+  assert.match(invSrc, /onDoubleClick=/);
+  assert.match(invSrc, /onPointerDown=/);
+  assert.match(invSrc, /WeaponCombatEditor/);
+  assert.match(invSrc, /DiceGrowthModal/);
+
+  assert.match(weaponEditorSrc, /DamageTypeSwitch/);
+  assert.match(weaponEditorSrc, /Cortante|Cor/);
+  assert.match(growthModalSrc, /Crescimento de Dado/);
+});
+
+test('7.5 Battle Tracker: Desfazer no bloco de AP e Kit de Perícias configurável em Resumo das Armas', async () => {
+  const {
+    DEFAULT_ATTACK_SKILL_KIT,
+    getCharacterSkillCatalog,
+  } = await import('../src/utils/combatTrackerHelpers');
+
+  const char = normalizeCharacterData(initialCharacterData);
+  char.gmModifiers = {
+    Ocultismo: { bonus: 2, condition: 'normal', reason: 'Grimório' },
+  };
+  char.customSkills.artes = [{ id: 'esgrima', name: 'Esgrima Ritual', value: 3 }];
+
+  const catalog = getCharacterSkillCatalog(char);
+  assert.equal(DEFAULT_ATTACK_SKILL_KIT.length, 4);
+  const occult = catalog.find((s) => s.key === 'occultism');
+  const custom = catalog.find((s) => s.label === 'Esgrima Ritual');
+  assert.equal(occult?.value, (char.skills.mental.occultism || 0) + 2);
+  assert.equal(custom?.group, 'Custom');
+  assert.equal(custom?.value, 3);
+
+  const summarySrc = readWorkspaceFile('src/components/battle/PlayerSummaryBox.tsx');
+  const weaponsSrc = readWorkspaceFile('src/components/battle/PlayerWeaponsBox.tsx');
+
+  // Desfazer foi movido para a seção de Gasto Manual de AP
+  assert.match(
+    summarySrc,
+    /Gasto Manual de AP[\s\S]*onUndoStep\(controlledEntity\.id\)[\s\S]*grid grid-cols-5/
+  );
+  assert.match(weaponsSrc, /Configurar Kit/);
+  assert.match(weaponsSrc, /Restaurar Padrão/);
+});
+

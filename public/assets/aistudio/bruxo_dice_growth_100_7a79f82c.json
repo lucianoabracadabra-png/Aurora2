@@ -1,0 +1,2358 @@
+{
+  "name": "Dice Growth",
+  "version": "proposal-100-levels",
+  "levelCount": 100,
+  "rules": {
+    "basis": "maximum",
+    "allowedSides": [
+      6,
+      8,
+      10,
+      12,
+      20
+    ],
+    "initialDice": "1d4",
+    "excludedDiceInOriginal": [
+      "3d8",
+      "5d8",
+      "13d6"
+    ],
+    "mixedDice": false,
+    "sourceLevels": 24,
+    "extrapolation": "Beyond level 24, include every exact multiple of the allowed sides, ordered by ascending maximum; no additional exclusions inferred.",
+    "probabilityUnit": "fraction from 0 to 1",
+    "medianConvention": "central median (midpoint of the two central integers when applicable)"
+  },
+  "levels": [
+    {
+      "level": 1,
+      "max": 4,
+      "options": [
+        {
+          "dice": "1d4",
+          "count": 1,
+          "sides": 4,
+          "min": 1,
+          "mean": 2.5,
+          "median": 2.5,
+          "standardDeviation": 1.11803399,
+          "probabilityOfMax": 0.25
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "max": 6,
+      "options": [
+        {
+          "dice": "1d6",
+          "count": 1,
+          "sides": 6,
+          "min": 1,
+          "mean": 3.5,
+          "median": 3.5,
+          "standardDeviation": 1.70782513,
+          "probabilityOfMax": 0.166666666667
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "max": 8,
+      "options": [
+        {
+          "dice": "1d8",
+          "count": 1,
+          "sides": 8,
+          "min": 1,
+          "mean": 4.5,
+          "median": 4.5,
+          "standardDeviation": 2.29128785,
+          "probabilityOfMax": 0.125
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "max": 10,
+      "options": [
+        {
+          "dice": "1d10",
+          "count": 1,
+          "sides": 10,
+          "min": 1,
+          "mean": 5.5,
+          "median": 5.5,
+          "standardDeviation": 2.87228132,
+          "probabilityOfMax": 0.1
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "max": 12,
+      "options": [
+        {
+          "dice": "2d6",
+          "count": 2,
+          "sides": 6,
+          "min": 2,
+          "mean": 7.0,
+          "median": 7.0,
+          "standardDeviation": 2.41522946,
+          "probabilityOfMax": 0.0277777777778
+        },
+        {
+          "dice": "1d12",
+          "count": 1,
+          "sides": 12,
+          "min": 1,
+          "mean": 6.5,
+          "median": 6.5,
+          "standardDeviation": 3.45205253,
+          "probabilityOfMax": 0.0833333333333
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "max": 16,
+      "options": [
+        {
+          "dice": "2d8",
+          "count": 2,
+          "sides": 8,
+          "min": 2,
+          "mean": 9.0,
+          "median": 9.0,
+          "standardDeviation": 3.24037035,
+          "probabilityOfMax": 0.015625
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "max": 18,
+      "options": [
+        {
+          "dice": "3d6",
+          "count": 3,
+          "sides": 6,
+          "min": 3,
+          "mean": 10.5,
+          "median": 10.5,
+          "standardDeviation": 2.95803989,
+          "probabilityOfMax": 0.00462962962963
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "max": 20,
+      "options": [
+        {
+          "dice": "2d10",
+          "count": 2,
+          "sides": 10,
+          "min": 2,
+          "mean": 11.0,
+          "median": 11.0,
+          "standardDeviation": 4.0620192,
+          "probabilityOfMax": 0.01
+        },
+        {
+          "dice": "1d20",
+          "count": 1,
+          "sides": 20,
+          "min": 1,
+          "mean": 10.5,
+          "median": 10.5,
+          "standardDeviation": 5.7662813,
+          "probabilityOfMax": 0.05
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "max": 24,
+      "options": [
+        {
+          "dice": "4d6",
+          "count": 4,
+          "sides": 6,
+          "min": 4,
+          "mean": 14.0,
+          "median": 14.0,
+          "standardDeviation": 3.41565026,
+          "probabilityOfMax": 0.000771604938272
+        },
+        {
+          "dice": "2d12",
+          "count": 2,
+          "sides": 12,
+          "min": 2,
+          "mean": 13.0,
+          "median": 13.0,
+          "standardDeviation": 4.88193951,
+          "probabilityOfMax": 0.00694444444444
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "max": 30,
+      "options": [
+        {
+          "dice": "5d6",
+          "count": 5,
+          "sides": 6,
+          "min": 5,
+          "mean": 17.5,
+          "median": 17.5,
+          "standardDeviation": 3.81881308,
+          "probabilityOfMax": 0.000128600823045
+        },
+        {
+          "dice": "3d10",
+          "count": 3,
+          "sides": 10,
+          "min": 3,
+          "mean": 16.5,
+          "median": 16.5,
+          "standardDeviation": 4.97493719,
+          "probabilityOfMax": 0.001
+        }
+      ]
+    },
+    {
+      "level": 11,
+      "max": 32,
+      "options": [
+        {
+          "dice": "4d8",
+          "count": 4,
+          "sides": 8,
+          "min": 4,
+          "mean": 18.0,
+          "median": 18.0,
+          "standardDeviation": 4.58257569,
+          "probabilityOfMax": 0.000244140625
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "max": 36,
+      "options": [
+        {
+          "dice": "6d6",
+          "count": 6,
+          "sides": 6,
+          "min": 6,
+          "mean": 21.0,
+          "median": 21.0,
+          "standardDeviation": 4.18330013,
+          "probabilityOfMax": 2.14334705075e-05
+        },
+        {
+          "dice": "3d12",
+          "count": 3,
+          "sides": 12,
+          "min": 3,
+          "mean": 19.5,
+          "median": 19.5,
+          "standardDeviation": 5.97913037,
+          "probabilityOfMax": 0.000578703703704
+        }
+      ]
+    },
+    {
+      "level": 13,
+      "max": 40,
+      "options": [
+        {
+          "dice": "4d10",
+          "count": 4,
+          "sides": 10,
+          "min": 4,
+          "mean": 22.0,
+          "median": 22.0,
+          "standardDeviation": 5.74456265,
+          "probabilityOfMax": 0.0001
+        },
+        {
+          "dice": "2d20",
+          "count": 2,
+          "sides": 20,
+          "min": 2,
+          "mean": 21.0,
+          "median": 21.0,
+          "standardDeviation": 8.15475322,
+          "probabilityOfMax": 0.0025
+        }
+      ]
+    },
+    {
+      "level": 14,
+      "max": 42,
+      "options": [
+        {
+          "dice": "7d6",
+          "count": 7,
+          "sides": 6,
+          "min": 7,
+          "mean": 24.5,
+          "median": 24.5,
+          "standardDeviation": 4.51848057,
+          "probabilityOfMax": 3.57224508459e-06
+        }
+      ]
+    },
+    {
+      "level": 15,
+      "max": 48,
+      "options": [
+        {
+          "dice": "8d6",
+          "count": 8,
+          "sides": 6,
+          "min": 8,
+          "mean": 28.0,
+          "median": 28.0,
+          "standardDeviation": 4.83045892,
+          "probabilityOfMax": 5.95374180765e-07
+        },
+        {
+          "dice": "6d8",
+          "count": 6,
+          "sides": 8,
+          "min": 6,
+          "mean": 27.0,
+          "median": 27.0,
+          "standardDeviation": 5.61248608,
+          "probabilityOfMax": 3.81469726562e-06
+        },
+        {
+          "dice": "4d12",
+          "count": 4,
+          "sides": 12,
+          "min": 4,
+          "mean": 26.0,
+          "median": 26.0,
+          "standardDeviation": 6.90410506,
+          "probabilityOfMax": 4.8225308642e-05
+        }
+      ]
+    },
+    {
+      "level": 16,
+      "max": 50,
+      "options": [
+        {
+          "dice": "5d10",
+          "count": 5,
+          "sides": 10,
+          "min": 5,
+          "mean": 27.5,
+          "median": 27.5,
+          "standardDeviation": 6.42261629,
+          "probabilityOfMax": 1e-05
+        }
+      ]
+    },
+    {
+      "level": 17,
+      "max": 54,
+      "options": [
+        {
+          "dice": "9d6",
+          "count": 9,
+          "sides": 6,
+          "min": 9,
+          "mean": 31.5,
+          "median": 31.5,
+          "standardDeviation": 5.12347538,
+          "probabilityOfMax": 9.92290301275e-08
+        }
+      ]
+    },
+    {
+      "level": 18,
+      "max": 56,
+      "options": [
+        {
+          "dice": "7d8",
+          "count": 7,
+          "sides": 8,
+          "min": 7,
+          "mean": 31.5,
+          "median": 31.5,
+          "standardDeviation": 6.06217783,
+          "probabilityOfMax": 4.76837158203e-07
+        }
+      ]
+    },
+    {
+      "level": 19,
+      "max": 60,
+      "options": [
+        {
+          "dice": "10d6",
+          "count": 10,
+          "sides": 6,
+          "min": 10,
+          "mean": 35.0,
+          "median": 35.0,
+          "standardDeviation": 5.40061725,
+          "probabilityOfMax": 1.65381716879e-08
+        },
+        {
+          "dice": "6d10",
+          "count": 6,
+          "sides": 10,
+          "min": 6,
+          "mean": 33.0,
+          "median": 33.0,
+          "standardDeviation": 7.03562364,
+          "probabilityOfMax": 1e-06
+        },
+        {
+          "dice": "5d12",
+          "count": 5,
+          "sides": 12,
+          "min": 5,
+          "mean": 32.5,
+          "median": 32.5,
+          "standardDeviation": 7.71902412,
+          "probabilityOfMax": 4.01877572016e-06
+        },
+        {
+          "dice": "3d20",
+          "count": 3,
+          "sides": 20,
+          "min": 3,
+          "mean": 31.5,
+          "median": 31.5,
+          "standardDeviation": 9.98749218,
+          "probabilityOfMax": 0.000125
+        }
+      ]
+    },
+    {
+      "level": 20,
+      "max": 64,
+      "options": [
+        {
+          "dice": "8d8",
+          "count": 8,
+          "sides": 8,
+          "min": 8,
+          "mean": 36.0,
+          "median": 36.0,
+          "standardDeviation": 6.4807407,
+          "probabilityOfMax": 5.96046447754e-08
+        }
+      ]
+    },
+    {
+      "level": 21,
+      "max": 66,
+      "options": [
+        {
+          "dice": "11d6",
+          "count": 11,
+          "sides": 6,
+          "min": 11,
+          "mean": 38.5,
+          "median": 38.5,
+          "standardDeviation": 5.66421516,
+          "probabilityOfMax": 2.75636194799e-09
+        }
+      ]
+    },
+    {
+      "level": 22,
+      "max": 70,
+      "options": [
+        {
+          "dice": "7d10",
+          "count": 7,
+          "sides": 10,
+          "min": 7,
+          "mean": 38.5,
+          "median": 38.5,
+          "standardDeviation": 7.59934208,
+          "probabilityOfMax": 1e-07
+        }
+      ]
+    },
+    {
+      "level": 23,
+      "max": 72,
+      "options": [
+        {
+          "dice": "12d6",
+          "count": 12,
+          "sides": 6,
+          "min": 12,
+          "mean": 42.0,
+          "median": 42.0,
+          "standardDeviation": 5.91607978,
+          "probabilityOfMax": 4.59393657998e-10
+        },
+        {
+          "dice": "9d8",
+          "count": 9,
+          "sides": 8,
+          "min": 9,
+          "mean": 40.5,
+          "median": 40.5,
+          "standardDeviation": 6.87386354,
+          "probabilityOfMax": 7.45058059692e-09
+        },
+        {
+          "dice": "6d12",
+          "count": 6,
+          "sides": 12,
+          "min": 6,
+          "mean": 39.0,
+          "median": 39.0,
+          "standardDeviation": 8.45576726,
+          "probabilityOfMax": 3.3489797668e-07
+        }
+      ]
+    },
+    {
+      "level": 24,
+      "max": 80,
+      "options": [
+        {
+          "dice": "10d8",
+          "count": 10,
+          "sides": 8,
+          "min": 10,
+          "mean": 45.0,
+          "median": 45.0,
+          "standardDeviation": 7.24568837,
+          "probabilityOfMax": 9.31322574615e-10
+        },
+        {
+          "dice": "8d10",
+          "count": 8,
+          "sides": 10,
+          "min": 8,
+          "mean": 44.0,
+          "median": 44.0,
+          "standardDeviation": 8.1240384,
+          "probabilityOfMax": 1e-08
+        },
+        {
+          "dice": "4d20",
+          "count": 4,
+          "sides": 20,
+          "min": 4,
+          "mean": 42.0,
+          "median": 42.0,
+          "standardDeviation": 11.53256259,
+          "probabilityOfMax": 6.25e-06
+        }
+      ]
+    },
+    {
+      "level": 25,
+      "max": 84,
+      "options": [
+        {
+          "dice": "14d6",
+          "count": 14,
+          "sides": 6,
+          "min": 14,
+          "mean": 49.0,
+          "median": 49.0,
+          "standardDeviation": 6.3900965,
+          "probabilityOfMax": 1.27609349444e-11
+        },
+        {
+          "dice": "7d12",
+          "count": 7,
+          "sides": 12,
+          "min": 7,
+          "mean": 45.5,
+          "median": 45.5,
+          "standardDeviation": 9.13327251,
+          "probabilityOfMax": 2.79081647234e-08
+        }
+      ]
+    },
+    {
+      "level": 26,
+      "max": 88,
+      "options": [
+        {
+          "dice": "11d8",
+          "count": 11,
+          "sides": 8,
+          "min": 11,
+          "mean": 49.5,
+          "median": 49.5,
+          "standardDeviation": 7.59934208,
+          "probabilityOfMax": 1.16415321827e-10
+        }
+      ]
+    },
+    {
+      "level": 27,
+      "max": 90,
+      "options": [
+        {
+          "dice": "15d6",
+          "count": 15,
+          "sides": 6,
+          "min": 15,
+          "mean": 52.5,
+          "median": 52.5,
+          "standardDeviation": 6.61437828,
+          "probabilityOfMax": 2.12682249073e-12
+        },
+        {
+          "dice": "9d10",
+          "count": 9,
+          "sides": 10,
+          "min": 9,
+          "mean": 49.5,
+          "median": 49.5,
+          "standardDeviation": 8.61684397,
+          "probabilityOfMax": 1e-09
+        }
+      ]
+    },
+    {
+      "level": 28,
+      "max": 96,
+      "options": [
+        {
+          "dice": "16d6",
+          "count": 16,
+          "sides": 6,
+          "min": 16,
+          "mean": 56.0,
+          "median": 56.0,
+          "standardDeviation": 6.83130051,
+          "probabilityOfMax": 3.54470415122e-13
+        },
+        {
+          "dice": "12d8",
+          "count": 12,
+          "sides": 8,
+          "min": 12,
+          "mean": 54.0,
+          "median": 54.0,
+          "standardDeviation": 7.93725393,
+          "probabilityOfMax": 1.45519152284e-11
+        },
+        {
+          "dice": "8d12",
+          "count": 8,
+          "sides": 12,
+          "min": 8,
+          "mean": 52.0,
+          "median": 52.0,
+          "standardDeviation": 9.76387901,
+          "probabilityOfMax": 2.32568039361e-09
+        }
+      ]
+    },
+    {
+      "level": 29,
+      "max": 100,
+      "options": [
+        {
+          "dice": "10d10",
+          "count": 10,
+          "sides": 10,
+          "min": 10,
+          "mean": 55.0,
+          "median": 55.0,
+          "standardDeviation": 9.08295106,
+          "probabilityOfMax": 1e-10
+        },
+        {
+          "dice": "5d20",
+          "count": 5,
+          "sides": 20,
+          "min": 5,
+          "mean": 52.5,
+          "median": 52.5,
+          "standardDeviation": 12.89379696,
+          "probabilityOfMax": 3.125e-07
+        }
+      ]
+    },
+    {
+      "level": 30,
+      "max": 102,
+      "options": [
+        {
+          "dice": "17d6",
+          "count": 17,
+          "sides": 6,
+          "min": 17,
+          "mean": 59.5,
+          "median": 59.5,
+          "standardDeviation": 7.04154339,
+          "probabilityOfMax": 5.90784025203e-14
+        }
+      ]
+    },
+    {
+      "level": 31,
+      "max": 104,
+      "options": [
+        {
+          "dice": "13d8",
+          "count": 13,
+          "sides": 8,
+          "min": 13,
+          "mean": 58.5,
+          "median": 58.5,
+          "standardDeviation": 8.26135582,
+          "probabilityOfMax": 1.81898940355e-12
+        }
+      ]
+    },
+    {
+      "level": 32,
+      "max": 108,
+      "options": [
+        {
+          "dice": "18d6",
+          "count": 18,
+          "sides": 6,
+          "min": 18,
+          "mean": 63.0,
+          "median": 63.0,
+          "standardDeviation": 7.24568837,
+          "probabilityOfMax": 9.84640042005e-15
+        },
+        {
+          "dice": "9d12",
+          "count": 9,
+          "sides": 12,
+          "min": 9,
+          "mean": 58.5,
+          "median": 58.5,
+          "standardDeviation": 10.35615759,
+          "probabilityOfMax": 1.93806699468e-10
+        }
+      ]
+    },
+    {
+      "level": 33,
+      "max": 110,
+      "options": [
+        {
+          "dice": "11d10",
+          "count": 11,
+          "sides": 10,
+          "min": 11,
+          "mean": 60.5,
+          "median": 60.5,
+          "standardDeviation": 9.52627944,
+          "probabilityOfMax": 1e-11
+        }
+      ]
+    },
+    {
+      "level": 34,
+      "max": 112,
+      "options": [
+        {
+          "dice": "14d8",
+          "count": 14,
+          "sides": 8,
+          "min": 14,
+          "mean": 63.0,
+          "median": 63.0,
+          "standardDeviation": 8.5732141,
+          "probabilityOfMax": 2.27373675443e-13
+        }
+      ]
+    },
+    {
+      "level": 35,
+      "max": 114,
+      "options": [
+        {
+          "dice": "19d6",
+          "count": 19,
+          "sides": 6,
+          "min": 19,
+          "mean": 66.5,
+          "median": 66.5,
+          "standardDeviation": 7.44423714,
+          "probabilityOfMax": 1.64106673667e-15
+        }
+      ]
+    },
+    {
+      "level": 36,
+      "max": 120,
+      "options": [
+        {
+          "dice": "20d6",
+          "count": 20,
+          "sides": 6,
+          "min": 20,
+          "mean": 70.0,
+          "median": 70.0,
+          "standardDeviation": 7.63762616,
+          "probabilityOfMax": 2.73511122779e-16
+        },
+        {
+          "dice": "15d8",
+          "count": 15,
+          "sides": 8,
+          "min": 15,
+          "mean": 67.5,
+          "median": 67.5,
+          "standardDeviation": 8.87411967,
+          "probabilityOfMax": 2.84217094304e-14
+        },
+        {
+          "dice": "12d10",
+          "count": 12,
+          "sides": 10,
+          "min": 12,
+          "mean": 66.0,
+          "median": 66.0,
+          "standardDeviation": 9.94987437,
+          "probabilityOfMax": 1e-12
+        },
+        {
+          "dice": "10d12",
+          "count": 10,
+          "sides": 12,
+          "min": 10,
+          "mean": 65.0,
+          "median": 65.0,
+          "standardDeviation": 10.9163486,
+          "probabilityOfMax": 1.6150558289e-11
+        },
+        {
+          "dice": "6d20",
+          "count": 6,
+          "sides": 20,
+          "min": 6,
+          "mean": 63.0,
+          "median": 63.0,
+          "standardDeviation": 14.12444689,
+          "probabilityOfMax": 1.5625e-08
+        }
+      ]
+    },
+    {
+      "level": 37,
+      "max": 126,
+      "options": [
+        {
+          "dice": "21d6",
+          "count": 21,
+          "sides": 6,
+          "min": 21,
+          "mean": 73.5,
+          "median": 73.5,
+          "standardDeviation": 7.82623792,
+          "probabilityOfMax": 4.55851871299e-17
+        }
+      ]
+    },
+    {
+      "level": 38,
+      "max": 128,
+      "options": [
+        {
+          "dice": "16d8",
+          "count": 16,
+          "sides": 8,
+          "min": 16,
+          "mean": 72.0,
+          "median": 72.0,
+          "standardDeviation": 9.16515139,
+          "probabilityOfMax": 3.5527136788e-15
+        }
+      ]
+    },
+    {
+      "level": 39,
+      "max": 130,
+      "options": [
+        {
+          "dice": "13d10",
+          "count": 13,
+          "sides": 10,
+          "min": 13,
+          "mean": 71.5,
+          "median": 71.5,
+          "standardDeviation": 10.35615759,
+          "probabilityOfMax": 1e-13
+        }
+      ]
+    },
+    {
+      "level": 40,
+      "max": 132,
+      "options": [
+        {
+          "dice": "22d6",
+          "count": 22,
+          "sides": 6,
+          "min": 22,
+          "mean": 77.0,
+          "median": 77.0,
+          "standardDeviation": 8.01040989,
+          "probabilityOfMax": 7.59753118831e-18
+        },
+        {
+          "dice": "11d12",
+          "count": 11,
+          "sides": 12,
+          "min": 11,
+          "mean": 71.5,
+          "median": 71.5,
+          "standardDeviation": 11.449163,
+          "probabilityOfMax": 1.34587985742e-12
+        }
+      ]
+    },
+    {
+      "level": 41,
+      "max": 136,
+      "options": [
+        {
+          "dice": "17d8",
+          "count": 17,
+          "sides": 8,
+          "min": 17,
+          "mean": 76.5,
+          "median": 76.5,
+          "standardDeviation": 9.44722181,
+          "probabilityOfMax": 4.4408920985e-16
+        }
+      ]
+    },
+    {
+      "level": 42,
+      "max": 138,
+      "options": [
+        {
+          "dice": "23d6",
+          "count": 23,
+          "sides": 6,
+          "min": 23,
+          "mean": 80.5,
+          "median": 80.5,
+          "standardDeviation": 8.19044158,
+          "probabilityOfMax": 1.26625519805e-18
+        }
+      ]
+    },
+    {
+      "level": 43,
+      "max": 140,
+      "options": [
+        {
+          "dice": "14d10",
+          "count": 14,
+          "sides": 10,
+          "min": 14,
+          "mean": 77.0,
+          "median": 77.0,
+          "standardDeviation": 10.74709263,
+          "probabilityOfMax": 1e-14
+        },
+        {
+          "dice": "7d20",
+          "count": 7,
+          "sides": 20,
+          "min": 7,
+          "mean": 73.5,
+          "median": 73.5,
+          "standardDeviation": 15.2561463,
+          "probabilityOfMax": 7.8125e-10
+        }
+      ]
+    },
+    {
+      "level": 44,
+      "max": 144,
+      "options": [
+        {
+          "dice": "24d6",
+          "count": 24,
+          "sides": 6,
+          "min": 24,
+          "mean": 84.0,
+          "median": 84.0,
+          "standardDeviation": 8.36660027,
+          "probabilityOfMax": 2.11042533009e-19
+        },
+        {
+          "dice": "18d8",
+          "count": 18,
+          "sides": 8,
+          "min": 18,
+          "mean": 81.0,
+          "median": 81.0,
+          "standardDeviation": 9.72111105,
+          "probabilityOfMax": 5.55111512313e-17
+        },
+        {
+          "dice": "12d12",
+          "count": 12,
+          "sides": 12,
+          "min": 12,
+          "mean": 78.0,
+          "median": 78.0,
+          "standardDeviation": 11.95826074,
+          "probabilityOfMax": 1.12156654785e-13
+        }
+      ]
+    },
+    {
+      "level": 45,
+      "max": 150,
+      "options": [
+        {
+          "dice": "25d6",
+          "count": 25,
+          "sides": 6,
+          "min": 25,
+          "mean": 87.5,
+          "median": 87.5,
+          "standardDeviation": 8.53912564,
+          "probabilityOfMax": 3.51737555014e-20
+        },
+        {
+          "dice": "15d10",
+          "count": 15,
+          "sides": 10,
+          "min": 15,
+          "mean": 82.5,
+          "median": 82.5,
+          "standardDeviation": 11.12429773,
+          "probabilityOfMax": 1e-15
+        }
+      ]
+    },
+    {
+      "level": 46,
+      "max": 152,
+      "options": [
+        {
+          "dice": "19d8",
+          "count": 19,
+          "sides": 8,
+          "min": 19,
+          "mean": 85.5,
+          "median": 85.5,
+          "standardDeviation": 9.98749218,
+          "probabilityOfMax": 6.93889390391e-18
+        }
+      ]
+    },
+    {
+      "level": 47,
+      "max": 156,
+      "options": [
+        {
+          "dice": "26d6",
+          "count": 26,
+          "sides": 6,
+          "min": 26,
+          "mean": 91.0,
+          "median": 91.0,
+          "standardDeviation": 8.70823365,
+          "probabilityOfMax": 5.86229258357e-21
+        },
+        {
+          "dice": "13d12",
+          "count": 13,
+          "sides": 12,
+          "min": 13,
+          "mean": 84.5,
+          "median": 84.5,
+          "standardDeviation": 12.4465524,
+          "probabilityOfMax": 9.34638789872e-15
+        }
+      ]
+    },
+    {
+      "level": 48,
+      "max": 160,
+      "options": [
+        {
+          "dice": "20d8",
+          "count": 20,
+          "sides": 8,
+          "min": 20,
+          "mean": 90.0,
+          "median": 90.0,
+          "standardDeviation": 10.24695077,
+          "probabilityOfMax": 8.67361737988e-19
+        },
+        {
+          "dice": "16d10",
+          "count": 16,
+          "sides": 10,
+          "min": 16,
+          "mean": 88.0,
+          "median": 88.0,
+          "standardDeviation": 11.48912529,
+          "probabilityOfMax": 1e-16
+        },
+        {
+          "dice": "8d20",
+          "count": 8,
+          "sides": 20,
+          "min": 8,
+          "mean": 84.0,
+          "median": 84.0,
+          "standardDeviation": 16.30950643,
+          "probabilityOfMax": 3.90625e-11
+        }
+      ]
+    },
+    {
+      "level": 49,
+      "max": 162,
+      "options": [
+        {
+          "dice": "27d6",
+          "count": 27,
+          "sides": 6,
+          "min": 27,
+          "mean": 94.5,
+          "median": 94.5,
+          "standardDeviation": 8.87411967,
+          "probabilityOfMax": 9.77048763929e-22
+        }
+      ]
+    },
+    {
+      "level": 50,
+      "max": 168,
+      "options": [
+        {
+          "dice": "28d6",
+          "count": 28,
+          "sides": 6,
+          "min": 28,
+          "mean": 98.0,
+          "median": 98.0,
+          "standardDeviation": 9.03696114,
+          "probabilityOfMax": 1.62841460655e-22
+        },
+        {
+          "dice": "21d8",
+          "count": 21,
+          "sides": 8,
+          "min": 21,
+          "mean": 94.5,
+          "median": 94.5,
+          "standardDeviation": 10.5,
+          "probabilityOfMax": 1.08420217249e-19
+        },
+        {
+          "dice": "14d12",
+          "count": 14,
+          "sides": 12,
+          "min": 14,
+          "mean": 91.0,
+          "median": 91.0,
+          "standardDeviation": 12.91639785,
+          "probabilityOfMax": 7.78865658226e-16
+        }
+      ]
+    },
+    {
+      "level": 51,
+      "max": 170,
+      "options": [
+        {
+          "dice": "17d10",
+          "count": 17,
+          "sides": 10,
+          "min": 17,
+          "mean": 93.5,
+          "median": 93.5,
+          "standardDeviation": 11.84271928,
+          "probabilityOfMax": 1e-17
+        }
+      ]
+    },
+    {
+      "level": 52,
+      "max": 174,
+      "options": [
+        {
+          "dice": "29d6",
+          "count": 29,
+          "sides": 6,
+          "min": 29,
+          "mean": 101.5,
+          "median": 101.5,
+          "standardDeviation": 9.19691977,
+          "probabilityOfMax": 2.71402434425e-23
+        }
+      ]
+    },
+    {
+      "level": 53,
+      "max": 176,
+      "options": [
+        {
+          "dice": "22d8",
+          "count": 22,
+          "sides": 8,
+          "min": 22,
+          "mean": 99.0,
+          "median": 99.0,
+          "standardDeviation": 10.74709263,
+          "probabilityOfMax": 1.35525271561e-20
+        }
+      ]
+    },
+    {
+      "level": 54,
+      "max": 180,
+      "options": [
+        {
+          "dice": "30d6",
+          "count": 30,
+          "sides": 6,
+          "min": 30,
+          "mean": 105.0,
+          "median": 105.0,
+          "standardDeviation": 9.35414347,
+          "probabilityOfMax": 4.52337390708e-24
+        },
+        {
+          "dice": "18d10",
+          "count": 18,
+          "sides": 10,
+          "min": 18,
+          "mean": 99.0,
+          "median": 99.0,
+          "standardDeviation": 12.18605761,
+          "probabilityOfMax": 1e-18
+        },
+        {
+          "dice": "15d12",
+          "count": 15,
+          "sides": 12,
+          "min": 15,
+          "mean": 97.5,
+          "median": 97.5,
+          "standardDeviation": 13.36974196,
+          "probabilityOfMax": 6.49054715189e-17
+        },
+        {
+          "dice": "9d20",
+          "count": 9,
+          "sides": 20,
+          "min": 9,
+          "mean": 94.5,
+          "median": 94.5,
+          "standardDeviation": 17.29884389,
+          "probabilityOfMax": 1.953125e-12
+        }
+      ]
+    },
+    {
+      "level": 55,
+      "max": 184,
+      "options": [
+        {
+          "dice": "23d8",
+          "count": 23,
+          "sides": 8,
+          "min": 23,
+          "mean": 103.5,
+          "median": 103.5,
+          "standardDeviation": 10.98863049,
+          "probabilityOfMax": 1.69406589451e-21
+        }
+      ]
+    },
+    {
+      "level": 56,
+      "max": 186,
+      "options": [
+        {
+          "dice": "31d6",
+          "count": 31,
+          "sides": 6,
+          "min": 31,
+          "mean": 108.5,
+          "median": 108.5,
+          "standardDeviation": 9.50876788,
+          "probabilityOfMax": 7.53895651179e-25
+        }
+      ]
+    },
+    {
+      "level": 57,
+      "max": 190,
+      "options": [
+        {
+          "dice": "19d10",
+          "count": 19,
+          "sides": 10,
+          "min": 19,
+          "mean": 104.5,
+          "median": 104.5,
+          "standardDeviation": 12.51998403,
+          "probabilityOfMax": 1e-19
+        }
+      ]
+    },
+    {
+      "level": 58,
+      "max": 192,
+      "options": [
+        {
+          "dice": "32d6",
+          "count": 32,
+          "sides": 6,
+          "min": 32,
+          "mean": 112.0,
+          "median": 112.0,
+          "standardDeviation": 9.66091783,
+          "probabilityOfMax": 1.25649275197e-25
+        },
+        {
+          "dice": "24d8",
+          "count": 24,
+          "sides": 8,
+          "min": 24,
+          "mean": 108.0,
+          "median": 108.0,
+          "standardDeviation": 11.22497216,
+          "probabilityOfMax": 2.11758236814e-22
+        },
+        {
+          "dice": "16d12",
+          "count": 16,
+          "sides": 12,
+          "min": 16,
+          "mean": 104.0,
+          "median": 104.0,
+          "standardDeviation": 13.80821012,
+          "probabilityOfMax": 5.40878929324e-18
+        }
+      ]
+    },
+    {
+      "level": 59,
+      "max": 198,
+      "options": [
+        {
+          "dice": "33d6",
+          "count": 33,
+          "sides": 6,
+          "min": 33,
+          "mean": 115.5,
+          "median": 115.5,
+          "standardDeviation": 9.81070844,
+          "probabilityOfMax": 2.09415458661e-26
+        }
+      ]
+    },
+    {
+      "level": 60,
+      "max": 200,
+      "options": [
+        {
+          "dice": "25d8",
+          "count": 25,
+          "sides": 8,
+          "min": 25,
+          "mean": 112.5,
+          "median": 112.5,
+          "standardDeviation": 11.45643924,
+          "probabilityOfMax": 2.64697796017e-23
+        },
+        {
+          "dice": "20d10",
+          "count": 20,
+          "sides": 10,
+          "min": 20,
+          "mean": 110.0,
+          "median": 110.0,
+          "standardDeviation": 12.84523258,
+          "probabilityOfMax": 1e-20
+        },
+        {
+          "dice": "10d20",
+          "count": 10,
+          "sides": 20,
+          "min": 10,
+          "mean": 105.0,
+          "median": 105.0,
+          "standardDeviation": 18.23458253,
+          "probabilityOfMax": 9.765625e-14
+        }
+      ]
+    },
+    {
+      "level": 61,
+      "max": 204,
+      "options": [
+        {
+          "dice": "34d6",
+          "count": 34,
+          "sides": 6,
+          "min": 34,
+          "mean": 119.0,
+          "median": 119.0,
+          "standardDeviation": 9.95824616,
+          "probabilityOfMax": 3.49025764435e-27
+        },
+        {
+          "dice": "17d12",
+          "count": 17,
+          "sides": 12,
+          "min": 17,
+          "mean": 110.5,
+          "median": 110.5,
+          "standardDeviation": 14.2331772,
+          "probabilityOfMax": 4.50732441103e-19
+        }
+      ]
+    },
+    {
+      "level": 62,
+      "max": 208,
+      "options": [
+        {
+          "dice": "26d8",
+          "count": 26,
+          "sides": 8,
+          "min": 26,
+          "mean": 117.0,
+          "median": 117.0,
+          "standardDeviation": 11.68332145,
+          "probabilityOfMax": 3.30872245021e-24
+        }
+      ]
+    },
+    {
+      "level": 63,
+      "max": 210,
+      "options": [
+        {
+          "dice": "35d6",
+          "count": 35,
+          "sides": 6,
+          "min": 35,
+          "mean": 122.5,
+          "median": 122.5,
+          "standardDeviation": 10.10362971,
+          "probabilityOfMax": 5.81709607392e-28
+        },
+        {
+          "dice": "21d10",
+          "count": 21,
+          "sides": 10,
+          "min": 21,
+          "mean": 115.5,
+          "median": 115.5,
+          "standardDeviation": 13.16244658,
+          "probabilityOfMax": 1e-21
+        }
+      ]
+    },
+    {
+      "level": 64,
+      "max": 216,
+      "options": [
+        {
+          "dice": "36d6",
+          "count": 36,
+          "sides": 6,
+          "min": 36,
+          "mean": 126.0,
+          "median": 126.0,
+          "standardDeviation": 10.24695077,
+          "probabilityOfMax": 9.69516012319e-29
+        },
+        {
+          "dice": "27d8",
+          "count": 27,
+          "sides": 8,
+          "min": 27,
+          "mean": 121.5,
+          "median": 121.5,
+          "standardDeviation": 11.9058809,
+          "probabilityOfMax": 4.13590306277e-25
+        },
+        {
+          "dice": "18d12",
+          "count": 18,
+          "sides": 12,
+          "min": 18,
+          "mean": 117.0,
+          "median": 117.0,
+          "standardDeviation": 14.64581852,
+          "probabilityOfMax": 3.75610367586e-20
+        }
+      ]
+    },
+    {
+      "level": 65,
+      "max": 220,
+      "options": [
+        {
+          "dice": "22d10",
+          "count": 22,
+          "sides": 10,
+          "min": 22,
+          "mean": 121.0,
+          "median": 121.0,
+          "standardDeviation": 13.47219359,
+          "probabilityOfMax": 1e-22
+        },
+        {
+          "dice": "11d20",
+          "count": 11,
+          "sides": 20,
+          "min": 11,
+          "mean": 115.5,
+          "median": 115.5,
+          "standardDeviation": 19.1245915,
+          "probabilityOfMax": 4.8828125e-15
+        }
+      ]
+    },
+    {
+      "level": 66,
+      "max": 222,
+      "options": [
+        {
+          "dice": "37d6",
+          "count": 37,
+          "sides": 6,
+          "min": 37,
+          "mean": 129.5,
+          "median": 129.5,
+          "standardDeviation": 10.38829469,
+          "probabilityOfMax": 1.61586002053e-29
+        }
+      ]
+    },
+    {
+      "level": 67,
+      "max": 224,
+      "options": [
+        {
+          "dice": "28d8",
+          "count": 28,
+          "sides": 8,
+          "min": 28,
+          "mean": 126.0,
+          "median": 126.0,
+          "standardDeviation": 12.12435565,
+          "probabilityOfMax": 5.16987882846e-26
+        }
+      ]
+    },
+    {
+      "level": 68,
+      "max": 228,
+      "options": [
+        {
+          "dice": "38d6",
+          "count": 38,
+          "sides": 6,
+          "min": 38,
+          "mean": 133.0,
+          "median": 133.0,
+          "standardDeviation": 10.52774113,
+          "probabilityOfMax": 2.69310003422e-30
+        },
+        {
+          "dice": "19d12",
+          "count": 19,
+          "sides": 12,
+          "min": 19,
+          "mean": 123.5,
+          "median": 123.5,
+          "standardDeviation": 15.04714812,
+          "probabilityOfMax": 3.13008639655e-21
+        }
+      ]
+    },
+    {
+      "level": 69,
+      "max": 230,
+      "options": [
+        {
+          "dice": "23d10",
+          "count": 23,
+          "sides": 10,
+          "min": 23,
+          "mean": 126.5,
+          "median": 126.5,
+          "standardDeviation": 13.77497731,
+          "probabilityOfMax": 1e-23
+        }
+      ]
+    },
+    {
+      "level": 70,
+      "max": 232,
+      "options": [
+        {
+          "dice": "29d8",
+          "count": 29,
+          "sides": 8,
+          "min": 29,
+          "mean": 130.5,
+          "median": 130.5,
+          "standardDeviation": 12.33896268,
+          "probabilityOfMax": 6.46234853557e-27
+        }
+      ]
+    },
+    {
+      "level": 71,
+      "max": 234,
+      "options": [
+        {
+          "dice": "39d6",
+          "count": 39,
+          "sides": 6,
+          "min": 39,
+          "mean": 136.5,
+          "median": 136.5,
+          "standardDeviation": 10.6653645,
+          "probabilityOfMax": 4.48850005703e-31
+        }
+      ]
+    },
+    {
+      "level": 72,
+      "max": 240,
+      "options": [
+        {
+          "dice": "40d6",
+          "count": 40,
+          "sides": 6,
+          "min": 40,
+          "mean": 140.0,
+          "median": 140.0,
+          "standardDeviation": 10.8012345,
+          "probabilityOfMax": 7.48083342839e-32
+        },
+        {
+          "dice": "30d8",
+          "count": 30,
+          "sides": 8,
+          "min": 30,
+          "mean": 135.0,
+          "median": 135.0,
+          "standardDeviation": 12.5499004,
+          "probabilityOfMax": 8.07793566946e-28
+        },
+        {
+          "dice": "24d10",
+          "count": 24,
+          "sides": 10,
+          "min": 24,
+          "mean": 132.0,
+          "median": 132.0,
+          "standardDeviation": 14.07124728,
+          "probabilityOfMax": 1e-24
+        },
+        {
+          "dice": "20d12",
+          "count": 20,
+          "sides": 12,
+          "min": 20,
+          "mean": 130.0,
+          "median": 130.0,
+          "standardDeviation": 15.43804824,
+          "probabilityOfMax": 2.60840533046e-22
+        },
+        {
+          "dice": "12d20",
+          "count": 12,
+          "sides": 20,
+          "min": 12,
+          "mean": 126.0,
+          "median": 126.0,
+          "standardDeviation": 19.97498436,
+          "probabilityOfMax": 2.44140625e-16
+        }
+      ]
+    },
+    {
+      "level": 73,
+      "max": 246,
+      "options": [
+        {
+          "dice": "41d6",
+          "count": 41,
+          "sides": 6,
+          "min": 41,
+          "mean": 143.5,
+          "median": 143.5,
+          "standardDeviation": 10.93541647,
+          "probabilityOfMax": 1.2468055714e-32
+        }
+      ]
+    },
+    {
+      "level": 74,
+      "max": 248,
+      "options": [
+        {
+          "dice": "31d8",
+          "count": 31,
+          "sides": 8,
+          "min": 31,
+          "mean": 139.5,
+          "median": 139.5,
+          "standardDeviation": 12.75735082,
+          "probabilityOfMax": 1.00974195868e-28
+        }
+      ]
+    },
+    {
+      "level": 75,
+      "max": 250,
+      "options": [
+        {
+          "dice": "25d10",
+          "count": 25,
+          "sides": 10,
+          "min": 25,
+          "mean": 137.5,
+          "median": 137.5,
+          "standardDeviation": 14.36140662,
+          "probabilityOfMax": 1e-25
+        }
+      ]
+    },
+    {
+      "level": 76,
+      "max": 252,
+      "options": [
+        {
+          "dice": "42d6",
+          "count": 42,
+          "sides": 6,
+          "min": 42,
+          "mean": 147.0,
+          "median": 147.0,
+          "standardDeviation": 11.06797181,
+          "probabilityOfMax": 2.07800928566e-33
+        },
+        {
+          "dice": "21d12",
+          "count": 21,
+          "sides": 12,
+          "min": 21,
+          "mean": 136.5,
+          "median": 136.5,
+          "standardDeviation": 15.81929202,
+          "probabilityOfMax": 2.17367110872e-23
+        }
+      ]
+    },
+    {
+      "level": 77,
+      "max": 256,
+      "options": [
+        {
+          "dice": "32d8",
+          "count": 32,
+          "sides": 8,
+          "min": 32,
+          "mean": 144.0,
+          "median": 144.0,
+          "standardDeviation": 12.9614814,
+          "probabilityOfMax": 1.26217744835e-29
+        }
+      ]
+    },
+    {
+      "level": 78,
+      "max": 258,
+      "options": [
+        {
+          "dice": "43d6",
+          "count": 43,
+          "sides": 6,
+          "min": 43,
+          "mean": 150.5,
+          "median": 150.5,
+          "standardDeviation": 11.19895828,
+          "probabilityOfMax": 3.46334880944e-34
+        }
+      ]
+    },
+    {
+      "level": 79,
+      "max": 260,
+      "options": [
+        {
+          "dice": "26d10",
+          "count": 26,
+          "sides": 10,
+          "min": 26,
+          "mean": 143.0,
+          "median": 143.0,
+          "standardDeviation": 14.64581852,
+          "probabilityOfMax": 1e-26
+        },
+        {
+          "dice": "13d20",
+          "count": 13,
+          "sides": 20,
+          "min": 13,
+          "mean": 136.5,
+          "median": 136.5,
+          "standardDeviation": 20.79062289,
+          "probabilityOfMax": 1.220703125e-17
+        }
+      ]
+    },
+    {
+      "level": 80,
+      "max": 264,
+      "options": [
+        {
+          "dice": "44d6",
+          "count": 44,
+          "sides": 6,
+          "min": 44,
+          "mean": 154.0,
+          "median": 154.0,
+          "standardDeviation": 11.32843031,
+          "probabilityOfMax": 5.77224801573e-35
+        },
+        {
+          "dice": "33d8",
+          "count": 33,
+          "sides": 8,
+          "min": 33,
+          "mean": 148.5,
+          "median": 148.5,
+          "standardDeviation": 13.16244658,
+          "probabilityOfMax": 1.57772181044e-30
+        },
+        {
+          "dice": "22d12",
+          "count": 22,
+          "sides": 12,
+          "min": 22,
+          "mean": 143.0,
+          "median": 143.0,
+          "standardDeviation": 16.19156159,
+          "probabilityOfMax": 1.8113925906e-24
+        }
+      ]
+    },
+    {
+      "level": 81,
+      "max": 270,
+      "options": [
+        {
+          "dice": "45d6",
+          "count": 45,
+          "sides": 6,
+          "min": 45,
+          "mean": 157.5,
+          "median": 157.5,
+          "standardDeviation": 11.45643924,
+          "probabilityOfMax": 9.62041335955e-36
+        },
+        {
+          "dice": "27d10",
+          "count": 27,
+          "sides": 10,
+          "min": 27,
+          "mean": 148.5,
+          "median": 148.5,
+          "standardDeviation": 14.92481156,
+          "probabilityOfMax": 1e-27
+        }
+      ]
+    },
+    {
+      "level": 82,
+      "max": 272,
+      "options": [
+        {
+          "dice": "34d8",
+          "count": 34,
+          "sides": 8,
+          "min": 34,
+          "mean": 153.0,
+          "median": 153.0,
+          "standardDeviation": 13.36038922,
+          "probabilityOfMax": 1.97215226305e-31
+        }
+      ]
+    },
+    {
+      "level": 83,
+      "max": 276,
+      "options": [
+        {
+          "dice": "46d6",
+          "count": 46,
+          "sides": 6,
+          "min": 46,
+          "mean": 161.0,
+          "median": 161.0,
+          "standardDeviation": 11.58303357,
+          "probabilityOfMax": 1.60340222659e-36
+        },
+        {
+          "dice": "23d12",
+          "count": 23,
+          "sides": 12,
+          "min": 23,
+          "mean": 149.5,
+          "median": 149.5,
+          "standardDeviation": 16.55546234,
+          "probabilityOfMax": 1.5094938255e-25
+        }
+      ]
+    },
+    {
+      "level": 84,
+      "max": 280,
+      "options": [
+        {
+          "dice": "35d8",
+          "count": 35,
+          "sides": 8,
+          "min": 35,
+          "mean": 157.5,
+          "median": 157.5,
+          "standardDeviation": 13.55544171,
+          "probabilityOfMax": 2.46519032882e-32
+        },
+        {
+          "dice": "28d10",
+          "count": 28,
+          "sides": 10,
+          "min": 28,
+          "mean": 154.0,
+          "median": 154.0,
+          "standardDeviation": 15.19868415,
+          "probabilityOfMax": 1e-28
+        },
+        {
+          "dice": "14d20",
+          "count": 14,
+          "sides": 20,
+          "min": 14,
+          "mean": 147.0,
+          "median": 147.0,
+          "standardDeviation": 21.57544901,
+          "probabilityOfMax": 6.103515625e-19
+        }
+      ]
+    },
+    {
+      "level": 85,
+      "max": 282,
+      "options": [
+        {
+          "dice": "47d6",
+          "count": 47,
+          "sides": 6,
+          "min": 47,
+          "mean": 164.5,
+          "median": 164.5,
+          "standardDeviation": 11.70825919,
+          "probabilityOfMax": 2.67233704432e-37
+        }
+      ]
+    },
+    {
+      "level": 86,
+      "max": 288,
+      "options": [
+        {
+          "dice": "48d6",
+          "count": 48,
+          "sides": 6,
+          "min": 48,
+          "mean": 168.0,
+          "median": 168.0,
+          "standardDeviation": 11.83215957,
+          "probabilityOfMax": 4.45389507387e-38
+        },
+        {
+          "dice": "36d8",
+          "count": 36,
+          "sides": 8,
+          "min": 36,
+          "mean": 162.0,
+          "median": 162.0,
+          "standardDeviation": 13.74772708,
+          "probabilityOfMax": 3.08148791102e-33
+        },
+        {
+          "dice": "24d12",
+          "count": 24,
+          "sides": 12,
+          "min": 24,
+          "mean": 156.0,
+          "median": 156.0,
+          "standardDeviation": 16.91153453,
+          "probabilityOfMax": 1.25791152125e-26
+        }
+      ]
+    },
+    {
+      "level": 87,
+      "max": 290,
+      "options": [
+        {
+          "dice": "29d10",
+          "count": 29,
+          "sides": 10,
+          "min": 29,
+          "mean": 159.5,
+          "median": 159.5,
+          "standardDeviation": 15.4677083,
+          "probabilityOfMax": 1e-29
+        }
+      ]
+    },
+    {
+      "level": 88,
+      "max": 294,
+      "options": [
+        {
+          "dice": "49d6",
+          "count": 49,
+          "sides": 6,
+          "min": 49,
+          "mean": 171.5,
+          "median": 171.5,
+          "standardDeviation": 11.95477589,
+          "probabilityOfMax": 7.42315845645e-39
+        }
+      ]
+    },
+    {
+      "level": 89,
+      "max": 296,
+      "options": [
+        {
+          "dice": "37d8",
+          "count": 37,
+          "sides": 8,
+          "min": 37,
+          "mean": 166.5,
+          "median": 166.5,
+          "standardDeviation": 13.93735986,
+          "probabilityOfMax": 3.85185988877e-34
+        }
+      ]
+    },
+    {
+      "level": 90,
+      "max": 300,
+      "options": [
+        {
+          "dice": "50d6",
+          "count": 50,
+          "sides": 6,
+          "min": 50,
+          "mean": 175.0,
+          "median": 175.0,
+          "standardDeviation": 12.07614729,
+          "probabilityOfMax": 1.23719307607e-39
+        },
+        {
+          "dice": "30d10",
+          "count": 30,
+          "sides": 10,
+          "min": 30,
+          "mean": 165.0,
+          "median": 165.0,
+          "standardDeviation": 15.73213272,
+          "probabilityOfMax": 1e-30
+        },
+        {
+          "dice": "25d12",
+          "count": 25,
+          "sides": 12,
+          "min": 25,
+          "mean": 162.5,
+          "median": 162.5,
+          "standardDeviation": 17.26026265,
+          "probabilityOfMax": 1.04825960104e-27
+        },
+        {
+          "dice": "15d20",
+          "count": 15,
+          "sides": 20,
+          "min": 15,
+          "mean": 157.5,
+          "median": 157.5,
+          "standardDeviation": 22.33271143,
+          "probabilityOfMax": 3.0517578125e-20
+        }
+      ]
+    },
+    {
+      "level": 91,
+      "max": 304,
+      "options": [
+        {
+          "dice": "38d8",
+          "count": 38,
+          "sides": 8,
+          "min": 38,
+          "mean": 171.0,
+          "median": 171.0,
+          "standardDeviation": 14.12444689,
+          "probabilityOfMax": 4.81482486097e-35
+        }
+      ]
+    },
+    {
+      "level": 92,
+      "max": 306,
+      "options": [
+        {
+          "dice": "51d6",
+          "count": 51,
+          "sides": 6,
+          "min": 51,
+          "mean": 178.5,
+          "median": 178.5,
+          "standardDeviation": 12.19631092,
+          "probabilityOfMax": 2.06198846012e-40
+        }
+      ]
+    },
+    {
+      "level": 93,
+      "max": 310,
+      "options": [
+        {
+          "dice": "31d10",
+          "count": 31,
+          "sides": 10,
+          "min": 31,
+          "mean": 170.5,
+          "median": 170.5,
+          "standardDeviation": 15.99218559,
+          "probabilityOfMax": 1e-31
+        }
+      ]
+    },
+    {
+      "level": 94,
+      "max": 312,
+      "options": [
+        {
+          "dice": "52d6",
+          "count": 52,
+          "sides": 6,
+          "min": 52,
+          "mean": 182.0,
+          "median": 182.0,
+          "standardDeviation": 12.31530213,
+          "probabilityOfMax": 3.43664743354e-41
+        },
+        {
+          "dice": "39d8",
+          "count": 39,
+          "sides": 8,
+          "min": 39,
+          "mean": 175.5,
+          "median": 175.5,
+          "standardDeviation": 14.30908802,
+          "probabilityOfMax": 6.01853107621e-36
+        },
+        {
+          "dice": "26d12",
+          "count": 26,
+          "sides": 12,
+          "min": 26,
+          "mean": 169.0,
+          "median": 169.0,
+          "standardDeviation": 17.60208321,
+          "probabilityOfMax": 8.73549667533e-29
+        }
+      ]
+    },
+    {
+      "level": 95,
+      "max": 318,
+      "options": [
+        {
+          "dice": "53d6",
+          "count": 53,
+          "sides": 6,
+          "min": 53,
+          "mean": 185.5,
+          "median": 185.5,
+          "standardDeviation": 12.4331546,
+          "probabilityOfMax": 5.72774572257e-42
+        }
+      ]
+    },
+    {
+      "level": 96,
+      "max": 320,
+      "options": [
+        {
+          "dice": "40d8",
+          "count": 40,
+          "sides": 8,
+          "min": 40,
+          "mean": 180.0,
+          "median": 180.0,
+          "standardDeviation": 14.49137675,
+          "probabilityOfMax": 7.52316384526e-37
+        },
+        {
+          "dice": "32d10",
+          "count": 32,
+          "sides": 10,
+          "min": 32,
+          "mean": 176.0,
+          "median": 176.0,
+          "standardDeviation": 16.24807681,
+          "probabilityOfMax": 1e-32
+        },
+        {
+          "dice": "16d20",
+          "count": 16,
+          "sides": 20,
+          "min": 16,
+          "mean": 168.0,
+          "median": 168.0,
+          "standardDeviation": 23.06512519,
+          "probabilityOfMax": 1.52587890625e-21
+        }
+      ]
+    },
+    {
+      "level": 97,
+      "max": 324,
+      "options": [
+        {
+          "dice": "54d6",
+          "count": 54,
+          "sides": 6,
+          "min": 54,
+          "mean": 189.0,
+          "median": 189.0,
+          "standardDeviation": 12.5499004,
+          "probabilityOfMax": 9.54624287094e-43
+        },
+        {
+          "dice": "27d12",
+          "count": 27,
+          "sides": 12,
+          "min": 27,
+          "mean": 175.5,
+          "median": 175.5,
+          "standardDeviation": 17.93739111,
+          "probabilityOfMax": 7.27958056278e-30
+        }
+      ]
+    },
+    {
+      "level": 98,
+      "max": 328,
+      "options": [
+        {
+          "dice": "41d8",
+          "count": 41,
+          "sides": 8,
+          "min": 41,
+          "mean": 184.5,
+          "median": 184.5,
+          "standardDeviation": 14.67140075,
+          "probabilityOfMax": 9.40395480658e-38
+        }
+      ]
+    },
+    {
+      "level": 99,
+      "max": 330,
+      "options": [
+        {
+          "dice": "55d6",
+          "count": 55,
+          "sides": 6,
+          "min": 55,
+          "mean": 192.5,
+          "median": 192.5,
+          "standardDeviation": 12.66557013,
+          "probabilityOfMax": 1.59104047849e-43
+        },
+        {
+          "dice": "33d10",
+          "count": 33,
+          "sides": 10,
+          "min": 33,
+          "mean": 181.5,
+          "median": 181.5,
+          "standardDeviation": 16.5,
+          "probabilityOfMax": 1e-33
+        }
+      ]
+    },
+    {
+      "level": 100,
+      "max": 336,
+      "options": [
+        {
+          "dice": "56d6",
+          "count": 56,
+          "sides": 6,
+          "min": 56,
+          "mean": 196.0,
+          "median": 196.0,
+          "standardDeviation": 12.78019301,
+          "probabilityOfMax": 2.65173413082e-44
+        },
+        {
+          "dice": "42d8",
+          "count": 42,
+          "sides": 8,
+          "min": 42,
+          "mean": 189.0,
+          "median": 189.0,
+          "standardDeviation": 14.8492424,
+          "probabilityOfMax": 1.17549435082e-38
+        },
+        {
+          "dice": "28d12",
+          "count": 28,
+          "sides": 12,
+          "min": 28,
+          "mean": 182.0,
+          "median": 182.0,
+          "standardDeviation": 18.26654501,
+          "probabilityOfMax": 6.06631713565e-31
+        }
+      ]
+    }
+  ]
+}

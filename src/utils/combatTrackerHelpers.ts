@@ -243,6 +243,121 @@ export function getWeaponDefaultSkill(
   return 'melee';
 }
 
+export const DEFAULT_ATTACK_SKILL_KIT = [
+  'melee',
+  'combat',
+  'marksmanship',
+  'brawl',
+] as const;
+
+export type SkillCatalogGroup = 'Físicas' | 'Mentais' | 'Sociais' | 'Custom';
+
+export interface SkillCatalogOption {
+  key: string;
+  label: string;
+  shortLabel: string;
+  group: SkillCatalogGroup;
+  value: number;
+}
+
+const PHYSICAL_SKILL_ENTRIES: ReadonlyArray<{ key: keyof NonNullable<CharacterData['skills']>['physical']; label: string; shortLabel?: string }> = [
+  { key: 'melee', label: 'Armas Brancas', shortLabel: 'Brancas' },
+  { key: 'athletics', label: 'Atletismo' },
+  { key: 'brawl', label: 'Briga' },
+  { key: 'combat', label: 'Combate' },
+  { key: 'driving', label: 'Condução' },
+  { key: 'stealth', label: 'Furtividade' },
+  { key: 'marksmanship', label: 'Pontaria' },
+  { key: 'alertness', label: 'Prontidão' },
+];
+
+const MENTAL_SKILL_ENTRIES: ReadonlyArray<{ key: keyof NonNullable<CharacterData['skills']>['mental']; label: string }> = [
+  { key: 'academics', label: 'Acadêmicos' },
+  { key: 'intuition', label: 'Intuição' },
+  { key: 'investigation', label: 'Investigação' },
+  { key: 'mechanisms', label: 'Mecanismos' },
+  { key: 'medicine', label: 'Medicina' },
+  { key: 'occultism', label: 'Ocultismo' },
+  { key: 'security', label: 'Segurança' },
+  { key: 'survival', label: 'Sobrevivência' },
+];
+
+const SOCIAL_SKILL_ENTRIES: ReadonlyArray<{ key: keyof NonNullable<CharacterData['skills']>['social']; label: string }> = [
+  { key: 'taming', label: 'Adestramento' },
+  { key: 'etiquette', label: 'Etiqueta' },
+  { key: 'intimidation', label: 'Intimidação' },
+  { key: 'leadership', label: 'Liderança' },
+  { key: 'performance', label: 'Performance' },
+  { key: 'persuasion', label: 'Persuasão' },
+  { key: 'sagacity', label: 'Sagacidade' },
+  { key: 'traditions', label: 'Tradições' },
+];
+
+export function getCharacterSkillCatalog(data?: CharacterData): SkillCatalogOption[] {
+  const mods = data?.gmModifiers;
+  const catalog: SkillCatalogOption[] = [];
+
+  for (const entry of PHYSICAL_SKILL_ENTRIES) {
+    catalog.push({
+      key: entry.key,
+      label: entry.label,
+      shortLabel: entry.shortLabel || entry.label,
+      group: 'Físicas',
+      value: getEffectiveStatValue(data?.skills?.physical?.[entry.key], entry.label, mods, 0),
+    });
+  }
+
+  for (const entry of MENTAL_SKILL_ENTRIES) {
+    catalog.push({
+      key: entry.key,
+      label: entry.label,
+      shortLabel: entry.label,
+      group: 'Mentais',
+      value: getEffectiveStatValue(data?.skills?.mental?.[entry.key], entry.label, mods, 0),
+    });
+  }
+
+  for (const entry of SOCIAL_SKILL_ENTRIES) {
+    catalog.push({
+      key: entry.key,
+      label: entry.label,
+      shortLabel: entry.label,
+      group: 'Sociais',
+      value: getEffectiveStatValue(data?.skills?.social?.[entry.key], entry.label, mods, 0),
+    });
+  }
+
+  const customGroups = [
+    data?.customSkills?.treinamentos || [],
+    data?.customSkills?.ciencias || [],
+    data?.customSkills?.artes || [],
+  ];
+  for (const list of customGroups) {
+    for (const item of list) {
+      const name = (item.name || '').trim();
+      if (!name) continue;
+      const customKey = `custom:${item.id || normalizeEntityHandle(name)}`;
+      catalog.push({
+        key: customKey,
+        label: name,
+        shortLabel: name,
+        group: 'Custom',
+        value: getEffectiveStatValue(item.value, name, mods, 0),
+      });
+    }
+  }
+
+  return catalog;
+}
+
+export function formatDamageTypeShort(rawType?: string): string {
+  const norm = (rawType || '').toLowerCase().trim();
+  if (norm === 'cor' || norm === 'cortante') return 'Cor';
+  if (norm === 'per' || norm === 'perfurante') return 'Per';
+  if (norm === 'esm' || norm === 'esmagamento' || norm === 'contundente') return 'Esm';
+  return norm ? norm.slice(0, 3).toUpperCase() : '—';
+}
+
 export function createInitiativePrompt(
   requestedBy: string,
   note?: string

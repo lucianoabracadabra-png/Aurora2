@@ -31,6 +31,7 @@ import {
   Hammer,
   Shuffle,
   Image as ImageIcon,
+  ChevronDown,
 } from 'lucide-react';
 import { 
   Inventory, 
@@ -105,6 +106,8 @@ import { CurrencyMoveModal, CurrencyHistoryModal } from './inventory/CurrencyMod
 import { ItemCustomValuesEditor } from './inventory/ItemCustomValuesEditor';
 import { StorageLocationModal, WarehouseModal } from './inventory/WarehouseModals';
 import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
+import { DiceGrowthModal } from './inventory/DiceGrowthModal';
+import { DamageTypeSwitch, WeaponCombatEditor } from './inventory/WeaponCombatEditor';
 
 export type { AnyItem, SlotGroup, SlotDefinition, EquipmentCategoryKey, EquipmentCategoryConfig };
 export {
@@ -231,6 +234,9 @@ export const InventoryManager: React.FC<Props> = ({
 
   // Modal de Adicionar Novo Item (Ponto Zero V2 = 3★ Comum, 0 PA)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [createActiveTab, setCreateActiveTab] = useState<'base' | 'stats' | 'quality' | 'notes'>('base');
+  const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const [presetSearchQuery, setPresetSearchQuery] = useState('');
   const [newCategory, setNewCategory] = useState<'general' | 'weapon' | 'armor' | 'projectile' | 'accessory'>('general');
   const [newGeneralItemType, setNewGeneralItemType] = useState<GeneralItem['itemType']>('supply');
   const [newItemName, setNewItemName] = useState('');
@@ -284,7 +290,19 @@ export const InventoryManager: React.FC<Props> = ({
 
   // Modal de Edição de Item Existente
   const [editingItem, setEditingItem] = useState<AnyItem | null>(null);
+  const [editActiveTab, setEditActiveTab] = useState<'base' | 'stats' | 'quality' | 'notes'>('base');
   const [showAllEditSlots, setShowAllEditSlots] = useState(false);
+
+  // Modal de Crescimento de Dado (Crescimento não-linear 1–100)
+  const [diceGrowthTarget, setDiceGrowthTarget] = useState<{
+    mode: 'create' | 'edit';
+    field: 'swing' | 'thrust' | 'proj';
+  } | null>(null);
+
+  // Refs para Clique Longo (abrir edição) vs Clique Duplo (equipar/retirar) na Mochila
+  const bagLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bagLongPressOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const bagLongPressTriggeredIdRef = useRef<string | null>(null);
 
   // Modal Dedicado de Configuração de Imagem do Item (Upload ou Link)
   const [itemImageModalTarget, setItemImageModalTarget] = useState<null | 'create' | 'edit'>(null);
@@ -960,8 +978,53 @@ export const InventoryManager: React.FC<Props> = ({
     return () => window.removeEventListener('touchstart', handleTouch);
   }, []);
 
+  const openCreateItemModal = () => {
+    setCreateActiveTab('base');
+    setShowCategoryPicker(false);
+    setPresetSearchQuery('');
+    setIsAddModalOpen(true);
+  };
+
+  const openEditItemModal = (item: AnyItem) => {
+    setShowAllEditSlots(false);
+    setEditActiveTab('base');
+    setEditingItem({ ...item, name: cleanItemTitle(item.name) });
+  };
+
+  const clearBagLongPress = () => {
+    if (bagLongPressTimerRef.current) {
+      clearTimeout(bagLongPressTimerRef.current);
+      bagLongPressTimerRef.current = null;
+    }
+    bagLongPressOriginRef.current = null;
+  };
+
+  const startBagLongPress = (item: AnyItem, e: React.PointerEvent) => {
+    if (readonly) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    clearBagLongPress();
+    bagLongPressOriginRef.current = { x: e.clientX, y: e.clientY };
+    bagLongPressTimerRef.current = setTimeout(() => {
+      bagLongPressTimerRef.current = null;
+      bagLongPressTriggeredIdRef.current = item.id;
+      setHoveredTooltip(null);
+      openEditItemModal(item);
+    }, 450);
+  };
+
+  const moveBagLongPress = (e: React.PointerEvent) => {
+    if (!bagLongPressOriginRef.current || !bagLongPressTimerRef.current) return;
+    const dx = e.clientX - bagLongPressOriginRef.current.x;
+    const dy = e.clientY - bagLongPressOriginRef.current.y;
+    if (dx * dx + dy * dy > 64) {
+      clearBagLongPress();
+    }
+  };
+
   const handleSelectEquipCategory = (catKey: EquipmentCategoryKey) => {
     setSelectedEquipCategoryKey(catKey);
+    setShowCategoryPicker(false);
+    setPresetSearchQuery('');
     const cat = EQUIPMENT_CATEGORIES.find(c => c.key === catKey);
     if (!cat) return;
     setNewCategory(cat.kind);
@@ -2177,8 +2240,7 @@ export const InventoryManager: React.FC<Props> = ({
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    setShowAllEditSlots(false);
-                    setEditingItem({ ...item, name: cleanItemTitle(item.name) });
+                    openEditItemModal(item);
                   }}
                   className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 border border-white/10 transition-all cursor-pointer"
                   title="Editar Propriedades do Item"
@@ -2464,8 +2526,8 @@ export const InventoryManager: React.FC<Props> = ({
 
             {!readonly && (
               <button
-                onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.15)]"
+                onClick={openCreateItemModal}
+                className="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.15)] cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Novo Item</span>
@@ -2606,16 +2668,28 @@ export const InventoryManager: React.FC<Props> = ({
                 return (
                   <button
                     key={`${item.category}_${item.id}`}
+                    onPointerDown={(e) => startBagLongPress(item, e)}
+                    onPointerMove={moveBagLongPress}
+                    onPointerUp={clearBagLongPress}
+                    onPointerCancel={clearBagLongPress}
+                    onPointerLeave={clearBagLongPress}
                     onClick={() => {
+                      if (bagLongPressTriggeredIdRef.current === item.id) {
+                        bagLongPressTriggeredIdRef.current = null;
+                        return;
+                      }
                       setHoveredTooltip(null);
                       setSelectedItem(item);
                     }}
                     onDoubleClick={(e) => {
                       e.preventDefault();
+                      clearBagLongPress();
+                      setSelectedItem(null);
                       toggleEquipAuto(item);
                     }}
                     onContextMenu={(e) => {
                       e.preventDefault();
+                      clearBagLongPress();
                       toggleEquipAuto(item);
                     }}
                     onMouseMove={(e) => handleItemMouseMove(item, e)}
@@ -2630,7 +2704,7 @@ export const InventoryManager: React.FC<Props> = ({
                     style={{
                       borderColor: rarity.color
                     }}
-                    title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'}`}
+                    title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'} • Segure para editar`}
                   >
                     {/* Ícone Expressivo ou Imagem */}
                     <ItemVisual item={item} size={22} fillContainer />
@@ -2666,18 +2740,34 @@ export const InventoryManager: React.FC<Props> = ({
                 return (
                   <div
                     key={`list_${item.category}_${item.id}`}
+                    onPointerDown={(e) => startBagLongPress(item, e)}
+                    onPointerMove={moveBagLongPress}
+                    onPointerUp={clearBagLongPress}
+                    onPointerCancel={clearBagLongPress}
+                    onPointerLeave={clearBagLongPress}
                     onClick={() => {
+                      if (bagLongPressTriggeredIdRef.current === item.id) {
+                        bagLongPressTriggeredIdRef.current = null;
+                        return;
+                      }
                       setHoveredTooltip(null);
                       setSelectedItem(item);
                     }}
                     onDoubleClick={(e) => {
                       e.preventDefault();
+                      clearBagLongPress();
+                      setSelectedItem(null);
+                      toggleEquipAuto(item);
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      clearBagLongPress();
                       toggleEquipAuto(item);
                     }}
                     onMouseMove={(e) => handleItemMouseMove(item, e)}
                     onMouseLeave={handleMouseLeave}
-                    title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'}`}
-                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                    title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'} • Segure para editar`}
+                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
                       isSelected 
                         ? 'bg-amber-500/15 border-amber-400 shadow-md' 
                         : 'bg-black/30 border-white/5 hover:border-white/20 hover:bg-black/50'
@@ -2887,7 +2977,7 @@ export const InventoryManager: React.FC<Props> = ({
                     setNewItemSlots([slotPickerTarget]);
                     setNewItemDestination('equipped');
                     setSlotPickerTarget(null);
-                    setIsAddModalOpen(true);
+                    openCreateItemModal();
                   }}
                   className="flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 rounded-xl px-2.5 py-1 transition-all cursor-pointer shadow-sm shrink-0"
                   title="Criar e equipar um novo item sob medida para este espaço"
@@ -2954,7 +3044,7 @@ export const InventoryManager: React.FC<Props> = ({
           onClick={() => setIsAddModalOpen(false)}
         >
           <div
-            className="bg-[#0b0816] border border-amber-500/30 rounded-3xl max-w-2xl w-full h-[92vh] max-h-[860px] min-h-[460px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
+            className="bg-[#0b0816] border border-amber-500/30 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
@@ -2968,107 +3058,180 @@ export const InventoryManager: React.FC<Props> = ({
             </div>
 
             <form onSubmit={handleCreateNewItem} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              <div className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/40 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
-                {[
-                  { id: 'create-stage-1', label: '01 Base' },
-                  { id: 'create-stage-2', label: '02 Stats & Valores' },
-                  { id: 'create-stage-3', label: '03 Qualidade & PA' },
-                  { id: 'create-stage-4', label: '04 Magia & Notas' },
-                ].map((stage) => (
-                  <button
-                    key={stage.id}
-                    type="button"
-                    onClick={() =>
-                      smoothScrollToElement(stage.id, {
-                        container: createModalBodyRef.current,
-                        offset: 12,
-                        highlight: true,
-                      })
-                    }
-                    className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/50 text-[10px] font-semibold uppercase tracking-wider text-white/60 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    {stage.label}
-                  </button>
-                ))}
+              {/* ABAS REAIS DO MODAL DE CRIAÇÃO (SEM NÚMEROS) */}
+              <div
+                className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/45 grid grid-cols-4 gap-1.5 shrink-0"
+                role="tablist"
+                aria-label="Etapas de criação do item"
+              >
+                {([
+                  { id: 'base', label: 'Base' },
+                  { id: 'stats', label: 'Stats & Carga' },
+                  { id: 'quality', label: 'Qualidade & PA' },
+                  { id: 'notes', label: 'Magia & Notas' },
+                ] as const).map((tab) => {
+                  const isActive = createActiveTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setCreateActiveTab(tab.id);
+                        if (createModalBodyRef.current) {
+                          createModalBodyRef.current.scrollTop = 0;
+                        }
+                      }}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-xl border text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap truncate ${
+                        isActive
+                          ? 'bg-amber-500/20 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+                          : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
+
               <div
                 ref={createModalBodyRef}
                 className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
               >
                 {/* ========================================================= */}
-                {/* ETAPA 1 · BASE (CATEGORIA, MODELO, NOME, IMAGEM, DESTINO) */}
+                {/* ABA BASE (CATEGORIA, MODELO, NOME, IMAGEM, DESTINO)        */}
                 {/* ========================================================= */}
+                {createActiveTab === 'base' && (
                 <div
                   id="create-stage-1"
                   className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
                 >
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
-                        01
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
-                        Base do Item
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-white/40 font-mono">
-                      Categoria, Nome & Destino
-                    </span>
-                  </div>
+                  {/* Categoria do Equipamento: Botão único que abre o painel de categorias */}
+                  {(() => {
+                    const activeCat =
+                      EQUIPMENT_CATEGORIES.find((c) => c.key === selectedEquipCategoryKey) ||
+                      EQUIPMENT_CATEGORIES[0];
+                    const ActiveCatIcon = activeCat.icon;
+                    return (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-[11px] font-bold text-white/75 uppercase tracking-wider">
+                            Categoria
+                          </label>
+                          <span className="text-[10px] text-white/40 font-mono">
+                            Define slots e atributos base
+                          </span>
+                        </div>
 
-                  {/* Categoria do Equipamento (sem scrollbar interna apertada) */}
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="text-[11px] font-bold text-white/75 uppercase tracking-wider">
-                        Categoria
-                      </label>
-                      <span className="text-[10px] text-white/40 font-mono">
-                        Define slots sugeridos e atributos
-                      </span>
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowCategoryPicker((prev) => !prev)}
+                          aria-expanded={showCategoryPicker}
+                          className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                            showCategoryPicker
+                              ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                              : 'bg-black/45 hover:bg-white/[0.05] border-white/15 hover:border-amber-400/50 text-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ActiveCatIcon size={15} className="text-amber-400 shrink-0" />
+                            <span className="font-bold text-xs truncate">{activeCat.label}</span>
+                            <span className="text-[10px] text-white/50 font-mono truncate">
+                              · {activeCat.groupLabel}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1 text-[10px] font-bold text-amber-300 uppercase tracking-wider shrink-0">
+                            <span>{showCategoryPicker ? 'Fechar' : 'Alterar'}</span>
+                            <ChevronDown
+                              size={14}
+                              className={`transition-transform duration-150 ${
+                                showCategoryPicker ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </div>
+                        </button>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
-                      {EQUIPMENT_CATEGORIES.map(cat => {
-                        const isSelected = selectedEquipCategoryKey === cat.key;
-                        const CatIcon = cat.icon;
-                        return (
-                          <button
-                            key={cat.key}
-                            type="button"
-                            onClick={() => handleSelectEquipCategory(cat.key)}
-                            className={`px-2.5 py-2 rounded-xl border flex flex-col items-start gap-0.5 transition-all text-left cursor-pointer ${
-                              isSelected
-                                ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm'
-                                : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.07]'
-                            }`}
-                          >
-                            <div className="flex items-center gap-1.5 w-full">
-                              <CatIcon size={13} className={isSelected ? 'text-amber-400 shrink-0' : 'text-white/40 shrink-0'} />
-                              <span className="text-[11px] font-bold truncate leading-tight">{cat.label}</span>
-                            </div>
-                            <span className="text-[9px] text-white/40 leading-none truncate w-full">{cat.groupLabel}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        {showCategoryPicker && (
+                          <div className="p-2 rounded-2xl bg-black/65 border border-amber-500/30 grid grid-cols-2 sm:grid-cols-3 gap-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
+                            {EQUIPMENT_CATEGORIES.map((cat) => {
+                              const isSelected = selectedEquipCategoryKey === cat.key;
+                              const CatIcon = cat.icon;
+                              return (
+                                <button
+                                  key={cat.key}
+                                  type="button"
+                                  onClick={() => handleSelectEquipCategory(cat.key)}
+                                  className={`min-h-[42px] px-2.5 py-1.5 rounded-xl border flex flex-col items-start justify-center gap-0.5 transition-all text-left cursor-pointer ${
+                                    isSelected
+                                      ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm'
+                                      : 'bg-white/[0.03] border-white/10 text-white/65 hover:text-white hover:bg-white/[0.07]'
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-1.5 w-full">
+                                    <CatIcon
+                                      size={13}
+                                      className={
+                                        isSelected ? 'text-amber-400 shrink-0' : 'text-white/40 shrink-0'
+                                      }
+                                    />
+                                    <span className="text-[11px] font-bold truncate leading-tight">
+                                      {cat.label}
+                                    </span>
+                                  </div>
+                                  <span className="text-[9px] text-white/40 leading-none truncate w-full">
+                                    {cat.groupLabel}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
-                  {/* Modelos Pré-Configurados (Opcional) */}
+                  {/* Modelos Pré-Configurados (Com busca e grade rolável para catálogo V2 completo) */}
                   {(() => {
                     const currentCat = EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey);
                     if (!currentCat || currentCat.presetTemplates.length === 0) return null;
+                    const q = presetSearchQuery.trim().toLowerCase();
+                    const filteredPresets = q
+                      ? currentCat.presetTemplates.filter((p) =>
+                          cleanItemTitle(p.name).toLowerCase().includes(q)
+                        )
+                      : currentCat.presetTemplates;
+
                     return (
-                      <div className="flex flex-col gap-1.5 bg-black/40 border border-white/5 rounded-xl p-2.5">
-                        <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
-                          Modelo Pré-Configurado (Opcional — clique para preencher):
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {currentCat.presetTemplates.map((p, idx) => (
+                      <div className="flex flex-col gap-2 bg-black/40 border border-white/10 rounded-xl p-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[10px] uppercase font-bold text-white/55 tracking-wider">
+                            Modelos Pré-Configurados ({filteredPresets.length})
+                          </span>
+                          {currentCat.presetTemplates.length > 8 && (
+                            <div className="relative w-full sm:w-48">
+                              <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
+                              <input
+                                type="text"
+                                value={presetSearchQuery}
+                                onChange={(e) => setPresetSearchQuery(e.target.value)}
+                                placeholder="Filtrar modelo..."
+                                className="w-full min-h-[30px] bg-black/60 border border-white/15 rounded-lg pl-7 pr-2 py-1 text-[11px] text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/50"
+                              />
+                            </div>
+                          )}
+                        </div>
+                        <div className="max-h-36 overflow-y-auto custom-scrollbar pr-1 flex flex-wrap gap-1.5">
+                          {filteredPresets.map((p, idx) => (
                             <button
-                              key={idx}
+                              key={`${p.name}_${idx}`}
                               type="button"
                               onClick={() => applyPresetTemplate(p)}
-                              className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1.5"
+                              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+                                cleanItemTitle(newItemName) === cleanItemTitle(p.name)
+                                  ? 'bg-amber-500/25 border-amber-400 text-amber-100'
+                                  : 'bg-amber-500/10 hover:bg-amber-500/25 border-amber-500/30 text-amber-300'
+                              }`}
                             >
                               <span>{cleanItemTitle(p.name)}</span>
                               {(p.stars ?? 3) !== 3 && (
@@ -3076,6 +3239,11 @@ export const InventoryManager: React.FC<Props> = ({
                               )}
                             </button>
                           ))}
+                          {filteredPresets.length === 0 && (
+                            <span className="text-[11px] text-white/40 italic py-1">
+                              Nenhum modelo encontrado.
+                            </span>
+                          )}
                         </div>
                       </div>
                     );
@@ -3229,14 +3397,14 @@ export const InventoryManager: React.FC<Props> = ({
                       <div className="flex flex-col gap-1.5 pt-2 border-t border-white/10">
                         <div className="flex items-center justify-between gap-2">
                           <label className="text-[10px] font-bold text-white/55 uppercase">
-                            Local de Uso / Slots (Multi-Slot)
+                            Local de Uso
                           </label>
                           <button
                             type="button"
                             onClick={() => setShowAllCreateSlots(v => !v)}
-                            className="text-[10px] text-amber-300 hover:underline cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/12 hover:bg-amber-500/25 border border-amber-500/35 text-[10px] font-bold text-amber-300 transition-colors cursor-pointer"
                           >
-                            {showAllCreateSlots ? 'Mostrar padrão da categoria' : 'Mostrar todos os slots'}
+                            {showAllCreateSlots ? 'Padrão' : 'Todos'}
                           </button>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -3282,20 +3450,17 @@ export const InventoryManager: React.FC<Props> = ({
                     )}
                   </div>
                 </div>
+                )}
 
                 {/* ========================================================= */}
-                {/* ETAPA 2 · STATS & CARGA (ATRIBUTOS DA CATEGORIA + PESO)   */}
+                {/* ABA STATS & CARGA (ATRIBUTOS DA CATEGORIA + PESO)         */}
                 {/* ========================================================= */}
+                {createActiveTab === 'stats' && (
                 <div className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4">
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-mono font-bold text-[10px]">
-                        02
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
-                        Stats & Carga
-                      </span>
-                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
+                      Stats & Carga
+                    </span>
                     <span className="text-[10px] text-white/40 font-mono">
                       Atributos mecânicos, Peso & Porte
                     </span>
@@ -3308,138 +3473,31 @@ export const InventoryManager: React.FC<Props> = ({
                     return (
                       <>
                         {kind === 'weapon' && (
-                          <div className="flex flex-col gap-2.5 bg-amber-500/[0.04] border border-amber-500/20 rounded-xl p-3">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                              Atributos de Combate da Arma
-                            </span>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <div className="flex flex-col gap-2 bg-black/40 p-2.5 rounded-xl border border-white/5">
-                                <span className="text-[10px] font-bold text-white/75 uppercase tracking-wider border-b border-white/10 pb-1">
-                                  Estocada
-                                </span>
-                                <div className="grid grid-cols-2 gap-2">
-                                  <div className="flex flex-col items-center gap-1">
-                                    <input
-                                      type="text"
-                                      value={weaponThrustDmg}
-                                      onChange={(e) => setWeaponThrustDmg(e.target.value)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-amber-300 text-xs focus:outline-none focus:border-amber-400/50"
-                                    />
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano</span>
-                                  </div>
-                                  <div className="flex flex-col items-center gap-1">
-                                    <select
-                                      value={weaponThrustType}
-                                      onChange={(e) => setWeaponThrustType(e.target.value)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-xs text-white/85 cursor-pointer focus:outline-none focus:border-amber-400/50"
-                                    >
-                                      <option value="per">Perfurante</option>
-                                      <option value="cor">Cortante</option>
-                                      <option value="esm">Esmagamento</option>
-                                    </select>
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Tipo</span>
-                                  </div>
-                                  <div className="flex flex-col items-center gap-1">
-                                    <NumericInput
-                                      min={1}
-                                      value={weaponThrustAP}
-                                      onChange={(val) => setWeaponThrustAP(val)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs focus:outline-none focus:border-cyan-400/50"
-                                    />
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Custo (AP)</span>
-                                  </div>
-                                  <div className="flex flex-col items-center gap-1">
-                                    <NumericInput
-                                      allowNegative
-                                      value={weaponThrustPre}
-                                      onChange={(val) => setWeaponThrustPre(val)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-emerald-300 text-xs focus:outline-none focus:border-emerald-400/50"
-                                    />
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Precisão</span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col gap-2 bg-black/40 p-2.5 rounded-xl border border-white/5">
-                                <span className="text-[10px] font-bold text-white/75 uppercase tracking-wider border-b border-white/10 pb-1">
-                                  Balanço
-                                </span>
-                                <div className="grid grid-cols-2 gap-2">
-                                  <div className="flex flex-col items-center gap-1">
-                                    <input
-                                      type="text"
-                                      value={weaponSwingDmg}
-                                      onChange={(e) => setWeaponSwingDmg(e.target.value)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-amber-300 text-xs focus:outline-none focus:border-amber-400/50"
-                                    />
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano</span>
-                                  </div>
-                                  <div className="flex flex-col items-center gap-1">
-                                    <select
-                                      value={weaponSwingType}
-                                      onChange={(e) => setWeaponSwingType(e.target.value)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-xs text-white/85 cursor-pointer focus:outline-none focus:border-amber-400/50"
-                                    >
-                                      <option value="cor">Cortante</option>
-                                      <option value="esm">Esmagamento</option>
-                                      <option value="per">Perfurante</option>
-                                    </select>
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Tipo</span>
-                                  </div>
-                                  <div className="flex flex-col items-center gap-1">
-                                    <NumericInput
-                                      min={1}
-                                      value={weaponSwingAP}
-                                      onChange={(val) => setWeaponSwingAP(val)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs focus:outline-none focus:border-cyan-400/50"
-                                    />
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Custo (AP)</span>
-                                  </div>
-                                  <div className="flex flex-col items-center gap-1">
-                                    <NumericInput
-                                      allowNegative
-                                      value={weaponSwingPre}
-                                      onChange={(val) => setWeaponSwingPre(val)}
-                                      className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-emerald-300 text-xs focus:outline-none focus:border-emerald-400/50"
-                                    />
-                                    <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Precisão</span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Alcance, Resistência e Durabilidade da Arma */}
-                            <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-amber-500/15">
-                              <div className="flex flex-col items-center gap-1">
-                                <input
-                                  type="text"
-                                  value={weaponReach}
-                                  onChange={(e) => setWeaponReach(e.target.value)}
-                                  placeholder="Ex: 0, 2, 25m..."
-                                  className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-amber-300 text-xs focus:outline-none"
-                                />
-                                <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Alcance</span>
-                              </div>
-                              <div className="flex flex-col items-center gap-1">
-                                <NumericInput
-                                  min={0}
-                                  value={weaponResistance}
-                                  onChange={(val) => setWeaponResistance(val)}
-                                  className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-emerald-300 text-xs focus:outline-none"
-                                />
-                                <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Resistência</span>
-                              </div>
-                              <div className="flex flex-col items-center gap-1">
-                                <NumericInput
-                                  min={0}
-                                  value={weaponDurability}
-                                  onChange={(val) => setWeaponDurability(val)}
-                                  className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-cyan-300 text-xs focus:outline-none"
-                                />
-                                <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Durabilidade</span>
-                              </div>
-                            </div>
-                          </div>
+                          <WeaponCombatEditor
+                            swingDmg={weaponSwingDmg}
+                            swingType={weaponSwingType}
+                            swingAP={weaponSwingAP}
+                            swingPre={weaponSwingPre}
+                            onChangeSwingDmg={setWeaponSwingDmg}
+                            onChangeSwingType={setWeaponSwingType}
+                            onChangeSwingAP={setWeaponSwingAP}
+                            onChangeSwingPre={setWeaponSwingPre}
+                            thrustDmg={weaponThrustDmg}
+                            thrustType={weaponThrustType}
+                            thrustAP={weaponThrustAP}
+                            thrustPre={weaponThrustPre}
+                            onChangeThrustDmg={setWeaponThrustDmg}
+                            onChangeThrustType={setWeaponThrustType}
+                            onChangeThrustAP={setWeaponThrustAP}
+                            onChangeThrustPre={setWeaponThrustPre}
+                            reach={weaponReach}
+                            onChangeReach={setWeaponReach}
+                            resistance={weaponResistance}
+                            onChangeResistance={setWeaponResistance}
+                            durabilityMax={weaponDurability}
+                            onChangeDurabilityMax={setWeaponDurability}
+                            onOpenDiceGrowth={(field) => setDiceGrowthTarget({ mode: 'create', field })}
+                          />
                         )}
 
                         {kind === 'armor' && (
@@ -3515,27 +3573,17 @@ export const InventoryManager: React.FC<Props> = ({
                             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                               Atributos de Munição / Projétil
                             </span>
-                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                               <div className="flex flex-col items-center gap-1">
-                                <input
-                                  type="text"
-                                  value={projDmg}
-                                  onChange={(e) => setProjDmg(e.target.value)}
-                                  className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center font-mono text-amber-300 text-xs focus:outline-none"
-                                />
-                                <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano</span>
-                              </div>
-                              <div className="flex flex-col items-center gap-1">
-                                <select
-                                  value={projType}
-                                  onChange={(e) => setProjType(e.target.value)}
-                                  className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-xs text-white/85 cursor-pointer focus:outline-none"
+                                <button
+                                  type="button"
+                                  onClick={() => setDiceGrowthTarget({ mode: 'create', field: 'proj' })}
+                                  className="w-full min-h-[34px] bg-black/60 hover:bg-amber-500/15 border border-amber-500/35 rounded-lg p-1.5 text-center font-mono font-bold text-amber-300 text-xs cursor-pointer transition-colors"
+                                  title="Abrir Crescimento de Dado"
                                 >
-                                  <option value="per">Perfurante</option>
-                                  <option value="cor">Cortante</option>
-                                  <option value="esm">Esmagamento</option>
-                                </select>
-                                <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Tipo</span>
+                                  {projDmg}
+                                </button>
+                                <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano (Toque)</span>
                               </div>
                               <div className="flex flex-col items-center gap-1">
                                 <NumericInput
@@ -3565,6 +3613,7 @@ export const InventoryManager: React.FC<Props> = ({
                                 <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Qtd.</span>
                               </div>
                             </div>
+                            <DamageTypeSwitch value={projType} onChange={setProjType} ariaLabel="Tipo de dano do projétil" />
                           </div>
                         )}
 
@@ -3686,22 +3735,21 @@ export const InventoryManager: React.FC<Props> = ({
                     );
                   })()}
                 </div>
+                )}
 
                 {/* ========================================================= */}
-                {/* ETAPA 3 · QUALIDADE & PA (CALCULADORA + TWEAKS +/-)       */}
+                {/* ABA QUALIDADE & PA (CALCULADORA + TWEAKS +/-)             */}
                 {/* ========================================================= */}
+                {createActiveTab === 'quality' && (
                 <div
                   id="create-stage-3"
                   className="shrink-0 flex flex-col gap-3 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4 relative overflow-hidden"
                 >
                   <div className="absolute -top-8 -right-8 w-36 h-36 bg-amber-500/10 rounded-full blur-[45px] pointer-events-none" />
 
-                  {/* Cabeçalho da Etapa 3 / Calculadora */}
+                  {/* Cabeçalho da Calculadora */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2 relative z-10">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
-                        03
-                      </span>
                       <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
                         Qualidade & PA:
                       </span>
@@ -3912,7 +3960,14 @@ export const InventoryManager: React.FC<Props> = ({
                               <div className="flex flex-col items-center gap-1 bg-black/40 p-1.5 rounded-lg border border-white/5">
                                 <div className="flex items-center justify-center gap-1.5">
                                   <button type="button" onClick={() => setWeaponSwingDmg(d => stepFormulaDie(d, -1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
-                                  <span className="font-mono font-bold text-amber-300 min-w-[2.2rem] text-center">{DICE_STEPS[parseDamageFormula(weaponSwingDmg).dieIndex]}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setDiceGrowthTarget({ mode: 'create', field: 'swing' })}
+                                    className="font-mono font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-400/50 min-w-[2.4rem] text-center cursor-pointer"
+                                    title="Abrir Crescimento de Dado"
+                                  >
+                                    {parseDamageFormula(weaponSwingDmg).dieLabel}
+                                  </button>
                                   <button type="button" onClick={() => setWeaponSwingDmg(d => stepFormulaDie(d, 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
                                 </div>
                                 <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Dano</span>
@@ -3953,7 +4008,14 @@ export const InventoryManager: React.FC<Props> = ({
                               <div className="flex flex-col items-center gap-1 bg-black/40 p-1.5 rounded-lg border border-white/5">
                                 <div className="flex items-center justify-center gap-1.5">
                                   <button type="button" onClick={() => setWeaponThrustDmg(d => stepFormulaDie(d, -1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">-</button>
-                                  <span className="font-mono font-bold text-amber-300 min-w-[2.2rem] text-center">{DICE_STEPS[parseDamageFormula(weaponThrustDmg).dieIndex]}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setDiceGrowthTarget({ mode: 'create', field: 'thrust' })}
+                                    className="font-mono font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-400/50 min-w-[2.4rem] text-center cursor-pointer"
+                                    title="Abrir Crescimento de Dado"
+                                  >
+                                    {parseDamageFormula(weaponThrustDmg).dieLabel}
+                                  </button>
                                   <button type="button" onClick={() => setWeaponThrustDmg(d => stepFormulaDie(d, 1))} className="w-5 h-5 rounded bg-white/10 hover:bg-white/20 font-bold cursor-pointer">+</button>
                                 </div>
                                 <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Dano</span>
@@ -4102,23 +4164,20 @@ export const InventoryManager: React.FC<Props> = ({
                     <strong>{ITEM_RARITIES[newItemStars].name}</strong>: "{ITEM_RARITIES[newItemStars].description}"
                   </p>
                 </div>
+                )}
 
                 {/* ========================================================= */}
-                {/* ETAPA 4 · MAGIA & DESCRIÇÃO                               */}
+                {/* ABA MAGIA & DESCRIÇÃO                                     */}
                 {/* ========================================================= */}
+                {createActiveTab === 'notes' && (
                 <div
                   id="create-stage-4"
                   className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-500/40 text-violet-300 font-mono font-bold text-[10px]">
-                        04
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-violet-200">
-                        Magia & Descrição
-                      </span>
-                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-violet-200">
+                      Magia & Descrição
+                    </span>
                     <span className="text-[10px] text-white/40 font-mono">
                       Extras, Encantamentos & Notas
                     </span>
@@ -4162,6 +4221,7 @@ export const InventoryManager: React.FC<Props> = ({
                     />
                   </div>
                 </div>
+                )}
               </div>
 
               {/* BOTÕES DE AÇÃO FIXADOS NO RODAPÉ */}
@@ -4242,7 +4302,7 @@ export const InventoryManager: React.FC<Props> = ({
           onClick={() => setEditingItem(null)}
         >
           <div
-            className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full h-[92vh] max-h-[840px] min-h-[460px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
+            className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
@@ -4256,49 +4316,59 @@ export const InventoryManager: React.FC<Props> = ({
             </div>
 
             <form onSubmit={handleSaveEditedItem} className="flex-1 min-h-0 flex flex-col overflow-hidden text-xs">
-              <div className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/40 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
-                {[
-                  { id: 'edit-stage-1', label: '01 Base' },
-                  { id: 'edit-stage-2', label: '02 Stats & Valores' },
-                  { id: 'edit-stage-3', label: '03 Qualidade' },
-                  { id: 'edit-stage-4', label: '04 Magia & Notas' },
-                ].map((stage) => (
-                  <button
-                    key={stage.id}
-                    type="button"
-                    onClick={() =>
-                      smoothScrollToElement(stage.id, {
-                        container: editModalBodyRef.current,
-                        offset: 12,
-                        highlight: true,
-                      })
-                    }
-                    className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/50 text-[10px] font-semibold uppercase tracking-wider text-white/60 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    {stage.label}
-                  </button>
-                ))}
+              {/* ABAS REAIS DO MODAL DE EDIÇÃO (SEM NÚMEROS) */}
+              <div
+                className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/45 grid grid-cols-4 gap-1.5 shrink-0"
+                role="tablist"
+                aria-label="Etapas de edição do item"
+              >
+                {([
+                  { id: 'base', label: 'Base' },
+                  { id: 'stats', label: 'Stats & Valores' },
+                  { id: 'quality', label: 'Qualidade' },
+                  { id: 'notes', label: 'Magia & Notas' },
+                ] as const).map((tab) => {
+                  const isActive = editActiveTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setEditActiveTab(tab.id);
+                        if (editModalBodyRef.current) {
+                          editModalBodyRef.current.scrollTop = 0;
+                        }
+                      }}
+                      className={`min-h-[38px] px-2 py-1.5 rounded-xl border text-[10px] sm:text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap truncate ${
+                        isActive
+                          ? 'bg-amber-500/20 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+                          : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
+
               <div
                 ref={editModalBodyRef}
                 className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
               >
                 {/* ========================================================= */}
-                {/* ETAPA 1 · BASE (NOME, CATEGORIA, IMAGEM, DESTINO & SLOTS) */}
+                {/* ABA BASE (NOME, CATEGORIA, IMAGEM, DESTINO & SLOTS)       */}
                 {/* ========================================================= */}
+                {editActiveTab === 'base' && (
                 <div
                   id="edit-stage-1"
                   className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
-                        01
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
-                        Base do Item
-                      </span>
-                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                      Base do Item
+                    </span>
                     <span className="text-[10px] text-white/40 font-mono">
                       Categoria, Nome & Destino
                     </span>
@@ -4485,14 +4555,14 @@ export const InventoryManager: React.FC<Props> = ({
                       <div className="flex flex-col gap-1.5 pt-2 border-t border-white/10">
                         <div className="flex items-center justify-between gap-2">
                           <label className="text-[10px] font-bold text-white/55 uppercase">
-                            Local de Uso / Slots (Multi-Slot)
+                            Local de Uso
                           </label>
                           <button
                             type="button"
                             onClick={() => setShowAllEditSlots(v => !v)}
-                            className="text-[10px] text-amber-300 hover:underline cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/12 hover:bg-amber-500/25 border border-amber-500/35 text-[10px] font-bold text-amber-300 transition-colors cursor-pointer"
                           >
-                            {showAllEditSlots ? 'Mostrar padrão da categoria' : 'Mostrar todos os slots'}
+                            {showAllEditSlots ? 'Padrão' : 'Todos'}
                           </button>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -4541,211 +4611,79 @@ export const InventoryManager: React.FC<Props> = ({
                     )}
                   </div>
                 </div>
+                )}
 
                 {/* ========================================================= */}
-                {/* ETAPA 2 · STATS & CARGA (ATRIBUTOS DA CATEGORIA + PESO)   */}
+                {/* ABA STATS & VALORES (ATRIBUTOS DA CATEGORIA + PESO)       */}
                 {/* ========================================================= */}
+                {editActiveTab === 'stats' && (
                 <div
                   id="edit-stage-2"
                   className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-mono font-bold text-[10px]">
-                        02
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
-                        Stats & Carga
-                      </span>
-                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
+                      Stats & Valores
+                    </span>
                     <span className="text-[10px] text-white/40 font-mono">
                       Atributos mecânicos, Peso & Porte
                     </span>
                   </div>
 
                   {editingItem.category === 'weapon' && (
-                    <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-amber-500/[0.04] border border-amber-500/20">
-                      <span className="font-bold text-amber-300 text-[11px] uppercase tracking-wider">Ataques e Atributos da Arma</span>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="flex flex-col gap-2 bg-black/40 p-2.5 rounded-xl border border-white/5">
-                          <span className="text-[10px] font-bold text-amber-300 uppercase border-b border-white/10 pb-1">Estocada</span>
-                          <div className="grid grid-cols-2 gap-2">
-                            <div className="flex flex-col items-center gap-1">
-                              <input
-                                type="text"
-                                value={editingItem.thrust.damage}
-                                onChange={(e) => setEditingItem({
-                                  ...editingItem,
-                                  thrust: { ...editingItem.thrust, damage: e.target.value }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-amber-300 font-mono text-xs focus:outline-none"
-                              />
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano</span>
-                            </div>
-                            <div className="flex flex-col items-center gap-1">
-                              <select
-                                value={editingItem.thrust.type}
-                                onChange={(e) => setEditingItem({
-                                  ...editingItem,
-                                  thrust: { ...editingItem.thrust, type: e.target.value }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white text-xs cursor-pointer focus:outline-none"
-                              >
-                                <option value="per">Perfurante</option>
-                                <option value="cor">Cortante</option>
-                                <option value="esm">Esmagamento</option>
-                              </select>
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Tipo</span>
-                            </div>
-                            <div className="flex flex-col items-center gap-1">
-                              <NumericInput
-                                min={1}
-                                value={editingItem.thrust.ap}
-                                onChange={(val) => setEditingItem({
-                                  ...editingItem,
-                                  thrust: { ...editingItem.thrust, ap: val }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-cyan-300 font-mono text-xs focus:outline-none"
-                              />
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">AP</span>
-                            </div>
-                            <div className="flex flex-col items-center gap-1">
-                              <NumericInput
-                                allowNegative
-                                value={editingItem.thrust.precision}
-                                onChange={(val) => setEditingItem({
-                                  ...editingItem,
-                                  thrust: { ...editingItem.thrust, precision: val }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-emerald-300 font-mono text-xs focus:outline-none"
-                              />
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Precisão</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col gap-2 bg-black/40 p-2.5 rounded-xl border border-white/5">
-                          <span className="text-[10px] font-bold text-amber-300 uppercase border-b border-white/10 pb-1">Balanço</span>
-                          <div className="grid grid-cols-2 gap-2">
-                            <div className="flex flex-col items-center gap-1">
-                              <input
-                                type="text"
-                                value={editingItem.swing.damage}
-                                onChange={(e) => setEditingItem({
-                                  ...editingItem,
-                                  swing: { ...editingItem.swing, damage: e.target.value }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-amber-300 font-mono text-xs focus:outline-none"
-                              />
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano</span>
-                            </div>
-                            <div className="flex flex-col items-center gap-1">
-                              <select
-                                value={editingItem.swing.type}
-                                onChange={(e) => setEditingItem({
-                                  ...editingItem,
-                                  swing: { ...editingItem.swing, type: e.target.value }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white text-xs cursor-pointer focus:outline-none"
-                              >
-                                <option value="cor">Cortante</option>
-                                <option value="esm">Esmagamento</option>
-                                <option value="per">Perfurante</option>
-                              </select>
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Tipo</span>
-                            </div>
-                            <div className="flex flex-col items-center gap-1">
-                              <NumericInput
-                                min={1}
-                                value={editingItem.swing.ap}
-                                onChange={(val) => setEditingItem({
-                                  ...editingItem,
-                                  swing: { ...editingItem.swing, ap: val }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-cyan-300 font-mono text-xs focus:outline-none"
-                              />
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">AP</span>
-                            </div>
-                            <div className="flex flex-col items-center gap-1">
-                              <NumericInput
-                                allowNegative
-                                value={editingItem.swing.precision}
-                                onChange={(val) => setEditingItem({
-                                  ...editingItem,
-                                  swing: { ...editingItem.swing, precision: val }
-                                })}
-                                className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-emerald-300 font-mono text-xs focus:outline-none"
-                              />
-                              <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Precisão</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1.5 border-t border-white/10">
-                        <div className="flex flex-col items-center gap-1">
-                          <input
-                            type="text"
-                            value={editingItem.reach ?? ''}
-                            onChange={(e) => setEditingItem({ ...editingItem, reach: e.target.value })}
-                            placeholder="Ex: 2, 25m..."
-                            className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white font-mono text-xs focus:outline-none"
-                          />
-                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Alcance</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1">
-                          <NumericInput
-                            min={0}
-                            value={editingItem.resistance ?? 10}
-                            onChange={(val) => setEditingItem({ ...editingItem, resistance: val })}
-                            className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-emerald-300 font-mono text-xs focus:outline-none"
-                          />
-                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Resistência</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1">
-                          <NumericInput
-                            min={0}
-                            max={editingItem.durabilityMax ?? 10}
-                            value={editingItem.durabilityCurrent ?? (editingItem.durabilityMax ?? 10)}
-                            onChange={(val) => setEditingItem({ ...editingItem, durabilityCurrent: val })}
-                            className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-cyan-300 font-mono text-xs focus:outline-none"
-                          />
-                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Durab. Atual</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1">
-                          <NumericInput
-                            min={0}
-                            value={editingItem.durabilityMax ?? 10}
-                            onChange={(max) => {
-                              setEditingItem({
-                                ...editingItem,
-                                durabilityMax: max,
-                                durabilityCurrent: Math.min(editingItem.durabilityCurrent ?? max, max)
-                              });
-                            }}
-                            className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-slate-200 font-mono text-xs focus:outline-none"
-                          />
-                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Durab. Máx.</span>
-                        </div>
-                      </div>
-
-                      <div className="pt-1.5 border-t border-white/5 flex flex-col gap-1">
-                        <div className="flex items-center justify-between text-[10px]">
-                          <span className="text-white/55 uppercase font-semibold">Ajuste Rápido de Durabilidade</span>
-                          <span className="font-mono font-bold text-cyan-300">
-                            {editingItem.durabilityCurrent ?? (editingItem.durabilityMax ?? 10)} / {editingItem.durabilityMax ?? 10}
-                          </span>
-                        </div>
-                        <CosmicSlider
-                          theme="durability"
-                          min={0}
-                          max={Math.max(1, editingItem.durabilityMax ?? 10)}
-                          value={editingItem.durabilityCurrent ?? (editingItem.durabilityMax ?? 10)}
-                          onChange={(val) => setEditingItem({ ...editingItem, durabilityCurrent: val })}
-                          ariaLabel="Durabilidade da Arma"
-                        />
-                      </div>
-                    </div>
+                    <WeaponCombatEditor
+                      swingDmg={editingItem.swing.damage}
+                      swingType={editingItem.swing.type}
+                      swingAP={editingItem.swing.ap}
+                      swingPre={editingItem.swing.precision}
+                      onChangeSwingDmg={(damage) =>
+                        setEditingItem({ ...editingItem, swing: { ...editingItem.swing, damage } })
+                      }
+                      onChangeSwingType={(type) =>
+                        setEditingItem({ ...editingItem, swing: { ...editingItem.swing, type } })
+                      }
+                      onChangeSwingAP={(ap) =>
+                        setEditingItem({ ...editingItem, swing: { ...editingItem.swing, ap } })
+                      }
+                      onChangeSwingPre={(precision) =>
+                        setEditingItem({ ...editingItem, swing: { ...editingItem.swing, precision } })
+                      }
+                      thrustDmg={editingItem.thrust.damage}
+                      thrustType={editingItem.thrust.type}
+                      thrustAP={editingItem.thrust.ap}
+                      thrustPre={editingItem.thrust.precision}
+                      onChangeThrustDmg={(damage) =>
+                        setEditingItem({ ...editingItem, thrust: { ...editingItem.thrust, damage } })
+                      }
+                      onChangeThrustType={(type) =>
+                        setEditingItem({ ...editingItem, thrust: { ...editingItem.thrust, type } })
+                      }
+                      onChangeThrustAP={(ap) =>
+                        setEditingItem({ ...editingItem, thrust: { ...editingItem.thrust, ap } })
+                      }
+                      onChangeThrustPre={(precision) =>
+                        setEditingItem({ ...editingItem, thrust: { ...editingItem.thrust, precision } })
+                      }
+                      reach={editingItem.reach ?? ''}
+                      onChangeReach={(reach) => setEditingItem({ ...editingItem, reach })}
+                      resistance={editingItem.resistance ?? 10}
+                      onChangeResistance={(resistance) =>
+                        setEditingItem({ ...editingItem, resistance })
+                      }
+                      durabilityMax={editingItem.durabilityMax ?? 10}
+                      onChangeDurabilityMax={(max) =>
+                        setEditingItem({
+                          ...editingItem,
+                          durabilityMax: max,
+                          durabilityCurrent: Math.min(editingItem.durabilityCurrent ?? max, max),
+                        })
+                      }
+                      durabilityCurrent={editingItem.durabilityCurrent ?? (editingItem.durabilityMax ?? 10)}
+                      onChangeDurabilityCurrent={(durabilityCurrent) =>
+                        setEditingItem({ ...editingItem, durabilityCurrent })
+                      }
+                      onOpenDiceGrowth={(field) => setDiceGrowthTarget({ mode: 'edit', field })}
+                    />
                   )}
 
                   {editingItem.category === 'armor' && (
@@ -4849,27 +4787,17 @@ export const InventoryManager: React.FC<Props> = ({
                   {editingItem.category === 'projectile' && (
                     <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-emerald-500/[0.04] border border-emerald-500/20">
                       <span className="font-bold text-emerald-300 text-[11px] uppercase tracking-wider">Atributos de Munição / Projétil</span>
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <div className="flex flex-col items-center gap-1">
-                          <input
-                            type="text"
-                            value={editingItem.damage}
-                            onChange={(e) => setEditingItem({ ...editingItem, damage: e.target.value })}
-                            className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-amber-300 font-mono text-xs focus:outline-none"
-                          />
-                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Dano</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1">
-                          <select
-                            value={editingItem.type}
-                            onChange={(e) => setEditingItem({ ...editingItem, type: e.target.value })}
-                            className="w-full bg-black/60 border border-white/10 rounded-lg p-1.5 text-center text-white text-xs cursor-pointer focus:outline-none"
+                          <button
+                            type="button"
+                            onClick={() => setDiceGrowthTarget({ mode: 'edit', field: 'proj' })}
+                            className="w-full min-h-[34px] bg-black/60 hover:bg-amber-500/15 border border-amber-500/35 rounded-lg p-1.5 text-center text-amber-300 font-mono font-bold text-xs cursor-pointer transition-colors"
+                            title="Abrir Crescimento de Dado"
                           >
-                            <option value="per">Perfurante</option>
-                            <option value="cor">Cortante</option>
-                            <option value="esm">Esmagamento</option>
-                          </select>
-                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Tipo</span>
+                            {editingItem.damage}
+                          </button>
+                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Dano (Toque)</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
                           <NumericInput
@@ -4899,6 +4827,11 @@ export const InventoryManager: React.FC<Props> = ({
                           <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Qtd.</span>
                         </div>
                       </div>
+                      <DamageTypeSwitch
+                        value={editingItem.type}
+                        onChange={(nextType) => setEditingItem({ ...editingItem, type: nextType })}
+                        ariaLabel="Tipo de dano do projétil"
+                      />
                     </div>
                   )}
 
@@ -5019,11 +4952,12 @@ export const InventoryManager: React.FC<Props> = ({
                     </div>
                   </div>
                 </div>
+                )}
 
                 {/* ========================================================= */}
-                {/* ETAPA 3 · QUALIDADE (ESTRELAS 1★ a 9★)                    */}
+                {/* ABA QUALIDADE (ESTRELAS 1★ a 9★)                          */}
                 {/* ========================================================= */}
-                {(() => {
+                {editActiveTab === 'quality' && (() => {
                   const editingRarity = getItemRarity(editingItem);
                   const budgetInfo = getItemCraftingBudget(editingRarity.stars);
                   return (
@@ -5033,9 +4967,6 @@ export const InventoryManager: React.FC<Props> = ({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-[10px]">
-                            03
-                          </span>
                           <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
                             Qualidade (Estrelas)
                           </span>
@@ -5104,21 +5035,17 @@ export const InventoryManager: React.FC<Props> = ({
                 })()}
 
                 {/* ========================================================= */}
-                {/* ETAPA 4 · MAGIA & DESCRIÇÃO                               */}
+                {/* ABA MAGIA & DESCRIÇÃO                                     */}
                 {/* ========================================================= */}
+                {editActiveTab === 'notes' && (
                 <div
                   id="edit-stage-4"
                   className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-violet-500/20 border border-violet-500/40 text-violet-300 font-mono font-bold text-[10px]">
-                        04
-                      </span>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-violet-200">
-                        Magia & Descrição
-                      </span>
-                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-violet-200">
+                      Magia & Descrição
+                    </span>
                     <span className="text-[10px] text-white/40 font-mono">
                       Extras, Encantamentos & Notas
                     </span>
@@ -5162,6 +5089,7 @@ export const InventoryManager: React.FC<Props> = ({
                     />
                   </div>
                 </div>
+                )}
               </div>
 
               <div className="flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
@@ -5225,6 +5153,59 @@ export const InventoryManager: React.FC<Props> = ({
         }
         onClose={() => setItemImageModalTarget(null)}
         onConfirm={handleConfirmItemImageUrl}
+      />
+
+      <DiceGrowthModal
+        isOpen={Boolean(diceGrowthTarget)}
+        onClose={() => setDiceGrowthTarget(null)}
+        titleLabel={
+          diceGrowthTarget?.field === 'swing'
+            ? 'Balanço'
+            : diceGrowthTarget?.field === 'thrust'
+            ? 'Estocada'
+            : 'Projétil'
+        }
+        currentFormula={(() => {
+          if (!diceGrowthTarget) return '1d6';
+          if (diceGrowthTarget.mode === 'create') {
+            if (diceGrowthTarget.field === 'swing') return weaponSwingDmg;
+            if (diceGrowthTarget.field === 'thrust') return weaponThrustDmg;
+            return projDmg;
+          }
+          if (editingItem?.category === 'weapon') {
+            return diceGrowthTarget.field === 'swing'
+              ? editingItem.swing.damage
+              : editingItem.thrust.damage;
+          }
+          if (editingItem?.category === 'projectile') {
+            return editingItem.damage;
+          }
+          return '1d6';
+        })()}
+        onSelectFormula={(nextFormula) => {
+          if (!diceGrowthTarget) return;
+          if (diceGrowthTarget.mode === 'create') {
+            if (diceGrowthTarget.field === 'swing') setWeaponSwingDmg(nextFormula);
+            else if (diceGrowthTarget.field === 'thrust') setWeaponThrustDmg(nextFormula);
+            else setProjDmg(nextFormula);
+            return;
+          }
+          if (editingItem?.category === 'weapon') {
+            if (diceGrowthTarget.field === 'swing') {
+              setEditingItem({
+                ...editingItem,
+                swing: { ...editingItem.swing, damage: nextFormula },
+              });
+            } else {
+              setEditingItem({
+                ...editingItem,
+                thrust: { ...editingItem.thrust, damage: nextFormula },
+              });
+            }
+          } else if (editingItem?.category === 'projectile') {
+            setEditingItem({ ...editingItem, damage: nextFormula });
+          }
+        }}
       />
 
       <ConfirmModal

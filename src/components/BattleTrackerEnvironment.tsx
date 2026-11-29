@@ -54,9 +54,11 @@ import {
 } from '../utils/diceEngine';
 import {
   BRUXO_COMBAT_REFERENCE,
+  DEFAULT_ATTACK_SKILL_KIT,
   DEFAULT_BODY_HEALTH,
   createInitiativePrompt,
   extractCombatProfile,
+  getCharacterSkillCatalog,
   getEquippedWeapons,
   getWeaponDefaultSkill,
   normalizeEntityHandle,
@@ -221,8 +223,60 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const lastModifiedLocalTimeRef = useRef<number>(0);
   const healthDebounceTimeoutRef = useRef<any>(null);
 
+  const activeSkillKitHandle = useMemo(
+    () => normalizeEntityHandle(loggedUsername || characterName) || 'default',
+    [loggedUsername, characterName]
+  );
+
+  const [skillKitKeys, setSkillKitKeys] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(`arcana_bt_skill_kit_${activeSkillKitHandle}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore storage failure
+    }
+    return [...DEFAULT_ATTACK_SKILL_KIT];
+  });
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`arcana_bt_skill_kit_${activeSkillKitHandle}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSkillKitKeys(parsed);
+          return;
+        }
+      }
+    } catch {
+      // ignore storage failure
+    }
+    setSkillKitKeys([...DEFAULT_ATTACK_SKILL_KIT]);
+  }, [activeSkillKitHandle]);
+
+  const handleUpdateSkillKit = (nextKeys: string[]) => {
+    const cleanKeys = nextKeys.length > 0 ? nextKeys : [...DEFAULT_ATTACK_SKILL_KIT];
+    setSkillKitKeys(cleanKeys);
+    try {
+      localStorage.setItem(
+        `arcana_bt_skill_kit_${activeSkillKitHandle}`,
+        JSON.stringify(cleanKeys)
+      );
+    } catch {
+      // ignore storage failure
+    }
+  };
+
   const combatProfile = useMemo(
     () => extractCombatProfile(activeCharacterData),
+    [activeCharacterData]
+  );
+
+  const skillCatalog = useMemo(
+    () => getCharacterSkillCatalog(activeCharacterData),
     [activeCharacterData]
   );
 
@@ -750,18 +804,19 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     basePrecision: number,
     skillOverride?: AttackSkillKey
   ) => {
-    const skillMap = {
-      melee: { label: 'Armas Brancas', value: combatProfile.melee },
-      combat: { label: 'Combate', value: combatProfile.combat },
-      marksmanship: { label: 'Pontaria', value: combatProfile.marksmanship },
-      brawl: { label: 'Briga', value: combatProfile.brawl },
+    const targetKey = skillOverride || attackSkillKey;
+    const chosenSkill = skillCatalog.find((opt) => opt.key === targetKey) || {
+      key: targetKey,
+      label: 'Armas Brancas',
+      shortLabel: 'Brancas',
+      group: 'Físicas' as const,
+      value: combatProfile.melee,
     };
     const attrMap = {
       dexterity: { label: 'Destreza', value: combatProfile.dexterity },
       strength: { label: 'Força', value: combatProfile.strength },
     };
 
-    const chosenSkill = skillMap[skillOverride || attackSkillKey];
     const chosenAttr = attrMap[attackAttrKey];
 
     const check = rollUniversalSkillCheck({
@@ -1326,6 +1381,9 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
             equippedWeapons={equippedWeapons}
             combatProfile={combatProfile}
             controlledEntity={tacticalControlEntity}
+            skillCatalog={skillCatalog}
+            skillKitKeys={skillKitKeys}
+            onChangeSkillKit={handleUpdateSkillKit}
             attackSkillKey={attackSkillKey}
             onChangeSkillKey={setAttackSkillKey}
             attackAttrKey={attackAttrKey}
@@ -1663,7 +1721,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
         </BentoBox>
       </div>
 
-      {/* Modal unificado (Portal + Alinhado ao Topo) para exibir o HP Corporal */}
+      {/* Modal unificado (Portal + Centralizado) para exibir o HP Corporal */}
       {(() => {
         const isSheetTarget = healthModalTarget === 'sheet';
         const isOpenHealthModal = Boolean(isSheetTarget || healthModalEntity);
@@ -1702,7 +1760,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
             onClose={() => setHealthModalTarget(null)}
             theme="rose"
             maxWidth="lg"
-            placement="top"
+            placement="center"
             title={
               <span className="flex items-center gap-2 flex-wrap">
                 <span>{targetName}</span>
@@ -1756,7 +1814,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
         onClose={() => setIsAddingEntity(false)}
         theme="amber"
         maxWidth="sm"
-        placement="top"
+        placement="center"
         title="Novo Combatente"
         subtitle="Adicionar à linha do tempo"
         icon={<Plus size={16} />}

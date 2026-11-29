@@ -84,7 +84,7 @@ export const Modal: React.FC<ModalProps> = ({
   anchors,
   maxWidth = 'lg',
   theme = 'violet',
-  placement = 'top',
+  placement = 'center',
   zIndexClass = 'z-[80]',
   className = ''
 }) => {
