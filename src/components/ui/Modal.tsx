@@ -19,6 +19,8 @@ export interface ModalProps {
   anchors?: ModalAnchor[];
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl';
   theme?: 'violet' | 'rose' | 'cyan' | 'emerald' | 'amber';
+  placement?: 'top' | 'center';
+  zIndexClass?: string;
   className?: string;
 }
 
@@ -82,6 +84,8 @@ export const Modal: React.FC<ModalProps> = ({
   anchors,
   maxWidth = 'lg',
   theme = 'violet',
+  placement = 'top',
+  zIndexClass = 'z-[80]',
   className = ''
 }) => {
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -108,15 +112,22 @@ export const Modal: React.FC<ModalProps> = ({
 
   const style = themeStyles[theme];
 
+  const placementClasses =
+    placement === 'top'
+      ? 'items-start pt-5 sm:pt-8 pb-6'
+      : 'items-center py-4';
+  const maxHeightClass =
+    placement === 'top' ? 'max-h-[calc(100dvh-2.5rem)]' : 'max-h-[90dvh]';
+
   const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      className={`fixed inset-0 ${zIndexClass} flex ${placementClasses} justify-center px-3 sm:px-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200`}
       onClick={onClose}
     >
       <div
-        className={`bg-[#06040f] border ${style.border} rounded-2xl sm:rounded-[2rem] w-full ${widthClasses[maxWidth]} max-h-[92dvh] ${style.glow} flex flex-col relative transition-all animate-in zoom-in-95 duration-200 ${className}`}
+        className={`bg-[#06040f] border ${style.border} rounded-2xl sm:rounded-[2rem] w-full ${widthClasses[maxWidth]} ${maxHeightClass} overflow-hidden ${style.glow} flex flex-col relative transition-all animate-in zoom-in-95 duration-200 ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}

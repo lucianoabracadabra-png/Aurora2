@@ -43,7 +43,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-[95] flex items-start justify-center pt-6 sm:pt-10 px-4 pb-6 overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={(e) => {
         e.stopPropagation();
         onClose();

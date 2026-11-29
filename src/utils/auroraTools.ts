@@ -6,6 +6,13 @@ import { AURORA_TOOL_DEFINITIONS } from './auroraToolDefinitions';
 import { AURORA_BRAIN_MODULES, getCompendiumRulesText } from '../data/auroraRulesCompendium';
 import { rollDiceFormula, rollInitiativeCheck, rollUniversalSkillCheck } from './diceEngine';
 import { getItemCustomValues, sanitizeCustomValues } from './inventoryCatalog';
+import { createInitiativePrompt } from './combatTrackerHelpers';
+import { realtimeSync } from '../services/realtimeSync';
+import {
+  normalizeArcanaKey,
+  resolveArcanaAttribute,
+  resolveArcanaSkill,
+} from './arcanaLookup';
 
 export { AURORA_TOOL_DEFINITIONS };
 
@@ -743,28 +750,14 @@ export function executeAuroraTool(
       // 6. MODIFY ATTRIBUTE
       case 'modify_attribute': {
         const { group, name, action, value } = args;
-        const validGroup: 'physical' | 'mental' | 'social' =
-          group === 'mental' ? 'mental' : group === 'social' ? 'social' : 'physical';
-
-        const attrMap: Record<string, string> = {
-          forca: 'strength', strength: 'strength',
-          destreza: 'dexterity', dexterity: 'dexterity',
-          agilidade: 'agility', agility: 'agility',
-          constituicao: 'constitution', constitution: 'constitution',
-          inteligencia: 'intelligence', intelligence: 'intelligence', intelecto: 'intelligence',
-          percepcao: 'perception', perception: 'perception',
-          raciocinio: 'reasoning', reasoning: 'reasoning',
-          sabedoria: 'wisdom', wisdom: 'wisdom',
-          empatia: 'empathy', empathy: 'empathy',
-          manipulacao: 'manipulation', manipulation: 'manipulation',
-          expressao: 'expression', expression: 'expression',
-          resiliencia: 'resilience', resilience: 'resilience'
-        };
-
-        const key = attrMap[String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
-        if (!key) {
+        const resolvedAttr = resolveArcanaAttribute(name);
+        if (!resolvedAttr) {
           return { success: false, message: `❌ Atributo "${name}" não foi encontrado no sistema Arcana.` };
         }
+
+        const validGroup: 'physical' | 'mental' | 'social' =
+          group === 'mental' ? 'mental' : group === 'social' ? 'social' : group === 'physical' ? 'physical' : resolvedAttr.group;
+        const key = resolvedAttr.key;
 
         const groupObj = updatedData.attributes[validGroup] as Record<string, number>;
         const currentVal = groupObj[key] || 0;
@@ -789,57 +782,21 @@ export function executeAuroraTool(
           updatedData,
           undoData,
           description: `Atributo ${key} alterado para ${nextVal}`,
-          message: `🛡️ **Atributo**: **${name}** alterado de **${currentVal}** para **${nextVal}** ${diffText}.`
+          message: `🛡️ **Atributo**: **${resolvedAttr.label}** alterado de **${currentVal}** para **${nextVal}** ${diffText}.`
         };
       }
 
       // 7. MODIFY SKILL
       case 'modify_skill': {
         const { group, name, action, value } = args;
-        const validGroup: 'physical' | 'mental' | 'social' =
-          group === 'mental' ? 'mental' : group === 'social' ? 'social' : 'physical';
-
-        const skillMap: Record<string, string> = {
-          'armas brancas': 'melee', melee: 'melee',
-          atletismo: 'athletics', athletics: 'athletics',
-          briga: 'brawl', brawl: 'brawl',
-          combate: 'combat', combat: 'combat',
-          conducao: 'driving', driving: 'driving',
-          furtividade: 'stealth', stealth: 'stealth',
-          pontaria: 'marksmanship', marksmanship: 'marksmanship',
-          prontidao: 'alertness', alertness: 'alertness',
-          academicos: 'academics', academics: 'academics',
-          intuicao: 'intuition', intuition: 'intuition',
-          investigacao: 'investigation', investigation: 'investigation',
-          mecanismos: 'mechanisms', mechanisms: 'mechanisms',
-          medicina: 'medicine', medicine: 'medicine',
-          ocultismo: 'occultism', occultism: 'occultism',
-          seguranca: 'security', security: 'security',
-          sobrevivencia: 'survival', survival: 'survival',
-          adestramento: 'taming', taming: 'taming',
-          etiqueta: 'etiquette', etiquette: 'etiquette',
-          intimidacao: 'intimidation', intimidation: 'intimidation',
-          lideranca: 'leadership', leadership: 'leadership',
-          performance: 'performance',
-          persuasao: 'persuasion', persuasion: 'persuasion',
-          sagacidade: 'sagacity', sagacity: 'sagacity',
-          tradicoes: 'traditions', traditions: 'traditions',
-          // Aliases legados
-          'armas de fogo': 'marksmanship', firearms: 'marksmanship',
-          arquearia: 'marksmanship', archery: 'marksmanship',
-          arremesso: 'athletics', throwing: 'athletics',
-          armadilhas: 'mechanisms', traps: 'mechanisms',
-          barganha: 'persuasion', bargain: 'persuasion',
-          labia: 'persuasion', smoothtalk: 'persuasion',
-          cavalgar: 'driving', montaria: 'driving', riding: 'driving',
-          seducao: 'performance', seduction: 'performance'
-        };
-
-        const cleanKey = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        const key = skillMap[cleanKey];
-        if (!key) {
+        const resolvedSkill = resolveArcanaSkill(name);
+        if (!resolvedSkill) {
           return { success: false, message: `❌ Perícia "${name}" não foi encontrada no sistema.` };
         }
+
+        const validGroup: 'physical' | 'mental' | 'social' =
+          group === 'mental' ? 'mental' : group === 'social' ? 'social' : group === 'physical' ? 'physical' : resolvedSkill.group;
+        const key = resolvedSkill.key;
 
         const groupObj = updatedData.skills[validGroup] as Record<string, number>;
         const currentVal = groupObj[key] || 0;
@@ -863,8 +820,8 @@ export function executeAuroraTool(
           category: 'skill',
           updatedData,
           undoData,
-          description: `Perícia ${name} alterada para ${nextVal}`,
-          message: `🎯 **Perícia**: **${name}** alterada de **${currentVal}** para **${nextVal}** ${diffText}.`
+          description: `Perícia ${resolvedSkill.label} alterada para ${nextVal}`,
+          message: `🎯 **Perícia**: **${resolvedSkill.label}** alterada de **${currentVal}** para **${nextVal}** ${diffText}.`
         };
       }
 
@@ -1657,9 +1614,6 @@ export function executeAuroraTool(
           reason,
         } = args;
 
-        const normStr = (s: string) =>
-          String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-
         const rawAdvantage =
           advantageDice !== undefined
             ? coerceNumber(advantageDice, 0, -10, 10)
@@ -1668,7 +1622,7 @@ export function executeAuroraTool(
             : 0;
 
         // MODO INICIATIVA: floor(Velocidade/3) + 2 × sucessos(Prontidão d10 >= 7)
-        if (rollType === 'initiative' || normStr(skill) === 'iniciativa' || normStr(reason).includes('iniciativa')) {
+        if (rollType === 'initiative' || normalizeArcanaKey(skill) === 'iniciativa' || normalizeArcanaKey(reason).includes('iniciativa')) {
           const agi = updatedData.attributes?.physical?.agility || 0;
           const exp = updatedData.attributes?.social?.expression || 0;
           const rac = updatedData.attributes?.mental?.reasoning || 0;
@@ -1715,89 +1669,12 @@ export function executeAuroraTool(
         }
 
         // MODO TESTE UNIVERSAL: Perícia d10 + Atributo >= Dificuldade
-        const attrLookup: Record<string, { group: 'physical' | 'mental' | 'social'; key: string; label: string }> = {
-          forca: { group: 'physical', key: 'strength', label: 'Força' },
-          strength: { group: 'physical', key: 'strength', label: 'Força' },
-          destreza: { group: 'physical', key: 'dexterity', label: 'Destreza' },
-          dexterity: { group: 'physical', key: 'dexterity', label: 'Destreza' },
-          agilidade: { group: 'physical', key: 'agility', label: 'Agilidade' },
-          agility: { group: 'physical', key: 'agility', label: 'Agilidade' },
-          constituicao: { group: 'physical', key: 'constitution', label: 'Constituição' },
-          constitution: { group: 'physical', key: 'constitution', label: 'Constituição' },
-          inteligencia: { group: 'mental', key: 'intelligence', label: 'Inteligência' },
-          intelligence: { group: 'mental', key: 'intelligence', label: 'Inteligência' },
-          percepcao: { group: 'mental', key: 'perception', label: 'Percepção' },
-          perception: { group: 'mental', key: 'perception', label: 'Percepção' },
-          raciocinio: { group: 'mental', key: 'reasoning', label: 'Raciocínio' },
-          reasoning: { group: 'mental', key: 'reasoning', label: 'Raciocínio' },
-          sabedoria: { group: 'mental', key: 'wisdom', label: 'Sabedoria' },
-          wisdom: { group: 'mental', key: 'wisdom', label: 'Sabedoria' },
-          empatia: { group: 'social', key: 'empathy', label: 'Empatia' },
-          empathy: { group: 'social', key: 'empathy', label: 'Empatia' },
-          manipulacao: { group: 'social', key: 'manipulation', label: 'Manipulação' },
-          manipulation: { group: 'social', key: 'manipulation', label: 'Manipulação' },
-          expressao: { group: 'social', key: 'expression', label: 'Expressão' },
-          expression: { group: 'social', key: 'expression', label: 'Expressão' },
-          resiliencia: { group: 'social', key: 'resilience', label: 'Resiliência' },
-          resilience: { group: 'social', key: 'resilience', label: 'Resiliência' },
-        };
-
-        const skillLookup: Record<string, { group: 'physical' | 'mental' | 'social'; key: string; label: string }> = {
-          'armas brancas': { group: 'physical', key: 'melee', label: 'Armas Brancas' },
-          melee: { group: 'physical', key: 'melee', label: 'Armas Brancas' },
-          atletismo: { group: 'physical', key: 'athletics', label: 'Atletismo' },
-          athletics: { group: 'physical', key: 'athletics', label: 'Atletismo' },
-          briga: { group: 'physical', key: 'brawl', label: 'Briga' },
-          brawl: { group: 'physical', key: 'brawl', label: 'Briga' },
-          combate: { group: 'physical', key: 'combat', label: 'Combate' },
-          combat: { group: 'physical', key: 'combat', label: 'Combate' },
-          conducao: { group: 'physical', key: 'driving', label: 'Condução' },
-          driving: { group: 'physical', key: 'driving', label: 'Condução' },
-          furtividade: { group: 'physical', key: 'stealth', label: 'Furtividade' },
-          stealth: { group: 'physical', key: 'stealth', label: 'Furtividade' },
-          pontaria: { group: 'physical', key: 'marksmanship', label: 'Pontaria' },
-          marksmanship: { group: 'physical', key: 'marksmanship', label: 'Pontaria' },
-          prontidao: { group: 'physical', key: 'alertness', label: 'Prontidão' },
-          alertness: { group: 'physical', key: 'alertness', label: 'Prontidão' },
-          academicos: { group: 'mental', key: 'academics', label: 'Acadêmicos' },
-          academics: { group: 'mental', key: 'academics', label: 'Acadêmicos' },
-          intuicao: { group: 'mental', key: 'intuition', label: 'Intuição' },
-          intuition: { group: 'mental', key: 'intuition', label: 'Intuição' },
-          investigacao: { group: 'mental', key: 'investigation', label: 'Investigação' },
-          investigation: { group: 'mental', key: 'investigation', label: 'Investigação' },
-          mecanismos: { group: 'mental', key: 'mechanisms', label: 'Mecanismos' },
-          mechanisms: { group: 'mental', key: 'mechanisms', label: 'Mecanismos' },
-          medicina: { group: 'mental', key: 'medicine', label: 'Medicina' },
-          medicine: { group: 'mental', key: 'medicine', label: 'Medicina' },
-          ocultismo: { group: 'mental', key: 'occultism', label: 'Ocultismo' },
-          occultism: { group: 'mental', key: 'occultism', label: 'Ocultismo' },
-          seguranca: { group: 'mental', key: 'security', label: 'Segurança' },
-          security: { group: 'mental', key: 'security', label: 'Segurança' },
-          sobrevivencia: { group: 'mental', key: 'survival', label: 'Sobrevivência' },
-          survival: { group: 'mental', key: 'survival', label: 'Sobrevivência' },
-          adestramento: { group: 'social', key: 'taming', label: 'Adestramento' },
-          taming: { group: 'social', key: 'taming', label: 'Adestramento' },
-          etiqueta: { group: 'social', key: 'etiquette', label: 'Etiqueta' },
-          etiquette: { group: 'social', key: 'etiquette', label: 'Etiqueta' },
-          intimidacao: { group: 'social', key: 'intimidation', label: 'Intimidação' },
-          intimidation: { group: 'social', key: 'intimidation', label: 'Intimidação' },
-          lideranca: { group: 'social', key: 'leadership', label: 'Liderança' },
-          leadership: { group: 'social', key: 'leadership', label: 'Liderança' },
-          performance: { group: 'social', key: 'performance', label: 'Performance' },
-          persuasao: { group: 'social', key: 'persuasion', label: 'Persuasão' },
-          persuasion: { group: 'social', key: 'persuasion', label: 'Persuasão' },
-          sagacidade: { group: 'social', key: 'sagacity', label: 'Sagacidade' },
-          sagacity: { group: 'social', key: 'sagacity', label: 'Sagacidade' },
-          tradicoes: { group: 'social', key: 'traditions', label: 'Tradições' },
-          traditions: { group: 'social', key: 'traditions', label: 'Tradições' },
-        };
-
-        const aInfo = attrLookup[normStr(attribute)];
+        const aInfo = resolveArcanaAttribute(attribute);
         const attrVal = aInfo ? ((updatedData.attributes?.[aInfo.group] as any)?.[aInfo.key] || 0) : 0;
         const attrLabel = aInfo ? aInfo.label : String(attribute || 'Atributo');
 
-        const sNorm = normStr(skill);
-        const sInfo = skillLookup[sNorm];
+        const sNorm = normalizeArcanaKey(skill);
+        const sInfo = resolveArcanaSkill(skill);
         let skillVal = 0;
         let skillLabel = String(skill || 'Perícia');
 
@@ -1810,7 +1687,7 @@ export function executeAuroraTool(
             ...(updatedData.customSkills?.ciencias || []),
             ...(updatedData.customSkills?.artes || []),
           ];
-          const foundCustom = allCustom.find((cs) => normStr(cs.name) === sNorm || normStr(cs.name).includes(sNorm));
+          const foundCustom = allCustom.find((cs) => normalizeArcanaKey(cs.name) === sNorm || normalizeArcanaKey(cs.name).includes(sNorm));
           if (foundCustom) {
             skillVal = foundCustom.value || 0;
             skillLabel = foundCustom.name;
@@ -1940,6 +1817,25 @@ export function executeAuroraTool(
           toolData: { reset: true },
           description: 'Zerar ficha limpa',
           message: '✨ **Ficha Limpa**: Todos os campos da ficha foram zerados e reiniciados com sucesso!'
+        };
+      }
+
+      // 23. REQUEST BATTLE INITIATIVE (GM)
+      case 'request_battle_initiative': {
+        const note = typeof args.note === 'string' ? args.note.trim() : undefined;
+        const prompt = createInitiativePrompt('Mestre (Aurora)', note);
+        try {
+          realtimeSync.broadcastInitiativePrompt(prompt);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('aurora:request-initiative', { detail: prompt }));
+          }
+        } catch {}
+
+        return {
+          success: true,
+          category: 'system',
+          toolData: { prompt },
+          message: `⚔️ **Chamada de Iniciativa Enviada**: O pop-up de rolagem única de Iniciativa foi disparado para os jogadores${note ? ` ("${note}")` : ''}.`,
         };
       }
 

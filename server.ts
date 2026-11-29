@@ -775,12 +775,13 @@ async function startServer() {
   app.put('/api/battle', (req, res) => {
     try {
       if (!fs.existsSync(BATTLE_FILE)) ensureBattleFile();
-      const { currentTick, previousTick, minTimespan, entities } = req.body;
+      const { currentTick, previousTick, minTimespan, entities, initiativePrompt } = req.body;
       const updatedBattle = {
         currentTick: typeof currentTick === 'number' ? currentTick : 0,
         previousTick: typeof previousTick === 'number' ? previousTick : 0,
         minTimespan: typeof minTimespan === 'number' ? minTimespan : 15,
         entities: Array.isArray(entities) ? entities : [],
+        initiativePrompt: initiativePrompt ?? null,
         updatedAt: new Date().toISOString()
       };
 

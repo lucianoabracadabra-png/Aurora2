@@ -20,7 +20,7 @@ export const AnimatedSection: React.FC<AnimatedSectionProps> = ({
   const staggerDelay = shouldReduceMotion ? 0 : Math.min((index % 4) * 0.08, 0.24);
 
   return (
-    <section id={id} className="relative scroll-mt-20 snap-start">
+    <section id={id} className="relative scroll-mt-6 snap-start">
       <motion.div
         className={className}
         initial={

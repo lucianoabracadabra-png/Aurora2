@@ -834,4 +834,20 @@ export const AURORA_TOOL_DEFINITIONS = [
       required: ['confirm'],
     },
   },
+
+  // 23. SOLICITAR INICIATIVA NO BATTLE TRACKER (MESTRE)
+  {
+    name: 'request_battle_initiative',
+    description:
+      'Envia uma chamada em tempo real para todos os jogadores rolarem Iniciativa uma única vez no pop-up do Battle Tracker. Exclusivo para uso do Mestre (Game Master).',
+    parameters: {
+      type: 'object',
+      properties: {
+        note: {
+          type: 'string',
+          description: 'Mensagem ou contexto curto da cena (ex: "Emboscada na taverna").',
+        },
+      },
+    },
+  },
 ];

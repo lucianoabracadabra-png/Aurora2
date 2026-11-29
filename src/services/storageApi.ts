@@ -813,6 +813,7 @@ export const StorageApi = {
         previousTick: (battleState as any).previousTick || 0,
         minTimespan: battleState.minTimespan,
         entities: battleState.entities,
+        initiativePrompt: (battleState as any).initiativePrompt ?? null,
         updatedAt
       });
     } catch {}

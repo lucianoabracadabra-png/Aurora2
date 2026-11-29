@@ -5,60 +5,303 @@ import {
   Backpack,
   Sparkles,
   NotebookPen,
-  Compass,
+  Menu,
   X,
   Moon,
   Calculator,
   HelpCircle,
+  FileText,
+  Swords,
+  Crown,
+  Lock,
+  Pencil,
+  Shield,
+  RefreshCw,
 } from 'lucide-react';
+import { AuthSession } from '../services/storageApi';
 
 export type NavTab = 'profile' | 'stats' | 'inventory' | 'magic';
+export type BtNavTab = 'combat' | 'tactical';
 
 export interface BottomNavSteps {
   profile: number;
   stats: number;
   inventory: number;
+  magic: number;
+  btCombat: number;
+  btTactical: number;
+}
+
+export interface SheetStopItem {
+  id: string;
+  fallbackId?: string;
+  label: string;
+  badgeClass: string;
 }
 
 export interface SheetAnchorItem {
   id: string;
   label: string;
   tab: NavTab;
-  step?: number;
+  step: number;
   accentClass: string;
 }
 
+export const SHEET_STOPS_BY_TAB: Record<NavTab, SheetStopItem[]> = {
+  profile: [
+    {
+      id: 'identidade',
+      label: 'Identidade',
+      badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+    },
+    {
+      id: 'vantagens',
+      label: 'Vantagens & Desvantagens',
+      badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+    },
+    {
+      id: 'personalidade',
+      label: 'Personalidade',
+      badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+    },
+    {
+      id: 'dominios',
+      label: 'Domínios Elementais',
+      badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/45 text-fuchsia-200',
+    },
+    {
+      id: 'spiritus',
+      label: 'Spiritus',
+      badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/45 text-fuchsia-200',
+    },
+  ],
+  stats: [
+    {
+      id: 'fisico',
+      label: 'Físico',
+      badgeClass: 'bg-[#17050c]/95 border-rose-400/50 text-rose-200',
+    },
+    {
+      id: 'mental',
+      label: 'Mental',
+      badgeClass: 'bg-[#04141b]/95 border-cyan-400/50 text-cyan-200',
+    },
+    {
+      id: 'social',
+      label: 'Social',
+      badgeClass: 'bg-[#041610]/95 border-emerald-400/50 text-emerald-200',
+    },
+    {
+      id: 'natureza',
+      label: 'Natureza Elemental',
+      badgeClass: 'bg-[#0e061b]/95 border-violet-400/50 text-violet-200',
+    },
+    {
+      id: 'hp',
+      label: 'Pontos de Vida',
+      badgeClass: 'bg-[#17050c]/95 border-rose-400/50 text-rose-200',
+    },
+  ],
+  inventory: [
+    {
+      id: 'inv-equipamentos',
+      fallbackId: 'equipamentos',
+      label: 'Espaços de Equipamento',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+    {
+      id: 'inv-riquezas',
+      fallbackId: 'equipamentos',
+      label: 'Bolsa de Riquezas',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+    {
+      id: 'inv-mochila',
+      fallbackId: 'equipamentos',
+      label: 'Mochila do Aventureiro',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+    {
+      id: 'inv-armazem',
+      fallbackId: 'equipamentos',
+      label: 'Armazém & Depósito',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+  ],
+  magic: [
+    {
+      id: 'hab-especiais',
+      label: 'Habilidades Especiais',
+      badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/50 text-fuchsia-200',
+    },
+    {
+      id: 'hab-grimorio',
+      fallbackId: 'hab-especiais',
+      label: 'Grimório',
+      badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/50 text-fuchsia-200',
+    },
+  ],
+};
+
 export const SHEET_ANCHORS: SheetAnchorItem[] = [
-  { id: 'identidade', label: 'Identidade', tab: 'profile', step: 0, accentClass: 'text-violet-300 border-violet-500/25 hover:border-violet-400/60' },
-  { id: 'vantagens', label: 'Vantagens', tab: 'profile', step: 1, accentClass: 'text-violet-300 border-violet-500/25 hover:border-violet-400/60' },
-  { id: 'personalidade', label: 'Personalidade', tab: 'profile', step: 1, accentClass: 'text-violet-300 border-violet-500/25 hover:border-violet-400/60' },
-  { id: 'dominios', label: 'Domínios', tab: 'profile', step: 2, accentClass: 'text-fuchsia-300 border-fuchsia-500/25 hover:border-fuchsia-400/60' },
-  { id: 'spiritus', label: 'Spiritus', tab: 'profile', step: 2, accentClass: 'text-fuchsia-300 border-fuchsia-500/25 hover:border-fuchsia-400/60' },
-  { id: 'fisico', label: 'Físico', tab: 'stats', step: 0, accentClass: 'text-rose-300 border-rose-500/25 hover:border-rose-400/60' },
-  { id: 'mental', label: 'Mental', tab: 'stats', step: 1, accentClass: 'text-cyan-300 border-cyan-500/25 hover:border-cyan-400/60' },
-  { id: 'social', label: 'Social', tab: 'stats', step: 2, accentClass: 'text-emerald-300 border-emerald-500/25 hover:border-emerald-400/60' },
-  { id: 'natureza', label: 'Natureza', tab: 'stats', step: 3, accentClass: 'text-violet-300 border-violet-500/25 hover:border-violet-400/60' },
-  { id: 'hp', label: 'Pontos de Vida', tab: 'stats', step: 3, accentClass: 'text-rose-300 border-rose-500/25 hover:border-rose-400/60' },
-  { id: 'inv-equipamentos', label: 'Equipamentos', tab: 'inventory', step: 0, accentClass: 'text-amber-300 border-amber-500/25 hover:border-amber-400/60' },
-  { id: 'inv-riquezas', label: 'Bolsa & Mochila', tab: 'inventory', step: 1, accentClass: 'text-amber-300 border-amber-500/25 hover:border-amber-400/60' },
-  { id: 'inv-armazem', label: 'Armazém', tab: 'inventory', step: 2, accentClass: 'text-amber-300 border-amber-500/25 hover:border-amber-400/60' },
-  { id: 'hab-especiais', label: 'Habilidades', tab: 'magic', accentClass: 'text-fuchsia-300 border-fuchsia-500/25 hover:border-fuchsia-400/60' },
-  { id: 'hab-grimorio', label: 'Grimório', tab: 'magic', accentClass: 'text-fuchsia-300 border-fuchsia-500/25 hover:border-fuchsia-400/60' },
+  ...SHEET_STOPS_BY_TAB.profile.map((stop, step) => ({
+    id: stop.id,
+    label: stop.label,
+    tab: 'profile' as NavTab,
+    step,
+    accentClass:
+      step >= 3
+        ? 'text-fuchsia-300 border-fuchsia-500/25 hover:border-fuchsia-400/60'
+        : 'text-violet-300 border-violet-500/25 hover:border-violet-400/60',
+  })),
+  ...SHEET_STOPS_BY_TAB.stats.map((stop, step) => ({
+    id: stop.id,
+    label: stop.label,
+    tab: 'stats' as NavTab,
+    step,
+    accentClass:
+      step === 0 || step === 4
+        ? 'text-rose-300 border-rose-500/25 hover:border-rose-400/60'
+        : step === 1
+        ? 'text-cyan-300 border-cyan-500/25 hover:border-cyan-400/60'
+        : step === 2
+        ? 'text-emerald-300 border-emerald-500/25 hover:border-emerald-400/60'
+        : 'text-violet-300 border-violet-500/25 hover:border-violet-400/60',
+  })),
+  ...SHEET_STOPS_BY_TAB.inventory.map((stop, step) => ({
+    id: stop.id,
+    label: stop.label,
+    tab: 'inventory' as NavTab,
+    step,
+    accentClass: 'text-amber-300 border-amber-500/25 hover:border-amber-400/60',
+  })),
+  ...SHEET_STOPS_BY_TAB.magic.map((stop, step) => ({
+    id: stop.id,
+    label: stop.label,
+    tab: 'magic' as NavTab,
+    step,
+    accentClass: 'text-fuchsia-300 border-fuchsia-500/25 hover:border-fuchsia-400/60',
+  })),
 ];
 
+export const getBtStopsByTab = (isGmView: boolean): Record<BtNavTab, SheetStopItem[]> => ({
+  combat: [
+    {
+      id: 'bt-timeline',
+      label: 'Timeline de AP',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+    {
+      id: 'bt-queue',
+      label: 'Fila de Turnos',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+    {
+      id: 'bt-combatants',
+      label: 'Combatentes',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+    ...(isGmView
+      ? [
+          {
+            id: 'bt-gm',
+            label: 'Painel do Mestre',
+            badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+          },
+        ]
+      : []),
+  ],
+  tactical: [
+    {
+      id: 'bt-summary',
+      label: 'Turno & Reações',
+      badgeClass: 'bg-[#090517]/95 border-violet-400/50 text-violet-200',
+    },
+    {
+      id: 'bt-weapons',
+      label: 'Resumo das Armas',
+      badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
+    },
+    {
+      id: 'bt-equipment',
+      label: 'Equipamentos',
+      badgeClass: 'bg-[#04141b]/95 border-cyan-400/50 text-cyan-200',
+    },
+    {
+      id: 'bt-rules',
+      label: 'Regras de Combate',
+      badgeClass: 'bg-[#090517]/95 border-violet-400/50 text-violet-200',
+    },
+  ],
+});
+
 export interface BottomNavProps {
+  activeEnvironment: 'sheet' | 'battleTracker';
+  onToggleEnvironment: (env: 'sheet' | 'battleTracker') => void;
   activeTab: NavTab;
+  btActiveTab: BtNavTab;
   subSteps: BottomNavSteps;
   onSelectTab: (tab: NavTab) => void;
-  onSelectAnchor: (anchor: SheetAnchorItem) => void;
+  onSelectBtTab: (tab: BtNavTab) => void;
   activeToast?: { label: string; badgeClass: string } | null;
   notesCount: number;
   onOpenNotes: () => void;
-  onOpenRest?: () => void;
-  onOpenFocusExp?: () => void;
-  onOpenGuide?: () => void;
-  onOpenAurora?: () => void;
+  // Controls migrated from top HeaderBar into Triple-Bar Main Menu
+  syncStatus: 'conectado' | 'carregando' | 'salvando' | 'atualizando' | 'erro';
+  onRefreshSync: () => void;
+  authSession: AuthSession | null;
+  onOpenAuth: () => void;
+  characterName: string;
+  activeCharUsername: string;
+  canEdit: boolean;
+  isEditing: boolean;
+  onToggleEdit: () => void;
+  onOpenRest: () => void;
+  onOpenFocusExp: () => void;
+  onOpenGuide: () => void;
+  isAuroraOpen: boolean;
+  onToggleAurora: () => void;
+  isGmView: boolean;
+  onToggleGmView: () => void;
 }
+
+const PROFILE_STEP_THEMES = [
+  {
+    label: 'Identidade',
+    activeClass:
+      'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)] border-transparent',
+    ringStroke: '#c4b5fd',
+    ringGlow: 'rgba(167,139,250,0.9)',
+  },
+  {
+    label: 'Vantagens & Desvantagens',
+    activeClass:
+      'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)] border-transparent',
+    ringStroke: '#c4b5fd',
+    ringGlow: 'rgba(167,139,250,0.9)',
+  },
+  {
+    label: 'Personalidade',
+    activeClass:
+      'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)] border-transparent',
+    ringStroke: '#a78bfa',
+    ringGlow: 'rgba(167,139,250,0.9)',
+  },
+  {
+    label: 'Domínios Elementais',
+    activeClass:
+      'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)] border-transparent',
+    ringStroke: '#f0abfc',
+    ringGlow: 'rgba(232,121,249,0.9)',
+  },
+  {
+    label: 'Spiritus',
+    activeClass:
+      'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)] border-transparent',
+    ringStroke: '#e879f9',
+    ringGlow: 'rgba(232,121,249,0.9)',
+  },
+] as const;
 
 const STATS_STEP_THEMES = [
   {
@@ -83,25 +326,29 @@ const STATS_STEP_THEMES = [
     ringGlow: 'rgba(16,185,129,0.85)',
   },
   {
-    label: 'Natureza & Pontos de Vida',
+    label: 'Natureza Elemental',
     activeClass:
       'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)] border-transparent',
     ringStroke: '#a78bfa',
     ringGlow: 'rgba(167,139,250,0.85)',
   },
+  {
+    label: 'Pontos de Vida',
+    activeClass:
+      'bg-rose-500/20 text-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.45)] border-transparent',
+    ringStroke: '#fb7185',
+    ringGlow: 'rgba(244,63,94,0.9)',
+  },
 ] as const;
-
-const PROFILE_STEP_LABELS = [
-  'Identidade',
-  'Vantagens & Personalidade',
-  'Domínios & Spiritus',
-];
 
 const INVENTORY_STEP_LABELS = [
   'Equipamentos',
-  'Riquezas & Mochila',
-  'Armazém',
+  'Bolsa de Riquezas',
+  'Mochila do Aventureiro',
+  'Armazém & Depósito',
 ];
+
+const MAGIC_STEP_LABELS = ['Habilidades Especiais', 'Grimório'];
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleInDegrees: number) {
   const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
@@ -119,7 +366,7 @@ function describeArc(cx: number, cy: number, radius: number, startAngle: number,
 }
 
 /**
- * Xbox 360 Ring-of-Light style segmented border ring around circular switch buttons.
+ * Ring-of-Light segmented border around circular section-switch buttons.
  */
 const RingOfLight: React.FC<{
   count: number;
@@ -131,9 +378,8 @@ const RingOfLight: React.FC<{
   const cx = 24;
   const cy = 24;
   const r = 21.25;
-  const gapDeg = count === 4 ? 22 : 24;
+  const gapDeg = count >= 5 ? 16 : count === 4 ? 22 : count === 3 ? 24 : 28;
   const spanDeg = (360 - count * gapDeg) / count;
-  // Start at Top-Left (esquerda superior) and progress clockwise (sentido horário)
   const stepDeg = 360 / count;
   const baseOffset = 360 - stepDeg + gapDeg / 2;
 
@@ -173,35 +419,62 @@ const RingOfLight: React.FC<{
 };
 
 export const BottomNav: React.FC<BottomNavProps> = ({
+  activeEnvironment,
+  onToggleEnvironment,
   activeTab,
+  btActiveTab,
   subSteps,
   onSelectTab,
-  onSelectAnchor,
+  onSelectBtTab,
   activeToast,
   notesCount,
   onOpenNotes,
+  syncStatus,
+  onRefreshSync,
+  authSession,
+  onOpenAuth,
+  characterName,
+  activeCharUsername,
+  canEdit,
+  isEditing,
+  onToggleEdit,
   onOpenRest,
   onOpenFocusExp,
   onOpenGuide,
-  onOpenAurora,
+  isAuroraOpen,
+  onToggleAurora,
+  isGmView,
+  onToggleGmView,
 }) => {
-  const [isAnchorMenuOpen, setIsAnchorMenuOpen] = useState(false);
+  const [isMainMenuOpen, setIsMainMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
 
-  const statsTheme =
-    STATS_STEP_THEMES[subSteps.stats % STATS_STEP_THEMES.length] || STATS_STEP_THEMES[0];
+  const profileIdx = subSteps.profile % PROFILE_STEP_THEMES.length;
+  const profileTheme = PROFILE_STEP_THEMES[profileIdx] || PROFILE_STEP_THEMES[0];
+
+  const statsIdx = subSteps.stats % STATS_STEP_THEMES.length;
+  const statsTheme = STATS_STEP_THEMES[statsIdx] || STATS_STEP_THEMES[0];
+
+  const inventoryIdx = subSteps.inventory % INVENTORY_STEP_LABELS.length;
+  const magicIdx = subSteps.magic % MAGIC_STEP_LABELS.length;
+
+  const btStops = getBtStopsByTab(isGmView);
+  const btCombatCount = btStops.combat.length;
+  const btTacticalCount = btStops.tactical.length;
+  const btCombatIdx = subSteps.btCombat % btCombatCount;
+  const btTacticalIdx = subSteps.btTactical % btTacticalCount;
 
   useEffect(() => {
-    if (!isAnchorMenuOpen) return;
+    if (!isMainMenuOpen) return;
 
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setIsAnchorMenuOpen(false);
+        setIsMainMenuOpen(false);
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setIsAnchorMenuOpen(false);
+        setIsMainMenuOpen(false);
       }
     };
 
@@ -211,118 +484,259 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleEsc);
     };
-  }, [isAnchorMenuOpen]);
+  }, [isMainMenuOpen]);
+
+  const syncLabel =
+    syncStatus === 'carregando'
+      ? 'Carregando...'
+      : syncStatus === 'salvando'
+      ? 'Salvando...'
+      : syncStatus === 'atualizando'
+      ? 'Atualizando...'
+      : syncStatus === 'erro'
+      ? 'Não salvo'
+      : 'Conectado';
+
+  const syncDotClass =
+    syncStatus === 'carregando'
+      ? 'bg-sky-400 animate-pulse'
+      : syncStatus === 'salvando'
+      ? 'bg-amber-400 animate-ping'
+      : syncStatus === 'atualizando'
+      ? 'bg-fuchsia-400 animate-pulse shadow-[0_0_8px_#e879f9]'
+      : syncStatus === 'erro'
+      ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'
+      : 'bg-emerald-400 shadow-[0_0_8px_#34d399]';
+
+  const accountLabel =
+    authSession?.role === 'gamemaster'
+      ? 'Mestre'
+      : characterName || authSession?.name || authSession?.username || 'Login';
 
   return (
     <nav
       ref={navRef}
-      className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 bg-[#030014]/90 backdrop-blur-2xl border border-white/10 rounded-full px-2 py-1.5 z-50 shadow-[0_10px_40px_rgba(0,0,0,0.7)]"
+      className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 bg-[#030014]/92 backdrop-blur-2xl border border-white/12 rounded-full px-2 py-1.5 z-50 shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
       role="navigation"
-      aria-label="Navegação rápida de seções"
+      aria-label="Navegação rápida e menu principal"
     >
-      {/* Quick Anchor Map Popover */}
-      {isAnchorMenuOpen && (
+      {/* Triple-Bar Main Menu Drawer (Migrated Top Bar Actions) */}
+      {isMainMenuOpen && (
         <div
-          className="absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[310px] sm:w-[360px] bg-[#070414]/95 backdrop-blur-2xl border border-violet-500/30 rounded-2xl p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_25px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150"
+          className="absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-[#070414]/96 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_28px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
           role="dialog"
-          aria-label="Âncoras da ficha e modais"
+          aria-label="Menu principal"
         >
-          <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-white/10">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-violet-300">
-              <Compass size={13} className="text-violet-400" />
-              <span>Âncoras da Ficha</span>
+          {/* Drawer Header: Brand + Live Sync Status + Close */}
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="text-xs font-bold tracking-[0.22em] uppercase text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-300 select-none">
+                Aurora
+              </span>
+
+              <button
+                type="button"
+                onClick={onRefreshSync}
+                className="min-h-[32px] flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-[11px] font-medium text-white/80 transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
+                title="Sincronizar dados agora"
+              >
+                <span className={`w-2 h-2 rounded-full shrink-0 ${syncDotClass}`} />
+                <span>{syncLabel}</span>
+                <RefreshCw size={11} className="text-white/45 ml-0.5 shrink-0" />
+              </button>
             </div>
+
             <button
               type="button"
-              onClick={() => setIsAnchorMenuOpen(false)}
-              className="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-white/50 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
-              aria-label="Fechar âncoras"
+              onClick={() => setIsMainMenuOpen(false)}
+              className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
+              aria-label="Fechar menu"
             >
-              <X size={13} />
+              <X size={15} />
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[42dvh] overflow-y-auto pr-0.5 custom-scrollbar">
-            {SHEET_ANCHORS.map((anchor) => (
-              <button
-                key={anchor.id}
-                type="button"
-                onClick={() => {
-                  setIsAnchorMenuOpen(false);
-                  onSelectAnchor(anchor);
-                }}
-                className={`px-2.5 py-1.5 rounded-xl bg-white/[0.025] hover:bg-white/[0.07] border text-[11px] font-medium text-left truncate transition-all cursor-pointer active:scale-[0.98] ${anchor.accentClass}`}
-              >
-                {anchor.label}
-              </button>
-            ))}
+          {/* Environment Switcher: Ficha / Battle Tracker */}
+          <div
+            className="grid grid-cols-2 gap-1.5 p-1 bg-[#04020d] border border-white/10 rounded-2xl"
+            role="group"
+            aria-label="Alternar entre Ficha e Battle Tracker"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setIsMainMenuOpen(false);
+                onToggleEnvironment('sheet');
+              }}
+              className={`min-h-[44px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                activeEnvironment === 'sheet'
+                  ? 'bg-violet-600 text-white shadow-[0_0_16px_rgba(168,85,247,0.45)] border border-violet-400/50'
+                  : 'text-white/55 hover:text-white hover:bg-white/[0.04] border border-transparent'
+              }`}
+            >
+              <FileText size={15} />
+              <span>Ficha</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsMainMenuOpen(false);
+                onToggleEnvironment('battleTracker');
+              }}
+              className={`min-h-[44px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                activeEnvironment === 'battleTracker'
+                  ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.5)] border border-amber-300'
+                  : 'text-amber-300/65 hover:text-amber-200 hover:bg-white/[0.04] border border-transparent'
+              }`}
+            >
+              <Swords size={15} />
+              <span>Battle Tracker</span>
+            </button>
           </div>
 
-          {(onOpenRest || onOpenFocusExp || onOpenGuide || onOpenAurora) && (
-            <div className="pt-2.5 mt-2.5 border-t border-white/10 flex flex-col gap-1.5">
-              <span className="text-[9px] uppercase tracking-widest font-semibold text-white/40">
-                Modais & Ferramentas
-              </span>
-              <div className="grid grid-cols-2 gap-1.5">
-                {onOpenRest && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAnchorMenuOpen(false);
-                      onOpenRest();
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 text-cyan-200 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                  >
-                    <Moon size={12} className="text-cyan-300 shrink-0" />
-                    <span>Descanso</span>
-                  </button>
+          {/* Account, Edit Lock & GM View Controls */}
+          <div className="flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMainMenuOpen(false);
+                onOpenAuth();
+              }}
+              className={`w-full min-h-[44px] px-3 rounded-2xl border flex items-center justify-between gap-2.5 text-xs font-semibold cursor-pointer transition-all active:scale-[0.99] ${
+                authSession?.role === 'gamemaster'
+                  ? 'bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/20'
+                  : 'bg-violet-500/12 border-violet-400/35 text-violet-200 hover:bg-violet-500/20'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                {authSession?.role === 'gamemaster' ? (
+                  <Crown size={15} className="text-amber-400 shrink-0" />
+                ) : (
+                  <User size={15} className="text-violet-400 shrink-0" />
                 )}
-                {onOpenFocusExp && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAnchorMenuOpen(false);
-                      onOpenFocusExp();
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/25 text-violet-200 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                  >
-                    <Calculator size={12} className="text-violet-300 shrink-0" />
-                    <span>Focos & EXP</span>
-                  </button>
-                )}
-                {onOpenGuide && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAnchorMenuOpen(false);
-                      onOpenGuide();
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                  >
-                    <HelpCircle size={12} className="text-cyan-300 shrink-0" />
-                    <span>Guia & Regras</span>
-                  </button>
-                )}
-                {onOpenAurora && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsAnchorMenuOpen(false);
-                      onOpenAurora();
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl bg-fuchsia-500/10 hover:bg-fuchsia-500/20 border border-fuchsia-500/25 text-fuchsia-200 text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                  >
-                    <Sparkles size={12} className="text-fuchsia-300 shrink-0" />
-                    <span>Aurora</span>
-                  </button>
-                )}
+                <span className="truncate">{accountLabel}</span>
               </div>
+              <span className="text-[10px] uppercase tracking-wider font-bold text-white/50 whitespace-nowrap shrink-0">
+                Trocar conta
+              </span>
+            </button>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={onToggleEdit}
+                disabled={!canEdit}
+                className={`min-h-[44px] px-3 rounded-2xl border flex items-center gap-2 text-xs font-semibold transition-all whitespace-nowrap ${
+                  !canEdit
+                    ? 'bg-amber-500/10 border-amber-400/25 text-amber-300/70 cursor-not-allowed'
+                    : isEditing
+                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 cursor-pointer active:scale-[0.98]'
+                    : 'bg-white/[0.03] hover:bg-emerald-500/15 border-emerald-400/30 text-emerald-300 cursor-pointer active:scale-[0.98]'
+                }`}
+                title={
+                  !canEdit
+                    ? `Ficha de @${activeCharUsername} protegida`
+                    : isEditing
+                    ? 'Editando (clique para travar)'
+                    : 'Travada (clique para editar)'
+                }
+              >
+                {!canEdit || isEditing ? (
+                  <Lock size={14} className="shrink-0" />
+                ) : (
+                  <Pencil size={14} className="shrink-0" />
+                )}
+                <span className="truncate">
+                  {!canEdit ? 'Protegida' : isEditing ? 'Editando' : 'Travada'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onToggleGmView();
+                }}
+                className={`min-h-[44px] px-3 rounded-2xl border flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                  isGmView
+                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_14px_rgba(245,158,11,0.2)]'
+                    : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/70 hover:text-white'
+                }`}
+              >
+                <Crown
+                  size={14}
+                  className={isGmView ? 'text-amber-400 shrink-0' : 'text-white/45 shrink-0'}
+                />
+                <span className="truncate">{isGmView ? 'Mestre (Ativo)' : 'Modo Mestre'}</span>
+              </button>
             </div>
-          )}
+          </div>
+
+          {/* Utility Modals */}
+          <div className="pt-2.5 border-t border-white/10 flex flex-col gap-1.5">
+            <span className="text-[10px] uppercase tracking-widest font-semibold text-white/40 px-0.5">
+              Ferramentas
+            </span>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onOpenRest();
+                }}
+                className="min-h-[44px] px-3 rounded-2xl bg-cyan-500/12 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-200 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
+              >
+                <Moon size={14} className="text-cyan-300 shrink-0" />
+                <span>Descanso</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onOpenFocusExp();
+                }}
+                className="min-h-[44px] px-3 rounded-2xl bg-violet-500/12 hover:bg-violet-500/20 border border-violet-500/30 text-violet-200 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
+              >
+                <Calculator size={14} className="text-violet-300 shrink-0" />
+                <span>Focos & EXP</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onOpenGuide();
+                }}
+                className="min-h-[44px] px-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/12 text-slate-200 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
+              >
+                <HelpCircle size={14} className="text-cyan-300 shrink-0" />
+                <span>Guia & Regras</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onToggleAurora();
+                }}
+                className={`min-h-[44px] px-3 rounded-2xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98] ${
+                  isAuroraOpen
+                    ? 'bg-cyan-500/25 border-cyan-400/60 text-cyan-100'
+                    : 'bg-fuchsia-500/12 hover:bg-fuchsia-500/20 border-fuchsia-500/30 text-fuchsia-200'
+                }`}
+              >
+                <Sparkles size={14} className="text-fuchsia-300 shrink-0" />
+                <span>Aurora IA</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
-      {activeToast && !isAnchorMenuOpen && (
+      {/* Floating Arrival Label Toast */}
+      {activeToast && !isMainMenuOpen && (
         <div
           className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full border backdrop-blur-xl text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150 ${activeToast.badgeClass}`}
         >
@@ -330,134 +744,214 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         </div>
       )}
 
-      <div className="flex items-center gap-1.5 sm:gap-2">
-        {/* 1º Menu: Perfil (3 quadrantes — Identidade -> Vantagens & Personalidade -> Domínios & Spiritus) */}
-        <button
-          type="button"
-          onClick={() => onSelectTab('profile')}
-          className={`relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
-            activeTab === 'profile'
-              ? 'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.35)]'
-              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
-          }`}
-          title={`Perfil: ${PROFILE_STEP_LABELS[subSteps.profile % 3]} (clique para alternar)`}
-          aria-label="Perfil"
-        >
-          {activeTab === 'profile' && (
-            <RingOfLight
-              count={3}
-              activeIndex={subSteps.profile % 3}
-              isTabActive={true}
-              strokeColor="#c4b5fd"
-              glowColor="rgba(167,139,250,0.9)"
-            />
-          )}
-          <User
-            size={18}
-            className={`${activeTab === 'profile' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
-          />
-        </button>
+      <div className="flex items-center gap-1 sm:gap-1.5">
+        {activeEnvironment === 'sheet' ? (
+          <>
+            {/* 1º Switch: Perfil (5 paradas — Identidade -> Vantagens -> Personalidade -> Domínios -> Spiritus) */}
+            <button
+              type="button"
+              onClick={() => onSelectTab('profile')}
+              className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
+                activeTab === 'profile'
+                  ? profileTheme.activeClass
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+              }`}
+              title={`Perfil (${profileIdx + 1}/5): ${profileTheme.label}`}
+              aria-label={`Perfil: ${profileTheme.label}`}
+            >
+              {activeTab === 'profile' && (
+                <RingOfLight
+                  count={PROFILE_STEP_THEMES.length}
+                  activeIndex={profileIdx}
+                  isTabActive={true}
+                  strokeColor={profileTheme.ringStroke}
+                  glowColor={profileTheme.ringGlow}
+                />
+              )}
+              <User
+                size={18}
+                className={`${activeTab === 'profile' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
+              />
+            </button>
 
-        {/* 2º Menu: Atributos & Saúde (4 quadrantes Xbox 360 — Físico -> Mental -> Social -> Natureza & PV) */}
-        <button
-          type="button"
-          onClick={() => onSelectTab('stats')}
-          className={`relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
-            activeTab === 'stats'
-              ? statsTheme.activeClass
-              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
-          }`}
-          title={`Atributos: ${statsTheme.label} (clique para alternar)`}
-          aria-label="Atributos"
-        >
-          {activeTab === 'stats' && (
-            <RingOfLight
-              count={4}
-              activeIndex={subSteps.stats % 4}
-              isTabActive={true}
-              strokeColor={statsTheme.ringStroke}
-              glowColor={statsTheme.ringGlow}
-            />
-          )}
-          <ScrollText
-            size={18}
-            className={`${activeTab === 'stats' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
-          />
-        </button>
+            {/* 2º Switch: Atributos & Vida (5 paradas — Físico -> Mental -> Social -> Natureza -> Pontos de Vida) */}
+            <button
+              type="button"
+              onClick={() => onSelectTab('stats')}
+              className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
+                activeTab === 'stats'
+                  ? statsTheme.activeClass
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+              }`}
+              title={`Atributos & PV (${statsIdx + 1}/5): ${statsTheme.label}`}
+              aria-label={`Atributos e Vida: ${statsTheme.label}`}
+            >
+              {activeTab === 'stats' && (
+                <RingOfLight
+                  count={STATS_STEP_THEMES.length}
+                  activeIndex={statsIdx}
+                  isTabActive={true}
+                  strokeColor={statsTheme.ringStroke}
+                  glowColor={statsTheme.ringGlow}
+                />
+              )}
+              <ScrollText
+                size={18}
+                className={`${activeTab === 'stats' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
+              />
+            </button>
 
-        {/* 3º Menu: Mochila (3 quadrantes — Equipamentos -> Riquezas & Mochila -> Armazém) */}
-        <button
-          type="button"
-          onClick={() => onSelectTab('inventory')}
-          className={`relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
-            activeTab === 'inventory'
-              ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]'
-              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
-          }`}
-          title={`Mochila: ${INVENTORY_STEP_LABELS[subSteps.inventory % 3]} (clique para alternar)`}
-          aria-label="Inventário"
-        >
-          {activeTab === 'inventory' && (
-            <RingOfLight
-              count={3}
-              activeIndex={subSteps.inventory % 3}
-              isTabActive={true}
-              strokeColor="#fcd34d"
-              glowColor="rgba(245,158,11,0.9)"
-            />
-          )}
-          <Backpack
-            size={18}
-            className={`${activeTab === 'inventory' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
-          />
-        </button>
+            {/* 3º Switch: Inventário & Mochila (4 paradas — Equipamentos -> Bolsa -> Mochila -> Armazém) */}
+            <button
+              type="button"
+              onClick={() => onSelectTab('inventory')}
+              className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
+                activeTab === 'inventory'
+                  ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]'
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+              }`}
+              title={`Inventário (${inventoryIdx + 1}/4): ${INVENTORY_STEP_LABELS[inventoryIdx]}`}
+              aria-label={`Inventário: ${INVENTORY_STEP_LABELS[inventoryIdx]}`}
+            >
+              {activeTab === 'inventory' && (
+                <RingOfLight
+                  count={INVENTORY_STEP_LABELS.length}
+                  activeIndex={inventoryIdx}
+                  isTabActive={true}
+                  strokeColor="#fcd34d"
+                  glowColor="rgba(245,158,11,0.9)"
+                />
+              )}
+              <Backpack
+                size={18}
+                className={`${activeTab === 'inventory' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
+              />
+            </button>
 
-        {/* 4º Menu: Habilidades Especiais */}
-        <button
-          type="button"
-          onClick={() => onSelectTab('magic')}
-          className={`flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border ${
-            activeTab === 'magic'
-              ? 'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)] border-fuchsia-400/50'
-              : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border-transparent'
-          }`}
-          title="Habilidades & Magia"
-          aria-label="Magia"
-        >
-          <Sparkles size={19} className={activeTab === 'magic' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} />
-        </button>
+            {/* 4º Switch: Habilidades & Grimório (2 paradas — Habilidades Especiais -> Grimório) */}
+            <button
+              type="button"
+              onClick={() => onSelectTab('magic')}
+              className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
+                activeTab === 'magic'
+                  ? 'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)]'
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+              }`}
+              title={`Magia & Grimório (${magicIdx + 1}/2): ${MAGIC_STEP_LABELS[magicIdx]}`}
+              aria-label={`Habilidades: ${MAGIC_STEP_LABELS[magicIdx]}`}
+            >
+              {activeTab === 'magic' && (
+                <RingOfLight
+                  count={MAGIC_STEP_LABELS.length}
+                  activeIndex={magicIdx}
+                  isTabActive={true}
+                  strokeColor="#f0abfc"
+                  glowColor="rgba(232,121,249,0.9)"
+                />
+              )}
+              <Sparkles
+                size={18}
+                className={activeTab === 'magic' ? 'drop-shadow-[0_0_8px_currentColor]' : ''}
+              />
+            </button>
+          </>
+        ) : (
+          <>
+            {/* Battle Tracker Switch 1: Combate (Timeline -> Fila -> Combatentes [-> GM]) */}
+            <button
+              type="button"
+              onClick={() => onSelectBtTab('combat')}
+              className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
+                btActiveTab === 'combat'
+                  ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+              }`}
+              title={`Combate (${btCombatIdx + 1}/${btCombatCount}): ${btStops.combat[btCombatIdx]?.label}`}
+              aria-label="Blocos de Combate"
+            >
+              {btActiveTab === 'combat' && (
+                <RingOfLight
+                  count={btCombatCount}
+                  activeIndex={btCombatIdx}
+                  isTabActive={true}
+                  strokeColor="#fbbf24"
+                  glowColor="rgba(245,158,11,0.9)"
+                />
+              )}
+              <Swords
+                size={18}
+                className={btActiveTab === 'combat' ? 'drop-shadow-[0_0_8px_currentColor]' : ''}
+              />
+            </button>
 
-        <div className="w-px h-5 bg-white/10 mx-0.5" />
+            {/* Battle Tracker Switch 2: Painel Tático (Resumo -> Armas -> Equipamentos -> Regras) */}
+            <button
+              type="button"
+              onClick={() => onSelectBtTab('tactical')}
+              className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
+                btActiveTab === 'tactical'
+                  ? 'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)]'
+                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+              }`}
+              title={`Tático (${btTacticalIdx + 1}/${btTacticalCount}): ${btStops.tactical[btTacticalIdx]?.label}`}
+              aria-label="Painel Tático do Jogador"
+            >
+              {btActiveTab === 'tactical' && (
+                <RingOfLight
+                  count={btTacticalCount}
+                  activeIndex={btTacticalIdx}
+                  isTabActive={true}
+                  strokeColor="#c4b5fd"
+                  glowColor="rgba(167,139,250,0.9)"
+                />
+              )}
+              <Shield
+                size={18}
+                className={btActiveTab === 'tactical' ? 'drop-shadow-[0_0_8px_currentColor]' : ''}
+              />
+            </button>
+          </>
+        )}
 
-        {/* Âncoras Suaves (Índice Direto de Caixas & Modais) */}
-        <button
-          type="button"
-          onClick={() => setIsAnchorMenuOpen((prev) => !prev)}
-          className={`flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border ${
-            isAnchorMenuOpen
-              ? 'bg-violet-500/25 text-violet-200 border-violet-400/50 shadow-[0_0_12px_rgba(167,139,250,0.35)]'
-              : 'text-slate-400 hover:text-violet-300 hover:bg-violet-500/15 border-transparent'
-          }`}
-          title="Âncoras rápidas das caixas e modais"
-          aria-label="Âncoras rápidas"
-          aria-expanded={isAnchorMenuOpen}
-        >
-          <Compass size={18} />
-        </button>
+        <div className="w-px h-5 bg-white/10 mx-0.5" aria-hidden="true" />
 
-        {/* Notebook & Quick Notes */}
+        {/* Caderno de Anotações */}
         <button
           type="button"
           onClick={onOpenNotes}
-          className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full transition-all duration-300 text-slate-400 hover:text-violet-300 hover:bg-violet-500/15 relative group cursor-pointer active:scale-95"
+          className="flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 text-slate-400 hover:text-violet-300 hover:bg-violet-500/15 relative group cursor-pointer active:scale-95"
           title="Caderno de Anotações"
           aria-label="Anotações"
         >
           <NotebookPen size={18} className="group-hover:scale-105 transition-transform" />
           {notesCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-violet-500 text-black font-extrabold font-mono tabular-nums text-[10px] flex items-center justify-center shadow-[0_0_8px_rgba(167,139,250,0.6)]">
+            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-violet-500 text-black font-extrabold font-mono tabular-nums text-[10px] flex items-center justify-center shadow-[0_0_8px_rgba(167,139,250,0.6)]">
               {notesCount > 9 ? '9+' : notesCount}
             </span>
+          )}
+        </button>
+
+        {/* Menu Principal (Triplo Risco — substitui o antigo menu superior & âncoras) */}
+        <button
+          type="button"
+          onClick={() => setIsMainMenuOpen((prev) => !prev)}
+          className={`flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border relative ${
+            isMainMenuOpen
+              ? 'bg-violet-500/25 text-white border-violet-400/60 shadow-[0_0_14px_rgba(167,139,250,0.4)]'
+              : isGmView
+              ? 'text-amber-300 hover:bg-amber-500/15 border-amber-400/35'
+              : 'text-slate-300 hover:text-white hover:bg-white/10 border-transparent'
+          }`}
+          title="Menu principal"
+          aria-label="Menu principal"
+          aria-expanded={isMainMenuOpen}
+        >
+          {isMainMenuOpen ? <X size={19} /> : <Menu size={19} />}
+          {syncStatus === 'erro' && !isMainMenuOpen && (
+            <span
+              className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#f43f5e]"
+              aria-hidden="true"
+            />
           )}
         </button>
       </div>

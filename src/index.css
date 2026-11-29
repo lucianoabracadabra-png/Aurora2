@@ -9,7 +9,7 @@
 html {
   scroll-behavior: smooth;
   scroll-snap-type: y proximity;
-  scroll-padding-top: 5.25rem;
+  scroll-padding-top: 1.5rem;
   font-family: var(--font-sans);
 }
 
@@ -160,6 +160,9 @@ body {
 }
 
 .anchor-arrival-highlight {
-  border-radius: 1.5rem;
   animation: anchor-arrival-pulse 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+section.anchor-arrival-highlight {
+  border-radius: 2rem;
 }

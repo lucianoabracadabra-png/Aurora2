@@ -148,7 +148,8 @@ const BodyPart = ({
   }
 
   return (
-    <div 
+    <div
+      data-glow-card="true"
       onDoubleClick={(e) => {
         const target = e.target as HTMLElement;
         if (

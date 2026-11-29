@@ -9,22 +9,17 @@ import {
   User,
   Trash2,
   FastForward,
-  Undo2,
-  X,
   Crown,
   Heart,
   Lock,
   Dices,
-  Zap,
-  ShieldAlert,
   BookOpen,
   ChevronDown,
   ChevronUp,
-  ArrowLeft,
-  UserPlus,
-  Compass,
+  FileText,
+  BellRing,
 } from 'lucide-react';
-import { BentoBox } from './BentoBox';
+import { BentoBox } from '../components/BentoBox';
 import {
   CombatEntity,
   CombatEntityType,
@@ -32,26 +27,39 @@ import {
   BodyHealth,
   DamageType,
   CharacterData,
+  InitiativePrompt,
 } from '../types';
 import { HealthTracker } from './HealthTracker';
 import { StorageApi } from '../services/storageApi';
 import { realtimeSync } from '../services/realtimeSync';
 import { ConfirmModal } from './ui/ConfirmModal';
+import { Modal } from './ui/Modal';
 import { NumericInput } from './ui/NumericInput';
-import { smoothScrollToElement } from '../utils/smoothScroll';
+import { InitiativePromptModal } from './InitiativePromptModal';
+import { PlayerSummaryBox } from './battle/PlayerSummaryBox';
+import {
+  AttackAttrKey,
+  AttackRollFeedback,
+  AttackSkillKey,
+  PlayerWeaponsBox,
+} from './battle/PlayerWeaponsBox';
+import { PlayerEquipmentBox } from './battle/PlayerEquipmentBox';
+import { MiniCharacterSheetModal } from './battle/MiniCharacterSheetModal';
+import { observeSnapArrivalHighlights } from '../utils/smoothScroll';
 import {
   rollDiceFormula,
   rollInitiativeCheck,
   rollUniversalSkillCheck,
   InitiativeRollResult,
-  UniversalSkillCheckResult,
 } from '../utils/diceEngine';
 import {
   BRUXO_COMBAT_REFERENCE,
-  TACTICAL_CONDITION_PRESETS,
+  DEFAULT_BODY_HEALTH,
+  createInitiativePrompt,
   extractCombatProfile,
-  getDefenseCostWithPenalty,
   getEquippedWeapons,
+  getWeaponDefaultSkill,
+  normalizeEntityHandle,
   summarizeBodyHealth,
 } from '../utils/combatTrackerHelpers';
 
@@ -60,9 +68,9 @@ interface BattleTrackerEnvironmentProps {
   characterAvatar?: string;
   isGmView?: boolean;
   activeCharacterData?: CharacterData;
+  onUpdateCharacterHealth?: (health: BodyHealth) => void;
   loggedUsername?: string;
   currentRole?: 'gamemaster' | 'player' | 'guest';
-  onSwitchToSheet?: () => void;
 }
 
 const STORAGE_KEY = 'arcana_battle_tracker_state';
@@ -78,36 +86,12 @@ const TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   boss: { label: 'Chefe', color: '#f59e0b' },
 };
 
-const DEFAULT_BODY_HEALTH: BodyHealth = {
-  head: Array(8).fill('none'),
-  torso: Array(20).fill('none'),
-  leftArm: Array(12).fill('none'),
-  rightArm: Array(12).fill('none'),
-  leftLeg: Array(16).fill('none'),
-  rightLeg: Array(16).fill('none'),
-};
-
 interface LocalBattleState {
   currentTick: number;
   previousTick: number;
   minTimespan: number;
   entities: CombatEntity[];
-}
-
-interface AttackRollFeedback {
-  weaponName: string;
-  mode: 'Estocada' | 'Balanço';
-  apCost: number;
-  skillLabel: string;
-  attributeLabel: string;
-  check: UniversalSkillCheckResult;
-  damageFormula: string;
-  damageTotal: number | null;
-  damageRolls: number[];
-}
-
-function normalizeHandle(raw?: string): string {
-  return (raw || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+  initiativePrompt?: InitiativePrompt | null;
 }
 
 function normalizeEntity(e: any): CombatEntity {
@@ -132,10 +116,11 @@ function normalizeEntity(e: any): CombatEntity {
 
 export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> = ({
   characterName = 'Personagem',
+  characterAvatar,
   isGmView = false,
   activeCharacterData,
+  onUpdateCharacterHealth,
   loggedUsername,
-  onSwitchToSheet,
 }) => {
   const [state, setState] = useState<LocalBattleState>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -151,6 +136,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                 : Math.max(0, parsed.currentTick - 1),
             minTimespan: Math.max(15, parsed.minTimespan || 15),
             entities: parsed.entities.map(normalizeEntity),
+            initiativePrompt: parsed.initiativePrompt ?? null,
           };
         }
       } catch (err) {
@@ -200,27 +186,27 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return state.entities[0]?.id || null;
   });
 
-  const [customDelay, setCustomDelay] = useState<number>(3);
-  const [showCustomDelay, setShowCustomDelay] = useState<boolean>(false);
-
   const [isAddingEntity, setIsAddingEntity] = useState(false);
   const [newEntityName, setNewEntityName] = useState('');
   const [newEntityType, setNewEntityType] = useState<CombatEntityType>('inimigo');
   const [newEntityTick, setNewEntityTick] = useState(0);
   const [newEntityHp, setNewEntityHp] = useState<number | undefined>(15);
   const [peersCount, setPeersCount] = useState<number>(0);
+  const [initPromptNote, setInitPromptNote] = useState<string>('');
+  const [dismissedInitRequestId, setDismissedInitRequestId] = useState<string | null>(null);
+  const [forceOpenInitModal, setForceOpenInitModal] = useState<boolean>(false);
 
   // Player Tactical States
-  const [attackSkillKey, setAttackSkillKey] = useState<'melee' | 'combat' | 'marksmanship' | 'brawl'>('melee');
-  const [attackAttrKey, setAttackAttrKey] = useState<'dexterity' | 'strength'>('dexterity');
+  const [attackSkillKey, setAttackSkillKey] = useState<AttackSkillKey>('melee');
+  const [attackAttrKey, setAttackAttrKey] = useState<AttackAttrKey>('dexterity');
   const [attackDifficulty, setAttackDifficulty] = useState<number>(10);
   const [targetCoverage, setTargetCoverage] = useState<number | null>(null);
-  const [lastInitRoll, setLastInitRoll] = useState<InitiativeRollResult | null>(null);
   const [lastAttackFeedback, setLastAttackFeedback] = useState<AttackRollFeedback | null>(null);
   const [isRulesOpen, setIsRulesOpen] = useState<boolean>(false);
 
   // Modals
-  const [healthModalEntityId, setHealthModalEntityId] = useState<string | null>(null);
+  const [isMiniSheetOpen, setIsMiniSheetOpen] = useState(false);
+  const [healthModalTarget, setHealthModalTarget] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<
     | { type: 'reset' }
     | { type: 'deleteEntity'; entityId: string; entityName: string }
@@ -234,8 +220,6 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const saveTimeoutRef = useRef<any>(null);
   const lastModifiedLocalTimeRef = useRef<number>(0);
   const healthDebounceTimeoutRef = useRef<any>(null);
-  const [activeBtAnchorId, setActiveBtAnchorId] = useState<string>('bt-timeline');
-  const programmaticBtScrollUntilRef = useRef<number>(0);
 
   const combatProfile = useMemo(
     () => extractCombatProfile(activeCharacterData),
@@ -247,13 +231,19 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     [activeCharacterData]
   );
 
+  useEffect(() => {
+    if (equippedWeapons.length > 0) {
+      setAttackSkillKey(getWeaponDefaultSkill(equippedWeapons[0]));
+    }
+  }, [equippedWeapons[0]?.id]);
+
   const isEntityOwnedByLoggedUser = (entity: CombatEntity | null): boolean => {
     if (!entity) return false;
     if (isGmView) return true;
-    const activeUser = normalizeHandle(loggedUsername || characterName);
-    const charNorm = normalizeHandle(characterName);
-    const entityName = normalizeHandle(entity.name);
-    const entityId = normalizeHandle(entity.id);
+    const activeUser = normalizeEntityHandle(loggedUsername || characterName);
+    const charNorm = normalizeEntityHandle(characterName);
+    const entityName = normalizeEntityHandle(entity.name);
+    const entityId = normalizeEntityHandle(entity.id);
 
     const candidates = [activeUser, charNorm].filter(Boolean);
     if (candidates.length === 0) return false;
@@ -270,12 +260,12 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   // Match the current character / logged player entity in combat
   const playerEntity = useMemo(() => {
-    const userNorm = normalizeHandle(loggedUsername);
-    const charNorm = normalizeHandle(characterName);
+    const userNorm = normalizeEntityHandle(loggedUsername);
+    const charNorm = normalizeEntityHandle(characterName);
     return (
       state.entities.find((entity) => {
-        const eName = normalizeHandle(entity.name);
-        const eId = normalizeHandle(entity.id);
+        const eName = normalizeEntityHandle(entity.name);
+        const eId = normalizeEntityHandle(entity.id);
         if (charNorm && (eName === charNorm || eId === `player-${charNorm}` || eId === `player${charNorm}`)) {
           return true;
         }
@@ -287,6 +277,21 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     );
   }, [state.entities, loggedUsername, characterName]);
 
+  useEffect(() => {
+    if (!activeCharacterData?.health || !playerEntity) return;
+    if (Date.now() - lastModifiedLocalTimeRef.current < 1500) return;
+    const sheetHealthJson = JSON.stringify(activeCharacterData.health);
+    const entityHealthJson = JSON.stringify(playerEntity.health);
+    if (sheetHealthJson === entityHealthJson) return;
+
+    setState((prev) => ({
+      ...prev,
+      entities: prev.entities.map((e) =>
+        e.id === playerEntity.id ? { ...e, health: activeCharacterData.health } : e
+      ),
+    }));
+  }, [activeCharacterData?.health, playerEntity?.id]);
+
   const mergeIncomingBattle = (remoteBattle: any) => {
     if (!remoteBattle || !Array.isArray(remoteBattle.entities)) return;
     const remoteJson = JSON.stringify(remoteBattle);
@@ -294,8 +299,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
     setState((prev) => {
       const activeEditingEntityId =
-        healthModalEntityId && Date.now() - lastModifiedLocalTimeRef.current < 2500
-          ? healthModalEntityId
+        healthModalTarget &&
+        healthModalTarget !== 'sheet' &&
+        Date.now() - lastModifiedLocalTimeRef.current < 2500
+          ? healthModalTarget
           : null;
 
       const mergedEntities = remoteBattle.entities.map((remoteEnt: any) => {
@@ -328,6 +335,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
             : prev.previousTick,
         minTimespan: Math.max(15, remoteBattle.minTimespan || prev.minTimespan || 15),
         entities: mergedEntities,
+        initiativePrompt:
+          remoteBattle.initiativePrompt !== undefined
+            ? remoteBattle.initiativePrompt
+            : prev.initiativePrompt ?? null,
       };
     });
   };
@@ -337,9 +348,31 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       mergeIncomingBattle(remoteBattle);
     });
 
+    const unsubPrompt = realtimeSync.onInitiativePrompt((prompt) => {
+      setState((prev) => ({
+        ...prev,
+        initiativePrompt: prompt,
+      }));
+      if (prompt) {
+        setDismissedInitRequestId(null);
+        setForceOpenInitModal(false);
+      }
+    });
+
+    const handleAuroraPrompt = (ev: Event) => {
+      const prompt = (ev as CustomEvent<InitiativePrompt>).detail;
+      if (prompt && prompt.requestId) {
+        setState((prev) => ({
+          ...prev,
+          initiativePrompt: prompt,
+        }));
+      }
+    };
+    window.addEventListener('aurora:request-initiative', handleAuroraPrompt);
+
     const unsubHealth = realtimeSync.onEntityHealthUpdate((msg) => {
       if (!msg || !msg.entityId || !msg.health) return;
-      if (healthModalEntityId === msg.entityId && Date.now() - lastModifiedLocalTimeRef.current < 800) {
+      if (healthModalTarget === msg.entityId && Date.now() - lastModifiedLocalTimeRef.current < 800) {
         return;
       }
       setState((prev) => ({
@@ -356,10 +389,12 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
     return () => {
       unsubBattle();
+      unsubPrompt();
+      window.removeEventListener('aurora:request-initiative', handleAuroraPrompt);
       unsubHealth();
       unsubPeers();
     };
-  }, [healthModalEntityId]);
+  }, [healthModalTarget]);
 
   const syncFromServer = async () => {
     try {
@@ -468,8 +503,9 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   }, [selectedEntity, playerEntity, isGmView, loggedUsername, characterName]);
 
   const healthModalEntity = useMemo(() => {
-    return state.entities.find((e) => e.id === healthModalEntityId) || null;
-  }, [state.entities, healthModalEntityId]);
+    if (!healthModalTarget || healthModalTarget === 'sheet') return null;
+    return state.entities.find((e) => e.id === healthModalTarget) || null;
+  }, [state.entities, healthModalTarget]);
 
   const advanceCurrentTick = (amount: number = 1) => {
     setState((prev) => ({
@@ -591,7 +627,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       setSelectedEntityId(playerEntity.id);
       return;
     }
-    const handle = normalizeHandle(loggedUsername || characterName) || 'default';
+    const handle = normalizeEntityHandle(loggedUsername || characterName) || 'default';
     const newId = `player-${handle}`;
     const spawned: CombatEntity = {
       id: newId,
@@ -617,19 +653,92 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     setSelectedEntityId(newId);
   };
 
-  const handleRollInitiative = () => {
-    const res = rollInitiativeCheck({
-      agility: combatProfile.agility,
-      expression: combatProfile.expression,
-      reasoning: combatProfile.reasoning,
-      alertness: combatProfile.alertness,
-    });
-    setLastInitRoll(res);
+  const handleGmRequestInitiative = () => {
+    const prompt = createInitiativePrompt(loggedUsername || 'Mestre', initPromptNote);
+    setState((prev) => ({
+      ...prev,
+      initiativePrompt: prompt,
+    }));
+    realtimeSync.broadcastInitiativePrompt(prompt);
+    setInitPromptNote('');
+  };
 
-    if (playerEntity) {
-      updateEntityPatch(playerEntity.id, { initiative: res.totalInitiative });
-      setSelectedEntityId(playerEntity.id);
-    }
+  const handleGmRollNpcInitiatives = () => {
+    setState((prev) => {
+      const completed = new Set(prev.initiativePrompt?.completedEntityIds || []);
+      const nextEntities = prev.entities.map((entity) => {
+        if (entity.type === 'player') return entity;
+        const roll = rollInitiativeCheck({
+          agility: 2,
+          expression: 2,
+          reasoning: 2,
+          alertness: 2,
+        });
+        completed.add(entity.id);
+        return { ...entity, initiative: roll.totalInitiative };
+      });
+
+      return {
+        ...prev,
+        entities: nextEntities,
+        initiativePrompt: prev.initiativePrompt
+          ? { ...prev.initiativePrompt, completedEntityIds: Array.from(completed) }
+          : prev.initiativePrompt,
+      };
+    });
+  };
+
+  const handleGmCloseInitiativePrompt = () => {
+    setState((prev) => ({
+      ...prev,
+      initiativePrompt: null,
+    }));
+    realtimeSync.broadcastInitiativePrompt(null);
+  };
+
+  const handleSubmitPlayerInitiative = (result: InitiativeRollResult) => {
+    const handle = normalizeEntityHandle(loggedUsername || characterName) || 'default';
+    const targetId = playerEntity?.id || `player-${handle}`;
+
+    setState((prev) => {
+      const exists = prev.entities.some((e) => e.id === targetId);
+      const updatedEntities = exists
+        ? prev.entities.map((e) =>
+            e.id === targetId ? { ...e, initiative: result.totalInitiative } : e
+          )
+        : [
+            ...prev.entities,
+            {
+              id: targetId,
+              name: characterName || loggedUsername || 'Personagem',
+              type: 'player' as CombatEntityType,
+              color: '#a855f7',
+              currentTick: prev.currentTick,
+              history: [],
+              steps: [],
+              hp: 20,
+              maxHp: 20,
+              defaultDelay: 3,
+              initiative: result.totalInitiative,
+              consecutiveDefenses: 0,
+              conditions: [],
+              health: activeCharacterData?.health || DEFAULT_BODY_HEALTH,
+            },
+          ];
+
+      const completed = Array.from(
+        new Set([...(prev.initiativePrompt?.completedEntityIds || []), targetId])
+      );
+
+      return {
+        ...prev,
+        entities: updatedEntities,
+        initiativePrompt: prev.initiativePrompt
+          ? { ...prev.initiativePrompt, completedEntityIds: completed }
+          : null,
+      };
+    });
+    setSelectedEntityId(targetId);
   };
 
   const handleWeaponAttackAndRoll = (
@@ -638,7 +747,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     mode: 'Estocada' | 'Balanço',
     apCost: number,
     damageFormula: string,
-    basePrecision: number
+    basePrecision: number,
+    skillOverride?: AttackSkillKey
   ) => {
     const skillMap = {
       melee: { label: 'Armas Brancas', value: combatProfile.melee },
@@ -651,7 +761,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       strength: { label: 'Força', value: combatProfile.strength },
     };
 
-    const chosenSkill = skillMap[attackSkillKey];
+    const chosenSkill = skillMap[skillOverride || attackSkillKey];
     const chosenAttr = attrMap[attackAttrKey];
 
     const check = rollUniversalSkillCheck({
@@ -679,12 +789,23 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const updateCombatantHealth = (
-    entityId: string,
+    targetId: string,
     part: keyof BodyHealth,
     index: number,
     value: DamageType
   ) => {
-    const target = state.entities.find((e) => e.id === entityId);
+    if (targetId === 'sheet') {
+      if (!activeCharacterData && !isGmView) return;
+      lastModifiedLocalTimeRef.current = Date.now();
+      const baseHealth = activeCharacterData?.health || DEFAULT_BODY_HEALTH;
+      const updatedPart = [...baseHealth[part]];
+      updatedPart[index] = value;
+      const nextHealth: BodyHealth = { ...baseHealth, [part]: updatedPart };
+      onUpdateCharacterHealth?.(nextHealth);
+      return;
+    }
+
+    const target = state.entities.find((e) => e.id === targetId);
     if (!target) return;
 
     if (!isGmView && !isEntityOwnedByLoggedUser(target)) {
@@ -693,25 +814,28 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
     lastModifiedLocalTimeRef.current = Date.now();
 
-    let updatedTargetHealth: BodyHealth = DEFAULT_BODY_HEALTH;
-    setState((prev) => {
-      const updatedEntities = prev.entities.map((e) => {
-        if (e.id !== entityId) return e;
-        const currentHealth = e.health || DEFAULT_BODY_HEALTH;
-        const updatedPart = [...currentHealth[part]];
-        updatedPart[index] = value;
-        updatedTargetHealth = { ...currentHealth, [part]: updatedPart };
-        return { ...e, health: updatedTargetHealth };
-      });
-      return { ...prev, entities: updatedEntities };
-    });
+    const baseTargetHealth = target.health || DEFAULT_BODY_HEALTH;
+    const updatedPart = [...baseTargetHealth[part]];
+    updatedPart[index] = value;
+    const updatedTargetHealth: BodyHealth = { ...baseTargetHealth, [part]: updatedPart };
+
+    setState((prev) => ({
+      ...prev,
+      entities: prev.entities.map((e) =>
+        e.id === targetId ? { ...e, health: updatedTargetHealth } : e
+      ),
+    }));
+
+    if (playerEntity?.id === targetId) {
+      onUpdateCharacterHealth?.(updatedTargetHealth);
+    }
 
     if (healthDebounceTimeoutRef.current) {
       clearTimeout(healthDebounceTimeoutRef.current);
     }
     healthDebounceTimeoutRef.current = setTimeout(() => {
       realtimeSync.broadcastEntityHealth({
-        entityId,
+        entityId: targetId,
         health: updatedTargetHealth,
         updatedAt: new Date().toISOString(),
         updater: loggedUsername || 'player',
@@ -836,170 +960,91 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return null;
   };
 
-  const btAnchors = useMemo(
+  const btBlockIds = useMemo(
     () => [
-      { id: 'bt-timeline', label: 'Timeline' },
-      { id: 'bt-queue', label: 'Fila' },
-      { id: 'bt-player-deck', label: 'Ações Táticas' },
-      { id: 'bt-combatants', label: 'Combatentes' },
-      ...(isGmView ? [{ id: 'bt-gm', label: 'Mestre' }] : []),
-      { id: 'bt-rules', label: 'Regras' },
+      'bt-timeline',
+      'bt-queue',
+      'bt-summary',
+      'bt-weapons',
+      'bt-equipment',
+      'bt-combatants',
+      ...(isGmView ? ['bt-gm'] : []),
+      'bt-rules',
     ],
     [isGmView]
   );
 
   useEffect(() => {
-    const getDocTop = (el: HTMLElement | null) =>
-      el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
-
-    const handleBtScroll = () => {
-      if (Date.now() < programmaticBtScrollUntilRef.current) return;
-      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-      const docScrollHeight = document.documentElement.scrollHeight;
-      const isNearBottom = window.scrollY + viewportHeight >= docScrollHeight - 48;
-      const scrollPosition = window.scrollY + Math.min(viewportHeight / 3, 240);
-
-      let matched = btAnchors[0]?.id || 'bt-timeline';
-      if (isNearBottom) {
-        matched = btAnchors[btAnchors.length - 1]?.id || 'bt-rules';
-      } else {
-        for (const anchor of btAnchors) {
-          const el = document.getElementById(anchor.id);
-          if (el && getDocTop(el) <= scrollPosition + 48) {
-            matched = anchor.id;
-          }
-        }
-      }
-      setActiveBtAnchorId((prev) => (prev === matched ? prev : matched));
-    };
-
-    window.addEventListener('scroll', handleBtScroll, { passive: true });
-    handleBtScroll();
-    return () => window.removeEventListener('scroll', handleBtScroll);
-  }, [btAnchors]);
-
-  const handleSelectBtAnchor = (anchorId: string) => {
-    setActiveBtAnchorId(anchorId);
-    programmaticBtScrollUntilRef.current = Date.now() + 850;
-    smoothScrollToElement(anchorId, {
-      offset: 132,
-      highlight: true,
+    const observer = observeSnapArrivalHighlights({
+      blockIds: btBlockIds,
+      expectedTopPx: 68,
+      tolerancePx: 64,
       highlightDelayMs: 500,
     });
-  };
+    return () => {
+      observer.cleanup();
+    };
+  }, [btBlockIds]);
 
-  const controlledConsecDef = tacticalControlEntity?.consecutiveDefenses ?? 0;
-  const dodgeCostAp = getDefenseCostWithPenalty(2, controlledConsecDef);
-  const blockCostAp = getDefenseCostWithPenalty(2, controlledConsecDef);
+  const activePlayerKey =
+    playerEntity?.id || `player-${normalizeEntityHandle(loggedUsername || characterName) || 'default'}`;
+  const hasCompletedInitiativePrompt = Boolean(
+    state.initiativePrompt &&
+      state.initiativePrompt.completedEntityIds?.includes(activePlayerKey)
+  );
+  const shouldShowInitiativeModal = Boolean(
+    !isGmView &&
+      state.initiativePrompt &&
+      !hasCompletedInitiativePrompt &&
+      (forceOpenInitModal || dismissedInitRequestId !== state.initiativePrompt.requestId)
+  );
+
+  const playerEntitiesTotal = useMemo(
+    () => state.entities.filter((e) => e.type === 'player').length,
+    [state.entities]
+  );
+  const completedPlayersCount = useMemo(() => {
+    if (!state.initiativePrompt) return 0;
+    const done = new Set(state.initiativePrompt.completedEntityIds || []);
+    return state.entities.filter((e) => e.type === 'player' && done.has(e.id)).length;
+  }, [state.entities, state.initiativePrompt]);
 
   return (
-    <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-20">
-      {/* Sticky Top Header + Live Sync Status + Smooth Section Anchors (Mobile & Tablet/PC) */}
-      <div className="sticky top-[53px] sm:top-[57px] z-30 -mx-3 sm:-mx-5 px-3 sm:px-5 pt-2 pb-2.5 bg-[#02000c]/88 backdrop-blur-xl border-b border-white/10 rounded-b-2xl shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex flex-col gap-2.5">
-        <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center shadow-[0_0_12px_rgba(245,158,11,0.25)] shrink-0">
-              <Swords size={16} className="text-amber-400" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xs sm:text-sm tracking-[0.22em] font-bold uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-amber-400 truncate">
-                Battle Tracker
-              </h1>
-              <p className="text-[10px] text-white/45 font-mono tabular-nums truncate">
-                Tick Atual #{state.currentTick.toString().padStart(2, '0')} · {state.entities.length} combatentes
-              </p>
-            </div>
+    <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-28">
+      {/* Slim Sticky Title Bar (Environment Title + Mini Ficha Trigger) */}
+      <div className="sticky top-0 z-30 -mx-3 sm:-mx-5 px-3 sm:px-5 py-2 bg-[#02000c]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center shrink-0">
+            <Swords size={15} className="text-amber-400" />
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {onSwitchToSheet && (
-              <button
-                type="button"
-                onClick={onSwitchToSheet}
-                className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/75 hover:text-white text-[10px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-              >
-                <ArrowLeft size={12} />
-                <span className="hidden sm:inline">Voltar à Ficha</span>
-                <span className="sm:hidden">Ficha</span>
-              </button>
-            )}
-            <div
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-[10px] text-emerald-300 font-medium whitespace-nowrap"
-              title="Battle Tracker sincronizado em tempo real"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-              <span>Tempo Real</span>
-              {peersCount > 0 && (
-                <span className="font-mono tabular-nums text-[9px] text-emerald-200/80">
-                  +{peersCount}
-                </span>
-              )}
-            </div>
+          <div className="min-w-0">
+            <h1 className="text-xs sm:text-sm tracking-[0.18em] font-bold uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-amber-400 truncate">
+              Battle Tracker
+            </h1>
+            <p className="text-[11px] text-white/50 font-mono tabular-nums truncate">
+              Tick #{state.currentTick.toString().padStart(2, '0')} · {state.entities.length} comb.
+              {peersCount > 0 ? ` · +${peersCount} online` : ''}
+            </p>
           </div>
         </div>
 
-        {/* Sticky Anchor Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 px-1">
-          <Compass size={12} className="text-amber-400/70 shrink-0 mr-0.5" />
-          {btAnchors.map((anchor) => {
-            const isActive = activeBtAnchorId === anchor.id;
-            return (
-              <button
-                key={anchor.id}
-                type="button"
-                onClick={() => handleSelectBtAnchor(anchor.id)}
-                className={`px-2.5 py-1 rounded-lg border text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
-                    : 'bg-white/[0.03] hover:bg-amber-500/15 border-white/10 hover:border-amber-400/45 text-white/60 hover:text-amber-200'
-                }`}
-              >
-                {anchor.label}
-              </button>
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsMiniSheetOpen(true)}
+          className="min-h-[38px] px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          title="Abrir mini ficha do personagem"
+        >
+          <FileText size={13} className="text-violet-300" />
+          <span>Resumo da Ficha</span>
+        </button>
       </div>
-
-      {/* Desktop Floating Anchor Rail (mirrors Sheet Anchor Rail) */}
-      <aside
-        aria-label="Índice lateral de âncoras do Battle Tracker"
-        className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col gap-1 bg-[#050313]/85 backdrop-blur-xl border border-white/10 rounded-2xl p-2 shadow-[0_12px_35px_rgba(0,0,0,0.65)]"
-      >
-        <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-amber-300/60 px-2 pt-0.5 pb-1 border-b border-white/10">
-          Combate
-        </span>
-        {btAnchors.map((anchor) => {
-          const isActive = activeBtAnchorId === anchor.id;
-          return (
-            <button
-              key={anchor.id}
-              type="button"
-              onClick={() => handleSelectBtAnchor(anchor.id)}
-              className={`px-2 py-1 rounded-lg text-[10px] text-left transition-all cursor-pointer border whitespace-nowrap flex items-center gap-1.5 ${
-                isActive
-                  ? 'border-amber-400/50 text-amber-200 bg-amber-500/10 font-bold shadow-[0_0_12px_rgba(245,158,11,0.18)]'
-                  : 'border-transparent text-white/45 hover:text-white hover:bg-white/[0.04]'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 transition-all ${
-                  isActive ? 'bg-amber-300 scale-110' : 'bg-transparent'
-                }`}
-                aria-hidden="true"
-              />
-              <span>{anchor.label}</span>
-            </button>
-          );
-        })}
-      </aside>
 
       {/* Main 2-Column Tactical Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT COLUMN (Timeline + Turn Queue) */}
         <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
           {/* 1. TIMELINE */}
-          <div id="bt-timeline" className="scroll-mt-32 snap-start">
+          <div id="bt-timeline" className="scroll-mt-20 snap-start">
             <BentoBox
               title="Timeline de AP"
               titleClassName="text-amber-400"
@@ -1007,9 +1052,9 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                 <button
                   type="button"
                   onClick={scrollToCurrentTick}
-                  className="text-[10px] font-mono font-semibold text-amber-400/80 hover:text-amber-300 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
+                  className="min-h-[36px] px-2 text-xs font-mono font-semibold text-amber-400/85 hover:text-amber-300 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
                 >
-                  <Clock size={11} />
+                  <Clock size={12} />
                   <span>Focar #{state.currentTick.toString().padStart(2, '0')}</span>
                 </button>
               }
@@ -1018,12 +1063,12 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                 {/* Synchronized Horizontal Scroll Container for Header + Tick Rows */}
                 <div className="overflow-x-auto custom-scrollbar">
                   <div className="min-w-full w-max">
-                    {/* Sticky Entities Header */}
-                    <div className="bg-black/75 border-b border-white/10 px-2 py-2 flex items-center sticky top-0 z-20 backdrop-blur-md">
-                      <div className="text-[9px] font-mono font-bold text-white/40 w-10 shrink-0 text-center">
+                    {/* Compact 90° Vertical Entities Header (narrow columns, bottom-to-top reading) */}
+                    <div className="bg-black/80 border-b border-white/10 flex items-stretch sticky top-0 z-20 backdrop-blur-md h-24 sm:h-28">
+                      <div className="text-[10px] font-mono font-bold text-white/45 w-10 shrink-0 flex items-end justify-center pb-2 border-r border-white/10">
                         AP
                       </div>
-                      <div className="flex-1 flex items-center gap-1 px-1">
+                      <div className="flex items-stretch gap-1 px-1.5 py-1.5">
                         {state.entities.map((entity) => {
                           const isSelected = selectedEntity?.id === entity.id;
                           return (
@@ -1031,22 +1076,25 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                               key={entity.id}
                               type="button"
                               onClick={() => setSelectedEntityId(entity.id)}
-                              className={`flex-1 min-w-[76px] flex items-center justify-center gap-1 px-2 py-1 rounded-lg border transition-all cursor-pointer shrink-0 ${
+                              title={`${entity.name} (#${entity.currentTick})`}
+                              className={`w-8 sm:w-9 shrink-0 flex flex-col items-center justify-between py-1 px-0.5 rounded-lg border transition-all cursor-pointer ${
                                 isSelected
-                                  ? 'bg-white/20 border-white/45 text-white shadow-sm'
-                                  : 'bg-white/5 border-white/10 text-white/65 hover:text-white'
+                                  ? 'bg-white/18 border-white/45 text-white shadow-sm'
+                                  : 'bg-white/[0.04] border-white/10 text-white/70 hover:text-white'
                               }`}
                             >
-                              <span
-                                className="w-1.5 h-1.5 rounded-full shrink-0"
-                                style={{ backgroundColor: entity.color }}
-                              />
-                              <span className="text-[10px] font-bold truncate max-w-[66px]">
-                                {entity.name}
-                              </span>
-                              <span className="text-[9px] font-mono tabular-nums text-amber-300 font-bold shrink-0">
+                              <span className="text-[9px] font-mono tabular-nums text-amber-300 font-bold leading-none shrink-0">
                                 #{entity.currentTick}
                               </span>
+                              <span className="flex-1 w-full flex items-center justify-center overflow-hidden py-0.5">
+                                <span className="[writing-mode:vertical-rl] rotate-180 whitespace-nowrap truncate max-h-[54px] sm:max-h-[66px] text-[10px] font-bold tracking-wide leading-none">
+                                  {entity.name}
+                                </span>
+                              </span>
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0"
+                                style={{ backgroundColor: entity.color }}
+                              />
                             </button>
                           );
                         })}
@@ -1090,7 +1138,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                               <div className="absolute left-10 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-amber-400/80 via-amber-300/60 to-transparent pointer-events-none z-0" />
                             )}
 
-                            <div className="flex-1 flex items-center gap-1 h-full relative z-10 px-1">
+                            <div className="flex items-center gap-1 h-full relative z-10 px-1.5">
                               {state.entities.map((entity) => {
                                 const isCurrent = entity.currentTick === tick;
                                 const trailInfo = !isCurrent ? getStepForTick(entity, tick) : null;
@@ -1099,7 +1147,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                                 return (
                                   <div
                                     key={`${entity.id}-${tick}`}
-                                    className="flex-1 min-w-[76px] flex items-center justify-center h-full relative cursor-pointer"
+                                    className="w-8 sm:w-9 shrink-0 flex items-center justify-center h-full relative cursor-pointer"
                                     onClick={() => setSelectedEntityId(entity.id)}
                                   >
                                     <div
@@ -1162,7 +1210,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
           </div>
 
           {/* 2. FILA NA LINHA DO TEMPO (Ordem Imediata de Ação) */}
-          <div id="bt-queue" className="scroll-mt-32 snap-start">
+          <div id="bt-queue" className="scroll-mt-20 snap-start">
             <BentoBox
               title="Ordem na Linha do Tempo"
               titleClassName="text-cyan-300"
@@ -1249,487 +1297,53 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
           </div>
         </div>
 
-        {/* RIGHT COLUMN (Player Tactical Action Deck + Combatentes + GM Controls) */}
+        {/* RIGHT COLUMN (Resumo da Ficha + Resumo das Armas + Resumo dos Equipamentos + Combatentes + GM Controls) */}
         <div className="lg:col-span-5 flex flex-col gap-5 min-w-0">
-          {/* 3. PAINEL TÁTICO DO JOGADOR */}
-          <div id="bt-player-deck" className="scroll-mt-32 snap-start">
-            <BentoBox
-              title="Painel Tático do Jogador"
-              titleClassName="text-violet-300"
-              icon={<Zap size={13} className="text-violet-400" />}
-              rightContent={
-                <span className="font-mono tabular-nums text-[10px] text-white/50">
-                  Vel {combatProfile.velocidade} · Ini Base {combatProfile.baseInitiative}
-                </span>
-              }
-            >
-              <div className="flex flex-col gap-3.5">
-                {/* Join / Initiative Row */}
-                {!playerEntity && !isGmView ? (
-                  <div className="p-3 rounded-xl bg-violet-500/10 border border-violet-400/30 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-violet-200 truncate">
-                        {characterName} não está na timeline
-                      </p>
-                      <p className="text-[10px] text-white/55">
-                        Entre na cena para gastar AP, rolar ataques e marcar ferimentos.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={joinBattleAsPlayer}
-                      className="px-3 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-black font-bold text-[11px] flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors whitespace-nowrap"
-                    >
-                      <UserPlus size={13} />
-                      <span>Entrar</span>
-                    </button>
-                  </div>
-                ) : null}
+          {/* 3A. RESUMO DA FICHA */}
+          <PlayerSummaryBox
+            characterName={characterName}
+            isGmView={isGmView}
+            combatProfile={combatProfile}
+            playerEntity={playerEntity}
+            controlledEntity={tacticalControlEntity}
+            activeInitiativePrompt={state.initiativePrompt ?? null}
+            hasCompletedInitiativePrompt={hasCompletedInitiativePrompt}
+            onOpenInitiativePrompt={() => {
+              setDismissedInitRequestId(null);
+              setForceOpenInitModal(true);
+            }}
+            onOpenMiniSheet={() => setIsMiniSheetOpen(true)}
+            onJoinBattle={joinBattleAsPlayer}
+            onOpenHealthModal={(id) => setHealthModalTarget(id)}
+            onAdvanceAction={advanceEntityAction}
+            onUndoStep={undoEntityStep}
+            onUpdateEntity={updateEntityPatch}
+            onToggleCondition={toggleConditionOnEntity}
+          />
 
-                {/* Speed / Initiative Telemetry + 1-Click Roll */}
-                <div className="grid grid-cols-3 gap-2 bg-black/45 border border-white/10 rounded-xl p-2.5 items-center">
-                  <div className="flex flex-col">
-                    <span className="text-[9px] text-white/45 uppercase">Velocidade</span>
-                    <span className="font-mono tabular-nums font-bold text-xs text-cyan-300">
-                      {combatProfile.velocidade}
-                      <span className="text-[9px] text-white/40 font-normal ml-1">
-                        ({combatProfile.agility}+{combatProfile.expression}+{combatProfile.reasoning})
-                      </span>
-                    </span>
-                  </div>
-                  <div className="flex flex-col border-l border-white/10 pl-2">
-                    <span className="text-[9px] text-white/45 uppercase">Iniciativa</span>
-                    <span className="font-mono tabular-nums font-bold text-xs text-amber-300">
-                      {playerEntity?.initiative ?? combatProfile.baseInitiative}
-                      <span className="text-[9px] text-white/40 font-normal ml-1">
-                        (Base {combatProfile.baseInitiative})
-                      </span>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleRollInitiative}
-                    className="py-1.5 px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 font-bold text-[10px] flex items-center justify-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                    title="Rolar ⌊Velocidade/3⌋ + 2×sucessos(Prontidão d10 ≥ 7)"
-                  >
-                    <Dices size={12} />
-                    <span>Iniciativa</span>
-                  </button>
-                </div>
+          {/* 3B. RESUMO DAS ARMAS */}
+          <PlayerWeaponsBox
+            equippedWeapons={equippedWeapons}
+            combatProfile={combatProfile}
+            controlledEntity={tacticalControlEntity}
+            attackSkillKey={attackSkillKey}
+            onChangeSkillKey={setAttackSkillKey}
+            attackAttrKey={attackAttrKey}
+            onChangeAttrKey={setAttackAttrKey}
+            attackDifficulty={attackDifficulty}
+            onChangeDifficulty={setAttackDifficulty}
+            targetCoverage={targetCoverage}
+            onChangeTargetCoverage={setTargetCoverage}
+            lastAttackFeedback={lastAttackFeedback}
+            onAdvanceAction={advanceEntityAction}
+            onRollWeaponAttack={handleWeaponAttackAndRoll}
+          />
 
-                {lastInitRoll && (
-                  <div className="px-3 py-2 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-between gap-2 text-[10px]">
-                    <span className="text-cyan-200">
-                      Iniciativa rolada: base <strong>{lastInitRoll.baseInit}</strong> + 2×
-                      <strong>{lastInitRoll.netSuccesses}</strong> suc. (Prontidão)
-                    </span>
-                    <span className="font-mono tabular-nums font-black text-sm text-cyan-300 shrink-0">
-                      {lastInitRoll.totalInitiative}
-                    </span>
-                  </div>
-                )}
-
-                {/* Controlled Entity Action Panel */}
-                {tacticalControlEntity ? (
-                  <>
-                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: tacticalControlEntity.color }}
-                        />
-                        <span className="font-bold text-white truncate">
-                          {tacticalControlEntity.name}
-                        </span>
-                        <span className="font-mono tabular-nums text-[10px] text-amber-300 font-bold">
-                          #{tacticalControlEntity.currentTick.toString().padStart(2, '0')}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {controlledConsecDef > 0 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateEntityPatch(tacticalControlEntity.id, { consecutiveDefenses: 0 })
-                            }
-                            className="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 text-[9px] font-mono cursor-pointer transition-colors"
-                            title="Zerar penalidade acumulada de defesas consecutivas"
-                          >
-                            +{controlledConsecDef} Def (Zerar)
-                          </button>
-                        )}
-                        {((tacticalControlEntity.steps && tacticalControlEntity.steps.length > 0) ||
-                          (tacticalControlEntity.history && tacticalControlEntity.history.length > 0)) && (
-                          <button
-                            type="button"
-                            onClick={() => undoEntityStep(tacticalControlEntity.id)}
-                            className="px-2 py-0.5 rounded bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-400/40 text-white/70 hover:text-rose-200 text-[10px] flex items-center gap-1 cursor-pointer transition-colors"
-                            title="Desfazer último gasto de AP"
-                          >
-                            <Undo2 size={11} />
-                            <span>Desfazer</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Equipped Weapons Quick Attack Grid */}
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300/85">
-                          Armas Equipadas (Ataque & AP)
-                        </span>
-                        <div className="flex items-center gap-1 text-[9px]">
-                          <select
-                            value={attackSkillKey}
-                            onChange={(e) => setAttackSkillKey(e.target.value as any)}
-                            className="bg-black/60 border border-white/10 rounded px-1.5 py-0.5 text-white/80 cursor-pointer focus:outline-none"
-                            aria-label="Perícia de ataque"
-                          >
-                            <option value="melee">Armas Brancas ({combatProfile.melee})</option>
-                            <option value="combat">Combate ({combatProfile.combat})</option>
-                            <option value="marksmanship">Pontaria ({combatProfile.marksmanship})</option>
-                            <option value="brawl">Briga ({combatProfile.brawl})</option>
-                          </select>
-                          <select
-                            value={attackAttrKey}
-                            onChange={(e) => setAttackAttrKey(e.target.value as any)}
-                            className="bg-black/60 border border-white/10 rounded px-1.5 py-0.5 text-white/80 cursor-pointer focus:outline-none"
-                            aria-label="Atributo de ataque"
-                          >
-                            <option value="dexterity">DES ({combatProfile.dexterity})</option>
-                            <option value="strength">FOR ({combatProfile.strength})</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      {/* Target Coverage & Difficulty Mini Calibration */}
-                      <div className="flex items-center justify-between gap-2 bg-black/35 border border-white/10 rounded-lg px-2.5 py-1.5 text-[10px]">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-white/50 uppercase">Dif:</span>
-                          <NumericInput
-                            min={1}
-                            max={30}
-                            fallbackValue={10}
-                            value={attackDifficulty}
-                            onChange={(val) => setAttackDifficulty(Math.max(1, val))}
-                            className="w-10 bg-black/70 border border-white/15 rounded px-1 py-0.5 text-center font-mono text-white"
-                          />
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-white/50 uppercase">Cobertura Alvo:</span>
-                          <select
-                            value={targetCoverage === null ? '' : String(targetCoverage)}
-                            onChange={(e) =>
-                              setTargetCoverage(e.target.value === '' ? null : Number(e.target.value))
-                            }
-                            className="bg-black/70 border border-white/15 rounded px-1.5 py-0.5 text-white font-mono cursor-pointer focus:outline-none"
-                          >
-                            <option value="">Sem alvo</option>
-                            <option value="0">0 (Nua)</option>
-                            <option value="1">1</option>
-                            <option value="2">2 (Acolchoada)</option>
-                            <option value="3">3</option>
-                            <option value="4">4 (Malha)</option>
-                            <option value="5">5 (Placas)</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      {equippedWeapons.length > 0 ? (
-                        <div className="flex flex-col gap-2">
-                          {equippedWeapons.map((weapon) => (
-                            <div
-                              key={weapon.id}
-                              className="p-2.5 rounded-xl bg-black/45 border border-amber-500/20 flex flex-col gap-2"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-bold text-amber-200 text-[11px] truncate">
-                                  {weapon.name}
-                                </span>
-                                <span className="text-[9px] font-mono text-white/45 shrink-0">
-                                  Alcance {weapon.reach || '—'}
-                                </span>
-                              </div>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                                {/* Estocada */}
-                                <div className="bg-white/[0.03] border border-white/10 rounded-lg p-2 flex flex-col gap-1.5">
-                                  <div className="flex items-center justify-between text-[10px]">
-                                    <span className="font-bold text-cyan-300 uppercase">Estocada</span>
-                                    <span className="font-mono tabular-nums text-white">
-                                      {weapon.thrust.damage} · Prec{' '}
-                                      {weapon.thrust.precision >= 0
-                                        ? `+${weapon.thrust.precision}`
-                                        : weapon.thrust.precision}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        advanceEntityAction(
-                                          tacticalControlEntity.id,
-                                          Math.max(1, weapon.thrust.ap),
-                                          { resetDefenseChain: true }
-                                        )
-                                      }
-                                      className="flex-1 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-mono tabular-nums font-bold text-[10px] cursor-pointer transition-colors whitespace-nowrap"
-                                    >
-                                      +{weapon.thrust.ap} AP
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleWeaponAttackAndRoll(
-                                          tacticalControlEntity,
-                                          weapon.name,
-                                          'Estocada',
-                                          weapon.thrust.ap,
-                                          weapon.thrust.damage,
-                                          weapon.thrust.precision
-                                        )
-                                      }
-                                      className="flex-1 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold text-[10px] flex items-center justify-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                                    >
-                                      <Dices size={11} />
-                                      <span>Rolar</span>
-                                    </button>
-                                  </div>
-                                </div>
-
-                                {/* Balanço */}
-                                <div className="bg-white/[0.03] border border-white/10 rounded-lg p-2 flex flex-col gap-1.5">
-                                  <div className="flex items-center justify-between text-[10px]">
-                                    <span className="font-bold text-amber-300 uppercase">Balanço</span>
-                                    <span className="font-mono tabular-nums text-white">
-                                      {weapon.swing.damage} · Prec{' '}
-                                      {weapon.swing.precision >= 0
-                                        ? `+${weapon.swing.precision}`
-                                        : weapon.swing.precision}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        advanceEntityAction(
-                                          tacticalControlEntity.id,
-                                          Math.max(1, weapon.swing.ap),
-                                          { resetDefenseChain: true }
-                                        )
-                                      }
-                                      className="flex-1 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-mono tabular-nums font-bold text-[10px] cursor-pointer transition-colors whitespace-nowrap"
-                                    >
-                                      +{weapon.swing.ap} AP
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleWeaponAttackAndRoll(
-                                          tacticalControlEntity,
-                                          weapon.name,
-                                          'Balanço',
-                                          weapon.swing.ap,
-                                          weapon.swing.damage,
-                                          weapon.swing.precision
-                                        )
-                                      }
-                                      className="flex-1 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold text-[10px] flex items-center justify-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
-                                    >
-                                      <Dices size={11} />
-                                      <span>Rolar</span>
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="p-2.5 rounded-xl bg-black/35 border border-white/10 text-[10px] text-white/55">
-                          Nenhuma arma equipada nos slots da ficha — use os atalhos de AP ou equipe uma arma no inventário.
-                        </div>
-                      )}
-
-                      {lastAttackFeedback && (
-                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 flex flex-col gap-1 text-[10px]">
-                          <div className="flex items-center justify-between gap-2 font-bold text-amber-200">
-                            <span>
-                              {lastAttackFeedback.weaponName} · {lastAttackFeedback.mode} (+
-                              {lastAttackFeedback.apCost} AP)
-                            </span>
-                            <span className="font-mono tabular-nums">
-                              {lastAttackFeedback.check.outcomeLabel}
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-white/75 font-mono tabular-nums">
-                            <span>
-                              {lastAttackFeedback.skillLabel} + {lastAttackFeedback.attributeLabel}
-                            </span>
-                            <span>· Precisão {lastAttackFeedback.check.totalPrecision}</span>
-                            {lastAttackFeedback.check.openedGuard !== null && (
-                              <span
-                                className={
-                                  lastAttackFeedback.check.openedGuard
-                                    ? 'text-emerald-300 font-bold'
-                                    : 'text-rose-300'
-                                }
-                              >
-                                ·{' '}
-                                {lastAttackFeedback.check.openedGuard
-                                  ? 'Rompeu Cobertura'
-                                  : 'Acertou Armadura'}
-                              </span>
-                            )}
-                            {lastAttackFeedback.damageTotal !== null && (
-                              <span className="text-amber-300 font-bold">
-                                · Dano {lastAttackFeedback.damageTotal} ({lastAttackFeedback.damageFormula})
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Defense Reactions + Standard AP Buttons */}
-                    <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-rose-300/85">
-                          Reações Defensivas (+1 AP por defesa seguida)
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            advanceEntityAction(tacticalControlEntity.id, dodgeCostAp, {
-                              isDefense: true,
-                            })
-                          }
-                          className="py-1.5 px-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-200 font-semibold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                        >
-                          <ShieldAlert size={12} />
-                          <span>Esquiva +{dodgeCostAp} AP</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            advanceEntityAction(tacticalControlEntity.id, blockCostAp, {
-                              isDefense: true,
-                            })
-                          }
-                          className="py-1.5 px-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-200 font-semibold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                        >
-                          <Shield size={12} />
-                          <span>Bloqueio +{blockCostAp} AP</span>
-                        </button>
-                      </div>
-
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/50 mt-1">
-                        Gasto Manual de AP
-                      </span>
-                      <div className="grid grid-cols-5 gap-1">
-                        {[1, 2, 3, 5].map((ap) => (
-                          <button
-                            key={ap}
-                            type="button"
-                            onClick={() =>
-                              advanceEntityAction(tacticalControlEntity.id, ap, {
-                                resetDefenseChain: true,
-                              })
-                            }
-                            className="py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-white font-mono tabular-nums font-bold text-[11px] cursor-pointer transition-colors"
-                          >
-                            +{ap}
-                          </button>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => setShowCustomDelay((v) => !v)}
-                          className="py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 font-bold text-[11px] cursor-pointer transition-colors"
-                        >
-                          +X
-                        </button>
-                      </div>
-
-                      {showCustomDelay && (
-                        <div className="p-2 bg-black/60 border border-amber-400/30 rounded-lg flex items-center justify-between gap-2 text-[11px]">
-                          <span>Avançar quantos AP?</span>
-                          <div className="flex items-center gap-1.5">
-                            <NumericInput
-                              min={1}
-                              max={50}
-                              fallbackValue={1}
-                              value={customDelay}
-                              onChange={(val) => setCustomDelay(Math.max(1, Math.min(50, val)))}
-                              className="w-12 px-1.5 py-0.5 bg-white/10 border border-white/20 rounded text-center font-mono font-bold text-white focus:outline-none focus:border-amber-400 text-xs"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                advanceEntityAction(tacticalControlEntity.id, customDelay, {
-                                  resetDefenseChain: true,
-                                });
-                                setShowCustomDelay(false);
-                              }}
-                              className="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded text-[10px] cursor-pointer"
-                            >
-                              Aplicar
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Conditions & Short Note */}
-                    <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-white/50">
-                        Condições & Estado Tático
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {TACTICAL_CONDITION_PRESETS.map((cond) => {
-                          const isActive = (tacticalControlEntity.conditions || []).includes(cond.label);
-                          return (
-                            <button
-                              key={cond.id}
-                              type="button"
-                              onClick={() =>
-                                toggleConditionOnEntity(tacticalControlEntity.id, cond.label)
-                              }
-                              className={`px-2 py-0.5 rounded-lg border text-[10px] font-semibold transition-all cursor-pointer ${
-                                isActive
-                                  ? cond.tone
-                                  : 'bg-white/[0.02] border-white/10 text-white/45 hover:text-white'
-                              }`}
-                            >
-                              {cond.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <input
-                        type="text"
-                        value={tacticalControlEntity.notes || ''}
-                        onChange={(e) =>
-                          updateEntityPatch(tacticalControlEntity.id, { notes: e.target.value })
-                        }
-                        placeholder="Nota tática curta (ex: concentrando, cobertura parcial...)"
-                        className="bg-black/45 border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 placeholder:text-white/30 focus:outline-none focus:border-violet-400/50"
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-[11px] text-white/50 italic">
-                    Selecione ou entre como combatente para usar os controles táticos.
-                  </p>
-                )}
-              </div>
-            </BentoBox>
-          </div>
+          {/* 3C. RESUMO DOS EQUIPAMENTOS */}
+          <PlayerEquipmentBox characterData={activeCharacterData} />
 
           {/* 4. COMBATENTES (Com resumo de ferimentos e botão HP) */}
-          <div id="bt-combatants" className="scroll-mt-32 snap-start">
+          <div id="bt-combatants" className="scroll-mt-20 snap-start">
             <BentoBox
               title="Combatentes"
               titleClassName="text-amber-400"
@@ -1797,7 +1411,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setHealthModalEntityId(entity.id);
+                            setHealthModalTarget(entity.id);
                           }}
                           className={`px-2 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer shadow-sm ${
                             canEditEntity
@@ -1847,7 +1461,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
           {/* 5. CONTROLE DO MESTRE */}
           {isGmView && (
-            <div id="bt-gm" className="scroll-mt-32 snap-start">
+            <div id="bt-gm" className="scroll-mt-20 snap-start">
               <BentoBox
                 title="Controle do Mestre"
                 titleClassName="text-amber-400"
@@ -1935,11 +1549,64 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                     <button
                       type="button"
                       onClick={() => setIsAddingEntity(true)}
-                      className="w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-white/80 text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors mt-0.5"
+                      className="w-full min-h-[44px] py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/80 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors mt-0.5"
                     >
-                      <Plus size={12} />
+                      <Plus size={13} />
                       <span>Personalizado...</span>
                     </button>
+                  </div>
+
+                  {/* GM Initiative Request Tool (1-Time Popup Call) */}
+                  <div className="flex flex-col gap-2 pt-3 border-t border-white/10">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5">
+                        <BellRing size={13} />
+                        <span>Chamada de Iniciativa (Única Vez)</span>
+                      </span>
+                      {state.initiativePrompt && (
+                        <span className="font-mono tabular-nums text-[11px] text-emerald-300">
+                          {completedPlayersCount}/{Math.max(1, playerEntitiesTotal)} rolaram
+                        </span>
+                      )}
+                    </div>
+
+                    <input
+                      type="text"
+                      value={initPromptNote}
+                      onChange={(e) => setInitPromptNote(e.target.value)}
+                      placeholder="Contexto opcional (ex: Emboscada na praça)"
+                      className="min-h-[40px] px-3 bg-black/45 border border-white/10 rounded-xl text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-cyan-400/50"
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={handleGmRequestInitiative}
+                        className="min-h-[44px] px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                      >
+                        <Dices size={14} />
+                        <span>Solicitar Iniciativa</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleGmRollNpcInitiatives}
+                        className="min-h-[44px] px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+                      >
+                        <Dices size={14} />
+                        <span>Rolar NPCs</span>
+                      </button>
+                    </div>
+
+                    {state.initiativePrompt && (
+                      <button
+                        type="button"
+                        onClick={handleGmCloseInitiativePrompt}
+                        className="min-h-[38px] px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white text-[11px] font-medium cursor-pointer transition-colors"
+                      >
+                        Encerrar Chamada Atual
+                      </button>
+                    )}
                   </div>
                 </div>
               </BentoBox>
@@ -1949,7 +1616,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       </div>
 
       {/* 6. REFERÊNCIA RÁPIDA DE REGRAS (COLAPSÁVEL) */}
-      <div id="bt-rules" className="scroll-mt-32 snap-start">
+      <div id="bt-rules" className="scroll-mt-20 snap-start">
         <BentoBox
           title="Referência de Combate · RPG Bruxo"
           titleClassName="text-cyan-300"
@@ -1996,182 +1663,172 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
         </BentoBox>
       </div>
 
-      {/* Modal para exibir a Ficha de HP Corporal do Combatente */}
-      {healthModalEntity && (() => {
-        const canEditHealth = isEntityOwnedByLoggedUser(healthModalEntity);
+      {/* Modal unificado (Portal + Alinhado ao Topo) para exibir o HP Corporal */}
+      {(() => {
+        const isSheetTarget = healthModalTarget === 'sheet';
+        const isOpenHealthModal = Boolean(isSheetTarget || healthModalEntity);
+        const targetId = isSheetTarget ? 'sheet' : healthModalEntity?.id || '';
+        const targetName = isSheetTarget
+          ? characterName || 'Personagem'
+          : healthModalEntity?.name || '';
+        const targetColor = isSheetTarget
+          ? playerEntity?.color || '#a855f7'
+          : healthModalEntity?.color || '#f43f5e';
+        const targetHealth = isSheetTarget
+          ? activeCharacterData?.health || DEFAULT_BODY_HEALTH
+          : healthModalEntity?.health || DEFAULT_BODY_HEALTH;
+        const canEditHealth = isSheetTarget
+          ? Boolean(isGmView || activeCharacterData)
+          : isEntityOwnedByLoggedUser(healthModalEntity);
+
+        const badgeNode = isGmView ? (
+          <span className="text-[9px] uppercase font-bold text-amber-300 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-lg">
+            GM (Controle Total)
+          </span>
+        ) : canEditHealth ? (
+          <span className="text-[9px] uppercase font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-lg">
+            Sua Ficha
+          </span>
+        ) : (
+          <span className="text-[9px] uppercase font-bold text-amber-300/90 bg-amber-500/10 border border-amber-400/30 px-2 py-0.5 rounded-lg flex items-center gap-1">
+            <Lock size={9} />
+            Somente Leitura
+          </span>
+        );
 
         return (
-          <div
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
-            onClick={() => setHealthModalEntityId(null)}
-          >
-            <div
-              className="bg-[#050508] border border-white/15 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-[0_25px_60px_rgba(0,0,0,0.9)] flex flex-col gap-4 animate-in zoom-in-95 duration-200 relative max-h-[90vh] overflow-y-auto custom-scrollbar"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center text-white text-xs font-bold shadow-md"
-                    style={{ backgroundColor: healthModalEntity.color }}
-                  >
-                    {healthModalEntity.name.slice(0, 1).toUpperCase()}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-white tracking-wide flex items-center gap-2">
-                      <span>{healthModalEntity.name}</span>
-                      {isGmView ? (
-                        <span className="text-[9px] uppercase font-bold text-amber-300 bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 rounded-lg">
-                          GM (Controle Total)
-                        </span>
-                      ) : canEditHealth ? (
-                        <span className="text-[9px] uppercase font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-lg">
-                          Sua Ficha
-                        </span>
-                      ) : (
-                        <span className="text-[9px] uppercase font-bold text-amber-300/90 bg-amber-500/10 border border-amber-400/30 px-2 py-0.5 rounded-lg flex items-center gap-1">
-                          <Lock size={9} />
-                          Somente Leitura
-                        </span>
-                      )}
-                    </h3>
-                    <span className="text-[10px] text-white/50 uppercase tracking-widest">
-                      Painel de Pontos de Vida (HP Corporal)
-                    </span>
-                  </div>
-                </div>
+          <Modal
+            isOpen={isOpenHealthModal}
+            onClose={() => setHealthModalTarget(null)}
+            theme="rose"
+            maxWidth="lg"
+            placement="top"
+            title={
+              <span className="flex items-center gap-2 flex-wrap">
+                <span>{targetName}</span>
+                {badgeNode}
+              </span>
+            }
+            subtitle="Painel de Pontos de Vida (HP Corporal)"
+            icon={
+              <span
+                className="w-full h-full rounded-[10px] border border-white/25 flex items-center justify-center text-white text-xs font-bold"
+                style={{ backgroundColor: targetColor }}
+              >
+                {targetName.slice(0, 1).toUpperCase()}
+              </span>
+            }
+            footer={
+              <div className="flex items-center justify-end">
                 <button
                   type="button"
-                  onClick={() => setHealthModalEntityId(null)}
-                  className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <X size={15} />
-                </button>
-              </div>
-
-              {!canEditHealth && (
-                <div className="bg-amber-500/10 border border-amber-400/30 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-200 flex items-center gap-2.5">
-                  <Lock size={15} className="text-amber-400 shrink-0" />
-                  <span>
-                    <strong>Proteção de Permissão:</strong> Apenas o Game Master ou o próprio jogador podem alterar o HP de <em>{healthModalEntity.name}</em>.
-                  </span>
-                </div>
-              )}
-
-              <div className="py-2">
-                <HealthTracker
-                  data={healthModalEntity.health || DEFAULT_BODY_HEALTH}
-                  update={(part, index, value) =>
-                    updateCombatantHealth(healthModalEntity.id, part, index, value)
-                  }
-                  readonly={!canEditHealth}
-                  isGmView={isGmView}
-                  isEditing={canEditHealth}
-                />
-              </div>
-
-              <div className="pt-3 border-t border-white/10 flex items-center justify-end">
-                <button
-                  type="button"
-                  onClick={() => setHealthModalEntityId(null)}
-                  className="px-4 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  onClick={() => setHealthModalTarget(null)}
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   Fechar
                 </button>
               </div>
-            </div>
-          </div>
+            }
+          >
+            {!canEditHealth && (
+              <div className="mb-3 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-200 flex items-center gap-2.5">
+                <Lock size={15} className="text-amber-400 shrink-0" />
+                <span>
+                  <strong>Proteção de Permissão:</strong> Apenas o Game Master ou o próprio jogador podem alterar o HP de <em>{targetName}</em>.
+                </span>
+              </div>
+            )}
+
+            <HealthTracker
+              data={targetHealth}
+              update={(part, index, value) => updateCombatantHealth(targetId, part, index, value)}
+              readonly={!canEditHealth}
+              isGmView={isGmView}
+              isEditing={canEditHealth}
+            />
+          </Modal>
         );
       })()}
 
-      {/* Modal for adding custom entity */}
-      {isAddingEntity && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#080514] border border-amber-400/40 rounded-2xl max-w-sm w-full p-4 shadow-2xl flex flex-col gap-3 animate-in zoom-in-95 duration-150 text-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <span className="font-bold text-white flex items-center gap-1.5 text-xs">
-                <Plus size={14} className="text-amber-400" />
-                Novo Combatente
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsAddingEntity(false)}
-                className="text-white/40 hover:text-white transition-colors cursor-pointer"
+      {/* Modal para adicionar combatente personalizado */}
+      <Modal
+        isOpen={isAddingEntity}
+        onClose={() => setIsAddingEntity(false)}
+        theme="amber"
+        maxWidth="sm"
+        placement="top"
+        title="Novo Combatente"
+        subtitle="Adicionar à linha do tempo"
+        icon={<Plus size={16} />}
+      >
+        <form onSubmit={handleSaveEntity} className="flex flex-col gap-3 text-xs">
+          <div>
+            <label className="text-white/70 block mb-1 font-semibold text-[11px]">Nome</label>
+            <input
+              type="text"
+              required
+              placeholder="Nome do personagem ou criatura"
+              value={newEntityName}
+              onChange={(e) => setNewEntityName(e.target.value)}
+              className="w-full min-h-[40px] px-3 py-1.5 bg-white/5 border border-white/15 rounded-xl text-white focus:outline-none focus:border-amber-400 text-xs"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="text-white/70 block mb-1 font-semibold text-[11px]">Tipo</label>
+              <select
+                value={newEntityType}
+                onChange={(e) => setNewEntityType(e.target.value as CombatEntityType)}
+                className="w-full min-h-[40px] px-2.5 py-1.5 bg-[#120e24] border border-white/15 rounded-xl text-white focus:outline-none focus:border-amber-400 cursor-pointer text-xs"
               >
-                <X size={15} />
-              </button>
+                <option value="aliado">Aliado</option>
+                <option value="neutro">Neutro</option>
+                <option value="inimigo">Inimigo</option>
+                <option value="player">Jogador</option>
+              </select>
             </div>
 
-            <form onSubmit={handleSaveEntity} className="flex flex-col gap-2.5">
-              <div>
-                <label className="text-white/70 block mb-1 font-semibold text-[11px]">Nome</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Nome do personagem ou criatura"
-                  value={newEntityName}
-                  onChange={(e) => setNewEntityName(e.target.value)}
-                  className="w-full px-2.5 py-1 bg-white/5 border border-white/15 rounded-lg text-white focus:outline-none focus:border-amber-400 text-xs"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-white/70 block mb-1 font-semibold text-[11px]">Tipo</label>
-                  <select
-                    value={newEntityType}
-                    onChange={(e) => setNewEntityType(e.target.value as CombatEntityType)}
-                    className="w-full px-2 py-1 bg-[#120e24] border border-white/15 rounded-lg text-white focus:outline-none focus:border-amber-400 cursor-pointer text-xs"
-                  >
-                    <option value="aliado">Aliado</option>
-                    <option value="neutro">Neutro</option>
-                    <option value="inimigo">Inimigo</option>
-                    <option value="player">Jogador</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-white/70 block mb-1 font-semibold text-[11px]">Tick Inicial</label>
-                  <NumericInput
-                    min={0}
-                    fallbackValue={0}
-                    value={newEntityTick}
-                    onChange={(val) => setNewEntityTick(Math.max(0, val))}
-                    className="w-full px-2.5 py-1 bg-white/5 border border-white/15 rounded-lg text-white font-mono focus:outline-none focus:border-amber-400 text-xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-white/70 block mb-1 font-semibold text-[11px]">HP Inicial</label>
-                <NumericInput
-                  min={1}
-                  fallbackValue={15}
-                  value={newEntityHp}
-                  onChange={(val) => setNewEntityHp(Math.max(1, val))}
-                  className="w-full px-2.5 py-1 bg-white/5 border border-white/15 rounded-lg text-white font-mono focus:outline-none focus:border-amber-400 text-xs"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10 mt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsAddingEntity(false)}
-                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/70 text-[11px] transition-colors cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] shadow-md transition-colors cursor-pointer"
-                >
-                  Salvar
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="text-white/70 block mb-1 font-semibold text-[11px]">Tick Inicial</label>
+              <NumericInput
+                min={0}
+                fallbackValue={0}
+                value={newEntityTick}
+                onChange={(val) => setNewEntityTick(Math.max(0, val))}
+                className="w-full min-h-[40px] px-3 py-1.5 bg-white/5 border border-white/15 rounded-xl text-white font-mono focus:outline-none focus:border-amber-400 text-xs"
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="text-white/70 block mb-1 font-semibold text-[11px]">HP Inicial</label>
+            <NumericInput
+              min={1}
+              fallbackValue={15}
+              value={newEntityHp}
+              onChange={(val) => setNewEntityHp(Math.max(1, val))}
+              className="w-full min-h-[40px] px-3 py-1.5 bg-white/5 border border-white/15 rounded-xl text-white font-mono focus:outline-none focus:border-amber-400 text-xs"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10 mt-1">
+            <button
+              type="button"
+              onClick={() => setIsAddingEntity(false)}
+              className="min-h-[44px] px-4 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/75 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="min-h-[44px] px-5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow-md transition-colors cursor-pointer"
+            >
+              Salvar
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <ConfirmModal
         isOpen={!!confirmDialog}
@@ -2194,6 +1851,33 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
             : 'Tem certeza que deseja remover este combatente da linha do tempo?'
         }
         confirmLabel={confirmDialog?.type === 'reset' ? 'Reiniciar' : 'Remover'}
+      />
+
+      <InitiativePromptModal
+        isOpen={shouldShowInitiativeModal}
+        prompt={state.initiativePrompt ?? null}
+        characterName={characterName}
+        combatProfile={combatProfile}
+        onSubmitRoll={handleSubmitPlayerInitiative}
+        onDismiss={() => {
+          setForceOpenInitModal(false);
+          if (state.initiativePrompt) {
+            setDismissedInitRequestId(state.initiativePrompt.requestId);
+          }
+        }}
+      />
+      <MiniCharacterSheetModal
+        isOpen={isMiniSheetOpen}
+        onClose={() => setIsMiniSheetOpen(false)}
+        onOpenHealthModal={() => {
+          setIsMiniSheetOpen(false);
+          setHealthModalTarget(playerEntity ? playerEntity.id : 'sheet');
+        }}
+        characterData={activeCharacterData}
+        characterName={characterName}
+        characterAvatar={characterAvatar}
+        combatProfile={combatProfile}
+        playerEntity={playerEntity}
       />
     </main>
   );

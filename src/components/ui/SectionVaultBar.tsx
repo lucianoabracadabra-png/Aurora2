@@ -118,14 +118,14 @@ export const SectionVaultBar: React.FC<SectionVaultBarProps> = ({
 
   if (withTopDivider) {
     return (
-      <div id={id} className="pt-3.5 border-t border-white/10 mt-1 scroll-mt-24 snap-start">
+      <div id={id} className="pt-3.5 border-t border-white/10 mt-1 scroll-mt-6">
         {buttonNode}
       </div>
     );
   }
 
   return (
-    <div id={id} className="mt-1 scroll-mt-24 snap-start">
+    <div id={id} className="mt-1 scroll-mt-6">
       {buttonNode}
     </div>
   );

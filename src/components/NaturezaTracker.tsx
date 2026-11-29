@@ -110,6 +110,7 @@ const NaturezaElementCard: React.FC<ElementCardProps> = ({
 
   return (
     <div
+      data-glow-card="true"
       className={`flex flex-col items-center justify-between bg-[#050508]/40 backdrop-blur-xl border rounded-2xl sm:rounded-3xl p-1.5 sm:p-3 relative overflow-hidden transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.3)] ${
         isActive
           ? `${elem.borderColor} hover:shadow-[0_0_20px_rgba(255,255,255,0.05)]`

@@ -1,4 +1,38 @@
-import { BodyHealth, CharacterData, WeaponItem } from '../types';
+import {
+  AccessoryItem,
+  ArmorItem,
+  BodyHealth,
+  CharacterData,
+  GeneralItem,
+  GmModifiersMap,
+  InitiativePrompt,
+  ProjectileItem,
+  WeaponItem,
+} from '../types';
+import {
+  DEFAULT_BODY_HEALTH,
+  createDefaultBodyHealth,
+  getBodyHealthStats,
+} from './healthEvolution';
+
+export { DEFAULT_BODY_HEALTH, createDefaultBodyHealth };
+
+export function normalizeEntityHandle(raw?: string): string {
+  return (raw || '').toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+}
+
+export function getEffectiveStatValue(
+  base: number | undefined,
+  label: string,
+  gmModifiers?: GmModifiersMap,
+  fallback: number = 0
+): number {
+  return Number(base ?? fallback) + (gmModifiers?.[label]?.bonus ?? 0);
+}
+
+export function abbreviateSkillName3(label: string): string {
+  return label.trim().slice(0, 3).toUpperCase();
+}
 
 export interface BodyWoundSummary {
   simple: number;
@@ -23,29 +57,16 @@ export function summarizeBodyHealth(health?: BodyHealth): BodyWoundSummary {
     return { simple: 0, lethal: 0, aggravated: 0, totalDamage: 0, totalSlots: 84, criticalParts: [] };
   }
 
-  let simple = 0;
-  let lethal = 0;
-  let aggravated = 0;
-  let totalSlots = 0;
+  const stats = getBodyHealthStats(health);
   const criticalParts: string[] = [];
 
   (Object.keys(BODY_PART_LABELS) as (keyof BodyHealth)[]).forEach((part) => {
     const slots = Array.isArray(health[part]) ? health[part] : [];
-    totalSlots += slots.length;
     let partDmg = 0;
     let partAggr = 0;
     for (const s of slots) {
-      if (s === 'simple') {
-        simple += 1;
-        partDmg += 1;
-      } else if (s === 'lethal') {
-        lethal += 1;
-        partDmg += 1;
-      } else if (s === 'aggravated') {
-        aggravated += 1;
-        partDmg += 1;
-        partAggr += 1;
-      }
+      if (s !== 'none') partDmg += 1;
+      if (s === 'aggravated') partAggr += 1;
     }
     if (slots.length > 0 && (partAggr === slots.length || partDmg >= Math.ceil(slots.length * 0.75))) {
       criticalParts.push(BODY_PART_LABELS[part]);
@@ -53,11 +74,11 @@ export function summarizeBodyHealth(health?: BodyHealth): BodyWoundSummary {
   });
 
   return {
-    simple,
-    lethal,
-    aggravated,
-    totalDamage: simple + lethal + aggravated,
-    totalSlots: Math.max(1, totalSlots),
+    simple: stats.simpleCount,
+    lethal: stats.lethalCount,
+    aggravated: stats.aggravatedCount,
+    totalDamage: stats.simpleCount + stats.lethalCount + stats.aggravatedCount,
+    totalSlots: Math.max(1, stats.totalSlots),
     criticalParts,
   };
 }
@@ -69,10 +90,12 @@ export interface CombatVelocityProfile {
   alertness: number;
   strength: number;
   dexterity: number;
+  constitution: number;
   melee: number;
   brawl: number;
   combat: number;
   marksmanship: number;
+  athletics: number;
   velocidade: number;
   baseInitiative: number;
 }
@@ -82,18 +105,21 @@ export function extractCombatProfile(data?: CharacterData): CombatVelocityProfil
   const ment = data?.attributes?.mental;
   const soc = data?.attributes?.social;
   const physSkills = data?.skills?.physical;
+  const mods = data?.gmModifiers;
 
-  const agility = Number(phys?.agility ?? 1);
-  const expression = Number(soc?.expression ?? 1);
-  const reasoning = Number(ment?.reasoning ?? 1);
-  const alertness = Number(physSkills?.alertness ?? 0);
-  const strength = Number(phys?.strength ?? 1);
-  const dexterity = Number(phys?.dexterity ?? 1);
+  const agility = getEffectiveStatValue(phys?.agility, 'Agilidade', mods, 1);
+  const expression = getEffectiveStatValue(soc?.expression, 'Expressão', mods, 1);
+  const reasoning = getEffectiveStatValue(ment?.reasoning, 'Raciocínio', mods, 1);
+  const alertness = getEffectiveStatValue(physSkills?.alertness, 'Prontidão', mods, 0);
+  const strength = getEffectiveStatValue(phys?.strength, 'Força', mods, 1);
+  const dexterity = getEffectiveStatValue(phys?.dexterity, 'Destreza', mods, 1);
+  const constitution = getEffectiveStatValue(phys?.constitution, 'Constituição', mods, 1);
 
-  const melee = Number(physSkills?.melee ?? 0);
-  const brawl = Number(physSkills?.brawl ?? 0);
-  const combat = Number(physSkills?.combat ?? 0);
-  const marksmanship = Number(physSkills?.marksmanship ?? 0);
+  const melee = getEffectiveStatValue(physSkills?.melee, 'Armas Brancas', mods, 0);
+  const brawl = getEffectiveStatValue(physSkills?.brawl, 'Briga', mods, 0);
+  const combat = getEffectiveStatValue(physSkills?.combat, 'Combate', mods, 0);
+  const marksmanship = getEffectiveStatValue(physSkills?.marksmanship, 'Pontaria', mods, 0);
+  const athletics = getEffectiveStatValue(physSkills?.athletics, 'Atletismo', mods, 0);
 
   const velocidade = agility + expression + reasoning;
   const baseInitiative = Math.floor(velocidade / 3);
@@ -105,10 +131,12 @@ export function extractCombatProfile(data?: CharacterData): CombatVelocityProfil
     alertness,
     strength,
     dexterity,
+    constitution,
     melee,
     brawl,
     combat,
     marksmanship,
+    athletics,
     velocidade,
     baseInitiative,
   };
@@ -118,6 +146,114 @@ export function getEquippedWeapons(data?: CharacterData): WeaponItem[] {
   const weapons = data?.inventory?.weapons;
   if (!Array.isArray(weapons)) return [];
   return weapons.filter((w) => w.equipped && !w.stored);
+}
+
+export function getEquippedArmors(data?: CharacterData): ArmorItem[] {
+  const armors = data?.inventory?.armors;
+  if (!Array.isArray(armors)) return [];
+  return armors.filter((a) => a.equipped && !a.stored);
+}
+
+export function getEquippedProjectiles(data?: CharacterData): ProjectileItem[] {
+  const projectiles = data?.inventory?.projectiles;
+  if (!Array.isArray(projectiles)) return [];
+  return projectiles.filter((p) => p.equipped && !p.stored);
+}
+
+export function getEquippedUtilities(
+  data?: CharacterData
+): Array<AccessoryItem | GeneralItem> {
+  const accessories = Array.isArray(data?.inventory?.accessories)
+    ? data!.inventory.accessories.filter((a) => a.equipped && !a.stored)
+    : [];
+  const generalItems = Array.isArray(data?.inventory?.generalItems)
+    ? data!.inventory.generalItems.filter((g) => g.equipped && !g.stored)
+    : [];
+  return [...accessories, ...generalItems];
+}
+
+function parseNumericMetric(raw: number | string | undefined): number {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (typeof raw === 'string') {
+    const parsed = parseFloat(raw.replace(',', '.'));
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
+}
+
+export interface EquippedArmorSummary {
+  piecesCount: number;
+  slashing: number;
+  bludgeoning: number;
+  piercing: number;
+  maxCoverage: number;
+  totalResistance: number;
+}
+
+export function summarizeEquippedArmor(armors: ArmorItem[]): EquippedArmorSummary {
+  if (armors.length === 0) {
+    return {
+      piecesCount: 0,
+      slashing: 0,
+      bludgeoning: 0,
+      piercing: 0,
+      maxCoverage: 0,
+      totalResistance: 0,
+    };
+  }
+
+  let slashing = 0;
+  let bludgeoning = 0;
+  let piercing = 0;
+  let maxCoverage = 0;
+  let totalResistance = 0;
+
+  for (const armor of armors) {
+    slashing += parseNumericMetric(armor.slashing);
+    bludgeoning += parseNumericMetric(armor.bludgeoning);
+    piercing += parseNumericMetric(armor.piercing);
+    maxCoverage = Math.max(maxCoverage, parseNumericMetric(armor.coverage));
+    totalResistance += parseNumericMetric(armor.resistance);
+  }
+
+  return {
+    piecesCount: armors.length,
+    slashing,
+    bludgeoning,
+    piercing,
+    maxCoverage,
+    totalResistance,
+  };
+}
+
+export function getWeaponDefaultSkill(
+  weapon: WeaponItem
+): 'melee' | 'combat' | 'marksmanship' | 'brawl' {
+  const name = (weapon.name || '').toLowerCase();
+  const reach = (weapon.reach || '').toLowerCase();
+  if (
+    reach.includes('m') ||
+    /arco|besta|balestra|funda|pistola|mosquete|rifle|azagaia|arremesso|zarabatana|dardo/.test(name)
+  ) {
+    return 'marksmanship';
+  }
+  if (/manopla|soqueira|soco|cestus|garra|desarmado|punho/.test(name)) {
+    return 'brawl';
+  }
+  return 'melee';
+}
+
+export function createInitiativePrompt(
+  requestedBy: string,
+  note?: string
+): InitiativePrompt {
+  return {
+    requestId: `init-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    requestedAt: new Date().toISOString(),
+    requestedBy: requestedBy || 'Mestre',
+    note: note?.trim() || undefined,
+    completedEntityIds: [],
+  };
 }
 
 export function getDefenseCostWithPenalty(baseCostAp: number, consecutiveDefenses: number = 0): number {

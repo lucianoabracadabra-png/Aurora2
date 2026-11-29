@@ -2,6 +2,7 @@ import { CharacterData, DamageType } from '../types';
 import { safeJsonParse, normalizeCoinType, executeAuroraTool } from './auroraTools';
 import { createEmptyCharacterData } from '../initialState';
 import { applyDamageWithEvolution } from './healthEvolution';
+import { ARCANA_ATTRIBUTE_LOOKUP, ARCANA_SKILL_LOOKUP } from './arcanaLookup';
 
 export interface AuroraActionResult {
   success: boolean;
@@ -408,7 +409,7 @@ export function parseAndExecuteAurora(
     norm.includes('subtraia') ||
     norm.includes('baixe');
 
-  const isSet = 
+  const isSet =
     norm.includes('coloque em') ||
     norm.includes('defina para') ||
     norm.includes('defina em') ||
@@ -416,7 +417,12 @@ export function parseAndExecuteAurora(
     norm.includes('deixe em') ||
     norm.includes('ajuste para') ||
     norm.includes('bote em') ||
-    norm.includes('agora e');
+    norm.includes('agora e') ||
+    (!isIncrease &&
+      !isDecrease &&
+      /\b(?:coloque|colocar|defina|definir|mude|mudar|deixe|deixar|ajuste|ajustar|bote)\b.+\b(?:em|para)\b/.test(
+        norm
+      ));
 
   const isReset = 
     norm.includes('restaure toda') ||
@@ -557,23 +563,7 @@ export function parseAndExecuteAurora(
   }
 
   // --- 7. ATRIBUTOS (FÍSICOS, MENTAIS, SOCIAIS) ---
-  const attributeMap: Record<string, { group: 'physical' | 'mental' | 'social'; key: string; label: string }> = {
-    'forca': { group: 'physical', key: 'strength', label: 'Força' },
-    'destreza': { group: 'physical', key: 'dexterity', label: 'Destreza' },
-    'agilidade': { group: 'physical', key: 'agility', label: 'Agilidade' },
-    'constituicao': { group: 'physical', key: 'constitution', label: 'Constituição' },
-    'inteligencia': { group: 'mental', key: 'intelligence', label: 'Inteligência' },
-    'intelecto': { group: 'mental', key: 'intelligence', label: 'Inteligência' },
-    'percepcao': { group: 'mental', key: 'perception', label: 'Percepção' },
-    'raciocinio': { group: 'mental', key: 'reasoning', label: 'Raciocínio' },
-    'sabedoria': { group: 'mental', key: 'wisdom', label: 'Sabedoria' },
-    'empatia': { group: 'social', key: 'empathy', label: 'Empatia' },
-    'manipulacao': { group: 'social', key: 'manipulation', label: 'Manipulação' },
-    'expressao': { group: 'social', key: 'expression', label: 'Expressão' },
-    'resiliencia': { group: 'social', key: 'resilience', label: 'Resiliência' },
-  };
-
-  for (const [attrName, info] of Object.entries(attributeMap)) {
+  for (const [attrName, info] of Object.entries(ARCANA_ATTRIBUTE_LOOKUP)) {
     if (norm.includes(attrName)) {
       const num = extractNumber(command, 1);
       const updated = safeJsonParse<CharacterData>(JSON.stringify(currentData), currentData);
@@ -605,44 +595,10 @@ export function parseAndExecuteAurora(
   }
 
   // --- 8. PERÍCIAS (SKILLS) ---
-  const skillMap: Record<string, { group: 'physical' | 'mental' | 'social'; key: string; label: string }> = {
-    'armas brancas': { group: 'physical', key: 'melee', label: 'Armas Brancas' },
-    'atletismo': { group: 'physical', key: 'athletics', label: 'Atletismo' },
-    'briga': { group: 'physical', key: 'brawl', label: 'Briga' },
-    'combate': { group: 'physical', key: 'combat', label: 'Combate' },
-    'conducao': { group: 'physical', key: 'driving', label: 'Condução' },
-    'furtividade': { group: 'physical', key: 'stealth', label: 'Furtividade' },
-    'pontaria': { group: 'physical', key: 'marksmanship', label: 'Pontaria' },
-    'prontidao': { group: 'physical', key: 'alertness', label: 'Prontidão' },
-    'academicos': { group: 'mental', key: 'academics', label: 'Acadêmicos' },
-    'intuicao': { group: 'mental', key: 'intuition', label: 'Intuição' },
-    'investigacao': { group: 'mental', key: 'investigation', label: 'Investigação' },
-    'mecanismos': { group: 'mental', key: 'mechanisms', label: 'Mecanismos' },
-    'medicina': { group: 'mental', key: 'medicine', label: 'Medicina' },
-    'ocultismo': { group: 'mental', key: 'occultism', label: 'Ocultismo' },
-    'seguranca': { group: 'mental', key: 'security', label: 'Segurança' },
-    'sobrevivencia': { group: 'mental', key: 'survival', label: 'Sobrevivência' },
-    'adestramento': { group: 'social', key: 'taming', label: 'Adestramento' },
-    'etiqueta': { group: 'social', key: 'etiquette', label: 'Etiqueta' },
-    'intimidacao': { group: 'social', key: 'intimidation', label: 'Intimidação' },
-    'lideranca': { group: 'social', key: 'leadership', label: 'Liderança' },
-    'performance': { group: 'social', key: 'performance', label: 'Performance' },
-    'persuasao': { group: 'social', key: 'persuasion', label: 'Persuasão' },
-    'sagacidade': { group: 'social', key: 'sagacity', label: 'Sagacidade' },
-    'tradicoes': { group: 'social', key: 'traditions', label: 'Tradições' },
-    // Aliases legados
-    'armas de fogo': { group: 'physical', key: 'marksmanship', label: 'Pontaria' },
-    'arquearia': { group: 'physical', key: 'marksmanship', label: 'Pontaria' },
-    'arremesso': { group: 'physical', key: 'athletics', label: 'Atletismo' },
-    'armadilhas': { group: 'mental', key: 'mechanisms', label: 'Mecanismos' },
-    'barganha': { group: 'social', key: 'persuasion', label: 'Persuasão' },
-    'labia': { group: 'social', key: 'persuasion', label: 'Persuasão' },
-    'cavalgar': { group: 'physical', key: 'driving', label: 'Condução' },
-    'montaria': { group: 'physical', key: 'driving', label: 'Condução' },
-    'seducao': { group: 'social', key: 'performance', label: 'Performance' },
-  };
-
-  for (const [skillName, info] of Object.entries(skillMap)) {
+  const sortedSkillEntries = Object.entries(ARCANA_SKILL_LOOKUP).sort(
+    ([a], [b]) => b.length - a.length
+  );
+  for (const [skillName, info] of sortedSkillEntries) {
     if (norm.includes(skillName)) {
       const num = extractNumber(command, 1);
       const updated = safeJsonParse<CharacterData>(JSON.stringify(currentData), currentData);

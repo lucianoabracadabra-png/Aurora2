@@ -121,6 +121,7 @@ export const Domains: React.FC<Props> = ({
         return (
           <div
             key={elem.id}
+            data-glow-card="true"
             onClick={handleCardClick}
             title={readonly ? (onRoll ? `Clique para rolar teste de Domínio: ${elem.label} (${value}d10)` : `${elem.label}: Nível ${value}`) : `Clique para alterar nível de ${elem.label} (${value}/5)`}
             className={`relative group flex flex-col items-center justify-between p-2.5 sm:p-4 rounded-2xl border transition-all duration-300 select-none h-28 sm:h-36 shadow-[0_4px_24px_rgba(0,0,0,0.35)] ${

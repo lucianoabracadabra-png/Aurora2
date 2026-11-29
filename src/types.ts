@@ -389,10 +389,19 @@ export interface CombatEntity {
   conditions?: string[];
 }
 
+export interface InitiativePrompt {
+  requestId: string;
+  requestedAt: string;
+  requestedBy: string;
+  note?: string;
+  completedEntityIds: string[];
+}
+
 export interface BattleTrackerState {
   currentTick: number;
   minTimespan: number; // Mínimo de 15
   entities: CombatEntity[];
+  initiativePrompt?: InitiativePrompt | null;
 }
 
 export interface CampaignCharacter {

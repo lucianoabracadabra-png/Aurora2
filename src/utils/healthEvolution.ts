@@ -7,6 +7,28 @@
 
 import { DamageType, BodyHealth } from '../types';
 
+export const BODY_PART_LIMITS: Record<keyof BodyHealth, number> = {
+  head: 8,
+  torso: 20,
+  leftArm: 12,
+  rightArm: 12,
+  leftLeg: 16,
+  rightLeg: 16,
+};
+
+export function createDefaultBodyHealth(): BodyHealth {
+  return {
+    head: Array(BODY_PART_LIMITS.head).fill('none'),
+    torso: Array(BODY_PART_LIMITS.torso).fill('none'),
+    leftArm: Array(BODY_PART_LIMITS.leftArm).fill('none'),
+    rightArm: Array(BODY_PART_LIMITS.rightArm).fill('none'),
+    leftLeg: Array(BODY_PART_LIMITS.leftLeg).fill('none'),
+    rightLeg: Array(BODY_PART_LIMITS.rightLeg).fill('none'),
+  };
+}
+
+export const DEFAULT_BODY_HEALTH: BodyHealth = createDefaultBodyHealth();
+
 export const DAMAGE_HIERARCHY: Record<DamageType, number> = {
   none: 0,
   simple: 1,

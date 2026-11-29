@@ -1,4 +1,4 @@
-import { CharacterData, BodyHealth } from '../types';
+import { CharacterData, BodyHealth, InitiativePrompt } from '../types';
 import { supabase } from './storageApi';
 
 export interface SheetSyncMessage {
@@ -18,6 +18,7 @@ export interface BattleSyncMessage {
   previousTick: number;
   minTimespan: number;
   entities: any[];
+  initiativePrompt?: InitiativePrompt | null;
   updatedAt: string;
 }
 
@@ -33,6 +34,7 @@ type EntityHealthListener = (msg: EntityHealthSyncMessage) => void;
 type SheetListener = (sheet: SheetSyncMessage) => void;
 type DeleteSheetListener = (data: DeleteSheetSyncMessage) => void;
 type PeerCountListener = (count: number) => void;
+type InitiativePromptListener = (prompt: InitiativePrompt | null) => void;
 
 class RealtimeSyncService {
   private isInitialized = false;
@@ -47,6 +49,7 @@ class RealtimeSyncService {
   private sheetListeners = new Set<SheetListener>();
   private deleteSheetListeners = new Set<DeleteSheetListener>();
   private peerCountListeners = new Set<PeerCountListener>();
+  private initiativePromptListeners = new Set<InitiativePromptListener>();
 
   // Local BroadcastChannel for instant multi-tab sync on same machine
   private localChannel: BroadcastChannel | null = null;
@@ -68,6 +71,8 @@ class RealtimeSyncService {
           this.sheetListeners.forEach((fn) => fn(data));
         } else if (type === 'DELETE_SHEET') {
           this.deleteSheetListeners.forEach((fn) => fn(data));
+        } else if (type === 'INITIATIVE_PROMPT') {
+          this.initiativePromptListeners.forEach((fn) => fn(data ?? null));
         }
       };
     } catch {}
@@ -94,6 +99,9 @@ class RealtimeSyncService {
         })
         .on('broadcast', { event: 'delete_sheet' }, ({ payload }: any) => {
           if (payload) this.deleteSheetListeners.forEach((fn) => fn(payload));
+        })
+        .on('broadcast', { event: 'initiative_prompt' }, ({ payload }: any) => {
+          this.initiativePromptListeners.forEach((fn) => fn(payload?.prompt ?? null));
         })
         .on('presence', { event: 'sync' }, () => {
           try {
@@ -199,6 +207,22 @@ class RealtimeSyncService {
     } catch {}
   }
 
+  broadcastInitiativePrompt(prompt: InitiativePrompt | null) {
+    try {
+      this.localChannel?.postMessage({ type: 'INITIATIVE_PROMPT', data: prompt });
+    } catch {}
+
+    try {
+      if (this.supabaseChannel) {
+        this.supabaseChannel.send({
+          type: 'broadcast',
+          event: 'initiative_prompt',
+          payload: { prompt },
+        });
+      }
+    } catch {}
+  }
+
   onBattleUpdate(fn: BattleListener): () => void {
     this.battleListeners.add(fn);
     return () => this.battleListeners.delete(fn);
@@ -217,6 +241,11 @@ class RealtimeSyncService {
   onDeleteSheet(fn: DeleteSheetListener): () => void {
     this.deleteSheetListeners.add(fn);
     return () => this.deleteSheetListeners.delete(fn);
+  }
+
+  onInitiativePrompt(fn: InitiativePromptListener): () => void {
+    this.initiativePromptListeners.add(fn);
+    return () => this.initiativePromptListeners.delete(fn);
   }
 
   onPeerCountChange(fn: PeerCountListener): () => void {
@@ -254,6 +283,7 @@ class RealtimeSyncService {
     this.entityHealthListeners.clear();
     this.sheetListeners.clear();
     this.deleteSheetListeners.clear();
+    this.initiativePromptListeners.clear();
     this.peerCountListeners.clear();
     this.isInitialized = false;
   }

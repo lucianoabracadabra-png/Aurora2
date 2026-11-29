@@ -1,5 +1,6 @@
 import { CharacterData } from '../types';
 import { createEmptyCharacterData } from '../initialState';
+import { BODY_PART_LIMITS } from './healthEvolution';
 
 export function normalizeCharacterData(parsed: any): CharacterData {
   if (!parsed || typeof parsed !== 'object') return createEmptyCharacterData();
@@ -134,12 +135,12 @@ export function normalizeCharacterData(parsed: any): CharacterData {
   };
 
   parsed.health = {
-    head: fitHealth(parsed.health?.head, 8),
-    torso: fitHealth(parsed.health?.torso, 20),
-    leftArm: fitHealth(parsed.health?.leftArm, 12),
-    rightArm: fitHealth(parsed.health?.rightArm, 12),
-    leftLeg: fitHealth(parsed.health?.leftLeg, 16),
-    rightLeg: fitHealth(parsed.health?.rightLeg, 16),
+    head: fitHealth(parsed.health?.head, BODY_PART_LIMITS.head),
+    torso: fitHealth(parsed.health?.torso, BODY_PART_LIMITS.torso),
+    leftArm: fitHealth(parsed.health?.leftArm, BODY_PART_LIMITS.leftArm),
+    rightArm: fitHealth(parsed.health?.rightArm, BODY_PART_LIMITS.rightArm),
+    leftLeg: fitHealth(parsed.health?.leftLeg, BODY_PART_LIMITS.leftLeg),
+    rightLeg: fitHealth(parsed.health?.rightLeg, BODY_PART_LIMITS.rightLeg),
   };
 
   if (!parsed.traits || !Array.isArray(parsed.traits)) {

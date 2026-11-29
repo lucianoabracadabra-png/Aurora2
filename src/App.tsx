@@ -16,6 +16,8 @@ import {
   GmModifier,
   CharacterNote,
   BodyHealth,
+  CombatEntityType,
+  InitiativePrompt,
 } from './types';
 import {
   User,
@@ -58,11 +60,44 @@ import { NotesModal } from './components/NotesModal';
 import { ModifierDetailsModal } from './components/ModifierDetailsModal';
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
 import { RestModal } from './components/RestModal';
-import { HeaderBar } from './components/HeaderBar';
-import { BottomNav, BottomNavSteps, NavTab, SHEET_ANCHORS, SheetAnchorItem } from './components/BottomNav';
-import { smoothScrollToElement, triggerAnchorHighlight } from './utils/smoothScroll';
+import {
+  BottomNav,
+  BottomNavSteps,
+  BtNavTab,
+  NavTab,
+  SHEET_STOPS_BY_TAB,
+  getBtStopsByTab,
+} from './components/BottomNav';
+import { InitiativePromptModal } from './components/InitiativePromptModal';
+import {
+  smoothScrollToElement,
+  triggerAnchorHighlight,
+  observeSnapArrivalHighlights,
+  SnapHighlightObserverHandle,
+} from './utils/smoothScroll';
+import {
+  createDefaultBodyHealth,
+  extractCombatProfile,
+  normalizeEntityHandle,
+} from './utils/combatTrackerHelpers';
+import { InitiativeRollResult } from './utils/diceEngine';
 import { StorageApi, CharacterSummary, AuthSession } from './services/storageApi';
 import { realtimeSync } from './services/realtimeSync';
+
+const SHEET_MAJOR_BLOCKS = [
+  'identidade',
+  'vantagens',
+  'personalidade',
+  'dominios',
+  'spiritus',
+  'fisico',
+  'mental',
+  'social',
+  'natureza',
+  'hp',
+  'equipamentos',
+  'hab-especiais',
+] as const;
 
 export default function App() {
   const [isEditing, setIsEditing] = useState(false);
@@ -391,6 +426,21 @@ export default function App() {
       });
     });
 
+    const unsubHealth = realtimeSync.onEntityHealthUpdate((msg) => {
+      if (!msg?.entityId || !msg?.health) return;
+      if (activeEnvironmentRef.current !== 'sheet' || isEditingRef.current) return;
+      const activeUser = normalizeEntityHandle(loadedCharacterIdRef.current.replace(/^char-/, ''));
+      if (!activeUser) return;
+      const normalizedEntityId = normalizeEntityHandle(msg.entityId);
+      if (
+        normalizedEntityId === `player-${activeUser}` ||
+        normalizedEntityId === `player${activeUser}` ||
+        normalizedEntityId === activeUser
+      ) {
+        setData((prev) => ({ ...prev, health: msg.health }));
+      }
+    });
+
     const unsubDelete = realtimeSync.onDeleteSheet(({ username }) => {
       setCampaignCharacters((prev) => prev.filter((c) => c.id !== `char-${username}`));
       setAvailableCharacters((prev) => prev.filter((c) => c.username !== username));
@@ -398,6 +448,7 @@ export default function App() {
 
     return () => {
       unsubSheet();
+      unsubHealth();
       unsubDelete();
       realtimeSync.cleanup();
     };
@@ -595,21 +646,31 @@ export default function App() {
   };
   const [isIdentityExpanded, setIsIdentityExpanded] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>('profile');
-  const [activeAnchorId, setActiveAnchorId] = useState<string>('identidade');
+  const [btActiveTab, setBtActiveTab] = useState<BtNavTab>('combat');
   const [navSubSteps, setNavSubSteps] = useState<BottomNavSteps>({
     profile: 0,
     stats: 0,
     inventory: 0,
+    magic: 0,
+    btCombat: 0,
+    btTactical: 0,
   });
   const [navToast, setNavToast] = useState<{ label: string; badgeClass: string } | null>(null);
   const navToastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const programmaticScrollUntilRef = useRef<number>(0);
+  const sheetSnapObserverRef = useRef<SnapHighlightObserverHandle | null>(null);
   const [diceRollRequest, setDiceRollRequest] = useState<DiceRollRequest | null>(null);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [guideInitialTab, setGuideInitialTab] = useState<'systemic' | 'mechanics' | 'crafting'>('systemic');
   const [isFocusExpModalOpen, setIsFocusExpModalOpen] = useState(false);
   const [showDamageBreakdownOverlay, setShowDamageBreakdownOverlay] = useState(false);
   const [activeEnvironment, setActiveEnvironment] = useState<'sheet' | 'battleTracker'>('sheet');
+  const activeEnvironmentRef = useRef(activeEnvironment);
+  useEffect(() => {
+    activeEnvironmentRef.current = activeEnvironment;
+  }, [activeEnvironment]);
+  const [sheetInitPrompt, setSheetInitPrompt] = useState<InitiativePrompt | null>(null);
+  const [dismissedSheetInitId, setDismissedSheetInitId] = useState<string | null>(null);
   const [gmModifierTarget, setGmModifierTarget] = useState<{
     name: string;
     type: string;
@@ -622,6 +683,133 @@ export default function App() {
   const [isNotesModalOpen, setIsNotesModalOpen] = useState(false);
   const [modalInitialNoteId, setModalInitialNoteId] = useState<string | null>(null);
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
+
+  const sheetCombatProfile = useMemo(() => extractCombatProfile(data), [data]);
+  const sheetPlayerHandle = useMemo(
+    () => normalizeEntityHandle(authSession?.username || data.identity?.name) || 'default',
+    [authSession?.username, data.identity?.name]
+  );
+  const sheetPlayerEntityId = `player-${sheetPlayerHandle}`;
+
+  const showSheetInitModal =
+    Boolean(authSession) &&
+    activeEnvironment === 'sheet' &&
+    !isGmView &&
+    Boolean(sheetInitPrompt) &&
+    !(sheetInitPrompt?.completedEntityIds || []).includes(sheetPlayerEntityId) &&
+    dismissedSheetInitId !== sheetInitPrompt?.requestId;
+
+  useEffect(() => {
+    if (!authSession) return;
+    let active = true;
+
+    StorageApi.getBattleState()
+      .then((battle) => {
+        if (!active || !battle) return;
+        setSheetInitPrompt(battle.initiativePrompt ?? null);
+      })
+      .catch(() => {});
+
+    const unsubInit = realtimeSync.onInitiativePrompt((prompt) => {
+      if (!active) return;
+      setSheetInitPrompt(prompt);
+    });
+
+    const unsubBattle = realtimeSync.onBattleUpdate((battleMsg) => {
+      if (!active || battleMsg.initiativePrompt === undefined) return;
+      setSheetInitPrompt(battleMsg.initiativePrompt ?? null);
+    });
+
+    const handleAuroraInitEvent = async (ev: Event) => {
+      const prompt = (ev as CustomEvent<InitiativePrompt | null>).detail;
+      setSheetInitPrompt(prompt);
+      if (activeEnvironmentRef.current === 'sheet') {
+        try {
+          const current = await StorageApi.getBattleState();
+          await StorageApi.saveBattleState(
+            {
+              currentTick: current?.currentTick ?? 0,
+              minTimespan: current?.minTimespan ?? 20,
+              entities: current?.entities ?? [],
+              initiativePrompt: prompt,
+            },
+            authSession?.username,
+            isGmView
+          );
+        } catch (err) {
+          console.error('Failed to persist sheet-side initiative prompt:', err);
+        }
+      }
+    };
+
+    window.addEventListener('aurora:request-initiative', handleAuroraInitEvent as EventListener);
+
+    return () => {
+      active = false;
+      unsubInit();
+      unsubBattle();
+      window.removeEventListener('aurora:request-initiative', handleAuroraInitEvent as EventListener);
+    };
+  }, [Boolean(authSession), authSession?.username, isGmView]);
+
+  const handleSubmitSheetInitiativeRoll = async (result: InitiativeRollResult) => {
+    try {
+      const current = await StorageApi.getBattleState();
+      const baseEntities = Array.isArray(current?.entities) ? current.entities : [];
+      const existingMatch = baseEntities.find(
+        (e) =>
+          e.id === sheetPlayerEntityId ||
+          normalizeEntityHandle(e.name) === sheetPlayerHandle
+      );
+      const targetId = existingMatch?.id || sheetPlayerEntityId;
+
+      const updatedEntities = existingMatch
+        ? baseEntities.map((e) =>
+            e.id === targetId ? { ...e, initiative: result.totalInitiative } : e
+          )
+        : [
+            ...baseEntities,
+            {
+              id: targetId,
+              name: data.identity?.name || authSession?.username || 'Personagem',
+              type: 'player' as CombatEntityType,
+              color: '#a855f7',
+              currentTick: current?.currentTick ?? 0,
+              history: [],
+              steps: [],
+              hp: 20,
+              maxHp: 20,
+              defaultDelay: 3,
+              initiative: result.totalInitiative,
+              consecutiveDefenses: 0,
+              conditions: [],
+              health: data.health || createDefaultBodyHealth(),
+            },
+          ];
+
+      const completed = Array.from(
+        new Set([...(sheetInitPrompt?.completedEntityIds || []), targetId])
+      );
+      const nextPrompt = sheetInitPrompt
+        ? { ...sheetInitPrompt, completedEntityIds: completed }
+        : null;
+
+      setSheetInitPrompt(nextPrompt);
+
+      await StorageApi.saveBattleState(
+        {
+          currentTick: current?.currentTick ?? 0,
+          minTimespan: current?.minTimespan ?? 20,
+          entities: updatedEntities,
+          initiativePrompt: nextPrompt,
+        },
+        authSession?.username,
+        false
+      );
+    } catch (err) {
+      console.error('Failed to submit sheet initiative roll:', err);
+    }
+  };
 
   const [pinnedOnScreenNoteId, setPinnedOnScreenNoteId] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
@@ -977,15 +1165,20 @@ export default function App() {
 
       const identidade = document.getElementById('identidade');
       const vantagens = document.getElementById('vantagens');
+      const personalidade = document.getElementById('personalidade');
       const dominios = document.getElementById('dominios');
+      const spiritus = document.getElementById('spiritus');
       const fisico = document.getElementById('fisico');
       const mental = document.getElementById('mental');
       const social = document.getElementById('social');
       const natureza = document.getElementById('natureza');
-      const equipamentos = document.getElementById('equipamentos');
+      const hp = document.getElementById('hp');
+      const equipamentos = document.getElementById('inv-equipamentos') || document.getElementById('equipamentos');
       const invRiquezas = document.getElementById('inv-riquezas');
+      const invMochila = document.getElementById('inv-mochila');
       const invArmazem = document.getElementById('inv-armazem');
       const habEspeciais = document.getElementById('hab-especiais');
+      const habGrimorio = document.getElementById('hab-grimorio');
 
       if (!identidade || !fisico || !equipamentos || !habEspeciais) return;
 
@@ -997,27 +1190,25 @@ export default function App() {
       const equipamentosTop = getDocTop(equipamentos);
       const habEspeciaisTop = getDocTop(habEspeciais);
 
-      let matchedAnchorId = 'identidade';
-      if (isNearBottom) {
-        matchedAnchorId = SHEET_ANCHORS[SHEET_ANCHORS.length - 1]?.id || 'hab-especiais';
-      } else {
-        for (const anchor of SHEET_ANCHORS) {
-          const el = document.getElementById(anchor.id);
-          if (el && getDocTop(el) <= scrollPosition + 48) {
-            matchedAnchorId = anchor.id;
-          }
-        }
-      }
-      setActiveAnchorId((prev) => (prev === matchedAnchorId ? prev : matchedAnchorId));
-
       if (isNearBottom || scrollPosition >= habEspeciaisTop - 140) {
         setActiveTab('magic');
+        let nextMagicStep = 0;
+        if (isNearBottom || (habGrimorio && scrollPosition >= getDocTop(habGrimorio) - 180)) {
+          nextMagicStep = 1;
+        }
+        setNavSubSteps((prev) =>
+          prev.magic === nextMagicStep ? prev : { ...prev, magic: nextMagicStep }
+        );
       } else if (scrollPosition < fisicoTop) {
         setActiveTab('profile');
         let nextProfileStep = 0;
-        if (scrollPosition >= getDocTop(dominios) - 60) {
+        if (spiritus && scrollPosition >= getDocTop(spiritus) - 60) {
+          nextProfileStep = 4;
+        } else if (dominios && scrollPosition >= getDocTop(dominios) - 60) {
+          nextProfileStep = 3;
+        } else if (personalidade && scrollPosition >= getDocTop(personalidade) - 60) {
           nextProfileStep = 2;
-        } else if (scrollPosition >= getDocTop(vantagens) - 60) {
+        } else if (vantagens && scrollPosition >= getDocTop(vantagens) - 60) {
           nextProfileStep = 1;
         }
         setNavSubSteps((prev) =>
@@ -1026,11 +1217,13 @@ export default function App() {
       } else if (scrollPosition < equipamentosTop) {
         setActiveTab('stats');
         let nextStatsStep = 0;
-        if (scrollPosition >= getDocTop(natureza) - 60) {
+        if (hp && scrollPosition >= getDocTop(hp) - 60) {
+          nextStatsStep = 4;
+        } else if (natureza && scrollPosition >= getDocTop(natureza) - 60) {
           nextStatsStep = 3;
-        } else if (scrollPosition >= getDocTop(social) - 60) {
+        } else if (social && scrollPosition >= getDocTop(social) - 60) {
           nextStatsStep = 2;
-        } else if (scrollPosition >= getDocTop(mental) - 60) {
+        } else if (mental && scrollPosition >= getDocTop(mental) - 60) {
           nextStatsStep = 1;
         }
         setNavSubSteps((prev) =>
@@ -1040,6 +1233,8 @@ export default function App() {
         setActiveTab('inventory');
         let nextInventoryStep = 0;
         if (invArmazem && scrollPosition >= getDocTop(invArmazem) - 180) {
+          nextInventoryStep = 3;
+        } else if (invMochila && scrollPosition >= getDocTop(invMochila) - 60) {
           nextInventoryStep = 2;
         } else if (invRiquezas && scrollPosition >= getDocTop(invRiquezas) - 60) {
           nextInventoryStep = 1;
@@ -1050,21 +1245,38 @@ export default function App() {
       }
     };
 
+    const snapObserver =
+      activeEnvironment === 'sheet' && Boolean(authSession)
+        ? observeSnapArrivalHighlights({
+            blockIds: SHEET_MAJOR_BLOCKS,
+            expectedTopPx: 24,
+            tolerancePx: 64,
+            highlightDelayMs: 500,
+            magneticSnap: true,
+            shouldIgnore: () => Date.now() < programmaticScrollUntilRef.current,
+          })
+        : null;
+    sheetSnapObserverRef.current = snapObserver;
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      snapObserver?.cleanup();
+      if (sheetSnapObserverRef.current === snapObserver) {
+        sheetSnapObserverRef.current = null;
+      }
       if (navToastTimeoutRef.current) {
         clearTimeout(navToastTimeoutRef.current);
       }
     };
   }, [Boolean(authSession), activeEnvironment]);
 
-  const scrollToSection = (id: string, fallbackId?: string) => {
+  const scrollToSection = (id: string, fallbackId?: string, offset: number = 24) => {
     smoothScrollToElement(id, {
       fallbackId,
-      offset: 84,
+      offset,
       highlight: true,
       highlightDelayMs: 500,
     });
@@ -1076,11 +1288,16 @@ export default function App() {
 
     if (nextEnv === 'sheet') {
       setActiveTab('profile');
-      setActiveAnchorId('identidade');
       setNavSubSteps((prev) => ({ ...prev, profile: 0 }));
+    } else {
+      setBtActiveTab('combat');
+      setNavSubSteps((prev) => ({ ...prev, btCombat: 0 }));
     }
 
     const entryAnchorId = nextEnv === 'battleTracker' ? 'bt-timeline' : 'identidade';
+    if (nextEnv === 'sheet') {
+      sheetSnapObserverRef.current?.markHandled('identidade');
+    }
     window.requestAnimationFrame(() => {
       window.setTimeout(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1092,115 +1309,14 @@ export default function App() {
     });
   };
 
-  const handleSelectAnchor = (anchor: SheetAnchorItem) => {
-    setActiveTab(anchor.tab);
-    setActiveAnchorId(anchor.id);
-    if (anchor.tab !== 'magic' && typeof anchor.step === 'number') {
-      setNavSubSteps((prev) => ({ ...prev, [anchor.tab]: anchor.step! }));
-    }
-
-    const badgeByTab: Record<NavTab, string> = {
-      profile: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
-      stats: 'bg-[#04141b]/95 border-cyan-400/45 text-cyan-200',
-      inventory: 'bg-[#171104]/95 border-amber-400/45 text-amber-200',
-      magic: 'bg-[#18051a]/95 border-fuchsia-400/45 text-fuchsia-200',
-    };
-
-    setNavToast({ label: anchor.label, badgeClass: badgeByTab[anchor.tab] });
-    if (navToastTimeoutRef.current) {
-      clearTimeout(navToastTimeoutRef.current);
-    }
-    navToastTimeoutRef.current = setTimeout(() => {
-      setNavToast(null);
-    }, 1500);
-
-    programmaticScrollUntilRef.current = Date.now() + 800;
-    scrollToSection(anchor.id, anchor.tab === 'inventory' ? 'equipamentos' : undefined);
-  };
-
   const handleSelectBottomTab = (tab: NavTab) => {
-    const stopsByTab: Record<
-      NavTab,
-      { id: string; fallbackId?: string; label: string; badgeClass: string }[]
-    > = {
-      profile: [
-        {
-          id: 'identidade',
-          label: 'Identidade',
-          badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
-        },
-        {
-          id: 'vantagens',
-          label: 'Vantagens & Personalidade',
-          badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
-        },
-        {
-          id: 'dominios',
-          label: 'Domínios & Spiritus',
-          badgeClass: 'bg-[#090517]/95 border-fuchsia-400/45 text-fuchsia-200',
-        },
-      ],
-      stats: [
-        {
-          id: 'fisico',
-          label: 'Físico',
-          badgeClass: 'bg-[#17050c]/95 border-rose-400/50 text-rose-200',
-        },
-        {
-          id: 'mental',
-          label: 'Mental',
-          badgeClass: 'bg-[#04141b]/95 border-cyan-400/50 text-cyan-200',
-        },
-        {
-          id: 'social',
-          label: 'Social',
-          badgeClass: 'bg-[#041610]/95 border-emerald-400/50 text-emerald-200',
-        },
-        {
-          id: 'natureza',
-          label: 'Natureza & Pontos de Vida',
-          badgeClass: 'bg-[#0e061b]/95 border-violet-400/50 text-violet-200',
-        },
-      ],
-      inventory: [
-        {
-          id: 'inv-equipamentos',
-          fallbackId: 'equipamentos',
-          label: 'Espaços de Equipamento',
-          badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
-        },
-        {
-          id: 'inv-riquezas',
-          fallbackId: 'equipamentos',
-          label: 'Riquezas & Mochila',
-          badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
-        },
-        {
-          id: 'inv-armazem',
-          fallbackId: 'equipamentos',
-          label: 'Armazém & Depósito',
-          badgeClass: 'bg-[#171104]/95 border-amber-400/50 text-amber-200',
-        },
-      ],
-      magic: [
-        {
-          id: 'hab-especiais',
-          label: 'Habilidades Especiais',
-          badgeClass: 'bg-[#18051a]/95 border-fuchsia-400/50 text-fuchsia-200',
-        },
-      ],
-    };
-
-    const stops = stopsByTab[tab];
-    const currentStep = tab === 'magic' ? 0 : navSubSteps[tab];
+    const stops = SHEET_STOPS_BY_TAB[tab];
+    const currentStep = navSubSteps[tab];
     const nextStep = activeTab === tab ? (currentStep + 1) % stops.length : 0;
     const target = stops[nextStep];
 
     setActiveTab(tab);
-    setActiveAnchorId(target.id);
-    if (tab !== 'magic') {
-      setNavSubSteps((prev) => ({ ...prev, [tab]: nextStep }));
-    }
+    setNavSubSteps((prev) => ({ ...prev, [tab]: nextStep }));
 
     setNavToast({ label: target.label, badgeClass: target.badgeClass });
     if (navToastTimeoutRef.current) {
@@ -1211,7 +1327,35 @@ export default function App() {
     }, 1500);
 
     programmaticScrollUntilRef.current = Date.now() + 800;
-    scrollToSection(target.id, target.fallbackId);
+    const majorBlockId = target.id.startsWith('inv-')
+      ? 'equipamentos'
+      : target.id.startsWith('hab-')
+      ? 'hab-especiais'
+      : target.id;
+    sheetSnapObserverRef.current?.markHandled(majorBlockId);
+    scrollToSection(target.id, target.fallbackId, 24);
+  };
+
+  const handleSelectBtTab = (tab: BtNavTab) => {
+    const stops = getBtStopsByTab(isGmView)[tab];
+    const stepKey = tab === 'combat' ? 'btCombat' : 'btTactical';
+    const currentStep = navSubSteps[stepKey];
+    const nextStep = btActiveTab === tab ? (currentStep + 1) % stops.length : 0;
+    const target = stops[nextStep];
+
+    setBtActiveTab(tab);
+    setNavSubSteps((prev) => ({ ...prev, [stepKey]: nextStep }));
+
+    setNavToast({ label: target.label, badgeClass: target.badgeClass });
+    if (navToastTimeoutRef.current) {
+      clearTimeout(navToastTimeoutRef.current);
+    }
+    navToastTimeoutRef.current = setTimeout(() => {
+      setNavToast(null);
+    }, 1500);
+
+    programmaticScrollUntilRef.current = Date.now() + 800;
+    scrollToSection(target.id, target.fallbackId, 72);
   };
 
   if (!authSession) {
@@ -1255,35 +1399,6 @@ export default function App() {
       {/* Dynamic Galaxy Aurora Background with 3 Parallax Star Layers */}
       <GalaxyAuroraBackground />
 
-      <HeaderBar
-        syncStatus={syncStatus}
-        onRefreshSync={() => loadCharactersFromFileSystem(false)}
-        activeEnvironment={activeEnvironment}
-        onToggleEnvironment={handleToggleEnvironment}
-        authSession={authSession}
-        onOpenAuth={() => {
-          setAuthModalTab('player');
-          setIsAuthModalOpen(true);
-        }}
-        characterName={data.identity?.name || ''}
-        activeCharUsername={activeChar?.username || ''}
-        canEdit={canEditActiveCharacter}
-        isEditing={isEditing}
-        onToggleEdit={() => {
-          if (!canEditActiveCharacter) {
-            return;
-          }
-          setIsEditing(!isEditing);
-        }}
-        onOpenRest={() => setIsRestModalOpen(true)}
-        onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
-        onOpenGuide={() => setIsGuideOpen(true)}
-        isAuroraOpen={isAuroraOpen}
-        onToggleAurora={() => setIsAuroraOpen(!isAuroraOpen)}
-        isGmView={isGmView}
-        onToggleGmView={handleToggleGmView}
-      />
-
       {/* Campaign Characters Roster Bar (Visível estritamente para o Mestre: isGmView) */}
       {isGmView && (
         <GmRosterBar
@@ -1308,9 +1423,11 @@ export default function App() {
           characterAvatar={data.identity.avatarUrl}
           isGmView={isGmView}
           activeCharacterData={data}
+          onUpdateCharacterHealth={(nextHealth: BodyHealth) =>
+            setData((prev) => ({ ...prev, health: nextHealth }))
+          }
           loggedUsername={authSession?.username || (isGmView ? 'gamemaster' : undefined)}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
-          onSwitchToSheet={() => handleToggleEnvironment('sheet')}
         />
       ) : (
         <main className="p-3 sm:p-5 max-w-lg mx-auto relative z-0 flex flex-col gap-6 pb-28">
@@ -1401,7 +1518,7 @@ export default function App() {
 
           {/* 4. Domínios */}
           <AnimatedSection id="dominios" index={3}>
-            <div className="flex flex-col gap-3 pt-2">
+            <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2 text-fuchsia-400 font-bold text-[11px] tracking-[0.25em] uppercase">
                   <Eye size={15} className="text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.4)]" />
@@ -1619,7 +1736,7 @@ export default function App() {
 
           {/* 9. Natureza */}
           <AnimatedSection id="natureza" index={8}>
-            <div className="flex flex-col gap-3 pt-2">
+            <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2 text-violet-400 font-bold text-[11px] tracking-[0.25em] uppercase">
                   <Sparkles size={15} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.4)]" />
@@ -1639,7 +1756,7 @@ export default function App() {
 
           {/* 10. Pontos de Vida (HP Tracker) */}
           <AnimatedSection id="hp" index={9}>
-            <div className="flex flex-col gap-3 pt-2">
+            <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2 text-rose-400 font-bold text-[11px] tracking-[0.25em] uppercase">
                   <Heart size={15} className="fill-rose-500/20 text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.4)]" />
@@ -1722,59 +1839,7 @@ export default function App() {
         </main>
       )}
 
-      {/* Fixed Bottom Navigation & Desktop Anchor Rail (Sheet Environment Only) */}
-      {activeEnvironment === 'sheet' && (
-        <>
-          <aside
-            aria-label="Índice lateral de âncoras da ficha"
-            className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col gap-1 bg-[#050313]/85 backdrop-blur-xl border border-white/10 rounded-2xl p-2 shadow-[0_12px_35px_rgba(0,0,0,0.65)] max-h-[78dvh] overflow-y-auto scrollbar-none"
-          >
-            <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/35 px-2 pt-0.5 pb-1 border-b border-white/10">
-              Âncoras
-            </span>
-            {SHEET_ANCHORS.map((anchor) => {
-              const isExactAnchor = anchor.id === activeAnchorId;
-              const isTabMatch = anchor.tab === activeTab;
-              return (
-                <button
-                  key={anchor.id}
-                  type="button"
-                  onClick={() => handleSelectAnchor(anchor)}
-                  className={`px-2 py-1 rounded-lg text-[10px] text-left transition-all cursor-pointer border whitespace-nowrap flex items-center gap-1.5 ${
-                    isExactAnchor
-                      ? `${anchor.accentClass} bg-white/[0.08] font-bold shadow-[0_0_12px_rgba(255,255,255,0.08)]`
-                      : isTabMatch
-                      ? `${anchor.accentClass} bg-white/[0.03] opacity-80`
-                      : 'border-transparent text-white/45 hover:text-white hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 transition-all ${
-                      isExactAnchor ? 'bg-current scale-110' : 'bg-transparent'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>{anchor.label}</span>
-                </button>
-              );
-            })}
-          </aside>
 
-          <BottomNav
-            activeTab={activeTab}
-            subSteps={navSubSteps}
-            onSelectTab={handleSelectBottomTab}
-            onSelectAnchor={handleSelectAnchor}
-            activeToast={navToast}
-            notesCount={data.notes?.length || 0}
-            onOpenNotes={() => setIsNotesModalOpen(true)}
-            onOpenRest={() => setIsRestModalOpen(true)}
-            onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
-            onOpenGuide={() => setIsGuideOpen(true)}
-            onOpenAurora={() => setIsAuroraOpen(true)}
-          />
-        </>
-      )}
 
       {/* Dice Roller Tool */}
       <DiceRollerModal 
@@ -1898,14 +1963,52 @@ export default function App() {
         readonly={!canEditActiveCharacter && !isGmView}
       />
 
-      {/* Widget Flutuante de Notas Arrastável na Tela (Uma por nota pinada) */}
-      <FloatingNotesWidget
-        notes={data.notes || []}
-        onOpenNoteModal={(noteId) => {
-          setModalInitialNoteId(noteId);
-          setIsNotesModalOpen(true);
+      {/* Pop-up global de chamada de Iniciativa única solicitada pelo Mestre */}
+      <InitiativePromptModal
+        isOpen={showSheetInitModal}
+        prompt={sheetInitPrompt}
+        characterName={data.identity?.name || authSession?.username || 'Personagem'}
+        combatProfile={sheetCombatProfile}
+        onSubmitRoll={handleSubmitSheetInitiativeRoll}
+        onDismiss={() => setDismissedSheetInitId(sheetInitPrompt?.requestId || null)}
+      />
+
+      {/* Floating Bottom Navigation & Main Menu Drawer */}
+      <BottomNav
+        activeEnvironment={activeEnvironment}
+        onToggleEnvironment={handleToggleEnvironment}
+        activeTab={activeTab}
+        btActiveTab={btActiveTab}
+        subSteps={navSubSteps}
+        onSelectTab={handleSelectBottomTab}
+        onSelectBtTab={handleSelectBtTab}
+        activeToast={navToast}
+        notesCount={data.notes?.length || 0}
+        onOpenNotes={() => setIsNotesModalOpen(true)}
+        syncStatus={syncStatus}
+        onRefreshSync={() => loadCharactersFromFileSystem(false)}
+        authSession={authSession}
+        onOpenAuth={() => {
+          setAuthModalTab('player');
+          setIsAuthModalOpen(true);
         }}
-        readonly={!canEditActiveCharacter && !isGmView}
+        characterName={data.identity?.name || ''}
+        activeCharUsername={activeChar?.username || ''}
+        canEdit={canEditActiveCharacter}
+        isEditing={isEditing}
+        onToggleEdit={() => {
+          if (!canEditActiveCharacter) {
+            return;
+          }
+          setIsEditing(!isEditing);
+        }}
+        onOpenRest={() => setIsRestModalOpen(true)}
+        onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
+        onOpenGuide={() => setIsGuideOpen(true)}
+        isAuroraOpen={isAuroraOpen}
+        onToggleAurora={() => setIsAuroraOpen(!isAuroraOpen)}
+        isGmView={isGmView}
+        onToggleGmView={handleToggleGmView}
       />
     </div>
   );

@@ -2327,7 +2327,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 1. SEÇÃO DE ESPAÇOS DE EQUIPAMENTO (DOIS PILARES + 4 SLOTS ETC)           */}
       {/* ========================================================================= */}
-      <div id="inv-equipamentos" className="scroll-mt-24 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 hover:border-amber-500/30 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-6 relative overflow-hidden transition-all duration-300">
+      <div id="inv-equipamentos" className="scroll-mt-6 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 hover:border-amber-500/30 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-6 relative overflow-hidden transition-all duration-300">
         {/* Glows Místicos de Fundo */}
         <div className="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/10 rounded-full blur-[90px] pointer-events-none" />
 
@@ -2378,7 +2378,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 2. BOLSA DE RIQUEZAS (POSICIONADA SEPARADA ENTRE INVENTÁRIO E MOCHILA)     */}
       {/* ========================================================================= */}
-      <div id="inv-riquezas" className="scroll-mt-24 snap-start bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-600/10 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-3.5 w-full transition-all">
+      <div id="inv-riquezas" className="scroll-mt-6 snap-start bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-600/10 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-3.5 w-full transition-all">
         {/* Linha 1: Título e Botões de Ação Menores (+ e Histórico) + Saldo Consolidado */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -2445,7 +2445,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 3. MOCHILA DE ITENS (GRID DE CAIXINHAS AO ESTILO WOW)                       */}
       {/* ========================================================================= */}
-      <div className="bg-[#050508]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-5 transition-all duration-300">
+      <div id="inv-mochila" className="scroll-mt-6 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-5 transition-all duration-300">
         {/* Cabeçalho da Mochila */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2.5">

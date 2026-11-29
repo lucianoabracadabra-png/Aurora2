@@ -1,4 +1,5 @@
 import { CharacterData } from './types';
+import { createDefaultBodyHealth } from './utils/healthEvolution';
 const defaultPortrait = '/assets/images/character_portrait_1789770891084.jpg';
 
 export const initialCharacterData: CharacterData = {
@@ -103,14 +104,7 @@ export const initialCharacterData: CharacterData = {
     { id: 't14', name: 'Coração Mole (Crianças)', type: 'disadvantage', description: '', value: 1 },
     { id: 't15', name: 'Maldição: Megalomania', type: 'disadvantage', description: '', value: 1 }
   ],
-  health: {
-    head: Array(8).fill('none'),
-    torso: Array(20).fill('none'),
-    leftArm: Array(12).fill('none'),
-    rightArm: Array(12).fill('none'),
-    leftLeg: Array(16).fill('none'),
-    rightLeg: Array(16).fill('none'),
-  },
+  health: createDefaultBodyHealth(),
   inventory: {
     weapons: [
       {
@@ -606,14 +600,7 @@ export const createEmptyCharacterData = (name: string = '', _color?: string): Ch
   },
   abilities: [],
   traits: [],
-  health: {
-    head: Array(8).fill('none'),
-    torso: Array(20).fill('none'),
-    leftArm: Array(12).fill('none'),
-    rightArm: Array(12).fill('none'),
-    leftLeg: Array(16).fill('none'),
-    rightLeg: Array(16).fill('none'),
-  },
+  health: createDefaultBodyHealth(),
   inventory: {
     weapons: [],
     armors: [],
