@@ -80,17 +80,18 @@ export const SectionVaultBar: React.FC<SectionVaultBarProps> = ({
       type="button"
       onClick={onClick}
       title={titleAttr}
-      className={`w-full px-3.5 py-3 rounded-2xl border backdrop-blur-md transition-all duration-200 flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.99] ${styles.button} ${className}`}
+      data-cosmic-theme={theme}
+      className={`cosmic-section-d w-full px-3.5 py-3 rounded-2xl border backdrop-blur-md transition-all duration-200 flex items-center justify-between gap-3 group cursor-pointer active:scale-[0.99] ${styles.button} ${className}`}
     >
       <div className="flex items-center gap-3 min-w-0">
         <div
-          className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-200 group-hover:scale-105 shrink-0 ${styles.iconBox}`}
+          className={`cosmic-section-icon w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-200 group-hover:scale-105 shrink-0 ${styles.iconBox}`}
         >
           {icon}
         </div>
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <span
-            className={`text-[11px] uppercase font-bold tracking-[0.18em] transition-colors whitespace-nowrap ${styles.title}`}
+            className={`cosmic-section-title text-[11px] uppercase font-bold tracking-[0.18em] transition-colors whitespace-nowrap ${styles.title}`}
           >
             {title}
           </span>
@@ -118,7 +119,7 @@ export const SectionVaultBar: React.FC<SectionVaultBarProps> = ({
 
   if (withTopDivider) {
     return (
-      <div id={id} className="pt-3.5 border-t border-white/10 mt-1 scroll-mt-6">
+      <div id={id} className="cosmic-divider pt-3.5 border-t border-white/10 mt-1 scroll-mt-6">
         {buttonNode}
       </div>
     );
