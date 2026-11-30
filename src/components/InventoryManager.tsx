@@ -31,6 +31,7 @@ import {
   Hammer,
   Shuffle,
   Image as ImageIcon,
+  Table2,
 } from 'lucide-react';
 import { 
   Inventory, 
@@ -111,6 +112,7 @@ import { StorageLocationModal, WarehouseModal } from './inventory/WarehouseModal
 import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
 import { DiceGrowthModal } from './inventory/DiceGrowthModal';
 import { DamageTypeSwitch, WeaponCombatEditor } from './inventory/WeaponCombatEditor';
+import { ItemsCatalogModal } from './inventory/ItemsCatalogModal';
 
 const MATERIAL_GROUP_ORDER = ['Material', 'Aprimoramento', 'Encantamento'] as const;
 
@@ -305,9 +307,7 @@ export const InventoryManager: React.FC<Props> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [createActiveTab, setCreateActiveTab] = useState<'base' | 'stats' | 'quality' | 'notes'>('base');
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
-  const [showWeaponsCatalog, setShowWeaponsCatalog] = useState(false);
-  const [weaponsCatalogFilter, setWeaponsCatalogFilter] = useState<'all' | 'arma_1m' | 'arma_2m' | 'arma_distancia'>('all');
-  const [weaponsCatalogSearch, setWeaponsCatalogSearch] = useState('');
+  const [showItemsCatalog, setShowItemsCatalog] = useState(false);
   const [presetSearchQuery, setPresetSearchQuery] = useState('');
   const [materialSearchQuery, setMaterialSearchQuery] = useState('');
   const [materialCategoryFilter, setMaterialCategoryFilter] = useState<'all' | 'Material' | 'Aprimoramento' | 'Encantamento'>('all');
@@ -2626,45 +2626,35 @@ export const InventoryManager: React.FC<Props> = ({
       {/* 3. MOCHILA DE ITENS (GRID DE CAIXINHAS AO ESTILO WOW)                       */}
       {/* ========================================================================= */}
       <div id="inv-mochila" className="scroll-mt-6 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-5 transition-all duration-300">
-        {/* Cabeçalho da Mochila */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2.5">
-            <Backpack size={20} className="text-amber-400 shrink-0 drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
-            <h3 className="text-sm font-bold text-slate-100 uppercase tracking-wider">
-              Mochila do Aventureiro
+        {/* Cabeçalho da Mochila (Título, Carga e + Novo Item na mesma linha) */}
+        <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <Backpack size={18} className="text-amber-400 shrink-0 drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
+            <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider truncate">
+              Mochila
+              <span className="hidden sm:inline"> do Aventureiro</span>
             </h3>
           </div>
 
-          {/* Botões de Catálogo de Armas, Novo Item & Peso da Mochila */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-            <div className="bg-black/50 border border-white/10 rounded-xl px-3 py-1.5 flex flex-col text-right">
-              <span className="text-[9px] uppercase font-bold text-white/40">Carga na Mochila</span>
-              <span className="text-xs font-mono font-bold text-sky-300">{formatWeight(storedWeightG)}</span>
-            </div>
+          <div className="bg-black/50 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex flex-col items-end shrink-0">
+            <span className="text-[9px] uppercase font-bold text-white/40 whitespace-nowrap">
+              Carga na Mochila
+            </span>
+            <span className="text-xs font-mono font-bold text-sky-300 whitespace-nowrap">
+              {formatWeight(storedWeightG)}
+            </span>
+          </div>
 
+          {!readonly && (
             <button
               type="button"
-              onClick={() => {
-                setWeaponsCatalogSearch('');
-                setShowWeaponsCatalog(true);
-              }}
-              className="flex items-center gap-1.5 bg-white/5 hover:bg-amber-500/15 text-amber-200 border border-white/15 hover:border-amber-400/50 rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer"
+              onClick={openCreateItemModal}
+              className="flex items-center gap-1 sm:gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.15)] cursor-pointer shrink-0 whitespace-nowrap"
             >
-              <Sword size={14} className="text-amber-300" />
-              <span>Catálogo de Armas</span>
+              <Plus size={14} />
+              <span>Novo Item</span>
             </button>
-
-            {!readonly && (
-              <button
-                type="button"
-                onClick={openCreateItemModal}
-                className="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.15)] cursor-pointer"
-              >
-                <Plus size={14} />
-                <span>Novo Item</span>
-              </button>
-            )}
-          </div>
+          )}
         </div>
 
         {/* Filtros, Ordenação e Barra de Busca da Mochila */}
@@ -3256,6 +3246,21 @@ export const InventoryManager: React.FC<Props> = ({
                   id="create-stage-1"
                   className="shrink-0 flex flex-col gap-3.5"
                 >
+                  {/* Catálogo de Itens antes da Categoria */}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-white/50">
+                      Banco Referencial
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowItemsCatalog(true)}
+                      className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <Table2 size={13} className="text-amber-300" />
+                      <span>Catálogo de Itens</span>
+                    </button>
+                  </div>
+
                   {/* Categoria do Equipamento: Botão que abre pop-up centralizado */}
                   {(() => {
                     const activeCat =
@@ -3312,17 +3317,6 @@ export const InventoryManager: React.FC<Props> = ({
                             <span className="text-[10px] uppercase font-bold text-white/55 tracking-wider">
                               Modelos Pré-Configurados
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setWeaponsCatalogSearch('');
-                                setShowWeaponsCatalog(true);
-                              }}
-                              className="px-2 py-0.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
-                            >
-                              <Sword size={11} />
-                              <span>Catálogo de Armas</span>
-                            </button>
                           </div>
                           {currentCat.presetTemplates.length > 8 && (
                             <div className="relative w-full sm:w-48">
@@ -5637,138 +5631,21 @@ export const InventoryManager: React.FC<Props> = ({
         </div>
       </Modal>
 
-      <Modal
-        isOpen={showWeaponsCatalog}
-        onClose={() => setShowWeaponsCatalog(false)}
-        placement="center"
-        maxWidth="3xl"
-        zIndexClass="z-[90]"
-        theme="amber"
-        title="Catálogo de Armas"
-        subtitle="Referência completa de armas de 1 mão, 2 mãos e distância"
-        icon={<Sword size={16} />}
-      >
-        <div className="flex flex-col gap-3 text-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/50 border border-white/10">
-              {([
-                { id: 'all', label: 'Todas' },
-                { id: 'arma_1m', label: '1 Mão' },
-                { id: 'arma_2m', label: '2 Mãos' },
-                { id: 'arma_distancia', label: 'Distância' },
-              ] as const).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setWeaponsCatalogFilter(tab.id)}
-                  className={`min-h-[34px] px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                    weaponsCatalogFilter === tab.id
-                      ? 'bg-amber-500/25 border border-amber-400/60 text-amber-200'
-                      : 'border border-transparent text-white/55 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-full sm:w-56">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
-              <input
-                type="text"
-                value={weaponsCatalogSearch}
-                onChange={(e) => setWeaponsCatalogSearch(e.target.value)}
-                placeholder="Buscar arma ou efeito..."
-                className="w-full min-h-[36px] bg-black/55 border border-white/15 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/60"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 max-h-[55vh] overflow-y-auto custom-scrollbar pr-1">
-            {(['arma_1m', 'arma_2m', 'arma_distancia'] as const)
-              .filter((key) => weaponsCatalogFilter === 'all' || weaponsCatalogFilter === key)
-              .map((catKey) => {
-                const cat = EQUIPMENT_CATEGORIES.find((c) => c.key === catKey);
-                if (!cat) return null;
-                const q = weaponsCatalogSearch.trim().toLowerCase();
-                const weaponsList = cat.presetTemplates.filter((w) => {
-                  if (!q) return true;
-                  return (
-                    cleanItemTitle(w.name).toLowerCase().includes(q) ||
-                    (w.effects || '').toLowerCase().includes(q)
-                  );
-                });
-                if (weaponsList.length === 0) return null;
-
-                return (
-                  <div key={`wcat_${catKey}`} className="flex flex-col gap-1.5">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-amber-300/85 border-b border-white/10 pb-1">
-                      {cat.label}
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {weaponsList.map((w, idx) => (
-                        <div
-                          key={`${catKey}_${w.name}_${idx}`}
-                          className="p-2.5 rounded-xl bg-black/45 border border-white/10 hover:border-amber-400/35 flex flex-col justify-between gap-2 transition-colors"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="font-bold text-amber-200 truncate">
-                                {cleanItemTitle(w.name)}
-                              </div>
-                              <div className="text-[10px] text-white/50 font-mono">
-                                {formatWeight(w.weight)} · Alc {w.reach || '1'} · Res {w.resistance ?? 10} · Dur {w.durability ?? 8}
-                              </div>
-                            </div>
-                            {!readonly && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedEquipCategoryKey(catKey);
-                                  setNewCategory(cat.kind);
-                                  setNewItemSlot(cat.defaultSlot);
-                                  setNewItemSlots(
-                                    catKey === 'arma_2m' ? ['main_hand', 'off_hand'] : [cat.defaultSlot]
-                                  );
-                                  applyPresetTemplate(w, cat.kind);
-                                  setCreateActiveTab('base');
-                                  setShowWeaponsCatalog(false);
-                                  setIsAddModalOpen(true);
-                                }}
-                                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-bold shrink-0 cursor-pointer transition-colors"
-                              >
-                                Usar
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
-                            <div className="px-2 py-1 rounded-lg bg-white/[0.03] border border-white/10">
-                              <span className="text-amber-300/80 font-bold">BAL </span>
-                              <span className="text-white font-bold">{w.swingDmg || '—'}</span>
-                              <span className="text-white/45"> · {(w.swingType || 'cor').toUpperCase()} · {w.swingAP ?? 5}AP · {w.swingPre !== undefined ? (w.swingPre >= 0 ? `+${w.swingPre}` : w.swingPre) : '+0'}</span>
-                            </div>
-                            <div className="px-2 py-1 rounded-lg bg-white/[0.03] border border-white/10">
-                              <span className="text-cyan-300/80 font-bold">EST </span>
-                              <span className="text-white font-bold">{w.thrustDmg || '—'}</span>
-                              <span className="text-white/45"> · {(w.thrustType || 'per').toUpperCase()} · {w.thrustAP ?? 5}AP · {w.thrustPre !== undefined ? (w.thrustPre >= 0 ? `+${w.thrustPre}` : w.thrustPre) : '+0'}</span>
-                            </div>
-                          </div>
-
-                          {w.effects && (
-                            <p className="text-[10px] text-white/45 leading-snug line-clamp-2">
-                              {w.effects}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
-        </div>
-      </Modal>
+      <ItemsCatalogModal
+        isOpen={showItemsCatalog}
+        onClose={() => setShowItemsCatalog(false)}
+        readonly={readonly}
+        onUseCatalogEntry={(entry) => {
+          setSelectedEquipCategoryKey(entry.categoryKey);
+          setNewCategory(entry.kind);
+          setNewItemSlot(entry.slots[0] || 'etc_1');
+          setNewItemSlots(entry.slots);
+          applyPresetTemplate(entry.preset, entry.kind);
+          setCreateActiveTab('base');
+          setShowItemsCatalog(false);
+          setIsAddModalOpen(true);
+        }}
+      />
 
       <ConfirmModal
         isOpen={Boolean(confirmDialog)}

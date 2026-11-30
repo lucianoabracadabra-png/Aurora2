@@ -1,9 +1,11 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ArrowLeft,
   Check,
   Compass,
   Hammer,
+  Map as MapIcon,
   MapPin,
   Search,
   Users,
@@ -13,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   ATLAS_CIRCUITS,
+  ATLAS_DETAILED_MAPS,
   ATLAS_MAP_BORDERLESS_IMAGE_URL,
   ATLAS_MAP_CLEAN_IMAGE_URL,
   ATLAS_MAP_HEIGHT,
@@ -20,8 +23,11 @@ import {
   ATLAS_ZONES,
   ATLAS_ZONE_PATHS,
   AtlasCircuitId,
+  AtlasDetailedMap,
   AtlasMapZone,
+  getDetailedMapForZone,
 } from '../../data/atlasMereenData';
+import { useModalLayer } from '../../utils/modalStack';
 
 export interface AtlasModalProps {
   isOpen: boolean;
@@ -42,11 +48,14 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 }) => {
   const [activeZoneId, setActiveZoneId] = useState<string>(initialZoneId);
   const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
+  const [activeDetailedMapId, setActiveDetailedMapId] = useState<string | null>(null);
   const [showContours, setShowContours] = useState<boolean>(true);
   const [mapMode, setMapMode] = useState<'complete' | 'clean'>('complete');
   const svgId = useId().replace(/:/g, '');
   const [zoneQuery, setZoneQuery] = useState<string>('');
   const [mapZoom, setMapZoom] = useState<1 | 1.6>(1);
+  const lastZoneTapRef = useRef<{ zoneId: string; ts: number } | null>(null);
+  const { zIndex, isTopLayer } = useModalLayer(isOpen, 80);
 
   const activeMapImageUrl =
     mapMode === 'clean' ? ATLAS_MAP_CLEAN_IMAGE_URL : ATLAS_MAP_BORDERLESS_IMAGE_URL;
@@ -64,13 +73,38 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     if (isOpen && initialZoneId) {
       setActiveZoneId(initialZoneId);
       setHoveredZoneId(null);
+      setActiveDetailedMapId(null);
+      setMapZoom(1);
     }
   }, [isOpen, initialZoneId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isTopLayer()) {
+        e.stopPropagation();
+        if (activeDetailedMapId) {
+          setActiveDetailedMapId(null);
+          setMapZoom(1);
+        } else {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isTopLayer, activeDetailedMapId, onClose]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
   const activeZone: AtlasMapZone =
     ATLAS_ZONES.find((z) => z.id === activeZoneId) || ATLAS_ZONES[0];
+
+  const activeDetailedMap: AtlasDetailedMap | null = activeDetailedMapId
+    ? ATLAS_DETAILED_MAPS.find((m) => m.id === activeDetailedMapId) || null
+    : null;
+
+  const detailedMapForActiveZone = getDetailedMapForZone(activeZone.id);
 
   const hoveredZone: AtlasMapZone | null = hoveredZoneId
     ? ATLAS_ZONES.find((z) => z.id === hoveredZoneId) || null
@@ -109,7 +143,41 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     return { circuitId, circuit, regions, microTotal };
   });
 
-  const activateZone = (zoneId: string) => setActiveZoneId(zoneId);
+  const openDetailedMapForZone = (zoneId: string) => {
+    const detail = getDetailedMapForZone(zoneId);
+    setActiveZoneId(zoneId);
+    setHoveredZoneId(null);
+    if (detail) {
+      setActiveDetailedMapId(detail.id);
+      setMapZoom(1);
+    }
+  };
+
+  const activateZone = (zoneId: string) => {
+    setActiveZoneId(zoneId);
+    if (activeDetailedMapId) {
+      const detail = getDetailedMapForZone(zoneId);
+      setActiveDetailedMapId(detail ? detail.id : null);
+    }
+  };
+
+  const handleZoneClickWithDoubleCheck = (zoneId: string, clickDetail?: number) => {
+    const now = Date.now();
+    const prevTap = lastZoneTapRef.current;
+    const isRapidDouble =
+      (clickDetail !== undefined && clickDetail >= 2) ||
+      Boolean(prevTap && prevTap.zoneId === zoneId && now - prevTap.ts < 450);
+
+    if (isRapidDouble && !activeDetailedMapId && getDetailedMapForZone(zoneId)) {
+      lastZoneTapRef.current = null;
+      openDetailedMapForZone(zoneId);
+      return;
+    }
+
+    lastZoneTapRef.current = { zoneId, ts: now };
+    activateZone(zoneId);
+  };
+
   const onZoneKeyDown = (event: React.KeyboardEvent<SVGElement>, zoneId: string) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -125,19 +193,17 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      style={{ zIndex }}
       onClick={(e) => {
         e.stopPropagation();
-        onClose();
-      }}
-      onMouseDown={(e) => {
-        e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && isTopLayer()) {
+          onClose();
+        }
       }}
     >
       <div
         className="bg-[#07050f] border border-amber-500/30 rounded-2xl sm:rounded-[2rem] w-full max-w-[1440px] max-h-[94dvh] flex flex-col shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
-        onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-white/10 bg-gradient-to-r from-amber-500/10 via-violet-500/5 to-transparent flex items-center justify-between gap-3 shrink-0">
@@ -173,20 +239,88 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             <div className="xl:col-span-8 flex flex-col gap-3">
               {/* 1. Interactive Map Canvas */}
               <div className="relative rounded-2xl border border-amber-500/30 bg-[#0d0a12] overflow-auto custom-scrollbar shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
-                <div
-                  className="relative transition-all duration-200"
-                  style={{ width: mapZoom > 1 ? `${mapZoom * 100}%` : '100%' }}
-                >
-                  <img
-                    src={activeMapImageUrl}
-                    alt={
-                      mapMode === 'clean'
-                        ? 'Mapa Ilustrado limpo sem legendas do Atlas Geocultural e Linguístico de Mereen'
-                        : 'Mapa Ilustrado completo do Atlas Geocultural e Linguístico de Mereen'
-                    }
-                    className="w-full h-auto block select-none contrast-[1.03]"
-                    draggable={false}
-                  />
+                {activeDetailedMap ? (
+                  <>
+                    {/* Sticky Top Return & Title Bar inside Detailed Map */}
+                    <div className="sticky top-2.5 left-2.5 right-2.5 z-20 px-2.5 pt-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveDetailedMapId(null);
+                          setMapZoom(1);
+                        }}
+                        className="pointer-events-auto px-3 py-1.5 rounded-xl bg-black/85 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 text-xs font-bold flex items-center gap-1.5 shadow-lg backdrop-blur-md transition-colors cursor-pointer"
+                      >
+                        <ArrowLeft size={14} />
+                        <span>Voltar ao Mapa-Múndi</span>
+                      </button>
+
+                      <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/80 border border-white/15 text-[11px] text-amber-100/90 font-semibold backdrop-blur-md shadow-lg">
+                        <MapIcon size={12} className="text-amber-300 shrink-0" />
+                        <span className="truncate">{activeDetailedMap.title}</span>
+                      </div>
+                    </div>
+
+                    <div
+                      className="relative transition-all duration-200 -mt-10"
+                      style={{ width: mapZoom > 1 ? `${mapZoom * 100}%` : '100%' }}
+                    >
+                      <img
+                        src={activeDetailedMap.imageUrl}
+                        alt={activeDetailedMap.title}
+                        className="w-full h-auto block select-none contrast-[1.03]"
+                        draggable={false}
+                      />
+
+                      {/* Hotspots clicáveis das subdivisões no mapa detalhado */}
+                      {activeDetailedMap.hotspots.map((hotspot) => {
+                        const zone = ATLAS_ZONES.find((z) => z.id === hotspot.zoneId);
+                        if (!zone) return null;
+                        const isSelected = activeZoneId === zone.id;
+                        const isHovered = hoveredZoneId === zone.id;
+
+                        return (
+                          <button
+                            key={`detail-hotspot-${hotspot.zoneId}`}
+                            type="button"
+                            onClick={() => setActiveZoneId(zone.id)}
+                            onMouseEnter={() => setHoveredZoneId(zone.id)}
+                            onMouseLeave={() => setHoveredZoneId(null)}
+                            aria-label={hotspot.label}
+                            aria-pressed={isSelected}
+                            title={`${hotspot.label} — ${zone.subtitle}`}
+                            style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
+                            className="absolute -translate-x-1/2 -translate-y-1/2 w-14 h-10 sm:w-20 sm:h-12 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none"
+                          >
+                            <span
+                              className={`w-full h-full rounded-full border-2 transition-all duration-150 ${
+                                isSelected
+                                  ? 'border-amber-300 bg-amber-400/15 shadow-[0_0_18px_rgba(251,191,36,0.75)] scale-105'
+                                  : isHovered
+                                    ? 'border-amber-300/80 bg-amber-400/10 shadow-[0_0_12px_rgba(251,191,36,0.45)]'
+                                    : 'border-amber-300/25 bg-transparent hover:border-amber-300/70'
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <div
+                    className="relative transition-all duration-200"
+                    style={{ width: mapZoom > 1 ? `${mapZoom * 100}%` : '100%' }}
+                  >
+                    <img
+                      src={activeMapImageUrl}
+                      alt={
+                        mapMode === 'clean'
+                          ? 'Mapa Ilustrado limpo sem legendas do Atlas Geocultural e Linguístico de Mereen'
+                          : 'Mapa Ilustrado completo do Atlas Geocultural e Linguístico de Mereen'
+                      }
+                      className="w-full h-auto block select-none contrast-[1.03]"
+                      draggable={false}
+                    />
 
                   {/* Camada vetorial separada da arte original. Coordenadas nativas 1672 × 941. */}
                   <svg
@@ -238,9 +372,13 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           className="cursor-pointer outline-none"
                           onMouseEnter={() => setHoveredZoneId(zone.id)}
                           onMouseLeave={() => setHoveredZoneId(null)}
-                          onClick={() => activateZone(zone.id)}
+                          onClick={(e) => handleZoneClickWithDoubleCheck(zone.id, e.detail)}
+                          onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            openDetailedMapForZone(zone.id);
+                          }}
                         >
-                          <title>{`${zone.code} · ${zone.name}`}</title>
+                          <title>{`${zone.code} · ${zone.name}${getDetailedMapForZone(zone.id) ? ' (duplo clique para mapa detalhado)' : ''}`}</title>
                           <path
                             d={ATLAS_ZONE_PATHS[zone.id]}
                             fillRule="evenodd"
@@ -320,7 +458,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           onBlur={() => setHoveredZoneId(null)}
                           onMouseEnter={() => setHoveredZoneId(zone.id)}
                           onMouseLeave={() => setHoveredZoneId(null)}
-                          onClick={() => activateZone(zone.id)}
+                          onClick={(e) => handleZoneClickWithDoubleCheck(zone.id, e.detail)}
+                          onDoubleClick={(e) => {
+                            e.stopPropagation();
+                            openDetailedMapForZone(zone.id);
+                          }}
                           onKeyDown={(event) => onZoneKeyDown(event, zone.id)}
                         >
                           <title>{`${zone.code} · ${zone.name}`}</title>
@@ -385,12 +527,13 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       );
                     })}
 
-                    {/* 3. Medalhões: hotspots clicáveis */}
+                    {/* 3. Medalhões: hotspots clicáveis (2x clique no número abre mapa detalhado) */}
                     {macrorregions.map((macro) => {
                       const selected = activeZoneId === macro.id;
                       const hovered = hoveredZoneId === macro.id;
                       const known = knowsZoneLanguage(macro);
                       const showRing = showContours && (selected || hovered || known);
+                      const hasDetailedMap = Boolean(getDetailedMapForZone(macro.id));
                       const emblemFilter = selected
                         ? `drop-shadow(0 0 6px ${macro.color}) drop-shadow(0 0 12px ${macro.color})`
                         : undefined;
@@ -408,7 +551,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           onMouseLeave={() => setHoveredZoneId(null)}
                           onClick={(event) => {
                             event.stopPropagation();
-                            activateZone(macro.id);
+                            handleZoneClickWithDoubleCheck(macro.id, event.detail);
+                          }}
+                          onDoubleClick={(event) => {
+                            event.stopPropagation();
+                            openDetailedMapForZone(macro.id);
                           }}
                           onKeyDown={(event) => onZoneKeyDown(event, macro.id)}
                         >
@@ -434,12 +581,13 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               style={emblemFilter ? { filter: emblemFilter } : undefined}
                             />
                           )}
-                          <title>{`${macro.code} · ${macro.name} — ${macro.subtitle}`}</title>
+                          <title>{`${macro.code} · ${macro.name} — ${macro.subtitle}${hasDetailedMap ? ' (duplo clique para mapa detalhado)' : ''}`}</title>
                         </g>
                       );
                     })}
                   </svg>
-                </div>
+                  </div>
+                )}
 
                 {/* Live Hover / Selection HUD overlay on map */}
                 <div className="pointer-events-none sticky bottom-2.5 left-2.5 right-2.5 p-2 flex items-center justify-between gap-2">
@@ -457,110 +605,209 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     <span className="hidden sm:inline text-white/55 truncate">
                       — {(hoveredZone || activeZone).subtitle}
                     </span>
+                    {!activeDetailedMap && getDetailedMapForZone((hoveredZone || activeZone).id) && (
+                      <span className="hidden md:inline text-[10px] text-amber-300/80 font-medium whitespace-nowrap shrink-0">
+                        · 2× clique abre mapa
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* 2. Controls Bar BELOW the Map (Search, Map Mode, Contours, Zoom) */}
+              {/* 2. Controls Bar BELOW the Map (Search, Map Mode, Contours, Zoom + Mapas Detalhados) */}
               <div className="rounded-xl border border-white/10 bg-white/[0.025] p-2.5 flex flex-col gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Search */}
-                  <div className="relative flex-1 min-w-[200px]">
-                    <Search
-                      size={13}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
-                    />
-                    <input
-                      type="text"
-                      value={zoneQuery}
-                      onChange={(e) => setZoneQuery(e.target.value)}
-                      placeholder="Buscar região, povo ou dialeto..."
-                      className="w-full bg-black/50 border border-white/10 focus:border-amber-400/50 rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder:text-white/30 outline-none"
-                    />
-                    {zoneQuery && (
+                {activeDetailedMap ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveDetailedMapId(null);
+                            setMapZoom(1);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg border border-white/15 bg-black/45 hover:bg-white/10 text-[11px] font-bold text-white flex items-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <ArrowLeft size={12} />
+                          <span>Mapa-Múndi</span>
+                        </button>
+
+                        {activeDetailedMap.hotspots.map((hotspot) => {
+                          const isSelected = activeZoneId === hotspot.zoneId;
+                          return (
+                            <button
+                              key={`sub-pill-${hotspot.zoneId}`}
+                              type="button"
+                              onClick={() => setActiveZoneId(hotspot.zoneId)}
+                              className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                                isSelected
+                                  ? 'bg-amber-500/25 border-amber-400/70 text-amber-200'
+                                  : 'bg-white/[0.03] border-white/10 text-white/70 hover:text-white hover:bg-white/10'
+                              }`}
+                            >
+                              {hotspot.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
                       <button
                         type="button"
-                        onClick={() => setZoneQuery('')}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
-                        title="Limpar busca"
+                        onClick={() => setMapZoom((z) => (z === 1 ? 1.6 : 1))}
+                        className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          mapZoom > 1
+                            ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
+                            : 'bg-white/[0.03] border-white/10 text-white/70 hover:text-white hover:bg-white/10'
+                        }`}
                       >
-                        <X size={12} />
+                        {mapZoom > 1 ? <ZoomOut size={13} /> : <ZoomIn size={13} />}
+                        <span className="font-mono tabular-nums">
+                          {mapZoom === 1 ? '1x' : '1.6x'}
+                        </span>
+                      </button>
+                    </div>
+
+                    {/* Seletor rápido entre os 5 mapas regionais detalhados */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10">
+                      <span className="text-[10px] uppercase font-bold text-white/40 tracking-wider mr-1">
+                        Mapas Regionais:
+                      </span>
+                      {ATLAS_DETAILED_MAPS.map((dm) => {
+                        const isCur = dm.id === activeDetailedMap.id;
+                        return (
+                          <button
+                            key={`switch-${dm.id}`}
+                            type="button"
+                            onClick={() => {
+                              setActiveDetailedMapId(dm.id);
+                              setActiveZoneId(dm.macroIds[0] || dm.zoneIds[0]);
+                              setMapZoom(1);
+                            }}
+                            className={`px-2 py-1 rounded-md border text-[10px] font-semibold cursor-pointer transition-colors ${
+                              isCur
+                                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                                : 'bg-black/35 border-white/10 text-white/55 hover:text-white hover:border-white/25'
+                            }`}
+                          >
+                            {dm.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Search */}
+                    <div className="relative flex-1 min-w-[200px]">
+                      <Search
+                        size={13}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
+                      />
+                      <input
+                        type="text"
+                        value={zoneQuery}
+                        onChange={(e) => setZoneQuery(e.target.value)}
+                        placeholder="Buscar região, povo ou dialeto..."
+                        className="w-full bg-black/50 border border-white/10 focus:border-amber-400/50 rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder:text-white/30 outline-none"
+                      />
+                      {zoneQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setZoneQuery('')}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+                          title="Limpar busca"
+                        >
+                          <X size={12} />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Map Base Toggle: Mapa completo / Mapa limpo */}
+                    <div
+                      role="group"
+                      aria-label="Estilo do mapa"
+                      className="inline-flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5 shrink-0"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={mapMode === 'complete'}
+                        onClick={() => handleSelectMapMode('complete')}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          mapMode === 'complete'
+                            ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+                            : 'text-white/60 hover:text-white border border-transparent'
+                        }`}
+                        title="Mapa com legendas numéricas das regiões"
+                      >
+                        Mapa completo
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={mapMode === 'clean'}
+                        onClick={() => handleSelectMapMode('clean')}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          mapMode === 'clean'
+                            ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
+                            : 'text-white/60 hover:text-white border border-transparent'
+                        }`}
+                        title="Mapa limpo sem legendas (desativa contornos automaticamente)"
+                      >
+                        Mapa limpo
+                      </button>
+                    </div>
+
+                    {/* Contornos Toggle */}
+                    <button
+                      type="button"
+                      aria-pressed={showContours}
+                      onClick={() => setShowContours((prev) => !prev)}
+                      className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        showContours
+                          ? 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                          : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {showContours ? 'Contornos: ativos' : 'Contornos: ocultos'}
+                    </button>
+
+                    {/* Detailed Map Quick Open for selected region */}
+                    {detailedMapForActiveZone && (
+                      <button
+                        type="button"
+                        onClick={() => openDetailedMapForZone(activeZone.id)}
+                        className="px-2.5 py-1.5 rounded-lg border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                        title="Abrir mapa detalhado das subdivisões desta região (ou dê 2 cliques no número)"
+                      >
+                        <MapIcon size={13} />
+                        <span>Mapa Detalhado</span>
                       </button>
                     )}
-                  </div>
 
-                  {/* Map Base Toggle: Mapa completo / Mapa limpo */}
-                  <div
-                    role="group"
-                    aria-label="Estilo do mapa"
-                    className="inline-flex items-center rounded-lg border border-white/10 bg-black/40 p-0.5 shrink-0"
-                  >
+                    {/* Zoom Toggle */}
                     <button
                       type="button"
-                      aria-pressed={mapMode === 'complete'}
-                      onClick={() => handleSelectMapMode('complete')}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        mapMode === 'complete'
-                          ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
-                          : 'text-white/60 hover:text-white border border-transparent'
+                      onClick={() => setMapZoom((z) => (z === 1 ? 1.6 : 1))}
+                      className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        mapZoom > 1
+                          ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
+                          : 'bg-white/[0.03] border-white/10 text-white/70 hover:text-white hover:bg-white/10'
                       }`}
-                      title="Mapa com legendas numéricas das regiões"
+                      title={
+                        mapZoom > 1
+                          ? 'Reduzir zoom do mapa'
+                          : 'Ampliar mapa para explorar micro-regiões'
+                      }
                     >
-                      Mapa completo
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={mapMode === 'clean'}
-                      onClick={() => handleSelectMapMode('clean')}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        mapMode === 'clean'
-                          ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
-                          : 'text-white/60 hover:text-white border border-transparent'
-                      }`}
-                      title="Mapa limpo sem legendas (desativa contornos automaticamente)"
-                    >
-                      Mapa limpo
+                      {mapZoom > 1 ? <ZoomOut size={13} /> : <ZoomIn size={13} />}
+                      <span className="font-mono tabular-nums">
+                        {mapZoom === 1 ? '1x' : '1.6x'}
+                      </span>
                     </button>
                   </div>
-
-                  {/* Contornos Toggle */}
-                  <button
-                    type="button"
-                    aria-pressed={showContours}
-                    onClick={() => setShowContours((prev) => !prev)}
-                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      showContours
-                        ? 'bg-amber-500/15 border-amber-400/40 text-amber-200'
-                        : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {showContours ? 'Contornos: ativos' : 'Contornos: ocultos'}
-                  </button>
-
-                  {/* Zoom Toggle */}
-                  <button
-                    type="button"
-                    onClick={() => setMapZoom((z) => (z === 1 ? 1.6 : 1))}
-                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      mapZoom > 1
-                        ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
-                        : 'bg-white/[0.03] border-white/10 text-white/70 hover:text-white hover:bg-white/10'
-                    }`}
-                    title={
-                      mapZoom > 1
-                        ? 'Reduzir zoom do mapa'
-                        : 'Ampliar mapa para explorar micro-regiões'
-                    }
-                  >
-                    {mapZoom > 1 ? <ZoomOut size={13} /> : <ZoomIn size={13} />}
-                    <span className="font-mono tabular-nums">
-                      {mapZoom === 1 ? '1x' : '1.6x'}
-                    </span>
-                  </button>
-                </div>
+                )}
 
                 {/* Live Search Results */}
-                {matchingZones.length > 0 && (
+                {!activeDetailedMap && matchingZones.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10 max-h-24 overflow-y-auto custom-scrollbar">
                     {matchingZones.slice(0, 12).map((z) => (
                       <button
@@ -793,7 +1040,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           <div key={region.id} className="flex flex-col gap-1.5">
                             <button
                               type="button"
-                              onClick={() => activateZone(region.id)}
+                              onClick={(e) => handleZoneClickWithDoubleCheck(region.id, e.detail)}
+                              onDoubleClick={() => openDetailedMapForZone(region.id)}
                               className={`w-full text-left px-3 py-1.5 rounded-xl border text-xs transition-all cursor-pointer flex items-center justify-between gap-2 ${
                                 isRegionSelected
                                   ? 'text-white font-semibold'
@@ -833,7 +1081,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                                     <button
                                       key={sub.id}
                                       type="button"
-                                      onClick={() => activateZone(sub.id)}
+                                      onClick={(e) => handleZoneClickWithDoubleCheck(sub.id, e.detail)}
+                                      onDoubleClick={() => openDetailedMapForZone(sub.id)}
                                       className={`px-2.5 py-1 rounded-lg border text-[11px] transition-all cursor-pointer flex items-center gap-1.5 ${
                                         isSubSelected
                                           ? 'text-white font-semibold'

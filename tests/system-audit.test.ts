@@ -511,13 +511,15 @@ test('8.1 CSV Materiais Extras (53 linhas) e catálogo integral Arsenal V2 (>= 3
   assert.ok(TOTAL_ARSENAL_PRESET_COUNT >= 330);
 });
 
-test('8.2 InventoryManager, WeaponCombatEditor, ItemCustomValuesEditor e novo DiceGrowthModal em faixas', () => {
+test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomValuesEditor e novo DiceGrowthModal em faixas', () => {
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const itemsCatalogSrc = readWorkspaceFile('src/components/inventory/ItemsCatalogModal.tsx');
+  const spreadsheetDataSrc = readWorkspaceFile('src/data/arsenalSpreadsheetData.ts');
   const weaponEditorSrc = readWorkspaceFile('src/components/inventory/WeaponCombatEditor.tsx');
   const customValsSrc = readWorkspaceFile('src/components/inventory/ItemCustomValuesEditor.tsx');
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
-  // Títulos limpos, abas BASE / STATS / PA / EXTRAS, botão de Catálogo de Armas e zero contagens de modelos
+  // Títulos limpos, abas BASE / STATS / PA / EXTRAS, Catálogo de Itens antes de Categoria (e fora da Mochila) e zero contagens
   assert.match(invSrc, />Novo Item</);
   assert.match(invSrc, />Editar Item</);
   assert.doesNotMatch(invSrc, />NOVO EQUIPAMENTO \/ ITEM</i);
@@ -528,8 +530,34 @@ test('8.2 InventoryManager, WeaponCombatEditor, ItemCustomValuesEditor e novo Di
   assert.doesNotMatch(invSrc, /id="create-stage-1"\s+className="[^"]*border-white\/10/);
   assert.doesNotMatch(invSrc, /id="edit-stage-1"\s+className="[^"]*border-white\/10/);
   assert.match(invSrc, /isOpen=\{showCategoryPicker\}/);
-  assert.match(invSrc, /isOpen=\{showWeaponsCatalog\}/);
-  assert.match(invSrc, /title="Catálogo de Armas"/);
+  assert.match(invSrc, /isOpen=\{showItemsCatalog\}/);
+  assert.doesNotMatch(invSrc, /Catálogo de Armas/);
+  const catalogBtnIdx = invSrc.indexOf('<span>Catálogo de Itens</span>');
+  const categoryLabelIdx = invSrc.indexOf('Categoria\n                          </label>');
+  assert.ok(catalogBtnIdx > 0 && categoryLabelIdx > catalogBtnIdx, 'Catálogo de Itens deve aparecer antes de Categoria em Novo Item');
+  assert.match(itemsCatalogSrc, /title="Catálogo de Itens"/);
+  assert.match(itemsCatalogSrc, /<table\b/);
+  assert.match(itemsCatalogSrc, /EXCEL_SHEETS/);
+  for (const sheetLabel of [
+    'CAC Resumo',
+    'Armaduras',
+    'Escudos',
+    'Munições',
+    'Lançadores',
+    'Perfis CAC',
+    'Vestuário',
+    'Esotéricos',
+    'Ferramentas',
+    'Consumíveis',
+    'Catálogo Armas',
+    'Mapa 15 Regiões',
+    'Proteção Regional',
+    'Traços',
+    'PA Oficina',
+    'Materiais Extras',
+  ]) {
+    assert.ok(spreadsheetDataSrc.includes(`label: ${JSON.stringify(sheetLabel)}`), `Folha ${sheetLabel} deve existir na planilha`);
+  }
   assert.doesNotMatch(invSrc, /TOTAL_ARSENAL_PRESET_COUNT/);
   assert.match(invSrc, /ARSENAL_V2_MATERIALS_EXTRAS/);
   assert.match(invSrc, /MATERIAL_GROUP_ORDER/);
@@ -616,6 +644,36 @@ test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem po
   assert.match(appSrc, /<RollBucketModal/);
   assert.match(appSrc, /rollerIdentity=/);
 });
+
+test('8.4 Cabeçalho da Mochila em linha única e mapas detalhados de subdivisões no Atlas (2x clique)', () => {
+  const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const atlasDataSrc = readWorkspaceFile('src/data/atlasMereenData.ts');
+  const atlasModalSrc = readWorkspaceFile('src/components/atlas/AtlasModal.tsx');
+
+  // Mochila: título, Carga na Mochila e Novo Item na mesma linha horizontal
+  assert.match(invSrc, /id="inv-mochila"[\s\S]*?<div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-white\/10 pb-4">/);
+  assert.doesNotMatch(invSrc, /id="inv-mochila"[\s\S]{0,260}flex-col sm:flex-row/);
+
+  // 5 mapas regionais detalhados mapeados para regiões 2, 3, 4, 5, 6, 7, 8, 9
+  for (const imgPath of [
+    '/assets/aistudio/Atlas_Fant_stico_de_Kuzde_e_Mei-Huon_35737123.png',
+    '/assets/aistudio/Atlas_Antigo_da_Regi_o_Ma_isha_38575e69.png',
+    '/assets/aistudio/Atlas_Fant_stico_do_Arquip_lago_de_Tantum__612eec83.png',
+    '/assets/aistudio/Mapa_Antigo_de_Mereen_e_Ari-Ka-U__373ccfa5.png',
+    '/assets/aistudio/Mapa_Antigo_de_Tobokata_e_Abudonga_09ab8f0e.png',
+  ]) {
+    assert.ok(atlasDataSrc.includes(imgPath), `Mapa regional ${imgPath} deve estar registrado`);
+  }
+  assert.match(atlasDataSrc, /export function getDetailedMapForZone/);
+
+  // AtlasModal: duplo clique nos números abre mapa detalhado e oferece retorno ao Mapa-Múndi
+  assert.match(atlasModalSrc, /handleZoneClickWithDoubleCheck/);
+  assert.match(atlasModalSrc, /openDetailedMapForZone/);
+  assert.match(atlasModalSrc, /onDoubleClick=/);
+  assert.match(atlasModalSrc, /Voltar ao Mapa-Múndi/);
+  assert.match(atlasModalSrc, /useModalLayer/);
+});
+
 
 
 

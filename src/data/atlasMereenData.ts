@@ -1496,3 +1496,112 @@ export const LANGUAGE_TOOLTIPS: Record<string, LanguageTooltipInfo> = {
     accentColor: '#fb923c',
   },
 };
+
+export interface AtlasDetailedMapHotspot {
+  zoneId: string;
+  label: string;
+  x: number;
+  y: number;
+}
+
+export interface AtlasDetailedMap {
+  id: string;
+  shortLabel: string;
+  title: string;
+  subtitle: string;
+  imageUrl: string;
+  macroIds: string[];
+  zoneIds: string[];
+  hotspots: AtlasDetailedMapHotspot[];
+}
+
+export const ATLAS_DETAILED_MAPS: AtlasDetailedMap[] = [
+  {
+    id: 'kuzde_meihuon',
+    shortLabel: "2·5 Kuzde & Ra'Kama",
+    title: "Kuzde & Ra'Kama / Mei-Huon — Regiões 2 e 5",
+    subtitle: 'Subdivisões 2.1 Orieth · 2.2 Iseon · 2.3 Choson · 5.1 Ra’Kama · 5.2 Mei-Huon',
+    imageUrl: '/assets/aistudio/Atlas_Fant_stico_de_Kuzde_e_Mei-Huon_35737123.png',
+    macroIds: ['2', '5'],
+    zoneIds: ['2', '2.1', '2.2', '2.3', '5', '5.1', '5.2'],
+    hotspots: [
+      { zoneId: '2.1', label: '2.1 Orieth', x: 32.0, y: 27.5 },
+      { zoneId: '2.2', label: '2.2 Iseon', x: 70.5, y: 22.5 },
+      { zoneId: '2.3', label: '2.3 Choson', x: 74.5, y: 40.5 },
+      { zoneId: '5.1', label: "5.1 Ra'Kama", x: 42.5, y: 66.5 },
+      { zoneId: '5.2', label: '5.2 Mei-Huon', x: 80.5, y: 66.5 },
+    ],
+  },
+  {
+    id: 'mereen_arikaue',
+    shortLabel: '3·4 Mereen & Ari-Ka-Uè',
+    title: 'Mereen & Ari-Ka-Uè — Regiões 3 e 4',
+    subtitle: 'Subdivisões 3.1 · 3.2 · 3.3 · 3.4 · 3.5 e 4 Ari-Ka-Uè',
+    imageUrl: '/assets/aistudio/Mapa_Antigo_de_Mereen_e_Ari-Ka-U__373ccfa5.png',
+    macroIds: ['3', '4'],
+    zoneIds: ['3', '3.1', '3.2', '3.3', '3.4', '3.5', '4'],
+    hotspots: [
+      { zoneId: '3.2', label: '3.2 Norte Atlântico e Celta', x: 35.0, y: 13.5 },
+      { zoneId: '4', label: '4 Ari-Ka-Uè', x: 47.0, y: 35.0 },
+      { zoneId: '3.4', label: '3.4 Oriente Helênico', x: 84.5, y: 44.5 },
+      { zoneId: '3.1', label: '3.1 Ocidente Ibérico-Lusófono', x: 17.5, y: 57.0 },
+      { zoneId: '3.3', label: '3.3 Centro Itálico', x: 59.0, y: 50.5 },
+      { zoneId: '3.5', label: '3.5 Bacia Mediterrânea Sul', x: 44.5, y: 77.5 },
+    ],
+  },
+  {
+    id: 'tantuma',
+    shortLabel: '6 Tantumá',
+    title: 'Arquipélago de Tantumá — Região 6',
+    subtitle: 'Subdivisões 6.1 Mayantun · 6.2 Anaské · 6.3 Aztanak · 6.4 Tupaguá',
+    imageUrl: '/assets/aistudio/Atlas_Fant_stico_do_Arquip_lago_de_Tantum__612eec83.png',
+    macroIds: ['6'],
+    zoneIds: ['6', '6.1', '6.2', '6.3', '6.4'],
+    hotspots: [
+      { zoneId: '6.1', label: '6.1 Mayantun', x: 45.5, y: 17.5 },
+      { zoneId: '6.4', label: '6.4 Tupaguá', x: 21.5, y: 44.0 },
+      { zoneId: '6.2', label: '6.2 Anaské', x: 74.0, y: 46.0 },
+      { zoneId: '6.3', label: '6.3 Aztanak', x: 44.5, y: 72.0 },
+    ],
+  },
+  {
+    id: 'maisha',
+    shortLabel: "7 Ma'isha",
+    title: "Ma'isha — Região 7",
+    subtitle: "Subdivisões 7.1 Ofoá · 7.2 Bag'Batè · 7.3 Igbô · 7.4 Nairóbi · 7.5 Iluilu",
+    imageUrl: '/assets/aistudio/Atlas_Antigo_da_Regi_o_Ma_isha_38575e69.png',
+    macroIds: ['7'],
+    zoneIds: ['7', '7.1', '7.2', '7.3', '7.4', '7.5'],
+    hotspots: [
+      { zoneId: '7.1', label: '7.1 Ofoá', x: 29.0, y: 29.5 },
+      { zoneId: '7.2', label: "7.2 Bag'Batè", x: 58.0, y: 30.0 },
+      { zoneId: '7.3', label: '7.3 Igbô', x: 24.0, y: 64.0 },
+      { zoneId: '7.4', label: '7.4 Nairóbi', x: 56.5, y: 64.0 },
+      { zoneId: '7.5', label: '7.5 Iluilu', x: 86.5, y: 48.5 },
+    ],
+  },
+  {
+    id: 'tobokata_abudonga',
+    shortLabel: '8·9 Tobokata & Abudonga',
+    title: 'Tobokata & Abudonga — Regiões 8 e 9',
+    subtitle: 'Subdivisões 8.1 Tobokata · 9.1 Abudonga Sul (Dongi) · 9.2 Abudonga Norte',
+    imageUrl: '/assets/aistudio/Mapa_Antigo_de_Tobokata_e_Abudonga_09ab8f0e.png',
+    macroIds: ['8', '9'],
+    zoneIds: ['8', '8.1', '9', '9.1', '9.2'],
+    hotspots: [
+      { zoneId: '8.1', label: '8.1 Tobokata', x: 37.0, y: 25.0 },
+      { zoneId: '9.2', label: '9.2 Abudonga Norte', x: 51.5, y: 40.5 },
+      { zoneId: '9.1', label: '9.1 Abudonga Sul', x: 51.0, y: 64.5 },
+    ],
+  },
+];
+
+export function getDetailedMapForZone(zoneId: string): AtlasDetailedMap | null {
+  if (!zoneId) return null;
+  const direct = ATLAS_DETAILED_MAPS.find((m) => m.zoneIds.includes(zoneId));
+  if (direct) return direct;
+  const zone = ATLAS_ZONES.find((z) => z.id === zoneId);
+  if (!zone) return null;
+  return ATLAS_DETAILED_MAPS.find((m) => m.macroIds.includes(zone.macrorregionId)) || null;
+}
+
