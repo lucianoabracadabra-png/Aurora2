@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { smoothScrollToElement } from '../../utils/smoothScroll';
@@ -89,6 +89,7 @@ export const Modal: React.FC<ModalProps> = ({
   zIndexClass = 'z-[80]',
   className = ''
 }) => {
+  const titleId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
   const { zIndex, isTopLayer } = useModalLayer(isOpen, 80);
 
@@ -124,7 +125,9 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className={`fixed inset-0 ${zIndexClass} flex ${placementClasses} justify-center px-3 sm:px-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200`}
+      aria-labelledby={title ? titleId : undefined}
+      data-cosmic-theme={theme}
+      className={`cosmic-overlay fixed inset-0 ${zIndexClass} flex ${placementClasses} justify-center px-3 sm:px-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200`}
       style={{ zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -134,25 +137,25 @@ export const Modal: React.FC<ModalProps> = ({
       }}
     >
       <div
-        className={`bg-[#06040f] border ${style.border} rounded-2xl sm:rounded-[2rem] w-full ${widthClasses[maxWidth]} ${maxHeightClass} overflow-hidden ${style.glow} flex flex-col relative transition-all animate-in zoom-in-95 duration-200 ${className}`}
+        className={`cosmic-dialog-panel bg-[#06040f] border ${style.border} rounded-2xl sm:rounded-[2rem] w-full ${widthClasses[maxWidth]} ${maxHeightClass} overflow-hidden ${style.glow} flex flex-col relative transition-all animate-in zoom-in-95 duration-200 ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/10 bg-white/[0.02] flex items-center justify-between relative z-10 shrink-0">
+        <div className="cosmic-dialog-header px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/10 bg-white/[0.02] flex items-center justify-between relative z-10 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
             {icon && (
-              <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg}`}>
+              <div className={`cosmic-dialog-icon w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center shrink-0 ${style.iconBg}`}>
                 {icon}
               </div>
             )}
             <div className="min-w-0">
               {title && (
-                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100 flex items-center gap-2 truncate">
+                <h3 id={titleId} className="cosmic-dialog-title text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100 flex items-center gap-2 truncate">
                   {title}
                 </h3>
               )}
               {subtitle && (
-                <p className="text-[10px] sm:text-[11px] text-white/50 mt-0.5 truncate">{subtitle}</p>
+                <p className="cosmic-dialog-subtitle text-[10px] sm:text-[11px] text-white/50 mt-0.5">{subtitle}</p>
               )}
             </div>
           </div>
@@ -160,8 +163,9 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-1"
+            className="cosmic-close w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-1"
             title="Fechar (Esc)"
+            aria-label="Fechar"
           >
             <X size={18} />
           </button>
@@ -199,7 +203,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         {/* Modal Footer */}
         {footer && (
-          <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-white/10 bg-white/[0.02] flex items-center justify-between relative z-10 shrink-0 gap-2">
+          <div className="cosmic-dialog-footer px-4 py-3 sm:px-6 sm:py-4 border-t border-white/10 bg-white/[0.02] flex items-center justify-between relative z-10 shrink-0 gap-2">
             {footer}
           </div>
         )}

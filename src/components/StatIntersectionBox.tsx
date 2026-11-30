@@ -101,7 +101,7 @@ export const StatIntersectionBox: React.FC<StatIntersectionBoxProps> = ({
       }
     >
       {/* SEÇÃO DE MANA DO EIXO COM BARRA DE ENERGIA E CONTROLADORES */}
-      <div className="flex flex-col gap-2.5 bg-white/[0.02] border border-white/5 rounded-2xl p-3 sm:p-3.5 mb-6 shadow-inner relative overflow-hidden">
+      <div className="cosmic-section-c flex flex-col gap-2.5 bg-white/[0.02] border border-white/5 rounded-2xl p-3 sm:p-3.5 mb-6 shadow-inner relative overflow-hidden">
         {/* Top Header: Rótulo do Eixo & Valores */}
         <div className="flex justify-between items-center relative z-10">
           <div className="flex items-center gap-2">

@@ -41,15 +41,15 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({
     <div
       ref={ref}
       onClick={onClick}
-      className={`rounded-[2rem] flex flex-col overflow-hidden relative transition-all duration-300 ${variantStyles} ${className}`}
+      className={`cosmic-section-a ${variant === 'glass' ? 'cosmic-glass' : ''} rounded-[2rem] flex flex-col overflow-hidden relative transition-all duration-300 ${variantStyles} ${className}`}
     >
       {/* Subtle Specular Top Highlight Overlay */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-b from-white/[0.03] to-transparent opacity-60 pointer-events-none" />
+      <div className="cosmic-section-sheen absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
+      <div className="cosmic-section-sheen absolute inset-0 bg-gradient-to-b from-white/[0.03] to-transparent opacity-60 pointer-events-none" />
 
       {(title || icon) && (
         <div
-          className={`px-6 py-5 flex items-center justify-between relative z-10 select-none ${
+          className={`cosmic-section-header px-6 py-5 flex items-center justify-between relative z-10 select-none ${
             onHeaderClick ? 'cursor-pointer hover:bg-white/[0.02] transition-colors' : ''
           }`}
           onClick={onHeaderClick}
@@ -57,7 +57,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({
           <div className="flex items-center gap-3">
             {icon && <span className={titleClassName}>{icon}</span>}
             {title && (
-              <h2 className={`text-[10px] font-bold tracking-[0.3em] uppercase ${titleClassName} drop-shadow-[0_0_8px_currentColor]`}>
+              <h2 className={`cosmic-section-title text-[10px] font-bold tracking-[0.3em] uppercase ${titleClassName} drop-shadow-[0_0_8px_currentColor]`}>
                 {title}
               </h2>
             )}
@@ -75,7 +75,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({
         </div>
       )}
 
-      <div className={`flex-1 flex flex-col relative z-10 ${paddingStyles}`}>
+      <div data-padding={padding} className={`cosmic-section-body flex-1 flex flex-col relative z-10 ${paddingStyles}`}>
         {children}
       </div>
     </div>

@@ -46,7 +46,7 @@ export const DeleteCharacterModal: React.FC<DeleteCharacterModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
       onClick={onClose}
     >
       <div
@@ -56,11 +56,11 @@ export const DeleteCharacterModal: React.FC<DeleteCharacterModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between pb-3 border-b border-rose-500/20">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
+            <div className="cosmic-dialog-icon w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
               <AlertTriangle size={20} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="cosmic-dialog-title text-base font-bold text-white flex items-center gap-2">
                 <span>Apagar Ficha de Personagem</span>
               </h3>
               <p className="text-xs text-rose-300/80 font-mono">
@@ -71,7 +71,7 @@ export const DeleteCharacterModal: React.FC<DeleteCharacterModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white transition-colors cursor-pointer"
+            className="cosmic-close text-white/40 hover:text-white transition-colors cursor-pointer" aria-label="Fechar"
           >
             <X size={18} />
           </button>

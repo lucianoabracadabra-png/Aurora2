@@ -69,13 +69,14 @@ export const CosmicCheckbox: React.FC<CosmicCheckboxProps> = ({
     <button
       type="button"
       role="checkbox"
+      data-cosmic-theme={theme}
       aria-checked={checked}
       disabled={disabled}
       onClick={(e) => {
         e.stopPropagation();
         if (!disabled) onChange(!checked);
       }}
-      className={`group flex items-center gap-2.5 text-left select-none transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+      className={`cosmic-checkbox group flex items-center gap-2.5 text-left select-none transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
         compact
           ? `px-2.5 py-1.5 rounded-xl border ${
               checked ? t.activeCard : `bg-black/40 border-white/10 ${t.hoverBorder}`
@@ -86,7 +87,7 @@ export const CosmicCheckbox: React.FC<CosmicCheckboxProps> = ({
       } ${className}`}
     >
       <span
-        className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-all duration-150 ${
+        className={`cosmic-checkbox-mark w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-all duration-150 ${
           checked
             ? `${t.activeBox} ${t.activeGlow} scale-105`
             : 'bg-[#080612] border-white/25 group-hover:border-white/45'
@@ -100,7 +101,7 @@ export const CosmicCheckbox: React.FC<CosmicCheckboxProps> = ({
           }`}
         />
       </span>
-      <span className={`text-[11px] leading-snug transition-colors ${checked ? 'text-white font-semibold' : 'text-white/70 group-hover:text-white/90'}`}>
+      <span className={`cosmic-checkbox-label text-[11px] leading-snug transition-colors ${checked ? 'text-white font-semibold' : 'text-white/70 group-hover:text-white/90'}`}>
         {label}
       </span>
     </button>
@@ -200,7 +201,7 @@ export const CosmicSlider: React.FC<CosmicSliderProps> = ({
 
   return (
     <div
-      className={`relative flex items-center w-full select-none group/slider ${
+      className={`cosmic-slider relative flex items-center w-full select-none group/slider ${
         disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
       } ${className}`}
       onClick={(e) => e.stopPropagation()}
@@ -218,7 +219,7 @@ export const CosmicSlider: React.FC<CosmicSliderProps> = ({
       {/* Tactile glowing orb thumb */}
       <div
         aria-hidden="true"
-        className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 pointer-events-none transition-transform duration-150 ${
+        className={`cosmic-slider-thumb absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 pointer-events-none transition-transform duration-150 ${
           colors.thumb
         } ${disabled ? '' : 'group-hover/slider:scale-115 group-active/slider:scale-125'}`}
         style={{ left: `${pct}%` }}

@@ -704,7 +704,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   const modalContent = (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
       style={{ zIndex: mainLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -739,7 +739,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                 <button
                   type="button"
                   onClick={() => setShowAttributePicker(false)}
-                  className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="cosmic-close w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <X size={15} />
                 </button>
@@ -859,7 +859,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                         ? `Dano • ${request.actionName || 'Balanço'}`
                         : 'Perícia'}
               </span>
-              <h3 className={`font-bold text-base sm:text-lg text-white flex items-center gap-2 ${themeColors.text} drop-shadow-[0_0_8px_currentColor]`}>
+              <h3 className={`cosmic-dialog-title font-bold text-base sm:text-lg text-white flex items-center gap-2 ${themeColors.text} drop-shadow-[0_0_8px_currentColor]`}>
                 {request.name}
               </h3>
             </div>
@@ -870,7 +870,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               e.stopPropagation();
               onClose();
             }}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>

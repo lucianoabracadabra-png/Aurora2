@@ -1,0 +1,25 @@
+# Aurora2 — Cosmic UI Polish
+
+## Scope
+Visual-only iteration based on restored main 3aa13ee. Preserve Cosmic Glassmorphism, page architecture, current sections, data, existing interactions, colors with gameplay significance, and all rules. The Arsenal redesign is not reintroduced.
+
+## Shared contract
+- Modal: dark violet surface, 24px radius, 80% backdrop, 200ms entrance, consistent header, close affordance, icon and footer. Keep widths, stacking and handlers. Confirmation retains danger/warning semantics.
+- Sections A–E: A = main glass/Bento; B = attribute headings; C = statistic/inner surfaces; D = access/VaultBar; E = collection/Mochila. Nested shared cards lose redundant blur/shadow, not content.
+- Controls: Button variants, numeric and auto-growing fields, checkboxes, sliders, existing semantic tablists. Numeric values and event handlers unchanged.
+- Fonts: existing Plus Jakarta Sans and JetBrains Mono; 11px metadata, 13px functional text, 13px section heading, 16px modal title.
+- Glow: quiet baseline, active accent, special gameplay glow preserved. Reduced motion keeps static indicators.
+- Touch: 44px for major controls and close affordances on coarse pointer; compact controls retain density. Sliders get larger interaction height.
+- Feedback: common spinner for shared Button and assistant, aria-busy on authentication, status on atlas loading, muted empty states in inventory/notes/roll bucket/guide. No fake loading.
+- Existing custom dialogs receive opt-in shared classes without changing portals or dismiss logic.
+
+## Limits / next review
+This is a foundational pass, not a claim of complete visual parity. Existing specialized controls (dice, HP cells, atlas tools, rarity effects), custom footer/header markup, native select styles outside dialogs, and exceptional compact controls require individual visual review. Exit animation is not implemented: immediate unmount is preserved rather than changing modal lifecycle or stack semantics. Some existing loaders/empty/error states retain their own markup. No blanket global resizing of compact game controls. The user requested no automatic merge.
+
+## Acceptance / manual verification
+- npm run lint; npm run build; npx tsx --test tests/system-audit.test.ts
+- Compare pre/post screenshots at 360, 390, 768, 1440px: character sheet; inventory create/edit/detail; nested catalog; dice; notes; Atlas; auth; confirmation; crop; GM modifiers; rest.
+- Check focus/escape/stacking, scrolling, touch, action hierarchy, reduced motion, loading/empty/error, rarity and skill level effects.
+- Verify no data or mechanics files changed; compare existing flow handlers.
+- Reject any regression in map viewport, health cells, item import, dice or combat.
+- Browser visual review and test execution have not been performed in this connector-only session. 

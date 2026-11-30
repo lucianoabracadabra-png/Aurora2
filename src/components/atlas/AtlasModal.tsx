@@ -404,7 +404,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
       style={{ zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -418,13 +418,13 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-b border-white/10 bg-gradient-to-r from-amber-500/10 via-violet-500/5 to-transparent flex items-center justify-between gap-3 shrink-0">
+        <div className="cosmic-dialog-header px-4 py-3 sm:px-6 sm:py-3.5 border-b border-white/10 bg-gradient-to-r from-amber-500/10 via-violet-500/5 to-transparent flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
+            <div className="cosmic-dialog-icon w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
               <Compass size={18} />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-sm sm:text-base text-white truncate">
+              <h3 className="cosmic-dialog-title font-bold text-sm sm:text-base text-white truncate">
                 Atlas Geocultural e Linguístico de Mereen
               </h3>
               <p className="text-[11px] text-white/55 truncate">
@@ -436,7 +436,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
+            className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
             title="Fechar Atlas"
           >
             <X size={18} />
@@ -495,7 +495,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     />
                     <div className="relative flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-400/25 bg-black/75 text-amber-200/85 text-xs font-semibold shadow-lg">
                       <Compass size={15} className="text-amber-300 animate-spin" />
-                      <span>Carregando cartografia...</span>
+                      <span role="status">Carregando cartografia...</span>
                     </div>
                   </div>
                 )}

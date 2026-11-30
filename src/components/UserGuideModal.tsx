@@ -821,7 +821,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               ) : (
                 <div className="py-12 text-center text-white/40 flex flex-col items-center gap-2">
                   <BookOpen size={28} className="text-white/20" />
-                  <p className="text-xs">Nenhum item encontrado para "{searchTerm}".</p>
+                  <p className="cosmic-state text-xs">Nenhum item encontrado para "{searchTerm}".</p>
                 </div>
               )}
             </div>

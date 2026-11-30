@@ -41,7 +41,7 @@ export const AutoGrowTextarea: React.FC<AutoGrowTextareaProps> = ({
         onChange?.(e);
         syncHeight();
       }}
-      className={`overflow-hidden resize-none ${className}`}
+      className={`cosmic-field overflow-hidden resize-none ${className}`}
       style={style}
       {...rest}
     />

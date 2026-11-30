@@ -649,7 +649,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
           {/* BARRA DE SELEÇÃO DE PROVEDOR: 3 CHATS ISOLADOS (GeminiAPI | GroqAPI | NLP) */}
           <div className="px-3 pt-2.5 pb-2 bg-black/40 border-b border-white/5 flex flex-col gap-1.5">
             <div 
-              className="grid grid-cols-3 gap-1 p-1 bg-white/[0.03] border border-white/10 rounded-xl"
+              className="cosmic-segmented grid grid-cols-3 gap-1 p-1 bg-white/[0.03] border border-white/10 rounded-xl"
               role="tablist"
               aria-label="Escolher Modo da Aurora"
             >
@@ -888,7 +888,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
             {isThinking && (
               <div className="flex flex-col items-start gap-1 animate-in fade-in duration-200">
                 <div className="max-w-[85%] rounded-2xl rounded-bl-xs p-3 bg-white/[0.04] border border-white/10 text-white/80 shadow-md flex items-center gap-2.5">
-                  <Loader2 size={14} className="text-cyan-400 animate-spin" />
+                  <span className="cosmic-spinner text-cyan-400" role="status" aria-label="Carregando" />
                   <span className="text-xs text-white/70 italic">
                     {provider === 'gemini'
                       ? 'Aurora consultando Gemini API e preparando ferramentas...'
