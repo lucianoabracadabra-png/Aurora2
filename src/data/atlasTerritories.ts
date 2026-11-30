@@ -1,7 +1,8 @@
+import {MEREEN_HISTORICAL_CITIES,MEREEN_ADDITIONAL_PLACES,mereenHistoryById,mereenAdditionalById} from './mereenHistoricalData';
 import {ATLAS_ZONES, ATLAS_CIRCUITS, ATLAS_LANGUAGE_FAMILIES, LANGUAGE_TOOLTIPS, type AtlasMapZone} from './atlasMereenData';
 
 export type TerritoryLevel = 'macrorregiao'|'regiao'|'microrregiao'|'localidade';
-export type PlaceKind = 'mar'|'deserto'|'cidade'|'porto'|'localidade'|'rio'|'cordilheira'|'planalto'|'formacao'|'rota'|'ilha'|'entreposto';
+export type PlaceKind = 'posto'|'mar'|'deserto'|'cidade'|'porto'|'localidade'|'rio'|'cordilheira'|'planalto'|'formacao'|'rota'|'ilha'|'entreposto';
 export type Evidence = 'documentado'|'aproximado'|'indefinido';
 export interface Territory {
   id:string; code:string; name:string; level:TerritoryLevel; parentId:string|null;
@@ -25,10 +26,11 @@ export const territoryById=new Map(territories.map(t=>[t.id,t]));
 export const macroTerritories=territories.filter(t=>t.level==='macrorregiao');
 export const childrenOf=(id:string)=>territories.filter(t=>t.parentId===id);
 export const levelLabel:Record<TerritoryLevel,string>={macrorregiao:'Macrorregião',regiao:'Região',microrregiao:'Microrregião',localidade:'Localidade'};
-export const placeKindLabel:Record<PlaceKind,string>={mar:'Mar',deserto:'Deserto',cidade:'Cidade',porto:'Porto',localidade:'Localidade',rio:'Rio',cordilheira:'Cordilheira',planalto:'Planalto',formacao:'Formação geográfica',rota:'Eixo de circulação',ilha:'Ilha',entreposto:'Entreposto'};
+export const placeKindLabel:Record<PlaceKind,string>={posto:'Posto',mar:'Mar',deserto:'Deserto',cidade:'Cidade',porto:'Porto',localidade:'Localidade',rio:'Rio',cordilheira:'Cordilheira',planalto:'Planalto',formacao:'Formação geográfica',rota:'Eixo de circulação',ilha:'Ilha',entreposto:'Entreposto'};
 const place=(id:string,name:string,kind:PlaceKind,territoryIds:string[],description:string,sourceZoneIds=territoryIds):AtlasPlace=>({id,name,kind,territoryIds,description,evidence:'documentado',locationStatus:'sem-coordenadas',sourceZoneIds});
 export const atlasPlaces:AtlasPlace[]=[
-  place('kana','Kana','cidade',['3.3'],'Polo de imprensa, comunicação e comércio; não é capital universal de Mereen.',['3','3.1','3.3']),
+  ...MEREEN_HISTORICAL_CITIES.map(r=>place(r.id,r.name,r.kind,r.currentRegionId?[r.currentRegionId]:['3'],r.id==='kana'?'Polo de imprensa, comunicação e comércio; não é capital universal de Mereen. '+r.notes:[r.geography,r.extra,r.notes].filter(Boolean).join('. ')||'Localidade registrada na planilha antiga; situação atual indefinida.',r.id==='kana'?['3','3.1','3.3']:['3'])),
+  ...MEREEN_ADDITIONAL_PLACES.map(r=>place(r.id,r.name,r.kind,['3'],r.notes,['3'])),
   place('iluilu-cidade','Iluilu','cidade',['7.5'],'Metrópole insular de mediação diplomática e mercantil da Federação Austral.',['7','7.4','7.5']),
   place('iluilu-ilha','Ilha de Iluilu','ilha',['7.5'],'Ilha própria ao largo da costa oriental de Ma’isha, diante de Nairóbi e Bag’Batè.',['7.5']),
   place('ost-orien','Ost-Orien','localidade',['2.1'],'Localidade nomeada no verbete de Orieth; função e estatuto urbano não definidos.'),
@@ -51,7 +53,7 @@ export const normalizeAtlas=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u03
 export const atlasMatches=(text:string,query:string)=>normalizeAtlas(query).trim().split(/\s+/).every(q=>normalizeAtlas(text).includes(q));
 export function territorySearchText(t:Territory){return [t.code,t.name,t.sourceZone.subtitle,t.geography,t.society,t.culture,...t.materialCulture,t.contacts,t.editorialParallels,t.caveat,...t.languages,ATLAS_CIRCUITS[t.circuitId].name].join(' ')}
 export function searchTerritories(query:string){return territories.filter(t=>atlasMatches(territorySearchText(t),query))}
-export function searchPlaces(query:string){return atlasPlaces.filter(p=>atlasMatches([p.name,placeKindLabel[p.kind],p.description,...p.territoryIds.map(id=>territoryById.get(id)?.name||id)].join(' '),query))}
+export function searchPlaces(query:string){return atlasPlaces.filter(p=>{const h=mereenHistoryById.get(p.id);const extra=mereenAdditionalById.get(p.id);return atlasMatches([p.name,placeKindLabel[p.kind],p.description,h?.historicalName,...(h?.aliases||[]),h?.politicalGroup,h?.geography,h?.extra,h?.notes,extra?.notes,...p.territoryIds.map(id=>territoryById.get(id)?.name||id)].filter(Boolean).join(' '),query)})}
 export function placesForTerritory(id:string){const ids=new Set([id,...childrenOf(id).map(t=>t.id)]);return atlasPlaces.filter(p=>p.territoryIds.some(x=>ids.has(x))||p.sourceZoneIds.some(x=>ids.has(x)))}
 export function relatedTerritories(id:string){const t=territoryById.get(id);if(!t)return [];const contactIds=new Set((t.contacts.match(/\b(?:10|[1-9])(?:\.[1-9])?\b/g)||[]));return territories.filter(x=>x.id!==id&&(contactIds.has(x.id)||x.id===t.parentId||x.parentId===id||placesForTerritory(id).some(p=>p.territoryIds.includes(x.id))))}
 export const languageEntities=ATLAS_LANGUAGE_FAMILIES.flatMap(f=>[f.root,...f.dialects].map(name=>({name,root:f.root,kind:name===f.root?'tronco':'dialeto',territoryIds:territories.filter(t=>t.languages.includes(name)).map(t=>t.id),reference:LANGUAGE_TOOLTIPS[name]})));

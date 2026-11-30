@@ -1,0 +1,25 @@
+# Atlas — protocolo de revisão por macrorregião
+
+Checkpoint: PR #4 / atlas-territorial-v3 / 5633ed5. Nenhum merge automático. Mereen é 3, Ari-Ka-Uè é 4; mapa regional compartilhado. Revisar 3 primeiro, depois 4. Não renumerar.
+
+## Ciclo obrigatório (10 macrorregiões)
+1. Identificar código, território, sub-regiões, fontes recentes e status do cânone. Ler o verbete atual do Notion e dados Git; não confundir plano, povo, língua, país ou circuito.
+2. Buscar no Drive e Notion por nomes atuais, históricos, personagens, grupos, sessões, eventos e topônimos; deduplicar versões; registrar fonte, página/aba/linha e lacunas de cobertura.
+3. Inventariar entidades com ID estável, aliases, tipo, relações, dimensão territorial, fonte, época/plano e status. Preservar transcrição original e separar inferência/proposta; nome antigo não implica mudança diegética sem evidência.
+4. Cartografia: preservar raster/contorno; registrar coordenadas por mapa de origem, dimensão e precisão; não projetar automaticamente sobre mapa novo. Não presumir fronteiras, capitais, população ou soberania.
+5. Construir verbetes: geografia, povoamento, sociedade, economia, cultura, história, cosmologia, circulação, instituições, idiomas e lacunas. Quando houver conflito, manter versões e pergunta de decisão.
+6. Escrever imediatamente no Notion (Atlas, página regional de pesquisa ou registro existente), com fontes, status e pendências; atualizar Git na branch de revisão com dados estruturados e acesso na interface; nunca sobrescrever dados recentes sem decisão. Cada ciclo deve ter registros em ambos os ambientes.
+7. QA: IDs únicos, vínculos válidos, aliases pesquisáveis, fontes legíveis, coordenadas no mapa correto, teste de dados; lint/build/teste e revisão visual quando disponíveis. Confirmar escrita e branch; registrar bloqueios. Sem merge automático.
+8. Perguntas ao autor: curtas, com opções e consequências, priorizadas por impacto. Aplicar respostas no próximo commit e na página Notion; registrar data e decisão. Continuar pesquisa segura em paralelo no mesmo turno, sem aguardar para registrar fatos.
+
+## Ordem proposta
+3 Mereen (em revisão), 4 Ari-Ka-Uè, 2 Kuzde, 5 Ra'Kama e Mei-Huon, 6 Tantumá, 7 Ma'isha, 8 Tobokata, 9 Abudonga, 1 Ailaor, 10 Zimun. Ordem ajustável; IDs não mudam.
+
+## Ciclo 3 — primeira consolidação
+- 38 linhas da aba CIDADES (36 localidades e dois postos), todas as 18 colunas preservadas em estrutura tipada, incluindo códigos -, * e vazios; não são contagens de população.
+- 11 menções complementares de S.A.M., Pontos de interesse e mapa anotado. Kana mantém ID atual, Kanta é alias histórico e renomeação informada pelo autor.
+- Coordenadas em pixels aproximados da imagem anotada original (1280×987), não são coordenadas atuais nem marcadores no mapa moderno. Iakaré é rótulo no mar; PA Cima/Baixo têm correspondência espacial a confirmar. Raster não incorporado neste ciclo.
+- Regiões 3.1–3.5 preservadas; só Kana conserva associação 3.3 já registrada; demais localidades ficam vinculadas à macro 3 como referência histórica, sem presumir subdivisões atuais.
+- S.A.M. menciona sete cidades-estado; época/plano e sobrevivência em aberto. Casas e serviços são evidências históricas, não soberanias presentes.
+- Fontes: O Mundo antigo, S.A.M., Pontos de interesse, mapa antigo e anotado, Atlas do Notion. Registro de pesquisa: https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce.
+- Pendências: confronto completo dos personagens e sessões, cronologia Corpus/Spiritus, confirmação das 7 cidades-estado, alinhamento dos mapas antigos ao novo, decisões sobre nomes e divisão cultural. Não alterar regras nem mapas.

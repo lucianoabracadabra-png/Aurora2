@@ -716,6 +716,9 @@ test('Atlas territorial: hierarquia, fontes e pesquisa sem inventar coordenadas'
  assert.equal(new Set(territories.map(t=>t.id)).size,32);
  for(const t of territories){assert.ok(!t.parentId||territoryById.has(t.parentId));assert.equal(t.sourceZone.territorio,t.geography);assert.equal(t.sourceZone.kind,t.level)}
  for(const p of atlasPlaces){assert.equal(p.locationStatus,'sem-coordenadas');assert.ok(p.territoryIds.every(id=>territoryById.has(id)));assert.ok(p.sourceZoneIds.every(id=>territoryById.has(id)))}
- assert.equal(atlasPlaces.length,21);assert.ok(searchPlaces('Kana').some(p=>p.id==='kana'));assert.ok(searchTerritories('Nairobi').some(t=>t.id==='7.4'));
+ assert.equal(atlasPlaces.length,69);assert.ok(searchPlaces('Kana').some(p=>p.id==='kana'));assert.ok(searchTerritories('Nairobi').some(t=>t.id==='7.4'));
  assert.equal(languageEntities.filter(l=>l.kind==='dialeto').length,24);assert.equal(ATLAS_DETAILED_MAPS.length,5);assert.equal(ATLAS_ZONES.length,32);
 });
+
+import {MEREEN_HISTORICAL_CITIES,MEREEN_ADDITIONAL_PLACES,MEREEN_HISTORICAL_MAP} from '../src/data/mereenHistoricalData';
+test('Mereen: importação histórica sem confundir mapas e cânone',()=>{assert.equal(MEREEN_HISTORICAL_CITIES.length,38);assert.equal(MEREEN_ADDITIONAL_PLACES.length,11);assert.equal(new Set(atlasPlaces.map(p=>p.id)).size,atlasPlaces.length);assert.equal(searchPlaces('Kanta').filter(p=>p.id==='kana').length,1);assert.equal(MEREEN_HISTORICAL_CITIES.find(p=>p.id==='kana')?.metrics.wealth,'4');assert.equal(MEREEN_HISTORICAL_CITIES.filter(r=>r.currentRegionId!==null).length,1);for(const r of MEREEN_HISTORICAL_CITIES){assert.equal(Object.keys(r.services).length,10);if(r.historicalAnchor){assert.ok(r.historicalAnchor.x>=0&&r.historicalAnchor.x<=MEREEN_HISTORICAL_MAP.width);assert.ok(r.historicalAnchor.y>=0&&r.historicalAnchor.y<=MEREEN_HISTORICAL_MAP.height)}}});
