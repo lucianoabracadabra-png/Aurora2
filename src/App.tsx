@@ -18,6 +18,7 @@ import {
   BodyHealth,
   CombatEntityType,
   InitiativePrompt,
+  RollBucketEntry,
 } from './types';
 import {
   User,
@@ -60,6 +61,7 @@ import { NotesModal } from './components/NotesModal';
 import { ModifierDetailsModal } from './components/ModifierDetailsModal';
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
 import { RestModal } from './components/RestModal';
+import { RollBucketModal } from './components/RollBucketModal';
 import {
   BottomNav,
   BottomNavSteps,
@@ -683,6 +685,74 @@ export default function App() {
   const [isNotesModalOpen, setIsNotesModalOpen] = useState(false);
   const [modalInitialNoteId, setModalInitialNoteId] = useState<string | null>(null);
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
+  const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
+  const [rollBucketEntries, setRollBucketEntries] = useState<RollBucketEntry[]>([]);
+  const [rollBucketVisibleSheets, setRollBucketVisibleSheets] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    StorageApi.getRollBucket()
+      .then((entries) => {
+        if (active && Array.isArray(entries)) {
+          setRollBucketEntries(entries.slice(0, 80));
+        }
+      })
+      .catch(() => {});
+
+    StorageApi.getRollBucketConfig()
+      .then((keys) => {
+        if (active) {
+          setRollBucketVisibleSheets(keys);
+        }
+      })
+      .catch(() => {});
+
+    const appendRoll = (entry: RollBucketEntry) => {
+      if (!active || !entry?.id) return;
+      setRollBucketEntries((prev) =>
+        [entry, ...prev.filter((r) => r.id !== entry.id)].slice(0, 80)
+      );
+    };
+
+    const applyConfig = (keys: string[] | null) => {
+      if (!active) return;
+      setRollBucketVisibleSheets(keys);
+    };
+
+    const unsubAdded = realtimeSync.onRollAdded(appendRoll);
+    const unsubConfig = realtimeSync.onRollConfigUpdate(applyConfig);
+    const onLocalAdded = (ev: Event) => {
+      const detail = (ev as CustomEvent<RollBucketEntry>).detail;
+      if (detail) appendRoll(detail);
+    };
+    const onLocalConfig = (ev: Event) => {
+      const detail = (ev as CustomEvent<string[] | null>).detail;
+      applyConfig(detail ?? null);
+    };
+
+    window.addEventListener('aurora:roll-added', onLocalAdded as EventListener);
+    window.addEventListener('aurora:roll-config-updated', onLocalConfig as EventListener);
+
+    return () => {
+      active = false;
+      unsubAdded();
+      unsubConfig();
+      window.removeEventListener('aurora:roll-added', onLocalAdded as EventListener);
+      window.removeEventListener('aurora:roll-config-updated', onLocalConfig as EventListener);
+    };
+  }, []);
+
+  const rollBucketSheets = useMemo(
+    () => [
+      ...campaignCharacters.map((c) => ({
+        key: c.username.toLowerCase(),
+        label: c.data?.identity?.name || c.name || c.username,
+        color: c.color,
+      })),
+      { key: '__gm__', label: 'Mestre', color: '#f59e0b' },
+    ],
+    [campaignCharacters]
+  );
 
   const sheetCombatProfile = useMemo(() => extractCombatProfile(data), [data]);
   const sheetPlayerHandle = useMemo(
@@ -806,6 +876,31 @@ export default function App() {
         authSession?.username,
         false
       );
+
+      void StorageApi.addRollToBucket({
+        rollerName: data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
+        rollerUsername: authSession?.username,
+        rollerColor: activeChar?.color || '#a855f7',
+        isGm: false,
+        rollKind: 'initiative',
+        testTitle: 'Iniciativa',
+        formula: `Base ${result.baseInit} + ${result.initialCount}d10`,
+        condition:
+          result.advantageDice > 0
+            ? 'vantagem'
+            : result.advantageDice < 0
+            ? 'desvantagem'
+            : 'normal',
+        diceFaces: [
+          ...result.baseDice.map((d) => ({ val: d.val, isDiscarded: d.discarded })),
+          ...result.explosionRolls.map((val) => ({ val, isExplosion: true })),
+        ],
+        totalValue: result.totalInitiative,
+        netSuccesses: result.netSuccesses,
+        outcomeLabel: `Init ${result.totalInitiative}`,
+        outcomeTone: 'amber',
+        details: `Vel ${result.velocidade} · ${result.netSuccesses} suc.`,
+      });
     } catch (err) {
       console.error('Failed to submit sheet initiative roll:', err);
     }
@@ -1418,6 +1513,8 @@ export default function App() {
           }
           loggedUsername={authSession?.username || (isGmView ? 'gamemaster' : undefined)}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
+          onOpenRollBucket={() => setIsRollBucketOpen(true)}
+          rollsCount={rollBucketEntries.length}
         />
       ) : (
         <main className="p-3 sm:p-5 max-w-lg mx-auto relative z-0 flex flex-col gap-6 pb-28">
@@ -1839,6 +1936,12 @@ export default function App() {
         spiritus={data.spiritus}
         focusConfig={data.focusConfig}
         gmModifiers={data.gmModifiers}
+        rollerIdentity={{
+          name: data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
+          username: authSession?.username,
+          color: activeChar?.color || '#a855f7',
+          isGm: isGmView || authSession?.role === 'gamemaster',
+        }}
       />
 
       {/* Guia de Ferramentas & Usabilidade (?) */}
@@ -1963,6 +2066,20 @@ export default function App() {
         onDismiss={() => setDismissedSheetInitId(sheetInitPrompt?.requestId || null)}
       />
 
+      {/* Balde de Rolagem Compartilhado da Mesa */}
+      <RollBucketModal
+        isOpen={isRollBucketOpen}
+        onClose={() => setIsRollBucketOpen(false)}
+        rolls={rollBucketEntries}
+        availableSheets={rollBucketSheets}
+        isGmView={isGmView}
+        visibleSheetKeys={rollBucketVisibleSheets}
+        onUpdateVisibleSheetKeys={(next) => {
+          setRollBucketVisibleSheets(next);
+          void StorageApi.saveRollBucketConfig(next);
+        }}
+      />
+
       {/* Floating Bottom Navigation & Main Menu Drawer */}
       <BottomNav
         activeEnvironment={activeEnvironment}
@@ -2000,6 +2117,8 @@ export default function App() {
         onToggleAurora={() => setIsAuroraOpen(!isAuroraOpen)}
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}
+        rollsCount={rollBucketEntries.length}
+        onOpenRollBucket={() => setIsRollBucketOpen(true)}
       />
     </div>
   );

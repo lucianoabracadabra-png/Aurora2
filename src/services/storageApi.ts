@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { CharacterData, CombatEntity, BattleTrackerState, BodyHealth, DamageType } from '../types';
+import { CharacterData, CombatEntity, BattleTrackerState, BodyHealth, DamageType, RollBucketEntry } from '../types';
 import { createEmptyCharacterData } from '../initialState';
 import { realtimeSync } from './realtimeSync';
 
@@ -867,5 +867,144 @@ export const StorageApi = {
     };
 
     return this.saveBattleState(updatedBattle, callerUser, isGm);
+  },
+
+  // -------------------------------------------------------------------
+  // BALDE DE ROLAGEM COMPARTILHADO (Jogadores & GM)
+  // -------------------------------------------------------------------
+  async getRollBucket(): Promise<RollBucketEntry[]> {
+    const cacheKey = 'arcana_roll_bucket_cache';
+    const readCache = (): RollBucketEntry[] => {
+      if (typeof window === 'undefined') return [];
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    if (hasLocalExpressBackend()) {
+      try {
+        const res = await fetch('/api/rolls');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && Array.isArray(json.rolls)) {
+            try {
+              localStorage.setItem(cacheKey, JSON.stringify(json.rolls.slice(0, 80)));
+            } catch {}
+            return json.rolls;
+          }
+        }
+      } catch {}
+    }
+
+    return readCache();
+  },
+
+  async addRollToBucket(
+    entry: Omit<RollBucketEntry, 'id' | 'createdAt'> & { id?: string; createdAt?: string }
+  ): Promise<RollBucketEntry> {
+    const fullEntry: RollBucketEntry = {
+      ...entry,
+      id: entry.id || `roll_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      createdAt: entry.createdAt || new Date().toISOString(),
+    };
+
+    if (typeof window !== 'undefined') {
+      const cacheKey = 'arcana_roll_bucket_cache';
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        const current = raw ? JSON.parse(raw) : [];
+        const list: RollBucketEntry[] = Array.isArray(current) ? current : [];
+        const next = [fullEntry, ...list.filter((r) => r.id !== fullEntry.id)].slice(0, 80);
+        localStorage.setItem(cacheKey, JSON.stringify(next));
+      } catch {}
+
+      try {
+        window.dispatchEvent(new CustomEvent('aurora:roll-added', { detail: fullEntry }));
+      } catch {}
+    }
+
+    try {
+      realtimeSync.broadcastRollEntry(fullEntry);
+    } catch {}
+
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch('/api/rolls', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fullEntry),
+        });
+      } catch {}
+    }
+
+    return fullEntry;
+  },
+
+  async getRollBucketConfig(): Promise<string[] | null> {
+    const cacheKey = 'arcana_roll_bucket_config';
+    const readCache = (): string[] | null => {
+      if (typeof window === 'undefined') return null;
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed === null || Array.isArray(parsed)) return parsed;
+        return null;
+      } catch {
+        return null;
+      }
+    };
+
+    if (hasLocalExpressBackend()) {
+      try {
+        const res = await fetch('/api/rolls-config');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success) {
+            const val = json.visibleSheetKeys ?? null;
+            try {
+              localStorage.setItem(cacheKey, JSON.stringify(val));
+            } catch {}
+            return val;
+          }
+        }
+      } catch {}
+    }
+
+    return readCache();
+  },
+
+  async saveRollBucketConfig(visibleSheetKeys: string[] | null): Promise<void> {
+    const normalized =
+      visibleSheetKeys === null
+        ? null
+        : Array.from(new Set(visibleSheetKeys.map((k) => k.toLowerCase().trim()).filter(Boolean)));
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('arcana_roll_bucket_config', JSON.stringify(normalized));
+      } catch {}
+      try {
+        window.dispatchEvent(new CustomEvent('aurora:roll-config-updated', { detail: normalized }));
+      } catch {}
+    }
+
+    try {
+      realtimeSync.broadcastRollConfig(normalized);
+    } catch {}
+
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch('/api/rolls-config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ visibleSheetKeys: normalized }),
+        });
+      } catch {}
+    }
   }
 };

@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown } from 'lucide-react';
-import { Attributes, SpiritusData, FocusConfig, FocusLevel, ModifierCondition, GmModifier } from '../types';
+import { X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown, SlidersHorizontal, ChevronRight } from 'lucide-react';
+import { Attributes, SpiritusData, FocusConfig, ModifierCondition, GmModifier } from '../types';
+import { StorageApi } from '../services/storageApi';
+import { useModalLayer } from '../utils/modalStack';
 
 export type DiceRollRequest = 
   | {
@@ -40,6 +42,12 @@ type Props = {
   spiritus?: SpiritusData;
   focusConfig?: FocusConfig;
   gmModifiers?: Record<string, GmModifier>;
+  rollerIdentity?: {
+    name: string;
+    username?: string;
+    color?: string;
+    isGm?: boolean;
+  };
 };
 
 type DieType = 'd4' | 'd6' | 'd8' | 'd10' | 'd12' | 'd20';
@@ -55,13 +63,14 @@ const DIE_SIDES: Record<DieType, number> = {
 
 export type RollModifier = 'normal' | 'vantagem' | 'desvantagem';
 
-export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers }) => {
+export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity }) => {
   const [selectedDie, setSelectedDie] = useState<DieType>('d8');
   const [rollModifier, setRollModifier] = useState<RollModifier>('normal');
   const [numericModifier, setNumericModifier] = useState<number>(0);
   const [difficultyTarget, setDifficultyTarget] = useState<number>(10);
   const [isRolling, setIsRolling] = useState(false);
   const [landedAnimationKey, setLandedAnimationKey] = useState<number>(0);
+  const [rollStage, setRollStage] = useState<'config' | 'roll'>('config');
   
   // Attribute Roll State
   type AttributeDieRoll = {
@@ -101,6 +110,25 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   };
   const [selectedAttribute, setSelectedAttribute] = useState<SelectedAttrInfo | null>(null);
   const [showAttributePicker, setShowAttributePicker] = useState(false);
+
+  const mainLayer = useModalLayer(Boolean(request), 65);
+  const attrPickerLayer = useModalLayer(Boolean(request) && showAttributePicker, 75);
+
+  useEffect(() => {
+    if (!request) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showAttributePicker && attrPickerLayer.isTopLayer()) {
+        e.stopPropagation();
+        setShowAttributePicker(false);
+      } else if (mainLayer.isTopLayer()) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [request, showAttributePicker, attrPickerLayer, mainLayer, onClose]);
 
   // Focus-specific styles for summing attributes
   const focusColorStyles = {
@@ -164,7 +192,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   const activeFocusStyle = selectedAttribute ? focusColorStyles[selectedAttribute.theme] : null;
 
-  // Initialize states when request changes (hidden/waiting state, prompt user to roll)
+  // Initialize states when request changes (starts on Configuração stage; damage rolls immediately)
   useEffect(() => {
     if (!request) return;
     setSelectedAttribute(null);
@@ -175,6 +203,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     setNumericModifier(0);
     setDifficultyTarget(10);
     setIsRolling(false);
+    setRollStage(request.type === 'damage' ? 'roll' : 'config');
 
     // Prioriza condição de GM configurada, depois fallback de dots === 0
     if ('gmCondition' in request && request.gmCondition && request.gmCondition !== 'normal') {
@@ -309,6 +338,27 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     ? getAttrValue(selectedAttribute.category, selectedAttribute.code, selectedAttribute.value)
     : 0;
 
+  const latestNumericModRef = useRef(numericModifier);
+  latestNumericModRef.current = numericModifier;
+  const latestDifficultyRef = useRef(difficultyTarget);
+  latestDifficultyRef.current = difficultyTarget;
+  const latestSelectedValueRef = useRef(currentSelectedValue);
+  latestSelectedValueRef.current = currentSelectedValue;
+  const latestSelectedAttrRef = useRef(selectedAttribute);
+  latestSelectedAttrRef.current = selectedAttribute;
+  const latestRollerRef = useRef(rollerIdentity);
+  latestRollerRef.current = rollerIdentity;
+
+  const getRollerMeta = () => {
+    const roller = latestRollerRef.current;
+    return {
+      rollerName: roller?.name || (roller?.isGm ? 'Mestre' : 'Personagem'),
+      rollerUsername: roller?.username,
+      rollerColor: roller?.color || (roller?.isGm ? '#f59e0b' : '#a855f7'),
+      isGm: Boolean(roller?.isGm),
+    };
+  };
+
   const executeAttributeRoll = (die: DieType, modifier: RollModifier = rollModifier) => {
     setIsRolling(true);
     setAttributeResult(null);
@@ -323,18 +373,18 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
       counter++;
       if (counter >= maxIterations) {
         clearInterval(interval);
+        let keptVal = 1;
+        let finalAttributeRolls: AttributeDieRoll[] = [];
         if (modifier === 'normal') {
           const finalVal = Math.floor(Math.random() * sides) + 1;
-          setAttributeResult(finalVal);
-          setAttributeRolls([{ val: finalVal, isDiscarded: false }]);
+          keptVal = finalVal;
+          finalAttributeRolls = [{ val: finalVal, isDiscarded: false }];
         } else {
           const val1 = Math.floor(Math.random() * sides) + 1;
           const val2 = Math.floor(Math.random() * sides) + 1;
-          
-          let keptVal: number;
+
           let discardedIndex: number;
           if (modifier === 'vantagem') {
-            // Vantagem: descarta o menor, mantém o maior
             if (val1 < val2) {
               discardedIndex = 0;
               keptVal = val2;
@@ -343,7 +393,6 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               keptVal = val1;
             }
           } else {
-            // Desvantagem: descarta o maior, mantém o menor
             if (val1 > val2) {
               discardedIndex = 0;
               keptVal = val2;
@@ -352,14 +401,38 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               keptVal = val1;
             }
           }
-          setAttributeResult(keptVal);
-          setAttributeRolls([
+          finalAttributeRolls = [
             { val: val1, isDiscarded: discardedIndex === 0 },
-            { val: val2, isDiscarded: discardedIndex === 1 }
-          ]);
+            { val: val2, isDiscarded: discardedIndex === 1 },
+          ];
         }
+        setAttributeResult(keptVal);
+        setAttributeRolls(finalAttributeRolls);
         setIsRolling(false);
         setLandedAnimationKey(Date.now());
+
+        if (request && request.type === 'attribute') {
+          const gmBonus = ('gmBonus' in request && request.gmBonus) || 0;
+          const numMod = latestNumericModRef.current;
+          const totalMod = gmBonus + numMod;
+          const effectiveTarget = request.value + totalMod;
+          const isSuccess = keptVal <= effectiveTarget;
+          const sumTotal = keptVal + effectiveTarget;
+          void StorageApi.addRollToBucket({
+            ...getRollerMeta(),
+            rollKind: 'attribute',
+            testTitle: request.name,
+            formula: `${modifier === 'normal' ? '1' : '2'}${die}`,
+            condition: modifier,
+            modifier: totalMod,
+            diceFaces: finalAttributeRolls.map((r) => ({ val: r.val, isDiscarded: r.isDiscarded })),
+            totalValue: sumTotal,
+            targetValue: effectiveTarget,
+            outcomeLabel: isSuccess ? `Sucesso (${keptVal} ≤ ${effectiveTarget})` : `Falha (${keptVal} > ${effectiveTarget})`,
+            outcomeTone: isSuccess ? 'emerald' : 'rose',
+            details: `Soma ${sumTotal}`,
+          });
+        }
       }
     }, 30);
   };
@@ -470,6 +543,45 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         setSkillResults(finalRolls);
         setIsRolling(false);
         setLandedAnimationKey(Date.now());
+
+        if (request && request.type !== 'attribute' && request.type !== 'damage') {
+          const attrSum = latestSelectedValueRef.current;
+          const attrInfo = latestSelectedAttrRef.current;
+          const numMod = latestNumericModRef.current;
+          const totalModifier = attrSum + numMod;
+          const diffTarget = latestDifficultyRef.current;
+          const activeDice = finalRolls.filter((d) => !d.isDiscarded);
+          const grossHits = activeDice.filter((d) => d.val + totalModifier >= diffTarget).length;
+          const baseOnes = activeDice.filter((d) => !d.isExplosion && d.val === 1).length;
+          const netSuccesses = grossHits - baseOnes;
+          const outcomeLabel =
+            netSuccesses >= 1
+              ? `${netSuccesses} Sucesso(s)`
+              : netSuccesses === 0
+              ? 'Falha (0)'
+              : netSuccesses === -1
+              ? 'Erro Crítico (-1)'
+              : `Falha Agravada (${netSuccesses})`;
+          const outcomeTone = netSuccesses >= 1 ? 'emerald' : netSuccesses === 0 ? 'slate' : 'rose';
+          void StorageApi.addRollToBucket({
+            ...getRollerMeta(),
+            rollKind: request.type,
+            testTitle: attrInfo ? `${request.name} + ${attrInfo.code}` : request.name,
+            formula: `${initialDiceCount}d10`,
+            condition: modifier,
+            modifier: totalModifier,
+            diceFaces: finalRolls.map((d) => ({
+              val: d.val,
+              isDiscarded: d.isDiscarded,
+              isExplosion: d.isExplosion,
+            })),
+            netSuccesses,
+            targetValue: diffTarget,
+            outcomeLabel,
+            outcomeTone,
+            details: `Dif ${diffTarget}`,
+          });
+        }
       }
     }, 30);
   };
@@ -512,6 +624,21 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         setDamageResults(rolls);
         setIsRolling(false);
         setLandedAnimationKey(Date.now());
+
+        if (request && request.type === 'damage') {
+          const totalDmg = rolls.reduce((acc, d) => acc + d.val, 0);
+          void StorageApi.addRollToBucket({
+            ...getRollerMeta(),
+            rollKind: 'damage',
+            testTitle: `${request.name}${request.actionName ? ` · ${request.actionName}` : ''}`,
+            formula,
+            diceFaces: rolls.map((r) => ({ val: r.val })),
+            totalValue: totalDmg,
+            outcomeLabel: `${totalDmg} Dano`,
+            outcomeTone: 'amber',
+            details: request.damageType?.toUpperCase(),
+          });
+        }
       }
     }, 30);
   };
@@ -565,28 +692,39 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     }
   }[currentTheme];
 
+  const handleBackdropDismiss = () => {
+    if (showAttributePicker && attrPickerLayer.isTopLayer()) {
+      setShowAttributePicker(false);
+      return;
+    }
+    if (mainLayer.isTopLayer()) {
+      onClose();
+    }
+  };
+
   const modalContent = (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+      style={{ zIndex: mainLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
-        onClose();
+        if (e.target === e.currentTarget) handleBackdropDismiss();
       }}
       onMouseDown={(e) => {
         e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleBackdropDismiss();
       }}
     >
       <div 
-        className={`bg-[#050508] border border-white/10 rounded-[2rem] w-full max-w-lg shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col relative transition-all duration-200 animate-in fade-in zoom-in-95 duration-200 ease-out ${
-          showAttributePicker ? 'min-h-[580px]' : ''
+        className={`bg-[#050508] border border-white/10 rounded-[2rem] w-full max-w-lg max-h-[90dvh] shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col relative transition-all duration-200 animate-in fade-in zoom-in-95 duration-200 ease-out ${
+          showAttributePicker ? 'min-h-[540px]' : ''
         }`}
         onClick={e => e.stopPropagation()}
         onMouseDown={e => e.stopPropagation()}
       >
-        {/* Pop-up Resumo dos Atributos */}
+        {/* Pop-up Resumo dos Atributos (camada superior interna) */}
         {showAttributePicker && (
-          <div className="absolute inset-0 z-40 bg-[#050508]/95 backdrop-blur-2xl p-6 flex flex-col justify-between overflow-y-auto min-h-[580px] animate-in fade-in zoom-in-95 duration-200 custom-scrollbar">
+          <div className="absolute inset-0 z-40 bg-[#050508]/95 backdrop-blur-2xl p-5 sm:p-6 flex flex-col justify-between overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-200 custom-scrollbar">
             <div className="flex flex-col gap-4">
               {/* Pop-up Header */}
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
@@ -709,7 +847,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         )}
 
         {/* Header */}
-        <div className={`px-5 py-3.5 border-b border-white/5 bg-gradient-to-r ${themeColors.bgGlow} to-transparent relative flex items-center justify-between`}>
+        <div className={`px-5 py-3.5 border-b border-white/5 bg-gradient-to-r ${themeColors.bgGlow} to-transparent relative flex items-center justify-between shrink-0`}>
           <div className="flex items-center gap-3">
             <div className={`w-9 h-9 rounded-xl border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center ${themeColors.glow}`}>
               <Dices size={18} className={themeColors.text} />
@@ -743,262 +881,375 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="p-4 sm:p-5 flex flex-col gap-4">
+        {/* Barra de Etapas: Configuração > Rolar (para Atributo e Perícia/Domínio/Personalidade/Spiritus) */}
+        {request.type !== 'damage' && (
+          <div className="px-4 sm:px-5 py-2 border-b border-white/10 bg-black/45 flex items-center gap-2 shrink-0 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setRollStage('config')}
+              className={`min-h-[34px] px-3 py-1 rounded-xl border font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                rollStage === 'config'
+                  ? `${themeColors.bgGlow} ${themeColors.border} ${themeColors.text}`
+                  : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white'
+              }`}
+            >
+              <SlidersHorizontal size={12} />
+              <span>Configuração</span>
+            </button>
+            <ChevronRight size={14} className="text-white/30 shrink-0" />
+            <button
+              type="button"
+              onClick={() => setRollStage('roll')}
+              className={`min-h-[34px] px-3 py-1 rounded-xl border font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+                rollStage === 'roll'
+                  ? `${themeColors.bgGlow} ${themeColors.border} ${themeColors.text}`
+                  : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white'
+              }`}
+            >
+              <Dices size={12} />
+              <span>Rolar</span>
+            </button>
+          </div>
+        )}
+
+        {/* Content Body (sempre rolável no mobile/desktop) */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-5 flex flex-col gap-4">
           {request.type === 'attribute' ? (
-            /* ATRIBUTO ROLL UI */
+            /* ATRIBUTO ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-3.5">
-              {/* Condição: Normal | Vantagem | Desvantagem */}
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                  Condição do Teste
-                </span>
-                <div className="grid grid-cols-3 gap-1.5 p-1 bg-black/40 border border-white/10 rounded-xl">
+              {rollStage === 'config' && (
+                <>
+                  {/* Condição: Normal | Vantagem | Desvantagem */}
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+                      Condição do Teste
+                    </span>
+                    <div className="grid grid-cols-3 gap-1.5 p-1 bg-black/40 border border-white/10 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setRollModifier('normal')}
+                        className={`min-h-[38px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          rollModifier === 'normal'
+                            ? 'bg-white/15 text-white shadow-xs'
+                            : 'text-white/50 hover:text-white hover:bg-white/5'
+                        }`}
+                      >
+                        Normal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRollModifier('vantagem')}
+                        className={`min-h-[38px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                          rollModifier === 'vantagem'
+                            ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.3)]'
+                            : 'text-white/50 hover:text-emerald-300 hover:bg-emerald-500/5'
+                        }`}
+                        title="Rola 2 dados e descarta o menor"
+                      >
+                        Vantagem
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRollModifier('desvantagem')}
+                        className={`min-h-[38px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                          rollModifier === 'desvantagem'
+                            ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                            : 'text-white/50 hover:text-rose-300 hover:bg-rose-500/5'
+                        }`}
+                        title="Rola 2 dados e descarta o maior"
+                      >
+                        Desvantagem
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Modificador Numérico */}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+                        Modificador
+                      </span>
+                      <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-lg border ${
+                        numericModifier === 0
+                          ? 'bg-white/5 border-white/10 text-white/50'
+                          : numericModifier > 0
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                            : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                      }`}>
+                        {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-7 gap-1 p-1 bg-black/40 border border-white/10 rounded-xl">
+                      {[-5, -3, -1, 0, 1, 3, 5].map((mod) => (
+                        <button
+                          key={mod}
+                          type="button"
+                          onClick={() => setNumericModifier(prev => mod === 0 ? 0 : prev + mod)}
+                          className={`min-h-[36px] py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center active:scale-95 border ${
+                            mod === 0
+                              ? 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:bg-white/15 hover:border-white/20'
+                              : mod > 0
+                                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/50 hover:text-white'
+                                : 'bg-rose-500/10 border-rose-500/25 text-rose-300 hover:bg-rose-500/25 hover:border-rose-500/50 hover:text-white'
+                          }`}
+                          title={mod === 0 ? 'Zerar modificador' : `Somar ${mod > 0 ? `+${mod}` : mod} ao modificador`}
+                        >
+                          {mod > 0 ? `+${mod}` : mod}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Dificuldade: todos os 6 dados na mesma linha */}
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+                      Dificuldade
+                    </span>
+                    <div className="grid grid-cols-6 gap-1.5">
+                      {(['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as DieType[]).map((die) => (
+                        <button
+                          key={die}
+                          type="button"
+                          disabled={isRolling}
+                          onClick={() => setSelectedDie(die)}
+                          className={`min-h-[40px] flex items-center justify-center py-2 px-1 rounded-xl border transition-all cursor-pointer ${
+                            selectedDie === die
+                              ? `${themeColors.bgGlow} ${themeColors.border} ${themeColors.text} ${themeColors.glow}`
+                              : 'bg-white/[0.02] border-white/5 text-white/60 hover:bg-white/5 hover:text-white'
+                          }`}
+                        >
+                          <span className="font-bold text-xs sm:text-sm uppercase font-mono">{die}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Resumo de Configuração */}
+                  {(() => {
+                    const gmBonus = ('gmBonus' in request && request.gmBonus) || 0;
+                    return (
+                      <div className="flex flex-col items-center justify-center py-3 px-4 bg-white/[0.015] border border-white/5 rounded-2xl gap-1.5">
+                        <div className="flex flex-wrap items-center justify-center gap-2 font-mono">
+                          <span className="text-[10px] tracking-widest uppercase text-white/55 font-semibold">
+                            {selectedDie.toUpperCase()} ·{' '}
+                            <span
+                              className={
+                                rollModifier === 'vantagem'
+                                  ? 'text-emerald-300 font-bold'
+                                  : rollModifier === 'desvantagem'
+                                  ? 'text-rose-300 font-bold'
+                                  : 'text-white/75'
+                              }
+                            >
+                              {rollModifier === 'vantagem'
+                                ? 'Vantagem'
+                                : rollModifier === 'desvantagem'
+                                ? 'Desvantagem'
+                                : 'Normal'}
+                            </span>
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                              numericModifier === 0
+                                ? 'bg-white/5 border-white/10 text-white/50'
+                                : numericModifier > 0
+                                ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+                                : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                            }`}
+                          >
+                            Mod {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
+                          </span>
+                          {gmBonus !== 0 && (
+                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                              gmBonus > 0 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-rose-500/20 border-rose-400 text-rose-300'
+                            }`}>
+                              GM {gmBonus > 0 ? `+${gmBonus}` : gmBonus}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-xs text-white/60 font-medium">
+                          Pronto para rolar {rollModifier !== 'normal' ? `2${selectedDie}` : `1${selectedDie}`}
+                        </span>
+                      </div>
+                    );
+                  })()}
+
                   <button
                     type="button"
+                    disabled={isRolling}
                     onClick={() => {
-                      setRollModifier('normal');
-                      if (attributeResult !== null) executeAttributeRoll(selectedDie, 'normal');
+                      setRollStage('roll');
+                      executeAttributeRoll(selectedDie);
                     }}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      rollModifier === 'normal'
-                        ? 'bg-white/15 text-white shadow-xs'
-                        : 'text-white/50 hover:text-white hover:bg-white/5'
-                    }`}
+                    className={`w-full min-h-[46px] py-3 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${themeColors.border} ${themeColors.bgGlow} ${themeColors.text} ${themeColors.glow} hover:brightness-125`}
                   >
-                    Normal
+                    <Dices size={15} />
+                    <span>Girar Dados</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRollModifier('vantagem');
-                      if (attributeResult !== null) executeAttributeRoll(selectedDie, 'vantagem');
-                    }}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                      rollModifier === 'vantagem'
-                        ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.3)]'
-                        : 'text-white/50 hover:text-emerald-300 hover:bg-emerald-500/5'
-                    }`}
-                    title="Rola 2 dados e descarta o menor"
-                  >
-                    Vantagem
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRollModifier('desvantagem');
-                      if (attributeResult !== null) executeAttributeRoll(selectedDie, 'desvantagem');
-                    }}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                      rollModifier === 'desvantagem'
-                        ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-                        : 'text-white/50 hover:text-rose-300 hover:bg-rose-500/5'
-                    }`}
-                    title="Rola 2 dados e descarta o maior"
-                  >
-                    Desvantagem
-                  </button>
-                </div>
-              </div>
+                </>
+              )}
 
-              {/* Modificador Numérico */}
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                    Modificador
-                  </span>
-                  <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-lg border ${
-                    numericModifier === 0
-                      ? 'bg-white/5 border-white/10 text-white/50'
-                      : numericModifier > 0
-                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                        : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
-                  }`}>
-                    {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
-                  </span>
-                </div>
-                <div className="grid grid-cols-7 gap-1 p-1 bg-black/40 border border-white/10 rounded-xl">
-                  {[-5, -3, -1, 0, 1, 3, 5].map((mod) => (
-                    <button
-                      key={mod}
-                      type="button"
-                      onClick={() => setNumericModifier(prev => mod === 0 ? 0 : prev + mod)}
-                      className={`py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center active:scale-95 border ${
-                        mod === 0
-                          ? 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:bg-white/15 hover:border-white/20'
-                          : mod > 0
-                            ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/50 hover:text-white'
-                            : 'bg-rose-500/10 border-rose-500/25 text-rose-300 hover:bg-rose-500/25 hover:border-rose-500/50 hover:text-white'
-                      }`}
-                      title={mod === 0 ? 'Zerar modificador' : `Somar ${mod > 0 ? `+${mod}` : mod} ao modificador`}
-                    >
-                      {mod > 0 ? `+${mod}` : mod}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Dificuldade: todos os 6 dados na mesma linha */}
-              <div className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                  Dificuldade
-                </span>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {(['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as DieType[]).map((die) => (
-                    <button
-                      key={die}
-                      type="button"
-                      disabled={isRolling}
-                      onClick={() => {
-                        setSelectedDie(die);
-                        if (attributeResult !== null) {
-                          executeAttributeRoll(die);
-                        }
-                      }}
-                      className={`flex items-center justify-center py-2 px-1 rounded-xl border transition-all cursor-pointer ${
-                        selectedDie === die
-                          ? `${themeColors.bgGlow} ${themeColors.border} ${themeColors.text} ${themeColors.glow}`
-                          : 'bg-white/[0.02] border-white/5 text-white/60 hover:bg-white/5 hover:text-white'
-                      }`}
-                    >
-                      <span className="font-bold text-xs sm:text-sm uppercase font-mono">{die}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Result Stage */}
-              {(() => {
+              {rollStage === 'roll' && (() => {
                 const gmBonus = ('gmBonus' in request && request.gmBonus) || 0;
                 const effectiveTarget = request.value + gmBonus + numericModifier;
                 const isSuccess = attributeResult !== null && attributeResult <= effectiveTarget;
                 const sumTotal = attributeResult !== null ? (attributeResult + request.value + gmBonus + numericModifier) : 0;
 
                 return (
-                  <div className="flex flex-col items-center justify-center py-3.5 px-4 bg-white/[0.015] border border-white/5 rounded-2xl relative overflow-hidden">
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-[10px] tracking-widest uppercase text-white/45 font-semibold">
-                        {selectedDie.toUpperCase()} {rollModifier !== 'normal' ? `· ${rollModifier === 'vantagem' ? 'Vantagem' : 'Desvantagem'}` : ''}
-                      </span>
-                      {gmBonus !== 0 && (
-                        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
-                          gmBonus > 0 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-rose-500/20 border-rose-400 text-rose-300'
-                        }`}>
-                          GM {gmBonus > 0 ? `+${gmBonus}` : gmBonus}
+                  <>
+                    <div className="flex flex-col items-center justify-center py-4 px-4 bg-white/[0.015] border border-white/5 rounded-2xl relative overflow-hidden min-h-[190px]">
+                      <div className="flex flex-wrap items-center justify-center gap-2 mb-2 font-mono">
+                        <span className="text-[10px] tracking-widest uppercase text-white/55 font-semibold">
+                          {selectedDie.toUpperCase()} ·{' '}
+                          <span
+                            className={
+                              rollModifier === 'vantagem'
+                                ? 'text-emerald-300 font-bold'
+                                : rollModifier === 'desvantagem'
+                                ? 'text-rose-300 font-bold'
+                                : 'text-white/75'
+                            }
+                          >
+                            {rollModifier === 'vantagem'
+                              ? 'Vantagem'
+                              : rollModifier === 'desvantagem'
+                              ? 'Desvantagem'
+                              : 'Normal'}
+                          </span>
                         </span>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                            numericModifier === 0
+                              ? 'bg-white/5 border-white/10 text-white/50'
+                              : numericModifier > 0
+                              ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+                              : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                          }`}
+                        >
+                          Mod {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
+                        </span>
+                        {gmBonus !== 0 && (
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                            gmBonus > 0 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-rose-500/20 border-rose-400 text-rose-300'
+                          }`}>
+                            GM {gmBonus > 0 ? `+${gmBonus}` : gmBonus}
+                          </span>
+                        )}
+                      </div>
+
+                      {attributeResult === null && !isRolling ? (
+                        <div className="flex items-center justify-center py-3 gap-3 text-center">
+                          <div className={`w-10 h-10 rounded-xl border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center shrink-0`}>
+                            <Dices size={20} className={themeColors.text} />
+                          </div>
+                          <span className="text-xs text-white/60 font-medium">
+                            Pronto para rolar {rollModifier !== 'normal' ? `2${selectedDie}` : `1${selectedDie}`}
+                          </span>
+                        </div>
+                      ) : (
+                        <>
+                          {!isRolling && attributeRolls.length > 1 && (
+                            <div className="flex items-center gap-2 mb-1.5 bg-black/30 px-2.5 py-1 rounded-xl border border-white/5">
+                              <span className="text-[10px] uppercase font-bold text-white/40">Dados:</span>
+                              {attributeRolls.map((d, i) => (
+                                <span
+                                  key={i}
+                                  className={`px-2 py-0.5 rounded-lg border text-xs font-mono font-bold ${
+                                    d.isDiscarded
+                                      ? 'line-through opacity-40 bg-rose-950/40 border-rose-500/30 text-rose-300'
+                                      : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                                  }`}
+                                >
+                                  {d.val}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          <div 
+                            key={landedAnimationKey || 'attr-res'}
+                            className={`relative flex items-center justify-center my-1 ${!isRolling && landedAnimationKey > 0 ? 'animate-shake-impact' : ''}`}
+                          >
+                            <div className={`text-5xl font-light font-mono tabular-nums tracking-tight transition-transform ${isRolling ? 'scale-110 opacity-70 blur-xs font-bold' : 'scale-100'} ${
+                              isSuccess
+                                ? 'text-emerald-400 drop-shadow-[0_0_20px_rgba(52,211,153,0.6)] font-normal' 
+                                : 'text-rose-400 drop-shadow-[0_0_20px_rgba(244,63,94,0.6)] font-normal'
+                            }`}>
+                              {attributeResult !== null ? attributeResult : '-'}
+                            </div>
+                          </div>
+
+                          {!isRolling && attributeResult !== null && (
+                            <div className="mt-1.5 flex flex-col items-center gap-1.5 animate-in zoom-in-95 duration-200 w-full max-w-sm">
+                              <div className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-1.5 flex items-center justify-center gap-1.5 font-mono tabular-nums text-xs font-bold text-white flex-wrap">
+                                <span className="text-white/80">{attributeResult}</span>
+                                <span className="text-white/40">+</span>
+                                <span className={themeColors.text}>{request.value} ({request.name})</span>
+                                {gmBonus !== 0 && (
+                                  <>
+                                    <span className="text-white/40">+</span>
+                                    <span className={gmBonus > 0 ? 'text-emerald-300' : 'text-rose-300'}>
+                                      {gmBonus > 0 ? `+${gmBonus}` : gmBonus}
+                                    </span>
+                                  </>
+                                )}
+                                {numericModifier !== 0 && (
+                                  <>
+                                    <span className="text-white/40">+</span>
+                                    <span className={numericModifier > 0 ? 'text-emerald-300' : 'text-rose-300'}>
+                                      {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
+                                    </span>
+                                  </>
+                                )}
+                                <span className="text-white/40">=</span>
+                                <span className="text-sm px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300">
+                                  {sumTotal}
+                                </span>
+                              </div>
+
+                              {isSuccess ? (
+                                <div className="flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-[11px] bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">
+                                  <CheckCircle2 size={13} />
+                                  Sucesso ({attributeResult} ≤ {effectiveTarget})
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-1.5 text-rose-400 font-bold uppercase tracking-wider text-[11px] bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/30">
+                                  <XCircle size={13} />
+                                  Falha ({attributeResult} &gt; {effectiveTarget})
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
 
-                    {attributeResult === null && !isRolling ? (
-                      <div className="flex items-center justify-center py-2 gap-3 text-center">
-                        <div className={`w-10 h-10 rounded-xl border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center shrink-0`}>
-                          <Dices size={20} className={themeColors.text} />
-                        </div>
-                        <span className="text-xs text-white/60 font-medium">
-                          Pronto para rolar {rollModifier !== 'normal' ? `2${selectedDie}` : `1${selectedDie}`}
-                        </span>
-                      </div>
-                    ) : (
-                      <>
-                        {!isRolling && attributeRolls.length > 1 && (
-                          <div className="flex items-center gap-2 mb-1.5 bg-black/30 px-2.5 py-1 rounded-xl border border-white/5">
-                            <span className="text-[10px] uppercase font-bold text-white/40">Dados:</span>
-                            {attributeRolls.map((d, i) => (
-                              <span
-                                key={i}
-                                className={`px-2 py-0.5 rounded-lg border text-xs font-mono font-bold ${
-                                  d.isDiscarded
-                                    ? 'line-through opacity-40 bg-rose-950/40 border-rose-500/30 text-rose-300'
-                                    : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                                }`}
-                              >
-                                {d.val}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={isRolling}
+                        onClick={() => setRollStage('config')}
+                        className="min-h-[44px] py-3 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/10 text-white/80 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <SlidersHorizontal size={14} />
+                        <span>Configuração</span>
+                      </button>
 
-                        <div 
-                          key={landedAnimationKey || 'attr-res'}
-                          className={`relative flex items-center justify-center my-1 ${!isRolling && landedAnimationKey > 0 ? 'animate-shake-impact' : ''}`}
-                        >
-                          <div className={`text-5xl font-light font-mono tabular-nums tracking-tight transition-transform ${isRolling ? 'scale-110 opacity-70 blur-xs font-bold' : 'scale-100'} ${
-                            isSuccess
-                              ? 'text-emerald-400 drop-shadow-[0_0_20px_rgba(52,211,153,0.6)] font-normal' 
-                              : 'text-rose-400 drop-shadow-[0_0_20px_rgba(244,63,94,0.6)] font-normal'
-                          }`}>
-                            {attributeResult !== null ? attributeResult : '-'}
-                          </div>
-                        </div>
-
-                        {!isRolling && attributeResult !== null && (
-                          <div className="mt-1.5 flex flex-col items-center gap-1.5 animate-in zoom-in-95 duration-200 w-full max-w-sm">
-                            <div className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-1.5 flex items-center justify-center gap-1.5 font-mono tabular-nums text-xs font-bold text-white flex-wrap">
-                              <span className="text-white/80">{attributeResult}</span>
-                              <span className="text-white/40">+</span>
-                              <span className={themeColors.text}>{request.value} ({request.name})</span>
-                              {gmBonus !== 0 && (
-                                <>
-                                  <span className="text-white/40">+</span>
-                                  <span className={gmBonus > 0 ? 'text-emerald-300' : 'text-rose-300'}>
-                                    {gmBonus > 0 ? `+${gmBonus}` : gmBonus}
-                                  </span>
-                                </>
-                              )}
-                              {numericModifier !== 0 && (
-                                <>
-                                  <span className="text-white/40">+</span>
-                                  <span className={numericModifier > 0 ? 'text-emerald-300' : 'text-rose-300'}>
-                                    {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
-                                  </span>
-                                </>
-                              )}
-                              <span className="text-white/40">=</span>
-                              <span className="text-sm px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300">
-                                {sumTotal}
-                              </span>
-                            </div>
-
-                            {isSuccess ? (
-                              <div className="flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-[11px] bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">
-                                <CheckCircle2 size={13} />
-                                Sucesso ({attributeResult} ≤ {effectiveTarget})
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-1.5 text-rose-400 font-bold uppercase tracking-wider text-[11px] bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/30">
-                                <XCircle size={13} />
-                                Falha ({attributeResult} &gt; {effectiveTarget})
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {/* Action Button */}
-              {(() => {
-                const numModLabel = numericModifier !== 0 ? ` [${numericModifier > 0 ? `+${numericModifier}` : numericModifier}]` : '';
-                return (
-                  <button
-                    type="button"
-                    disabled={isRolling}
-                    onClick={() => executeAttributeRoll(selectedDie)}
-                    className={`w-full py-3 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                      isRolling 
-                        ? 'opacity-50 cursor-not-allowed border-white/10 text-white/40' 
-                        : attributeResult === null
-                          ? `${themeColors.border} ${themeColors.bgGlow} ${themeColors.text} ${themeColors.glow} hover:brightness-125`
-                          : 'bg-white/5 border-white/10 hover:bg-white/10 text-white hover:border-white/20'
-                    }`}
-                  >
-                    <RotateCcw size={14} className={isRolling ? 'animate-spin' : ''} />
-                    {attributeResult === null 
-                      ? `Girar ${rollModifier !== 'normal' ? '2' : '1'}${selectedDie}${numModLabel}` 
-                      : `Rolar Novamente (${rollModifier !== 'normal' ? '2' : '1'}${selectedDie}${numModLabel})`}
-                  </button>
+                      <button
+                        type="button"
+                        disabled={isRolling}
+                        onClick={() => executeAttributeRoll(selectedDie)}
+                        className={`min-h-[44px] py-3 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                          isRolling 
+                            ? 'opacity-50 cursor-not-allowed border-white/10 text-white/40' 
+                            : `${themeColors.border} ${themeColors.bgGlow} ${themeColors.text} ${themeColors.glow} hover:brightness-125`
+                        }`}
+                      >
+                        <RotateCcw size={14} className={isRolling ? 'animate-spin' : ''} />
+                        <span>Girar Dados</span>
+                      </button>
+                    </div>
+                  </>
                 );
               })()}
             </div>
@@ -1070,7 +1321,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                 type="button"
                 disabled={isRolling}
                 onClick={() => executeDamageRoll(request.formula)}
-                className={`w-full py-4 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                className={`w-full min-h-[46px] py-3.5 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   isRolling 
                     ? 'opacity-50 cursor-not-allowed border-white/10 text-white/40' 
                     : damageResults.length === 0
@@ -1083,166 +1334,212 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               </button>
             </div>
           ) : (
-            /* PERÍCIA ROLL UI */
-            <div className="flex flex-col gap-5">
-              {/* Seletor de Condição: Normal, Vantagem (+1d, descarta menor), Desvantagem (+1d, descarta maior) */}
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                    Condição do Teste:
-                  </span>
-                  {request.type === 'skill' && request.dots === 0 && (
-                    <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 rounded-full flex items-center gap-1">
-                      <span>Perícia 0</span>
-                      <span className="text-rose-300/80 font-normal">➔ Auto Desvantagem</span>
-                    </span>
-                  )}
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 p-1 bg-black/40 border border-white/10 rounded-xl">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRollModifier('normal');
-                      if (skillResults.length > 0) executeSkillRoll(skillDiceCount, 'normal');
-                    }}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      rollModifier === 'normal'
-                        ? 'bg-white/15 text-white shadow-xs'
-                        : 'text-white/50 hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    Normal
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRollModifier('vantagem');
-                      if (skillResults.length > 0) executeSkillRoll(skillDiceCount, 'vantagem');
-                    }}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                      rollModifier === 'vantagem'
-                        ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.3)]'
-                        : 'text-white/50 hover:text-emerald-300 hover:bg-emerald-500/5'
-                    }`}
-                    title="Rola +1 dado e descarta o menor resultado"
-                  >
-                    Vantagem
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRollModifier('desvantagem');
-                      if (skillResults.length > 0) executeSkillRoll(skillDiceCount, 'desvantagem');
-                    }}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                      rollModifier === 'desvantagem'
-                        ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-                        : 'text-white/50 hover:text-rose-300 hover:bg-rose-500/5'
-                    }`}
-                    title="Rola +1 dado e descarta o maior resultado"
-                  >
-                    Desvantagem
-                  </button>
-                </div>
-              </div>
-
-              {/* Modificador Numérico: 7 botões (-5, -3, -1, 0, +1, +3, +5) com soma cumulativa */}
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                    Modificador:
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-lg border ${
-                      numericModifier === 0
-                        ? 'bg-white/5 border-white/10 text-white/50'
-                        : numericModifier > 0
-                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.2)]'
-                          : 'bg-rose-500/15 border-rose-500/30 text-rose-300 shadow-[0_0_8px_rgba(244,63,94,0.2)]'
-                    }`}>
-                      {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
-                    </span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-7 gap-1 p-1 bg-black/40 border border-white/10 rounded-xl">
-                  {[-5, -3, -1, 0, 1, 3, 5].map((mod) => (
-                    <button
-                      key={mod}
-                      type="button"
-                      onClick={() => setNumericModifier(prev => mod === 0 ? 0 : prev + mod)}
-                      className={`py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center active:scale-95 border ${
-                        mod === 0
-                          ? 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:bg-white/15 hover:border-white/20'
-                          : mod > 0
-                            ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/50 hover:text-white'
-                            : 'bg-rose-500/10 border-rose-500/25 text-rose-300 hover:bg-rose-500/25 hover:border-rose-500/50 hover:text-white'
-                      }`}
-                      title={mod === 0 ? 'Zerar modificador' : `Somar ${mod > 0 ? `+${mod}` : mod} ao modificador`}
-                    >
-                      {mod > 0 ? `+${mod}` : mod}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Quantidade de Dados Base */}
-              <div className="flex items-center justify-between bg-white/[0.02] border border-white/5 rounded-xl p-3 text-xs">
-                <div className="flex flex-col">
-                  <span className="text-white/70 font-medium">Quantidade de Dados Base:</span>
-                  {rollModifier !== 'normal' && (
-                    <span className="text-[10px] text-white/40">
-                      Total a rolar: <strong className="text-white/80">{skillDiceCount + 1}d10</strong> ({skillDiceCount}d10 + 1d10 {rollModifier === 'vantagem' ? 'Vantagem' : 'Desvantagem'})
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = Math.max(1, skillDiceCount - 1);
-                      setSkillDiceCount(next);
-                      if (skillResults.length > 0) {
-                        executeSkillRoll(next);
-                      }
-                    }}
-                    className="w-6 h-6 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 cursor-pointer"
-                  >
-                    -
-                  </button>
-                  <span className={`text-sm font-bold ${themeColors.text} px-2`}>
-                    {skillDiceCount}d10
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = skillDiceCount + 1;
-                      setSkillDiceCount(next);
-                      if (skillResults.length > 0) {
-                        executeSkillRoll(next);
-                      }
-                    }}
-                    className="w-6 h-6 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {/* Dice Grid Display */}
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                      Resultado dos dados
-                    </span>
+            /* PERÍCIA ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
+            <div className="flex flex-col gap-4">
+              {rollStage === 'config' && (
+                <>
+                  {/* Seletor de Condição: Normal, Vantagem, Desvantagem (sem auto-rolagem) */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+                        Condição do Teste:
+                      </span>
+                      {request.type === 'skill' && request.dots === 0 && (
+                        <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <span>Perícia 0</span>
+                          <span className="text-rose-300/80 font-normal">➔ Auto Desvantagem</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5 p-1 bg-black/40 border border-white/10 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setRollModifier('normal')}
+                        className={`min-h-[38px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          rollModifier === 'normal'
+                            ? 'bg-white/15 text-white shadow-xs'
+                            : 'text-white/50 hover:text-white hover:bg-white/5'
+                        }`}
+                      >
+                        Normal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRollModifier('vantagem')}
+                        className={`min-h-[38px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                          rollModifier === 'vantagem'
+                            ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.3)]'
+                            : 'text-white/50 hover:text-emerald-300 hover:bg-emerald-500/5'
+                        }`}
+                        title="Rola +1 dado e descarta o menor resultado"
+                      >
+                        Vantagem
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRollModifier('desvantagem')}
+                        className={`min-h-[38px] py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                          rollModifier === 'desvantagem'
+                            ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
+                            : 'text-white/50 hover:text-rose-300 hover:bg-rose-500/5'
+                        }`}
+                        title="Rola +1 dado e descarta o maior resultado"
+                      >
+                        Desvantagem
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Botão para Somar Atributo (Fluxo e demais atributos disponíveis no modal completo) */}
-                  <div className="flex items-center gap-1.5 sm:gap-2">
+                  {/* Modificador Numérico: 7 botões (-5, -3, -1, 0, +1, +3, +5) */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+                        Modificador:
+                      </span>
+                      <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-lg border ${
+                        numericModifier === 0
+                          ? 'bg-white/5 border-white/10 text-white/50'
+                          : numericModifier > 0
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.2)]'
+                            : 'bg-rose-500/15 border-rose-500/30 text-rose-300 shadow-[0_0_8px_rgba(244,63,94,0.2)]'
+                      }`}>
+                        {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-7 gap-1 p-1 bg-black/40 border border-white/10 rounded-xl">
+                      {[-5, -3, -1, 0, 1, 3, 5].map((mod) => (
+                        <button
+                          key={mod}
+                          type="button"
+                          onClick={() => setNumericModifier(prev => mod === 0 ? 0 : prev + mod)}
+                          className={`min-h-[36px] py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center active:scale-95 border ${
+                            mod === 0
+                              ? 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:bg-white/15 hover:border-white/20'
+                              : mod > 0
+                                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/50 hover:text-white'
+                                : 'bg-rose-500/10 border-rose-500/25 text-rose-300 hover:bg-rose-500/25 hover:border-rose-500/50 hover:text-white'
+                          }`}
+                          title={mod === 0 ? 'Zerar modificador' : `Somar ${mod > 0 ? `+${mod}` : mod} ao modificador`}
+                        >
+                          {mod > 0 ? `+${mod}` : mod}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Total a rolar (sem Quantidade de Dados Base e sem auto-rolar) */}
+                  <div className="flex items-center justify-between gap-2 bg-white/[0.02] border border-white/5 rounded-xl p-3 text-xs">
+                    <div className="text-[11px] text-white/65 font-medium min-w-0">
+                      Total a rolar:{' '}
+                      <strong className="text-white font-mono">
+                        {skillDiceCount + (rollModifier !== 'normal' ? 1 : 0)}d10
+                      </strong>
+                      {rollModifier !== 'normal' && (
+                        <span className="text-[10px] text-white/45 ml-1">
+                          ({skillDiceCount}d10 + 1d10 {rollModifier === 'vantagem' ? 'Vantagem' : 'Desvantagem'})
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSkillDiceCount(prev => Math.max(1, prev - 1))}
+                        className="w-7 h-7 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <span className={`text-sm font-bold font-mono ${themeColors.text} px-1.5`}>
+                        {skillDiceCount}d10
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSkillDiceCount(prev => prev + 1)}
+                        className="w-7 h-7 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* + ATRIBUTO & Dificuldade */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-white/[0.02] border border-white/5 rounded-xl p-3">
                     <button
                       type="button"
                       onClick={() => setShowAttributePicker(true)}
-                      className={`px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
+                      className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
+                        selectedAttribute && activeFocusStyle
+                          ? activeFocusStyle.btnActive
+                          : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/85 hover:text-white hover:border-white/20'
+                      }`}
+                      title={selectedAttribute ? `Atributo: ${selectedAttribute.name} (+${currentSelectedValue}). Clique para trocar` : 'Escolher um atributo para somar às faces'}
+                    >
+                      <Plus size={13} className={selectedAttribute && activeFocusStyle ? activeFocusStyle.plusIcon : 'text-white/70'} />
+                      <span>{selectedAttribute ? `${selectedAttribute.name} (+${currentSelectedValue})` : 'ATRIBUTO'}</span>
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] uppercase tracking-wider text-white/50 font-bold">Dif:</span>
+                      <div className="flex items-center gap-1 bg-black/40 border border-white/10 rounded-lg px-1.5 py-1">
+                        <button
+                          type="button"
+                          onClick={() => setDifficultyTarget(d => Math.max(2, d - 1))}
+                          className="w-5 h-5 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
+                        >
+                          -
+                        </button>
+                        <span className="text-xs font-mono font-bold text-amber-300 w-6 text-center">{difficultyTarget}</span>
+                        <button
+                          type="button"
+                          onClick={() => setDifficultyTarget(d => Math.min(30, d + 1))}
+                          className="w-5 h-5 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CTA Girar Dados -> vai para Etapa Rolar */}
+                  {(() => {
+                    const totalRollDice = skillDiceCount + (rollModifier !== 'normal' ? 1 : 0);
+                    const modTag = rollModifier === 'vantagem' ? ' • Vantagem' : rollModifier === 'desvantagem' ? ' • Desvantagem' : '';
+                    const numModTag = numericModifier !== 0 ? ` [${numericModifier > 0 ? `+${numericModifier}` : numericModifier}]` : '';
+                    return (
+                      <button
+                        type="button"
+                        disabled={isRolling}
+                        onClick={() => {
+                          setRollStage('roll');
+                          executeSkillRoll(skillDiceCount);
+                        }}
+                        className={`w-full min-h-[46px] py-3.5 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${themeColors.border} ${themeColors.bgGlow} ${themeColors.text} ${themeColors.glow} hover:brightness-125`}
+                      >
+                        <Dices size={15} />
+                        <span>Girar Dados ({totalRollDice}d10{modTag}{numModTag})</span>
+                      </button>
+                    );
+                  })()}
+                </>
+              )}
+
+              {rollStage === 'roll' && (
+                <>
+                  {/* Cabeçalho rápido do Resultado + + ATRIBUTO */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-col">
+                      <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+                        Resultado dos dados
+                      </span>
+                      <span className="text-[11px] font-mono text-white/60">
+                        Total a rolar: <strong className="text-white">{skillDiceCount + (rollModifier !== 'normal' ? 1 : 0)}d10</strong>
+                        {rollModifier !== 'normal' ? ` (${rollModifier === 'vantagem' ? 'Vantagem' : 'Desvantagem'})` : ''}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAttributePicker(true)}
+                      className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
                         selectedAttribute && activeFocusStyle
                           ? activeFocusStyle.btnActive
                           : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/80 hover:text-white hover:border-white/20'
@@ -1250,221 +1547,226 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                       title={selectedAttribute ? `Atributo: ${selectedAttribute.name} (+${currentSelectedValue}). Clique para trocar` : 'Escolher um atributo para somar às faces'}
                     >
                       <Plus size={13} className={selectedAttribute && activeFocusStyle ? activeFocusStyle.plusIcon : 'text-white/60'} />
-                      <span>{selectedAttribute ? `${selectedAttribute.name} (+${currentSelectedValue})` : '+ Somar'}</span>
+                      <span>{selectedAttribute ? `${selectedAttribute.name} (+${currentSelectedValue})` : 'ATRIBUTO'}</span>
                     </button>
                   </div>
-                </div>
 
-                {/* Rolled Dice Faces or Empty Waiting State */}
-                {skillResults.length === 0 && !isRolling ? (
-                  <div className="p-8 bg-white/[0.01] border border-white/5 border-dashed rounded-2xl flex flex-col items-center justify-center gap-2.5 text-center">
-                    <div className={`w-12 h-12 rounded-2xl border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center ${themeColors.text}`}>
-                      <Dices size={24} />
-                    </div>
-                    <div>
-                      <span className="text-xs font-semibold text-white/70 block">Aguardando Rolagem</span>
-                      <span className="text-[10px] text-white/40">
-                        Ajuste os dados ({skillDiceCount + (rollModifier !== 'normal' ? 1 : 0)}d10) e clique em "Girar Dados" abaixo
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div 
-                    key={landedAnimationKey || 'skill-res'}
-                    className={`p-4 bg-white/[0.01] border border-white/5 rounded-2xl max-h-48 overflow-y-auto flex flex-wrap gap-2 items-center justify-start custom-scrollbar ${!isRolling && landedAnimationKey > 0 ? 'animate-shake-impact' : ''}`}
-                  >
-                    {isRolling ? (
-                      <div className="w-full py-8 text-center text-white/40 text-xs tracking-widest uppercase animate-pulse">
-                        Rolando dados com explosão...
+                  {/* Rolled Dice Faces or Empty Waiting State */}
+                  {skillResults.length === 0 && !isRolling ? (
+                    <div className="p-8 bg-white/[0.01] border border-white/5 border-dashed rounded-2xl flex flex-col items-center justify-center gap-2.5 text-center">
+                      <div className={`w-12 h-12 rounded-2xl border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center ${themeColors.text}`}>
+                        <Dices size={24} />
                       </div>
-                    ) : skillResults.map((die, idx) => (
-                      <div
-                        key={die.id + idx}
-                        className={`relative px-3 py-2 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all ${
-                          die.isDiscarded
-                            ? 'opacity-40 border-dashed border-rose-500/50 bg-rose-950/20 text-rose-300'
-                            : die.val === 10
-                              ? 'bg-amber-500/20 border-amber-400/80 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.5)] font-bold'
-                              : die.isExplosion
-                                ? 'bg-white/10 border-white/20 text-white font-medium'
-                                : 'bg-white/[0.03] border-white/10 text-slate-300 font-light'
-                        }`}
-                      >
-                        <div className="flex items-center gap-1">
-                          <span className={`text-base ${die.isDiscarded ? 'line-through' : ''}`}>{die.val}</span>
-                          {!die.isDiscarded && die.val === 10 && (
-                            <Zap size={12} className="text-amber-400 animate-bounce" />
-                          )}
-                          {!die.isDiscarded && die.isExplosion && die.val !== 10 && (
-                            <span className="text-[8px] uppercase tracking-tighter text-white/40">+d10</span>
-                          )}
-                        </div>
-                        {die.isDiscarded && (
-                          <span className="text-[8px] uppercase tracking-tight text-rose-400 font-semibold no-underline">
-                            {rollModifier === 'vantagem' ? 'menor desc.' : 'maior desc.'}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Nova Linha: Resultado da soma de cada face separadamente + contagem de sucessos RPG Bruxo (23/11/2026) */}
-                {skillResults.length > 0 && !isRolling && (() => {
-                  const totalModifier = currentSelectedValue + numericModifier;
-                  const skillThemeStyle = focusColorStyles[currentTheme] || focusColorStyles.violet;
-                  const displayStyle = skillThemeStyle;
-                  const activeDice = skillResults.filter(die => !die.isDiscarded);
-                  const grossHits = activeDice.filter(d => (d.val + totalModifier) >= difficultyTarget).length;
-                  const baseOnes = activeDice.filter(d => !d.isExplosion && d.val === 1).length;
-                  const netSuccesses = grossHits - baseOnes;
-                  const precisionBonus =
-                    netSuccesses <= 3 ? 0 : netSuccesses === 4 ? 1 : netSuccesses === 5 ? 2 : netSuccesses === 6 ? 3 : 3 + (netSuccesses - 6);
-
-                  let labelText = '';
-                  if (selectedAttribute && numericModifier !== 0) {
-                    labelText = `Faces + ${selectedAttribute.name} (+${currentSelectedValue}) ${numericModifier > 0 ? `+ Mod (+${numericModifier})` : `- Mod (${Math.abs(numericModifier)})`} (= ${totalModifier >= 0 ? `+${totalModifier}` : totalModifier}):`;
-                  } else if (selectedAttribute) {
-                    labelText = `Faces + ${selectedAttribute.name} (+${currentSelectedValue}):`;
-                  } else if (numericModifier !== 0) {
-                    labelText = `Faces + Modificador (${numericModifier > 0 ? `+${numericModifier}` : numericModifier}):`;
-                  } else {
-                    labelText = `Faces vs Dificuldade ${difficultyTarget}:`;
-                  }
-
-                  return (
-                    <div className={`flex flex-col gap-2 p-3.5 border rounded-2xl animate-in fade-in-50 slide-in-from-top-1 duration-200 ${displayStyle.sumBox}`}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className={`text-[10px] uppercase tracking-widest font-bold flex items-center gap-1 ${displayStyle.sumTitle}`}>
-                          <Plus size={12} />
-                          {labelText}
+                      <div>
+                        <span className="text-xs font-semibold text-white/70 block">Aguardando Rolagem</span>
+                        <span className="text-[10px] text-white/40">
+                          Clique em "Girar Dados" abaixo para rolar {skillDiceCount + (rollModifier !== 'normal' ? 1 : 0)}d10
                         </span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[9px] uppercase tracking-wider text-white/45 font-bold">Dif:</span>
-                          <div className="flex items-center gap-1 bg-black/40 border border-white/10 rounded-lg px-1 py-0.5">
-                            <button
-                              type="button"
-                              onClick={() => setDifficultyTarget(d => Math.max(2, d - 1))}
-                              className="w-4 h-4 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
-                            >
-                              -
-                            </button>
-                            <span className="text-xs font-mono font-bold text-amber-300 w-5 text-center">{difficultyTarget}</span>
-                            <button
-                              type="button"
-                              onClick={() => setDifficultyTarget(d => Math.min(30, d + 1))}
-                              className="w-4 h-4 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
-                            >
-                              +
-                            </button>
-                          </div>
-                          {(selectedAttribute || numericModifier !== 0) && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedAttribute(null);
-                                setNumericModifier(0);
-                              }}
-                              className="text-[10px] text-white/40 hover:text-rose-300 transition-colors cursor-pointer px-1.5 py-0.5 rounded hover:bg-white/5"
-                              title="Remover soma e modificador"
-                            >
-                              Limpar
-                            </button>
-                          )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div 
+                      key={landedAnimationKey || 'skill-res'}
+                      className={`p-4 bg-white/[0.01] border border-white/5 rounded-2xl max-h-48 overflow-y-auto flex flex-wrap gap-2 items-center justify-start custom-scrollbar ${!isRolling && landedAnimationKey > 0 ? 'animate-shake-impact' : ''}`}
+                    >
+                      {isRolling ? (
+                        <div className="w-full py-8 text-center text-white/40 text-xs tracking-widest uppercase animate-pulse">
+                          Rolando dados com explosão...
                         </div>
-                      </div>
-
-                      <div className="p-2.5 bg-black/20 border border-white/5 rounded-xl min-h-[56px] max-h-48 overflow-y-auto flex flex-wrap gap-2 items-center justify-start custom-scrollbar">
-                        {activeDice.map((die, idx) => {
-                          const sumVal = die.val + totalModifier;
-                          const isHit = sumVal >= difficultyTarget;
-                          const isBaseError = !die.isExplosion && die.val === 1;
-                          return (
-                            <div
-                              key={`sum-${die.id}-${idx}`}
-                              className={`relative px-3 py-1.5 rounded-xl border flex flex-col items-center justify-center min-w-[48px] transition-all ${
-                                die.val === 10
-                                  ? 'bg-amber-500/20 border-amber-400/70 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
-                                  : isBaseError
-                                    ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
-                                    : isHit
-                                      ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
-                                      : displayStyle.dieCard
-                              }`}
-                            >
-                              <span className="text-base font-bold leading-tight">
-                                {sumVal}
-                              </span>
-                              <span className={`text-[8px] font-mono leading-none mt-0.5 ${die.val === 10 ? 'text-amber-200/60' : displayStyle.dieSubtext}`}>
-                                {die.val}{totalModifier !== 0 ? (totalModifier > 0 ? `+${totalModifier}` : `${totalModifier}`) : ''}
-                                {isBaseError ? ' ✖' : isHit ? ' ✓' : ''}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Resumo de Sucessos Líquidos (RPG Bruxo 23/11/2026) */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono">
-                        <div className="flex items-center gap-2">
-                          <span className={`px-2.5 py-0.5 rounded-lg border font-bold ${
-                            netSuccesses >= 1
-                              ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                              : netSuccesses === 0
-                                ? 'bg-slate-500/20 border-white/15 text-slate-300'
-                                : 'bg-rose-500/20 border-rose-500/40 text-rose-300'
-                          }`}>
-                            {netSuccesses >= 1
-                              ? `${netSuccesses} Sucesso(s)`
-                              : netSuccesses === 0
-                                ? 'Falha Normal (0)'
-                                : netSuccesses === -1
-                                  ? 'Erro Crítico (-1)'
-                                  : `Falha Agravada (${netSuccesses})`}
-                          </span>
-                          {baseOnes > 0 && (
-                            <span className="text-[10px] text-rose-300/80">
-                              ({grossHits} acerto{grossHits === 1 ? '' : 's'} − {baseOnes} erro{baseOnes === 1 ? '' : 's'} base)
+                      ) : skillResults.map((die, idx) => (
+                        <div
+                          key={die.id + idx}
+                          className={`relative px-3 py-2 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all ${
+                            die.isDiscarded
+                              ? 'opacity-40 border-dashed border-rose-500/50 bg-rose-950/20 text-rose-300'
+                              : die.val === 10
+                                ? 'bg-amber-500/20 border-amber-400/80 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.5)] font-bold'
+                                : die.isExplosion
+                                  ? 'bg-white/10 border-white/20 text-white font-medium'
+                                  : 'bg-white/[0.03] border-white/10 text-slate-300 font-light'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1">
+                            <span className={`text-base ${die.isDiscarded ? 'line-through' : ''}`}>{die.val}</span>
+                            {!die.isDiscarded && die.val === 10 && (
+                              <Zap size={12} className="text-amber-400 animate-bounce" />
+                            )}
+                            {!die.isDiscarded && die.isExplosion && die.val !== 10 && (
+                              <span className="text-[8px] uppercase tracking-tighter text-white/40">+d10</span>
+                            )}
+                          </div>
+                          {die.isDiscarded && (
+                            <span className="text-[8px] uppercase tracking-tight text-rose-400 font-semibold no-underline">
+                              {rollModifier === 'vantagem' ? 'menor desc.' : 'maior desc.'}
                             </span>
                           )}
                         </div>
-                        {precisionBonus > 0 && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
-                            Precisão +{precisionBonus}
-                          </span>
-                        )}
-                      </div>
+                      ))}
                     </div>
-                  );
-                })()}
+                  )}
 
-              </div>
+                  {/* Nova Linha: Resultado da soma de cada face separadamente + contagem de sucessos */}
+                  {skillResults.length > 0 && !isRolling && (() => {
+                    const totalModifier = currentSelectedValue + numericModifier;
+                    const skillThemeStyle = focusColorStyles[currentTheme] || focusColorStyles.violet;
+                    const displayStyle = skillThemeStyle;
+                    const activeDice = skillResults.filter(die => !die.isDiscarded);
+                    const grossHits = activeDice.filter(d => (d.val + totalModifier) >= difficultyTarget).length;
+                    const baseOnes = activeDice.filter(d => !d.isExplosion && d.val === 1).length;
+                    const netSuccesses = grossHits - baseOnes;
+                    const precisionBonus =
+                      netSuccesses <= 3 ? 0 : netSuccesses === 4 ? 1 : netSuccesses === 5 ? 2 : netSuccesses === 6 ? 3 : 3 + (netSuccesses - 6);
 
-              {/* Roll button */}
-              {(() => {
-                const totalRollDice = skillDiceCount + (rollModifier !== 'normal' ? 1 : 0);
-                const modTag = rollModifier === 'vantagem' ? ' • Vantagem' : rollModifier === 'desvantagem' ? ' • Desvantagem' : '';
-                const numModTag = numericModifier !== 0 ? ` [${numericModifier > 0 ? `+${numericModifier}` : numericModifier}]` : '';
-                return (
-                  <button
-                    type="button"
-                    disabled={isRolling}
-                    onClick={() => executeSkillRoll(skillDiceCount)}
-                    className={`w-full py-4 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                      isRolling 
-                        ? 'opacity-50 cursor-not-allowed border-white/10 text-white/40' 
-                        : skillResults.length === 0
-                          ? `${themeColors.border} ${themeColors.bgGlow} ${themeColors.text} ${themeColors.glow} hover:brightness-125`
-                          : 'bg-white/5 border-white/10 hover:bg-white/10 text-white hover:border-white/20'
-                    }`}
-                  >
-                    <RotateCcw size={15} className={isRolling ? 'animate-spin' : ''} />
-                    {skillResults.length === 0 
-                      ? `Girar Dados (${totalRollDice}d10${modTag}${numModTag})` 
-                      : `Rolar Novamente (${totalRollDice}d10${modTag}${numModTag})`}
-                  </button>
-                );
-              })()}
+                    let labelText = '';
+                    if (selectedAttribute && numericModifier !== 0) {
+                      labelText = `Faces + ${selectedAttribute.name} (+${currentSelectedValue}) ${numericModifier > 0 ? `+ Mod (+${numericModifier})` : `- Mod (${Math.abs(numericModifier)})`} (= ${totalModifier >= 0 ? `+${totalModifier}` : totalModifier}):`;
+                    } else if (selectedAttribute) {
+                      labelText = `Faces + ${selectedAttribute.name} (+${currentSelectedValue}):`;
+                    } else if (numericModifier !== 0) {
+                      labelText = `Faces + Modificador (${numericModifier > 0 ? `+${numericModifier}` : numericModifier}):`;
+                    } else {
+                      labelText = `Faces vs Dificuldade ${difficultyTarget}:`;
+                    }
+
+                    return (
+                      <div className={`flex flex-col gap-2 p-3.5 border rounded-2xl animate-in fade-in-50 slide-in-from-top-1 duration-200 ${displayStyle.sumBox}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className={`text-[10px] uppercase tracking-widest font-bold flex items-center gap-1 ${displayStyle.sumTitle}`}>
+                            <Plus size={12} />
+                            {labelText}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[9px] uppercase tracking-wider text-white/45 font-bold">Dif:</span>
+                            <div className="flex items-center gap-1 bg-black/40 border border-white/10 rounded-lg px-1 py-0.5">
+                              <button
+                                type="button"
+                                onClick={() => setDifficultyTarget(d => Math.max(2, d - 1))}
+                                className="w-5 h-5 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
+                              >
+                                -
+                              </button>
+                              <span className="text-xs font-mono font-bold text-amber-300 w-5 text-center">{difficultyTarget}</span>
+                              <button
+                                type="button"
+                                onClick={() => setDifficultyTarget(d => Math.min(30, d + 1))}
+                                className="w-5 h-5 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
+                              >
+                                +
+                              </button>
+                            </div>
+                            {(selectedAttribute || numericModifier !== 0) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedAttribute(null);
+                                  setNumericModifier(0);
+                                }}
+                                className="text-[10px] text-white/40 hover:text-rose-300 transition-colors cursor-pointer px-1.5 py-0.5 rounded hover:bg-white/5"
+                                title="Remover soma e modificador"
+                              >
+                                Limpar
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="p-2.5 bg-black/20 border border-white/5 rounded-xl min-h-[56px] max-h-48 overflow-y-auto flex flex-wrap gap-2 items-center justify-start custom-scrollbar">
+                          {activeDice.map((die, idx) => {
+                            const sumVal = die.val + totalModifier;
+                            const isHit = sumVal >= difficultyTarget;
+                            const isBaseError = !die.isExplosion && die.val === 1;
+                            return (
+                              <div
+                                key={`sum-${die.id}-${idx}`}
+                                className={`relative px-3 py-1.5 rounded-xl border flex flex-col items-center justify-center min-w-[48px] transition-all ${
+                                  die.val === 10
+                                    ? 'bg-amber-500/20 border-amber-400/70 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
+                                    : isBaseError
+                                      ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+                                      : isHit
+                                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
+                                        : displayStyle.dieCard
+                                }`}
+                              >
+                                <span className="text-base font-bold leading-tight">
+                                  {sumVal}
+                                </span>
+                                <span className={`text-[8px] font-mono leading-none mt-0.5 ${die.val === 10 ? 'text-amber-200/60' : displayStyle.dieSubtext}`}>
+                                  {die.val}{totalModifier !== 0 ? (totalModifier > 0 ? `+${totalModifier}` : `${totalModifier}`) : ''}
+                                  {isBaseError ? ' ✖' : isHit ? ' ✓' : ''}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Resumo de Sucessos Líquidos */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono">
+                          <div className="flex items-center gap-2">
+                            <span className={`px-2.5 py-0.5 rounded-lg border font-bold ${
+                              netSuccesses >= 1
+                                ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                                : netSuccesses === 0
+                                  ? 'bg-slate-500/20 border-white/15 text-slate-300'
+                                  : 'bg-rose-500/20 border-rose-500/40 text-rose-300'
+                            }`}>
+                              {netSuccesses >= 1
+                                ? `${netSuccesses} Sucesso(s)`
+                                : netSuccesses === 0
+                                  ? 'Falha Normal (0)'
+                                  : netSuccesses === -1
+                                    ? 'Erro Crítico (-1)'
+                                    : `Falha Agravada (${netSuccesses})`}
+                            </span>
+                            {baseOnes > 0 && (
+                              <span className="text-[10px] text-rose-300/80">
+                                ({grossHits} acerto{grossHits === 1 ? '' : 's'} − {baseOnes} erro{baseOnes === 1 ? '' : 's'} base)
+                              </span>
+                            )}
+                          </div>
+                          {precisionBonus > 0 && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
+                              Precisão +{precisionBonus}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Botões de Ação Etapa Rolar */}
+                  {(() => {
+                    const totalRollDice = skillDiceCount + (rollModifier !== 'normal' ? 1 : 0);
+                    return (
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          disabled={isRolling}
+                          onClick={() => setRollStage('config')}
+                          className="min-h-[44px] py-3 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/10 text-white/80 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <SlidersHorizontal size={14} />
+                          <span>Configuração</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isRolling}
+                          onClick={() => executeSkillRoll(skillDiceCount)}
+                          className={`min-h-[44px] py-3 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                            isRolling 
+                              ? 'opacity-50 cursor-not-allowed border-white/10 text-white/40' 
+                              : `${themeColors.border} ${themeColors.bgGlow} ${themeColors.text} ${themeColors.glow} hover:brightness-125`
+                          }`}
+                        >
+                          <RotateCcw size={14} className={isRolling ? 'animate-spin' : ''} />
+                          <span>{skillResults.length === 0 ? `Girar (${totalRollDice}d10)` : `Rolar (${totalRollDice}d10)`}</span>
+                        </button>
+                      </div>
+                    );
+                  })()}
+                </>
+              )}
             </div>
           )}
         </div>

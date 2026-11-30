@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dices, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { parseDamageFormula, stepFormulaDie, stepFormulaFlat, stepReachString } from '../../utils/itemPaBuilder';
 import { CosmicSlider } from '../ui/CosmicControls';
 
@@ -13,7 +13,8 @@ export const DamageTypeSwitch: React.FC<{
   value: string;
   onChange: (nextType: 'cor' | 'per' | 'esm') => void;
   ariaLabel?: string;
-}> = ({ value, onChange, ariaLabel = 'Tipo de dano' }) => {
+  onHoverChange?: (fullName: string | null) => void;
+}> = ({ value, onChange, ariaLabel = 'Tipo de dano', onHoverChange }) => {
   const normalized = (value || 'cor').toLowerCase().slice(0, 3);
   return (
     <div
@@ -27,14 +28,21 @@ export const DamageTypeSwitch: React.FC<{
           <button
             key={opt.value}
             type="button"
-            onClick={() => onChange(opt.value)}
-            className={`min-h-[34px] px-1.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap truncate ${
+            title={opt.label}
+            aria-pressed={isActive}
+            onClick={() => {
+              onChange(opt.value);
+              onHoverChange?.(opt.label);
+            }}
+            onMouseEnter={() => onHoverChange?.(opt.label)}
+            onMouseLeave={() => onHoverChange?.(null)}
+            className={`min-h-[34px] px-1.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap truncate ${
               isActive
                 ? 'bg-amber-500/25 border border-amber-400/60 text-amber-200 shadow-sm'
                 : 'border border-transparent text-white/55 hover:text-white hover:bg-white/[0.04]'
             }`}
           >
-            {opt.label}
+            {opt.value.toUpperCase()}
           </button>
         );
       })}
@@ -72,6 +80,11 @@ const WeaponAttackColumn: React.FC<AttackColumnProps> = ({
   onOpenDiceGrowth,
 }) => {
   const parsed = parseDamageFormula(damage);
+  const [hoveredDamageTypeLabel, setHoveredDamageTypeLabel] = React.useState<string | null>(null);
+  const activeDamageTypeLabel =
+    DAMAGE_TYPE_OPTIONS.find((opt) => opt.value === (damageType || 'cor').toLowerCase().slice(0, 3))
+      ?.label || 'Cortante';
+  const displayedDamageTypeLabel = hoveredDamageTypeLabel || activeDamageTypeLabel;
 
   return (
     <div className={`p-3 rounded-xl border flex flex-col gap-2.5 ${containerClass}`}>
@@ -100,10 +113,9 @@ const WeaponAttackColumn: React.FC<AttackColumnProps> = ({
             <button
               type="button"
               onClick={onOpenDiceGrowth}
-              className="flex-1 min-h-[28px] px-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 font-mono font-bold text-amber-200 text-xs flex items-center justify-center gap-1 cursor-pointer transition-colors"
-              title="Abrir tabela de Crescimento de Dado"
+              className="flex-1 min-h-[28px] px-1 rounded-lg bg-transparent border border-transparent hover:bg-white/10 font-mono font-bold text-amber-300 hover:text-amber-200 text-xs flex items-center justify-center cursor-pointer transition-colors"
+              title="Abrir Crescimento de Dado"
             >
-              <Dices size={11} className="text-amber-300 shrink-0" />
               <span className="truncate">{parsed.dieLabel}</span>
             </button>
             <button
@@ -116,7 +128,7 @@ const WeaponAttackColumn: React.FC<AttackColumnProps> = ({
             </button>
           </div>
           <span className="text-[9px] text-white/50 uppercase font-semibold leading-none">
-            Dano (Toque p/ Cresc.)
+            Dano
           </span>
         </div>
 
@@ -207,12 +219,18 @@ const WeaponAttackColumn: React.FC<AttackColumnProps> = ({
 
       {/* Switch de 3 Tipos de Dano abaixo da seção */}
       <div className="flex flex-col gap-1 pt-1">
-        <span className="text-[9px] text-white/50 uppercase font-semibold px-0.5">
-          Tipo de Dano · {title}
-        </span>
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <span className="text-[9px] text-white/50 uppercase font-semibold">
+            Tipo de Dano
+          </span>
+          <span className="text-[10px] font-semibold text-amber-200/85">
+            {displayedDamageTypeLabel}
+          </span>
+        </div>
         <DamageTypeSwitch
           value={damageType}
           onChange={onChangeType}
+          onHoverChange={setHoveredDamageTypeLabel}
           ariaLabel={`Tipo de dano para ${title}`}
         />
       </div>
@@ -280,9 +298,6 @@ export const WeaponCombatEditor: React.FC<WeaponCombatEditorProps> = ({
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
           Atributos de Combate da Arma
-        </span>
-        <span className="text-[10px] text-white/45 font-mono">
-          Toque no dado p/ Crescimento
         </span>
       </div>
 

@@ -53,6 +53,16 @@ Este documento registra os critérios de auditoria técnica, unificação de reg
   - `diceGrowth.ts` implementa os 100 níveis não-lineares de crescimento de dados e `arsenalCatalogV2.ts` alimenta o catálogo expandido em `InventoryManager` com abas reais, `Local de Uso`, `Todos`/`Padrão`, `WeaponCombatEditor`, `DiceGrowthModal`, duplo-clique para equipar e segurar para editar.
   - `BattleTrackerEnvironment` + `PlayerSummaryBox` + `PlayerWeaponsBox` posicionam `Desfazer` junto ao bloco de AP manual e oferecem configuração persistente do `Kit de Perícias` para ataques com qualquer perícia da ficha.
 
+### 8. Balde de Rolagem por Fichas, Camadas de Modal, Catálogo de Armas & Faixas de Dado
+- **Verificações**:
+  - `arsenalCatalogV2.ts` inclui todos os equipamentos do CSV referencial (`TOTAL_ARSENAL_PRESET_COUNT >= 330`) e as 53 linhas da aba `Materiais Extras` (`ARSENAL_V2_MATERIALS_EXTRAS`) com `paCost` numérico, agrupados por `Material`, `Aprimoramento` e `Encantamento` e ordenados por custo de PA.
+  - `InventoryManager` exibe botões e modal de **"Catálogo de Armas"** (`showWeaponsCatalog`) sem exibir contagens numéricas de modelos na UI, utiliza títulos `"Novo Item"` / `"Editar Item"`, abas `BASE`, `STATS`, `PA`, `EXTRAS` sem borda interna redundante, `<Modal>` centralizado para `showCategoryPicker` e seletores ON/OFF em tags (sem `+`) para extras e propriedades utilitárias.
+  - `WeaponCombatEditor` exibe exclusivamente `"Tipo de Dano"` com interruptores compactos `COR` / `PER` / `ESM` revelando o nome completo ao passar o mouse ou clicar, além de seletor oculto sem borda. `ItemCustomValuesEditor` omite o parágrafo explicativo verboso.
+  - `DiceGrowthModal` apresenta os 100 níveis em grade clara dividida por faixas (`1–20`, `21–40`, `41–60`, `61–80`, `81–100`), busca rápida, navegação `-1`/`+1` e combinações equivalentes.
+  - `DiceRollerModal` opera em 2 etapas (`Configuração > Rolar`) com corpo rolável (`overflow-y-auto`), botão `+ ATRIBUTO`, resumo `Total a rolar:`, zero auto-rolagem ao trocar Vantagem/Desvantagem e botão `"Girar Dados"`.
+  - `modalStack.ts` (`useModalLayer`) controla a pilha de modais em `Modal.tsx`, `ConfirmModal.tsx`, `DiceRollerModal.tsx` e portais do `InventoryManager.tsx`, fechando apenas a camada superior ao clicar fora ou pressionar `Escape`.
+  - **Balde de Rolagem** (`RollBucketModal`, `/api/rolls`, `/api/rolls-config`, `realtimeSync`, `storageApi`, `BottomNav`, `BattleTrackerEnvironment` e `App`) funciona como lista simples sem botão de limpar, filtrada exclusivamente por tags liga/desliga das fichas da mesa e com controle de visibilidade pelo Mestre (`isGmView`).
+
 ---
 
 ## Execução Automatizada

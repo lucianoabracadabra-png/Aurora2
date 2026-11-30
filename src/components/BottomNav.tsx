@@ -18,6 +18,7 @@ import {
   Shield,
   RefreshCw,
   LogOut,
+  Dices,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -253,6 +254,8 @@ export interface BottomNavProps {
   onToggleAurora: () => void;
   isGmView: boolean;
   onToggleGmView: () => void;
+  rollsCount?: number;
+  onOpenRollBucket?: () => void;
 }
 
 const PROFILE_STEP_THEMES = [
@@ -463,6 +466,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onToggleAurora,
   isGmView,
   onToggleGmView,
+  rollsCount = 0,
+  onOpenRollBucket,
 }) => {
   const [isMainMenuOpen, setIsMainMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -760,6 +765,27 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 <Sparkles size={14} className="text-fuchsia-300 shrink-0" />
                 <span>Aurora IA</span>
               </button>
+
+              {onOpenRollBucket && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMainMenuOpen(false);
+                    onOpenRollBucket();
+                  }}
+                  className="col-span-2 min-h-[44px] px-3 rounded-2xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
+                >
+                  <span className="flex items-center gap-2">
+                    <Dices size={14} className="text-amber-300 shrink-0" />
+                    <span>Balde de Rolagem</span>
+                  </span>
+                  {rollsCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 font-mono text-[10px] font-bold tabular-nums">
+                      {rollsCount}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>

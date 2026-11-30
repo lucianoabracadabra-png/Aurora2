@@ -73,6 +73,8 @@ interface BattleTrackerEnvironmentProps {
   onUpdateCharacterHealth?: (health: BodyHealth) => void;
   loggedUsername?: string;
   currentRole?: 'gamemaster' | 'player' | 'guest';
+  onOpenRollBucket?: () => void;
+  rollsCount?: number;
 }
 
 const STORAGE_KEY = 'arcana_battle_tracker_state';
@@ -123,6 +125,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   activeCharacterData,
   onUpdateCharacterHealth,
   loggedUsername,
+  onOpenRollBucket,
+  rollsCount = 0,
 }) => {
   const [state, setState] = useState<LocalBattleState>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -718,27 +722,60 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const handleGmRollNpcInitiatives = () => {
-    setState((prev) => {
-      const completed = new Set(prev.initiativePrompt?.completedEntityIds || []);
-      const nextEntities = prev.entities.map((entity) => {
-        if (entity.type === 'player') return entity;
-        const roll = rollInitiativeCheck({
-          agility: 2,
-          expression: 2,
-          reasoning: 2,
-          alertness: 2,
-        });
-        completed.add(entity.id);
-        return { ...entity, initiative: roll.totalInitiative };
-      });
+    const rolledEntries: Array<{ entity: CombatEntity; roll: InitiativeRollResult }> = [];
+    const completed = new Set(state.initiativePrompt?.completedEntityIds || []);
 
-      return {
-        ...prev,
-        entities: nextEntities,
-        initiativePrompt: prev.initiativePrompt
-          ? { ...prev.initiativePrompt, completedEntityIds: Array.from(completed) }
-          : prev.initiativePrompt,
-      };
+    state.entities.forEach((entity) => {
+      if (entity.type === 'player') return;
+      const roll = rollInitiativeCheck({
+        agility: 2,
+        expression: 2,
+        reasoning: 2,
+        alertness: 2,
+      });
+      completed.add(entity.id);
+      rolledEntries.push({ entity, roll });
+    });
+
+    const rollMap = new Map(rolledEntries.map((r) => [r.entity.id, r.roll.totalInitiative]));
+
+    setState((prev) => ({
+      ...prev,
+      entities: prev.entities.map((entity) =>
+        rollMap.has(entity.id)
+          ? { ...entity, initiative: rollMap.get(entity.id)! }
+          : entity
+      ),
+      initiativePrompt: prev.initiativePrompt
+        ? { ...prev.initiativePrompt, completedEntityIds: Array.from(completed) }
+        : prev.initiativePrompt,
+    }));
+
+    rolledEntries.forEach(({ entity, roll }) => {
+      void StorageApi.addRollToBucket({
+        rollerName: entity.name,
+        rollerUsername: loggedUsername,
+        rollerColor: entity.color || '#f59e0b',
+        isGm: true,
+        rollKind: 'initiative',
+        testTitle: 'Iniciativa (NPC)',
+        formula: `Base ${roll.baseInit} + ${roll.initialCount}d10`,
+        condition:
+          roll.advantageDice > 0
+            ? 'vantagem'
+            : roll.advantageDice < 0
+            ? 'desvantagem'
+            : 'normal',
+        diceFaces: [
+          ...roll.baseDice.map((d) => ({ val: d.val, isDiscarded: d.discarded })),
+          ...roll.explosionRolls.map((val) => ({ val, isExplosion: true })),
+        ],
+        totalValue: roll.totalInitiative,
+        netSuccesses: roll.netSuccesses,
+        outcomeLabel: `Init ${roll.totalInitiative}`,
+        outcomeTone: 'amber',
+        details: `${roll.netSuccesses} suc.`,
+      });
     });
   };
 
@@ -793,6 +830,31 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       };
     });
     setSelectedEntityId(targetId);
+
+    void StorageApi.addRollToBucket({
+      rollerName: characterName || loggedUsername || 'Personagem',
+      rollerUsername: loggedUsername,
+      rollerColor: playerEntity?.color || '#a855f7',
+      isGm: isGmView,
+      rollKind: 'initiative',
+      testTitle: 'Iniciativa',
+      formula: `Base ${result.baseInit} + ${result.initialCount}d10`,
+      condition:
+        result.advantageDice > 0
+          ? 'vantagem'
+          : result.advantageDice < 0
+          ? 'desvantagem'
+          : 'normal',
+      diceFaces: [
+        ...result.baseDice.map((d) => ({ val: d.val, isDiscarded: d.discarded })),
+        ...result.explosionRolls.map((val) => ({ val, isExplosion: true })),
+      ],
+      totalValue: result.totalInitiative,
+      netSuccesses: result.netSuccesses,
+      outcomeLabel: `Init ${result.totalInitiative}`,
+      outcomeTone: 'amber',
+      details: `Vel ${result.velocidade} · ${result.netSuccesses} suc.`,
+    });
   };
 
   const handleWeaponAttackAndRoll = (
@@ -841,6 +903,39 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     });
 
     advanceEntityAction(targetEntity.id, Math.max(1, apCost), { resetDefenseChain: true });
+
+    void StorageApi.addRollToBucket({
+      rollerName: targetEntity.name,
+      rollerUsername: loggedUsername,
+      rollerColor: targetEntity.color || '#a855f7',
+      isGm: targetEntity.type !== 'player' || isGmView,
+      rollKind: 'attack',
+      testTitle: `${weaponName} (${mode})`,
+      formula: `${chosenSkill.label} + ${chosenAttr.label}${damageFormula ? ` · ${damageFormula}` : ''}`,
+      condition:
+        check.advantageDice > 0
+          ? 'vantagem'
+          : check.advantageDice < 0
+          ? 'desvantagem'
+          : 'normal',
+      modifier: chosenAttr.value,
+      targetValue: attackDifficulty,
+      diceFaces: [
+        ...check.baseDice.map((d) => ({ val: d.raw, isDiscarded: d.discarded })),
+        ...check.explosionDice.map((d) => ({ val: d.raw, isExplosion: true })),
+      ],
+      totalValue: dmgRoll && dmgRoll.ok ? dmgRoll.total : check.netSuccesses,
+      netSuccesses: check.netSuccesses,
+      outcomeLabel:
+        dmgRoll && dmgRoll.ok
+          ? `${check.outcomeLabel} · Dano ${dmgRoll.total}`
+          : check.outcomeLabel,
+      outcomeTone: check.netSuccesses > 0 ? 'emerald' : check.netSuccesses < 0 ? 'rose' : 'slate',
+      details:
+        dmgRoll && dmgRoll.ok
+          ? `Dano [${dmgRoll.rolls.join(', ')}]${dmgRoll.spacedModifierStr} · Prec ${check.totalPrecision} · ${apCost} AP`
+          : `Prec ${check.totalPrecision} · ${apCost} AP`,
+    });
   };
 
   const updateCombatantHealth = (
@@ -1083,15 +1178,34 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsMiniSheetOpen(true)}
-          className="min-h-[38px] px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          title="Abrir mini ficha do personagem"
-        >
-          <FileText size={13} className="text-violet-300" />
-          <span>Resumo da Ficha</span>
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {onOpenRollBucket && (
+            <button
+              type="button"
+              onClick={onOpenRollBucket}
+              className="min-h-[44px] px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="Abrir Balde de Rolagem da mesa"
+            >
+              <Dices size={14} className="text-amber-300" />
+              <span>Balde</span>
+              {rollsCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-500/30 text-amber-100 font-mono text-[10px] font-bold tabular-nums">
+                  {rollsCount}
+                </span>
+              )}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsMiniSheetOpen(true)}
+            className="min-h-[44px] px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            title="Abrir mini ficha do personagem"
+          >
+            <FileText size={13} className="text-violet-300" />
+            <span>Resumo da Ficha</span>
+          </button>
+        </div>
       </div>
 
       {/* Main 2-Column Tactical Grid */}

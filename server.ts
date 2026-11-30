@@ -21,6 +21,7 @@ const DATA_DIR = path.resolve(__dirname, 'data');
 const CHARACTERS_DIR = path.resolve(DATA_DIR, 'characters');
 const GM_FILE = path.resolve(DATA_DIR, 'gamemaster.json');
 const BATTLE_FILE = path.resolve(DATA_DIR, 'battle_tracker.json');
+const ROLL_BUCKET_FILE = path.resolve(DATA_DIR, 'roll_bucket.json');
 
 // Ensure data directories exist
 if (!fs.existsSync(DATA_DIR)) {
@@ -790,6 +791,97 @@ async function startServer() {
       return res.json({ success: true, battle: updatedBattle });
     } catch (err: any) {
       return res.status(500).json({ success: false, error: 'Erro ao salvar Battle Tracker: ' + err.message });
+    }
+  });
+
+  // 11b. Shared Roll Bucket ("Balde de Rolagem") Endpoints
+  const ROLL_BUCKET_CONFIG_FILE = path.join(path.dirname(ROLL_BUCKET_FILE), 'roll_bucket_config.json');
+
+  const readRollBucketFile = (): any[] => {
+    try {
+      if (!fs.existsSync(ROLL_BUCKET_FILE)) {
+        fs.writeFileSync(ROLL_BUCKET_FILE, '[]', 'utf-8');
+        return [];
+      }
+      const parsed = JSON.parse(fs.readFileSync(ROLL_BUCKET_FILE, 'utf-8'));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const readRollBucketConfig = (): { visibleSheetKeys: string[] | null } => {
+    try {
+      if (!fs.existsSync(ROLL_BUCKET_CONFIG_FILE)) {
+        return { visibleSheetKeys: null };
+      }
+      const parsed = JSON.parse(fs.readFileSync(ROLL_BUCKET_CONFIG_FILE, 'utf-8'));
+      if (parsed && (parsed.visibleSheetKeys === null || Array.isArray(parsed.visibleSheetKeys))) {
+        return {
+          visibleSheetKeys: Array.isArray(parsed.visibleSheetKeys)
+            ? parsed.visibleSheetKeys.map((k: any) => String(k).toLowerCase().trim()).filter(Boolean)
+            : null,
+        };
+      }
+      return { visibleSheetKeys: null };
+    } catch {
+      return { visibleSheetKeys: null };
+    }
+  };
+
+  app.get('/api/rolls', (_req, res) => {
+    try {
+      const rolls = readRollBucketFile();
+      return res.json({ success: true, rolls });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Erro ao carregar balde de rolagem: ' + err.message });
+    }
+  });
+
+  app.post('/api/rolls', (req, res) => {
+    try {
+      const entry = req.body;
+      if (!entry || typeof entry !== 'object' || !entry.testTitle) {
+        return res.status(400).json({ success: false, error: 'Entrada de rolagem inválida.' });
+      }
+      const current = readRollBucketFile();
+      const id = String(entry.id || `roll_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+      const normalizedEntry = {
+        ...entry,
+        id,
+        createdAt: entry.createdAt || new Date().toISOString(),
+      };
+      const next = [normalizedEntry, ...current.filter((r: any) => r?.id !== id)].slice(0, 80);
+      fs.writeFileSync(ROLL_BUCKET_FILE, JSON.stringify(next, null, 2), 'utf-8');
+      return res.json({ success: true, entry: normalizedEntry, rolls: next });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Erro ao registrar rolagem: ' + err.message });
+    }
+  });
+
+  app.get('/api/rolls-config', (_req, res) => {
+    try {
+      const config = readRollBucketConfig();
+      return res.json({ success: true, ...config });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Erro ao carregar configuração do balde: ' + err.message });
+    }
+  });
+
+  app.put('/api/rolls-config', (req, res) => {
+    try {
+      const raw = req.body?.visibleSheetKeys;
+      const visibleSheetKeys =
+        raw === null || raw === undefined
+          ? null
+          : Array.isArray(raw)
+          ? raw.map((k: any) => String(k).toLowerCase().trim()).filter(Boolean)
+          : null;
+      const payload = { visibleSheetKeys, updatedAt: new Date().toISOString() };
+      fs.writeFileSync(ROLL_BUCKET_CONFIG_FILE, JSON.stringify(payload, null, 2), 'utf-8');
+      return res.json({ success: true, visibleSheetKeys });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Erro ao salvar configuração do balde: ' + err.message });
     }
   });
 

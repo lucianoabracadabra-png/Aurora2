@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Trash2, AlertTriangle, X } from 'lucide-react';
+import { useModalLayer } from '../../utils/modalStack';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -25,17 +26,19 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelLabel = 'Cancelar',
   tone = 'danger',
 }) => {
+  const { zIndex, isTopLayer } = useModalLayer(isOpen, 95);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && isTopLayer()) {
         e.stopPropagation();
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isTopLayer]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
@@ -44,9 +47,12 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   return createPortal(
     <div
       className="fixed inset-0 z-[95] flex items-center justify-center p-4 overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+      style={{ zIndex }}
       onClick={(e) => {
         e.stopPropagation();
-        onClose();
+        if (e.target === e.currentTarget && isTopLayer()) {
+          onClose();
+        }
       }}
       role="dialog"
       aria-modal="true"

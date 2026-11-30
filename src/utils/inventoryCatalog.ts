@@ -27,7 +27,9 @@ import {
   ItemCustomValue,
 } from '../types';
 import { resolveItemRarity } from './itemRarities';
-import { ARSENAL_V2_PRESETS } from '../data/arsenalCatalogV2';
+import { ARSENAL_V2_PRESETS, ARSENAL_V2_MATERIALS_EXTRAS, ArsenalMaterialExtra } from '../data/arsenalCatalogV2';
+export { ARSENAL_V2_MATERIALS_EXTRAS };
+export type { ArsenalMaterialExtra };
 
 export type AnyItem =
   | GeneralItem
@@ -474,6 +476,11 @@ export const EQUIPMENT_CATEGORIES: EquipmentCategoryConfig[] = BASE_EQUIPMENT_CA
   ...cat,
   presetTemplates: mergePresetLists(cat.presetTemplates, ARSENAL_V2_PRESETS[cat.key] || []),
 }));
+
+export const TOTAL_ARSENAL_PRESET_COUNT = EQUIPMENT_CATEGORIES.reduce(
+  (sum, cat) => sum + cat.presetTemplates.length,
+  0
+);
 
 export function normalizeSlot(slot?: EquipmentSlot): EquipmentSlot | undefined {
   if (!slot) return undefined;

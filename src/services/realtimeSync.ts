@@ -1,4 +1,4 @@
-import { CharacterData, BodyHealth, InitiativePrompt } from '../types';
+import { CharacterData, BodyHealth, InitiativePrompt, RollBucketEntry } from '../types';
 import { supabase } from './storageApi';
 
 export interface SheetSyncMessage {
@@ -35,6 +35,8 @@ type SheetListener = (sheet: SheetSyncMessage) => void;
 type DeleteSheetListener = (data: DeleteSheetSyncMessage) => void;
 type PeerCountListener = (count: number) => void;
 type InitiativePromptListener = (prompt: InitiativePrompt | null) => void;
+type RollAddedListener = (entry: RollBucketEntry) => void;
+type RollConfigListener = (visibleSheetKeys: string[] | null) => void;
 
 class RealtimeSyncService {
   private isInitialized = false;
@@ -50,6 +52,8 @@ class RealtimeSyncService {
   private deleteSheetListeners = new Set<DeleteSheetListener>();
   private peerCountListeners = new Set<PeerCountListener>();
   private initiativePromptListeners = new Set<InitiativePromptListener>();
+  private rollAddedListeners = new Set<RollAddedListener>();
+  private rollConfigListeners = new Set<RollConfigListener>();
 
   // Local BroadcastChannel for instant multi-tab sync on same machine
   private localChannel: BroadcastChannel | null = null;
@@ -73,6 +77,10 @@ class RealtimeSyncService {
           this.deleteSheetListeners.forEach((fn) => fn(data));
         } else if (type === 'INITIATIVE_PROMPT') {
           this.initiativePromptListeners.forEach((fn) => fn(data ?? null));
+        } else if (type === 'ROLL_ADDED') {
+          if (data) this.rollAddedListeners.forEach((fn) => fn(data));
+        } else if (type === 'ROLL_CONFIG') {
+          this.rollConfigListeners.forEach((fn) => fn(data ?? null));
         }
       };
     } catch {}
@@ -102,6 +110,12 @@ class RealtimeSyncService {
         })
         .on('broadcast', { event: 'initiative_prompt' }, ({ payload }: any) => {
           this.initiativePromptListeners.forEach((fn) => fn(payload?.prompt ?? null));
+        })
+        .on('broadcast', { event: 'roll_added' }, ({ payload }: any) => {
+          if (payload?.entry) this.rollAddedListeners.forEach((fn) => fn(payload.entry));
+        })
+        .on('broadcast', { event: 'roll_config_update' }, ({ payload }: any) => {
+          this.rollConfigListeners.forEach((fn) => fn(payload?.visibleSheetKeys ?? null));
         })
         .on('presence', { event: 'sync' }, () => {
           try {
@@ -223,6 +237,39 @@ class RealtimeSyncService {
     } catch {}
   }
 
+  broadcastRollEntry(entry: RollBucketEntry) {
+    try {
+      this.localChannel?.postMessage({ type: 'ROLL_ADDED', data: entry });
+    } catch {}
+
+    try {
+      if (this.supabaseChannel) {
+        this.supabaseChannel.send({
+          type: 'broadcast',
+          event: 'roll_added',
+          payload: { entry },
+        });
+      }
+    } catch {}
+  }
+
+
+  broadcastRollConfig(visibleSheetKeys: string[] | null) {
+    try {
+      this.localChannel?.postMessage({ type: 'ROLL_CONFIG', data: visibleSheetKeys });
+    } catch {}
+
+    try {
+      if (this.supabaseChannel) {
+        this.supabaseChannel.send({
+          type: 'broadcast',
+          event: 'roll_config_update',
+          payload: { visibleSheetKeys },
+        });
+      }
+    } catch {}
+  }
+
   onBattleUpdate(fn: BattleListener): () => void {
     this.battleListeners.add(fn);
     return () => this.battleListeners.delete(fn);
@@ -246,6 +293,17 @@ class RealtimeSyncService {
   onInitiativePrompt(fn: InitiativePromptListener): () => void {
     this.initiativePromptListeners.add(fn);
     return () => this.initiativePromptListeners.delete(fn);
+  }
+
+  onRollAdded(fn: RollAddedListener): () => void {
+    this.rollAddedListeners.add(fn);
+    return () => this.rollAddedListeners.delete(fn);
+  }
+
+
+  onRollConfigUpdate(fn: RollConfigListener): () => void {
+    this.rollConfigListeners.add(fn);
+    return () => this.rollConfigListeners.delete(fn);
   }
 
   onPeerCountChange(fn: PeerCountListener): () => void {
@@ -284,6 +342,8 @@ class RealtimeSyncService {
     this.sheetListeners.clear();
     this.deleteSheetListeners.clear();
     this.initiativePromptListeners.clear();
+    this.rollAddedListeners.clear();
+    this.rollConfigListeners.clear();
     this.peerCountListeners.clear();
     this.isInitialized = false;
   }

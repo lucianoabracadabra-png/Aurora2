@@ -103,7 +103,7 @@ export const ItemCustomValuesEditor: React.FC<ItemCustomValuesEditorProps> = ({
         })}
       </div>
 
-      {safeList.length > 0 ? (
+      {safeList.length > 0 && (
         <div className="flex flex-col gap-1.5">
           {safeList.map((row, idx) => (
             <div
@@ -135,10 +135,6 @@ export const ItemCustomValuesEditor: React.FC<ItemCustomValuesEditorProps> = ({
             </div>
           ))}
         </div>
-      ) : (
-        <p className="text-[10px] text-white/40 italic leading-snug">
-          Adicione atributos numéricos ou de estado extras (ex: Movimento, Cansaço, Carga) para leitura automática nos cartões e JSON do item.
-        </p>
       )}
     </div>
   );

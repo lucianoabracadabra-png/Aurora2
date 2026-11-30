@@ -31,7 +31,6 @@ import {
   Hammer,
   Shuffle,
   Image as ImageIcon,
-  ChevronDown,
 } from 'lucide-react';
 import { 
   Inventory, 
@@ -71,6 +70,7 @@ import {
   stepFormulaFlat,
   stepReachString,
 } from '../utils/itemPaBuilder';
+import { Modal } from './ui/Modal';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { NumericInput } from './ui/NumericInput';
 import { CosmicCheckbox, CosmicSlider } from './ui/CosmicControls';
@@ -98,7 +98,10 @@ import {
   normalizeCurrency,
   getItemCustomValues,
   sanitizeCustomValues,
+  ARSENAL_V2_MATERIALS_EXTRAS,
+  ArsenalMaterialExtra,
 } from '../utils/inventoryCatalog';
+import { useModalLayer } from '../utils/modalStack';
 import { smoothScrollToElement } from '../utils/smoothScroll';
 import { ItemIcon, ItemVisual, ItemShowcaseBanner } from './inventory/ItemVisuals';
 import { PaQuickTableModal } from './inventory/PaQuickTableModal';
@@ -108,6 +111,72 @@ import { StorageLocationModal, WarehouseModal } from './inventory/WarehouseModal
 import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
 import { DiceGrowthModal } from './inventory/DiceGrowthModal';
 import { DamageTypeSwitch, WeaponCombatEditor } from './inventory/WeaponCombatEditor';
+
+const MATERIAL_GROUP_ORDER = ['Material', 'Aprimoramento', 'Encantamento'] as const;
+
+function isMaterialExtraActive(
+  mod: ArsenalMaterialExtra,
+  extrasValue: string,
+  magicalValue: string
+): boolean {
+  const isEnchant = mod.category === 'Encantamento';
+  const raw = isEnchant ? magicalValue : extrasValue;
+  const sep = isEnchant ? '|' : '·';
+  const targetName = mod.name.toLowerCase();
+  return String(raw || '')
+    .split(sep)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+    .some((seg) => seg === targetName || seg.startsWith(`${targetName}:`));
+}
+
+function toggleMaterialExtraText(mod: ArsenalMaterialExtra, currentRaw: string): string {
+  const isEnchant = mod.category === 'Encantamento';
+  const sep = isEnchant ? '|' : '·';
+  const joinSep = isEnchant ? ' | ' : ' · ';
+  const targetName = mod.name.toLowerCase();
+  const segments = String(currentRaw || '')
+    .split(sep)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const exists = segments.some((seg) => {
+    const lower = seg.toLowerCase();
+    return lower === targetName || lower.startsWith(`${targetName}:`);
+  });
+
+  if (exists) {
+    return segments
+      .filter((seg) => {
+        const lower = seg.toLowerCase();
+        return lower !== targetName && !lower.startsWith(`${targetName}:`);
+      })
+      .join(joinSep);
+  }
+
+  return [...segments, `${mod.name}: ${mod.bruxoRule}`].join(joinSep);
+}
+
+function hasAccessoryUtilProp(propText: string, extrasRaw: string): boolean {
+  return String(extrasRaw || '')
+    .split(' + ')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .includes(propText);
+}
+
+function toggleAccessoryUtilProp(
+  propText: string,
+  extrasRaw: string
+): { nextText: string; added: boolean } {
+  const parts = String(extrasRaw || '')
+    .split(' + ')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.includes(propText)) {
+    return { nextText: parts.filter((p) => p !== propText).join(' + '), added: false };
+  }
+  return { nextText: [...parts, propText].join(' + '), added: true };
+}
 
 export type { AnyItem, SlotGroup, SlotDefinition, EquipmentCategoryKey, EquipmentCategoryConfig };
 export {
@@ -236,7 +305,12 @@ export const InventoryManager: React.FC<Props> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [createActiveTab, setCreateActiveTab] = useState<'base' | 'stats' | 'quality' | 'notes'>('base');
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const [showWeaponsCatalog, setShowWeaponsCatalog] = useState(false);
+  const [weaponsCatalogFilter, setWeaponsCatalogFilter] = useState<'all' | 'arma_1m' | 'arma_2m' | 'arma_distancia'>('all');
+  const [weaponsCatalogSearch, setWeaponsCatalogSearch] = useState('');
   const [presetSearchQuery, setPresetSearchQuery] = useState('');
+  const [materialSearchQuery, setMaterialSearchQuery] = useState('');
+  const [materialCategoryFilter, setMaterialCategoryFilter] = useState<'all' | 'Material' | 'Aprimoramento' | 'Encantamento'>('all');
   const [newCategory, setNewCategory] = useState<'general' | 'weapon' | 'armor' | 'projectile' | 'accessory'>('general');
   const [newGeneralItemType, setNewGeneralItemType] = useState<GeneralItem['itemType']>('supply');
   const [newItemName, setNewItemName] = useState('');
@@ -298,6 +372,50 @@ export const InventoryManager: React.FC<Props> = ({
     mode: 'create' | 'edit';
     field: 'swing' | 'thrust' | 'proj';
   } | null>(null);
+
+  // Camadas de modais para os portais inline (somente o modal do topo fecha no Esc / backdrop)
+  const inspectLayer = useModalLayer(Boolean(selectedItem), 70);
+  const slotPickerLayer = useModalLayer(Boolean(slotPickerTarget), 70);
+  const addModalLayer = useModalLayer(isAddModalOpen, 75);
+  const editModalLayer = useModalLayer(Boolean(editingItem), 75);
+
+  useEffect(() => {
+    const hasOpenInlineModal =
+      Boolean(selectedItem) ||
+      Boolean(slotPickerTarget) ||
+      isAddModalOpen ||
+      Boolean(editingItem);
+    if (!hasOpenInlineModal) return;
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (selectedItem && inspectLayer.isTopLayer()) {
+        e.stopPropagation();
+        setSelectedItem(null);
+      } else if (slotPickerTarget && slotPickerLayer.isTopLayer()) {
+        e.stopPropagation();
+        setSlotPickerTarget(null);
+      } else if (isAddModalOpen && addModalLayer.isTopLayer()) {
+        e.stopPropagation();
+        setIsAddModalOpen(false);
+      } else if (editingItem && editModalLayer.isTopLayer()) {
+        e.stopPropagation();
+        setEditingItem(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [
+    selectedItem,
+    slotPickerTarget,
+    isAddModalOpen,
+    editingItem,
+    inspectLayer,
+    slotPickerLayer,
+    addModalLayer,
+    editModalLayer,
+  ]);
 
   // Refs para Clique Longo (abrir edição) vs Clique Duplo (equipar/retirar) na Mochila
   const bagLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2517,15 +2635,28 @@ export const InventoryManager: React.FC<Props> = ({
             </h3>
           </div>
 
-          {/* Botão de Adicionar Novo Item & Peso da Mochila */}
-          <div className="flex items-center gap-3">
+          {/* Botões de Catálogo de Armas, Novo Item & Peso da Mochila */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
             <div className="bg-black/50 border border-white/10 rounded-xl px-3 py-1.5 flex flex-col text-right">
               <span className="text-[9px] uppercase font-bold text-white/40">Carga na Mochila</span>
               <span className="text-xs font-mono font-bold text-sky-300">{formatWeight(storedWeightG)}</span>
             </div>
 
+            <button
+              type="button"
+              onClick={() => {
+                setWeaponsCatalogSearch('');
+                setShowWeaponsCatalog(true);
+              }}
+              className="flex items-center gap-1.5 bg-white/5 hover:bg-amber-500/15 text-amber-200 border border-white/15 hover:border-amber-400/50 rounded-xl px-3 py-2 text-xs font-bold transition-all cursor-pointer"
+            >
+              <Sword size={14} className="text-amber-300" />
+              <span>Catálogo de Armas</span>
+            </button>
+
             {!readonly && (
               <button
+                type="button"
                 onClick={openCreateItemModal}
                 className="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.15)] cursor-pointer"
               >
@@ -2852,9 +2983,15 @@ export const InventoryManager: React.FC<Props> = ({
       {/* 3. MODAL DE INSPEÇÃO / DETALHES DO ITEM SELECIONADO                       */}
       {/* ========================================================================= */}
       {selectedItem && typeof document !== 'undefined' && createPortal(
-        <div 
+        <div
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
-          onClick={() => setSelectedItem(null)}
+          style={{ zIndex: inspectLayer.zIndex }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget && inspectLayer.isTopLayer()) {
+              setSelectedItem(null);
+            }
+          }}
         >
           <div 
             className="bg-[#0b0817] border-2 rounded-3xl p-5 sm:p-6 shadow-2xl max-w-md w-full animate-in zoom-in-95 duration-200 relative max-h-[90vh] overflow-y-auto"
@@ -2941,9 +3078,15 @@ export const InventoryManager: React.FC<Props> = ({
       {/* 5. MODAL: ESCOLHER ITEM PARA EQUIPAR NO SLOT                               */}
       {/* ========================================================================= */}
       {slotPickerTarget && typeof document !== 'undefined' && createPortal(
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setSlotPickerTarget(null)}
+          style={{ zIndex: slotPickerLayer.zIndex }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget && slotPickerLayer.isTopLayer()) {
+              setSlotPickerTarget(null);
+            }
+          }}
         >
           <div 
             className="bg-[#0c0818] border border-amber-500/40 rounded-3xl max-w-xl w-full h-[86vh] max-h-[760px] min-h-[460px] flex flex-col overflow-hidden shadow-2xl text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
@@ -3041,7 +3184,13 @@ export const InventoryManager: React.FC<Props> = ({
       {isAddModalOpen && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setIsAddModalOpen(false)}
+          style={{ zIndex: addModalLayer.zIndex }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget && addModalLayer.isTopLayer()) {
+              setIsAddModalOpen(false);
+            }
+          }}
         >
           <div
             className="bg-[#0b0816] border border-amber-500/30 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
@@ -3050,7 +3199,7 @@ export const InventoryManager: React.FC<Props> = ({
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
               <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
                 <Plus size={18} className="stroke-[2.5]" />
-                <span className="uppercase tracking-wider">Novo Equipamento / Item</span>
+                <span className="uppercase tracking-wider">Novo Item</span>
               </div>
               <button onClick={() => setIsAddModalOpen(false)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
                 <X size={18} />
@@ -3065,10 +3214,10 @@ export const InventoryManager: React.FC<Props> = ({
                 aria-label="Etapas de criação do item"
               >
                 {([
-                  { id: 'base', label: 'Base' },
-                  { id: 'stats', label: 'Stats & Carga' },
-                  { id: 'quality', label: 'Qualidade & PA' },
-                  { id: 'notes', label: 'Magia & Notas' },
+                  { id: 'base', label: 'BASE' },
+                  { id: 'stats', label: 'STATS' },
+                  { id: 'quality', label: 'PA' },
+                  { id: 'notes', label: 'EXTRAS' },
                 ] as const).map((tab) => {
                   const isActive = createActiveTab === tab.id;
                   return (
@@ -3105,9 +3254,9 @@ export const InventoryManager: React.FC<Props> = ({
                 {createActiveTab === 'base' && (
                 <div
                   id="create-stage-1"
-                  className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                  className="shrink-0 flex flex-col gap-3.5"
                 >
-                  {/* Categoria do Equipamento: Botão único que abre o painel de categorias */}
+                  {/* Categoria do Equipamento: Botão que abre pop-up centralizado */}
                   {(() => {
                     const activeCat =
                       EQUIPMENT_CATEGORIES.find((c) => c.key === selectedEquipCategoryKey) ||
@@ -3126,13 +3275,8 @@ export const InventoryManager: React.FC<Props> = ({
 
                         <button
                           type="button"
-                          onClick={() => setShowCategoryPicker((prev) => !prev)}
-                          aria-expanded={showCategoryPicker}
-                          className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 transition-all cursor-pointer ${
-                            showCategoryPicker
-                              ? 'bg-amber-500/20 border-amber-400 text-amber-200'
-                              : 'bg-black/45 hover:bg-white/[0.05] border-white/15 hover:border-amber-400/50 text-white'
-                          }`}
+                          onClick={() => setShowCategoryPicker(true)}
+                          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border bg-black/45 hover:bg-white/[0.06] border-white/15 hover:border-amber-400/50 text-white flex items-center justify-between gap-2 transition-all cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <ActiveCatIcon size={15} className="text-amber-400 shrink-0" />
@@ -3141,52 +3285,11 @@ export const InventoryManager: React.FC<Props> = ({
                               · {activeCat.groupLabel}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1 text-[10px] font-bold text-amber-300 uppercase tracking-wider shrink-0">
-                            <span>{showCategoryPicker ? 'Fechar' : 'Alterar'}</span>
-                            <ChevronDown
-                              size={14}
-                              className={`transition-transform duration-150 ${
-                                showCategoryPicker ? 'rotate-180' : ''
-                              }`}
-                            />
-                          </div>
+                          <span className="flex items-center gap-1.5 text-[10px] font-bold text-amber-300 uppercase tracking-wider shrink-0">
+                            <Grid size={13} />
+                            <span>Trocar Categoria</span>
+                          </span>
                         </button>
-
-                        {showCategoryPicker && (
-                          <div className="p-2 rounded-2xl bg-black/65 border border-amber-500/30 grid grid-cols-2 sm:grid-cols-3 gap-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
-                            {EQUIPMENT_CATEGORIES.map((cat) => {
-                              const isSelected = selectedEquipCategoryKey === cat.key;
-                              const CatIcon = cat.icon;
-                              return (
-                                <button
-                                  key={cat.key}
-                                  type="button"
-                                  onClick={() => handleSelectEquipCategory(cat.key)}
-                                  className={`min-h-[42px] px-2.5 py-1.5 rounded-xl border flex flex-col items-start justify-center gap-0.5 transition-all text-left cursor-pointer ${
-                                    isSelected
-                                      ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-sm'
-                                      : 'bg-white/[0.03] border-white/10 text-white/65 hover:text-white hover:bg-white/[0.07]'
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-1.5 w-full">
-                                    <CatIcon
-                                      size={13}
-                                      className={
-                                        isSelected ? 'text-amber-400 shrink-0' : 'text-white/40 shrink-0'
-                                      }
-                                    />
-                                    <span className="text-[11px] font-bold truncate leading-tight">
-                                      {cat.label}
-                                    </span>
-                                  </div>
-                                  <span className="text-[9px] text-white/40 leading-none truncate w-full">
-                                    {cat.groupLabel}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
                       </div>
                     );
                   })()}
@@ -3205,9 +3308,22 @@ export const InventoryManager: React.FC<Props> = ({
                     return (
                       <div className="flex flex-col gap-2 bg-black/40 border border-white/10 rounded-xl p-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[10px] uppercase font-bold text-white/55 tracking-wider">
-                            Modelos Pré-Configurados ({filteredPresets.length})
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] uppercase font-bold text-white/55 tracking-wider">
+                              Modelos Pré-Configurados
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setWeaponsCatalogSearch('');
+                                setShowWeaponsCatalog(true);
+                              }}
+                              className="px-2 py-0.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                            >
+                              <Sword size={11} />
+                              <span>Catálogo de Armas</span>
+                            </button>
+                          </div>
                           {currentCat.presetTemplates.length > 8 && (
                             <div className="relative w-full sm:w-48">
                               <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
@@ -3456,7 +3572,7 @@ export const InventoryManager: React.FC<Props> = ({
                 {/* ABA STATS & CARGA (ATRIBUTOS DA CATEGORIA + PESO)         */}
                 {/* ========================================================= */}
                 {createActiveTab === 'stats' && (
-                <div className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4">
+                <div className="shrink-0 flex flex-col gap-3.5">
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
                       Stats & Carga
@@ -3578,12 +3694,12 @@ export const InventoryManager: React.FC<Props> = ({
                                 <button
                                   type="button"
                                   onClick={() => setDiceGrowthTarget({ mode: 'create', field: 'proj' })}
-                                  className="w-full min-h-[34px] bg-black/60 hover:bg-amber-500/15 border border-amber-500/35 rounded-lg p-1.5 text-center font-mono font-bold text-amber-300 text-xs cursor-pointer transition-colors"
+                                  className="w-full min-h-[34px] bg-transparent hover:bg-white/10 border border-transparent rounded-lg p-1.5 text-center font-mono font-bold text-amber-300 hover:text-amber-200 text-xs cursor-pointer transition-colors"
                                   title="Abrir Crescimento de Dado"
                                 >
                                   {projDmg}
                                 </button>
-                                <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano (Toque)</span>
+                                <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Dano</span>
                               </div>
                               <div className="flex flex-col items-center gap-1">
                                 <NumericInput
@@ -3743,9 +3859,8 @@ export const InventoryManager: React.FC<Props> = ({
                 {createActiveTab === 'quality' && (
                 <div
                   id="create-stage-3"
-                  className="shrink-0 flex flex-col gap-3 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4 relative overflow-hidden"
+                  className="shrink-0 flex flex-col gap-3 relative"
                 >
-                  <div className="absolute -top-8 -right-8 w-36 h-36 bg-amber-500/10 rounded-full blur-[45px] pointer-events-none" />
 
                   {/* Cabeçalho da Calculadora */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2 relative z-10">
@@ -3963,7 +4078,7 @@ export const InventoryManager: React.FC<Props> = ({
                                   <button
                                     type="button"
                                     onClick={() => setDiceGrowthTarget({ mode: 'create', field: 'swing' })}
-                                    className="font-mono font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-400/50 min-w-[2.4rem] text-center cursor-pointer"
+                                    className="font-mono font-bold text-amber-300 hover:text-amber-200 bg-transparent border border-transparent hover:bg-white/10 rounded px-1 min-w-[2.4rem] text-center cursor-pointer transition-colors"
                                     title="Abrir Crescimento de Dado"
                                   >
                                     {parseDamageFormula(weaponSwingDmg).dieLabel}
@@ -4011,7 +4126,7 @@ export const InventoryManager: React.FC<Props> = ({
                                   <button
                                     type="button"
                                     onClick={() => setDiceGrowthTarget({ mode: 'create', field: 'thrust' })}
-                                    className="font-mono font-bold text-amber-300 hover:text-amber-200 underline decoration-amber-400/50 min-w-[2.4rem] text-center cursor-pointer"
+                                    className="font-mono font-bold text-amber-300 hover:text-amber-200 bg-transparent border border-transparent hover:bg-white/10 rounded px-1 min-w-[2.4rem] text-center cursor-pointer transition-colors"
                                     title="Abrir Crescimento de Dado"
                                   >
                                     {parseDamageFormula(weaponThrustDmg).dieLabel}
@@ -4133,20 +4248,32 @@ export const InventoryManager: React.FC<Props> = ({
 
                     {(paCalcState.kind === 'accessory' || paCalcState.kind === 'general' || paCalcState.kind === 'projectile') && (
                       <div className="flex flex-col gap-2 text-[10px]">
-                        <div className="flex flex-wrap gap-1">
-                          {ACCESSORY_UTIL_PROPERTIES.slice(0, 6).map(prop => (
-                            <button
-                              key={prop.id}
-                              type="button"
-                              onClick={() => {
-                                setNewItemExtras(prev => prev ? `${prev} + ${prop.text}` : prop.text);
-                                setAccessoryManualPa(v => v + prop.pa);
-                              }}
-                              className="px-2 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/40 text-white/75 hover:text-amber-200 transition-colors cursor-pointer"
-                            >
-                              + {prop.label} ({prop.pa}PA)
-                            </button>
-                          ))}
+                        <div className="flex flex-wrap gap-1.5">
+                          {[...ACCESSORY_UTIL_PROPERTIES]
+                            .sort((a, b) => a.pa - b.pa)
+                            .map((prop) => {
+                              const isActive = hasAccessoryUtilProp(prop.text, newItemExtras);
+                              return (
+                                <button
+                                  key={prop.id}
+                                  type="button"
+                                  aria-pressed={isActive}
+                                  onClick={() => {
+                                    const { nextText, added } = toggleAccessoryUtilProp(prop.text, newItemExtras);
+                                    setNewItemExtras(nextText);
+                                    setAccessoryManualPa((v) => v + (added ? prop.pa : -prop.pa));
+                                  }}
+                                  className={`px-2.5 py-1 rounded-lg border text-[10px] font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                                    isActive
+                                      ? 'bg-amber-500/25 border-amber-400 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.2)]'
+                                      : 'bg-black/45 hover:bg-white/[0.06] border-white/10 text-white/65 hover:text-white'
+                                  }`}
+                                >
+                                  <span>{prop.label}</span>
+                                  <span className="text-[9px] font-mono opacity-65">{prop.pa}PA</span>
+                                </button>
+                              );
+                            })}
                         </div>
                         <div className="flex flex-col items-center gap-1 bg-black/40 p-2 rounded-xl border border-white/5">
                           <div className="flex items-center justify-center gap-2">
@@ -4172,14 +4299,14 @@ export const InventoryManager: React.FC<Props> = ({
                 {createActiveTab === 'notes' && (
                 <div
                   id="create-stage-4"
-                  className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                  className="shrink-0 flex flex-col gap-3"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-violet-200">
-                      Magia & Descrição
+                      Extras & Encantamentos
                     </span>
                     <span className="text-[10px] text-white/40 font-mono">
-                      Extras, Encantamentos & Notas
+                      Materiais V2, Magia & Notas
                     </span>
                   </div>
 
@@ -4195,6 +4322,111 @@ export const InventoryManager: React.FC<Props> = ({
                       />
                     </div>
                   )}
+
+                  {/* Seleção de tags liga/desliga agrupadas e ordenadas por PA */}
+                  <div className="flex flex-col gap-2.5 bg-black/40 border border-white/10 rounded-xl p-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                        Materiais & Encantamentos
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {(['all', 'Material', 'Aprimoramento', 'Encantamento'] as const).map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setMaterialCategoryFilter(cat)}
+                            className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold cursor-pointer border transition-colors ${
+                              materialCategoryFilter === cat
+                                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                                : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white'
+                            }`}
+                          >
+                            {cat === 'all' ? 'Todos' : cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="relative">
+                      <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
+                      <input
+                        type="text"
+                        value={materialSearchQuery}
+                        onChange={(e) => setMaterialSearchQuery(e.target.value)}
+                        placeholder="Filtrar material ou encantamento (ex: Mitral, Flamejante)..."
+                        className="w-full min-h-[32px] bg-black/60 border border-white/15 rounded-lg pl-7 pr-2 py-1 text-[11px] text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/50"
+                      />
+                    </div>
+                    <div className="max-h-48 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-2.5">
+                      {MATERIAL_GROUP_ORDER.filter(
+                        (group) => materialCategoryFilter === 'all' || materialCategoryFilter === group
+                      ).map((group) => {
+                        const q = materialSearchQuery.trim().toLowerCase();
+                        const items = ARSENAL_V2_MATERIALS_EXTRAS.filter((m) => {
+                          if (m.category !== group) return false;
+                          if (!q) return true;
+                          return (
+                            m.name.toLowerCase().includes(q) ||
+                            m.bruxoRule.toLowerCase().includes(q) ||
+                            m.originEffect.toLowerCase().includes(q)
+                          );
+                        }).sort(
+                          (a, b) =>
+                            (a.paCost ?? 999) - (b.paCost ?? 999) ||
+                            a.name.localeCompare(b.name, 'pt-BR')
+                        );
+                        if (items.length === 0) return null;
+
+                        const activeStyle =
+                          group === 'Encantamento'
+                            ? 'bg-violet-500/25 border-violet-400 text-violet-100 shadow-[0_0_10px_rgba(167,139,250,0.22)]'
+                            : group === 'Material'
+                            ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 shadow-[0_0_10px_rgba(34,211,238,0.22)]'
+                            : 'bg-amber-500/25 border-amber-400 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.22)]';
+                        const groupTitleColor =
+                          group === 'Encantamento'
+                            ? 'text-violet-300/85'
+                            : group === 'Material'
+                            ? 'text-cyan-300/85'
+                            : 'text-amber-300/85';
+
+                        return (
+                          <div key={`create_grp_${group}`} className="flex flex-col gap-1.5">
+                            <span className={`text-[9px] font-black uppercase tracking-widest ${groupTitleColor}`}>
+                              {group}
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {items.map((m) => {
+                                const isActive = isMaterialExtraActive(m, newItemExtras, newItemMagicalEffect);
+                                return (
+                                  <button
+                                    key={m.id}
+                                    type="button"
+                                    aria-pressed={isActive}
+                                    onClick={() => {
+                                      if (m.category === 'Encantamento') {
+                                        setNewItemMagicalEffect((prev) => toggleMaterialExtraText(m, prev));
+                                      } else {
+                                        setNewItemExtras((prev) => toggleMaterialExtraText(m, prev));
+                                      }
+                                    }}
+                                    title={`${m.category} (${m.paCost} PA) · ${m.originEffect} — ${m.bruxoRule}`}
+                                    className={`px-2.5 py-1 rounded-lg border text-[10px] font-semibold cursor-pointer transition-all flex items-center gap-1.5 ${
+                                      isActive
+                                        ? activeStyle
+                                        : 'bg-black/45 hover:bg-white/[0.06] border-white/10 text-white/60 hover:text-white'
+                                    }`}
+                                  >
+                                    <span>{m.name}</span>
+                                    <span className="text-[9px] font-mono opacity-60">{m.paCost}PA</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
 
                   <div className="flex flex-col gap-1.5 bg-violet-500/[0.06] border border-violet-500/25 rounded-xl p-3">
                     <label className="text-[11px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
@@ -4299,7 +4531,13 @@ export const InventoryManager: React.FC<Props> = ({
       {editingItem && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setEditingItem(null)}
+          style={{ zIndex: editModalLayer.zIndex }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget && editModalLayer.isTopLayer()) {
+              setEditingItem(null);
+            }
+          }}
         >
           <div
             className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
@@ -4308,7 +4546,7 @@ export const InventoryManager: React.FC<Props> = ({
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
                 <Edit3 size={16} />
-                <span className="uppercase tracking-wider">Editar Equipamento / Item</span>
+                <span className="uppercase tracking-wider">Editar Item</span>
               </div>
               <button onClick={() => setEditingItem(null)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
                 <X size={18} />
@@ -4323,10 +4561,10 @@ export const InventoryManager: React.FC<Props> = ({
                 aria-label="Etapas de edição do item"
               >
                 {([
-                  { id: 'base', label: 'Base' },
-                  { id: 'stats', label: 'Stats & Valores' },
-                  { id: 'quality', label: 'Qualidade' },
-                  { id: 'notes', label: 'Magia & Notas' },
+                  { id: 'base', label: 'BASE' },
+                  { id: 'stats', label: 'STATS' },
+                  { id: 'quality', label: 'PA' },
+                  { id: 'notes', label: 'EXTRAS' },
                 ] as const).map((tab) => {
                   const isActive = editActiveTab === tab.id;
                   return (
@@ -4363,7 +4601,7 @@ export const InventoryManager: React.FC<Props> = ({
                 {editActiveTab === 'base' && (
                 <div
                   id="edit-stage-1"
-                  className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                  className="shrink-0 flex flex-col gap-3.5"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
@@ -4619,7 +4857,7 @@ export const InventoryManager: React.FC<Props> = ({
                 {editActiveTab === 'stats' && (
                 <div
                   id="edit-stage-2"
-                  className="shrink-0 flex flex-col gap-3.5 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                  className="shrink-0 flex flex-col gap-3.5"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
@@ -4792,12 +5030,12 @@ export const InventoryManager: React.FC<Props> = ({
                           <button
                             type="button"
                             onClick={() => setDiceGrowthTarget({ mode: 'edit', field: 'proj' })}
-                            className="w-full min-h-[34px] bg-black/60 hover:bg-amber-500/15 border border-amber-500/35 rounded-lg p-1.5 text-center text-amber-300 font-mono font-bold text-xs cursor-pointer transition-colors"
+                            className="w-full min-h-[34px] bg-transparent hover:bg-white/10 border border-transparent rounded-lg p-1.5 text-center text-amber-300 hover:text-amber-200 font-mono font-bold text-xs cursor-pointer transition-colors"
                             title="Abrir Crescimento de Dado"
                           >
                             {editingItem.damage}
                           </button>
-                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Dano (Toque)</span>
+                          <span className="text-[9px] text-white/50 uppercase font-semibold text-center leading-none">Dano</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
                           <NumericInput
@@ -4963,7 +5201,7 @@ export const InventoryManager: React.FC<Props> = ({
                   return (
                     <div
                       id="edit-stage-3"
-                      className="shrink-0 flex flex-col gap-2.5 bg-gradient-to-b from-black/60 to-amber-950/15 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4"
+                      className="shrink-0 flex flex-col gap-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2">
                         <div className="flex items-center gap-2">
@@ -5040,14 +5278,14 @@ export const InventoryManager: React.FC<Props> = ({
                 {editActiveTab === 'notes' && (
                 <div
                   id="edit-stage-4"
-                  className="shrink-0 flex flex-col gap-3 bg-white/[0.02] border border-white/10 rounded-2xl p-3.5 sm:p-4"
+                  className="shrink-0 flex flex-col gap-3"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-violet-200">
-                      Magia & Descrição
+                      Extras & Encantamentos
                     </span>
                     <span className="text-[10px] text-white/40 font-mono">
-                      Extras, Encantamentos & Notas
+                      Materiais V2, Magia & Notas
                     </span>
                   </div>
 
@@ -5063,6 +5301,119 @@ export const InventoryManager: React.FC<Props> = ({
                       />
                     </div>
                   )}
+
+                  {/* Seleção de tags liga/desliga agrupadas e ordenadas por PA */}
+                  <div className="flex flex-col gap-2.5 bg-black/40 border border-white/10 rounded-xl p-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                        Materiais & Encantamentos
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {(['all', 'Material', 'Aprimoramento', 'Encantamento'] as const).map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setMaterialCategoryFilter(cat)}
+                            className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold cursor-pointer border transition-colors ${
+                              materialCategoryFilter === cat
+                                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                                : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white'
+                            }`}
+                          >
+                            {cat === 'all' ? 'Todos' : cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="relative">
+                      <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
+                      <input
+                        type="text"
+                        value={materialSearchQuery}
+                        onChange={(e) => setMaterialSearchQuery(e.target.value)}
+                        placeholder="Filtrar material ou encantamento (ex: Mitral, Flamejante)..."
+                        className="w-full min-h-[32px] bg-black/60 border border-white/15 rounded-lg pl-7 pr-2 py-1 text-[11px] text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/50"
+                      />
+                    </div>
+                    <div className="max-h-48 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-2.5">
+                      {MATERIAL_GROUP_ORDER.filter(
+                        (group) => materialCategoryFilter === 'all' || materialCategoryFilter === group
+                      ).map((group) => {
+                        const q = materialSearchQuery.trim().toLowerCase();
+                        const items = ARSENAL_V2_MATERIALS_EXTRAS.filter((m) => {
+                          if (m.category !== group) return false;
+                          if (!q) return true;
+                          return (
+                            m.name.toLowerCase().includes(q) ||
+                            m.bruxoRule.toLowerCase().includes(q) ||
+                            m.originEffect.toLowerCase().includes(q)
+                          );
+                        }).sort(
+                          (a, b) =>
+                            (a.paCost ?? 999) - (b.paCost ?? 999) ||
+                            a.name.localeCompare(b.name, 'pt-BR')
+                        );
+                        if (items.length === 0) return null;
+
+                        const activeStyle =
+                          group === 'Encantamento'
+                            ? 'bg-violet-500/25 border-violet-400 text-violet-100 shadow-[0_0_10px_rgba(167,139,250,0.22)]'
+                            : group === 'Material'
+                            ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100 shadow-[0_0_10px_rgba(34,211,238,0.22)]'
+                            : 'bg-amber-500/25 border-amber-400 text-amber-100 shadow-[0_0_10px_rgba(245,158,11,0.22)]';
+                        const groupTitleColor =
+                          group === 'Encantamento'
+                            ? 'text-violet-300/85'
+                            : group === 'Material'
+                            ? 'text-cyan-300/85'
+                            : 'text-amber-300/85';
+
+                        return (
+                          <div key={`edit_grp_${group}`} className="flex flex-col gap-1.5">
+                            <span className={`text-[9px] font-black uppercase tracking-widest ${groupTitleColor}`}>
+                              {group}
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {items.map((m) => {
+                                const curExtras = (editingItem as any).extras ?? '';
+                                const curMagic = editingItem.magicalEffect ?? '';
+                                const isActive = isMaterialExtraActive(m, curExtras, curMagic);
+                                return (
+                                  <button
+                                    key={m.id}
+                                    type="button"
+                                    aria-pressed={isActive}
+                                    onClick={() => {
+                                      if (m.category === 'Encantamento') {
+                                        setEditingItem({
+                                          ...editingItem,
+                                          magicalEffect: toggleMaterialExtraText(m, editingItem.magicalEffect ?? ''),
+                                        });
+                                      } else {
+                                        setEditingItem({
+                                          ...editingItem,
+                                          extras: toggleMaterialExtraText(m, (editingItem as any).extras ?? ''),
+                                        } as any);
+                                      }
+                                    }}
+                                    title={`${m.category} (${m.paCost} PA) · ${m.originEffect} — ${m.bruxoRule}`}
+                                    className={`px-2.5 py-1 rounded-lg border text-[10px] font-semibold cursor-pointer transition-all flex items-center gap-1.5 ${
+                                      isActive
+                                        ? activeStyle
+                                        : 'bg-black/45 hover:bg-white/[0.06] border-white/10 text-white/60 hover:text-white'
+                                    }`}
+                                  >
+                                    <span>{m.name}</span>
+                                    <span className="text-[9px] font-mono opacity-60">{m.paCost}PA</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
 
                   <div className="flex flex-col gap-1.5 bg-violet-500/[0.06] border border-violet-500/25 rounded-xl p-3">
                     <label className="text-[11px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
@@ -5207,6 +5558,196 @@ export const InventoryManager: React.FC<Props> = ({
           }
         }}
       />
+
+      <Modal
+        isOpen={showCategoryPicker}
+        onClose={() => setShowCategoryPicker(false)}
+        placement="center"
+        maxWidth="2xl"
+        zIndexClass="z-[90]"
+        theme="amber"
+        title="Selecionar Categoria"
+        subtitle="Escolha o tipo e os espaços base do equipamento"
+        icon={<Grid size={16} />}
+      >
+        <div className="flex flex-col gap-4 text-xs">
+          {(['Armas', 'Projéteis', 'Escudos', 'Armaduras', 'Acessórios', 'Misc'] as const).map((groupName) => {
+            const cats = EQUIPMENT_CATEGORIES.filter((c) => c.groupLabel === groupName);
+            if (cats.length === 0) return null;
+            return (
+              <div key={groupName} className="flex flex-col gap-2">
+                <div className="flex items-center justify-between border-b border-white/10 pb-1">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-300/85">
+                    {groupName}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {cats.map((cat) => {
+                    const isSelected = selectedEquipCategoryKey === cat.key;
+                    const CatIcon = cat.icon;
+                    return (
+                      <button
+                        key={cat.key}
+                        type="button"
+                        onClick={() => handleSelectEquipCategory(cat.key)}
+                        className={`min-h-[48px] px-3 py-2 rounded-xl border flex flex-col items-start justify-center gap-0.5 transition-all text-left cursor-pointer ${
+                          isSelected
+                            ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)]'
+                            : 'bg-black/45 border-white/10 text-white/75 hover:text-white hover:border-amber-400/45 hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0 w-full">
+                          <CatIcon
+                            size={14}
+                            className={isSelected ? 'text-amber-300 shrink-0' : 'text-white/45 shrink-0'}
+                          />
+                          <span className="text-xs font-bold truncate">{cat.label}</span>
+                        </div>
+                        <span className="text-[10px] text-white/40 truncate w-full">
+                          {cat.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={showWeaponsCatalog}
+        onClose={() => setShowWeaponsCatalog(false)}
+        placement="center"
+        maxWidth="3xl"
+        zIndexClass="z-[90]"
+        theme="amber"
+        title="Catálogo de Armas"
+        subtitle="Referência completa de armas de 1 mão, 2 mãos e distância"
+        icon={<Sword size={16} />}
+      >
+        <div className="flex flex-col gap-3 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/50 border border-white/10">
+              {([
+                { id: 'all', label: 'Todas' },
+                { id: 'arma_1m', label: '1 Mão' },
+                { id: 'arma_2m', label: '2 Mãos' },
+                { id: 'arma_distancia', label: 'Distância' },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setWeaponsCatalogFilter(tab.id)}
+                  className={`min-h-[34px] px-2 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    weaponsCatalogFilter === tab.id
+                      ? 'bg-amber-500/25 border border-amber-400/60 text-amber-200'
+                      : 'border border-transparent text-white/55 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full sm:w-56">
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
+              <input
+                type="text"
+                value={weaponsCatalogSearch}
+                onChange={(e) => setWeaponsCatalogSearch(e.target.value)}
+                placeholder="Buscar arma ou efeito..."
+                className="w-full min-h-[36px] bg-black/55 border border-white/15 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/60"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 max-h-[55vh] overflow-y-auto custom-scrollbar pr-1">
+            {(['arma_1m', 'arma_2m', 'arma_distancia'] as const)
+              .filter((key) => weaponsCatalogFilter === 'all' || weaponsCatalogFilter === key)
+              .map((catKey) => {
+                const cat = EQUIPMENT_CATEGORIES.find((c) => c.key === catKey);
+                if (!cat) return null;
+                const q = weaponsCatalogSearch.trim().toLowerCase();
+                const weaponsList = cat.presetTemplates.filter((w) => {
+                  if (!q) return true;
+                  return (
+                    cleanItemTitle(w.name).toLowerCase().includes(q) ||
+                    (w.effects || '').toLowerCase().includes(q)
+                  );
+                });
+                if (weaponsList.length === 0) return null;
+
+                return (
+                  <div key={`wcat_${catKey}`} className="flex flex-col gap-1.5">
+                    <div className="text-[10px] font-black uppercase tracking-widest text-amber-300/85 border-b border-white/10 pb-1">
+                      {cat.label}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {weaponsList.map((w, idx) => (
+                        <div
+                          key={`${catKey}_${w.name}_${idx}`}
+                          className="p-2.5 rounded-xl bg-black/45 border border-white/10 hover:border-amber-400/35 flex flex-col justify-between gap-2 transition-colors"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="font-bold text-amber-200 truncate">
+                                {cleanItemTitle(w.name)}
+                              </div>
+                              <div className="text-[10px] text-white/50 font-mono">
+                                {formatWeight(w.weight)} · Alc {w.reach || '1'} · Res {w.resistance ?? 10} · Dur {w.durability ?? 8}
+                              </div>
+                            </div>
+                            {!readonly && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedEquipCategoryKey(catKey);
+                                  setNewCategory(cat.kind);
+                                  setNewItemSlot(cat.defaultSlot);
+                                  setNewItemSlots(
+                                    catKey === 'arma_2m' ? ['main_hand', 'off_hand'] : [cat.defaultSlot]
+                                  );
+                                  applyPresetTemplate(w, cat.kind);
+                                  setCreateActiveTab('base');
+                                  setShowWeaponsCatalog(false);
+                                  setIsAddModalOpen(true);
+                                }}
+                                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-bold shrink-0 cursor-pointer transition-colors"
+                              >
+                                Usar
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
+                            <div className="px-2 py-1 rounded-lg bg-white/[0.03] border border-white/10">
+                              <span className="text-amber-300/80 font-bold">BAL </span>
+                              <span className="text-white font-bold">{w.swingDmg || '—'}</span>
+                              <span className="text-white/45"> · {(w.swingType || 'cor').toUpperCase()} · {w.swingAP ?? 5}AP · {w.swingPre !== undefined ? (w.swingPre >= 0 ? `+${w.swingPre}` : w.swingPre) : '+0'}</span>
+                            </div>
+                            <div className="px-2 py-1 rounded-lg bg-white/[0.03] border border-white/10">
+                              <span className="text-cyan-300/80 font-bold">EST </span>
+                              <span className="text-white font-bold">{w.thrustDmg || '—'}</span>
+                              <span className="text-white/45"> · {(w.thrustType || 'per').toUpperCase()} · {w.thrustAP ?? 5}AP · {w.thrustPre !== undefined ? (w.thrustPre >= 0 ? `+${w.thrustPre}` : w.thrustPre) : '+0'}</span>
+                            </div>
+                          </div>
+
+                          {w.effects && (
+                            <p className="text-[10px] text-white/45 leading-snug line-clamp-2">
+                              {w.effects}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      </Modal>
 
       <ConfirmModal
         isOpen={Boolean(confirmDialog)}

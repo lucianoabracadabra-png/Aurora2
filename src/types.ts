@@ -471,3 +471,24 @@ export type CharacterData = {
   gmModifiers?: GmModifiersMap;
   notes?: CharacterNote[];
 };
+
+export interface RollBucketEntry {
+  id: string;
+  createdAt: string;
+  rollerName: string;
+  rollerUsername?: string;
+  rollerColor?: string;
+  isGm?: boolean;
+  rollKind: 'attribute' | 'skill' | 'personality' | 'domain' | 'spiritus' | 'damage' | 'initiative' | 'attack';
+  testTitle: string;
+  formula?: string;
+  condition?: ModifierCondition;
+  modifier?: number;
+  diceFaces?: { val: number; isDiscarded?: boolean; isExplosion?: boolean }[];
+  totalValue?: number;
+  netSuccesses?: number;
+  targetValue?: number;
+  outcomeLabel: string;
+  outcomeTone?: 'emerald' | 'rose' | 'amber' | 'slate' | 'cyan' | 'violet';
+  details?: string;
+}

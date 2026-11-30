@@ -490,3 +490,119 @@ test('7.5 Battle Tracker: Desfazer no bloco de AP e Kit de Perícias configuráv
   assert.match(weaponsSrc, /Restaurar Padrão/);
 });
 
+// ============================================================================
+// 8. BALDE DE ROLAGEM, ARSENAL CSV INTEGRAL, RÉGUA ANIMADA & REFINO DE ITEM
+// ============================================================================
+test('8.1 CSV Materiais Extras (53 linhas) e catálogo integral Arsenal V2 (>= 330 presets)', async () => {
+  const { ARSENAL_V2_MATERIALS_EXTRAS } = await import('../src/data/arsenalCatalogV2');
+  const { EQUIPMENT_CATEGORIES, TOTAL_ARSENAL_PRESET_COUNT } = await import(
+    '../src/utils/inventoryCatalog'
+  );
+
+  assert.equal(ARSENAL_V2_MATERIALS_EXTRAS.length, 53);
+  assert.ok(ARSENAL_V2_MATERIALS_EXTRAS.some((m) => m.name === 'Aço rubi'));
+  assert.ok(ARSENAL_V2_MATERIALS_EXTRAS.some((m) => m.category === 'Encantamento'));
+
+  const computedTotal = EQUIPMENT_CATEGORIES.reduce(
+    (sum, cat) => sum + cat.presetTemplates.length,
+    0
+  );
+  assert.equal(TOTAL_ARSENAL_PRESET_COUNT, computedTotal);
+  assert.ok(TOTAL_ARSENAL_PRESET_COUNT >= 330);
+});
+
+test('8.2 InventoryManager, WeaponCombatEditor, ItemCustomValuesEditor e novo DiceGrowthModal em faixas', () => {
+  const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const weaponEditorSrc = readWorkspaceFile('src/components/inventory/WeaponCombatEditor.tsx');
+  const customValsSrc = readWorkspaceFile('src/components/inventory/ItemCustomValuesEditor.tsx');
+  const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
+
+  // Títulos limpos, abas BASE / STATS / PA / EXTRAS, botão de Catálogo de Armas e zero contagens de modelos
+  assert.match(invSrc, />Novo Item</);
+  assert.match(invSrc, />Editar Item</);
+  assert.doesNotMatch(invSrc, />NOVO EQUIPAMENTO \/ ITEM</i);
+  assert.match(invSrc, /label:\s*'BASE'/);
+  assert.match(invSrc, /label:\s*'STATS'/);
+  assert.match(invSrc, /label:\s*'PA'/);
+  assert.match(invSrc, /label:\s*'EXTRAS'/);
+  assert.doesNotMatch(invSrc, /id="create-stage-1"\s+className="[^"]*border-white\/10/);
+  assert.doesNotMatch(invSrc, /id="edit-stage-1"\s+className="[^"]*border-white\/10/);
+  assert.match(invSrc, /isOpen=\{showCategoryPicker\}/);
+  assert.match(invSrc, /isOpen=\{showWeaponsCatalog\}/);
+  assert.match(invSrc, /title="Catálogo de Armas"/);
+  assert.doesNotMatch(invSrc, /TOTAL_ARSENAL_PRESET_COUNT/);
+  assert.match(invSrc, /ARSENAL_V2_MATERIALS_EXTRAS/);
+  assert.match(invSrc, /MATERIAL_GROUP_ORDER/);
+  assert.match(invSrc, /paCost/);
+  assert.match(invSrc, /aria-pressed=/);
+  assert.match(invSrc, /useModalLayer/);
+
+  // Tipo de dano compacto (COR / PER / ESM + nome completo ao hover/click), seletor oculto e sem descrição verbosa em valores customizados
+  assert.match(weaponEditorSrc, /bg-transparent border border-transparent hover:bg-white\/10/);
+  assert.match(weaponEditorSrc, />\s*Tipo de Dano\s*</);
+  assert.doesNotMatch(weaponEditorSrc, /Tipo de Dano ·/);
+  assert.match(weaponEditorSrc, /value:\s*'cor',\s*label:\s*'Cortante'/);
+  assert.match(weaponEditorSrc, /value:\s*'per',\s*label:\s*'Perfurante'/);
+  assert.match(weaponEditorSrc, /value:\s*'esm',\s*label:\s*'Esmagamento'/);
+  assert.doesNotMatch(customValsSrc, /Adicione atributos numéricos ou de estado extras/);
+
+  // DiceGrowthModal redesenhado em faixas legíveis (1–20 ... 81–100) sem régua estreita
+  assert.match(growthModalSrc, /LEVEL_BRACKETS/);
+  assert.match(growthModalSrc, /1–20/);
+  assert.match(growthModalSrc, /81–100/);
+  assert.doesNotMatch(growthModalSrc, /NOTCH_STEP_PX/);
+});
+
+test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem por tags de fichas', () => {
+  const diceSrc = readWorkspaceFile('src/components/DiceRollerModal.tsx');
+  const bucketSrc = readWorkspaceFile('src/components/RollBucketModal.tsx');
+  const modalStackSrc = readWorkspaceFile('src/utils/modalStack.ts');
+  const serverSrc = readWorkspaceFile('server.ts');
+  const syncSrc = readWorkspaceFile('src/services/realtimeSync.ts');
+  const storageSrc = readWorkspaceFile('src/services/storageApi.ts');
+  const navSrc = readWorkspaceFile('src/components/BottomNav.tsx');
+  const btSrc = readWorkspaceFile('src/components/BattleTrackerEnvironment.tsx');
+  const appSrc = readWorkspaceFile('src/App.tsx');
+
+  // Duas etapas (Configuração > Rolar), corpo rolável, "+ ATRIBUTO", "Total a rolar:" e zero auto-rolagem ao trocar condição
+  assert.match(diceSrc, /rollStage === 'config'/);
+  assert.match(diceSrc, /rollStage === 'roll'/);
+  assert.match(diceSrc, /overflow-y-auto overscroll-contain/);
+  assert.match(diceSrc, /Total a rolar:/);
+  assert.doesNotMatch(diceSrc, /Quantidade de Dados Base:/);
+  assert.match(diceSrc, /'ATRIBUTO'/);
+  assert.match(diceSrc, /<span>Girar Dados<\/span>/);
+  assert.match(diceSrc, /Mod \{numericModifier > 0/);
+  assert.match(diceSrc, /Pronto para rolar/);
+  assert.match(diceSrc, /useModalLayer/);
+  assert.match(diceSrc, /StorageApi\.addRollToBucket/);
+
+  // Camadas de modais: fechar apenas a camada do topo
+  assert.match(modalStackSrc, /export function useModalLayer/);
+  assert.match(modalStackSrc, /isTopLayer/);
+
+  // Balde de Rolagem: lista simples por tags das fichas + configuração GM de visibilidade (sem Limpar Balde / Todas / Jogadores)
+  assert.match(bucketSrc, /title="Balde de Rolagem"/);
+  assert.match(bucketSrc, /placement="center"/);
+  assert.match(bucketSrc, /availableSheets/);
+  assert.match(bucketSrc, /visibleSheetKeys/);
+  assert.match(bucketSrc, /showGmConfig/);
+  assert.doesNotMatch(bucketSrc, /Limpar Balde/);
+  assert.doesNotMatch(bucketSrc, /onClearRolls/);
+  assert.match(serverSrc, /\/api\/rolls/);
+  assert.match(serverSrc, /\/api\/rolls-config/);
+  assert.match(syncSrc, /broadcastRollEntry/);
+  assert.match(syncSrc, /broadcastRollConfig/);
+  assert.match(storageSrc, /addRollToBucket/);
+  assert.match(storageSrc, /getRollBucketConfig/);
+  assert.match(storageSrc, /saveRollBucketConfig/);
+  assert.match(navSrc, /Balde de Rolagem/);
+  assert.doesNotMatch(navSrc, /title="Balde de Rolagem da Mesa"/);
+  assert.match(btSrc, /onOpenRollBucket/);
+  assert.match(btSrc, /addRollToBucket/);
+  assert.match(appSrc, /<RollBucketModal/);
+  assert.match(appSrc, /rollerIdentity=/);
+});
+
+
+

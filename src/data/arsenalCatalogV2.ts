@@ -4228,3 +4228,493 @@ export const ARSENAL_V2_PRESETS: Record<EquipmentCategoryKey, EquipmentPresetTem
     }
   ]
 };
+
+export interface ArsenalMaterialExtra {
+  id: string;
+  name: string;
+  category: 'Material' | 'Aprimoramento' | 'Encantamento' | string;
+  originEffect: string;
+  bruxoRule: string;
+  paCost: number;
+  paHint: string;
+}
+
+export const ARSENAL_V2_MATERIALS_EXTRAS: readonly ArsenalMaterialExtra[] = [
+  {
+    "id": "mod_aco_rubi",
+    "name": "Aço rubi",
+    "category": "Material",
+    "originEffect": "Atravessa proteção especial",
+    "bruxoRule": "Interação com Resistência e imunidades; não zerar cobertura automaticamente",
+    "paCost": 10,
+    "paHint": "10 PA"
+  },
+  {
+    "id": "mod_adamante",
+    "name": "Adamante",
+    "category": "Material",
+    "originEffect": "Golpe de escala superior",
+    "bruxoRule": "Aumentar etapa de dano ou Resistência estrutural; custo alto",
+    "paCost": 14,
+    "paHint": "14 PA"
+  },
+  {
+    "id": "mod_gelo_eterno",
+    "name": "Gelo eterno",
+    "category": "Material",
+    "originEffect": "Dano frio adicional",
+    "bruxoRule": "Efeito frio/Água sobrenatural com tipo agravado a definir",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_jade",
+    "name": "Jade",
+    "category": "Material",
+    "originEffect": "Contra espíritos e youkai",
+    "bruxoRule": "Precisão ou eficácia contextual ante criaturas espirituais",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_madeira_tollon",
+    "name": "Madeira Tollon",
+    "category": "Material",
+    "originEffect": "Madeira capaz de ferir alvos mágicos",
+    "bruxoRule": "Compatibilidade com alvos imateriais; durabilidade conforme madeira",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_materia_vermelha",
+    "name": "Matéria vermelha",
+    "category": "Material",
+    "originEffect": "Dano extra contra várias criaturas e reação adversa",
+    "bruxoRule": "Dano agravado autocustoso; exceção de cenário",
+    "paCost": 12,
+    "paHint": "12 PA"
+  },
+  {
+    "id": "mod_mitral",
+    "name": "Mitral",
+    "category": "Material",
+    "originEffect": "Aprimoramento de ameaça crítica",
+    "bruxoRule": "Massa inferior; precisão e/ou PA dependem da liga",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_prata",
+    "name": "Prata",
+    "category": "Material",
+    "originEffect": "Vulnerabilidades de licantropos",
+    "bruxoRule": "Dano efetivo contra alvos cuja fraqueza é prata",
+    "paCost": 2,
+    "paHint": "2 PA"
+  },
+  {
+    "id": "mod_precisa",
+    "name": "Precisa",
+    "category": "Aprimoramento",
+    "originEffect": "Aumenta chance crítica",
+    "bruxoRule": "Precisão +1 apenas com custo PA, sem copiar crítico d20",
+    "paCost": 5,
+    "paHint": "5 PA"
+  },
+  {
+    "id": "mod_obra_prima",
+    "name": "Obra-prima",
+    "category": "Aprimoramento",
+    "originEffect": "Bônus em ataque",
+    "bruxoRule": "Precisão ou Resistência, conforme acabamento",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_magistral",
+    "name": "Magistral",
+    "category": "Aprimoramento",
+    "originEffect": "Bônus superior em ataque",
+    "bruxoRule": "Precisão reforçada com custo progressivo",
+    "paCost": 10,
+    "paHint": "10 PA"
+  },
+  {
+    "id": "mod_macica",
+    "name": "Maciça",
+    "category": "Aprimoramento",
+    "originEffect": "Críticos mais pesados",
+    "bruxoRule": "Etapa de dano ou impacto em 6+ acertos",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_macabra",
+    "name": "Macabra",
+    "category": "Aprimoramento",
+    "originEffect": "Intimidar acima de etiqueta",
+    "bruxoRule": "Bônus social contextual de Intimidação e custo social",
+    "paCost": 2,
+    "paHint": "2 PA"
+  },
+  {
+    "id": "mod_equilibrada",
+    "name": "Equilibrada",
+    "category": "Aprimoramento",
+    "originEffect": "Mais controle em manobras",
+    "bruxoRule": "Precisão em aparo/desarmar conforme técnica",
+    "paCost": 3,
+    "paHint": "3 PA"
+  },
+  {
+    "id": "mod_cravejada_de_joias",
+    "name": "Cravejada de joias",
+    "category": "Aprimoramento",
+    "originEffect": "Valor e aparência",
+    "bruxoRule": "Prestígio; não concede dano automático",
+    "paCost": 1,
+    "paHint": "1 PA"
+  },
+  {
+    "id": "mod_brutal",
+    "name": "Brutal",
+    "category": "Aprimoramento",
+    "originEffect": "Dano maior",
+    "bruxoRule": "Dano fixo +1 com custo PA",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_banhada_a_ouro",
+    "name": "Banhada a ouro",
+    "category": "Aprimoramento",
+    "originEffect": "Apresentação luxuosa",
+    "bruxoRule": "Prestígio/etiqueta; fragilidade ou manutenção",
+    "paCost": 1,
+    "paHint": "1 PA"
+  },
+  {
+    "id": "mod_afiada",
+    "name": "Afiada",
+    "category": "Encantamento",
+    "originEffect": "Ameaça crítica ampliada",
+    "bruxoRule": "Efeito de acertos elevados / precisão; não usar faixa crítica d20",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_anticriatura",
+    "name": "Anticriatura",
+    "category": "Encantamento",
+    "originEffect": "Dano seletivo contra espécie",
+    "bruxoRule": "Alvo específico: animais, construtos, espíritos, humanoides, monstros, mortos-vivos",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_armazenar_energia",
+    "name": "Armazenar energia",
+    "category": "Encantamento",
+    "originEffect": "Guarda feitiço para disparo",
+    "bruxoRule": "Reservatório de Fluxo ou Anima; custo de carga e gatilho pendentes",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_arremesso",
+    "name": "Arremesso",
+    "category": "Encantamento",
+    "originEffect": "Concede alcance ao arremessar",
+    "bruxoRule": "Cria perfil distância com AP, dano e alcance",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_cacadora",
+    "name": "Caçadora",
+    "category": "Encantamento",
+    "originEffect": "Anula cobertura e desvio",
+    "bruxoRule": "Precisão situacional contra alvos rastreados",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_congelante",
+    "name": "Congelante",
+    "category": "Encantamento",
+    "originEffect": "Dano adicional de gelo",
+    "bruxoRule": "Dano agravado elementar Água; consumo de magia pendente",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_defensora",
+    "name": "Defensora",
+    "category": "Encantamento",
+    "originEffect": "Transfere bônus para defesa",
+    "bruxoRule": "Reação de aparo ou cobertura; custo de AP",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_dissonante",
+    "name": "Dissonante",
+    "category": "Encantamento",
+    "originEffect": "Energia negativa também afeta usuário",
+    "bruxoRule": "Dano compartilhado e custo de Fluxo",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_distancia",
+    "name": "Distância",
+    "category": "Encantamento",
+    "originEffect": "Alcance superior",
+    "bruxoRule": "Aumentar alcance em metros mediante custo PA",
+    "paCost": 5,
+    "paHint": "5 PA"
+  },
+  {
+    "id": "mod_drenante",
+    "name": "Drenante",
+    "category": "Encantamento",
+    "originEffect": "Roubo de vida/energia",
+    "bruxoRule": "Transferência entre trilhas e recuperação, com limites",
+    "paCost": 10,
+    "paHint": "10 PA"
+  },
+  {
+    "id": "mod_eletrica",
+    "name": "Elétrica",
+    "category": "Encantamento",
+    "originEffect": "Dano por raio",
+    "bruxoRule": "Agravado de raio; interação com armadura pendente",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_flamejante",
+    "name": "Flamejante",
+    "category": "Encantamento",
+    "originEffect": "Dano de fogo",
+    "bruxoRule": "Agravado por fogo; cobertura favorece exposição; duração pendente",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_impetuosa",
+    "name": "Impetuosa",
+    "category": "Encantamento",
+    "originEffect": "Iniciativa com custo social",
+    "bruxoRule": "Bonificação na iniciativa; piora comportamento diplomático",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_misericordia",
+    "name": "Misericórdia",
+    "category": "Encantamento",
+    "originEffect": "Dano não letal reforçado",
+    "bruxoRule": "Dano Simples com dano ampliado e sem Letal",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_recarga_rapida",
+    "name": "Recarga rápida",
+    "category": "Encantamento",
+    "originEffect": "Diminui tempo de recarga",
+    "bruxoRule": "Recarga -1AP por estágio, pagando PA",
+    "paCost": 5,
+    "paHint": "5 PA"
+  },
+  {
+    "id": "mod_retorno",
+    "name": "Retorno",
+    "category": "Encantamento",
+    "originEffect": "Arma arremessada retorna",
+    "bruxoRule": "Arma retorna após intervalo de AP e gasta Fluxo",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_ricocheteadora",
+    "name": "Ricocheteadora",
+    "category": "Encantamento",
+    "originEffect": "Projétil acerta alvo secundário",
+    "bruxoRule": "Segundo alvo mediante sucessos residuais/ângulo e custo extra",
+    "paCost": 10,
+    "paHint": "10 PA"
+  },
+  {
+    "id": "mod_toque_espectral",
+    "name": "Toque espectral",
+    "category": "Encantamento",
+    "originEffect": "Acerta incorpóreos",
+    "bruxoRule": "Concede interação contra alvos espirituais",
+    "paCost": 6,
+    "paHint": "6 PA"
+  },
+  {
+    "id": "mod_trespassar_poderoso",
+    "name": "Trespassar poderoso",
+    "category": "Encantamento",
+    "originEffect": "Continua o golpe em outro alvo",
+    "bruxoRule": "Sucessos excedentes podem atingir alvo na trajetória",
+    "paCost": 10,
+    "paHint": "10 PA"
+  },
+  {
+    "id": "mod_trovejante",
+    "name": "Trovejante",
+    "category": "Encantamento",
+    "originEffect": "Explosão sônica no crítico",
+    "bruxoRule": "Efeito em 6+ acertos; dano de ondas/Abalo",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_anarquica",
+    "name": "Anárquica",
+    "category": "Encantamento",
+    "originEffect": "Efetiva contra alvos legais",
+    "bruxoRule": "Afinidade narrativa; eixo ético precisa ser definido no cenário",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_axiomatica",
+    "name": "Axiomática",
+    "category": "Encantamento",
+    "originEffect": "Efetiva contra alvos caóticos",
+    "bruxoRule": "Afinidade narrativa; eixo ético precisa ser definido no cenário",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_dolorosa",
+    "name": "Dolorosa",
+    "category": "Encantamento",
+    "originEffect": "Dano de área inclusive usuário",
+    "bruxoRule": "Emissão em área com custo agravado no portador",
+    "paCost": 10,
+    "paHint": "10 PA"
+  },
+  {
+    "id": "mod_explosao_congelante",
+    "name": "Explosão congelante",
+    "category": "Encantamento",
+    "originEffect": "Gelo reforçado em crítico",
+    "bruxoRule": "Condição de sucessos elevados e área",
+    "paCost": 12,
+    "paHint": "12 PA"
+  },
+  {
+    "id": "mod_explosao_eletrica",
+    "name": "Explosão elétrica",
+    "category": "Encantamento",
+    "originEffect": "Raio reforçado em crítico",
+    "bruxoRule": "Condição de sucessos elevados e área",
+    "paCost": 12,
+    "paHint": "12 PA"
+  },
+  {
+    "id": "mod_explosao_flamejante",
+    "name": "Explosão flamejante",
+    "category": "Encantamento",
+    "originEffect": "Fogo reforçado em crítico",
+    "bruxoRule": "Condição de sucessos elevados e área",
+    "paCost": 12,
+    "paHint": "12 PA"
+  },
+  {
+    "id": "mod_impaciente",
+    "name": "Impaciente",
+    "category": "Encantamento",
+    "originEffect": "Saque rápido + iniciativa",
+    "bruxoRule": "Redução de AP de sacar e iniciativa situacional",
+    "paCost": 5,
+    "paHint": "5 PA"
+  },
+  {
+    "id": "mod_primitiva",
+    "name": "Primitiva",
+    "category": "Encantamento",
+    "originEffect": "Efetiva contra manufaturados",
+    "bruxoRule": "Materiais rústicos tornam-se eficazes versus estrutura",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_profana",
+    "name": "Profana",
+    "category": "Encantamento",
+    "originEffect": "Efetiva contra alvos bondosos",
+    "bruxoRule": "Fé, sacrilégio e patrono; não copiar alinhamentos D&D",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_rompimento",
+    "name": "Rompimento",
+    "category": "Encantamento",
+    "originEffect": "Destrói mortos-vivos",
+    "bruxoRule": "Dano especializado contra necromancia/anima",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_sagrada",
+    "name": "Sagrada",
+    "category": "Encantamento",
+    "originEffect": "Efetiva contra alvos malignos",
+    "bruxoRule": "Fé e patrono; não copiar alinhamentos D&D",
+    "paCost": 4,
+    "paHint": "4 PA"
+  },
+  {
+    "id": "mod_sangramento",
+    "name": "Sangramento",
+    "category": "Encantamento",
+    "originEffect": "Ferida persistente",
+    "bruxoRule": "Marcação Letal progressiva; persistência pendente",
+    "paCost": 8,
+    "paHint": "8 PA"
+  },
+  {
+    "id": "mod_dancarina",
+    "name": "Dançarina",
+    "category": "Encantamento",
+    "originEffect": "Arma luta sem portador",
+    "bruxoRule": "Controle remoto por Fluxo, custando ações/magia",
+    "paCost": 18,
+    "paHint": "18 PA"
+  },
+  {
+    "id": "mod_energia_brilhante",
+    "name": "Energia brilhante",
+    "category": "Encantamento",
+    "originEffect": "Atravessa proteção física",
+    "bruxoRule": "Precisão adicional contra armaduras, não ignora toda cobertura sem custo",
+    "paCost": 16,
+    "paHint": "16 PA"
+  },
+  {
+    "id": "mod_velocidade_encantamento",
+    "name": "Velocidade (encantamento)",
+    "category": "Encantamento",
+    "originEffect": "Ataques adicionais",
+    "bruxoRule": "Redução de AP/ataques coordenados, sem usar Velocidade de personagem para baratear automaticamente",
+    "paCost": 20,
+    "paHint": "20 PA"
+  },
+  {
+    "id": "mod_vorpal",
+    "name": "Vorpal",
+    "category": "Encantamento",
+    "originEffect": "Decapitação crítica",
+    "bruxoRule": "Ferimento específico em 6+ acertos sob cobertura, não morte automática sem defesa",
+    "paCost": 24,
+    "paHint": "24 PA"
+  }
+];

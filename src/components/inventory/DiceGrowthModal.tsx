@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Dices, ArrowUpRight, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Dices, Search, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import {
   DICE_GROWTH_LEVELS,
@@ -7,7 +7,6 @@ import {
   applyDiceGrowthSelection,
   extractDiceAndFlat,
   findDiceGrowthLevelIndex,
-  stepDiceGrowthFormula,
 } from '../../data/diceGrowth';
 
 interface DiceGrowthModalProps {
@@ -17,6 +16,14 @@ interface DiceGrowthModalProps {
   currentFormula: string;
   onSelectFormula: (nextFormula: string) => void;
 }
+
+const LEVEL_BRACKETS = [
+  { label: '1–20', start: 0, end: 20 },
+  { label: '21–40', start: 20, end: 40 },
+  { label: '41–60', start: 40, end: 60 },
+  { label: '61–80', start: 60, end: 80 },
+  { label: '81–100', start: 80, end: 100 },
+] as const;
 
 function formatMaxProbability(prob: number): string {
   const pct = prob * 100;
@@ -32,44 +39,91 @@ export const DiceGrowthModal: React.FC<DiceGrowthModalProps> = ({
   currentFormula,
   onSelectFormula,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const { dice: currentDice, flatBonus } = useMemo(
+  const { dice: initialDice, flatBonus } = useMemo(
     () => extractDiceAndFlat(currentFormula),
     [currentFormula]
   );
-  const currentLevelIdx = useMemo(
+  const initialLevelIdx = useMemo(
     () => findDiceGrowthLevelIndex(currentFormula),
     [currentFormula]
   );
-  const currentLevel = DICE_GROWTH_LEVELS[currentLevelIdx] || DICE_GROWTH_LEVELS[0];
-  const prevLevel = currentLevelIdx > 0 ? DICE_GROWTH_LEVELS[currentLevelIdx - 1] : null;
+
+  const [focusedIndex, setFocusedIndex] = useState<number>(initialLevelIdx);
+  const [selectedDice, setSelectedDice] = useState<string>(initialDice);
+  const [activeBracketIdx, setActiveBracketIdx] = useState<number>(
+    Math.floor(initialLevelIdx / 20)
+  );
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setFocusedIndex(initialLevelIdx);
+    setSelectedDice(initialDice);
+    setActiveBracketIdx(Math.floor(initialLevelIdx / 20));
+    setSearchQuery('');
+  }, [isOpen, initialLevelIdx, initialDice]);
+
+  const clampedIndex = Math.max(0, Math.min(DICE_GROWTH_LEVELS.length - 1, focusedIndex));
+  const focusedLevel = DICE_GROWTH_LEVELS[clampedIndex] || DICE_GROWTH_LEVELS[0];
+  const prevLevel = clampedIndex > 0 ? DICE_GROWTH_LEVELS[clampedIndex - 1] : null;
   const nextLevel =
-    currentLevelIdx < DICE_GROWTH_LEVELS.length - 1
-      ? DICE_GROWTH_LEVELS[currentLevelIdx + 1]
-      : null;
+    clampedIndex < DICE_GROWTH_LEVELS.length - 1 ? DICE_GROWTH_LEVELS[clampedIndex + 1] : null;
 
-  const filteredLevels = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return DICE_GROWTH_LEVELS;
-    return DICE_GROWTH_LEVELS.filter((lvl) => {
-      if (String(lvl.level) === q || `nv ${lvl.level}`.includes(q) || `max ${lvl.max}`.includes(q)) {
-        return true;
-      }
-      if (String(lvl.max).includes(q)) return true;
-      return lvl.options.some((opt) => opt.dice.toLowerCase().includes(q));
-    });
-  }, [searchQuery]);
+  const activeVariant =
+    focusedLevel.options.find((o) => o.dice.toLowerCase() === selectedDice.toLowerCase()) ||
+    focusedLevel.options[0];
 
-  const handlePickDice = (dice: string) => {
-    onSelectFormula(applyDiceGrowthSelection(currentFormula, dice));
+  const moveToIndex = (targetIdx: number, preferredDice?: string) => {
+    const safeIdx = Math.max(0, Math.min(DICE_GROWTH_LEVELS.length - 1, targetIdx));
+    const level = DICE_GROWTH_LEVELS[safeIdx];
+    setFocusedIndex(safeIdx);
+    setActiveBracketIdx(Math.floor(safeIdx / 20));
+    if (preferredDice) {
+      setSelectedDice(preferredDice);
+    } else {
+      const stillExists = level.options.find(
+        (o) => o.dice.toLowerCase() === selectedDice.toLowerCase()
+      );
+      setSelectedDice(stillExists ? stillExists.dice : level.options[0].dice);
+    }
+  };
+
+  const handleApplyAndClose = () => {
+    onSelectFormula(applyDiceGrowthSelection(currentFormula, activeVariant.dice));
     onClose();
   };
 
-  const handleStep = (delta: number) => {
-    const next = stepDiceGrowthFormula(currentFormula, delta);
-    onSelectFormula(next);
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    const q = value.trim().toLowerCase();
+    if (!q) return;
+
+    const exactIdx = DICE_GROWTH_LEVELS.findIndex((lvl) => {
+      if (String(lvl.level) === q || `nv ${lvl.level}` === q || `nv${lvl.level}` === q) return true;
+      return lvl.options.some((opt) => opt.dice.toLowerCase() === q);
+    });
+    if (exactIdx >= 0) {
+      const matchedOpt = DICE_GROWTH_LEVELS[exactIdx].options.find(
+        (o) => o.dice.toLowerCase() === q
+      );
+      moveToIndex(exactIdx, matchedOpt?.dice);
+      return;
+    }
+
+    const partialIdx = DICE_GROWTH_LEVELS.findIndex((lvl) => {
+      if (String(lvl.max) === q) return true;
+      return lvl.options.some((opt) => opt.dice.toLowerCase().includes(q));
+    });
+    if (partialIdx >= 0) {
+      const matchedOpt = DICE_GROWTH_LEVELS[partialIdx].options.find((o) =>
+        o.dice.toLowerCase().includes(q)
+      );
+      moveToIndex(partialIdx, matchedOpt?.dice);
+    }
   };
+
+  const bracket = LEVEL_BRACKETS[activeBracketIdx] || LEVEL_BRACKETS[0];
+  const bracketLevels = DICE_GROWTH_LEVELS.slice(bracket.start, bracket.end);
 
   return (
     <Modal
@@ -77,189 +131,222 @@ export const DiceGrowthModal: React.FC<DiceGrowthModalProps> = ({
       onClose={onClose}
       theme="amber"
       placement="center"
-      maxWidth="lg"
+      maxWidth="xl"
       zIndexClass="z-[90]"
       title={`Crescimento de Dado · ${titleLabel}`}
-      subtitle="Progressão oficial não-linear ordenada pelo dano máximo (Níveis 1–100)"
+      subtitle="Escala não-linear por dano máximo (Níveis 1–100)"
       icon={<Dices size={16} />}
       footer={
         <div className="flex items-center justify-between gap-3 flex-wrap text-[11px]">
           <span className="text-white/50 font-mono">
             {flatBonus !== 0
-              ? `Bônus fixo atual (${flatBonus > 0 ? `+${flatBonus}` : flatBonus}) será preservado.`
-              : 'Selecione uma combinação de dados para aplicar.'}
+              ? `Fixo atual (${flatBonus > 0 ? `+${flatBonus}` : flatBonus}) será mantido`
+              : `Base ${DICE_GROWTH_RULES.initialDice} · Máx ${focusedLevel.max}`}
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[40px] px-4 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/80 font-semibold cursor-pointer transition-colors"
-          >
-            Fechar
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] px-4 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/75 font-semibold cursor-pointer transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleApplyAndClose}
+              className="min-h-[44px] px-5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-[0_0_16px_rgba(245,158,11,0.35)]"
+            >
+              <Check size={15} />
+              <span>
+                Aplicar ({activeVariant.dice}
+                {flatBonus !== 0 ? (flatBonus > 0 ? `+${flatBonus}` : flatBonus) : ''})
+              </span>
+            </button>
+          </div>
         </div>
       }
     >
       <div className="flex flex-col gap-3.5 text-xs">
-        {/* Documentação das Regras Não-Lineares */}
-        <div className="p-3 rounded-2xl bg-amber-500/[0.06] border border-amber-500/25 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-              Regra de Crescimento Não-Linear
-            </span>
-            <span className="text-[10px] font-mono text-amber-200/75">
-              Base {DICE_GROWTH_RULES.initialDice} · Lados [{DICE_GROWTH_RULES.allowedSides.join(', ')}]
-            </span>
-          </div>
-          <p className="text-[11px] text-white/70 leading-relaxed">
-            Os patamares avançam pelo <strong className="text-amber-200">valor máximo possível</strong> do lance (empates oferecem variantes equivalentes com médias distintas, ex.:{' '}
-            <span className="font-mono text-amber-300">2d6</span> ou{' '}
-            <span className="font-mono text-amber-300">1d12</span> no Nv 5). Combinações excluídas pela tabela:{' '}
-            <span className="font-mono text-rose-300/90">
-              {DICE_GROWTH_RULES.excludedDiceInOriginal.join(', ')}
-            </span>
-            .
-          </p>
-        </div>
-
-        {/* Estado Atual & Passo Rápido Anterior / Próximo Nível */}
-        <div className="p-3 rounded-2xl bg-black/50 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        {/* Resumo do Patamar Selecionado + Busca */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-black/50 border border-amber-500/25">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-center shrink-0">
-              <div className="text-[9px] uppercase font-bold text-amber-300/80">Nível Atual</div>
+              <div className="text-[9px] uppercase font-bold text-amber-300/80">Nível</div>
               <div className="text-sm font-mono font-black text-amber-200 tabular-nums">
-                Nv {currentLevel.level}
+                {focusedLevel.level}
               </div>
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <span className="font-mono font-black text-base text-white">{currentDice}</span>
+
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono font-black text-xl text-white tracking-tight">
+                  {activeVariant.dice}
+                </span>
                 {flatBonus !== 0 && (
-                  <span className="font-mono font-bold text-xs text-cyan-300">
+                  <span className="font-mono font-bold text-sm text-cyan-300">
                     {flatBonus > 0 ? `+${flatBonus}` : flatBonus}
                   </span>
                 )}
               </div>
-              <span className="text-[11px] text-white/55 font-mono tabular-nums">
-                Máximo do dado: {currentLevel.max}
+              <span className="text-[11px] text-white/60 font-mono tabular-nums">
+                Máx {focusedLevel.max} · Méd {activeVariant.mean} · Crit {formatMaxProbability(activeVariant.probabilityOfMax)}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               disabled={!prevLevel}
-              onClick={() => handleStep(-1)}
-              className="min-h-[40px] px-3 rounded-xl bg-white/5 hover:bg-white/15 disabled:opacity-35 border border-white/15 text-white/85 font-semibold flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+              onClick={() => moveToIndex(clampedIndex - 1)}
+              className="min-h-[40px] px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/15 disabled:opacity-30 border border-white/15 text-white font-semibold flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              title="Nível anterior"
             >
               <ChevronLeft size={14} />
-              <span>
-                Anterior{prevLevel ? ` (${prevLevel.options[0].dice})` : ''}
-              </span>
+              <span className="font-mono text-[11px]">{prevLevel ? prevLevel.options[0].dice : '—'}</span>
             </button>
 
             <button
               type="button"
               disabled={!nextLevel}
-              onClick={() => handleStep(1)}
-              className="min-h-[40px] px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 disabled:opacity-35 border border-amber-400/50 text-amber-200 font-bold flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+              onClick={() => moveToIndex(clampedIndex + 1)}
+              className="min-h-[40px] px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-30 border border-amber-400/45 text-amber-200 font-bold flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              title="Próximo nível"
             >
-              <span>
-                Próximo Nível{nextLevel ? ` (${nextLevel.options[0].dice})` : ''}
-              </span>
+              <span className="font-mono text-[11px]">{nextLevel ? nextLevel.options[0].dice : '—'}</span>
               <ChevronRight size={14} />
             </button>
           </div>
         </div>
 
-        {/* Busca por Dado, Nível ou Máximo */}
-        <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filtrar por dado (ex: 2d6, 3d10), nível ou máximo..."
-            className="w-full min-h-[40px] bg-black/55 border border-white/15 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/60"
-          />
+        {/* Busca + Abas de Faixa (1–20 ... 81–100) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-black/50 border border-white/10 flex-1">
+            {LEVEL_BRACKETS.map((b, bIdx) => {
+              const isActiveBracket = activeBracketIdx === bIdx;
+              const containsFocused =
+                clampedIndex >= b.start && clampedIndex < b.end;
+              return (
+                <button
+                  key={b.label}
+                  type="button"
+                  onClick={() => setActiveBracketIdx(bIdx)}
+                  className={`min-h-[36px] px-1.5 rounded-lg font-mono text-[11px] font-bold transition-all cursor-pointer relative ${
+                    isActiveBracket
+                      ? 'bg-amber-500/25 border border-amber-400/60 text-amber-200'
+                      : 'border border-transparent text-white/55 hover:text-white hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span>{b.label}</span>
+                  {containsFocused && !isActiveBracket && (
+                    <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full sm:w-44 shrink-0">
+            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Ir p/ dado ou Nv..."
+              className="w-full min-h-[38px] bg-black/55 border border-white/15 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/60"
+            />
+          </div>
         </div>
 
-        {/* Tabela Completa de Níveis 1–100 */}
-        <div className="max-h-[340px] overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-1.5">
-          {filteredLevels.map((lvl) => {
-            const isCurrentTier = lvl.level === currentLevel.level;
-            const isNextTier = nextLevel && lvl.level === nextLevel.level;
+        {/* Grade Limpa de Níveis da Faixa Atual (20 patamares legíveis) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {bracketLevels.map((lvl) => {
+            const idx = lvl.level - 1;
+            const isSelected = idx === clampedIndex;
+            const isInitial = idx === initialLevelIdx;
+            const primaryDice = lvl.options[0].dice;
+            const hasAlternatives = lvl.options.length > 1;
+
             return (
-              <div
+              <button
                 key={lvl.level}
-                className={`p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors ${
-                  isCurrentTier
-                    ? 'bg-amber-500/15 border-amber-400/60'
-                    : isNextTier
-                    ? 'bg-cyan-500/[0.06] border-cyan-400/35'
-                    : 'bg-black/40 border-white/10 hover:border-white/20'
+                type="button"
+                onClick={() => moveToIndex(idx)}
+                className={`min-h-[54px] px-3 py-2 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-amber-500/20 border-amber-400 text-amber-100 shadow-[0_0_14px_rgba(245,158,11,0.25)]'
+                    : isInitial
+                    ? 'bg-cyan-500/10 border-cyan-400/40 text-cyan-100 hover:bg-cyan-500/15'
+                    : 'bg-black/45 border-white/10 text-white/80 hover:border-white/25 hover:bg-white/[0.04]'
                 }`}
               >
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex items-center justify-between gap-1 w-full">
                   <span
-                    className={`min-w-[44px] text-center font-mono tabular-nums font-bold text-[11px] px-2 py-1 rounded-lg border ${
-                      isCurrentTier
-                        ? 'bg-amber-500 text-black border-amber-300'
-                        : isNextTier
-                        ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40'
-                        : 'bg-white/5 text-white/75 border-white/10'
+                    className={`text-[10px] font-mono font-bold tabular-nums ${
+                      isSelected
+                        ? 'text-amber-300'
+                        : isInitial
+                        ? 'text-cyan-300'
+                        : 'text-white/45'
                     }`}
                   >
                     Nv {lvl.level}
                   </span>
-                  <div className="flex flex-col">
-                    <span className="font-mono tabular-nums text-[11px] font-bold text-white/85">
-                      Máx {lvl.max}
-                    </span>
-                    {isNextTier && (
-                      <span className="text-[9px] uppercase tracking-wider font-bold text-cyan-300 flex items-center gap-0.5">
-                        <ArrowUpRight size={10} />
-                        Próximo nível
-                      </span>
-                    )}
-                  </div>
+                  <span className="text-[10px] font-mono text-white/45 tabular-nums">
+                    Máx {lvl.max}
+                  </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {lvl.options.map((opt) => {
-                    const isSelectedDice = opt.dice.toLowerCase() === currentDice;
-                    return (
-                      <button
-                        key={opt.dice}
-                        type="button"
-                        onClick={() => handlePickDice(opt.dice)}
-                        className={`min-h-[36px] px-2.5 py-1 rounded-lg border flex items-center gap-2 transition-all cursor-pointer ${
-                          isSelectedDice
-                            ? 'bg-amber-500 border-amber-300 text-black font-black shadow-[0_0_12px_rgba(245,158,11,0.45)]'
-                            : 'bg-white/[0.04] hover:bg-amber-500/20 border-white/15 hover:border-amber-400/50 text-white/90'
-                        }`}
-                      >
-                        <span className="font-mono font-bold text-xs">{opt.dice}</span>
-                        <span
-                          className={`text-[10px] font-mono tabular-nums ${
-                            isSelectedDice ? 'text-black/80' : 'text-white/50'
-                          }`}
-                        >
-                          méd {opt.mean} · {formatMaxProbability(opt.probabilityOfMax)}
-                        </span>
-                      </button>
-                    );
-                  })}
+                <div className="flex items-center justify-between gap-1 w-full mt-0.5">
+                  <span className="font-mono font-bold text-sm tabular-nums truncate">
+                    {primaryDice}
+                  </span>
+                  {hasAlternatives && (
+                    <span className="text-[9px] font-mono text-amber-300/75">
+                      +{lvl.options.length - 1}
+                    </span>
+                  )}
                 </div>
-              </div>
+              </button>
             );
           })}
+        </div>
 
-          {filteredLevels.length === 0 && (
-            <div className="p-6 text-center text-white/45 text-xs">
-              Nenhum nível encontrado para &quot;{searchQuery}&quot;.
-            </div>
-          )}
+        {/* Variantes do Patamar Atual (empates com mesmo máximo, ex: 2d6 vs 1d12) */}
+        <div className="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+          <div className="flex items-center justify-between text-[10px] text-white/55">
+            <span className="uppercase font-bold tracking-wider text-amber-300/90">
+              Combinações do Nível {focusedLevel.level} (Máx {focusedLevel.max})
+            </span>
+            <span className="font-mono">
+              {focusedLevel.options.length > 1
+                ? `${focusedLevel.options.length} variantes equivalentes`
+                : 'Única combinação'}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {focusedLevel.options.map((opt) => {
+              const isSelected = activeVariant.dice.toLowerCase() === opt.dice.toLowerCase();
+              return (
+                <button
+                  key={opt.dice}
+                  type="button"
+                  onClick={() => setSelectedDice(opt.dice)}
+                  className={`min-h-[44px] flex-1 min-w-[130px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)]'
+                      : 'bg-black/45 hover:bg-white/[0.06] border-white/10 text-white/80'
+                  }`}
+                >
+                  <span className="font-mono font-bold text-sm">{opt.dice}</span>
+                  <span className="text-[10px] font-mono text-white/60 tabular-nums">
+                    Méd {opt.mean} · {formatMaxProbability(opt.probabilityOfMax)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </Modal>

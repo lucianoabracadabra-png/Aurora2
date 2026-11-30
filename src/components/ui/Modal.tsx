@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { smoothScrollToElement } from '../../utils/smoothScroll';
+import { useModalLayer } from '../../utils/modalStack';
 
 export interface ModalAnchor {
   id: string;
@@ -89,24 +90,24 @@ export const Modal: React.FC<ModalProps> = ({
   className = ''
 }) => {
   const bodyRef = useRef<HTMLDivElement>(null);
+  const { zIndex, isTopLayer } = useModalLayer(isOpen, 80);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && isTopLayer()) {
+        e.stopPropagation();
         onClose();
       }
     };
 
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isTopLayer]);
 
   if (!isOpen) return null;
 
@@ -124,7 +125,13 @@ export const Modal: React.FC<ModalProps> = ({
       role="dialog"
       aria-modal="true"
       className={`fixed inset-0 ${zIndexClass} flex ${placementClasses} justify-center px-3 sm:px-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200`}
-      onClick={onClose}
+      style={{ zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && isTopLayer()) {
+          onClose();
+        }
+      }}
     >
       <div
         className={`bg-[#06040f] border ${style.border} rounded-2xl sm:rounded-[2rem] w-full ${widthClasses[maxWidth]} ${maxHeightClass} overflow-hidden ${style.glow} flex flex-col relative transition-all animate-in zoom-in-95 duration-200 ${className}`}
