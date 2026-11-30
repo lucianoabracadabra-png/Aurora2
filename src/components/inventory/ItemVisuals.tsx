@@ -237,34 +237,48 @@ export const ItemVisual: React.FC<{
   fillContainer?: boolean;
 }> = ({ item, size = 22, className = '', fillContainer = false }) => {
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const safeUrl = item.imageUrl ? sanitizeAvatarUrl(item.imageUrl) : null;
 
   useEffect(() => {
     setImgError(false);
+    setImgLoaded(false);
   }, [safeUrl]);
 
   if (safeUrl && !imgError) {
     const mediaCls = fillContainer
-      ? `w-full h-full object-contain ${className}`
-      : `w-full h-full object-contain rounded-lg ${className}`;
-    return isWebmMedia(safeUrl) ? (
-      <video
-        src={safeUrl}
-        autoPlay
-        loop
-        muted
-        playsInline
-        onError={() => setImgError(true)}
-        className={mediaCls}
-      />
-    ) : (
-      <img
-        src={safeUrl}
-        alt={item.name}
-        referrerPolicy="no-referrer"
-        onError={() => setImgError(true)}
-        className={mediaCls}
-      />
+      ? `w-full h-full object-contain transition-opacity duration-200 ${imgLoaded ? 'opacity-100' : 'opacity-0'} ${className}`
+      : `w-full h-full object-contain rounded-lg transition-opacity duration-200 ${imgLoaded ? 'opacity-100' : 'opacity-0'} ${className}`;
+    return (
+      <div className="relative w-full h-full flex items-center justify-center">
+        {!imgLoaded && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-60">
+            <ItemIcon item={item} size={size} className={className} />
+          </div>
+        )}
+        {isWebmMedia(safeUrl) ? (
+          <video
+            src={safeUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            onLoadedData={() => setImgLoaded(true)}
+            onError={() => setImgError(true)}
+            className={mediaCls}
+          />
+        ) : (
+          <img
+            src={safeUrl}
+            alt={item.name}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onLoad={() => setImgLoaded(true)}
+            onError={() => setImgError(true)}
+            className={mediaCls}
+          />
+        )}
+      </div>
     );
   }
 
@@ -278,22 +292,40 @@ export const ItemShowcaseBanner: React.FC<{
   compact?: boolean;
 }> = ({ url, alt, borderColor, compact = false }) => {
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const safeUrl = sanitizeAvatarUrl(url);
 
   useEffect(() => {
     setImgError(false);
+    setImgLoaded(false);
   }, [safeUrl]);
 
   if (!safeUrl || imgError) return null;
 
   const sizeLimitCls = compact ? 'max-h-36' : 'max-h-64 sm:max-h-80';
+  const reserveBoxCls = !imgLoaded
+    ? compact
+      ? 'min-w-[200px] min-h-[112px]'
+      : 'min-w-[260px] min-h-[176px]'
+    : '';
 
   return (
     <div className="flex justify-center w-full">
       <div
-        className="relative inline-block max-w-full overflow-hidden rounded-2xl border bg-[#06040d]"
+        className={`relative inline-block max-w-full overflow-hidden rounded-2xl border bg-[#06040d] ${reserveBoxCls}`}
         style={{ borderColor: `${borderColor}55` }}
       >
+        {!imgLoaded && (
+          <div className="absolute inset-0 overflow-hidden bg-white/[0.02] pointer-events-none">
+            <div
+              className="absolute inset-y-0 w-1/2 animate-atlas-shimmer opacity-35"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent)',
+              }}
+            />
+          </div>
+        )}
         {isWebmMedia(safeUrl) ? (
           <video
             src={safeUrl}
@@ -301,16 +333,23 @@ export const ItemShowcaseBanner: React.FC<{
             loop
             muted
             playsInline
+            onLoadedData={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            className={`block w-auto max-w-full h-auto ${sizeLimitCls}`}
+            className={`block w-auto max-w-full h-auto ${sizeLimitCls} transition-opacity duration-200 ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         ) : (
           <img
             src={safeUrl}
             alt={alt}
+            decoding="async"
             referrerPolicy="no-referrer"
+            onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            className={`block w-auto max-w-full h-auto ${sizeLimitCls}`}
+            className={`block w-auto max-w-full h-auto ${sizeLimitCls} transition-opacity duration-200 ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#080512]/70 via-transparent to-black/20 pointer-events-none" />

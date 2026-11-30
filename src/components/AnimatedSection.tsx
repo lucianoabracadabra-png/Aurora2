@@ -26,18 +26,18 @@ export const AnimatedSection: React.FC<AnimatedSectionProps> = ({
         initial={
           shouldReduceMotion
             ? { opacity: 0 }
-            : { opacity: 0, y: 24, scale: 0.985, filter: 'blur(5px)' }
+            : { opacity: 0, y: 14, scale: 0.99 }
         }
         whileInView={
           shouldReduceMotion
             ? { opacity: 1 }
-            : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+            : { opacity: 1, y: 0, scale: 1 }
         }
         viewport={{ once: true, margin: '-40px 0px -20px 0px' }}
         transition={{
-          duration: shouldReduceMotion ? 0.2 : 0.55,
+          duration: shouldReduceMotion ? 0.16 : 0.32,
           delay: staggerDelay,
-          ease: [0.22, 1, 0.36, 1], // Celestial snappy ease-out
+          ease: [0.22, 1, 0.36, 1], // Compositor-only smooth ease-out
         }}
       >
         {children}

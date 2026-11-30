@@ -79,6 +79,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [avatarUrlInput, setAvatarUrlInput] = useState('');
   const [imgError, setImgError] = useState(false);
+  const [isMediaLoaded, setIsMediaLoaded] = useState(false);
   const [isUploadingPortrait, setIsUploadingPortrait] = useState(false);
   const [uploadStatusText, setUploadStatusText] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -87,13 +88,14 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
   const [cropPreviewUrl, setCropPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  React.useEffect(() => {
-    setImgError(false);
-  }, [data.avatarUrl]);
-
   const sanitizedCurrentUrl = data.avatarUrl ? sanitizeAvatarUrl(data.avatarUrl) : null;
   const imageSrc = !imgError && sanitizedCurrentUrl ? sanitizedCurrentUrl : defaultPortrait;
   const isVideoPortrait = isWebmMedia(imageSrc);
+
+  React.useEffect(() => {
+    setImgError(false);
+    setIsMediaLoaded(false);
+  }, [imageSrc]);
 
   const uploadPortraitDirectly = async (file: File) => {
     setUploadError(null);
@@ -140,14 +142,14 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
   };
 
   return (
-    <div className="relative transition-all duration-500 ease-in-out">
+    <div className="relative">
 
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start transition-all duration-500 ease-in-out">
-        {/* Retrato 16:9 Vertical com transição suave de escala */}
-        <div className="identity-image-container flex flex-col items-center shrink-0 transition-all duration-500 ease-in-out">
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start">
+        {/* Retrato 16:9 Vertical com skeleton preservado */}
+        <div className="identity-image-container flex flex-col items-center shrink-0">
           <div 
             id="character-portrait-card"
-            className={`relative aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-black/60 shadow-[0_12px_32px_rgba(0,0,0,0.7)] group/portrait cursor-pointer select-none transition-all duration-500 ease-in-out hover:border-violet-400/40 hover:shadow-[0_12px_32px_rgba(139,92,246,0.25)] ${
+            className={`relative aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b0714] shadow-[0_12px_32px_rgba(0,0,0,0.7)] group/portrait cursor-pointer select-none transition-[width,border-color,box-shadow] duration-300 ease-out hover:border-violet-400/40 hover:shadow-[0_12px_32px_rgba(139,92,246,0.25)] ${
               expanded 
                 ? 'w-36 sm:w-40 md:w-44' 
                 : 'w-14 sm:w-16'
@@ -158,6 +160,17 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
             }}
             title={readonly ? "Clique para ver em tela cheia (16:9 vertical)" : "Retrato do Personagem (16:9 vertical)"}
           >
+            {!isMediaLoaded && (
+              <div className="absolute inset-0 overflow-hidden bg-violet-950/20 pointer-events-none">
+                <div
+                  className="absolute inset-y-0 w-1/2 animate-atlas-shimmer opacity-35"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.16), transparent)',
+                  }}
+                />
+              </div>
+            )}
             {isVideoPortrait ? (
               <video
                 src={imageSrc}
@@ -165,16 +178,28 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
                 loop
                 muted
                 playsInline
+                onLoadedData={() => setIsMediaLoaded(true)}
                 onError={() => setImgError(true)}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover/portrait:scale-105"
+                className={`w-full h-full object-cover transition-[transform,opacity] duration-300 group-hover/portrait:scale-105 ${
+                  isMediaLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             ) : (
               <img 
+                ref={(el) => {
+                  if (el && el.complete && el.naturalWidth > 0 && !isMediaLoaded) {
+                    setIsMediaLoaded(true);
+                  }
+                }}
                 src={imageSrc} 
                 alt={data.name || 'Retrato do Personagem'} 
+                decoding="async"
                 referrerPolicy="no-referrer"
+                onLoad={() => setIsMediaLoaded(true)}
                 onError={() => setImgError(true)}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover/portrait:scale-105" 
+                className={`w-full h-full object-cover transition-[transform,opacity] duration-300 group-hover/portrait:scale-105 ${
+                  isMediaLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             )}
             
@@ -217,7 +242,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
 
           {/* Ações da imagem no modo edição com animação de expansão */}
           {!readonly && (
-            <div className={`grid transition-all duration-500 ease-in-out ${expanded ? 'grid-rows-[1fr] opacity-100 mt-2' : 'grid-rows-[0fr] opacity-0 pointer-events-none'}`}>
+            <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${expanded ? 'grid-rows-[1fr] opacity-100 mt-2' : 'grid-rows-[0fr] opacity-0 pointer-events-none'}`}>
               <div className="overflow-hidden flex items-center gap-1.5 w-full justify-center">
                 <button
                   id="btn-url-portrait"

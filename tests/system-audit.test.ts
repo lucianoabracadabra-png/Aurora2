@@ -674,6 +674,36 @@ test('8.4 Cabeçalho da Mochila em linha única e mapas detalhados de subdivisõ
   assert.match(atlasModalSrc, /useModalLayer/);
 });
 
+test('8.5 Atlas com esqueleto travado, pré-carregamento decodificado, zoom direcionado e zero blur/transition-all no palco do mapa', () => {
+  const atlasModalSrc = readWorkspaceFile('src/components/atlas/AtlasModal.tsx');
+  const animatedSectionSrc = readWorkspaceFile('src/components/AnimatedSection.tsx');
+  const itemVisualsSrc = readWorkspaceFile('src/components/inventory/ItemVisuals.tsx');
+  const identitySrc = readWorkspaceFile('src/components/Identity.tsx');
+  const indexCssSrc = readWorkspaceFile('src/index.css');
+
+  // Atlas: esqueleto travado por aspectRatio, shimmer, cache/decode e câmera direcionada ao pino da região
+  assert.match(atlasModalSrc, /aspectRatio:\s*`\$\{ATLAS_MAP_WIDTH\} \/ \$\{ATLAS_MAP_HEIGHT\}`/);
+  assert.match(atlasModalSrc, /preloadAndDecodeAtlasImage/);
+  assert.match(atlasModalSrc, /DECODED_ATLAS_IMAGES/);
+  assert.match(atlasModalSrc, /Carregando cartografia\.\.\./);
+  assert.match(atlasModalSrc, /animate-atlas-shimmer/);
+  assert.match(atlasModalSrc, /cameraPhase === 'diving'/);
+  assert.match(atlasModalSrc, /scale3d\(2\.15, 2\.15, 1\)/);
+  assert.match(atlasModalSrc, /transformOrigin:/);
+  assert.match(atlasModalSrc, /ATLAS_REGIONAL_GEOMETRY/);
+  assert.match(atlasModalSrc, /showRegionalContours/);
+  assert.doesNotMatch(atlasModalSrc, /transition-all/);
+
+  // Demais carregamentos sem colapso nem filtro blur pesado no scroll
+  assert.doesNotMatch(animatedSectionSrc, /filter:\s*['"]blur/);
+  assert.match(itemVisualsSrc, /imgLoaded/);
+  assert.match(itemVisualsSrc, /animate-atlas-shimmer/);
+  assert.match(identitySrc, /isMediaLoaded/);
+  assert.match(identitySrc, /animate-atlas-shimmer/);
+  assert.match(indexCssSrc, /prefers-reduced-motion/);
+});
+
+
 
 
 

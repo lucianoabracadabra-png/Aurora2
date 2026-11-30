@@ -339,15 +339,24 @@ export const GalaxyAuroraBackground = () => {
       }
 
       ctx.globalAlpha = 1.0;
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && !document.hidden) {
         animationFrameId = requestAnimationFrame(render);
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && !prefersReducedMotion) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     render();
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('deviceorientation', handleOrientation);
       window.removeEventListener('resize', handleResize);
