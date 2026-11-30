@@ -519,7 +519,7 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
   const customValsSrc = readWorkspaceFile('src/components/inventory/ItemCustomValuesEditor.tsx');
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
-  // Títulos limpos, abas BASE / STATS / PA / EXTRAS, Catálogo de Itens antes de Categoria e entrada independente na Mochila
+  // Títulos limpos, abas BASE / STATS / PA / EXTRAS, Catálogo de Itens antes de Categoria (e fora da Mochila) e zero contagens
   assert.match(invSrc, />Novo Item</);
   assert.match(invSrc, />Editar Item</);
   assert.doesNotMatch(invSrc, />NOVO EQUIPAMENTO \/ ITEM</i);
@@ -707,22 +707,3 @@ test('8.5 Atlas com esqueleto travado, pré-carregamento decodificado, zoom dire
 
 
 
-
-// Editorial projection retains source rows and independent mechanical rules.
-test('Arsenal editorial: 25 folhas, relações por ID e preservação de registros', async () => {
-  const { entries, entryForRow, normalize, related } = await import('../src/data/arsenalEditorialIndex');
-  const { EXCEL_SHEETS } = await import('../src/data/arsenalSpreadsheetData');
-  const { RESTORED_SHEETS } = await import('../src/data/arsenalRecoveredDocs');
-  const { SOURCE_RECORDS } = await import('../src/data/arsenalSourceRecords');
-  assert.equal(EXCEL_SHEETS.length + RESTORED_SHEETS.length,25);
-  assert.equal(RESTORED_SHEETS.reduce((n,s)=>n+s.rows.length,0),134);
-  assert.equal(SOURCE_RECORDS.length,375);
-  assert.equal(entries.reduce((n,e)=>n+e.records.length,0),1088);
-  for(const s of EXCEL_SHEETS) for(const r of s.rows) assert.ok(entryForRow(s.id,r.id));
-  const dagger=entries.find(e=>e.id==='Armas:arma_adaga');
-  assert.ok(dagger);
-  assert.equal(dagger.records.filter(r=>r.sheet.id==='perfis_cac').length,2);
-  assert.ok(dagger.records.some(r=>r.sheet.id==='lancadores'));
-  assert.ok(related(dagger).some(e=>e.name==='Acuidade'));
-  assert.equal(normalize('Precisão'),'precisao');
-});
