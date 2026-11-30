@@ -14,9 +14,15 @@ export const DamageTypeSwitch: React.FC<{
   onChange: (nextType: 'cor' | 'per' | 'esm') => void;
   ariaLabel?: string;
   onHoverChange?: (fullName: string | null) => void;
-}> = ({ value, onChange, ariaLabel = 'Tipo de dano', onHoverChange }) => {
+  showLabel?: boolean;
+}> = ({ value, onChange, ariaLabel = 'Tipo de dano', onHoverChange, showLabel = false }) => {
   const normalized = (value || 'cor').toLowerCase().slice(0, 3);
-  return (
+  const [internalHovered, setInternalHovered] = React.useState<string | null>(null);
+  const activeLabel =
+    DAMAGE_TYPE_OPTIONS.find((opt) => opt.value === normalized)?.label || 'Cortante';
+  const displayedLabel = internalHovered || activeLabel;
+
+  const switchElement = (
     <div
       className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/55 border border-white/10"
       role="group"
@@ -32,10 +38,17 @@ export const DamageTypeSwitch: React.FC<{
             aria-pressed={isActive}
             onClick={() => {
               onChange(opt.value);
+              setInternalHovered(opt.label);
               onHoverChange?.(opt.label);
             }}
-            onMouseEnter={() => onHoverChange?.(opt.label)}
-            onMouseLeave={() => onHoverChange?.(null)}
+            onMouseEnter={() => {
+              setInternalHovered(opt.label);
+              onHoverChange?.(opt.label);
+            }}
+            onMouseLeave={() => {
+              setInternalHovered(null);
+              onHoverChange?.(null);
+            }}
             className={`min-h-[34px] px-1.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap truncate ${
               isActive
                 ? 'bg-amber-500/25 border border-amber-400/60 text-amber-200 shadow-sm'
@@ -46,6 +59,22 @@ export const DamageTypeSwitch: React.FC<{
           </button>
         );
       })}
+    </div>
+  );
+
+  if (!showLabel) return switchElement;
+
+  return (
+    <div className="flex flex-col gap-1 pt-1">
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <span className="text-[9px] text-white/50 uppercase font-semibold">
+          Tipo de Dano
+        </span>
+        <span className="text-[10px] font-semibold text-amber-200/85">
+          {displayedLabel}
+        </span>
+      </div>
+      {switchElement}
     </div>
   );
 };

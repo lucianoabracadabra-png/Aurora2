@@ -710,17 +710,12 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         e.stopPropagation();
         if (e.target === e.currentTarget) handleBackdropDismiss();
       }}
-      onMouseDown={(e) => {
-        e.stopPropagation();
-        if (e.target === e.currentTarget) handleBackdropDismiss();
-      }}
     >
       <div 
         className={`bg-[#050508] border border-white/10 rounded-[2rem] w-full max-w-lg max-h-[90dvh] shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col relative transition-all duration-200 animate-in fade-in zoom-in-95 duration-200 ease-out ${
           showAttributePicker ? 'min-h-[540px]' : ''
         }`}
         onClick={e => e.stopPropagation()}
-        onMouseDown={e => e.stopPropagation()}
       >
         {/* Pop-up Resumo dos Atributos (camada superior interna) */}
         {showAttributePicker && (
@@ -1760,7 +1755,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                           }`}
                         >
                           <RotateCcw size={14} className={isRolling ? 'animate-spin' : ''} />
-                          <span>{skillResults.length === 0 ? `Girar (${totalRollDice}d10)` : `Rolar (${totalRollDice}d10)`}</span>
+                          <span>{skillResults.length === 0 ? `Girar Dados (${totalRollDice}d10)` : `Girar Novamente (${totalRollDice}d10)`}</span>
                         </button>
                       </div>
                     );

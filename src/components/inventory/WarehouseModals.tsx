@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Archive,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AnyItem, cleanItemTitle, getItemRarity } from '../../utils/inventoryCatalog';
 import { ItemIcon, ItemVisual } from './ItemVisuals';
+import { useModalLayer } from '../../utils/modalStack';
 
 export interface StorageLocationModalProps {
   item: AnyItem | null;
@@ -37,12 +38,33 @@ export const StorageLocationModal: React.FC<StorageLocationModalProps> = ({
   onRetrieveToBag,
   onSendToStorage,
 }) => {
+  const isOpen = Boolean(item);
+  const modalLayer = useModalLayer(isOpen, 85);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, modalLayer]);
+
   if (!item || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
-      onClick={onClose}
+      className="fixed inset-0 z-[85] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
+      style={{ zIndex: modalLayer.zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
+          onClose();
+        }
+      }}
     >
       <div
         className="bg-[#0b0817] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl max-w-md w-full animate-in zoom-in-95 duration-200 relative text-left"
@@ -198,6 +220,24 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [locationFilter, setLocationFilter] = useState<string>('all');
   const [isPickingItemToStore, setIsPickingItemToStore] = useState(false);
+  const modalLayer = useModalLayer(isOpen, 80);
+
+  const handleClose = React.useCallback(() => {
+    setIsPickingItemToStore(false);
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, handleClose, modalLayer]);
 
   const filteredWarehouseItems = useMemo(() => {
     let list = warehouseItems;
@@ -225,15 +265,16 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  const handleClose = () => {
-    setIsPickingItemToStore(false);
-    onClose();
-  };
-
   return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
-      onClick={handleClose}
+      className="fixed inset-0 z-[80] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
+      style={{ zIndex: modalLayer.zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
+          handleClose();
+        }
+      }}
     >
       <div
         className="bg-[#0b0818] border border-amber-500/40 rounded-3xl w-full max-w-3xl h-[88vh] max-h-[820px] flex flex-col shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden text-left animate-in zoom-in-95 duration-200"
@@ -454,7 +495,7 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
                         )}
                         {item.category === 'accessory' && (
                           <span className="text-violet-300/90 truncate">
-                            {item.typeAndDesc || item.extras || 'Acessório Místico'}
+                            {item.typeAndDesc || item.effect || 'Acessório Místico'}
                           </span>
                         )}
                         {item.category === 'general' && (

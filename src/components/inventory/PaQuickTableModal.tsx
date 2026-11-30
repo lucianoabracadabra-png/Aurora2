@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Hammer, X } from 'lucide-react';
 import {
@@ -6,6 +6,7 @@ import {
   ITEM_RARITY_LIST,
   getItemCraftingBudget,
 } from '../../utils/itemRarities';
+import { useModalLayer } from '../../utils/modalStack';
 
 export interface PaQuickTableModalProps {
   isOpen: boolean;
@@ -22,12 +23,32 @@ export const PaQuickTableModal: React.FC<PaQuickTableModalProps> = ({
   onSelectStars,
   onOpenCraftingGuide,
 }) => {
+  const modalLayer = useModalLayer(isOpen, 85);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, modalLayer]);
+
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
+      className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      style={{ zIndex: modalLayer.zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
+          onClose();
+        }
+      }}
     >
       <div
         className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full max-h-[85vh] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200"

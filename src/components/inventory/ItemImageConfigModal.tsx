@@ -19,6 +19,7 @@ import {
   uploadItemImageToSupabase,
 } from '../../utils/imageUpload';
 import { ImageCropModal } from '../ui/ImageCropModal';
+import { useModalLayer } from '../../utils/modalStack';
 
 export interface ItemImageConfigModalProps {
   isOpen: boolean;
@@ -43,6 +44,19 @@ export const ItemImageConfigModal: React.FC<ItemImageConfigModalProps> = ({
   const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [cropSourceUrl, setCropSourceUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const modalLayer = useModalLayer(isOpen, 85);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !uploading && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, uploading, onClose, modalLayer]);
 
   useEffect(() => {
     if (isOpen) {
@@ -120,9 +134,13 @@ export const ItemImageConfigModal: React.FC<ItemImageConfigModalProps> = ({
     <>
       {createPortal(
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
-          onClick={() => {
-            if (!uploading) onClose();
+          className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
+          style={{ zIndex: modalLayer.zIndex }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget && !uploading && modalLayer.isTopLayer()) {
+              onClose();
+            }
           }}
         >
           <div

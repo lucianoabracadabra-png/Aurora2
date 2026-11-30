@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Coins, History, Minus, Plus, X } from 'lucide-react';
 import { CurrencyTransaction } from '../../types';
+import { useModalLayer } from '../../utils/modalStack';
 
 export interface CurrencyMoveModalProps {
   isOpen: boolean;
@@ -36,12 +37,32 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
   setMoveReason,
   onConfirm,
 }) => {
+  const modalLayer = useModalLayer(isOpen, 80);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, modalLayer]);
+
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      style={{ zIndex: modalLayer.zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
+          onClose();
+        }
+      }}
     >
       <div
         className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
@@ -199,12 +220,32 @@ export const CurrencyHistoryModal: React.FC<CurrencyHistoryModalProps> = ({
   onClose,
   history,
 }) => {
+  const modalLayer = useModalLayer(isOpen, 80);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, modalLayer]);
+
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      style={{ zIndex: modalLayer.zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
+          onClose();
+        }
+      }}
     >
       <div
         className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"

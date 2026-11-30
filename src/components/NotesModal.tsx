@@ -21,6 +21,7 @@ import {
 import { CharacterNote } from '../types';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
+import { useModalLayer } from '../utils/modalStack';
 
 interface Props {
   isOpen: boolean;
@@ -147,6 +148,19 @@ export const NotesModal: React.FC<Props> = ({
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmDeleteNote, setConfirmDeleteNote] = useState<CharacterNote | null>(null);
+  const modalLayer = useModalLayer(isOpen, 80);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, modalLayer]);
 
   // Active note currently being edited in Modal 2
   const activeNote = useMemo(() => {
@@ -252,8 +266,14 @@ export const NotesModal: React.FC<Props> = ({
 
             return createPortal(
       <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-        onClick={onClose}
+        className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+        style={{ zIndex: modalLayer.zIndex }}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
+            onClose();
+          }
+        }}
       >
         <div 
           className={`relative bg-[#0a0715] ${activeColor.modalTint} border ${activeColor.border} rounded-3xl max-w-2xl w-full h-[85vh] max-h-[740px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200 ease-out transition-all duration-300`}
@@ -407,8 +427,14 @@ export const NotesModal: React.FC<Props> = ({
           })()
         : createPortal(
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      style={{ zIndex: modalLayer.zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
+          onClose();
+        }
+      }}
     >
       <div 
         className="bg-[#0a0715] border border-violet-500/40 rounded-3xl max-w-xl w-full h-[85vh] max-h-[720px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200 ease-out"

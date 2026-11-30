@@ -544,6 +544,8 @@ test('8.2 InventoryManager, WeaponCombatEditor, ItemCustomValuesEditor e novo Di
   assert.match(weaponEditorSrc, /value:\s*'cor',\s*label:\s*'Cortante'/);
   assert.match(weaponEditorSrc, /value:\s*'per',\s*label:\s*'Perfurante'/);
   assert.match(weaponEditorSrc, /value:\s*'esm',\s*label:\s*'Esmagamento'/);
+  assert.match(invSrc, /<DamageTypeSwitch[\s\S]*showLabel/);
+  assert.match(invSrc, /editingItem\.category === 'accessory'[\s\S]*editingItem\.effect/);
   assert.doesNotMatch(customValsSrc, /Adicione atributos numéricos ou de estado extras/);
 
   // DiceGrowthModal redesenhado em faixas legíveis (1–20 ... 81–100) sem régua estreita
@@ -557,6 +559,12 @@ test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem po
   const diceSrc = readWorkspaceFile('src/components/DiceRollerModal.tsx');
   const bucketSrc = readWorkspaceFile('src/components/RollBucketModal.tsx');
   const modalStackSrc = readWorkspaceFile('src/utils/modalStack.ts');
+  const paTableSrc = readWorkspaceFile('src/components/inventory/PaQuickTableModal.tsx');
+  const imgCfgSrc = readWorkspaceFile('src/components/inventory/ItemImageConfigModal.tsx');
+  const cropSrc = readWorkspaceFile('src/components/ui/ImageCropModal.tsx');
+  const currencySrc = readWorkspaceFile('src/components/inventory/CurrencyModals.tsx');
+  const warehouseSrc = readWorkspaceFile('src/components/inventory/WarehouseModals.tsx');
+  const notesSrc = readWorkspaceFile('src/components/NotesModal.tsx');
   const serverSrc = readWorkspaceFile('server.ts');
   const syncSrc = readWorkspaceFile('src/services/realtimeSync.ts');
   const storageSrc = readWorkspaceFile('src/services/storageApi.ts');
@@ -575,11 +583,16 @@ test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem po
   assert.match(diceSrc, /Mod \{numericModifier > 0/);
   assert.match(diceSrc, /Pronto para rolar/);
   assert.match(diceSrc, /useModalLayer/);
+  assert.doesNotMatch(diceSrc, /onMouseDown=\{\(e\)\s*=>\s*\{[\s\S]{0,120}handleBackdropDismiss/);
   assert.match(diceSrc, /StorageApi\.addRollToBucket/);
 
-  // Camadas de modais: fechar apenas a camada do topo
+  // Camadas de modais: fechar apenas a camada do topo em todos os portais e sub-modais
   assert.match(modalStackSrc, /export function useModalLayer/);
   assert.match(modalStackSrc, /isTopLayer/);
+  for (const layeredModalSrc of [paTableSrc, imgCfgSrc, cropSrc, currencySrc, warehouseSrc, notesSrc]) {
+    assert.match(layeredModalSrc, /useModalLayer/);
+    assert.match(layeredModalSrc, /isTopLayer\(\)/);
+  }
 
   // Balde de Rolagem: lista simples por tags das fichas + configuração GM de visibilidade (sem Limpar Balde / Todas / Jogadores)
   assert.match(bucketSrc, /title="Balde de Rolagem"/);

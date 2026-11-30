@@ -13,6 +13,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { detectAnimatedOrVideoFile } from '../../utils/imageUpload';
+import { useModalLayer } from '../../utils/modalStack';
 
 export type AspectPreset = 'free' | '9:16' | '1:1' | '4:3' | '16:9';
 
@@ -99,6 +100,19 @@ export const ImageCropModal: React.FC<Props> = ({
   const [isAnimatedWarning, setIsAnimatedWarning] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const modalLayer = useModalLayer(isOpen, 90);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isExporting && modalLayer.isTopLayer()) {
+        e.stopPropagation();
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isExporting, onCancel, modalLayer]);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -454,8 +468,14 @@ export const ImageCropModal: React.FC<Props> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md animate-in fade-in duration-150"
-      onClick={onCancel}
+      className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md animate-in fade-in duration-150"
+      style={{ zIndex: modalLayer.zIndex }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && !isExporting && modalLayer.isTopLayer()) {
+          onCancel();
+        }
+      }}
     >
       <div
         className={`bg-[#090714] border ${accentBorder} rounded-3xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.95)] text-xs animate-in zoom-in-95 duration-150`}

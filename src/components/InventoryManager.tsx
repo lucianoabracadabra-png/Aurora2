@@ -3729,7 +3729,7 @@ export const InventoryManager: React.FC<Props> = ({
                                 <span className="text-[9px] text-white/45 uppercase font-semibold text-center leading-none">Qtd.</span>
                               </div>
                             </div>
-                            <DamageTypeSwitch value={projType} onChange={setProjType} ariaLabel="Tipo de dano do projétil" />
+                            <DamageTypeSwitch value={projType} onChange={setProjType} showLabel ariaLabel="Tipo de dano do projétil" />
                           </div>
                         )}
 
@@ -5068,6 +5068,7 @@ export const InventoryManager: React.FC<Props> = ({
                       <DamageTypeSwitch
                         value={editingItem.type}
                         onChange={(nextType) => setEditingItem({ ...editingItem, type: nextType })}
+                        showLabel
                         ariaLabel="Tipo de dano do projétil"
                       />
                     </div>
@@ -5289,18 +5290,30 @@ export const InventoryManager: React.FC<Props> = ({
                     </span>
                   </div>
 
-                  {editingItem.category !== 'accessory' && (
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[11px] font-bold text-white/60">Propriedades Mecânicas / Extras (Opcional)</label>
-                      <input
-                        type="text"
-                        value={(editingItem as any).extras ?? ''}
-                        onChange={(e) => setEditingItem({ ...editingItem, extras: e.target.value } as any)}
-                        placeholder="Ex: Bloqueio 2 AP, +1 Precisão condicional..."
-                        className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none"
-                      />
-                    </div>
-                  )}
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[11px] font-bold text-white/60">
+                      {editingItem.category === 'accessory'
+                        ? 'Efeito Estrutural / Extras (Opcional)'
+                        : 'Propriedades Mecânicas / Extras (Opcional)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={
+                        editingItem.category === 'accessory'
+                          ? editingItem.effect ?? ''
+                          : (editingItem as any).extras ?? ''
+                      }
+                      onChange={(e) => {
+                        if (editingItem.category === 'accessory') {
+                          setEditingItem({ ...editingItem, effect: e.target.value });
+                        } else {
+                          setEditingItem({ ...editingItem, extras: e.target.value } as any);
+                        }
+                      }}
+                      placeholder="Ex: Bloqueio 2 AP, +1 Precisão condicional..."
+                      className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none"
+                    />
+                  </div>
 
                   {/* Seleção de tags liga/desliga agrupadas e ordenadas por PA */}
                   <div className="flex flex-col gap-2.5 bg-black/40 border border-white/10 rounded-xl p-2.5">
@@ -5375,7 +5388,10 @@ export const InventoryManager: React.FC<Props> = ({
                             </span>
                             <div className="flex flex-wrap gap-1.5">
                               {items.map((m) => {
-                                const curExtras = (editingItem as any).extras ?? '';
+                                const curExtras =
+                                  editingItem.category === 'accessory'
+                                    ? editingItem.effect ?? ''
+                                    : (editingItem as any).extras ?? '';
                                 const curMagic = editingItem.magicalEffect ?? '';
                                 const isActive = isMaterialExtraActive(m, curExtras, curMagic);
                                 return (
@@ -5388,6 +5404,11 @@ export const InventoryManager: React.FC<Props> = ({
                                         setEditingItem({
                                           ...editingItem,
                                           magicalEffect: toggleMaterialExtraText(m, editingItem.magicalEffect ?? ''),
+                                        });
+                                      } else if (editingItem.category === 'accessory') {
+                                        setEditingItem({
+                                          ...editingItem,
+                                          effect: toggleMaterialExtraText(m, editingItem.effect ?? ''),
                                         });
                                       } else {
                                         setEditingItem({
