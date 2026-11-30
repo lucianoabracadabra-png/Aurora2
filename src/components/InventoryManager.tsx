@@ -2657,6 +2657,10 @@ export const InventoryManager: React.FC<Props> = ({
           )}
         </div>
 
+        <button type="button" onClick={() => setShowItemsCatalog(true)} className="flex items-center gap-2 min-h-[44px] self-start px-3 rounded-lg border border-amber-400/30 text-amber-200 text-sm hover:bg-amber-500/10" aria-label="Consultar Arsenal sem criar item">
+          <Table2 size={16}/> Arsenal · consulta
+        </button>
+
         {/* Filtros, Ordenação e Barra de Busca da Mochila */}
         <div className="flex flex-col gap-3">
           {/* LINHA 1: Tags de Categorias com Ícones Apenas (Expandindo ao Selecionar) */}
