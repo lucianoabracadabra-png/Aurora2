@@ -66,3 +66,11 @@
 @media(min-width:640px){.cosmic-section-header{padding:18px 24px}.cosmic-section-body[data-padding=normal]{padding-inline:24px;padding-bottom:24px}.cosmic-dialog-header{padding:16px 24px}.cosmic-dialog-footer{padding:12px 24px}}
 @media(pointer:coarse){.cosmic-close{width:44px;height:44px;min-width:44px;min-height:44px}.cosmic-button:not([data-size=sm]),.cosmic-checkbox,.cosmic-dialog-footer button:not(.cosmic-close),.cosmic-segmented [role=tab]{min-height:var(--cosmic-touch)}.cosmic-slider{min-height:32px}.cosmic-overlay{backdrop-filter:blur(4px)}.cosmic-section-a.cosmic-glass{backdrop-filter:blur(6px)}}
 @media(prefers-reduced-motion:reduce){.cosmic-overlay,.cosmic-overlay>.cosmic-dialog-panel,.cosmic-overlay.cosmic-legacy-dialog>div:first-child{animation:none}.cosmic-button,.cosmic-close,.cosmic-checkbox,.cosmic-field,.cosmic-segmented [role=tab],.cosmic-section-a,.cosmic-section-d{transition:none}.cosmic-spinner{animation:none;border-right-color:currentColor;opacity:.7}html{scroll-behavior:auto}[class*=animate-pulse-5-],[class*=animate-pulse-6-],.animate-pulse-7-white{animation:none;box-shadow:0 0 10px currentColor}}
+
+/* Shared interaction states; existing semantic colors and special gameplay effects remain. */
+.cosmic-overlay .cosmic-close:focus-visible,.cosmic-button:focus-visible,.cosmic-checkbox:focus-visible,.cosmic-field:focus-visible{outline:2px solid var(--cosmic-focus);outline-offset:2px}
+.cosmic-overlay .cosmic-close:active{background-color:var(--cosmic-hover)}
+.cosmic-dialog-header .cosmic-dialog-title{overflow-wrap:anywhere}
+.cosmic-overlay .cosmic-dialog-header .cosmic-dialog-title{font-size:var(--cosmic-title)}
+.cosmic-segmented{min-width:0}
+.cosmic-state-error,.cosmic-state-success{line-height:1.5}
