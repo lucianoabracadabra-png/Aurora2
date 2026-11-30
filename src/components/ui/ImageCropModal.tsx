@@ -468,7 +468,7 @@ export const ImageCropModal: React.FC<Props> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md animate-in fade-in duration-150"
+      className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md animate-in fade-in duration-150 cosmic-overlay cosmic-legacy-dialog"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -482,7 +482,7 @@ export const ImageCropModal: React.FC<Props> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-white/[0.02] shrink-0">
+        <div className="cosmic-dialog-header flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-white/[0.02] shrink-0">
           <div className="flex items-center gap-2.5">
             <div
               className={`w-8 h-8 rounded-xl border ${accentBorder} bg-white/5 flex items-center justify-center ${accentText}`}
@@ -490,7 +490,7 @@ export const ImageCropModal: React.FC<Props> = ({
               <Crop size={16} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white leading-tight">{title}</h3>
+              <h3 className="cosmic-dialog-title text-sm font-bold text-white leading-tight">{title}</h3>
               <p className="text-[11px] text-white/45">
                 Arraste as bordas ou o centro para cortar e defina o tamanho final antes de salvar
               </p>
@@ -499,7 +499,7 @@ export const ImageCropModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="text-white/40 hover:text-white p-1.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer"
+            className="cosmic-close text-white/40 hover:text-white p-1.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer"
             title="Cancelar"
           >
             <X size={18} />
@@ -809,7 +809,7 @@ export const ImageCropModal: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-white/10 bg-black/45 shrink-0">
+        <div className="cosmic-dialog-footer flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-white/10 bg-black/45 shrink-0">
           <div>
             {file && onSkipCropOriginal && (
               <button

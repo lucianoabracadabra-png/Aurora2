@@ -266,7 +266,7 @@ export const NotesModal: React.FC<Props> = ({
 
             return createPortal(
       <div 
-        className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+        className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
         style={{ zIndex: modalLayer.zIndex }}
         onClick={(e) => {
           e.stopPropagation();
@@ -283,7 +283,7 @@ export const NotesModal: React.FC<Props> = ({
           <div className={`absolute inset-0 pointer-events-none bg-gradient-to-b ${activeColor.ambientGlow} opacity-60 transition-all duration-500`} />
 
           {/* Top Header: Voltar para lista & Fechar */}
-          <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-black/30 backdrop-blur-xs shrink-0">
+          <div className="cosmic-dialog-header relative z-10 flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-black/30 backdrop-blur-xs shrink-0">
             <button
               type="button"
               onClick={() => setEditingNoteId(null)}
@@ -297,7 +297,7 @@ export const NotesModal: React.FC<Props> = ({
               <button 
                 type="button" 
                 onClick={onClose} 
-                className="text-white/40 hover:text-white p-1.5 rounded-lg cursor-pointer transition-colors"
+                className="cosmic-close text-white/40 hover:text-white p-1.5 rounded-lg cursor-pointer transition-colors"
                 title="Fechar"
               >
                 <X size={18} />
@@ -427,7 +427,7 @@ export const NotesModal: React.FC<Props> = ({
           })()
         : createPortal(
     <div 
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -441,7 +441,7 @@ export const NotesModal: React.FC<Props> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header: Título sem contador + Nova Nota */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 bg-white/[0.02] shrink-0">
+        <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 bg-white/[0.02] shrink-0">
           <div className="flex items-center gap-2.5 text-violet-400 font-bold text-sm">
             <NotebookPen size={18} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />
             <span className="uppercase tracking-wider">Anotações</span>
@@ -461,7 +461,7 @@ export const NotesModal: React.FC<Props> = ({
             <button 
               type="button" 
               onClick={onClose} 
-              className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors"
+              className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors"
             >
               <X size={18} />
             </button>

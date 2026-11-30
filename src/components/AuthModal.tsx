@@ -295,7 +295,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white transition-colors cursor-pointer p-1"
+            className="cosmic-close text-white/40 hover:text-white transition-colors cursor-pointer p-1"
           >
             <X size={18} />
           </button>
@@ -834,7 +834,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
       onClick={onClose}
     >
       {cardContent}

@@ -704,7 +704,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   const modalContent = (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
       style={{ zIndex: mainLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();

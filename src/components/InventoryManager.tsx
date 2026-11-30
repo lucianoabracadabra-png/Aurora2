@@ -2625,12 +2625,12 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 3. MOCHILA DE ITENS (GRID DE CAIXINHAS AO ESTILO WOW)                       */}
       {/* ========================================================================= */}
-      <div id="inv-mochila" className="scroll-mt-6 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-5 transition-all duration-300">
+      <div id="inv-mochila" className="cosmic-section-e scroll-mt-6 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-5 transition-all duration-300">
         {/* Cabeçalho da Mochila (Título, Carga e + Novo Item na mesma linha) */}
         <div className="flex items-center justify-between gap-2 sm:gap-3 border-b border-white/10 pb-4">
           <div className="flex items-center gap-2 min-w-0">
             <Backpack size={18} className="text-amber-400 shrink-0 drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
-            <h3 className="text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider truncate">
+            <h3 className="cosmic-dialog-title text-xs sm:text-sm font-bold text-slate-100 uppercase tracking-wider truncate">
               Mochila
               <span className="hidden sm:inline"> do Aventureiro</span>
             </h3>
@@ -2974,7 +2974,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {selectedItem && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
           style={{ zIndex: inspectLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -3069,7 +3069,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {slotPickerTarget && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
           style={{ zIndex: slotPickerLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -3082,7 +3082,7 @@ export const InventoryManager: React.FC<Props> = ({
             className="bg-[#0c0818] border border-amber-500/40 rounded-3xl max-w-xl w-full h-[86vh] max-h-[760px] min-h-[460px] flex flex-col overflow-hidden shadow-2xl text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
+            <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
                 <ArrowRightLeft size={16} />
                 <span>
@@ -3154,7 +3154,7 @@ export const InventoryManager: React.FC<Props> = ({
               })}
             </div>
             
-            <div className="flex items-center justify-end p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
+            <div className="cosmic-dialog-footer flex items-center justify-end p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
               <button
                 type="button"
                 onClick={() => setSlotPickerTarget(null)}
@@ -3173,7 +3173,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {isAddModalOpen && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
           style={{ zIndex: addModalLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -3186,10 +3186,10 @@ export const InventoryManager: React.FC<Props> = ({
             className="bg-[#0b0816] border border-amber-500/30 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
+            <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
               <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
                 <Plus size={18} className="stroke-[2.5]" />
-                <span className="uppercase tracking-wider">Novo Item</span>
+                <span className="cosmic-dialog-title uppercase tracking-wider">Novo Item</span>
               </div>
               <button onClick={() => setIsAddModalOpen(false)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
                 <X size={18} />
@@ -3199,7 +3199,7 @@ export const InventoryManager: React.FC<Props> = ({
             <form onSubmit={handleCreateNewItem} className="flex-1 min-h-0 flex flex-col overflow-hidden">
               {/* ABAS REAIS DO MODAL DE CRIAÇÃO (SEM NÚMEROS) */}
               <div
-                className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/45 grid grid-cols-4 gap-1.5 shrink-0"
+                className="cosmic-segmented px-4 sm:px-6 py-2 border-b border-white/10 bg-black/45 grid grid-cols-4 gap-1.5 shrink-0"
                 role="tablist"
                 aria-label="Etapas de criação do item"
               >
@@ -4451,7 +4451,7 @@ export const InventoryManager: React.FC<Props> = ({
               </div>
 
               {/* BOTÕES DE AÇÃO FIXADOS NO RODAPÉ */}
-              <div className="flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
+              <div className="cosmic-dialog-footer flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
@@ -4524,7 +4524,7 @@ export const InventoryManager: React.FC<Props> = ({
       {/* ========================================================================= */}
       {editingItem && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
           style={{ zIndex: editModalLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -4537,10 +4537,10 @@ export const InventoryManager: React.FC<Props> = ({
             className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
+            <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
                 <Edit3 size={16} />
-                <span className="uppercase tracking-wider">Editar Item</span>
+                <span className="cosmic-dialog-title uppercase tracking-wider">Editar Item</span>
               </div>
               <button onClick={() => setEditingItem(null)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
                 <X size={18} />
@@ -4550,7 +4550,7 @@ export const InventoryManager: React.FC<Props> = ({
             <form onSubmit={handleSaveEditedItem} className="flex-1 min-h-0 flex flex-col overflow-hidden text-xs">
               {/* ABAS REAIS DO MODAL DE EDIÇÃO (SEM NÚMEROS) */}
               <div
-                className="px-4 sm:px-6 py-2 border-b border-white/10 bg-black/45 grid grid-cols-4 gap-1.5 shrink-0"
+                className="cosmic-segmented px-4 sm:px-6 py-2 border-b border-white/10 bg-black/45 grid grid-cols-4 gap-1.5 shrink-0"
                 role="tablist"
                 aria-label="Etapas de edição do item"
               >
@@ -5458,7 +5458,7 @@ export const InventoryManager: React.FC<Props> = ({
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
+              <div className="cosmic-dialog-footer flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}

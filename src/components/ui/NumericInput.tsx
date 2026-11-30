@@ -97,6 +97,7 @@ export const NumericInput: React.FC<NumericInputProps> = ({
   return (
     <input
       {...rest}
+      className={`cosmic-field ${rest.className || ''}`}
       type="text"
       inputMode={allowDecimal ? 'decimal' : 'numeric'}
       value={draft}

@@ -25,7 +25,7 @@ export const AnimatedSection: React.FC<AnimatedSectionProps> = ({
         className={className}
         initial={
           shouldReduceMotion
-            ? { opacity: 0 }
+            ? { opacity: 1 }
             : { opacity: 0, y: 14, scale: 0.99 }
         }
         whileInView={
@@ -35,7 +35,7 @@ export const AnimatedSection: React.FC<AnimatedSectionProps> = ({
         }
         viewport={{ once: true, margin: '-40px 0px -20px 0px' }}
         transition={{
-          duration: shouldReduceMotion ? 0.16 : 0.32,
+          duration: shouldReduceMotion ? 0 : 0.28,
           delay: staggerDelay,
           ease: [0.22, 1, 0.36, 1], // Compositor-only smooth ease-out
         }}
