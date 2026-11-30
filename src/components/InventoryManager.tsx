@@ -2850,7 +2850,7 @@ export const InventoryManager: React.FC<Props> = ({
           /* MODO LISTA COMPACTA */
           <div className="flex flex-col gap-2">
             {bagItems.length === 0 ? (
-              <div className="bg-black/30 border border-white/5 rounded-2xl p-8 text-center text-white/40 text-xs">
+              <div className="cosmic-state cosmic-section-c bg-black/30 border border-white/5 rounded-2xl p-8 text-center text-white/40 text-xs">
                 Nenhum item encontrado nesta categoria.
               </div>
             ) : (
@@ -3000,7 +3000,7 @@ export const InventoryManager: React.FC<Props> = ({
               </div>
               <button 
                 onClick={() => setSelectedItem(null)}
-                className="text-white/40 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -3089,7 +3089,7 @@ export const InventoryManager: React.FC<Props> = ({
                   Equipar no Espaço: {EQUIPMENT_SLOTS.find(s => s.id === slotPickerTarget)?.label}
                 </span>
               </div>
-              <button onClick={() => setSlotPickerTarget(null)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
+              <button onClick={() => setSlotPickerTarget(null)} className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
                 <X size={18} />
               </button>
             </div>
@@ -3191,7 +3191,7 @@ export const InventoryManager: React.FC<Props> = ({
                 <Plus size={18} className="stroke-[2.5]" />
                 <span className="cosmic-dialog-title uppercase tracking-wider">Novo Item</span>
               </div>
-              <button onClick={() => setIsAddModalOpen(false)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
+              <button onClick={() => setIsAddModalOpen(false)} className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
                 <X size={18} />
               </button>
             </div>
@@ -4542,7 +4542,7 @@ export const InventoryManager: React.FC<Props> = ({
                 <Edit3 size={16} />
                 <span className="cosmic-dialog-title uppercase tracking-wider">Editar Item</span>
               </div>
-              <button onClick={() => setEditingItem(null)} className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
+              <button onClick={() => setEditingItem(null)} className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
                 <X size={18} />
               </button>
             </div>

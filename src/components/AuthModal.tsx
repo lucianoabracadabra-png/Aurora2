@@ -295,7 +295,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="cosmic-close text-white/40 hover:text-white transition-colors cursor-pointer p-1"
+            className="cosmic-close text-white/40 hover:text-white transition-colors cursor-pointer p-1" aria-label="Fechar"
           >
             <X size={18} />
           </button>
@@ -416,6 +416,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
+              aria-busy={loading || undefined}
                     className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md cursor-pointer disabled:opacity-50"
                   >
                     {loading ? <Loader2 size={14} className="animate-spin inline mr-1" /> : <Key size={14} className="inline mr-1" />}
@@ -552,6 +553,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading || undefined}
               className="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-bold text-xs shadow-lg shadow-violet-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Lock size={15} />}
@@ -594,6 +596,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading || undefined}
               className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-black text-xs shadow-lg shadow-amber-500/30 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 size={16} className="animate-spin text-black" /> : <ShieldCheck size={16} />}
@@ -813,6 +816,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
+              aria-busy={loading || undefined}
               className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={15} />}

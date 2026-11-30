@@ -444,7 +444,7 @@ export const NotesModal: React.FC<Props> = ({
         <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 bg-white/[0.02] shrink-0">
           <div className="flex items-center gap-2.5 text-violet-400 font-bold text-sm">
             <NotebookPen size={18} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />
-            <span className="uppercase tracking-wider">Anotações</span>
+            <span className="cosmic-dialog-title uppercase tracking-wider">Anotações</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -461,7 +461,7 @@ export const NotesModal: React.FC<Props> = ({
             <button 
               type="button" 
               onClick={onClose} 
-              className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors"
+              className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors" aria-label="Fechar"
             >
               <X size={18} />
             </button>
@@ -511,7 +511,7 @@ export const NotesModal: React.FC<Props> = ({
         {/* Lista de Notas (Clicar abre o Modal 2) */}
         <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2 custom-scrollbar">
           {filteredNotes.length === 0 ? (
-            <div className="p-10 text-center text-white/40 italic flex flex-col items-center justify-center gap-3">
+            <div className="cosmic-state p-10 text-center text-white/40 italic flex flex-col items-center justify-center gap-3">
               <FileText size={32} className="opacity-30" />
               <span>Nenhuma anotação encontrada.</span>
               {!readonly && (

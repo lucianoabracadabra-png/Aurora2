@@ -287,7 +287,7 @@ export const RollBucketModal: React.FC<RollBucketModalProps> = ({
         {filteredRolls.length === 0 ? (
           <div className="py-10 px-4 text-center flex flex-col items-center justify-center gap-2 text-white/45">
             <Dices size={28} className="text-amber-400/40" />
-            <p className="text-xs font-medium text-white/65">Nenhuma rolagem para as fichas selecionadas.</p>
+            <p className="cosmic-state text-xs font-medium text-white/65">Nenhuma rolagem para as fichas selecionadas.</p>
           </div>
         ) : (
           <div className="divide-y divide-white/10">

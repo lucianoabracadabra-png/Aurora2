@@ -31,7 +31,7 @@ export const ModifierDetailsModal: React.FC<Props> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-150 cosmic-overlay cosmic-legacy-dialog"
       onClick={onClose}
     >
       <div
@@ -72,7 +72,7 @@ export const ModifierDetailsModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors"
+            className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors" aria-label="Fechar"
           >
             <X size={18} />
           </button>
