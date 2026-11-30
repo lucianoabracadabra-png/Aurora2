@@ -18,14 +18,17 @@ function loadPrefs(){try{return JSON.parse(localStorage.getItem(storageKey)||'{}
 const asText=(x:unknown):string=>x==null?'Não informado':typeof x==='boolean'?(x?'Sim':'Não'):String(x);
 const pretty=(s:string)=>s.replace(/_/g,' ').replace(/\bpa\b/gi,'PA').replace(/\bap\b/gi,'AP').replace(/^./,x=>x.toUpperCase());
 const isUrl=(s:string)=>/^https?:\/\//i.test(s);
-const labelAliases:Record<string,string>={prec:'Precisão',pen:'Penetração',romp:'Rompimento',cor:'Cortante',per:'Perfurante',esm:'Esmagamento'};
 function Glyph({category}:{category:string}){const I=category==='Armas'?Sword:category==='Armaduras'||category==='Escudos'?Shield:category==='Traços'||category==='Compêndio'?BookOpen:category==='Materiais e extras'?Hammer:Package;return <I size={30} strokeWidth={1.2} aria-hidden="true"/>}
 function Status({value}:{value:string}){return <span className="ars-status" data-status={/pendente|a definir/i.test(value)?'pending':/proposta|provis|legad/i.test(value)?'draft':/aprovado|confirmado|definida/i.test(value)?'approved':'reference'}>{value}</span>}
 function Value({value}:{value:string}){return isUrl(value)?<a href={value} target="_blank" rel="noreferrer">{value}</a>:<>{value||'—'}</>}
 function RichValue({value,onConcept}:{value:string;onConcept:(id:string)=>void}){
   if(isUrl(value))return <Value value={value}/>;
+  const lookup=concepts.filter(c=>c.name.length>3).sort((a,b)=>b.name.length-a.name.length);
   const parts=value.split(/(;\s*| · |\n)/);
-  return <>{parts.map((p,i)=>{const exact=concepts.find(c=>normalize(c.name)===normalize(p));return exact?<button className="ars-link" key={i} onClick={()=>onConcept(exact.id)}>{p}</button>:<React.Fragment key={i}>{p}</React.Fragment>})}</>;
+  return <>{parts.map((p,i)=>{
+    const exact=lookup.find(c=>normalize(c.name)===normalize(p));
+    return exact?<button className="ars-link" key={i} onClick={()=>onConcept(exact.id)}>{p}</button>:<React.Fragment key={i}>{p}</React.Fragment>
+  })}</>;
 }
 function Fields({data,onConcept}:{data:Record<string,unknown>;onConcept:(id:string)=>void}){
   return <dl className="ars-fields">{Object.entries(data).map(([k,v])=><div key={k}><dt>{pretty(k)}</dt><dd>{Array.isArray(v)?v.length?v.map((x,i)=><div key={i}>{typeof x==='object'&&x!==null?<Fields data={x as Record<string,unknown>} onConcept={onConcept}/>:<RichValue value={asText(x)} onConcept={onConcept}/>}</div>):'—':typeof v==='object'&&v!==null?<Fields data={v as Record<string,unknown>} onConcept={onConcept}/>:<RichValue value={asText(v)} onConcept={onConcept}/>}</dd></div>)}</dl>;
@@ -55,7 +58,7 @@ function Inspector({entry,onConcept,onUse,readonly,favorite,onFavorite,compare,o
   return <article className="ars-inspector"><header className="ars-item-head"><div className="ars-art">{typeof srcImage==='string'&&isUrl(srcImage)?<img src={srcImage} alt={entry.name} loading="lazy"/>:<Glyph category={entry.category}/>}</div><div className="ars-item-identity"><p className="ars-eyebrow">{entry.section} / {entry.category}</p><h2>{entry.name}</h2>{status&&<Status value={status}/>}<p>{description||'Registro de referência. Descrição editorial ou imagem ainda não documentada.'}</p></div><div className="ars-item-tools"><button aria-pressed={favorite} onClick={onFavorite} title="Favorito"><Bookmark fill={favorite?'currentColor':'none'} size={19}/></button><button aria-pressed={compare} onClick={onCompare} title="Comparar"><Scale size={19}/></button></div></header>
     <div className="ars-metrics">{['Qualidade ★','PA-base','Peso (kg)','Peso kg','Massa kg','Resistência','Resistência V2','Durabilidade','Cobertura'].map(label=>{const v=getValue(entry,label);return v?<div key={label}><span>{label}</span><strong>{v}</strong></div>:null})}</div>
     {entry.ruleText&&<section className="ars-paper"><h3>Regra · Compêndio Aurora</h3>{entry.ruleText.split('\n').map((l,i)=><p key={i}>{l.replace(/\*\*/g,'')}</p>)}</section>}
-    {entry.records.map(({sheet,row})=><section className="ars-paper" key={row.id}><div className="ars-section-head"><h3>{sheet.label}{sheet.id==='perfis_cac'?' · '+row.cells[2]:sheet.id==='protecao_regional'?' · '+row.cells[2]:''}</h3><small>CSV V2</small></div><dl className="ars-fields">{sheet.columns.map((col,i)=><div key={col.key}><dt>{col.label}</dt><dd className={col.mono?'ars-number':''}><RichValue value={row.cells[i]||'—'} onConcept={onConcept}/>{/precis|cobertura|rompimento|penetração|\bAP\b/i.test(col.label)&&<span className="ars-context-links">{concepts.filter(c=>c.category==='Compêndio'&&(/precis|cobertura/i.test(col.label)?c.id==='rule:cobertura_precisao':/rompimento/i.test(col.label)?c.id==='rule:desgaste':/AP/i.test(col.label)?c.id==='rule:iniciativa_ap':c.id==='rule:armaduras')).map(c=><button key={c.id} className="ars-link" onClick={()=>onConcept(c.id)}>Regra ↗</button>)}</span>}</dd></div>)}</dl></section>)}
+    {entry.records.map(({sheet,row})=><section className="ars-paper" key={row.id}><div className="ars-section-head"><h3>{sheet.label}{sheet.id==='perfis_cac'?' · '+row.cells[2]:sheet.id==='protecao_regional'?' · '+row.cells[2]:''}</h3><small>CSV V2</small></div><dl className="ars-fields">{sheet.columns.map((col,i)=><div key={col.key}><dt>{col.label}</dt><dd className={col.mono?'ars-number':''}><RichValue value={row.cells[i]||'—'} onConcept={onConcept}/>{/precis|cobertura|rompimento|penetração|\bAP\b/i.test(col.label)&&<span className="ars-context-links">{concepts.filter(c=>(/precis|cobertura/i.test(col.label)?c.id==='rule:cobertura_precisao':/romp|penetração/i.test(col.label)?normalize(c.name)=== ( /romp/i.test(col.label)?'rompimento':'penetracao'):/AP/i.test(col.label)?c.id==='rule:iniciativa_ap':c.id==='rule:armaduras')).map(c=><button key={c.id} className="ars-link" onClick={()=>onConcept(c.id)}>Regra ↗</button>)}</span>}</dd></div>)}</dl></section>)}
     {source&&<details className="ars-paper"><summary>Registro original completo · JSON V2</summary><Fields data={source} onConcept={onConcept}/></details>}
     {rel.length>0&&<section className="ars-paper"><h3>Relações documentais</h3><p className="ars-muted">Correspondências por termos presentes nas fontes; não implicam aplicação automática de efeitos.</p><div className="ars-related">{rel.map(r=><button key={r.id} onClick={()=>onConcept(r.id)}>{r.name}<small>{r.category}</small><ChevronRight size={14}/></button>)}</div></section>}
     {!readonly&&action&&<footer className="ars-inspector-footer"><button className="ars-primary" onClick={()=>onUse(action)}>Usar como arquétipo <ChevronRight size={18}/></button><small>Importação usa o preset original; campos exclusivamente referenciais continuam consultáveis aqui.</small></footer>}
@@ -66,25 +69,26 @@ export const ItemsCatalogModal:React.FC<ItemsCatalogModalProps>=({isOpen,onClose
   const [section,setSection]=useState<Section>(SECTIONS.includes(prefs.section)?prefs.section:'Equipamentos');
   const [view,setView]=useState<View>(['Lista','Galeria','Tabela','Ficha'].includes(prefs.view)?prefs.view:'Lista');
   const [query,setQuery]=useState<string>(typeof prefs.query==='string'?prefs.query:'');
-  const [category,setCategory]=useState<string>('Todos');
-  const [filter,setFilter]=useState<string>('Todos');
-  const [attribute,setAttribute]=useState<string>('');
-  const [attributeValue,setAttributeValue]=useState<string>('');
-  const [sheetId,setSheetId]=useState('cac_resumo');
+  const [category,setCategory]=useState<string>(typeof prefs.category==='string'?prefs.category:'Todos');
+  const [filter,setFilter]=useState<string>(typeof prefs.filter==='string'?prefs.filter:'Todos');
+  const [attribute,setAttribute]=useState<string>(typeof prefs.attribute==='string'?prefs.attribute:'');
+  const [attributeValue,setAttributeValue]=useState<string>(typeof prefs.attributeValue==='string'?prefs.attributeValue:'');
+  const [sheetId,setSheetId]=useState(typeof prefs.sheetId==='string'?prefs.sheetId:'cac_resumo');
   const [doc,setDoc]=useState('');
-  const [selected,setSelected]=useState<string>('');
+  const [selected,setSelected]=useState<string>(byId.has(prefs.selected)?prefs.selected:'');
   const [history,setHistory]=useState<string[]>([]);
   const [favorites,setFavorites]=useState<string[]>(Array.isArray(prefs.favorites)?prefs.favorites:[]);
   const [recent,setRecent]=useState<string[]>(Array.isArray(prefs.recent)?prefs.recent:[]);
-  const [compare,setCompare]=useState<string[]>([]);
+  const [compare,setCompare]=useState<string[]>(Array.isArray(prefs.compare)?prefs.compare.filter((id:string)=>byId.has(id)).slice(0,4):[]);
   const [compareOpen,setCompareOpen]=useState(false);
-  const [scope,setScope]=useState('Todos');
+  const [scope,setScope]=useState(['Todos','Favoritos','Recentes'].includes(prefs.scope)?prefs.scope:'Todos');
   const [mobileDetail,setMobileDetail]=useState(false);
-  const listRef=useRef<HTMLDivElement>(null);
-  const detailRef=useRef<HTMLDivElement>(null);
+  const listRef=useRef<HTMLElement>(null);
+  const listScroll=useRef(0);
+  const detailRef=useRef<HTMLElement>(null);
   const closeRef=useRef<HTMLButtonElement>(null);
   const {zIndex,isTopLayer}=useModalLayer(isOpen,90);
-  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify({section,view,query,favorites,recent}))}catch{}},[section,view,query,favorites,recent]);
+  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify({section,view,query,favorites,recent,category,filter,attribute,attributeValue,sheetId,selected,compare,scope}))}catch{}},[section,view,query,favorites,recent,category,filter,attribute,attributeValue,sheetId,selected,compare,scope]);
   useEffect(()=>{if(!isOpen)return;const previous=document.activeElement as HTMLElement|null;closeRef.current?.focus();const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&isTopLayer()){e.stopPropagation();onClose()}if(e.key==='Tab'&&isTopLayer()){const root=closeRef.current?.closest('[role=dialog]');const nodes=Array.from(root?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]')||[]).filter(n=>n.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);previous?.focus()}},[isOpen]);
   const visible=useMemo(()=>entries.filter(e=>(query.trim()||e.section===section)&&(category==='Todos'||e.category===category)&&(scope==='Todos'||(scope==='Favoritos'?favorites.includes(e.id):recent.includes(e.id)))&&(!filter||filter==='Todos'||matches(e.text,filter))&&(!attribute||!attributeValue||matches(getValue(e,attribute),attributeValue))&&matches(e.name+' '+e.text,query)),[section,query,category,scope,favorites,recent,filter,attribute,attributeValue]);
   const categories=useMemo(()=>['Todos',...new Set(entries.filter(e=>query.trim()||e.section===section).map(e=>e.category))],[section,query]);
@@ -92,11 +96,11 @@ export const ItemsCatalogModal:React.FC<ItemsCatalogModalProps>=({isOpen,onClose
   const sheets=EXCEL_SHEETS.filter(s=>SHEET_SECTIONS[s.id]===section||query.trim());
   const sheet=sheets.find(s=>s.id===sheetId)||sheets[0];
   const current=byId.get(selected);
-  const open=(id:string)=>{if(selected&&selected!==id)setHistory(h=>[...h,selected]);setSelected(id);setRecent(r=>[id,...r.filter(x=>x!==id)].slice(0,40));setMobileDetail(true);setDoc('');setCompareOpen(false);detailRef.current?.scrollTo(0,0)};
-  const back=()=>{if(history.length){setSelected(history[history.length-1]);setHistory(h=>h.slice(0,-1));detailRef.current?.scrollTo(0,0)}else setMobileDetail(false)};
+  const open=(id:string)=>{if(!mobileDetail&&listRef.current)listScroll.current=listRef.current.scrollTop;if(selected&&selected!==id)setHistory(h=>[...h,selected]);setSelected(id);setRecent(r=>[id,...r.filter(x=>x!==id)].slice(0,40));setMobileDetail(true);setDoc('');setCompareOpen(false);detailRef.current?.scrollTo(0,0)};
+  const back=()=>{if(history.length){setSelected(history[history.length-1]);setHistory(h=>h.slice(0,-1));detailRef.current?.scrollTo(0,0)}else {setMobileDetail(false);requestAnimationFrame(()=>{if(listRef.current)listRef.current.scrollTop=listScroll.current})}};
   const toggleCompare=(id:string)=>setCompare(c=>c.includes(id)?c.filter(x=>x!==id):c.length<4?[...c,id]:c);
   const switchSection=(s:Section)=>{setSection(s);setCategory('Todos');setFilter('Todos');setAttribute('');setAttributeValue('');setQuery('');setDoc('');setMobileDetail(false);setCompareOpen(false)};
-  const openDoc=(name:string)=>{setDoc(name);setMobileDetail(true);setCompareOpen(false);detailRef.current?.scrollTo(0,0)};
+  const openDoc=(name:string)=>{if(!mobileDetail&&listRef.current)listScroll.current=listRef.current.scrollTop;setDoc(name);setMobileDetail(true);setCompareOpen(false);detailRef.current?.scrollTo(0,0)};
   if(!isOpen||typeof document==='undefined')return null;
   return createPortal(<div className="ars-overlay" style={{zIndex}}><div className="ars-workspace" role="dialog" aria-modal="true" aria-labelledby="ars-title" title="Catálogo de Itens">
     <header className="ars-header"><div className="ars-brand"><Library size={23}/><div><span className="ars-eyebrow">Aurora · Bruxo</span><h1 id="ars-title">Arsenal <small>V2</small></h1></div></div><div className="ars-header-tools"><button onClick={()=>{setCompareOpen(true);setMobileDetail(true);setDoc('')}} disabled={!compare.length}><Scale size={18}/> <span>{compare.length}/4</span></button><button ref={closeRef} onClick={onClose} aria-label="Fechar catálogo"><X size={22}/></button></div></header>
