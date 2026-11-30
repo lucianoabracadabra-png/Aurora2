@@ -49,7 +49,7 @@ function preloadAndDecodeAtlasImage(url: string): Promise<void> {
     };
     img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().then(finalize, finalize);
+        img.decode().then(finalize, () => { FAILED_ATLAS_IMAGES.add(url); INFLIGHT_ATLAS_PRELOADS.delete(url); resolve(); });
       } else {
         finalize();
       }
@@ -296,6 +296,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     setPlaceId(null);setView('map');
     setHoveredZoneId(null);
     if (!detail) return;
+    if(activeDetailedMapId===detail.id){restoreCamera(detail.id);return;}
     saveCamera();
 
     clearTransitionTimers();
@@ -336,9 +337,9 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     if(suppressClick.current)return;
     setActiveZoneId(zoneId);setPlaceId(null);
   };
-  const selectArticle=(id:string)=>{saveCamera();setFullMap(false);setActiveZoneId(id);setPlaceId(null);setView('article')};
-  const selectPlace=(id:string)=>{saveCamera();setFullMap(false);setPlaceId(id);setView('article')};
-  const locateTerritory=()=>{setView('map');const detail=getDetailedMapForZone(activeZone.id);if(detail&&activeDetailedMapId!==detail.id)openDetailedMapForZone(activeZone.id);else if(!detail&&activeDetailedMapId)returnToWorldMap()};
+  const selectArticle=(id:string)=>{if(view==='map')saveCamera();setFullMap(false);setActiveZoneId(id);setPlaceId(null);setView('article')};
+  const selectPlace=(id:string)=>{if(view==='map')saveCamera();setFullMap(false);setPlaceId(id);setView('article')};
+  const locateTerritory=()=>{setView('map');restoreCamera(activeDetailedMapId||'world');const detail=getDetailedMapForZone(activeZone.id);if(detail&&activeDetailedMapId!==detail.id)openDetailedMapForZone(activeZone.id);else if(!detail&&activeDetailedMapId)returnToWorldMap()};
   const handleZoneHover=(id:string|null)=>setHoveredZoneId(id);
   const selectMapZone=(id:string)=>activateZone(id);
   const onZoneKeyDown = (event: React.KeyboardEvent<SVGElement>, zoneId: string) => {
@@ -889,6 +890,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                             </g>
                           );
                         })}
+                        {showLanguages&&<g pointerEvents="none">{macrorregions.map(z=><text key={'language-'+z.id} x={z.pin.x} y={z.pin.y+55} fill="#fff4d6" stroke="#18121b" strokeWidth={3} paintOrder="stroke" fontSize={18} textAnchor="middle">{z.languageRoot||'Iakaré'}</text>)}</g>}
                       </svg>
                     </div>
                   )}
@@ -1122,7 +1124,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 )}
 
                 <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button></div>
-                <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas conhecidos',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes, sem coordenadas consolidadas. A arte original conserva suas legendas impressas.</p></details>
+                <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas e familiaridade',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes, sem coordenadas consolidadas. A arte original conserva suas legendas impressas.</p></details>
                 {/* Live Search Results */}
                 {!activeDetailedMap && matchingZones.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10 max-h-24 overflow-y-auto custom-scrollbar">

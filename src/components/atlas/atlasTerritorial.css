@@ -47,3 +47,5 @@
 @media(prefers-reduced-motion:reduce){.atlas-workspace *{scroll-behavior:auto!important}.atlas-map-stage [style*="transition"]{transition:none!important}}
 
 .atlas-expanded-stage{height:min(70dvh,900px)!important;aspect-ratio:auto!important}.atlas-side-panel{max-height:75dvh;overflow:auto}@media(max-width:1279px){.atlas-side-panel{max-height:none;overflow:visible}.atlas-expanded-stage{height:65dvh!important}}
+
+.atlas-toolbar input[type=range]{accent-color:#fbbf24;min-width:90px;max-width:160px}.atlas-workspace button:focus-visible,.atlas-search:focus-within{outline:2px solid #fbbf24;outline-offset:2px}

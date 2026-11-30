@@ -1,7 +1,7 @@
 import {ATLAS_ZONES, ATLAS_CIRCUITS, ATLAS_LANGUAGE_FAMILIES, LANGUAGE_TOOLTIPS, type AtlasMapZone} from './atlasMereenData';
 
 export type TerritoryLevel = 'macrorregiao'|'regiao'|'microrregiao'|'localidade';
-export type PlaceKind = 'cidade'|'porto'|'localidade'|'rio'|'cordilheira'|'planalto'|'formacao'|'rota'|'ilha'|'entreposto';
+export type PlaceKind = 'mar'|'deserto'|'cidade'|'porto'|'localidade'|'rio'|'cordilheira'|'planalto'|'formacao'|'rota'|'ilha'|'entreposto';
 export type Evidence = 'documentado'|'aproximado'|'indefinido';
 export interface Territory {
   id:string; code:string; name:string; level:TerritoryLevel; parentId:string|null;
@@ -25,7 +25,7 @@ export const territoryById=new Map(territories.map(t=>[t.id,t]));
 export const macroTerritories=territories.filter(t=>t.level==='macrorregiao');
 export const childrenOf=(id:string)=>territories.filter(t=>t.parentId===id);
 export const levelLabel:Record<TerritoryLevel,string>={macrorregiao:'Macrorregião',regiao:'Região',microrregiao:'Microrregião',localidade:'Localidade'};
-export const placeKindLabel:Record<PlaceKind,string>={cidade:'Cidade',porto:'Porto',localidade:'Localidade',rio:'Rio',cordilheira:'Cordilheira',planalto:'Planalto',formacao:'Formação geográfica',rota:'Eixo de circulação',ilha:'Ilha',entreposto:'Entreposto'};
+export const placeKindLabel:Record<PlaceKind,string>={mar:'Mar',deserto:'Deserto',cidade:'Cidade',porto:'Porto',localidade:'Localidade',rio:'Rio',cordilheira:'Cordilheira',planalto:'Planalto',formacao:'Formação geográfica',rota:'Eixo de circulação',ilha:'Ilha',entreposto:'Entreposto'};
 const place=(id:string,name:string,kind:PlaceKind,territoryIds:string[],description:string,sourceZoneIds=territoryIds):AtlasPlace=>({id,name,kind,territoryIds,description,evidence:'documentado',locationStatus:'sem-coordenadas',sourceZoneIds});
 export const atlasPlaces:AtlasPlace[]=[
   place('kana','Kana','cidade',['3.3'],'Polo de imprensa, comunicação e comércio; não é capital universal de Mereen.',['3','3.1','3.3']),
@@ -43,8 +43,8 @@ export const atlasPlaces:AtlasPlace[]=[
   place('kama','Cordilheira de Kama','cordilheira',['5.1'],'Cordilheira e vales de Ra’Kama.',['5','5.1']),
   place('corredor-verde','Corredor Verde','rota',['2.2','5.1'],'Eixo de circulação citado entre as estepes e as terras orientais; traçado não documentado.',['2.2','5','5.1']),
   place('volga-kuz','Rio Volga-Kuz','rio',['2.1'],'Rio nomeado no território de Orieth.'),
-  place('deserto-dongi','Deserto Dongi','formacao',['9.1'],'Interior desértico de Abudonga.',['9','9.1']),
-  place('mar-interior','Mar Interior','formacao',['3'],'Mar em torno do qual se articulam as costas e portos de Mereen.',['3','3.1','3.3','3.5']),
+  place('deserto-dongi','Deserto Dongi','deserto',['9.1'],'Interior desértico de Abudonga.',['9','9.1']),
+  place('mar-interior','Mar Interior','mar',['3'],'Mar em torno do qual se articulam as costas e portos de Mereen.',['3','3.1','3.3','3.5']),
   ...['Katan','Elbar','Basu','Nairóbi'].map(n=>place('entreposto-'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),'Entrepostos '+n,'entreposto',['8'],'Presença mercantil mencionada em Tobokata; número e posições não definidos.',['8']))
 ];
 export const normalizeAtlas=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLocaleLowerCase('pt-BR');
