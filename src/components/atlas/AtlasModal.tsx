@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Compass,
   Map as MapIcon,
-  MapPin,
   Search,
   X,
   ZoomIn,
@@ -107,9 +106,9 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const gesture=useRef<{distance:number;zoom:number;left:number;top:number;x:number;y:number;moved:boolean}|null>(null);
   const suppressClick=useRef(false);
   const zoomClamp=(z:number)=>Math.max(1,Math.min(5,z));
-  const saveCamera=()=>{const v=viewportRef.current;if(v)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})};
+  const saveCamera=()=>{const v=viewportRef.current;if(v&&v.clientWidth>0)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})};
   const restoreCamera=(id:string)=>{const s=cameraByMap.current.get(id);setMapZoom(s?.zoom||1);window.requestAnimationFrame(()=>{viewportRef.current?.scrollTo(s?.left||0,s?.top||0)})};
-  const changeZoom=(z:number)=>setMapZoom(zoomClamp(z));
+  const changeZoom=(z:number)=>{const next=zoomClamp(z);setMapZoom(next);const v=viewportRef.current;if(v)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:next,left:v.scrollLeft,top:v.scrollTop})};
   const pointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{if(e.button!==0&&e.pointerType==='mouse')return;const v=e.currentTarget;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...pointers.current.values()];gesture.current={distance:ps.length>1?Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y):0,zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop,x:e.clientX,y:e.clientY,moved:ps.length>1};if(ps.length>1)suppressClick.current=true};
   const pointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(!pointers.current.has(e.pointerId)||!gesture.current)return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gesture.current,ps=[...pointers.current.values()];if(ps.length>1&&g.distance>0){g.moved=true;changeZoom(g.zoom*Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)/g.distance)}else if(ps.length===1&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){g.moved=true;e.currentTarget.scrollLeft=g.left+g.x-e.clientX;e.currentTarget.scrollTop=g.top+g.y-e.clientY}if(g.moved){suppressClick.current=true;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}};
   const pointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{pointers.current.delete(e.pointerId);if(!pointers.current.size){gesture.current=null;window.setTimeout(()=>{suppressClick.current=false},0)}};
@@ -164,6 +163,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       clearTransitionTimers();
+      setCameraPhase('idle');setDetailEnterActive(true);pointers.current.clear();gesture.current=null;suppressClick.current=false;
       return;
     }
     if (initialZoneId && previousInitial.current!==initialZoneId) {
@@ -173,6 +173,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     ensureImageDecoded(ATLAS_MAP_BORDERLESS_IMAGE_URL);
     return () => {clearTransitionTimers();};
   }, [isOpen, initialZoneId, ensureImageDecoded, clearTransitionTimers]);
+
+  useEffect(()=>{if(isOpen){const url=activeDetailedMapId?ATLAS_DETAILED_MAPS.find(m=>m.id===activeDetailedMapId)?.imageUrl:activeMapImageUrl;if(url)ensureImageDecoded(url);const saved=cameraByMap.current.get(activeDetailedMapId||'world');if(saved)requestAnimationFrame(()=>viewportRef.current?.scrollTo(saved.left,saved.top));}},[isOpen,activeDetailedMapId,activeMapImageUrl,ensureImageDecoded]);
 
   const zonesById = useMemo(
     () => new Map<string, AtlasMapZone>(ATLAS_ZONES.map((z) => [z.id, z])),
@@ -334,11 +336,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     if(suppressClick.current)return;
     setActiveZoneId(zoneId);setPlaceId(null);
   };
-  const selectArticle=(id:string)=>{setActiveZoneId(id);setPlaceId(null);setView('article')};
-  const selectPlace=(id:string)=>{setPlaceId(id);setView('article')};
+  const selectArticle=(id:string)=>{saveCamera();setFullMap(false);setActiveZoneId(id);setPlaceId(null);setView('article')};
+  const selectPlace=(id:string)=>{saveCamera();setFullMap(false);setPlaceId(id);setView('article')};
   const locateTerritory=()=>{setView('map');const detail=getDetailedMapForZone(activeZone.id);if(detail&&activeDetailedMapId!==detail.id)openDetailedMapForZone(activeZone.id);else if(!detail&&activeDetailedMapId)returnToWorldMap()};
   const handleZoneHover=(id:string|null)=>setHoveredZoneId(id);
-  const handleZoneClickWithDoubleCheck=(id:string,_detail?:number)=>activateZone(id);
+  const selectMapZone=(id:string)=>activateZone(id);
   const onZoneKeyDown = (event: React.KeyboardEvent<SVGElement>, zoneId: string) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -394,7 +396,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
           </button>
         </div>
 
-        <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':'Verbete'}</button>)}</nav>
+        <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v!=='map')setFullMap(false);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':'Verbete'}</button>)}</nav>
         {/* Body */}
         <div className="atlas-body p-3.5 sm:p-5 overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-5">
           {/* Primary Viewport: Map First (left) + Structured Verbete (right) */}
@@ -403,7 +405,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             <div className={`atlas-map-shell flex flex-col gap-3 ${fullMap?'xl:col-span-12':'xl:col-span-8'} ${view!=='map'?'atlas-mobile-hidden':''}`}>
               {/* 1. Interactive Map Canvas — Skeleton Geometry Locked Across Loads */}
               <div
-                className="atlas-map-stage relative rounded-2xl border border-amber-500/30 bg-[#09070f] overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.85)] w-full"
+                className={`atlas-map-stage ${fullMap?'atlas-expanded-stage':''} relative rounded-2xl border border-amber-500/30 bg-[#09070f] overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.85)] w-full`}
                 style={{ aspectRatio: `${ATLAS_MAP_WIDTH} / ${ATLAS_MAP_HEIGHT}` }}
               >
                 {/* Floating Top Return & Title Bar inside Detailed Map (outside scroll layer, zero layout shift) */}
@@ -454,7 +456,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
                 {FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p>Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
                 {/* Scrollable Zoom Viewport */}
-                <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
+                <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))pointerUp(e)}} onScroll={e=>{const v=e.currentTarget;if(v.clientWidth)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})}} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
                   {activeDetailedMap ? (
                     <div
                       className="relative shrink-0 will-change-transform"
@@ -487,6 +489,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                         src={activeDetailedMap.imageUrl}
                         alt={activeDetailedMap.title}
                         decoding="async"
+                        onError={()=>{FAILED_ATLAS_IMAGES.add(activeDetailedMap.imageUrl);setDecodedVersion(v=>v+1)}}
                         onLoad={() => {
                           if (!DECODED_ATLAS_IMAGES.has(activeDetailedMap.imageUrl)) {
                             DECODED_ATLAS_IMAGES.add(activeDetailedMap.imageUrl);
@@ -623,6 +626,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                             : 'Mapa Ilustrado completo do Atlas Geocultural e Linguístico de Mereen'
                         }
                         decoding="async"
+                        onError={()=>{FAILED_ATLAS_IMAGES.add(activeMapImageUrl);setDecodedVersion(v=>v+1)}}
                         onLoad={() => {
                           if (!DECODED_ATLAS_IMAGES.has(activeMapImageUrl)) {
                             DECODED_ATLAS_IMAGES.add(activeMapImageUrl);
@@ -683,7 +687,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               className="cursor-pointer outline-none"
                               onMouseEnter={() => handleZoneHover(zone.id)}
                               onMouseLeave={() => handleZoneHover(null)}
-                              onClick={(e) => handleZoneClickWithDoubleCheck(zone.id, e.detail)}
+                              onClick={() => selectMapZone(zone.id)}
                               
                             >
                               <title>{`${zone.code} · ${zone.name}${getDetailedMapForZone(zone.id) ? '' : ''}`}</title>
@@ -764,7 +768,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               onBlur={() => handleZoneHover(null)}
                               onMouseEnter={() => handleZoneHover(zone.id)}
                               onMouseLeave={() => handleZoneHover(null)}
-                              onClick={(e) => handleZoneClickWithDoubleCheck(zone.id, e.detail)}
+                              onClick={() => selectMapZone(zone.id)}
                               
                               onKeyDown={(event) => onZoneKeyDown(event, zone.id)}
                             >
@@ -812,7 +816,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                                   />
                                 </g>
                               )}
-                              {showContours && hasKnowledge && (
+                              {showLanguages && hasKnowledge && (
                                 <circle
                                   cx={zone.pin.x}
                                   cy={zone.pin.y}
@@ -854,7 +858,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               onMouseLeave={() => handleZoneHover(null)}
                               onClick={(event) => {
                                 event.stopPropagation();
-                                handleZoneClickWithDoubleCheck(macro.id, event.detail);
+                                selectMapZone(macro.id);
                               }}
                               
                               onKeyDown={(event) => onZoneKeyDown(event, macro.id)}
@@ -989,7 +993,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           <button
                             key={`switch-${dm.id}`}
                             type="button"
-                            onMouseEnter={() => ensureImageDecoded(dm.imageUrl)}
+                            
                             onClick={() => switchDetailedMapDirect(dm)}
                             className={`px-2 py-1 rounded-md border text-[10px] font-semibold cursor-pointer transition-colors ${
                               isCur
@@ -1084,7 +1088,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     {detailedMapForActiveZone && (
                       <button
                         type="button"
-                        onMouseEnter={() => ensureImageDecoded(detailedMapForActiveZone.imageUrl)}
+                        
                         onClick={() => openDetailedMapForZone(activeZone.id)}
                         className="px-2.5 py-1.5 rounded-lg border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                         title="Explorar mapa regional"
@@ -1117,7 +1121,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   </div>
                 )}
 
-                <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{setMapZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>setFullMap(v=>!v)}>{fullMap?'Restaurar':'Expandir'} mapa</button></div>
+                <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button></div>
                 <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas conhecidos',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes, sem coordenadas consolidadas. A arte original conserva suas legendas impressas.</p></details>
                 {/* Live Search Results */}
                 {!activeDetailedMap && matchingZones.length > 0 && (
@@ -1126,10 +1130,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       <button
                         key={`match-${z.id}`}
                         type="button"
-                        onClick={() => {
-                          setActiveZoneId(z.id);
-                          setZoneQuery('');
-                        }}
+                        onClick={() => selectArticle(z.id)}
                         className="px-2.5 py-1 rounded-lg bg-amber-500/12 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] text-amber-100 flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <span className="font-mono text-amber-300 font-bold tabular-nums">
@@ -1143,9 +1144,9 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
               </div>
             </div>
 
-            {!fullMap&&<div className={`xl:col-span-4 min-w-0 ${view==='map'?'atlas-mobile-hidden':''}`}>
-              <div className={view==='explore'?'':'atlas-mobile-hidden xl:!block'}><AtlasDirectory query={zoneQuery} setQuery={setZoneQuery} activeId={activeZoneId} onSelect={selectArticle} onPlace={selectPlace}/></div>
-              <div className={view==='explore'?'atlas-mobile-hidden xl:!block':''}>
+            {!fullMap&&<div className={`xl:col-span-4 min-w-0 atlas-side-panel ${view==='map'?'atlas-mobile-hidden':''}`}>
+              <div className={view==='explore'?'':'hidden'}><AtlasDirectory query={zoneQuery} setQuery={setZoneQuery} activeId={activeZoneId} onSelect={selectArticle} onPlace={selectPlace}/></div>
+              <div className={view==='explore'?'hidden':''}>
                 {placeId&&placeById.has(placeId)?<PlaceArticle place={placeById.get(placeId)!} onSelect={selectArticle} onBack={()=>setPlaceId(null)}/>:<TerritoryArticle territory={activeTerritory} selectedLanguages={selectedLanguages} onToggleLanguage={onToggleLanguage} readonly={readonly} onSelect={selectArticle} onPlace={selectPlace} onMap={locateTerritory} onExplore={()=>openDetailedMapForZone(activeZone.id)} hasDetail={!!detailedMapForActiveZone}/>}
               </div>
             </div>}

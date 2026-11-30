@@ -645,7 +645,7 @@ test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem po
   assert.match(appSrc, /rollerIdentity=/);
 });
 
-test('8.4 Cabeçalho da Mochila em linha única e mapas detalhados de subdivisões no Atlas (2x clique)', () => {
+test('8.4 Cabeçalho da Mochila em linha única e mapas detalhados de subdivisões no Atlas (ação explícita)', () => {
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
   const atlasDataSrc = readWorkspaceFile('src/data/atlasMereenData.ts');
   const atlasModalSrc = readWorkspaceFile('src/components/atlas/AtlasModal.tsx');
@@ -666,10 +666,10 @@ test('8.4 Cabeçalho da Mochila em linha única e mapas detalhados de subdivisõ
   }
   assert.match(atlasDataSrc, /export function getDetailedMapForZone/);
 
-  // AtlasModal: duplo clique nos números abre mapa detalhado e oferece retorno ao Mapa-Múndi
-  assert.match(atlasModalSrc, /handleZoneClickWithDoubleCheck/);
+  // AtlasModal: seleção simples e ação explícita para aprofundar
+  assert.match(atlasModalSrc, /selectMapZone/);
   assert.match(atlasModalSrc, /openDetailedMapForZone/);
-  assert.match(atlasModalSrc, /onDoubleClick=/);
+  assert.doesNotMatch(atlasModalSrc, /onDoubleClick=/);
   assert.match(atlasModalSrc, /Voltar ao Mapa-Múndi/);
   assert.match(atlasModalSrc, /useModalLayer/);
 });
@@ -707,3 +707,15 @@ test('8.5 Atlas com esqueleto travado, pré-carregamento decodificado, zoom dire
 
 
 
+
+import {territories,macroTerritories,childrenOf,atlasPlaces,territoryById,searchTerritories,searchPlaces,languageEntities} from '../src/data/atlasTerritories';
+import {ATLAS_ZONES,ATLAS_DETAILED_MAPS} from '../src/data/atlasMereenData';
+test('Atlas territorial: hierarquia, fontes e pesquisa sem inventar coordenadas',()=>{
+ assert.equal(territories.length,32);assert.equal(macroTerritories.length,10);assert.equal(territories.filter(t=>t.level==='regiao').length,22);
+ assert.equal(childrenOf('7').length,5);assert.equal(territoryById.get('7.5')?.level,'regiao');
+ assert.equal(new Set(territories.map(t=>t.id)).size,32);
+ for(const t of territories){assert.ok(!t.parentId||territoryById.has(t.parentId));assert.equal(t.sourceZone.territorio,t.geography);assert.equal(t.sourceZone.kind,t.level)}
+ for(const p of atlasPlaces){assert.equal(p.locationStatus,'sem-coordenadas');assert.ok(p.territoryIds.every(id=>territoryById.has(id)));assert.ok(p.sourceZoneIds.every(id=>territoryById.has(id)))}
+ assert.equal(atlasPlaces.length,21);assert.ok(searchPlaces('Kana').some(p=>p.id==='kana'));assert.ok(searchTerritories('Nairobi').some(t=>t.id==='7.4'));
+ assert.equal(languageEntities.filter(l=>l.kind==='dialeto').length,24);assert.equal(ATLAS_DETAILED_MAPS.length,5);assert.equal(ATLAS_ZONES.length,32);
+});

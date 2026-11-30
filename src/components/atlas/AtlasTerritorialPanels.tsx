@@ -7,7 +7,7 @@ type NavigationProps={onSelect:(id:string)=>void;onPlace:(id:string)=>void};
 const LinkButton=({children,onClick}:{children:React.ReactNode;onClick:()=>void})=><button type="button" className="atlas-link" onClick={onClick}>{children}<ChevronRight size={15}/></button>;
 export function AtlasDirectory({query,setQuery,activeId,onSelect,onPlace}:{query:string;setQuery:(s:string)=>void;activeId:string}&NavigationProps){
  const results=query.trim()?searchTerritories(query):macroTerritories;
- const places=query.trim()?searchPlaces(query):[];
+ const places=query.trim()?searchPlaces(query):atlasPlaces;
  return <section className="atlas-directory" aria-label="Explorar territórios">
  <label className="atlas-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar lugares, povos, ofícios..." aria-label="Busca global do Atlas"/></label>
  <p className="atlas-meta">{query.trim()?`${results.length} territórios · ${places.length} lugares`:'10 macrorregiões · 22 regiões'}</p>

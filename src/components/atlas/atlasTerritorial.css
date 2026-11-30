@@ -43,5 +43,7 @@
 .atlas-map-summary h3{font-size:18px;font-weight:650}
 .atlas-map-summary p{font-size:13px;color:var(--cosmic-muted)}
 @media(max-width:1279px){.atlas-workspace{max-height:100dvh;height:100dvh;border-radius:0!important}.atlas-overlay{padding:0!important}.atlas-map-stage{aspect-ratio:auto!important;height:clamp(240px,48dvh,520px)}.atlas-mobile-hidden{display:none!important}.atlas-body{padding:12px!important}.atlas-navigation button,.atlas-toolbar button,.atlas-actions button{min-height:44px}.atlas-article{padding:4px}}
-@media(min-width:1280px){.atlas-navigation{display:none}.atlas-directory{max-height:65dvh;overflow:auto}.atlas-map-summary{display:none}.atlas-desktop-hidden{display:none}}
+@media(min-width:1280px){ .atlas-navigation{display:flex}.atlas-directory{max-height:65dvh;overflow:auto}.atlas-map-summary{display:none}.atlas-desktop-hidden{display:none}}
 @media(prefers-reduced-motion:reduce){.atlas-workspace *{scroll-behavior:auto!important}.atlas-map-stage [style*="transition"]{transition:none!important}}
+
+.atlas-expanded-stage{height:min(70dvh,900px)!important;aspect-ratio:auto!important}.atlas-side-panel{max-height:75dvh;overflow:auto}@media(max-width:1279px){.atlas-side-panel{max-height:none;overflow:visible}.atlas-expanded-stage{height:65dvh!important}}
