@@ -28,6 +28,7 @@ import {
   getDetailedMapForZone,
 } from '../../data/atlasMereenData';
 import { useModalLayer } from '../../utils/modalStack';
+import { ATLAS_REGIONAL_GEOMETRY } from '../../data/atlasRegionalGeometry';
 
 export interface AtlasModalProps {
   isOpen: boolean;
@@ -50,6 +51,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [hoveredZoneId, setHoveredZoneId] = useState<string | null>(null);
   const [activeDetailedMapId, setActiveDetailedMapId] = useState<string | null>(null);
   const [showContours, setShowContours] = useState<boolean>(true);
+  const [showRegionalContours, setShowRegionalContours] = useState<boolean>(true);
   const [mapMode, setMapMode] = useState<'complete' | 'clean'>('complete');
   const svgId = useId().replace(/:/g, '');
   const [zoneQuery, setZoneQuery] = useState<string>('');
@@ -104,6 +106,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     ? ATLAS_DETAILED_MAPS.find((m) => m.id === activeDetailedMapId) || null
     : null;
 
+  const detailedGeometry = activeDetailedMap ? ATLAS_REGIONAL_GEOMETRY[activeDetailedMap.id] : undefined;
   const detailedMapForActiveZone = getDetailedMapForZone(activeZone.id);
 
   const hoveredZone: AtlasMapZone | null = hoveredZoneId
@@ -272,38 +275,69 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                         draggable={false}
                       />
 
-                      {/* Hotspots clicáveis das subdivisões no mapa detalhado */}
-                      {activeDetailedMap.hotspots.map((hotspot) => {
-                        const zone = ATLAS_ZONES.find((z) => z.id === hotspot.zoneId);
-                        if (!zone) return null;
-                        const isSelected = activeZoneId === zone.id;
-                        const isHovered = hoveredZoneId === zone.id;
-
-                        return (
-                          <button
-                            key={`detail-hotspot-${hotspot.zoneId}`}
-                            type="button"
-                            onClick={() => setActiveZoneId(zone.id)}
-                            onMouseEnter={() => setHoveredZoneId(zone.id)}
-                            onMouseLeave={() => setHoveredZoneId(null)}
-                            aria-label={hotspot.label}
-                            aria-pressed={isSelected}
-                            title={`${hotspot.label} — ${zone.subtitle}`}
-                            style={{ left: `${hotspot.x}%`, top: `${hotspot.y}%` }}
-                            className="absolute -translate-x-1/2 -translate-y-1/2 w-14 h-10 sm:w-20 sm:h-12 rounded-full flex items-center justify-center cursor-pointer group focus:outline-none"
-                          >
-                            <span
-                              className={`w-full h-full rounded-full border-2 transition-all duration-150 ${
-                                isSelected
-                                  ? 'border-amber-300 bg-amber-400/15 shadow-[0_0_18px_rgba(251,191,36,0.75)] scale-105'
-                                  : isHovered
-                                    ? 'border-amber-300/80 bg-amber-400/10 shadow-[0_0_12px_rgba(251,191,36,0.45)]'
-                                    : 'border-amber-300/25 bg-transparent hover:border-amber-300/70'
-                              }`}
-                            />
-                          </button>
-                        );
-                      })}
+                      {/* Áreas territoriais, não círculos sobre os cartuchos. */}
+                      {detailedGeometry && (
+                        <svg
+                          viewBox={`0 0 ${detailedGeometry.width} ${detailedGeometry.height}`}
+                          preserveAspectRatio="none"
+                          className="absolute inset-0 w-full h-full select-none"
+                          role="group"
+                          aria-label={`Regiões interativas: ${activeDetailedMap.title}`}
+                        >
+                          {detailedGeometry.regions.map(({ zoneId, path }) => {
+                            const zone = ATLAS_ZONES.find((z) => z.id === zoneId);
+                            if (!zone) return null;
+                            const selected = activeZoneId === zoneId;
+                            const hovered = hoveredZoneId === zoneId;
+                            return (
+                              <path key={zoneId} d={path} fill={zone.color} fillRule="evenodd"
+                                fillOpacity={showRegionalContours ? selected ? 0.18 : hovered ? 0.1 : 0 : hovered ? 0.06 : 0}
+                                pointerEvents="fill"
+                                className="cursor-pointer transition-[fill-opacity] duration-150 focus-visible:outline-none"
+                                role="button" tabIndex={0}
+                                aria-label={`${zone.code} ${zone.name}`} aria-pressed={selected}
+                                onMouseEnter={() => setHoveredZoneId(zoneId)}
+                                onMouseLeave={() => setHoveredZoneId(null)}
+                                onFocus={() => setHoveredZoneId(zoneId)}
+                                onBlur={() => setHoveredZoneId(null)}
+                                onClick={(event) => { event.stopPropagation(); setActiveZoneId(zoneId); }}
+                                onKeyDown={(event) => onZoneKeyDown(event, zoneId)}
+                              >
+                                <title>{`${zone.code} · ${zone.name}`}</title>
+                              </path>
+                            );
+                          })}
+                          {/* Estados em destaque por último; contornos nunca capturam cliques. */}
+                          {showRegionalContours && (
+                            <g pointerEvents="none" fill="none" strokeLinejoin="round" strokeLinecap="round">
+                              {[...detailedGeometry.regions].sort((a, b) => {
+                                const priority = (id: string) => id === activeZoneId ? 2 : id === hoveredZoneId ? 1 : 0;
+                                return priority(a.zoneId) - priority(b.zoneId);
+                              }).map(({ zoneId, path }) => {
+                                const zone = ATLAS_ZONES.find((z) => z.id === zoneId);
+                                if (!zone) return null;
+                                const selected = activeZoneId === zoneId;
+                                const hovered = hoveredZoneId === zoneId;
+                                const filter = selected
+                                  ? `drop-shadow(0 0 5px ${zone.color}) drop-shadow(0 0 14px ${zone.color})`
+                                  : hovered ? `drop-shadow(0 0 4px ${zone.color})` : undefined;
+                                return (
+                                  <g key={zoneId} style={filter ? { filter } : undefined}>
+                                    <path d={path} stroke="#241B14"
+                                      strokeOpacity={selected ? 0.85 : hovered ? 0.72 : 0.28}
+                                      strokeWidth={selected ? 3.6 : hovered ? 2.8 : 1.8}
+                                      vectorEffect="non-scaling-stroke" />
+                                    <path d={path} stroke={zone.color}
+                                      strokeOpacity={selected ? 1 : hovered ? 0.85 : 0.38}
+                                      strokeWidth={selected ? 2.3 : hovered ? 1.6 : 1.0}
+                                      vectorEffect="non-scaling-stroke" />
+                                  </g>
+                                );
+                              })}
+                            </g>
+                          )}
+                        </svg>
+                      )}
                     </div>
                   </>
                 ) : (
@@ -667,7 +701,18 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       </button>
                     </div>
 
-                    {/* Seletor rápido entre os 5 mapas regionais detalhados */}
+                    <button
+                        type="button"
+                        aria-pressed={showRegionalContours}
+                        onClick={() => setShowRegionalContours((prev) => !prev)}
+                        className={`self-start px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${showRegionalContours
+                          ? 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                          : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/10'}`}
+                      >
+                        {showRegionalContours ? 'Contornos: ativos' : 'Contornos: ocultos'}
+                      </button>
+
+                      {/* Seletor rápido entre os 5 mapas regionais detalhados */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10">
                       <span className="text-[10px] uppercase font-bold text-white/40 tracking-wider mr-1">
                         Mapas Regionais:
