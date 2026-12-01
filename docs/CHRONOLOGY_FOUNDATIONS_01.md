@@ -47,3 +47,20 @@ Padrão autoral: criação contra Fluxo/destino/vontade → pecado associado ao 
 - cosmogene: https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0
 - contos: https://app.notion.com/p/c0463396123c4786b19a6d43224f4d87
 - sheets: https://docs.google.com/spreadsheets/d/10yDfBmSjoJd9IEeSW0CCtGKvo0s_af8StbChxtF3V2M/edit
+
+## Hipótese numérica A — para avaliação, não cânone
+Usar Garças como U0 e adotar U 13.000.000.000 para início do Terceiro Templo; reinterpretar os números negativos antigos como deslocamentos relativos ao início de T3. Isso é uma escolha editorial para preservar a escala de 13 bilhões, não estimativa científica real nem conversão já validada da fonte.
+| Marco | Ano universal U | Status |
+| --- | ---: | --- |
+| Garças / expansão primordial | 0 | época proposta |
+| Despertar de Babsin / Luz 0 | 200.000.000 | candidato criativo; não documentado |
+| Primeiro Filtro / início T1 | 8.500.000.000 | derivação condicional do -4,5 bilhões |
+| Segundo Filtro / início T2 | 12.997.100.000 | derivação condicional do -2,9 milhões |
+| Antigo limite de T2 | 12.999.750.000 | marco legado, significado precisa revisão |
+| Terceiro Filtro / início T3 | 13.000.000.000 | âncora proposta |
+| Último Ferimento do Sol | próximo de T3 | evento paralelo, data/duração abertas |
+| Zero civil | 13.000.247.340 | condicional à preservação da âncora T3 247340 |
+| Primeira documentação externa da Tormenta | 13.000.248.340 | condicional a presente civil 1537 e sincronia |
+| Chegada dos jogadores | aproximadamente 13.000.248.874 | mesmas condições e três anos completos |
+| Presente | 13.000.248.877 | mesmas condições |
+O intervalo entre o antigo limite T2 e T3 é um problema de periodização, não automaticamente duração do Último Ferimento do Sol; a sobreposição de -23 e -13 bilhões permanece como legado contraditório. O ano de Babsin é apenas uma opção para permitir contagem Luz. A primeira documentação da Tormenta é independente de formação do Spiritus e de ritual de Mogammet; data do ritual não derivada. T3 248877 significa contagem aritmética a partir da época, não que o templo necessariamente ainda vigore.
