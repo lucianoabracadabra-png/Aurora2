@@ -35,3 +35,6 @@ Mapa vetorial V1, 43 âncoras e sete zonas indicativas; estados individuais e oi
 ## Ciclo 04 — 01/12/2026
 Distribuição de sobreviventes do ciclo 03 aprovada como base. Destruição combina catástrofes físicas/mágicas e abandono socioeconômico, variando por região. Ruínas combinam exploração de RPG com coerência histórica. Modelos de poder das doze casas aprovados como base; domínios exatos continuam em revisão. Reduzir a periodização a três grandes eras. Desenvolver mapas temático vetorial e artístico com funções diferentes. Oito alterações toponímicas aprovadas; IDs e aliases preservados, sem inventar eventos de renomeação.
 50 registros Mereen, 43 âncoras, sete sem posição, 20 fichas de ruínas/abandono, oito nomes efetivados. Territorial V2 e carta artística V1, sem alterações de contorno. Ver docs/MEREEN_CYCLE_04.md. Validação visual e build pendentes.
+
+## Ciclo 05 — fechamento de Mereen
+PR #4 integrado em main (5ec8775). Retomar Mereen antes de Ari-Ka-Uè. Nova branch atlas-mereen-cycle-05: referência 537 como limite documental, 17 tipologias propostas, cinco vínculos e sete lacunas rastreáveis. Ver docs/MEREEN_CYCLE_05.md. Sem merge automático.
