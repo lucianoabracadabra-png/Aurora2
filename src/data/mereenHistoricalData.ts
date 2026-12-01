@@ -805,7 +805,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 267,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. inclui Torin nas três ilhas mercantes politicamente neutras.",
+    "notes": "S.A.M. inclui Torin nas três ilhas mercantes politicamente neutras. Confederação formal confirmada pelo autor em 01/12/2026.",
     "sourceEraCityState": false,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -843,7 +843,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 182,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. inclui Basin nas três ilhas mercantes politicamente neutras.",
+    "notes": "S.A.M. inclui Basin nas três ilhas mercantes politicamente neutras. Confederação formal confirmada pelo autor em 01/12/2026.",
     "sourceEraCityState": false,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -1147,7 +1147,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 122,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. inclui Kirin nas três ilhas mercantes politicamente neutras.",
+    "notes": "S.A.M. inclui Kirin nas três ilhas mercantes politicamente neutras. Confederação formal confirmada pelo autor em 01/12/2026.",
     "sourceEraCityState": false,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -1301,7 +1301,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 326,
       "anchor": "aproximacao-visual"
     },
-    "notes": "No atlas recente, Kana é polo de imprensa, comunicação e comércio. A fonte S.A.M. associa Kanta à Escola de Verona e ao cinturão industrial de Syndria, Porti e Lasos; o autor confirmou a renomeação vinculada ao assassinato do filho de Teodoro. Data e identidade do filho abertas.",
+    "notes": "No atlas recente, Kana é polo de imprensa, comunicação e comércio. A fonte S.A.M. associa Kanta à Escola de Verona e ao cinturão industrial de Syndria, Porti e Lasos; o autor confirmou a renomeação vinculada ao assassinato de Theodoro, o filho, conforme decisão autoral de 01/12/2026. Data, pai e identidade com Theodoro Magistrus em aberto.",
     "sourceEraCityState": false,
     "currentStatus": "renomeacao-confirmada",
     "currentRegionId": "3.3"
@@ -1377,7 +1377,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 489,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. registra incursões de Mereen contra os Papatuks. Povo e assentamento não são a mesma entidade.",
+    "notes": "S.A.M. registra incursões de Mereen contra os Papatuks. O autor confirmou que Papatuk é sociedade descendente dos Iakaré em Mereen. Povo e assentamento não são a mesma entidade.",
     "sourceEraCityState": false,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -1465,7 +1465,7 @@ export const MEREEN_ADDITIONAL_PLACES:AdditionalHistoricalPlace[] = [
     "id": "mereen-khal-doren",
     "name": "Khal Doren",
     "kind": "cidade",
-    "notes": "S.A.M. lista Khal Doren entre sete cidades-estado. Localização, época e continuidade atual indefinidas.",
+    "notes": "S.A.M. lista Khal Doren entre sete cidades-estado do Corpus pré-Tormenta, conforme decisão autoral. Localização e continuidade atual indefinidas.",
     "source": "sam"
   },
   {
