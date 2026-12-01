@@ -149,7 +149,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Cavalos e montarias",
     "historicalLinks": "Kana, Lasos, Porti, Baogum, PA Cima/Baixo",
     "proposal": "Logística, correios e transporte de carga; negociar acesso aos portos.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "misto",
     "politicalProposal": "Senhorios de estrada e montarias no cinturão; negociar portos, não controlar toda a faixa."
   },
@@ -158,7 +158,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Comunicação",
     "historicalLinks": "Elasim, Parsir, Marrakati, Borsat",
     "proposal": "Rede de mensageiros e contratos; concorrer com impressos de Kana sem controlar toda comunicação.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "misto",
     "politicalProposal": "Senhorios ocidentais em Elasim/Parsir e rede de correios; manter contratos independentes."
   },
@@ -167,7 +167,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Construção",
     "historicalLinks": "Vermon, Eudora, Elami, Semona",
     "proposal": "Infraestrutura de inverno, pontes, obras costeiras.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "territorial",
     "politicalProposal": "Candidata a casa governante de feudos das Terras de Vermon, sem presumir governo da cidade-estado histórica."
   },
@@ -176,7 +176,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Esoterismo",
     "historicalLinks": "Naseth, Lamorra",
     "proposal": "Crédito e financiamento de oficinas esotéricas; distinguir banco da casa.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "economico",
     "politicalProposal": "Financiamento e oficinas esotéricas; influência em Naseth sem assumir domínio do banco."
   },
@@ -185,7 +185,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Militar",
     "historicalLinks": "Sem sede confirmada",
     "proposal": "Contratos de guarda e instrução; não fixar território.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "economico-militar",
     "politicalProposal": "Contratos de guarda e instrução, sem sede territorial confirmada."
   },
@@ -194,7 +194,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Plantio e extração florestal",
     "historicalLinks": "Sede indefinida; localidade homônima aparece sob Lestrange",
     "proposal": "Concessões florestais e conflitos de uso; não presumir propriedade da cidade.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "economico",
     "politicalProposal": "Direitos de exploração e concessões florestais; não identificar a casa com o povoado homônimo."
   },
@@ -203,7 +203,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Militar",
     "historicalLinks": "Sem sede confirmada",
     "proposal": "Redes militares e patrulhas, distintas de Griffin.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "economico-militar",
     "politicalProposal": "Redes de patrulha e mercenários; Morfadim Mariann aparece no S.A.M. ligado ao Deserto Vermelho, mas não prova domínio."
   },
@@ -212,7 +212,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Esoterismo, joalheria e luxo",
     "historicalLinks": "Kotor (Deville na planilha)",
     "proposal": "Lapidação, bens raros e encomendas de prestígio.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "economico",
     "politicalProposal": "Luxo, lapidação e esoterismo; Kotor como relação histórica."
   },
@@ -221,7 +221,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Militar",
     "historicalLinks": "As'Mohan, Panshaw",
     "proposal": "Proteção de instituições de ensino e passagens, não necessariamente governo.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "territorial",
     "politicalProposal": "Candidata a senhorios de passagens próximos a Panshaw/As'Mohan, sem submeter a biblioteca ou a Escola."
   },
@@ -230,7 +230,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Construção, mineração, ouro e joias",
     "historicalLinks": "Delphi, Bilierge, Grestin, Onteori, Ziore",
     "proposal": "Concessões minerais, pedra e madeira; dependência de transporte.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "misto",
     "politicalProposal": "Senhorios mineiros e concessões de pedra/metal; Delphi pode conservar autonomia religiosa."
   },
@@ -239,7 +239,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Manufatura de armas e equipamentos",
     "historicalLinks": "Bristol, Haran, Aramoor, Azimar",
     "proposal": "Oficinas e fornecimento de equipamento; acordos com comunidades florestais.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "misto",
     "politicalProposal": "Senhorios florestais e manufatura; Bristol como cidade autônoma possível."
   },
@@ -248,7 +248,7 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Tecnologia e artefatos",
     "historicalLinks": "Sem sede confirmada",
     "proposal": "Licenciamento de invenções e redes de oficinas; relação com Syndria a investigar.",
-    "status": "proposta-editorial",
+    "status": "modelo-de-poder-aprovado",
     "powerModel": "economico",
     "politicalProposal": "Oficinas e propriedade intelectual artesanal; conexões com Syndria a desenvolver."
   }

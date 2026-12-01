@@ -1,6 +1,6 @@
 // Cartografia de revisão V1. Coordenadas no mapa atual mereen_arikaue (1448×1086).
 // Zonas indicativas de proximidade, recortadas pelos contornos legados; não são fronteiras soberanas.
-// Posições e estados urbanos são propostas editoriais, nunca transcrição automática do mapa histórico.
+// Posições seguem editoriais; ocupação aprovada como base no ciclo 04, causas individuais em desenvolvimento.
 export const MEREEN_MAP_ID='mereen-regional-revision-v1' as const;
 export type MereenOccupation='ativa'|'reocupada'|'ruina'|'abandonada'|'referencia';
 export interface MereenMapAnchor {id:string;regionId:string;x:number;y:number;name:string;proposedName:string|null;status:MereenOccupation;reason:string;featured:boolean}
@@ -167,8 +167,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-montanha-vermelha",
     "x": 994,
     "y": 426,
-    "name": "Porti",
-    "proposedName": "Portel",
+    "name": "Portel",
+    "proposedName": null,
     "status": "ativa",
     "reason": "Polo regional com capacidade plausível de continuidade.",
     "featured": false
@@ -189,8 +189,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-montanha-vermelha",
     "x": 1138,
     "y": 458,
-    "name": "Pa Cima",
-    "proposedName": "Vigia Alta",
+    "name": "Vigia Alta",
+    "proposedName": null,
     "status": "ruina",
     "reason": "Proposta de perda da ocupação durante ou depois da Tormenta.",
     "featured": false
@@ -200,8 +200,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-montanha-vermelha",
     "x": 1058,
     "y": 426,
-    "name": "Pa Baixo",
-    "proposedName": "Porta Baixa",
+    "name": "Porta Baixa",
+    "proposedName": null,
     "status": "ruina",
     "reason": "Proposta de perda da ocupação durante ou depois da Tormenta.",
     "featured": false
@@ -233,8 +233,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-delphi",
     "x": 1170,
     "y": 506,
-    "name": "Panshaw",
-    "proposedName": "Pansar",
+    "name": "Pansar",
+    "proposedName": null,
     "status": "abandonada",
     "reason": "Proposta de abandono por ruptura de circulação e abastecimento.",
     "featured": false
@@ -244,8 +244,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-delphi",
     "x": 1010,
     "y": 506,
-    "name": "Grestin",
-    "proposedName": "Gresta",
+    "name": "Gresta",
+    "proposedName": null,
     "status": "ruina",
     "reason": "Proposta de perda da ocupação durante ou depois da Tormenta.",
     "featured": false
@@ -266,8 +266,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-delphi",
     "x": 1042,
     "y": 602,
-    "name": "Bilierge",
-    "proposedName": "Belierge",
+    "name": "Belierge",
+    "proposedName": null,
     "status": "ruina",
     "reason": "Proposta de perda da ocupação durante ou depois da Tormenta.",
     "featured": false
@@ -354,8 +354,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-evora",
     "x": 874,
     "y": 666,
-    "name": "Cidade das Tribos",
-    "proposedName": "Confluência de Évora",
+    "name": "Confluência de Évora",
+    "proposedName": null,
     "status": "referencia",
     "reason": "Ponto de interesse ou formação, não inferir ocupação urbana.",
     "featured": false
@@ -365,8 +365,8 @@ export const MEREEN_MAP_ANCHORS:MereenMapAnchor[] = [
     "regionId": "mereen-region-evora",
     "x": 954,
     "y": 786,
-    "name": "Casa da velha druida",
-    "proposedName": "Ermida das Raízes",
+    "name": "Ermida das Raízes",
+    "proposedName": null,
     "status": "referencia",
     "reason": "Ponto de interesse ou formação, não inferir ocupação urbana.",
     "featured": false
@@ -556,5 +556,6 @@ export const MEREEN_UNPLACED=[
   "mereen-marfel",
   "mereen-floresta-de-pedra",
   "mereen-grande-rachadura",
-  "mereen-montanha-kanta"
+  "mereen-montanha-kanta",
+  "mereen-jardins-aran"
 ] as const;

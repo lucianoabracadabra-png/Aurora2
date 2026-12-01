@@ -47,7 +47,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -85,7 +85,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. registra tecnologia mágica, torre de estudos e biblioteca em cavernas.",
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -123,7 +123,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -161,14 +161,16 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
     "id": "mereen-bilierge",
-    "name": "Bilierge",
+    "name": "Belierge",
     "historicalName": "Bilierge",
-    "aliases": [],
+    "aliases": [
+      "Bilierge"
+    ],
     "kind": "localidade",
     "row": 6,
     "metrics": {
@@ -199,14 +201,16 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
     "id": "mereen-grestin",
-    "name": "Grestin",
+    "name": "Gresta",
     "historicalName": "Grestin",
-    "aliases": [],
+    "aliases": [
+      "Grestin"
+    ],
     "kind": "localidade",
     "row": 7,
     "metrics": {
@@ -237,7 +241,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -275,7 +279,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. descreve as Ruínas de Onteori como posto mercantil com castelo e conexão marítima com As'Mohan. Não está estabelecido se o relato pertence ao mesmo período do mapa atual.",
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "reocupada",
     "currentRegionId": null
   },
   {
@@ -313,7 +317,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -351,7 +355,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
@@ -389,7 +393,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -427,7 +431,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -465,14 +469,17 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
     "id": "mereen-porti",
-    "name": "Porti",
+    "name": "Portel",
     "historicalName": "PORTI",
-    "aliases": [],
+    "aliases": [
+      "Porti",
+      "PORTI"
+    ],
     "kind": "localidade",
     "row": 14,
     "metrics": {
@@ -503,7 +510,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. associa Porti ao cinturão industrial de Syndria, Kanta e Lasos.",
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -541,7 +548,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
@@ -579,7 +586,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. lista Bristol entre as sete cidades-estado.",
     "sourceEraCityState": true,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -617,7 +624,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "reocupada",
     "currentRegionId": null
   },
   {
@@ -655,7 +662,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. registra a Catedral Universal esculpida na montanha, acervo de culturas e Cidade Povo; notas antigas registram comércio e ofícios detalhados.",
     "sourceEraCityState": true,
-    "currentStatus": "indefinido",
+    "currentStatus": "reocupada",
     "currentRegionId": null
   },
   {
@@ -693,7 +700,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -769,7 +776,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
@@ -807,7 +814,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. inclui Torin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -845,7 +852,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. inclui Basin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -883,14 +890,16 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
     "id": "mereen-panshaw",
-    "name": "Panshaw",
+    "name": "Pansar",
     "historicalName": "Panshaw",
-    "aliases": [],
+    "aliases": [
+      "Panshaw"
+    ],
     "kind": "localidade",
     "row": 25,
     "metrics": {
@@ -921,7 +930,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
@@ -959,7 +968,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
@@ -997,7 +1006,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
@@ -1035,7 +1044,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "abandonada",
     "currentRegionId": null
   },
   {
@@ -1073,7 +1082,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. menciona centros de estudos secretos e lista Vermon entre as sete cidades-estado.",
     "sourceEraCityState": true,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -1111,7 +1120,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. descreve o polo industrial, inovação dos brica-braques, Sinbad Syndriani (mesma pessoa que Sinbad Saibó, por decisão autoral) e participação no cinturão da Montanha Vermelha.",
     "sourceEraCityState": true,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -1149,7 +1158,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. inclui Kirin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -1187,7 +1196,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "reocupada",
     "currentRegionId": null
   },
   {
@@ -1225,7 +1234,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "reocupada",
     "currentRegionId": null
   },
   {
@@ -1263,7 +1272,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. registra Exército do Deserto Vermelho, descontentamento com governo e centro financeiro.",
     "sourceEraCityState": true,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
@@ -1303,7 +1312,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "No atlas recente, Kana é polo de imprensa, comunicação e comércio. A fonte S.A.M. associa Kanta à Escola de Verona e ao cinturão industrial de Syndria, Porti e Lasos; o autor confirmou a renomeação vinculada ao assassinato de Theodoro, o filho, conforme decisão autoral de 01/12/2026. Identidade com Theodoro Magistrus confirmada em ciclo 03; data e pai em aberto.",
     "sourceEraCityState": false,
-    "currentStatus": "renomeacao-confirmada",
+    "currentStatus": "ativa",
     "currentRegionId": "3.3"
   },
   {
@@ -1341,7 +1350,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. registra atividade pirata, disputas entre gangues e integração ao cinturão industrial.",
     "sourceEraCityState": true,
-    "currentStatus": "indefinido",
+    "currentStatus": "reocupada",
     "currentRegionId": null
   },
   {
@@ -1379,14 +1388,17 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": "S.A.M. registra incursões de Mereen contra os Papatuks. O autor confirmou que Papatuk é sociedade descendente dos Iakaré em Mereen. Povo e assentamento não são a mesma entidade.",
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ativa",
     "currentRegionId": null
   },
   {
     "id": "mereen-pa-cima",
-    "name": "Pa Cima",
+    "name": "Vigia Alta",
     "historicalName": "PA CIMA",
-    "aliases": [],
+    "aliases": [
+      "Pa Cima",
+      "PA CIMA"
+    ],
     "kind": "posto",
     "row": 38,
     "metrics": {
@@ -1417,14 +1429,17 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   },
   {
     "id": "mereen-pa-baixo",
-    "name": "Pa Baixo",
+    "name": "Porta Baixa",
     "historicalName": "PA BAIXO",
-    "aliases": [],
+    "aliases": [
+      "Pa Baixo",
+      "PA BAIXO"
+    ],
     "kind": "posto",
     "row": 39,
     "metrics": {
@@ -1455,11 +1470,11 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
     },
     "notes": null,
     "sourceEraCityState": false,
-    "currentStatus": "indefinido",
+    "currentStatus": "ruina",
     "currentRegionId": null
   }
 ];
-export interface AdditionalHistoricalPlace {id:string;name:string;kind:'cidade'|'localidade'|'formacao';notes:string;source:'sam'|'points'|'map';historicalAnchor?:HistoricalAnchor}
+export interface AdditionalHistoricalPlace {id:string;name:string;kind:'cidade'|'localidade'|'formacao';notes:string;source:'sam'|'points'|'map';historicalAnchor?:HistoricalAnchor;aliases?:string[]}
 export const MEREEN_ADDITIONAL_PLACES:AdditionalHistoricalPlace[] = [
   {
     "id": "mereen-khal-doren",
@@ -1510,7 +1525,7 @@ export const MEREEN_ADDITIONAL_PLACES:AdditionalHistoricalPlace[] = [
   },
   {
     "id": "mereen-cidade-das-tribos",
-    "name": "Cidade das Tribos",
+    "name": "Confluência de Évora",
     "kind": "localidade",
     "notes": "Rótulo no mapa anotado, estatuto e continuidade indefinidos.",
     "source": "map",
@@ -1518,7 +1533,10 @@ export const MEREEN_ADDITIONAL_PLACES:AdditionalHistoricalPlace[] = [
       "x": 800,
       "y": 696,
       "anchor": "aproximacao-visual"
-    }
+    },
+    "aliases": [
+      "Cidade das Tribos"
+    ]
   },
   {
     "id": "mereen-travessa",
@@ -1534,7 +1552,7 @@ export const MEREEN_ADDITIONAL_PLACES:AdditionalHistoricalPlace[] = [
   },
   {
     "id": "mereen-casa-velha-druida",
-    "name": "Casa da velha druida",
+    "name": "Ermida das Raízes",
     "kind": "localidade",
     "notes": "Rótulo no mapa anotado, ponto de interesse; não é cidade presumida.",
     "source": "map",
@@ -1542,7 +1560,10 @@ export const MEREEN_ADDITIONAL_PLACES:AdditionalHistoricalPlace[] = [
       "x": 910,
       "y": 778,
       "anchor": "aproximacao-visual"
-    }
+    },
+    "aliases": [
+      "Casa da velha druida"
+    ]
   },
   {
     "id": "mereen-evora",
@@ -1567,6 +1588,13 @@ export const MEREEN_ADDITIONAL_PLACES:AdditionalHistoricalPlace[] = [
       "y": 638,
       "anchor": "aproximacao-visual"
     }
+  },
+  {
+    "id": "mereen-jardins-aran",
+    "name": "Jardins de Aran",
+    "kind": "localidade",
+    "notes": "S.A.M. descreve ruínas de vila ou templo de um avatar da água em caverna cristalizada nos trópicos bem ao sul de Parsir, distante do continente, no mar profundo. Não habitada por humanos no relato; plano, data, ocupação atual e coordenadas exatas em aberto.",
+    "source": "sam"
   }
 ];
 export const mereenHistoryById=new Map(MEREEN_HISTORICAL_CITIES.map(r=>[r.id,r]));
