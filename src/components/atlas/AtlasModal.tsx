@@ -1,3 +1,5 @@
+import {MereenRegionalMap,MereenMapLegend} from './MereenRegionalMap';
+import type {MereenOccupation} from '../../data/mereenCartography';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -98,6 +100,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [showLanguages,setShowLanguages]=useState(false);
   const [showMacros,setShowMacros]=useState(true);
   const [showRegions,setShowRegions]=useState(true);
+  const [mereenNewMap,setMereenNewMap]=useState(true);
+  const [mereenPlaces,setMereenPlaces]=useState(true);
+  const [mereenNames,setMereenNames]=useState(true);
+  const [mereenOccupation,setMereenOccupation]=useState<'todos'|MereenOccupation>('todos');
+  const isMereenRevision=activeDetailedMapId==='mereen_arikaue'&&mereenNewMap;
   const [fullMap,setFullMap]=useState(false);
   const viewportRef=useRef<HTMLDivElement>(null);
   const cameraByMap=useRef(new Map<string,{zoom:number;left:number;top:number}>());
@@ -429,7 +436,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 )}
 
                 {/* In-Frame Cartographic Shimmer Skeleton (preserves full stage dimensions while decoding) */}
-                {(!isCurrentImageDecoded && !FAILED_ATLAS_IMAGES.has(currentStageImageUrl) && cameraPhase !== 'diving') && (
+                {(!isMereenRevision && !isCurrentImageDecoded && !FAILED_ATLAS_IMAGES.has(currentStageImageUrl) && cameraPhase !== 'diving') && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#0c0913] flex items-center justify-center"
@@ -455,7 +462,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   </div>
                 )}
 
-                {FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p>Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
+                {!isMereenRevision&&FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p>Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
                 {/* Scrollable Zoom Viewport */}
                 <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))pointerUp(e)}} onScroll={e=>{const v=e.currentTarget;if(v.clientWidth)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})}} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
                   {activeDetailedMap ? (
@@ -486,6 +493,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                             : undefined,
                       }}
                     >
+                      {isMereenRevision?<MereenRegionalMap zoom={mapZoom} showRegions={showRegions} showPlaces={mereenPlaces} showNames={mereenNames} occupation={mereenOccupation} onPlace={id=>{setActiveZoneId('3');selectPlace(id)}} onAri={()=>selectArticle('4')}/>:<>
                       <img
                         src={activeDetailedMap.imageUrl}
                         alt={activeDetailedMap.title}
@@ -588,6 +596,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           )}
                         </svg>
                       )}
+                      </>}
                     </div>
                   ) : (
                     <div
@@ -1124,7 +1133,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 )}
 
                 <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button></div>
-                <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas e familiaridade',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes, sem coordenadas consolidadas. A arte original conserva suas legendas impressas.</p></details>
+                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenNewMap} onClick={()=>setMereenNewMap(true)}>Mereen · revisão V1</button><button type="button" aria-pressed={!mereenNewMap} onClick={()=>setMereenNewMap(false)}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras propostas em contornos preservados. Estados pós-Tormenta e limites internos indicativos; Ari-Ka-Uè preservada.</p><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div><MereenMapLegend/><p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
+                <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas e familiaridade',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes; posições V1 de Mereen são propostas, não coordenadas homologadas. A arte original conserva suas legendas impressas.</p></details>
                 {/* Live Search Results */}
                 {!activeDetailedMap && matchingZones.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10 max-h-24 overflow-y-auto custom-scrollbar">

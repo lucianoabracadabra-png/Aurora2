@@ -805,7 +805,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 267,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. inclui Torin nas três ilhas mercantes politicamente neutras. Confederação formal confirmada pelo autor em 01/12/2026.",
+    "notes": "S.A.M. inclui Torin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
     "sourceEraCityState": false,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -843,7 +843,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 182,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. inclui Basin nas três ilhas mercantes politicamente neutras. Confederação formal confirmada pelo autor em 01/12/2026.",
+    "notes": "S.A.M. inclui Basin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
     "sourceEraCityState": false,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -1109,7 +1109,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 192,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. descreve o polo industrial, inovação dos brica-braques, Sinbad Syndriani e participação no cinturão da Montanha Vermelha.",
+    "notes": "S.A.M. descreve o polo industrial, inovação dos brica-braques, Sinbad Syndriani (mesma pessoa que Sinbad Saibó, por decisão autoral) e participação no cinturão da Montanha Vermelha.",
     "sourceEraCityState": true,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -1147,7 +1147,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 122,
       "anchor": "aproximacao-visual"
     },
-    "notes": "S.A.M. inclui Kirin nas três ilhas mercantes politicamente neutras. Confederação formal confirmada pelo autor em 01/12/2026.",
+    "notes": "S.A.M. inclui Kirin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
     "sourceEraCityState": false,
     "currentStatus": "indefinido",
     "currentRegionId": null
@@ -1301,7 +1301,7 @@ export const MEREEN_HISTORICAL_CITIES:HistoricalCityRecord[] = [
       "y": 326,
       "anchor": "aproximacao-visual"
     },
-    "notes": "No atlas recente, Kana é polo de imprensa, comunicação e comércio. A fonte S.A.M. associa Kanta à Escola de Verona e ao cinturão industrial de Syndria, Porti e Lasos; o autor confirmou a renomeação vinculada ao assassinato de Theodoro, o filho, conforme decisão autoral de 01/12/2026. Data, pai e identidade com Theodoro Magistrus em aberto.",
+    "notes": "No atlas recente, Kana é polo de imprensa, comunicação e comércio. A fonte S.A.M. associa Kanta à Escola de Verona e ao cinturão industrial de Syndria, Porti e Lasos; o autor confirmou a renomeação vinculada ao assassinato de Theodoro, o filho, conforme decisão autoral de 01/12/2026. Identidade com Theodoro Magistrus confirmada em ciclo 03; data e pai em aberto.",
     "sourceEraCityState": false,
     "currentStatus": "renomeacao-confirmada",
     "currentRegionId": "3.3"

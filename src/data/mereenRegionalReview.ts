@@ -34,9 +34,9 @@ export const MEREEN_PROPOSED_REGIONS = [
       "mereen-semona",
       "mereen-keipu"
     ],
-    "status": "proposta-editorial",
+    "status": "base-aprovada",
     "parentId": "3",
-    "boundaryStatus": "pendente"
+    "boundaryStatus": "limites-indicativos"
   },
   {
     "id": "mereen-region-montanha-vermelha",
@@ -52,9 +52,9 @@ export const MEREEN_PROPOSED_REGIONS = [
       "mereen-pa-cima",
       "mereen-pa-baixo"
     ],
-    "status": "proposta-editorial",
+    "status": "base-aprovada",
     "parentId": "3",
-    "boundaryStatus": "pendente"
+    "boundaryStatus": "limites-indicativos"
   },
   {
     "id": "mereen-region-delphi",
@@ -71,9 +71,9 @@ export const MEREEN_PROPOSED_REGIONS = [
       "mereen-ziore",
       "mereen-travessa"
     ],
-    "status": "proposta-editorial",
+    "status": "base-aprovada",
     "parentId": "3",
-    "boundaryStatus": "pendente"
+    "boundaryStatus": "limites-indicativos"
   },
   {
     "id": "mereen-region-evora",
@@ -91,9 +91,9 @@ export const MEREEN_PROPOSED_REGIONS = [
       "mereen-evora",
       "mereen-comonare"
     ],
-    "status": "proposta-editorial",
+    "status": "base-aprovada",
     "parentId": "3",
-    "boundaryStatus": "pendente"
+    "boundaryStatus": "limites-indicativos"
   },
   {
     "id": "mereen-region-moth",
@@ -111,9 +111,9 @@ export const MEREEN_PROPOSED_REGIONS = [
       "mereen-tuscam",
       "mereen-moth"
     ],
-    "status": "proposta-editorial",
+    "status": "base-aprovada",
     "parentId": "3",
-    "boundaryStatus": "pendente"
+    "boundaryStatus": "limites-indicativos"
   },
   {
     "id": "mereen-region-papatuk",
@@ -124,23 +124,23 @@ export const MEREEN_PROPOSED_REGIONS = [
       "mereen-papatuk",
       "mereen-taipo"
     ],
-    "status": "proposta-editorial",
+    "status": "base-aprovada",
     "parentId": "3",
-    "boundaryStatus": "pendente"
+    "boundaryStatus": "limites-indicativos"
   },
   {
     "id": "mereen-region-tres-marias",
-    "name": "Três Marias",
+    "name": "Três Estrelas",
     "geography": "Três ilhas mercantes no arco marítimo setentrional.",
-    "society": "Confederação formal autorizada; nome oficial e desenho institucional propostos. Kirin: manufaturas; Torin: sociabilidade e negociação; Basin: formação e treinamento. Neutralidade e arbitragem são bases propostas.",
+    "society": "Confederação das Três Estrelas, nome oficial confirmado. Três Marias é denominação histórica do arquipélago. Kirin: manufaturas e Palácio Resplandecente; Torin: sociabilidade e negociação; Basin: formação e treinamento. Neutralidade e arbitragem são propostas de competências.",
     "placeIds": [
       "mereen-kirin",
       "mereen-torin",
       "mereen-basin"
     ],
-    "status": "proposta-editorial",
+    "status": "base-aprovada",
     "parentId": "3",
-    "boundaryStatus": "pendente"
+    "boundaryStatus": "limites-indicativos"
   }
 ];
 export const MEREEN_HOUSES = [
@@ -149,104 +149,122 @@ export const MEREEN_HOUSES = [
     "documentedSpecialty": "Cavalos e montarias",
     "historicalLinks": "Kana, Lasos, Porti, Baogum, PA Cima/Baixo",
     "proposal": "Logística, correios e transporte de carga; negociar acesso aos portos.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "misto",
+    "politicalProposal": "Senhorios de estrada e montarias no cinturão; negociar portos, não controlar toda a faixa."
   },
   {
     "name": "Trevisan",
     "documentedSpecialty": "Comunicação",
     "historicalLinks": "Elasim, Parsir, Marrakati, Borsat",
     "proposal": "Rede de mensageiros e contratos; concorrer com impressos de Kana sem controlar toda comunicação.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "misto",
+    "politicalProposal": "Senhorios ocidentais em Elasim/Parsir e rede de correios; manter contratos independentes."
   },
   {
     "name": "Sayer",
     "documentedSpecialty": "Construção",
     "historicalLinks": "Vermon, Eudora, Elami, Semona",
     "proposal": "Infraestrutura de inverno, pontes, obras costeiras.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "territorial",
+    "politicalProposal": "Candidata a casa governante de feudos das Terras de Vermon, sem presumir governo da cidade-estado histórica."
   },
   {
     "name": "Valieri",
     "documentedSpecialty": "Esoterismo",
     "historicalLinks": "Naseth, Lamorra",
     "proposal": "Crédito e financiamento de oficinas esotéricas; distinguir banco da casa.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "economico",
+    "politicalProposal": "Financiamento e oficinas esotéricas; influência em Naseth sem assumir domínio do banco."
   },
   {
     "name": "Griffin",
     "documentedSpecialty": "Militar",
     "historicalLinks": "Sem sede confirmada",
     "proposal": "Contratos de guarda e instrução; não fixar território.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "economico-militar",
+    "politicalProposal": "Contratos de guarda e instrução, sem sede territorial confirmada."
   },
   {
     "name": "Onteori",
     "documentedSpecialty": "Plantio e extração florestal",
     "historicalLinks": "Sede indefinida; localidade homônima aparece sob Lestrange",
     "proposal": "Concessões florestais e conflitos de uso; não presumir propriedade da cidade.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "economico",
+    "politicalProposal": "Direitos de exploração e concessões florestais; não identificar a casa com o povoado homônimo."
   },
   {
     "name": "Mariann",
     "documentedSpecialty": "Militar",
     "historicalLinks": "Sem sede confirmada",
     "proposal": "Redes militares e patrulhas, distintas de Griffin.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "economico-militar",
+    "politicalProposal": "Redes de patrulha e mercenários; Morfadim Mariann aparece no S.A.M. ligado ao Deserto Vermelho, mas não prova domínio."
   },
   {
     "name": "De Ville",
     "documentedSpecialty": "Esoterismo, joalheria e luxo",
     "historicalLinks": "Kotor (Deville na planilha)",
     "proposal": "Lapidação, bens raros e encomendas de prestígio.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "economico",
+    "politicalProposal": "Luxo, lapidação e esoterismo; Kotor como relação histórica."
   },
   {
     "name": "Belmont",
     "documentedSpecialty": "Militar",
     "historicalLinks": "As'Mohan, Panshaw",
     "proposal": "Proteção de instituições de ensino e passagens, não necessariamente governo.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "territorial",
+    "politicalProposal": "Candidata a senhorios de passagens próximos a Panshaw/As'Mohan, sem submeter a biblioteca ou a Escola."
   },
   {
     "name": "Lestrange",
     "documentedSpecialty": "Construção, mineração, ouro e joias",
     "historicalLinks": "Delphi, Bilierge, Grestin, Onteori, Ziore",
     "proposal": "Concessões minerais, pedra e madeira; dependência de transporte.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "misto",
+    "politicalProposal": "Senhorios mineiros e concessões de pedra/metal; Delphi pode conservar autonomia religiosa."
   },
   {
     "name": "Laplace",
     "documentedSpecialty": "Manufatura de armas e equipamentos",
     "historicalLinks": "Bristol, Haran, Aramoor, Azimar",
     "proposal": "Oficinas e fornecimento de equipamento; acordos com comunidades florestais.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "misto",
+    "politicalProposal": "Senhorios florestais e manufatura; Bristol como cidade autônoma possível."
   },
   {
     "name": "Vondor",
     "documentedSpecialty": "Tecnologia e artefatos",
     "historicalLinks": "Sem sede confirmada",
     "proposal": "Licenciamento de invenções e redes de oficinas; relação com Syndria a investigar.",
-    "status": "proposta-editorial"
+    "status": "proposta-editorial",
+    "powerModel": "economico",
+    "politicalProposal": "Oficinas e propriedade intelectual artesanal; conexões com Syndria a desenvolver."
   }
 ];
 export const MEREEN_INSTITUTIONS = [
   {
-    "name": "Confederação mercantil de Kirin, Torin e Basin",
+    "name": "Confederação das Três Estrelas",
     "status": "confirmado-pelo-autor",
-    "description": "Confederação formal. Proposta de nome Três Marias e competências comuns: neutralidade, arbitragem, segurança marítima. As ilhas conservam vocações próprias.",
+    "description": "Kirin, Torin e Basin. Nome e confederação formal confirmados. Três Marias: nome histórico. Neutralidade, arbitragem e segurança marítima são propostas.",
     "source": "https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit"
   },
   {
-    "name": "Concílio da Lua",
-    "status": "documentado",
-    "description": "S.A.M. descreve reguladores do ingresso nas Três Marias. Proposta: órgão confederal; ainda não decidido.",
-    "source": "https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit"
-  },
-  {
-    "name": "Conselho da Estrela",
-    "status": "documentado",
-    "description": "Regulação econômica continental no S.A.M.; possível variante Concílio das Estrelas no Grupos DB, não fundir automaticamente.",
-    "source": "https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e"
+    "name": "Concílio da Lua / Conselho da Estrela",
+    "status": "confirmado-pelo-autor",
+    "description": "Uma instituição em versões históricas distintas. Aliases: Concílio da Estrela, Concílio das Estrelas (registro). S.A.M. documenta regulação do ingresso nas ilhas, regulação monetária continental, escritório no Palácio Resplandecente em Kirin. Cronologia precisa em aberto.",
+    "source": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
   },
   {
     "name": "S.E.T.R.A.",
@@ -263,8 +281,33 @@ export const MEREEN_INSTITUTIONS = [
   {
     "name": "Mão de Midas",
     "status": "documentado",
-    "description": "Sinbad Saibó está vinculado à Mão de Midas e Syndria; relação com Sinbad Syndriani do S.A.M. a confirmar.",
+    "description": "Sinbad Saibó = Sinbad Syndriani, identidade confirmada; Lista de Personagens vincula-o à Mão de Midas e Syndria; S.A.M. o descreve como economista e membro do Concílio.",
     "source": "https://app.notion.com/p/425da6a3ee2b818d8a41de073ed1d2b6"
+  },
+  {
+    "name": "Palácio Resplandecente",
+    "status": "documentado",
+    "description": "Em Kirin, banco controlador, escritório central do Conselho da Estrela, cunhagem de moedas e auditorias especiais de empresas e governos. Época de funcionamento conforme relatos mistos do S.A.M.; estado atual em revisão.",
+    "source": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+  },
+  {
+    "name": "Meister",
+    "status": "documentado",
+    "description": "O S.A.M. atribui aos Meister materiais de ensino; o Conselho da Estrela considera seu plano escolar a educação formal de Mereen. Não presumir sede ou vigência atual.",
+    "source": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
   }
 ];
 export const mereenProposedRegionFor=(id:string)=>MEREEN_PROPOSED_REGIONS.find(r=>r.placeIds.includes(id));
+
+export const MEREEN_CYCLE03_DECISIONS = [
+  "Sete subdivisões aprovadas como base territorial para aprofundamento.",
+  "Confederação das Três Estrelas é o nome oficial de Kirin, Torin e Basin; Três Marias é denominação histórica documentada.",
+  "Concílio da Lua e Concílio/Conselho da Estrela são versões históricas da mesma instituição; ordem e competências por época ainda abertas.",
+  "Algumas casas nobres governam territórios, outras controlam atividades econômicas.",
+  "Theodoro Magistrus é o filho assassinado que motivou Kanta → Kana.",
+  "Sinbad Saibó e Sinbad Syndriani são a mesma pessoa.",
+  "Muitas cidades foram destruídas ou abandonadas após a Tormenta; atribuições individuais são propostas.",
+  "Criar novo mapa regional detalhado preservando contorno atual.",
+  "Revisar nomes menos interessantes, preservando IDs e nomes históricos."
+] as const;
+export const MEREEN_IDENTITY_ALIASES = [{id:'theodoro-magistrus',name:'Theodoro Magistrus',aliases:['Theodoro','Teodoro'],event:'Assassinato que motivou Kanta → Kana',source:MEREEN_REVIEW_SOURCES.theodoro},{id:'sinbad-saibo',name:'Sinbad Saibó',aliases:['Sinbad Syndriani'],source:MEREEN_REVIEW_SOURCES.sinbad}] as const;
