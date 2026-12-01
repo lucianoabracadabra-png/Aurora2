@@ -1,20 +1,17 @@
+import {MereenRegionalMap,MereenMapLegend} from './MereenRegionalMap';
+import type {MereenOccupation} from '../../data/mereenCartography';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
-  Check,
   Compass,
-  Hammer,
   Map as MapIcon,
-  MapPin,
   Search,
-  Users,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import {
-  ATLAS_CIRCUITS,
   ATLAS_DETAILED_MAPS,
   ATLAS_MAP_BORDERLESS_IMAGE_URL,
   ATLAS_MAP_CLEAN_IMAGE_URL,
@@ -22,15 +19,18 @@ import {
   ATLAS_MAP_WIDTH,
   ATLAS_ZONES,
   ATLAS_ZONE_PATHS,
-  AtlasCircuitId,
   AtlasDetailedMap,
   AtlasMapZone,
   getDetailedMapForZone,
 } from '../../data/atlasMereenData';
+import {AtlasDirectory,TerritoryArticle,PlaceArticle,placeById} from './AtlasTerritorialPanels';
+import {territoryById,searchTerritories,levelLabel} from '../../data/atlasTerritories';
+import './atlasTerritorial.css';
 import { useModalLayer } from '../../utils/modalStack';
 import { ATLAS_REGIONAL_GEOMETRY } from '../../data/atlasRegionalGeometry';
 
 const DECODED_ATLAS_IMAGES = new Set<string>();
+const FAILED_ATLAS_IMAGES = new Set<string>();
 const INFLIGHT_ATLAS_PRELOADS = new Map<string, Promise<void>>();
 
 function preloadAndDecodeAtlasImage(url: string): Promise<void> {
@@ -44,18 +44,20 @@ function preloadAndDecodeAtlasImage(url: string): Promise<void> {
     const img = new Image();
     img.decoding = 'async';
     const finalize = () => {
+      FAILED_ATLAS_IMAGES.delete(url);
       DECODED_ATLAS_IMAGES.add(url);
       INFLIGHT_ATLAS_PRELOADS.delete(url);
       resolve();
     };
     img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().then(finalize, finalize);
+        img.decode().then(finalize, () => { FAILED_ATLAS_IMAGES.add(url); INFLIGHT_ATLAS_PRELOADS.delete(url); resolve(); });
       } else {
         finalize();
       }
     };
     img.onerror = () => {
+      FAILED_ATLAS_IMAGES.add(url);
       INFLIGHT_ATLAS_PRELOADS.delete(url);
       resolve();
     };
@@ -91,13 +93,38 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [mapMode, setMapMode] = useState<'complete' | 'clean'>('complete');
   const svgId = useId().replace(/:/g, '');
   const [zoneQuery, setZoneQuery] = useState<string>('');
-  const [mapZoom, setMapZoom] = useState<1 | 1.6>(1);
+  const [mapZoom, setMapZoom] = useState(1);
+  const [view,setView]=useState<'map'|'explore'|'article'>('map');
+  const [placeId,setPlaceId]=useState<string|null>(null);
+  const [showCircuit,setShowCircuit]=useState(false);
+  const [showLanguages,setShowLanguages]=useState(false);
+  const [showMacros,setShowMacros]=useState(true);
+  const [showRegions,setShowRegions]=useState(true);
+  const [mereenMapMode,setMereenMapMode]=useState<'thematic'|'artistic'|'legacy'>('thematic');
+  const [mereenPlaces,setMereenPlaces]=useState(true);
+  const [mereenNames,setMereenNames]=useState(true);
+  const [mereenOccupation,setMereenOccupation]=useState<'todos'|MereenOccupation>('todos');
+  const isMereenRevision=activeDetailedMapId==='mereen_arikaue'&&mereenMapMode!=='legacy';
+  const [fullMap,setFullMap]=useState(false);
+  const viewportRef=useRef<HTMLDivElement>(null);
+  const cameraByMap=useRef(new Map<string,{zoom:number;left:number;top:number}>());
+  const previousInitial=useRef<string|null>(null);
+  const pointers=useRef(new Map<number,{x:number;y:number}>());
+  const gesture=useRef<{distance:number;zoom:number;left:number;top:number;x:number;y:number;moved:boolean}|null>(null);
+  const suppressClick=useRef(false);
+  const zoomClamp=(z:number)=>Math.max(1,Math.min(5,z));
+  const saveCamera=()=>{const v=viewportRef.current;if(v&&v.clientWidth>0)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})};
+  const restoreCamera=(id:string)=>{const s=cameraByMap.current.get(id);setMapZoom(s?.zoom||1);window.requestAnimationFrame(()=>{viewportRef.current?.scrollTo(s?.left||0,s?.top||0)})};
+  const changeZoom=(z:number)=>{const next=zoomClamp(z);setMapZoom(next);const v=viewportRef.current;if(v)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:next,left:v.scrollLeft,top:v.scrollTop})};
+  const pointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{if(e.button!==0&&e.pointerType==='mouse')return;const v=e.currentTarget;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...pointers.current.values()];gesture.current={distance:ps.length>1?Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y):0,zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop,x:e.clientX,y:e.clientY,moved:ps.length>1};if(ps.length>1)suppressClick.current=true};
+  const pointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(!pointers.current.has(e.pointerId)||!gesture.current)return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gesture.current,ps=[...pointers.current.values()];if(ps.length>1&&g.distance>0){g.moved=true;changeZoom(g.zoom*Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)/g.distance)}else if(ps.length===1&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){g.moved=true;e.currentTarget.scrollLeft=g.left+g.x-e.clientX;e.currentTarget.scrollTop=g.top+g.y-e.clientY}if(g.moved){suppressClick.current=true;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}};
+  const pointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{pointers.current.delete(e.pointerId);if(!pointers.current.size){gesture.current=null;window.setTimeout(()=>{suppressClick.current=false},0)}};
+  const zoneColor=(z:AtlasMapZone)=>showCircuit?z.color:'#d8c9a4';
   const [cameraPhase, setCameraPhase] = useState<'idle' | 'diving' | 'settling'>('idle');
   const [zoomOrigin, setZoomOrigin] = useState<string>('50% 50%');
   const [detailEnterActive, setDetailEnterActive] = useState<boolean>(true);
   const [decodedVersion, setDecodedVersion] = useState<number>(0);
 
-  const lastZoneTapRef = useRef<{ zoneId: string; ts: number } | null>(null);
   const diveTimerRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -143,34 +170,18 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       clearTransitionTimers();
+      setCameraPhase('idle');setDetailEnterActive(true);pointers.current.clear();gesture.current=null;suppressClick.current=false;
       return;
     }
-    if (initialZoneId) {
-      setActiveZoneId(initialZoneId);
-      setHoveredZoneId(null);
-      setActiveDetailedMapId(null);
-      setMapZoom(1);
-      setCameraPhase('idle');
-      setDetailEnterActive(true);
+    if (initialZoneId && previousInitial.current!==initialZoneId) {
+      previousInitial.current=initialZoneId;
+      setActiveZoneId(initialZoneId);setHoveredZoneId(null);setActiveDetailedMapId(null);setMapZoom(1);setCameraPhase('idle');setDetailEnterActive(true);setPlaceId(null);setView('map');
     }
-
-    // Eagerly decode primary World Map layers, then gently warm all 5 regional maps in background
     ensureImageDecoded(ATLAS_MAP_BORDERLESS_IMAGE_URL);
-    ensureImageDecoded(ATLAS_MAP_CLEAN_IMAGE_URL);
-
-    const warmupTimers: number[] = [];
-    ATLAS_DETAILED_MAPS.forEach((dm, idx) => {
-      const tid = window.setTimeout(() => {
-        ensureImageDecoded(dm.imageUrl);
-      }, 180 + idx * 140);
-      warmupTimers.push(tid);
-    });
-
-    return () => {
-      warmupTimers.forEach((tid) => window.clearTimeout(tid));
-      clearTransitionTimers();
-    };
+    return () => {clearTransitionTimers();};
   }, [isOpen, initialZoneId, ensureImageDecoded, clearTransitionTimers]);
+
+  useEffect(()=>{if(isOpen){const url=activeDetailedMapId?ATLAS_DETAILED_MAPS.find(m=>m.id===activeDetailedMapId)?.imageUrl:activeMapImageUrl;if(url)ensureImageDecoded(url);const saved=cameraByMap.current.get(activeDetailedMapId||'world');if(saved)requestAnimationFrame(()=>viewportRef.current?.scrollTo(saved.left,saved.top));}},[isOpen,activeDetailedMapId,activeMapImageUrl,ensureImageDecoded]);
 
   const zonesById = useMemo(
     () => new Map<string, AtlasMapZone>(ATLAS_ZONES.map((z) => [z.id, z])),
@@ -185,28 +196,6 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const clickablePolygons = useMemo(
     () => ATLAS_ZONES.filter((z) => !z.isMacrorregionBadge),
     []
-  );
-
-  const circuitGroups = useMemo(
-    () =>
-      (
-        Object.entries(ATLAS_CIRCUITS) as [
-          AtlasCircuitId,
-          (typeof ATLAS_CIRCUITS)[AtlasCircuitId]
-        ][]
-      ).map(([circuitId, circuit]) => {
-        const regions = macrorregions
-          .filter((r) => r.circuitId === circuitId)
-          .map((region) => ({
-            region,
-            microRegions: clickablePolygons.filter(
-              (sub) => sub.macrorregionId === region.macrorregionId
-            ),
-          }));
-        const microTotal = regions.reduce((acc, item) => acc + item.microRegions.length, 0);
-        return { circuitId, circuit, regions, microTotal };
-      }),
-    [macrorregions, clickablePolygons]
   );
 
   const prefersReducedMotion = useCallback(() => {
@@ -237,12 +226,13 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
   const returnToWorldMap = useCallback(() => {
     clearTransitionTimers();
+    saveCamera();
     setActiveDetailedMapId(null);
     setHoveredZoneId(null);
-    setMapZoom(1);
+    restoreCamera('world');
     setZoomOrigin('50% 50%');
     triggerSettleTransition();
-  }, [clearTransitionTimers, triggerSettleTransition]);
+  }, [clearTransitionTimers, triggerSettleTransition, activeDetailedMapId, mapZoom]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -285,18 +275,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     : activeMapImageUrl;
   const isCurrentImageDecoded = DECODED_ATLAS_IMAGES.has(currentStageImageUrl);
 
-  const normalizedZoneQuery = zoneQuery.trim().toLowerCase();
-  const matchingZones = normalizedZoneQuery
-    ? ATLAS_ZONES.filter(
-        (z) =>
-          z.name.toLowerCase().includes(normalizedZoneQuery) ||
-          z.subtitle.toLowerCase().includes(normalizedZoneQuery) ||
-          z.code.toLowerCase().includes(normalizedZoneQuery) ||
-          (z.languageRoot && z.languageRoot.toLowerCase().includes(normalizedZoneQuery)) ||
-          z.dialects.some((d) => d.toLowerCase().includes(normalizedZoneQuery))
-      )
-    : [];
-
+  const matchingZones=zoneQuery.trim()?searchTerritories(zoneQuery).map(t=>t.sourceZone):[];
+  const activeTerritory=territoryById.get(activeZone.id)!;
   const sortedDetailedRegions = detailedGeometry
     ? [...detailedGeometry.regions].sort((a, b) => {
         const priority = (id: string) =>
@@ -308,10 +288,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const switchDetailedMapDirect = (dm: AtlasDetailedMap) => {
     clearTransitionTimers();
     ensureImageDecoded(dm.imageUrl);
+    saveCamera();
     setActiveDetailedMapId(dm.id);
     setActiveZoneId(dm.macroIds[0] || dm.zoneIds[0]);
     setHoveredZoneId(null);
-    setMapZoom(1);
+    restoreCamera(dm.id);
     setZoomOrigin('50% 50%');
     triggerSettleTransition();
   };
@@ -319,8 +300,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const openDetailedMapForZone = (zoneId: string) => {
     const detail = getDetailedMapForZone(zoneId);
     setActiveZoneId(zoneId);
+    setPlaceId(null);setView('map');
     setHoveredZoneId(null);
     if (!detail) return;
+    if(activeDetailedMapId===detail.id){restoreCamera(detail.id);return;}
+    saveCamera();
 
     clearTransitionTimers();
     ensureImageDecoded(detail.imageUrl);
@@ -338,7 +322,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
     if (activeDetailedMapId || prefersReducedMotion()) {
       setActiveDetailedMapId(detail.id);
-      setMapZoom(1);
+      restoreCamera(detail.id);
       setZoomOrigin(originCss);
       triggerSettleTransition();
       return;
@@ -351,45 +335,20 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
     diveTimerRef.current = window.setTimeout(() => {
       setActiveDetailedMapId(detail.id);
-      setMapZoom(1);
+      restoreCamera(detail.id);
       triggerSettleTransition();
     }, 240);
   };
 
-  const activateZone = (zoneId: string) => {
-    setActiveZoneId(zoneId);
-    const detail = getDetailedMapForZone(zoneId);
-    if (detail) ensureImageDecoded(detail.imageUrl);
-    if (activeDetailedMapId) {
-      setActiveDetailedMapId(detail ? detail.id : null);
-    }
+  const activateZone = (zoneId:string) => {
+    if(suppressClick.current)return;
+    setActiveZoneId(zoneId);setPlaceId(null);
   };
-
-  const handleZoneHover = (zoneId: string | null) => {
-    setHoveredZoneId(zoneId);
-    if (zoneId) {
-      const detail = getDetailedMapForZone(zoneId);
-      if (detail) ensureImageDecoded(detail.imageUrl);
-    }
-  };
-
-  const handleZoneClickWithDoubleCheck = (zoneId: string, clickDetail?: number) => {
-    const now = Date.now();
-    const prevTap = lastZoneTapRef.current;
-    const isRapidDouble =
-      (clickDetail !== undefined && clickDetail >= 2) ||
-      Boolean(prevTap && prevTap.zoneId === zoneId && now - prevTap.ts < 450);
-
-    if (isRapidDouble && !activeDetailedMapId && getDetailedMapForZone(zoneId)) {
-      lastZoneTapRef.current = null;
-      openDetailedMapForZone(zoneId);
-      return;
-    }
-
-    lastZoneTapRef.current = { zoneId, ts: now };
-    activateZone(zoneId);
-  };
-
+  const selectArticle=(id:string)=>{if(view==='map')saveCamera();setFullMap(false);setActiveZoneId(id);setPlaceId(null);setView('article')};
+  const selectPlace=(id:string)=>{if(view==='map')saveCamera();setFullMap(false);setPlaceId(id);setView('article')};
+  const locateTerritory=()=>{setView('map');restoreCamera(activeDetailedMapId||'world');const detail=getDetailedMapForZone(activeZone.id);if(detail&&activeDetailedMapId!==detail.id)openDetailedMapForZone(activeZone.id);else if(!detail&&activeDetailedMapId)returnToWorldMap()};
+  const handleZoneHover=(id:string|null)=>setHoveredZoneId(id);
+  const selectMapZone=(id:string)=>activateZone(id);
   const onZoneKeyDown = (event: React.KeyboardEvent<SVGElement>, zoneId: string) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -398,14 +357,16 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   };
 
   const knowsZoneLanguage = (zone: AtlasMapZone) => {
+    if (!showLanguages) return false;
     if (zone.languageRoot && selectedLanguages.includes(zone.languageRoot)) return true;
     return zone.dialects.some((d) => selectedLanguages.includes(d));
   };
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog atlas-overlay"
       style={{ zIndex }}
+      role="dialog" aria-modal="true" aria-label="Atlas do Mundo Conhecido" data-cosmic-theme="amber"
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget && isTopLayer()) {
@@ -414,7 +375,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
       }}
     >
       <div
-        className="bg-[#07050f] border border-amber-500/30 rounded-2xl sm:rounded-[2rem] w-full max-w-[1440px] max-h-[94dvh] flex flex-col shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="atlas-workspace bg-[#07050f] border border-amber-500/30 rounded-2xl sm:rounded-[2rem] w-full max-w-[1440px] max-h-[94dvh] flex flex-col shadow-[0_24px_80px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -425,10 +386,10 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="cosmic-dialog-title font-bold text-sm sm:text-base text-white truncate">
-                Atlas Geocultural e Linguístico de Mereen
+                Atlas do Mundo Conhecido
               </h3>
               <p className="text-[11px] text-white/55 truncate">
-                Clique em qualquer região do mapa ou navegue pelos agrupamentos abaixo para consultar povos, ofícios e dialetos.
+                Territórios, povos, cultura e circulação
               </p>
             </div>
           </div>
@@ -443,15 +404,16 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
           </button>
         </div>
 
+        <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v!=='map')setFullMap(false);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':'Verbete'}</button>)}</nav>
         {/* Body */}
-        <div className="p-3.5 sm:p-5 overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-5">
+        <div className="atlas-body p-3.5 sm:p-5 overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-5">
           {/* Primary Viewport: Map First (left) + Structured Verbete (right) */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             {/* Left: Map Canvas FIRST, then Controls Toolbar below */}
-            <div className="xl:col-span-8 flex flex-col gap-3">
+            <div className={`atlas-map-shell flex flex-col gap-3 ${fullMap?'xl:col-span-12':'xl:col-span-8'} ${view!=='map'?'atlas-mobile-hidden':''}`}>
               {/* 1. Interactive Map Canvas — Skeleton Geometry Locked Across Loads */}
               <div
-                className="relative rounded-2xl border border-amber-500/30 bg-[#09070f] overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.85)] w-full"
+                className={`atlas-map-stage ${fullMap?'atlas-expanded-stage':''} relative rounded-2xl border border-amber-500/30 bg-[#09070f] overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.85)] w-full`}
                 style={{ aspectRatio: `${ATLAS_MAP_WIDTH} / ${ATLAS_MAP_HEIGHT}` }}
               >
                 {/* Floating Top Return & Title Bar inside Detailed Map (outside scroll layer, zero layout shift) */}
@@ -474,7 +436,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 )}
 
                 {/* In-Frame Cartographic Shimmer Skeleton (preserves full stage dimensions while decoding) */}
-                {(!isCurrentImageDecoded && cameraPhase !== 'diving') && (
+                {(!isMereenRevision && !isCurrentImageDecoded && !FAILED_ATLAS_IMAGES.has(currentStageImageUrl) && cameraPhase !== 'diving') && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#0c0913] flex items-center justify-center"
@@ -500,14 +462,15 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   </div>
                 )}
 
+                {!isMereenRevision&&FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p>Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
                 {/* Scrollable Zoom Viewport */}
-                <div className="absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]">
+                <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))pointerUp(e)}} onScroll={e=>{const v=e.currentTarget;if(v.clientWidth)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})}} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
                   {activeDetailedMap ? (
                     <div
                       className="relative shrink-0 will-change-transform"
                       style={{
                         aspectRatio: `${detailedGeometry?.width || 1448} / ${detailedGeometry?.height || 1086}`,
-                        margin: 'auto',
+                        margin: mapZoom>1?'0':'auto',
                         ...(mapZoom > 1
                           ? { width: `${mapZoom * 100}%` }
                           : { height: '100%', width: 'auto', maxWidth: '100%' }),
@@ -530,10 +493,12 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                             : undefined,
                       }}
                     >
+                      {isMereenRevision?<MereenRegionalMap artistic={mereenMapMode==='artistic'} zoom={mapZoom} showRegions={showRegions} showPlaces={mereenPlaces} showNames={mereenNames} occupation={mereenOccupation} onPlace={id=>{setActiveZoneId('3');selectPlace(id)}} onAri={()=>selectArticle('4')}/>:<>
                       <img
                         src={activeDetailedMap.imageUrl}
                         alt={activeDetailedMap.title}
                         decoding="async"
+                        onError={()=>{FAILED_ATLAS_IMAGES.add(activeDetailedMap.imageUrl);setDecodedVersion(v=>v+1)}}
                         onLoad={() => {
                           if (!DECODED_ATLAS_IMAGES.has(activeDetailedMap.imageUrl)) {
                             DECODED_ATLAS_IMAGES.add(activeDetailedMap.imageUrl);
@@ -547,7 +512,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       />
 
                       {/* Áreas territoriais, não círculos sobre os cartuchos. */}
-                      {detailedGeometry && (
+                      {showRegions && detailedGeometry && (
                         <svg
                           viewBox={`0 0 ${detailedGeometry.width} ${detailedGeometry.height}`}
                           preserveAspectRatio="none"
@@ -564,11 +529,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               <path
                                 key={zoneId}
                                 d={path}
-                                fill={zone.color}
+                                fill={zoneColor(zone)}
                                 fillRule="evenodd"
                                 fillOpacity={
                                   showRegionalContours
-                                    ? selected
+                                    ? showCircuit&&!selected&&!hovered?0.15:selected
                                       ? 0.18
                                       : hovered
                                         ? 0.1
@@ -619,7 +584,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                                     />
                                     <path
                                       d={path}
-                                      stroke={zone.color}
+                                      stroke={zoneColor(zone)}
                                       strokeOpacity={selected ? 1 : hovered ? 0.92 : 0.38}
                                       strokeWidth={selected ? 2.3 : hovered ? 1.8 : 1.0}
                                       vectorEffect="non-scaling-stroke"
@@ -631,6 +596,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           )}
                         </svg>
                       )}
+                      </>}
                     </div>
                   ) : (
                     <div
@@ -638,7 +604,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       style={{
                         aspectRatio: `${ATLAS_MAP_WIDTH} / ${ATLAS_MAP_HEIGHT}`,
                         width: mapZoom > 1 ? `${mapZoom * 100}%` : '100%',
-                        margin: 'auto',
+                        margin: mapZoom>1?'0':'auto',
                         transformOrigin: cameraPhase === 'diving' ? zoomOrigin : '50% 50%',
                         transform:
                           cameraPhase === 'diving'
@@ -670,6 +636,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                             : 'Mapa Ilustrado completo do Atlas Geocultural e Linguístico de Mereen'
                         }
                         decoding="async"
+                        onError={()=>{FAILED_ATLAS_IMAGES.add(activeMapImageUrl);setDecodedVersion(v=>v+1)}}
                         onLoad={() => {
                           if (!DECODED_ATLAS_IMAGES.has(activeMapImageUrl)) {
                             DECODED_ATLAS_IMAGES.add(activeMapImageUrl);
@@ -698,7 +665,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                         </defs>
 
                         {/* 1. Regiões principais: destaque nítido sem filtros pesados no hover. */}
-                        {macrorregions.map((zone) => {
+                        {showMacros && macrorregions.map((zone) => {
                           const selected = activeZoneId === zone.id;
                           const hovered = hoveredZoneId === zone.id;
                           const parent =
@@ -730,20 +697,17 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               className="cursor-pointer outline-none"
                               onMouseEnter={() => handleZoneHover(zone.id)}
                               onMouseLeave={() => handleZoneHover(null)}
-                              onClick={(e) => handleZoneClickWithDoubleCheck(zone.id, e.detail)}
-                              onDoubleClick={(e) => {
-                                e.stopPropagation();
-                                openDetailedMapForZone(zone.id);
-                              }}
+                              onClick={() => selectMapZone(zone.id)}
+                              
                             >
-                              <title>{`${zone.code} · ${zone.name}${getDetailedMapForZone(zone.id) ? ' (duplo clique para mapa detalhado)' : ''}`}</title>
+                              <title>{`${zone.code} · ${zone.name}${getDetailedMapForZone(zone.id) ? '' : ''}`}</title>
                               <path
                                 d={ATLAS_ZONE_PATHS[zone.id]}
                                 fillRule="evenodd"
-                                fill={zone.color}
+                                fill={zoneColor(zone)}
                                 fillOpacity={
                                   showContours
-                                    ? selected
+                                    ? showCircuit&&!selected&&!hovered?0.15:selected
                                       ? 0.14
                                       : hovered
                                         ? 0.09
@@ -773,7 +737,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                                   />
                                   <path
                                     d={ATLAS_ZONE_PATHS[zone.id]}
-                                    stroke={zone.color}
+                                    stroke={zoneColor(zone)}
                                     strokeOpacity={strokeOpacity}
                                     strokeWidth={selected ? 2.4 : hovered ? 1.85 : 1.05}
                                     vectorEffect="non-scaling-stroke"
@@ -785,7 +749,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                         })}
 
                         {/* 2. Micro-regiões / subdivisões: recortadas pela região-mãe. */}
-                        {clickablePolygons.map((zone) => {
+                        {showRegions && clickablePolygons.map((zone) => {
                           const selected = activeZoneId === zone.id;
                           const hovered = hoveredZoneId === zone.id;
                           const siblingOfActive =
@@ -814,17 +778,14 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               onBlur={() => handleZoneHover(null)}
                               onMouseEnter={() => handleZoneHover(zone.id)}
                               onMouseLeave={() => handleZoneHover(null)}
-                              onClick={(e) => handleZoneClickWithDoubleCheck(zone.id, e.detail)}
-                              onDoubleClick={(e) => {
-                                e.stopPropagation();
-                                openDetailedMapForZone(zone.id);
-                              }}
+                              onClick={() => selectMapZone(zone.id)}
+                              
                               onKeyDown={(event) => onZoneKeyDown(event, zone.id)}
                             >
                               <title>{`${zone.code} · ${zone.name}`}</title>
                               <path
                                 d={ATLAS_ZONE_PATHS[zone.id]}
-                                fill={zone.color}
+                                fill={zoneColor(zone)}
                                 fillOpacity={
                                   showContours
                                     ? selected
@@ -857,7 +818,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                                   />
                                   <path
                                     d={ATLAS_ZONE_PATHS[zone.id]}
-                                    stroke={zone.color}
+                                    stroke={zoneColor(zone)}
                                     strokeOpacity={selected ? 1 : hovered ? 0.92 : 0.24}
                                     strokeWidth={selected ? 2.3 : hovered ? 1.8 : 1.0}
                                     strokeDasharray={selected ? undefined : '5 3'}
@@ -865,7 +826,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                                   />
                                 </g>
                               )}
-                              {showContours && hasKnowledge && (
+                              {showLanguages && hasKnowledge && (
                                 <circle
                                   cx={zone.pin.x}
                                   cy={zone.pin.y}
@@ -884,7 +845,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                         })}
 
                         {/* 3. Medalhões: hotspots clicáveis (2x clique no número abre mapa detalhado) */}
-                        {macrorregions.map((macro) => {
+                        {showMacros && macrorregions.map((macro) => {
                           const selected = activeZoneId === macro.id;
                           const hovered = hoveredZoneId === macro.id;
                           const known = knowsZoneLanguage(macro);
@@ -907,12 +868,9 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                               onMouseLeave={() => handleZoneHover(null)}
                               onClick={(event) => {
                                 event.stopPropagation();
-                                handleZoneClickWithDoubleCheck(macro.id, event.detail);
+                                selectMapZone(macro.id);
                               }}
-                              onDoubleClick={(event) => {
-                                event.stopPropagation();
-                                openDetailedMapForZone(macro.id);
-                              }}
+                              
                               onKeyDown={(event) => onZoneKeyDown(event, macro.id)}
                             >
                               <circle
@@ -937,10 +895,11 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                                   style={emblemFilter ? { filter: emblemFilter } : undefined}
                                 />
                               )}
-                              <title>{`${macro.code} · ${macro.name} — ${macro.subtitle}${hasDetailedMap ? ' (duplo clique para mapa detalhado)' : ''}`}</title>
+                              <title>{`${macro.code} · ${macro.name} — ${macro.subtitle}${hasDetailedMap ? '' : ''}`}</title>
                             </g>
                           );
                         })}
+                        {showLanguages&&<g pointerEvents="none">{macrorregions.map(z=><text key={'language-'+z.id} x={z.pin.x} y={z.pin.y+55} fill="#fff4d6" stroke="#18121b" strokeWidth={3} paintOrder="stroke" fontSize={18} textAnchor="middle">{z.languageRoot||'Iakaré'}</text>)}</g>}
                       </svg>
                     </div>
                   )}
@@ -964,7 +923,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     </span>
                     {!activeDetailedMap && getDetailedMapForZone((hoveredZone || activeZone).id) && (
                       <span className="hidden md:inline text-[10px] text-amber-300/80 font-medium whitespace-nowrap shrink-0">
-                        · 2× clique abre mapa
+                        · Explorar mapa regional
                       </span>
                     )}
                   </div>
@@ -1007,7 +966,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setMapZoom((z) => (z === 1 ? 1.6 : 1))}
+                        onClick={() => setMapZoom((z) => zoomClamp(z + (z>=5?-4:.5)))}
                         className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           mapZoom > 1
                             ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
@@ -1016,7 +975,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       >
                         {mapZoom > 1 ? <ZoomOut size={13} /> : <ZoomIn size={13} />}
                         <span className="font-mono tabular-nums">
-                          {mapZoom === 1 ? '1x' : '1.6x'}
+                          {mapZoom.toFixed(1)}×
                         </span>
                       </button>
                     </div>
@@ -1045,7 +1004,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           <button
                             key={`switch-${dm.id}`}
                             type="button"
-                            onMouseEnter={() => ensureImageDecoded(dm.imageUrl)}
+                            
                             onClick={() => switchDetailedMapDirect(dm)}
                             className={`px-2 py-1 rounded-md border text-[10px] font-semibold cursor-pointer transition-colors ${
                               isCur
@@ -1071,7 +1030,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                         type="text"
                         value={zoneQuery}
                         onChange={(e) => setZoneQuery(e.target.value)}
-                        placeholder="Buscar região, povo ou dialeto..."
+                        placeholder="Buscar território, povo, ofício..."
                         className="w-full bg-black/50 border border-white/10 focus:border-amber-400/50 rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder:text-white/30 outline-none"
                       />
                       {zoneQuery && (
@@ -1140,10 +1099,10 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     {detailedMapForActiveZone && (
                       <button
                         type="button"
-                        onMouseEnter={() => ensureImageDecoded(detailedMapForActiveZone.imageUrl)}
+                        
                         onClick={() => openDetailedMapForZone(activeZone.id)}
                         className="px-2.5 py-1.5 rounded-lg border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                        title="Abrir mapa detalhado das subdivisões desta região (ou dê 2 cliques no número)"
+                        title="Explorar mapa regional"
                       >
                         <MapIcon size={13} />
                         <span>Mapa Detalhado</span>
@@ -1153,7 +1112,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     {/* Zoom Toggle */}
                     <button
                       type="button"
-                      onClick={() => setMapZoom((z) => (z === 1 ? 1.6 : 1))}
+                      onClick={() => setMapZoom((z) => zoomClamp(z + (z>=5?-4:.5)))}
                       className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         mapZoom > 1
                           ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
@@ -1162,17 +1121,20 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       title={
                         mapZoom > 1
                           ? 'Reduzir zoom do mapa'
-                          : 'Ampliar mapa para explorar micro-regiões'
+                          : 'Ampliar mapa'
                       }
                     >
                       {mapZoom > 1 ? <ZoomOut size={13} /> : <ZoomIn size={13} />}
                       <span className="font-mono tabular-nums">
-                        {mapZoom === 1 ? '1x' : '1.6x'}
+                        {mapZoom.toFixed(1)}×
                       </span>
                     </button>
                   </div>
                 )}
 
+                <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button></div>
+                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenMapMode==='thematic'} onClick={()=>setMereenMapMode('thematic')}>Territorial V2</button><button type="button" aria-pressed={mereenMapMode==='artistic'} onClick={()=>setMereenMapMode('artistic')}>Carta artística</button><button type="button" aria-pressed={mereenMapMode==='legacy'} onClick={()=>setMereenMapMode('legacy')}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras editoriais em contornos preservados. Ocupação aprovada como base; limites indicativos. Ari-Ka-Uè preservada. A carta artística é vetorial, sem relevo novo presumido.</p><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div><MereenMapLegend/><p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
+                <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas e familiaridade',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes; posições V1 de Mereen são propostas, não coordenadas homologadas. A arte original conserva suas legendas impressas.</p></details>
                 {/* Live Search Results */}
                 {!activeDetailedMap && matchingZones.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/10 max-h-24 overflow-y-auto custom-scrollbar">
@@ -1180,10 +1142,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                       <button
                         key={`match-${z.id}`}
                         type="button"
-                        onClick={() => {
-                          setActiveZoneId(z.id);
-                          setZoneQuery('');
-                        }}
+                        onClick={() => selectArticle(z.id)}
                         className="px-2.5 py-1 rounded-lg bg-amber-500/12 hover:bg-amber-500/25 border border-amber-400/35 text-[11px] text-amber-100 flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <span className="font-mono text-amber-300 font-bold tabular-nums">
@@ -1197,295 +1156,17 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
               </div>
             </div>
 
-            {/* Right: Rich Structured Verbete Panel */}
-            <div className="xl:col-span-4 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-5 flex flex-col gap-3.5 max-h-[68dvh] xl:h-[580px] xl:max-h-[630px] overflow-y-auto custom-scrollbar">
-              {/* Verbete Header */}
-              <div className="border-b border-white/10 pb-3 flex flex-col gap-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2 text-[11px] text-amber-300/90 font-medium">
-                      <span className="font-mono font-bold tabular-nums">
-                        {activeZone.code}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {activeZone.kind === 'macrorregiao'
-                          ? 'Região'
-                          : activeZone.kind === 'especial'
-                            ? 'Situação Linguística Especial'
-                            : 'Micro-região & Dialeto'}
-                      </span>
-                    </div>
-                    <h4 className="text-lg font-bold text-white mt-0.5 leading-tight">
-                      {activeZone.name}
-                    </h4>
-                    <p className="text-xs text-white/60 mt-0.5">{activeZone.subtitle}</p>
-                  </div>
-                </div>
-
-                <div className="text-[11px] text-white/50 flex items-center gap-1.5">
-                  <MapPin size={12} className="text-amber-400 shrink-0" />
-                  <span>{activeZone.circuitLabel}</span>
-                </div>
+            {!fullMap&&<div className={`xl:col-span-4 min-w-0 atlas-side-panel ${view==='map'?'atlas-mobile-hidden':''}`}>
+              <div className={view==='explore'?'':'hidden'}><AtlasDirectory query={zoneQuery} setQuery={setZoneQuery} activeId={activeZoneId} onSelect={selectArticle} onPlace={selectPlace}/></div>
+              <div className={view==='explore'?'hidden':''}>
+                {placeId&&placeById.has(placeId)?<PlaceArticle place={placeById.get(placeId)!} onSelect={selectArticle} onBack={()=>setPlaceId(null)}/>:<TerritoryArticle territory={activeTerritory} selectedLanguages={selectedLanguages} onToggleLanguage={onToggleLanguage} readonly={readonly} onSelect={selectArticle} onPlace={selectPlace} onMap={locateTerritory} onExplore={()=>openDetailedMapForZone(activeZone.id)} hasDetail={!!detailedMapForActiveZone}/>}
               </div>
-
-              {/* Interactive Language Root & Dialects Section */}
-              <div className="flex flex-col gap-2 pb-3 border-b border-white/10">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-white/60">
-                    Línguas & Dialetos Presentes{' '}
-                    {readonly ? '' : '(clique para marcar na ficha)'}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {activeZone.languageRoot ? (
-                    <button
-                      type="button"
-                      disabled={readonly}
-                      onClick={() => onToggleLanguage(activeZone.languageRoot!)}
-                      className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors flex items-center gap-1.5 ${
-                        selectedLanguages.includes(activeZone.languageRoot)
-                          ? 'bg-violet-500/25 border-violet-400/60 text-violet-100'
-                          : 'bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/10'
-                      } ${readonly ? 'cursor-default' : 'cursor-pointer'}`}
-                    >
-                      {selectedLanguages.includes(activeZone.languageRoot) && (
-                        <Check size={12} />
-                      )}
-                      <span>Tronco: {activeZone.languageRoot}</span>
-                    </button>
-                  ) : (
-                    <span className="text-[11px] text-emerald-300/90 font-medium">
-                      Língua Contemporânea Iakaré (fora dos 24 dialetos)
-                    </span>
-                  )}
-
-                  {activeZone.dialects.map((dialect) => {
-                    const isKnown = selectedLanguages.includes(dialect);
-                    return (
-                      <button
-                        key={dialect}
-                        type="button"
-                        disabled={readonly}
-                        onClick={() => onToggleLanguage(dialect)}
-                        className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors flex items-center gap-1 ${
-                          isKnown
-                            ? 'bg-violet-500/25 border-violet-400/60 text-violet-100'
-                            : 'bg-white/[0.02] border-white/10 text-slate-300 hover:bg-white/10'
-                        } ${readonly ? 'cursor-default' : 'cursor-pointer'}`}
-                      >
-                        {isKnown && <Check size={11} />}
-                        <span>{dialect}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Structured Atlas Details */}
-              <div className="flex flex-col gap-3 text-xs leading-relaxed text-slate-200">
-                <div>
-                  <span className="text-[11px] font-semibold text-amber-300/85 block mb-0.5">
-                    Território e Povoamento
-                  </span>
-                  <p className="text-slate-300">{activeZone.territorio}</p>
-                </div>
-
-                <div className="pt-2 border-t border-white/5">
-                  <span className="text-[11px] font-semibold text-violet-300/85 flex items-center gap-1.5 mb-0.5">
-                    <Users size={11} />
-                    Povos Comparáveis (Referência Editorial)
-                  </span>
-                  <p className="text-slate-300">{activeZone.culturalParallels}</p>
-                </div>
-
-                <div className="pt-2 border-t border-white/5">
-                  <span className="text-[11px] font-semibold text-cyan-300/85 block mb-0.5">
-                    Organização Social
-                  </span>
-                  <p className="text-slate-300">{activeZone.organizacaoSocial}</p>
-                </div>
-
-                <div className="pt-2 border-t border-white/5">
-                  <span className="text-[11px] font-semibold text-emerald-300/85 block mb-0.5">
-                    Vida Cotidiana e Costumes
-                  </span>
-                  <p className="text-slate-300">{activeZone.vidaCotidiana}</p>
-                </div>
-
-                <div className="pt-2 border-t border-white/5">
-                  <span className="text-[11px] font-semibold text-amber-300/85 flex items-center gap-1.5 mb-1">
-                    <Hammer size={11} />
-                    Saberes e Cultura Material
-                  </span>
-                  <div className="text-slate-200 font-medium">
-                    {activeZone.saberes.join(' · ')}
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-white/5">
-                  <span className="text-[11px] font-semibold text-white/65 block mb-0.5">
-                    Lugares e Contatos
-                  </span>
-                  <p className="text-slate-300">{activeZone.lugaresContatos}</p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-amber-500/[0.07] border border-amber-500/20 text-[11px] text-amber-100/90 leading-relaxed">
-                  <span className="font-bold text-amber-300 block mb-0.5">
-                    Nota de Delimitação
-                  </span>
-                  {activeZone.notaDelimitacao}
-                </div>
-              </div>
-            </div>
+            </div>}
           </div>
-
-          {/* Bottom Full-Width Hierarchy: Circuitos (Macro), Regiões e Micro-regiões + Critério Editorial */}
-          <div className="pt-4 border-t border-white/10 flex flex-col gap-3.5">
-            <div className="flex flex-col lg:flex-row lg:items-baseline lg:justify-between gap-1.5">
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <h4 className="text-sm font-bold text-white">
-                  Circuitos, Regiões e Micro-regiões
-                </h4>
-                <span className="text-[11px] text-amber-200/80 font-medium">
-                  7 Troncos · 24 Dialetos · 10 Regiões
-                </span>
-              </div>
-              <p className="text-[11px] text-white/50">
-                Critério de leitura: as quatro cores indicam familiaridade geocultural e comercial, não troncos linguísticos, soberanias ou alianças obrigatórias.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {circuitGroups.map(({ circuitId, circuit, regions, microTotal }) => {
-                const isCircuitActive = activeZone.circuitId === circuitId;
-                return (
-                  <div
-                    key={circuitId}
-                    className={`rounded-2xl border p-3.5 flex flex-col gap-3 transition-colors ${
-                      isCircuitActive
-                        ? 'bg-white/[0.035] border-white/20'
-                        : 'bg-white/[0.015] border-white/10'
-                    }`}
-                  >
-                    {/* Macro-agrupamento: Circuito */}
-                    <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-white/10">
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <span
-                          className="w-3 h-3 rounded-sm mt-1 shrink-0"
-                          style={{
-                            backgroundColor: circuit.color,
-                            boxShadow: isCircuitActive
-                              ? `0 0 10px ${circuit.color}`
-                              : undefined,
-                          }}
-                        />
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-white">
-                            Circuito {circuit.name}
-                          </div>
-                          <div className="text-[11px] text-white/55 truncate">
-                            {circuit.scope}
-                          </div>
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-white/45 font-mono tabular-nums whitespace-nowrap shrink-0">
-                        {regions.length} regiões · {microTotal} micro
-                      </span>
-                    </div>
-
-                    {/* Regiões e suas Micro-regiões */}
-                    <div className="flex flex-col gap-2.5">
-                      {regions.map(({ region, microRegions }) => {
-                        const isRegionSelected = activeZoneId === region.id;
-                        const isRegionParent =
-                          activeZone.macrorregionId === region.macrorregionId &&
-                          !isRegionSelected;
-
-                        return (
-                          <div key={region.id} className="flex flex-col gap-1.5">
-                            <button
-                              type="button"
-                              onClick={(e) => handleZoneClickWithDoubleCheck(region.id, e.detail)}
-                              onDoubleClick={() => openDetailedMapForZone(region.id)}
-                              className={`w-full text-left px-3 py-1.5 rounded-xl border text-xs transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                                isRegionSelected
-                                  ? 'text-white font-semibold'
-                                  : isRegionParent
-                                    ? 'bg-white/[0.05] border-white/20 text-white/90 font-medium'
-                                    : 'bg-white/[0.02] border-white/10 text-white/75 hover:text-white hover:bg-white/[0.06]'
-                              }`}
-                              style={
-                                isRegionSelected
-                                  ? {
-                                      backgroundColor: `${region.color}24`,
-                                      borderColor: region.color,
-                                      boxShadow: `0 0 14px ${region.color}40`,
-                                    }
-                                  : undefined
-                              }
-                            >
-                              <span className="flex items-center gap-2 min-w-0">
-                                <span
-                                  className="font-mono font-bold tabular-nums shrink-0"
-                                  style={{ color: region.color }}
-                                >
-                                  {region.code}
-                                </span>
-                                <span className="truncate">{region.name}</span>
-                              </span>
-                              <span className="text-[10px] text-white/45 truncate hidden sm:inline">
-                                {region.subtitle.split('·')[0].trim()}
-                              </span>
-                            </button>
-
-                            {microRegions.length > 0 && (
-                              <div className="pl-3 flex flex-wrap gap-1.5">
-                                {microRegions.map((sub) => {
-                                  const isSubSelected = activeZoneId === sub.id;
-                                  return (
-                                    <button
-                                      key={sub.id}
-                                      type="button"
-                                      onClick={(e) => handleZoneClickWithDoubleCheck(sub.id, e.detail)}
-                                      onDoubleClick={() => openDetailedMapForZone(sub.id)}
-                                      className={`px-2.5 py-1 rounded-lg border text-[11px] transition-colors cursor-pointer flex items-center gap-1.5 ${
-                                        isSubSelected
-                                          ? 'text-white font-semibold'
-                                          : 'bg-black/30 border-white/10 text-white/65 hover:text-white hover:bg-white/[0.06]'
-                                      }`}
-                                      style={
-                                        isSubSelected
-                                          ? {
-                                              backgroundColor: `${sub.color}28`,
-                                              borderColor: sub.color,
-                                              boxShadow: `0 0 12px ${sub.color}45`,
-                                            }
-                                          : undefined
-                                      }
-                                    >
-                                      <span
-                                        className="font-mono text-[10px] font-bold tabular-nums"
-                                        style={{ color: sub.color }}
-                                      >
-                                        {sub.code}
-                                      </span>
-                                      <span>{sub.name}</span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <section className={`atlas-map-summary ${view==='map'?'':'atlas-mobile-hidden'}`}>
+            <p>{levelLabel[activeTerritory.level]} · {activeZone.code}</p><h3>{activeZone.name}</h3><p>{activeTerritory.geography}</p>
+            <div className="atlas-actions"><button type="button" onClick={()=>{saveCamera();setFullMap(false);setView('article')}}>Consultar verbete</button>{detailedMapForActiveZone&&<button type="button" onClick={()=>openDetailedMapForZone(activeZone.id)}>Explorar região</button>}</div>
+          </section>
         </div>
       </div>
     </div>,

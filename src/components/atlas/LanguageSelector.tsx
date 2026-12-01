@@ -76,12 +76,16 @@ export interface LanguageSelectorProps {
   selectedLanguages?: string[];
   onChange: (languages: string[]) => void;
   readonly?: boolean;
+  showAtlasShortcut?: boolean;
+  onOpenAtlas?: (zoneId:string)=>void;
 }
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   selectedLanguages: rawLanguages = [],
   onChange,
   readonly = false,
+  showAtlasShortcut = true,
+  onOpenAtlas,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAtlasOpen, setIsAtlasOpen] = useState(false);
@@ -128,8 +132,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
   const openAtlasAtZone = (zoneId: string) => {
     setTooltipAnchor(null);
-    setAtlasInitialZone(zoneId);
     setIsOpen(false);
+    if(onOpenAtlas){onOpenAtlas(zoneId);return;}
+    setAtlasInitialZone(zoneId);
     setIsAtlasOpen(true);
   };
 
@@ -155,7 +160,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           </span>
         </button>
 
-        <button
+        {showAtlasShortcut && <button
           id="identity-atlas-button"
           type="button"
           onClick={(e) => {
@@ -164,11 +169,11 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
             setIsAtlasOpen(true);
           }}
           className="language-selector-container py-2 px-3.5 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] hover:bg-amber-500/15 hover:border-amber-400/50 text-amber-200 hover:text-white transition-all flex items-center gap-1.5 group cursor-pointer shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.1)]"
-          title="Abrir Atlas Geocultural & Linguístico de Mereen"
+          title="Abrir Atlas do Mundo Conhecido"
         >
           <MapIcon size={14} className="text-amber-300 group-hover:scale-110 transition-transform" />
           <span className="text-xs font-bold tracking-wide">Atlas</span>
-        </button>
+        </button>}
       </div>
 
       <AtlasModal

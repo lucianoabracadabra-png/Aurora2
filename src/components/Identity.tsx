@@ -19,6 +19,9 @@ import { Modal } from './ui/Modal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 import { ImageCropModal } from './ui/ImageCropModal';
 import { LanguageSelector } from './atlas/LanguageSelector';
+import {AtlasModal} from './atlas/AtlasModal';
+import {Compass} from 'lucide-react';
+import {SectionVaultBar} from './ui/SectionVaultBar';
 import {
   ACCEPTED_INPUT_ACCEPT,
   detectAnimatedOrVideoFile,
@@ -74,6 +77,9 @@ const InlineInput = ({
 
 
 export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, update, readonly = false, expanded = true }) => {
+  const [atlasOpen,setAtlasOpen]=useState(false);
+  const [atlasZone,setAtlasZone]=useState('3');
+  const openAtlas=(id:string)=>{setAtlasZone(id);setAtlasOpen(true)};
   const [showLightbox, setShowLightbox] = useState(false);
   const [isBackgroundModalOpen, setIsBackgroundModalOpen] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
@@ -318,7 +324,9 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
 
           {/* Seletor de Idiomas: Sempre visível */}
           <div className="w-full">
-            <LanguageSelector selectedLanguages={data.languages || []} onChange={(v) => update('languages', v)} readonly={readonly} />
+            <LanguageSelector selectedLanguages={data.languages || []} onChange={(v) => update('languages', v)} readonly={readonly} showAtlasShortcut={false} onOpenAtlas={openAtlas}/>
+            <SectionVaultBar icon={<Compass size={18}/>} title="Atlas do Mundo Conhecido" theme="amber" onClick={()=>setAtlasOpen(true)} withTopDivider={false}/>
+            <AtlasModal isOpen={atlasOpen} onClose={()=>setAtlasOpen(false)} initialZoneId={atlasZone} selectedLanguages={data.languages||[]} readonly={readonly} onToggleLanguage={lang=>{if(!readonly){const current=data.languages||[];update('languages',current.includes(lang)?current.filter(x=>x!==lang):[...current,lang])}}}/>
           </div>
         </div>
       </div>
