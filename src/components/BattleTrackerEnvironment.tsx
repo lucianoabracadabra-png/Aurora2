@@ -480,7 +480,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(async () => {
       try {
-        await StorageApi.saveBattleState(state, loggedUsername, isGmView);
+        const saved=await StorageApi.saveBattleState(state, loggedUsername, isGmView);
+        if(!saved)throw new Error('Sincronização remota do combate não confirmada.');
         lastSavedJsonRef.current = currentJson;
       } catch (err) {
         console.error('Failed to sync battle state to Supabase/server:', err);

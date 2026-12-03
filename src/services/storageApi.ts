@@ -456,9 +456,8 @@ export const StorageApi = {
 
     logStorage('info', 'saveCharacter', `Salvando ficha de "${cleanUser}" (${charName})...`);
 
-    if (character.identity) {
-      character.identity.name = charName;
-    }
+    // Do not mutate the React state object supplied by the caller.
+    character = character.identity ? {...character,identity:{...character.identity,name:charName}} : character;
 
     const updatedAt = new Date().toISOString();
     const updatePayload: any = {
@@ -468,12 +467,14 @@ export const StorageApi = {
     };
     if (color) updatePayload.color = color;
 
+    let remoteConfirmed=false;
     // 1. Supabase update
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('characters')
         .update(updatePayload)
-        .eq('username', cleanUser);
+        .eq('username', cleanUser).select('username');
+      remoteConfirmed=!error&&Array.isArray(data)&&data.length>0;
       if (error && error.code === '42501') {
         console.warn('[Supabase] RLS Policy warning ao atualizar ficha: execute supabase_schema.sql no painel.');
       }
@@ -484,11 +485,12 @@ export const StorageApi = {
     // 2. Also notify backend server (when running Express filesystem server)
     if (hasLocalExpressBackend()) {
       try {
-        await fetch(`/api/characters/${cleanUser}`, {
+        const response=await fetch(`/api/characters/${cleanUser}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ character, color, name: charName })
         });
+        remoteConfirmed=remoteConfirmed||response.ok;
       } catch {}
     }
 
@@ -515,8 +517,8 @@ export const StorageApi = {
       });
     } catch {}
 
-    logStorage('success', 'saveCharacter', `Ficha de "${cleanUser}" salva com sucesso.`);
-    return { success: true, updatedAt };
+    logStorage(remoteConfirmed?'success':'warn', 'saveCharacter', remoteConfirmed?'Sincronização remota confirmada.':'Sincronização remota não confirmada.');
+    return { success: remoteConfirmed, updatedAt };
   },
 
   async deleteCharacterByGm(username: string, gmPassword: string) {
@@ -768,6 +770,7 @@ export const StorageApi = {
       updatedAt
     };
 
+    let remoteConfirmed=false;
     // 1. Supabase upsert
     try {
       const { error } = await supabase.from('battle').upsert({
@@ -776,13 +779,15 @@ export const StorageApi = {
         version: (battleState as any).version || 1,
         updated_at: updatedAt
       });
+      remoteConfirmed=!error;
       if (error && error.code === '42703') {
         // If version column does not exist yet on existing table, upsert without version
-        await supabase.from('battle').upsert({
+        const fallback=await supabase.from('battle').upsert({
           id: 'main',
           data: payload,
           updated_at: updatedAt
         });
+        remoteConfirmed=!fallback.error;
       } else if (error && error.code === '42501') {
         console.warn('[Supabase] RLS Policy warning ao salvar battle: execute supabase_schema.sql.');
       }
@@ -793,11 +798,12 @@ export const StorageApi = {
     // 2. Also notify backend server (when running Express filesystem server)
     if (hasLocalExpressBackend()) {
       try {
-        await fetch('/api/battle', {
+        const response=await fetch('/api/battle', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        remoteConfirmed=remoteConfirmed||response.ok;
       } catch {}
     }
 
@@ -818,7 +824,7 @@ export const StorageApi = {
       });
     } catch {}
 
-    return true;
+    return remoteConfirmed;
   },
 
   /**
