@@ -53,3 +53,6 @@ Ciclo 06: consultar MEREEN_CYCLE_06.md; manter posições e rotas propostas sepa
 
 ### Decisões 07–12
 Referência científica com intervalos próprios; Templos estritamente entre filtros. Escala urbana 1–5 populacional e infraestrutural. Transporte com riscos e estimativas condicionais, atributos econômicos regionais/urbanos sem preço e topografia experimental de relevo, hidrografia, vegetação e circulação. Consultar MEREEN_CYCLE_06.md. Nenhuma nova data universal, faixa populacional individual ou posição cartográfica homologada por esta implementação.
+
+### Decisões 13–18
+T3 rompido sem fim do filtro III; Era da Tormenta atual e calendário civil contínuo. Escala cartográfica em km com registros de imagem explícitos, tiers 1–7 independentes, pressão de preço aditiva e topografia V2. Prioridade após ciclo: estabilização técnica e estética global. Não fazer merge automático.
