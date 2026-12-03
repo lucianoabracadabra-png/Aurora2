@@ -1,9 +1,9 @@
 import React, {useState} from 'react';
-import { WORLD_CALENDARS, WORLD_EVENT_SCALE, THIRD_TEMPLE_END_CIVIL_YEAR, convertCalendarYear } from '../../data/worldChronology';
+import { WORLD_CALENDARS, WORLD_EVENT_SCALE, THIRD_TEMPLE_END_CIVIL_YEAR, TORMENTA_CHRONOLOGY, convertCalendarYear } from '../../data/worldChronology';
 
 export function WorldChronologyPanel(){
   const [era,setEra]=useState('all'),[kind,setKind]=useState('all'),[query,setQuery]=useState(''),[showScenario,setShowScenario]=useState(false);
-  const [from,setFrom]=useState('tormenta'),[to,setTo]=useState('civil'),[year,setYear]=useState('537'),[a,setA]=useState(''),[b,setB]=useState('');
+  const [from,setFrom]=useState('tormenta'),[to,setTo]=useState('civil'),[year,setYear]=useState(String(TORMENTA_CHRONOLOGY.currentYear)),[a,setA]=useState(''),[b,setB]=useState('');
   const kinds=[...new Set(WORLD_EVENT_SCALE.events.map(e=>e.kind))];
   const filtered=WORLD_EVENT_SCALE.events.filter(e=>(era==='all'||e.era===era)&&(kind==='all'||e.kind===kind)&&`${e.title} ${e.description}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')));
   const name=(id:string)=>WORLD_CALENDARS.find(c=>c.id===id)?.name??id;
@@ -12,7 +12,7 @@ export function WorldChronologyPanel(){
   if(integer(year)&&(from===to||(integer(a)&&integer(b))))try{result=from===to?Number(year):convertCalendarYear(Number(year),Number(a),Number(b))}catch{}
   return <article className="atlas-article chronology-panel">
     <h2>Cronologia universal</h2><p className="atlas-lead">Eventos, eras e calendários do mundo conhecido.</p>
-    <p>Fim do Terceiro Templo: ano civil {THIRD_TEMPLE_END_CIVIL_YEAR}. Presente da campanha: Tormenta 537. Não há sincronização homologada entre ambos.</p>
+    <p>Fim do Terceiro Templo: ano civil {THIRD_TEMPLE_END_CIVIL_YEAR}. Presente da campanha: Tormenta {TORMENTA_CHRONOLOGY.currentYear}. Não há sincronização homologada entre ambos.</p>
     <section className="atlas-article-section"><h3>Calendários</h3>{WORLD_CALENDARS.map(c=><details key={c.id} className="atlas-editorial"><summary>{c.name}</summary><p>Época: {c.epoch}</p><p>{c.epochStatus}</p></details>)}</section>
     <section className="atlas-article-section"><h3>Linha do tempo · {filtered.length} eventos</h3>
       <div className="chronology-controls"><label>Busca<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Evento, entidade..."/></label><label>Era<select value={era} onChange={e=>setEra(e.target.value)}><option value="all">Todas</option>{WORLD_EVENT_SCALE.eras.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label><label>Categoria<select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">Todas</option>{kinds.map(k=><option key={k}>{k}</option>)}</select></label></div>

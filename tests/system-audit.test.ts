@@ -770,3 +770,5 @@ test('Ciclo 06: decisões, escala experimental, perfis e referências',()=>{
   for(const r of MEREEN_TRADE_ROUTES){assert.ok(r.placeIds.length>=2);for(const id of r.placeIds)assert.ok(MEREEN_MAP_ANCHORS.some(a=>a.id===id))}
   for(const p of MEREEN_LOCALITY_PROFILES)assert.ok(atlasPlaces.some(a=>a.id===p.id));
 });
+
+test('Conversão de anos extremos não perde precisão intermediária',()=>{assert.equal(convertCalendarYear(Number.MAX_SAFE_INTEGER,-1,-2),Number.MAX_SAFE_INTEGER-1);assert.equal(convertCalendarYear(Number.MAX_SAFE_INTEGER,-Number.MAX_SAFE_INTEGER,-Number.MAX_SAFE_INTEGER),Number.MAX_SAFE_INTEGER);});

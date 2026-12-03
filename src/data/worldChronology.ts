@@ -26,10 +26,13 @@ export function convertCalendarYear(year: number, sourceAnchor: number, targetAn
   if (![year, sourceAnchor, targetAnchor].every(Number.isSafeInteger)) {
     throw new RangeError('Calendar years and anchors must be safe integers');
   }
-  const result = year - sourceAnchor + targetAnchor;
+  const exact = BigInt(year) - BigInt(sourceAnchor) + BigInt(targetAnchor);
+  const result = Number(exact);
   if (!Number.isSafeInteger(result)) throw new RangeError('Converted year is outside the safe integer range');
   return result;
 }
 
 export { default as WORLD_EVENT_SCALE } from '../../docs/chronology/event-scale.v1.json';
-export const THIRD_TEMPLE_END_CIVIL_YEAR = 1537 as const;
+const civil = foundations.calendars.find(calendar => calendar.id === 'civil');
+if (!civil || typeof civil.thirdTempleEndYear !== 'number') throw new Error('Missing civil calendar foundation');
+export const THIRD_TEMPLE_END_CIVIL_YEAR = civil.thirdTempleEndYear;

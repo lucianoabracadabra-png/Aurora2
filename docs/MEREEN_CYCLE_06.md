@@ -45,3 +45,6 @@ Data editorial: 03/12/2026. Base: PR #5 integrado em main (3a1cc44). Branch atla
 - mereen-grande-rachadura: (1080, 465) · land · confiança baixa. Candidato em faixa rochosa do cinturão; não identificado com a ruptura solar nem com Menaj.
 - mereen-montanha-kanta: (1200, 380) · land · confiança baixa. Entorno de Kana, no cinturão da Montanha Vermelha; relação entre montanhas continua em aberto.
 - mereen-jardins-aran: (300, 1010) · water · confiança média. Mar profundo ao sul de Parsir; marcador de hipótese para o Corpus, plano ainda indefinido.
+
+## Verificação pós-commit
+Inspeção automatizada dos dados recuperados da branch: 50 IDs únicos; 17 núcleos ativos/reocupados cobertos pelos 12 circuitos; todos os nós das rotas existentes na cartografia; sete propostas distintas, dentro do viewBox e fora das âncoras aprovadas; 20 eventos com eras válidas; presente da campanha sem ano universal; 1537 confirmado apenas para fim do T3. Presença da aba e dos filtros conferida estaticamente. Nova tentativa de acesso Git remoto retornou falha DNS; não executados lint, build, suíte integral nem inspeção visual. A escala de 13,7 bilhões é um cenário editorial deliberado; não deriva de calibração científica nem constitui decisão autoral.
