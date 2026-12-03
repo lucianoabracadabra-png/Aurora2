@@ -1,3 +1,4 @@
+import {WorldChronologyPanel} from './WorldChronologyPanel';
 import {MereenRegionalMap,MereenMapLegend} from './MereenRegionalMap';
 import type {MereenOccupation} from '../../data/mereenCartography';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -94,7 +95,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const svgId = useId().replace(/:/g, '');
   const [zoneQuery, setZoneQuery] = useState<string>('');
   const [mapZoom, setMapZoom] = useState(1);
-  const [view,setView]=useState<'map'|'explore'|'article'>('map');
+  const [view,setView]=useState<'map'|'explore'|'article'|'chronology'>('map');
   const [placeId,setPlaceId]=useState<string|null>(null);
   const [showCircuit,setShowCircuit]=useState(false);
   const [showLanguages,setShowLanguages]=useState(false);
@@ -103,6 +104,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [mereenMapMode,setMereenMapMode]=useState<'thematic'|'artistic'|'legacy'>('thematic');
   const [mereenPlaces,setMereenPlaces]=useState(true);
   const [mereenNames,setMereenNames]=useState(true);
+  const [mereenTrade,setMereenTrade]=useState(false);
+  const [mereenProposals,setMereenProposals]=useState(false);
   const [mereenOccupation,setMereenOccupation]=useState<'todos'|MereenOccupation>('todos');
   const isMereenRevision=activeDetailedMapId==='mereen_arikaue'&&mereenMapMode!=='legacy';
   const [fullMap,setFullMap]=useState(false);
@@ -404,11 +407,12 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
           </button>
         </div>
 
-        <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v!=='map')setFullMap(false);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':'Verbete'}</button>)}</nav>
+        <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article','chronology'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v!=='map')setFullMap(false);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':v==='chronology'?'Cronologia':'Verbete'}</button>)}</nav>
         {/* Body */}
         <div className="atlas-body p-3.5 sm:p-5 overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-5">
           {/* Primary Viewport: Map First (left) + Structured Verbete (right) */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {view==='chronology'&&<WorldChronologyPanel/>}
+          <div className={view==='chronology'?'hidden':'grid grid-cols-1 xl:grid-cols-12 gap-4 items-start'}>
             {/* Left: Map Canvas FIRST, then Controls Toolbar below */}
             <div className={`atlas-map-shell flex flex-col gap-3 ${fullMap?'xl:col-span-12':'xl:col-span-8'} ${view!=='map'?'atlas-mobile-hidden':''}`}>
               {/* 1. Interactive Map Canvas — Skeleton Geometry Locked Across Loads */}
@@ -493,7 +497,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                             : undefined,
                       }}
                     >
-                      {isMereenRevision?<MereenRegionalMap artistic={mereenMapMode==='artistic'} zoom={mapZoom} showRegions={showRegions} showPlaces={mereenPlaces} showNames={mereenNames} occupation={mereenOccupation} onPlace={id=>{setActiveZoneId('3');selectPlace(id)}} onAri={()=>selectArticle('4')}/>:<>
+                      {isMereenRevision?<MereenRegionalMap showTrade={mereenTrade} showProposals={mereenProposals} artistic={mereenMapMode==='artistic'} zoom={mapZoom} showRegions={showRegions} showPlaces={mereenPlaces} showNames={mereenNames} occupation={mereenOccupation} onPlace={id=>{setActiveZoneId('3');selectPlace(id)}} onAri={()=>selectArticle('4')}/>:<>
                       <img
                         src={activeDetailedMap.imageUrl}
                         alt={activeDetailedMap.title}
@@ -1133,7 +1137,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 )}
 
                 <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button></div>
-                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenMapMode==='thematic'} onClick={()=>setMereenMapMode('thematic')}>Territorial V2</button><button type="button" aria-pressed={mereenMapMode==='artistic'} onClick={()=>setMereenMapMode('artistic')}>Carta artística</button><button type="button" aria-pressed={mereenMapMode==='legacy'} onClick={()=>setMereenMapMode('legacy')}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras editoriais em contornos preservados. Ocupação aprovada como base; limites indicativos. Ari-Ka-Uè preservada. A carta artística é vetorial, sem relevo novo presumido.</p><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div><MereenMapLegend/><p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
+                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenMapMode==='thematic'} onClick={()=>setMereenMapMode('thematic')}>Territorial V2</button><button type="button" aria-pressed={mereenMapMode==='artistic'} onClick={()=>setMereenMapMode('artistic')}>Carta artística</button><button type="button" aria-pressed={mereenMapMode==='legacy'} onClick={()=>setMereenMapMode('legacy')}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras editoriais em contornos preservados. Ocupação aprovada como base; limites indicativos. Ari-Ka-Uè preservada. A carta artística é vetorial, sem relevo novo presumido.</p><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label><input type="checkbox" checked={mereenTrade} onChange={e=>setMereenTrade(e.target.checked)}/> Circuitos propostos</label><label><input type="checkbox" checked={mereenProposals} onChange={e=>setMereenProposals(e.target.checked)}/> Posições em consulta</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div><MereenMapLegend/>{mereenTrade&&<p className="atlas-meta">Linhas tracejadas: ligações econômicas esquemáticas, não estradas ou navegação comprovada. Azul marítimo · laranja terrestre · violeta misto.</p>}{mereenProposals&&<p className="atlas-meta">? indica posição experimental, não incorporada às 43 âncoras de base.</p>}<p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
                 <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas e familiaridade',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes; posições V1 de Mereen são propostas, não coordenadas homologadas. A arte original conserva suas legendas impressas.</p></details>
                 {/* Live Search Results */}
                 {!activeDetailedMap && matchingZones.length > 0 && (

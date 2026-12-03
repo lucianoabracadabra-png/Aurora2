@@ -20,3 +20,28 @@ Data editorial: 03/12/2026. Base: PR #5 integrado em main (3a1cc44). Branch atla
 - Atlas: rede de transporte tipada por período, evidência e modo de deslocamento; coordenadas e distâncias somente com base cartográfica.
 - Estruturas/economia: schema compartilhado região > cidade > estrutura, separando ficha física e organização; não alterar regras de personagem nesta etapa.
 - Arsenal: preservar interface atual e recuperar seletivamente backlog V2.1; sem reaplicar revert integral.
+
+## Decisões autorais aplicadas — 03/12/2026
+1. 1537 é o ano civil do final do Terceiro Templo, independentemente da campanha.
+2. Reconstruir a escala universal a partir dos eventos cosmológicos; não ratificar as escalas antigas de 13 ou 23 bilhões.
+3. Separar tamanho, função, ocupação e categoria administrativa das localidades.
+4. Reconstruir criativamente as redes comerciais de Mereen.
+5. Propor posições fundamentadas das sete lacunas para aprovação, sem homologá-las.
+6. Implementar linha do tempo interativa com filtros, eras e conversão de calendários.
+
+## Segunda entrega
+- 20 eventos e sete grupos temporais; escala experimental por eventos (13,7 bilhões no final simulado de T3). Os números são escolhas de design, não datas aprovadas. Não sincronizar Tormenta com 1537; dados antigos preservados na auditoria.
+- 50 perfis multidimensionais, 17 funções contemporâneas propostas; tamanho atual não inferido de códigos históricos. Categoria administrativa não definida salvo referência confederal ou proposta Papatuk.
+- 12 circuitos econômicos criativos de reorganização, conectando os 17 núcleos; vínculos documentados permanecem separados. Traços são esquemáticos, não distâncias ou rotas navegáveis.
+- Sete posições propostas calculadas por proximidade de referência e teste de ponto em contornos vetoriais de terra/mar. Não são âncoras homologadas, não há verificação visual de relevo. Confiança baixa ou média, especialmente Grande Rachadura, Marfél e Khal Doren.
+- Aba Cronologia no Atlas, busca/filtros, eventos expansíveis, eras e conversor com âncoras manuais; duas camadas independentes de propostas no mapa.
+- Validação completa de build/lint, testes de regressão e browser mobile ainda pendentes. PR #6 permanece draft, sem merge.
+
+### Propostas de posições (pixels no mapa 1448×1086)
+- mereen-iakare: (550, 480) · water · confiança média. Mar interior entre o arco insular e o continente; referência histórica de cidade submersa. Não confundir com Ari-Ka-Uè.
+- mereen-khal-doren: (850, 610) · land · confiança baixa. Candidato de cidade-estado histórica entre corredores de Évora e Delphi; posição criativa sem âncora histórica direta.
+- mereen-marfel: (1190, 570) · land · confiança baixa. Próximo do corredor esotérico de As'Mohan e Onteori, para economia de artefatos; afinidade funcional, não prova histórica.
+- mereen-floresta-de-pedra: (280, 600) · land · confiança média. Setor entre Tuscam e Papatuk, ao norte de Moth; centro indicativo de uma área, não limite.
+- mereen-grande-rachadura: (1080, 465) · land · confiança baixa. Candidato em faixa rochosa do cinturão; não identificado com a ruptura solar nem com Menaj.
+- mereen-montanha-kanta: (1200, 380) · land · confiança baixa. Entorno de Kana, no cinturão da Montanha Vermelha; relação entre montanhas continua em aberto.
+- mereen-jardins-aran: (300, 1010) · water · confiança média. Mar profundo ao sul de Parsir; marcador de hipótese para o Corpus, plano ainda indefinido.

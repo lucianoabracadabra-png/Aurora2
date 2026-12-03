@@ -30,3 +30,6 @@ export function convertCalendarYear(year: number, sourceAnchor: number, targetAn
   if (!Number.isSafeInteger(result)) throw new RangeError('Converted year is outside the safe integer range');
   return result;
 }
+
+export { default as WORLD_EVENT_SCALE } from '../../docs/chronology/event-scale.v1.json';
+export const THIRD_TEMPLE_END_CIVIL_YEAR = 1537 as const;

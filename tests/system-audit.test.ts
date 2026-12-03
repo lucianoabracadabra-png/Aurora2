@@ -753,3 +753,20 @@ test('Cronologia compartilhada: presente, chegada aproximada e calendário sem �
   assert.throws(() => convertCalendarYear(0.5, 537, 1537), RangeError);
   assert.throws(() => convertCalendarYear(Number.MAX_SAFE_INTEGER, 0, 1), RangeError);
 });
+
+import { MEREEN_LOCALITY_PROFILES, MEREEN_TRADE_ROUTES, MEREEN_POSITION_PROPOSALS } from '../src/data/mereenCycle06';
+import { WORLD_EVENT_SCALE, THIRD_TEMPLE_END_CIVIL_YEAR } from '../src/data/worldChronology';
+test('Ciclo 06: decisões, escala experimental, perfis e referências',()=>{
+  assert.equal(THIRD_TEMPLE_END_CIVIL_YEAR,1537);
+  assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='presente')?.scenarioYear,null);
+  assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='fim-t3')?.date,'Civil 1537');
+  assert.equal(new Set(WORLD_EVENT_SCALE.events.map(e=>e.id)).size,WORLD_EVENT_SCALE.events.length);
+  assert.equal(MEREEN_LOCALITY_PROFILES.length,50);
+  assert.equal(new Set(MEREEN_LOCALITY_PROFILES.map(p=>p.id)).size,50);
+  assert.ok(MEREEN_LOCALITY_PROFILES.every(p=>p.currentSize===null));
+  assert.equal(MEREEN_POSITION_PROPOSALS.length,7);
+  assert.deepEqual([...MEREEN_POSITION_PROPOSALS.map(p=>p.id)].sort(),[...MEREEN_UNPLACED].sort());
+  for(const p of MEREEN_POSITION_PROPOSALS){assert.ok(p.x>=0&&p.x<=1448&&p.y>=0&&p.y<=1086);assert.ok(!MEREEN_MAP_ANCHORS.some(a=>a.id===p.id))}
+  for(const r of MEREEN_TRADE_ROUTES){assert.ok(r.placeIds.length>=2);for(const id of r.placeIds)assert.ok(MEREEN_MAP_ANCHORS.some(a=>a.id===id))}
+  for(const p of MEREEN_LOCALITY_PROFILES)assert.ok(atlasPlaces.some(a=>a.id===p.id));
+});

@@ -41,3 +41,12 @@ PR #4 integrado em main (5ec8775). Retomar Mereen antes de Ari-Ka-Uè. Nova bran
 
 ## Ciclo 06 — consolidação temporal e territorial (03/12/2026)
 PR #5 integrado em main (3a1cc44). Nova branch atlas-mereen-cycle-06. Sincronização do Atlas com os fundamentos autorais da cronologia, usando fonte JSON compartilhada. Datas civis, propostas urbanas e lacunas geográficas continuam abertas. Ver docs/MEREEN_CYCLE_06.md. Sem merge automático do novo ciclo.
+
+### Decisões do autor — 03/12/2026
+- 1537 é o ano civil do final do Terceiro Templo, independentemente da campanha.
+- Reconstruir a escala universal a partir dos eventos cosmológicos; não ratificar as escalas antigas de 13 ou 23 bilhões.
+- Separar tamanho, função, ocupação e categoria administrativa das localidades.
+- Reconstruir criativamente as redes comerciais de Mereen.
+- Propor posições fundamentadas das sete lacunas para aprovação, sem homologá-las.
+- Implementar linha do tempo interativa com filtros, eras e conversão de calendários.
+Ciclo 06: consultar MEREEN_CYCLE_06.md; manter posições e rotas propostas separadas da base aprovada. Sem merge automático.

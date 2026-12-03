@@ -11,7 +11,9 @@
     "Ano 537 da Tormenta é o atual; jogadores estão há três anos na Tormenta. Não é duração do fenômeno nem tempo desde o ritual.",
     "Passagem do tempo igual entre planos.",
     "Ritual de Mogammet abre uma rachadura, não a primeira nem a única; já existiam outras.",
-    "Cada criação de filtro envolve um pecado de criação contrária ao Fluxo, destino ou vontade de Babsin."
+    "Cada criação de filtro envolve um pecado de criação contrária ao Fluxo, destino ou vontade de Babsin.",
+    "1537 é o ano civil do final do Terceiro Templo, independentemente da campanha.",
+    "Reconstruir a escala universal a partir dos eventos cosmológicos; não ratificar as escalas antigas de 13 ou 23 bilhões."
   ],
   "calendars": [
     {
@@ -25,9 +27,9 @@
       "id": "civil",
       "name": "Datação universal da sociedade",
       "epoch": "T3 247340 (fonte antiga)",
-      "epochStatus": "legado, ratificação pendente",
-      "candidateEndYear": 1537,
-      "candidateStatus": "preferência autoral aproximada; âncora exata pendente"
+      "epochStatus": "legado, em reconstrução; não implica sincronização com Tormenta",
+      "thirdTempleEndYear": 1537,
+      "thirdTempleEndStatus": "confirmado-03/12/2026"
     },
     {
       "id": "tormenta",
@@ -57,8 +59,8 @@
     "otherPlanes": "passagem igual; não inferir sincronia de calendários por isso"
   },
   "open": [
-    "Idade universal e solução da sobreposição de -23/-13 bilhões",
-    "Âncora do ano civil 1537: final do T3, presente civil ou outra referência",
+    "Reconstrução numérica dos intervalos cosmológicos e resolução das escalas legadas",
+    "Correspondência entre o final do Terceiro Templo (civil 1537) e o calendário da Tormenta, se houver evidência",
     "Identidade/data do primeiro documentador externo",
     "Relação entre ritual de Mogammet e chegada dos jogadores",
     "Data e duração do Último Ferimento do Sol; esclarecer a lacuna antiga",

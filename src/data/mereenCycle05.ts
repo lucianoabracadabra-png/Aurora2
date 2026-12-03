@@ -7,7 +7,7 @@ export const MEREEN_CLOSURE_CHRONOLOGY = {
   lastDocumentedYear: TORMENTA_CHRONOLOGY.currentYear,
   calendar: 'Tormenta',
   status: 'confirmado',
-  description: `Ano atual da Tormenta: ${TORMENTA_CHRONOLOGY.currentYear}. Os jogadores estão na Tormenta há ${TORMENTA_CHRONOLOGY.playerElapsedYears} anos (chegada aproximada: ${TORMENTA_CHRONOLOGY.playerArrivalYearApprox}, se anos completos). A contagem começa na primeira documentação externa, não na origem do fenômeno. O calendário civil e a data do ritual de Mogammet ainda não têm âncoras homologadas. O tempo passa igualmente entre planos.`,
+  description: `Ano atual da Tormenta: ${TORMENTA_CHRONOLOGY.currentYear}. Os jogadores estão na Tormenta há ${TORMENTA_CHRONOLOGY.playerElapsedYears} anos (chegada aproximada: ${TORMENTA_CHRONOLOGY.playerArrivalYearApprox}, se anos completos). A contagem começa na primeira documentação externa, não na origem do fenômeno. O Terceiro Templo termina no ano civil 1537; sua relação com o presente da campanha e a data do ritual de Mogammet permanecem abertas. O tempo passa igualmente entre planos.`,
   source: TORMENTA_CHRONOLOGY.source,
 };
 export const MEREEN_SETTLEMENT_TYPES=[

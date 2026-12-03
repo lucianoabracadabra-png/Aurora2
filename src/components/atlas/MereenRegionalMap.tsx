@@ -1,3 +1,4 @@
+import {MEREEN_TRADE_ROUTES,MEREEN_POSITION_PROPOSALS} from '../../data/mereenCycle06';
 import React, {useId} from 'react';
 import {ATLAS_REGIONAL_GEOMETRY} from '../../data/atlasRegionalGeometry';
 import {MEREEN_MAP_AREAS,MEREEN_MAP_ANCHORS,MEREEN_OCCUPATION_LABEL,type MereenOccupation} from '../../data/mereenCartography';
@@ -5,7 +6,7 @@ const geo=ATLAS_REGIONAL_GEOMETRY.mereen_arikaue;
 const land=geo.regions.filter(r=>r.zoneId!=='4');
 const primordial=geo.regions.filter(r=>r.zoneId==='4');
 const colors:Record<MereenOccupation,string>={ativa:'#264e3a',reocupada:'#195a80',ruina:'#a33e37',abandonada:'#79593c',referencia:'#695b8d'};
-export function MereenRegionalMap({zoom,showRegions,showPlaces,showNames,occupation,onPlace,onAri,artistic=false}:{artistic?:boolean;zoom:number;showRegions:boolean;showPlaces:boolean;showNames:boolean;occupation:'todos'|MereenOccupation;onPlace:(id:string)=>void;onAri:()=>void}){
+export function MereenRegionalMap({zoom,showRegions,showPlaces,showNames,occupation,onPlace,onAri,artistic=false,showTrade=false,showProposals=false}:{showTrade?:boolean;showProposals?:boolean;artistic?:boolean;zoom:number;showRegions:boolean;showPlaces:boolean;showNames:boolean;occupation:'todos'|MereenOccupation;onPlace:(id:string)=>void;onAri:()=>void}){
  const clipId=useId().replace(/:/g,'');
  return <svg viewBox={`0 0 ${geo.width} ${geo.height}`} className="absolute inset-0 w-full h-full select-none" role="group" aria-label={artistic?"Mereen, carta artística vetorial":"Mereen, mapa de ocupação pós-Tormenta, base aprovada"}>
  <defs><clipPath id={clipId}>{land.map(r=><path key={r.zoneId} d={r.path} clipRule="evenodd"/>)}</clipPath></defs>
@@ -15,6 +16,8 @@ export function MereenRegionalMap({zoom,showRegions,showPlaces,showNames,occupat
  {primordial.map(r=><path key={r.zoneId} d={r.path} fill={artistic?"transparent":"#a5aa98"} stroke={artistic?"transparent":"#d9d7bd"} strokeWidth={1.5} fillRule="evenodd" role="button" tabIndex={0} aria-label="Consultar Ari-Ka-Uè" className="cursor-pointer" onClick={onAri} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onAri()}}}/>)}
  {!artistic&&<><text x={640} y={380} textAnchor="middle" fill="#263d3a" fontFamily="Georgia,serif" fontSize={21} pointerEvents="none">Ari-Ka-Uè</text>
  <text x={650} y={440} fontSize={17} fill="#e1e6d8" opacity={.8} textAnchor="middle" pointerEvents="none">Mar Interior</text></>}
+ {showTrade&&<g pointerEvents="none">{MEREEN_TRADE_ROUTES.map(r=>{const points=r.placeIds.map(id=>MEREEN_MAP_ANCHORS.find(p=>p.id===id)).filter(Boolean).map(p=>`${p!.x},${p!.y}`).join(' ');return <polyline key={r.id} points={points} fill="none" stroke={r.mode==='marítimo'?'#36c7e4':r.mode==='terrestre'?'#a65320':'#a37be2'} strokeWidth={3} strokeDasharray="8 6" opacity={.8}><title>{r.name} · ligação esquemática</title></polyline>})}</g>}
+ {showProposals&&MEREEN_POSITION_PROPOSALS.map(p=><g key={p.id} role="button" tabIndex={0} aria-label={p.id+' · posição proposta'} className="cursor-pointer" onClick={()=>onPlace(p.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPlace(p.id)}}}><title>{p.rationale}</title><circle cx={p.x} cy={p.y} r={16} fill="transparent"/><circle cx={p.x} cy={p.y} r={10} fill="#2c1b45" stroke="#f5ceff" strokeWidth={2} strokeDasharray="3 2"/><text x={p.x} y={p.y+4} textAnchor="middle" fill="white" fontSize={12}>?</text></g>)}
  {showPlaces&&MEREEN_MAP_ANCHORS.filter(p=>occupation==='todos'||p.status===occupation).map(p=><g key={p.id} role="button" tabIndex={0} aria-label={p.name+' · '+MEREEN_OCCUPATION_LABEL[p.status]+' (base aprovada)'} className="cursor-pointer" onClick={()=>onPlace(p.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPlace(p.id)}}}>
  <title>{p.name} · {MEREEN_OCCUPATION_LABEL[p.status]} · base aprovada</title>
  <circle cx={p.x} cy={p.y} r={15} fill="transparent"/>
