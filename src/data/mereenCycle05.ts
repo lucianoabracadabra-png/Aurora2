@@ -1,10 +1,14 @@
 // Mereen ciclo 05: fechamento de base, não homologação de propostas.
-export const MEREEN_CLOSURE_CHRONOLOGY={
-  "lastDocumentedYear": 537,
-  "calendar": "Tormenta",
-  "status": "limite-documental",
-  "description": "Linha do tempo GPT registra contagem 0–537 da era dos Tormentadores; 537 é último ano numerado encontrado, não data de todas as aventuras, nem confirmação da duração da Reorganização no Corpus. Conversão entre calendários/planos em aberto.",
-  "source": "https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05"
+import { TORMENTA_CHRONOLOGY } from './worldChronology';
+
+export const MEREEN_CLOSURE_CHRONOLOGY = {
+  currentYear: TORMENTA_CHRONOLOGY.currentYear,
+  // Historical compatibility: the last documented year also equals the current year.
+  lastDocumentedYear: TORMENTA_CHRONOLOGY.currentYear,
+  calendar: 'Tormenta',
+  status: 'confirmado',
+  description: `Ano atual da Tormenta: ${TORMENTA_CHRONOLOGY.currentYear}. Os jogadores estão na Tormenta há ${TORMENTA_CHRONOLOGY.playerElapsedYears} anos (chegada aproximada: ${TORMENTA_CHRONOLOGY.playerArrivalYearApprox}, se anos completos). A contagem começa na primeira documentação externa, não na origem do fenômeno. O calendário civil e a data do ritual de Mogammet ainda não têm âncoras homologadas. O tempo passa igualmente entre planos.`,
+  source: TORMENTA_CHRONOLOGY.source,
 };
 export const MEREEN_SETTLEMENT_TYPES=[
   {

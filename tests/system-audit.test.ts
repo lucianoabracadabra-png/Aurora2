@@ -735,3 +735,21 @@ test('Mereen ciclo 04: eras, aliases, ocupação e ruínas',()=>{assert.equal(ME
 
 import {MEREEN_CLOSURE_CHRONOLOGY,MEREEN_SETTLEMENT_TYPES,MEREEN_LOCATION_GAPS,MEREEN_CONTACT_NETWORK} from '../src/data/mereenCycle05';
 test('Mereen ciclo 05: fechamento documental sem inventar datas ou rotas',()=>{assert.equal(MEREEN_CLOSURE_CHRONOLOGY.lastDocumentedYear,537);assert.equal(MEREEN_SETTLEMENT_TYPES.length,17);assert.equal(MEREEN_LOCATION_GAPS.length,7);assert.equal(MEREEN_CONTACT_NETWORK.length,5);for(const g of MEREEN_LOCATION_GAPS){assert.ok(MEREEN_UNPLACED.includes(g.id as typeof MEREEN_UNPLACED[number]));assert.ok(atlasPlaces.some(p=>p.id===g.id))}for(const r of MEREEN_CONTACT_NETWORK)for(const id of r.placeIds)assert.ok(atlasPlaces.some(p=>p.id===id));});
+
+import { TORMENTA_CHRONOLOGY, WORLD_CALENDARS, convertCalendarYear } from '../src/data/worldChronology';
+test('Cronologia compartilhada: presente, chegada aproximada e calendário sem âncora civil inventada', () => {
+  assert.equal(TORMENTA_CHRONOLOGY.currentYear, 537);
+  assert.equal(TORMENTA_CHRONOLOGY.playerElapsedYears, 3);
+  assert.equal(TORMENTA_CHRONOLOGY.playerArrivalYearApprox, 534);
+  assert.equal(MEREEN_CLOSURE_CHRONOLOGY.currentYear, TORMENTA_CHRONOLOGY.currentYear);
+  assert.equal(MEREEN_CLOSURE_CHRONOLOGY.status, 'confirmado');
+  assert.equal(WORLD_CALENDARS.length, 5);
+  assert.equal(new Set(WORLD_CALENDARS.map(c => c.id)).size, 5);
+  assert.equal(convertCalendarYear(537, 537, 1537), 1537);
+  assert.equal(convertCalendarYear(0, 537, 1537), 1000);
+  assert.equal(convertCalendarYear(534, 537, 1537), 1534);
+  assert.equal(convertCalendarYear(1534, 1537, 537), 534);
+  assert.equal(convertCalendarYear(537, 534, 1537), 1540);
+  assert.throws(() => convertCalendarYear(0.5, 537, 1537), RangeError);
+  assert.throws(() => convertCalendarYear(Number.MAX_SAFE_INTEGER, 0, 1), RangeError);
+});

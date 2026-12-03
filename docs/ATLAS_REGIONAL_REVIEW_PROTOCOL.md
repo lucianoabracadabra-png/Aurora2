@@ -38,3 +38,6 @@ Distribuição de sobreviventes do ciclo 03 aprovada como base. Destruição com
 
 ## Ciclo 05 — fechamento de Mereen
 PR #4 integrado em main (5ec8775). Retomar Mereen antes de Ari-Ka-Uè. Nova branch atlas-mereen-cycle-05: referência 537 como limite documental, 17 tipologias propostas, cinco vínculos e sete lacunas rastreáveis. Ver docs/MEREEN_CYCLE_05.md. Sem merge automático.
+
+## Ciclo 06 — consolidação temporal e territorial (03/12/2026)
+PR #5 integrado em main (3a1cc44). Nova branch atlas-mereen-cycle-06. Sincronização do Atlas com os fundamentos autorais da cronologia, usando fonte JSON compartilhada. Datas civis, propostas urbanas e lacunas geográficas continuam abertas. Ver docs/MEREEN_CYCLE_06.md. Sem merge automático do novo ciclo.

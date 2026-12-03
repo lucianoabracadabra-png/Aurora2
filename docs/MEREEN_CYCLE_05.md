@@ -5,6 +5,9 @@ PR #4 integrado em main, merge 5ec8775. Continuação em atlas-mereen-cycle-05. 
 ## Cronologia
 Linha do tempo GPT registra contagem 0–537 da era dos Tormentadores; 537 é último ano numerado encontrado, não data de todas as aventuras, nem confirmação da duração da Reorganização no Corpus. Conversão entre calendários/planos em aberto. [Fonte](https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05).
 
+
+**Atualização do ciclo 06 (03/12/2026):** a fundamentação autoral posterior confirma 537 como ano atual da Tormenta; três anos de permanência implicam chegada aproximada em 534, se anos completos. A contagem não mede a idade do fenômeno. O ano civil correspondente e a data do ritual continuam pendentes. Ver [fundamentos](CHRONOLOGY_FOUNDATIONS_01.md).
+
 ## Tipologia contemporânea (proposta)
 - Vermon: cidade
 - Syndria: cidade
