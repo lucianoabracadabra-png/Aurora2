@@ -11,7 +11,7 @@ const primordial=geo.regions.filter(r=>r.zoneId==='4');
 const colors:Record<MereenOccupation,string>={ativa:'#264e3a',reocupada:'#195a80',ruina:'#a33e37',abandonada:'#79593c',referencia:'#695b8d'};
 export function MereenRegionalMap({zoom,showRegions,showPlaces,showNames,occupation,onPlace,onAri,artistic=false,showTrade=false,showProposals=false,topographic=false,showRelief=true,showHydro=true,showVegetation=true,showTransport=true,showBasins=false}:{showBasins?:boolean;topographic?:boolean;showRelief?:boolean;showHydro?:boolean;showVegetation?:boolean;showTransport?:boolean;showTrade?:boolean;showProposals?:boolean;artistic?:boolean;zoom:number;showRegions:boolean;showPlaces:boolean;showNames:boolean;occupation:'todos'|MereenOccupation;onPlace:(id:string)=>void;onAri:()=>void}){
  const clipId=useId().replace(/:/g,'');
- return <svg viewBox={`0 0 ${geo.width} ${geo.height}`} className="absolute inset-0 w-full h-full select-none" role="group" aria-label={artistic?"Mereen, carta artística vetorial":"Mereen, mapa de ocupação pós-Tormenta, base aprovada"}>
+ return <svg viewBox={`0 0 ${geo.width} ${geo.height}`} className="absolute inset-0 w-full h-full select-none" role="group" aria-label={artistic?"Mereen, carta artística vetorial":"Mereen, mapa de reorganização na Era da Tormenta, base aprovada"}>
  <defs><clipPath id={clipId}>{land.map(r=><path key={r.zoneId} d={r.path} clipRule="evenodd"/>)}</clipPath></defs>
  {artistic?<image href="/assets/atlas/mereen-artistic-base-v1.svg" width={geo.width} height={geo.height}/>:<><rect width={geo.width} height={geo.height} fill="#273d49"/>
  <g fill="#e4d6b4">{land.map(r=><path key={r.zoneId} d={r.path} fillRule="evenodd"/>)}</g></>}
@@ -29,7 +29,7 @@ export function MereenRegionalMap({zoom,showRegions,showPlaces,showNames,occupat
  {p.status==='ruina'?<path d={`M${p.x-6} ${p.y-6}l12 12m-12 0l12 -12`} fill="none" stroke={colors[p.status]} strokeWidth={4}/>:p.status==='referencia'?<rect x={p.x-5} y={p.y-5} width={10} height={10} rx={1} fill={colors[p.status]} stroke="#fff3d4" strokeWidth={1.5}/>:<circle cx={p.x} cy={p.y} r={6} fill={colors[p.status]} stroke="#fff3d4" strokeWidth={1.8}/>}
  {showNames&&(zoom>=2||p.featured)&&<text x={p.x+9} y={p.y-9} fontFamily="Georgia,serif" fontSize={15} fontWeight={700} fill="#17212a" stroke="#fff1cc" strokeWidth={3} paintOrder="stroke" pointerEvents="none">{p.name}</text>}
  </g>)}
- {!artistic&&<g pointerEvents="none" fontFamily="Georgia,serif"><rect x={24} y={24} width={300} height={65} rx={8} fill="#e3d5ae"/><text x={40} y={52} fontSize={25} fontWeight={700} fill="#263c43">MEREEN</text><text x={40} y={73} fontSize={13} fill="#4a5554">{topographic?'Topografia experimental · V2':'Ocupação pós-Tormenta · V2'}</text></g>}
+ {!artistic&&<g pointerEvents="none" fontFamily="Georgia,serif"><rect x={24} y={24} width={300} height={65} rx={8} fill="#e3d5ae"/><text x={40} y={52} fontSize={25} fontWeight={700} fill="#263c43">MEREEN</text><text x={40} y={73} fontSize={13} fill="#4a5554">{topographic?'Topografia experimental · V2':'Reorganização · Era da Tormenta'}</text></g>}
  <g pointerEvents="none" transform="translate(32 1030)"><rect x={-8} y={-23} width={216} height={47} rx={5} fill="#f3e6c6" fillOpacity={.92}/><path d="M0 0H200 M0 -5V5 M100 -5V5 M200 -5V5" stroke="#293d43" strokeWidth={3}/><g fontSize={12} fill="#293d43" textAnchor="middle"><text x={0} y={18}>0</text><text x={100} y={18}>{100*ATLAS_SCALE.mereen_arikaue.kmPerUnit}</text><text x={200} y={18}>{200*ATLAS_SCALE.mereen_arikaue.kmPerUnit} km</text></g></g>
  </svg>
 }
