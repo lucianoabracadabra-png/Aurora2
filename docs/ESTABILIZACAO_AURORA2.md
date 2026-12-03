@@ -2,7 +2,7 @@
 Não iniciar nova expansão territorial até concluir o gate técnico do PR #6. Prioridade é estabilização e revisão estética global, não redesign disruptivo.
 
 ## P0 — integridade e release
-- Executar `npm install`, `npm run check` (lint, testes, build), registrar logs reais e resolver falhas. Repositório sem lockfile detectado; produzir lockfile com ambiente autorizado e adotar npm ci depois.
+- Executar `npm install`, `npm run check` (lint, testes, build), registrar logs reais e resolver falhas. O repositório contém bun.lock; a divergência de faixa de @google/genai foi corrigida para coincidir com a versão já resolvida. Validar bun install --frozen-lockfile em ambiente autorizado, sem atualizar dependências automaticamente.
 - Verificar Vercel preview e fluxos essenciais em 360, 390, 768 e 1440 px, teclado, toque, zoom, foco e Escape; testar navegação Atlas, ficha, inventário, combate, dados, modais e persistência. Não tocar em dados de usuário nem credenciais.
 - Conferir todos os imports de JSON, variantes de tema, fontes e falhas de carregamento. Revisar escala e dados de topografia, fluxo de drenagem e trajetos. Revisar regras de cálculo e regressões de arredondamento.
 
@@ -18,3 +18,6 @@ Não iniciar nova expansão territorial até concluir o gate técnico do PR #6. 
 - Revisar Arsenal V2.1 seletivamente conforme backlog; respeitar revert anterior.
 
 Critério de conclusão: lint, teste e build verdes; QA visual documentado em quatro viewports; regressões críticas resolvidas; aprovação autoral das hipóteses e revisão do PR. Sem merge automático.
+
+## Rodada 01 — auditoria e implementação
+Ver relatório AUDITORIA_GLOBAL_AURORA2_01.md. Gate `npm run audit:release` separa riscos de implantação da compilação. O schema versionado tem 10 políticas públicas irrestritas e autenticação legada; NÃO implantar publicamente antes de resolver. Banco remoto não consultado nem alterado. PR #6 permanece draft.

@@ -76,7 +76,7 @@
 .cosmic-state-error,.cosmic-state-success{line-height:1.5}
 
 /* Stabilization: responsive shared surfaces, safe areas and explicit feedback. */
-.cosmic-overlay{overscroll-behavior:contain;padding-bottom:max(1rem,env(safe-area-inset-bottom));padding-top:max(1rem,env(safe-area-inset-top))}
+.cosmic-overlay{overscroll-behavior:contain}.cosmic-overlay:not(.atlas-overlay){padding-bottom:max(1rem,env(safe-area-inset-bottom));padding-top:max(1rem,env(safe-area-inset-top))}
 .cosmic-dialog-body{overscroll-behavior:contain;min-width:0}
 .cosmic-dialog-footer{flex-wrap:wrap}.cosmic-dialog-footer>*{min-width:0}
 .cosmic-overlay[tabindex="-1"]:focus{outline:none}
@@ -88,3 +88,5 @@
 @keyframes cosmic-skeleton-shift{to{background-position:-200% 0}}
 @media(max-width:639px){.cosmic-overlay:not(.atlas-overlay)>.cosmic-dialog-panel{max-height:calc(100dvh - 2rem - env(safe-area-inset-bottom));min-width:0}.cosmic-dialog-title{white-space:normal}.cosmic-dialog-footer{gap:8px}.cosmic-bottom-nav{bottom:max(1rem,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.cosmic-skeleton{animation:none}.cosmic-dialog-body{scroll-behavior:auto!important}.cosmic-menu-drawer{animation:none!important}}
+
+.cosmic-sync-alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:var(--cosmic-radius-inset);border:1px solid #fb71854d;background:#fb718511;color:#fecdd3;line-height:1.5}.cosmic-sync-alert button{min-height:44px;border:1px solid #fb71854d;border-radius:var(--cosmic-radius-control);padding:6px 10px;color:#ffe4e6}

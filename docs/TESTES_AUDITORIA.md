@@ -72,3 +72,6 @@ npx tsx --test tests/system-audit.test.ts
 npm run lint
 npm run build
 ```
+
+## Estabilização global — rodada 01
+`npm run audit:release`: divergências de manifesto/lockfile e políticas SQL públicas irrestritas, sem expor valores de credenciais. Resultado da leitura dos arquivos da branch: 0 divergências, 10 políticas públicas irrestritas, release bloqueado. 17 verificações isoladas/estáticas concluídas, incluindo pilha com objeto document simulado, restauração do overflow original, z-index, remoção fora de ordem e duplicação, confirmação remota e lazy loading. Teste de pilha adicionado à suíte. Não confundir com execução de npm test. git ls-remote falhou por DNS; sem build, lint, suíte completa ou navegador. Ver AUDITORIA_GLOBAL_AURORA2_01.md para matriz manual.

@@ -23,3 +23,6 @@ This is a foundational pass, not a claim of complete visual parity. Existing spe
 - Verify no data or mechanics files changed; compare existing flow handlers.
 - Reject any regression in map viewport, health cells, item import, dice or combat.
 - Browser visual review and test execution have not been performed in this connector-only session. 
+
+## Estabilização 01
+FeedbackState compartilhado, spinner/skeleton real, erro global recuperável; foco de teclado opt-in em Modal, ConfirmModal, AuthModal e Atlas; restauração de scroll da pilha, safe areas e drawer rolável. Estado inicial de seções não oculta conteúdo; canvas responde à mudança de reduced-motion e visibilidade. A saída animada permanece pendente: não atrasar desmontagem/limpeza da pilha sem QA. Conferência visual em navegador pendente.

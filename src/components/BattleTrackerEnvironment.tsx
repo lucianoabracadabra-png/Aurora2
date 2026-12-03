@@ -224,6 +224,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const lastSavedJsonRef = useRef<string>(JSON.stringify(state));
   const isSyncingFromServerRef = useRef<boolean>(false);
   const saveTimeoutRef = useRef<any>(null);
+  const [battleSaveError,setBattleSaveError]=useState(false);
+  const [retrySave,setRetrySave]=useState(0);
   const lastModifiedLocalTimeRef = useRef<number>(0);
   const healthDebounceTimeoutRef = useRef<any>(null);
 
@@ -470,7 +472,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try{localStorage.setItem(STORAGE_KEY, JSON.stringify(state));}catch{setBattleSaveError(true)}
 
     if (isSyncingFromServerRef.current) return;
 
@@ -478,20 +480,23 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     if (currentJson === lastSavedJsonRef.current) return;
 
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    let active=true;
     saveTimeoutRef.current = setTimeout(async () => {
       try {
         const saved=await StorageApi.saveBattleState(state, loggedUsername, isGmView);
         if(!saved)throw new Error('Sincronização remota do combate não confirmada.');
-        lastSavedJsonRef.current = currentJson;
+        if(active){lastSavedJsonRef.current = currentJson;setBattleSaveError(false)}
       } catch (err) {
+        if(active)setBattleSaveError(true);
         console.error('Failed to sync battle state to Supabase/server:', err);
       }
     }, 500);
 
     return () => {
+      active=false;
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     };
-  }, [state, loggedUsername, isGmView]);
+  }, [state, loggedUsername, isGmView,retrySave]);
 
   const scrollInternalTimelineToTick = (behavior: ScrollBehavior = 'smooth') => {
     const container = chartScrollContainerRef.current;
@@ -1162,6 +1167,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   return (
     <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-28">
+      {battleSaveError&&<div role="alert" className="cosmic-sync-alert"><span>Não foi possível confirmar a gravação do combate. Não saia antes de verificar a sincronização.</span><button type="button" onClick={()=>{lastSavedJsonRef.current="";setRetrySave(n=>n+1)}}>Tentar salvar novamente</button></div>}
       {/* Slim Sticky Title Bar (Environment Title + Mini Ficha Trigger) */}
       <div className="sticky top-0 z-30 -mx-3 sm:-mx-5 px-3 sm:px-5 py-2 bg-[#02000c]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">

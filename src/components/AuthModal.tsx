@@ -104,6 +104,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  React.useEffect(()=>{if(isOpen){setTab(defaultTab);setError(null)}else{setPlayerPassword('');setGmPassword('');setRegPassword('');setChangeOldPass('');setChangeNewPass('');setChangeConfirmPass('')}},[isOpen,defaultTab]);
 
   if (!isOpen) return null;
 

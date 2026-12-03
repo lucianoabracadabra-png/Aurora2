@@ -517,7 +517,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       : syncStatus === 'atualizando'
       ? 'Atualizando...'
       : syncStatus === 'erro'
-      ? 'Não salvo'
+      ? 'Sync não confirmada'
       : 'Conectado';
 
   const syncDotClass =
