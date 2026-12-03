@@ -64,3 +64,12 @@ Usar Garças como U0 e adotar U 13.000.000.000 para início do Terceiro Templo; 
 | Chegada dos jogadores | aproximadamente 13.000.248.874 | mesmas condições e três anos completos |
 | Presente | 13.000.248.877 | mesmas condições |
 O intervalo entre o antigo limite T2 e T3 é um problema de periodização, não automaticamente duração do Último Ferimento do Sol; a sobreposição de -23 e -13 bilhões permanece como legado contraditório. O ano de Babsin é apenas uma opção para permitir contagem Luz. A primeira documentação da Tormenta é independente de formação do Spiritus e de ritual de Mogammet; data do ritual não derivada. T3 248877 significa contagem aritmética a partir da época, não que o templo necessariamente ainda vigore.
+
+## Revisão autoral — 03/12/2026
+O ano civil 1537 é o final do Terceiro Templo, não o presente da campanha nem a chegada dos jogadores. As alternativas anteriores ficam arquivadas e não vigentes. Reconstruir a escala universal por acontecimentos; a hipótese A não foi aprovada. O novo arquivo chronology/event-scale.v1.json fornece cenário experimental de intervalos, não cânone. Tormenta 537 continua presente; não há conversão civil homologada.
+
+## Decisões 07–08 — 03/12/2026
+Ciência orienta ordens de grandeza; o Bruxo tem intervalos próprios. Templos são exclusivamente intervalos entre filtros. O limite final do T3 é civil 1537, mas a identidade/natureza do filtro terminal permanece aberta; não se inventa um quarto filtro nem se iguala ao ritual de Mogammet. Escala B experimental de 14,1 bilhões até fim T3 substitui cenário anterior; consultar fontes e intervalos no JSON.
+
+## Correção autoral — 03/12/2026
+Os filtros são limitações impostas por Babsin, não necessariamente eventos de encerramento. O Filtro III não terminou; o Terceiro Templo foi rompido no ano civil 1537 e a Era da Tormenta no Corpus sucede-o, com guerras, pragas e criaturas do Vazio visíveis. O calendário civil continua. Não inventar Filtro IV; causa última é mistério. A regra de intervalos entre filtros descreve os Templos ordinários, com ruptura excepcional de T3. Não inferir sincronia com Tormenta 0 ou 537.

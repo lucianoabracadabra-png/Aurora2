@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import {FeedbackState} from './components/ui/FeedbackState';
+import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { initialCharacterData, createEmptyCharacterData } from './initialState';
 import { normalizeCharacterData } from './utils/normalizeCharacterData';
 import {
@@ -52,7 +53,7 @@ import { AttributeInput } from './components/AttributeInput';
 import { CustomSkillsSection } from './components/CustomSkillsSection';
 import { StatIntersectionBox } from './components/StatIntersectionBox';
 import { GmRosterBar } from './components/GmRosterBar';
-import { BattleTrackerEnvironment } from './components/BattleTrackerEnvironment';
+
 import { AuthModal } from './components/AuthModal';
 import { DeleteCharacterModal } from './components/DeleteCharacterModal';
 import { AuroraAssistant } from './components/AuroraAssistant';
@@ -101,6 +102,8 @@ const SHEET_MAJOR_BLOCKS = [
   'hab-especiais',
 ] as const;
 
+const BattleTrackerEnvironment=lazy(()=>import('./components/BattleTrackerEnvironment').then(m=>({default:m.BattleTrackerEnvironment})));
+
 export default function App() {
   const [isEditing, setIsEditing] = useState(false);
   const isEditingRef = useRef(isEditing);
@@ -128,7 +131,7 @@ export default function App() {
   });
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [authModalTab, setAuthModalTab] = useState<'player' | 'gm' | 'register' | 'change-password'>('player');
+  const [authModalTab, setAuthModalTab] = useState<'player' | 'gm' | 'register'>('player');
   const [characterToDelete, setCharacterToDelete] = useState<CampaignCharacter | null>(null);
   const [availableCharacters, setAvailableCharacters] = useState<CharacterSummary[]>([]);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
@@ -511,7 +514,7 @@ export default function App() {
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(async () => {
       try {
-        await StorageApi.saveCharacter(
+        const result=await StorageApi.saveCharacter(
           safeUser, 
           data, 
           activeChar?.color, 
@@ -519,6 +522,7 @@ export default function App() {
           authSession?.username,
           isGmView
         );
+        if(!result.success)throw new Error('Sincronização remota não confirmada; confira o cache local antes de sair.');
         lastSavedJsonRef.current = currentJson;
         setSaveStatus('saved');
         setSyncStatus('conectado');
@@ -1503,7 +1507,7 @@ export default function App() {
 
       {/* CONDITIONAL ENVIRONMENT RENDER */}
       {activeEnvironment === 'battleTracker' ? (
-        <BattleTrackerEnvironment
+        <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment
           characterName={data.identity.name}
           characterAvatar={data.identity.avatarUrl}
           isGmView={isGmView}
@@ -1515,7 +1519,7 @@ export default function App() {
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
           onOpenRollBucket={() => setIsRollBucketOpen(true)}
           rollsCount={rollBucketEntries.length}
-        />
+        /></Suspense>
       ) : (
         <main className="p-3 sm:p-5 max-w-lg mx-auto relative z-0 flex flex-col gap-6 pb-28">
           <AnimatedSection id="identidade" index={0}>

@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import {useDialogFocus} from '../../utils/useDialogFocus';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Trash2, AlertTriangle, X } from 'lucide-react';
 import { Button } from './Button';
@@ -28,6 +29,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   tone = 'danger',
 }) => {
   const { zIndex, isTopLayer } = useModalLayer(isOpen, 95);
+  const dialogRef=useRef<HTMLDivElement>(null);
+  const titleId=useId();
+  const messageId=useId();
+  useDialogFocus(isOpen,dialogRef,isTopLayer);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -56,8 +61,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           onClose();
         }
       }}
-      role="dialog"
-      aria-modal="true"
+      ref={dialogRef} tabIndex={-1} role="alertdialog"
+      aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId}
     >
       <div
         className={`cosmic-dialog-panel w-full max-w-sm rounded-2xl bg-[#0b0716]/95 border p-5 shadow-[0_0_40px_rgba(0,0,0,0.9)] flex flex-col gap-4 animate-in zoom-in-95 duration-150 ${
@@ -79,7 +84,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               {isDanger ? <Trash2 size={18} /> : <AlertTriangle size={18} />}
             </div>
             <div>
-              <h3 className="cosmic-dialog-title text-sm font-bold text-slate-100 leading-tight">{title}</h3>
+              <h3 id={titleId} className="cosmic-dialog-title text-sm font-bold text-slate-100 leading-tight">{title}</h3>
               {itemName && (
                 <p className="cosmic-dialog-subtitle text-[11px] font-semibold text-white/70 mt-0.5 truncate max-w-[220px]">
                   {itemName}
@@ -98,10 +103,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </button>
         </div>
 
-        <div className="cosmic-state text-xs text-slate-300 leading-relaxed">{message}</div>
+        <div id={messageId} className="cosmic-state text-xs text-slate-300 leading-relaxed">{message}</div>
 
         <div className="cosmic-divider flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-          <Button type="button" variant="ghost" theme={isDanger ? 'rose' : 'amber'} onClick={onClose}>{cancelLabel}</Button>
+          <Button data-dialog-initial-focus type="button" variant="ghost" theme={isDanger ? 'rose' : 'amber'} onClick={onClose}>{cancelLabel}</Button>
           <Button type="button" theme={isDanger ? 'rose' : 'amber'} onClick={() => { onConfirm(); onClose(); }} icon={isDanger ? <Trash2 size={16} /> : <AlertTriangle size={16} />}>{confirmLabel}</Button>
         </div>
       </div>

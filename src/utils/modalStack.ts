@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useState } from 'react';
+import { useCallback, useId, useLayoutEffect, useState } from 'react';
 
 interface ModalLayerEntry {
   id: string;
@@ -7,9 +7,16 @@ interface ModalLayerEntry {
 
 const modalStack: ModalLayerEntry[] = [];
 
+let previousBodyOverflow: string | null = null;
 function syncBodyOverflow() {
   if (typeof document === 'undefined') return;
-  document.body.style.overflow = modalStack.length > 0 ? 'hidden' : '';
+  if (modalStack.length > 0) {
+    if (previousBodyOverflow === null) previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  } else if (previousBodyOverflow !== null) {
+    document.body.style.overflow = previousBodyOverflow;
+    previousBodyOverflow = null;
+  }
 }
 
 export function pushModalLayer(id: string, minZIndex = 60): number {
@@ -54,9 +61,10 @@ export function useModalLayer(isOpen: boolean, minZIndex = 60) {
     };
   }, [isOpen, layerId, minZIndex]);
 
+  const isTopLayer = useCallback(() => isTopModalLayer(layerId), [layerId]);
   return {
     layerId,
     zIndex,
-    isTopLayer: () => isTopModalLayer(layerId),
+    isTopLayer,
   };
 }

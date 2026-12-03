@@ -735,3 +735,58 @@ test('Mereen ciclo 04: eras, aliases, ocupação e ruínas',()=>{assert.equal(ME
 
 import {MEREEN_CLOSURE_CHRONOLOGY,MEREEN_SETTLEMENT_TYPES,MEREEN_LOCATION_GAPS,MEREEN_CONTACT_NETWORK} from '../src/data/mereenCycle05';
 test('Mereen ciclo 05: fechamento documental sem inventar datas ou rotas',()=>{assert.equal(MEREEN_CLOSURE_CHRONOLOGY.lastDocumentedYear,537);assert.equal(MEREEN_SETTLEMENT_TYPES.length,17);assert.equal(MEREEN_LOCATION_GAPS.length,7);assert.equal(MEREEN_CONTACT_NETWORK.length,5);for(const g of MEREEN_LOCATION_GAPS){assert.ok(MEREEN_UNPLACED.includes(g.id as typeof MEREEN_UNPLACED[number]));assert.ok(atlasPlaces.some(p=>p.id===g.id))}for(const r of MEREEN_CONTACT_NETWORK)for(const id of r.placeIds)assert.ok(atlasPlaces.some(p=>p.id===id));});
+
+import { TORMENTA_CHRONOLOGY, WORLD_CALENDARS, convertCalendarYear } from '../src/data/worldChronology';
+test('Cronologia compartilhada: presente, chegada aproximada e calendário sem âncora civil inventada', () => {
+  assert.equal(TORMENTA_CHRONOLOGY.currentYear, 537);
+  assert.equal(TORMENTA_CHRONOLOGY.playerElapsedYears, 3);
+  assert.equal(TORMENTA_CHRONOLOGY.playerArrivalYearApprox, 534);
+  assert.equal(MEREEN_CLOSURE_CHRONOLOGY.currentYear, TORMENTA_CHRONOLOGY.currentYear);
+  assert.equal(MEREEN_CLOSURE_CHRONOLOGY.status, 'confirmado');
+  assert.equal(WORLD_CALENDARS.length, 5);
+  assert.equal(new Set(WORLD_CALENDARS.map(c => c.id)).size, 5);
+  assert.equal(convertCalendarYear(537, 537, 1537), 1537);
+  assert.equal(convertCalendarYear(0, 537, 1537), 1000);
+  assert.equal(convertCalendarYear(534, 537, 1537), 1534);
+  assert.equal(convertCalendarYear(1534, 1537, 537), 534);
+  assert.equal(convertCalendarYear(537, 534, 1537), 1540);
+  assert.throws(() => convertCalendarYear(0.5, 537, 1537), RangeError);
+  assert.throws(() => convertCalendarYear(Number.MAX_SAFE_INTEGER, 0, 1), RangeError);
+});
+
+import { MEREEN_LOCALITY_PROFILES, MEREEN_TRADE_ROUTES, MEREEN_POSITION_PROPOSALS } from '../src/data/mereenCycle06';
+import { WORLD_EVENT_SCALE, THIRD_TEMPLE_END_CIVIL_YEAR } from '../src/data/worldChronology';
+test('Ciclo 06: decisões, escala experimental, perfis e referências',()=>{
+  assert.equal(THIRD_TEMPLE_END_CIVIL_YEAR,1537);
+  assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='presente')?.scenarioYear,null);
+  assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='fim-t3')?.date,'Civil 1537');
+  assert.equal(new Set(WORLD_EVENT_SCALE.events.map(e=>e.id)).size,WORLD_EVENT_SCALE.events.length);
+  assert.equal(MEREEN_LOCALITY_PROFILES.length,50);
+  assert.equal(new Set(MEREEN_LOCALITY_PROFILES.map(p=>p.id)).size,50);
+  assert.ok(MEREEN_LOCALITY_PROFILES.every(p=>p.currentSize===null));
+  assert.equal(MEREEN_POSITION_PROPOSALS.length,7);
+  assert.deepEqual([...MEREEN_POSITION_PROPOSALS.map(p=>p.id)].sort(),[...MEREEN_UNPLACED].sort());
+  for(const p of MEREEN_POSITION_PROPOSALS){assert.ok(p.x>=0&&p.x<=1448&&p.y>=0&&p.y<=1086);assert.ok(!MEREEN_MAP_ANCHORS.some(a=>a.id===p.id))}
+  for(const r of MEREEN_TRADE_ROUTES){assert.ok(r.placeIds.length>=2);for(const id of r.placeIds)assert.ok(MEREEN_MAP_ANCHORS.some(a=>a.id===id))}
+  for(const p of MEREEN_LOCALITY_PROFILES)assert.ok(atlasPlaces.some(a=>a.id===p.id));
+});
+
+test('Conversão de anos extremos não perde precisão intermediária',()=>{assert.equal(convertCalendarYear(Number.MAX_SAFE_INTEGER,-1,-2),Number.MAX_SAFE_INTEGER-1);assert.equal(convertCalendarYear(Number.MAX_SAFE_INTEGER,-Number.MAX_SAFE_INTEGER,-Number.MAX_SAFE_INTEGER),Number.MAX_SAFE_INTEGER);});
+
+import { SETTLEMENT_TIERS,MEREEN_REGIONAL_ECONOMY,MEREEN_URBAN_ECONOMY,tierForPopulation } from '../src/data/mereenEconomy06';
+test('Ciclo 06: intervalos entre filtros e capacidade econômica sem preços',()=>{assert.equal(WORLD_EVENT_SCALE.templeIntervals.length,3);for(const t of WORLD_EVENT_SCALE.templeIntervals){const s=WORLD_EVENT_SCALE.events.find(e=>e.id===t.startEventId);const e=WORLD_EVENT_SCALE.events.find(e=>e.id===t.endEventId);assert.equal(s?.kind,'filtro');assert.ok(s?.scenarioYear!=null&&e?.scenarioYear!=null&&e.scenarioYear>s.scenarioYear)}assert.equal(SETTLEMENT_TIERS.length,7);for(const [n,t] of [[1,1],[199,1],[200,2],[999,2],[1000,3],[4999,3],[5000,4],[19999,4],[20000,5],[74999,5],[75000,6],[249999,6],[250000,7]])assert.equal(tierForPopulation(n),t);assert.equal(tierForPopulation(0),null);assert.equal(MEREEN_REGIONAL_ECONOMY.length,7);assert.equal(MEREEN_URBAN_ECONOMY.length,50);assert.equal(MEREEN_URBAN_ECONOMY.filter(p=>p.populationTier!==null).length,17);});
+
+import {MEREEN_TOPOGRAPHY,MEREEN_TRANSPORT_SEGMENTS,estimateTravel} from '../src/data/mereenTransport06';
+test('Topografia e transporte: propostas segregadas e estimativas condicionais',()=>{assert.equal(MEREEN_TOPOGRAPHY.viewBox[0],1448);assert.equal(MEREEN_TOPOGRAPHY.viewBox[1],1086);assert.equal(MEREEN_TOPOGRAPHY.circuits.length,12);const ids=new Set(MEREEN_TRANSPORT_SEGMENTS.map(s=>s.id));assert.equal(ids.size,MEREEN_TRANSPORT_SEGMENTS.length);for(const c of MEREEN_TOPOGRAPHY.circuits)for(const id of c.segmentIds)assert.ok(ids.has(id));for(const s of MEREEN_TRANSPORT_SEGMENTS){assert.ok(MEREEN_MAP_ANCHORS.some(p=>p.id===s.from)&&MEREEN_MAP_ANCHORS.some(p=>p.id===s.to));assert.equal(estimateTravel(s,0),null);const e=estimateTravel(s,1);if(s.legs.length){assert.ok(e&&e.minDays<=e.maxDays);for(const l of s.legs)for(const p of l.points)assert.ok(p[0]>=0&&p[0]<=1448&&p[1]>=0&&p[1]<=1086)}else assert.equal(e,null)}});
+
+import {priceQuote} from '../src/data/territorialPrice';
+import {mapDistanceKm,mapKmPerUnit} from '../src/data/atlasScale';
+test('Ruptura de T3, escala 1–7, pressão de preço aditiva e escala fixa',()=>{assert.equal(WORLD_EVENT_SCALE.templeIntervals.find(t=>t.id==='t3')?.endType,'ruptura');assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='presente')?.scenarioYear,null);assert.equal(MEREEN_URBAN_ECONOMY.find(p=>p.id==='mereen-as-mohan')?.populationTier,2);assert.equal(MEREEN_URBAN_ECONOMY.find(p=>p.id==='mereen-as-mohan')?.infrastructureTier,4);assert.equal(priceQuote(100,{region:5,city:3,structure:6})?.price,120);assert.equal(priceQuote(100,{region:1,city:1,structure:1})?.price,10);assert.equal(priceQuote(100,{region:7,city:7,structure:7})?.price,190);assert.equal(mapDistanceKm('mereen_arikaue',100),100);assert.equal(mapDistanceKm('world',100),2400);assert.equal(mapKmPerUnit('unregistered'),null)});
+
+import terrainV2 from '../src/data/mereenTerrainV2.json';
+test('Topografia V2: drenagem, bacias e sete classes',()=>{assert.equal(terrainV2.elevationBands.length,7);assert.equal(terrainV2.stats.landCells,terrainV2.stats.drainedCells);assert.equal(terrainV2.stats.unassignedCells,0);assert.equal(terrainV2.stats.nonDescendingFilledEdges,0);assert.equal(terrainV2.basins.length,terrainV2.stats.majorBasins);assert.ok(terrainV2.basins.every(b=>b.areaKm2===b.cells*terrainV2.gridStep**2));assert.ok(terrainV2.basins.reduce((n,b)=>n+b.cells,0)<=terrainV2.stats.landCells);});
+
+test('Pressão de preços: todas as combinações 1–7 e fronteiras populacionais',()=>{for(let r=1;r<=7;r++)for(let c=1;c<=7;c++)for(let s=1;s<=7;s++){const v=priceQuote(100,{region:r,city:c,structure:s} as Parameters<typeof priceQuote>[1]);assert.equal(v?.price,100+10*(r+c+s-12))}assert.equal(priceQuote(-1,{region:4,city:4,structure:4}),null);for(const t of SETTLEMENT_TIERS){assert.equal(tierForPopulation(t.min),t.tier);if(t.max!==null)assert.equal(tierForPopulation(t.max),t.tier)}assert.equal(MEREEN_URBAN_ECONOMY.filter(p=>p.populationTier!==p.infrastructureTier).length,7)});
+
+import {pushModalLayer,removeModalLayer,isTopModalLayer,getActiveModalLayerCount} from '../src/utils/modalStack';
+test('Estabilização: pilha de modais mantém prioridade e restaura estado',()=>{const a='audit-parent',b='audit-child';try{const first=pushModalLayer(a,80);const next=pushModalLayer(b,95);assert.ok(next>first);assert.equal(pushModalLayer(a,80),first);assert.equal(getActiveModalLayerCount(),2);assert.equal(isTopModalLayer(b),true);removeModalLayer(a);assert.equal(isTopModalLayer(b),true)}finally{removeModalLayer(a);removeModalLayer(b)}assert.equal(getActiveModalLayerCount(),0)});

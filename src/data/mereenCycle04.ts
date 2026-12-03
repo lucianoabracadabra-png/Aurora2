@@ -21,8 +21,8 @@ export const MEREEN_ERAS=[
   },
   {
     "id": "pos-tormenta",
-    "name": "Era da Reorganização",
-    "description": "Corpus fragmentado, abandono, escambo, sobrevivência e reocupação; instituições e rotas reconstruídas. Não confundir Corpus pós-evento com o plano Spiritus."
+    "name": "Reorganização (fase regional da Era da Tormenta)",
+    "description": "Corpus fragmentado sob a Era da Tormenta ainda vigente, guerras, pragas, aparições do Vazio, abandono, escambo, sobrevivência e reocupação; instituições e rotas reconstruídas. Não confundir Corpus pós-evento com o plano Spiritus."
   }
 ];
 export const MEREEN_APPROVED_RENAMES=[

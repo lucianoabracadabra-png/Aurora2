@@ -1,3 +1,6 @@
+import {useDialogFocus} from '../../utils/useDialogFocus';
+import {mapKmPerUnit} from '../../data/atlasScale';
+import {WorldChronologyPanel} from './WorldChronologyPanel';
 import {MereenRegionalMap,MereenMapLegend} from './MereenRegionalMap';
 import type {MereenOccupation} from '../../data/mereenCartography';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -43,24 +46,26 @@ function preloadAndDecodeAtlasImage(url: string): Promise<void> {
   const promise = new Promise<void>((resolve) => {
     const img = new Image();
     img.decoding = 'async';
-    const finalize = () => {
+    let settled=false;
+    const finish = (ok:boolean) => {
+      if(settled)return;
+      settled=true; clearTimeout(timeout); img.onload=null; img.onerror=null;
+      if(ok){
       FAILED_ATLAS_IMAGES.delete(url);
       DECODED_ATLAS_IMAGES.add(url);
+      }else{FAILED_ATLAS_IMAGES.add(url);}
       INFLIGHT_ATLAS_PRELOADS.delete(url);
       resolve();
     };
+    const timeout=setTimeout(()=>finish(false),15000);
     img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().then(finalize, () => { FAILED_ATLAS_IMAGES.add(url); INFLIGHT_ATLAS_PRELOADS.delete(url); resolve(); });
+        img.decode().then(()=>finish(true),()=>finish(false));
       } else {
-        finalize();
+        finish(true);
       }
     };
-    img.onerror = () => {
-      FAILED_ATLAS_IMAGES.add(url);
-      INFLIGHT_ATLAS_PRELOADS.delete(url);
-      resolve();
-    };
+    img.onerror = () => finish(false);
     img.src = url;
   });
 
@@ -94,15 +99,18 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const svgId = useId().replace(/:/g, '');
   const [zoneQuery, setZoneQuery] = useState<string>('');
   const [mapZoom, setMapZoom] = useState(1);
-  const [view,setView]=useState<'map'|'explore'|'article'>('map');
+  const [view,setView]=useState<'map'|'explore'|'article'|'chronology'>('map');
   const [placeId,setPlaceId]=useState<string|null>(null);
   const [showCircuit,setShowCircuit]=useState(false);
   const [showLanguages,setShowLanguages]=useState(false);
   const [showMacros,setShowMacros]=useState(true);
   const [showRegions,setShowRegions]=useState(true);
-  const [mereenMapMode,setMereenMapMode]=useState<'thematic'|'artistic'|'legacy'>('thematic');
+  const [mereenMapMode,setMereenMapMode]=useState<'thematic'|'artistic'|'legacy'|'topographic'>('thematic');
   const [mereenPlaces,setMereenPlaces]=useState(true);
   const [mereenNames,setMereenNames]=useState(true);
+  const [mereenTrade,setMereenTrade]=useState(false);
+  const [topoRelief,setTopoRelief]=useState(true),[topoHydro,setTopoHydro]=useState(true),[topoVegetation,setTopoVegetation]=useState(true),[topoTransport,setTopoTransport]=useState(true),[topoBasins,setTopoBasins]=useState(false);
+  const [mereenProposals,setMereenProposals]=useState(false);
   const [mereenOccupation,setMereenOccupation]=useState<'todos'|MereenOccupation>('todos');
   const isMereenRevision=activeDetailedMapId==='mereen_arikaue'&&mereenMapMode!=='legacy';
   const [fullMap,setFullMap]=useState(false);
@@ -129,6 +137,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const settleTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const { zIndex, isTopLayer } = useModalLayer(isOpen, 80);
+  const dialogRef=useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen,dialogRef,isTopLayer);
 
   const clearTransitionTimers = useCallback(() => {
     if (diveTimerRef.current !== null) {
@@ -366,7 +376,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog atlas-overlay"
       style={{ zIndex }}
-      role="dialog" aria-modal="true" aria-label="Atlas do Mundo Conhecido" data-cosmic-theme="amber"
+      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Atlas do Mundo Conhecido" data-cosmic-theme="amber"
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget && isTopLayer()) {
@@ -398,17 +408,18 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             type="button"
             onClick={onClose}
             className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
-            title="Fechar Atlas"
+            title="Fechar Atlas" aria-label="Fechar Atlas"
           >
             <X size={18} />
           </button>
         </div>
 
-        <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v!=='map')setFullMap(false);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':'Verbete'}</button>)}</nav>
+        <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article','chronology'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v!=='map')setFullMap(false);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':v==='chronology'?'Cronologia':'Verbete'}</button>)}</nav>
         {/* Body */}
         <div className="atlas-body p-3.5 sm:p-5 overflow-y-auto custom-scrollbar flex-1 flex flex-col gap-5">
           {/* Primary Viewport: Map First (left) + Structured Verbete (right) */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {view==='chronology'&&<WorldChronologyPanel/>}
+          <div className={view==='chronology'?'hidden':'grid grid-cols-1 xl:grid-cols-12 gap-4 items-start'}>
             {/* Left: Map Canvas FIRST, then Controls Toolbar below */}
             <div className={`atlas-map-shell flex flex-col gap-3 ${fullMap?'xl:col-span-12':'xl:col-span-8'} ${view!=='map'?'atlas-mobile-hidden':''}`}>
               {/* 1. Interactive Map Canvas — Skeleton Geometry Locked Across Loads */}
@@ -438,7 +449,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 {/* In-Frame Cartographic Shimmer Skeleton (preserves full stage dimensions while decoding) */}
                 {(!isMereenRevision && !isCurrentImageDecoded && !FAILED_ATLAS_IMAGES.has(currentStageImageUrl) && cameraPhase !== 'diving') && (
                   <div
-                    aria-hidden="true"
+                    role="status" aria-live="polite"
                     className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#0c0913] flex items-center justify-center"
                   >
                     <div
@@ -457,12 +468,12 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     />
                     <div className="relative flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-400/25 bg-black/75 text-amber-200/85 text-xs font-semibold shadow-lg">
                       <Compass size={15} className="text-amber-300 animate-spin" />
-                      <span role="status">Carregando cartografia...</span>
+                      <span>Carregando cartografia...</span>
                     </div>
                   </div>
                 )}
 
-                {!isMereenRevision&&FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p>Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
+                {!isMereenRevision&&FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p role="alert">Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
                 {/* Scrollable Zoom Viewport */}
                 <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))pointerUp(e)}} onScroll={e=>{const v=e.currentTarget;if(v.clientWidth)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})}} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
                   {activeDetailedMap ? (
@@ -493,7 +504,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                             : undefined,
                       }}
                     >
-                      {isMereenRevision?<MereenRegionalMap artistic={mereenMapMode==='artistic'} zoom={mapZoom} showRegions={showRegions} showPlaces={mereenPlaces} showNames={mereenNames} occupation={mereenOccupation} onPlace={id=>{setActiveZoneId('3');selectPlace(id)}} onAri={()=>selectArticle('4')}/>:<>
+                      {isMereenRevision?<MereenRegionalMap showBasins={topoBasins} topographic={mereenMapMode==='topographic'} showRelief={topoRelief} showHydro={topoHydro} showVegetation={topoVegetation} showTransport={topoTransport} showTrade={mereenTrade} showProposals={mereenProposals} artistic={mereenMapMode==='artistic'} zoom={mapZoom} showRegions={showRegions} showPlaces={mereenPlaces} showNames={mereenNames} occupation={mereenOccupation} onPlace={id=>{setActiveZoneId('3');selectPlace(id)}} onAri={()=>selectArticle('4')}/>:<>
                       <img
                         src={activeDetailedMap.imageUrl}
                         alt={activeDetailedMap.title}
@@ -1132,8 +1143,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                   </div>
                 )}
 
-                <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button></div>
-                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenMapMode==='thematic'} onClick={()=>setMereenMapMode('thematic')}>Territorial V2</button><button type="button" aria-pressed={mereenMapMode==='artistic'} onClick={()=>setMereenMapMode('artistic')}>Carta artística</button><button type="button" aria-pressed={mereenMapMode==='legacy'} onClick={()=>setMereenMapMode('legacy')}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras editoriais em contornos preservados. Ocupação aprovada como base; limites indicativos. Ari-Ka-Uè preservada. A carta artística é vetorial, sem relevo novo presumido.</p><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div><MereenMapLegend/><p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
+                <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button><span className="atlas-meta">{mapKmPerUnit(activeDetailedMapId||'world')===null?'Escala ainda não registrada':`${mapKmPerUnit(activeDetailedMapId||'world')} km/unidade nativa · registro editorial`}</span></div>
+                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenMapMode==='thematic'} onClick={()=>setMereenMapMode('thematic')}>Territorial V2</button><button type="button" aria-pressed={mereenMapMode==='artistic'} onClick={()=>setMereenMapMode('artistic')}>Carta artística</button><button type="button" aria-pressed={mereenMapMode==='topographic'} onClick={()=>setMereenMapMode('topographic')}>Topografia V2</button><button type="button" aria-pressed={mereenMapMode==='legacy'} onClick={()=>setMereenMapMode('legacy')}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras editoriais em contornos preservados. Ocupação aprovada como base; limites indicativos. Ari-Ka-Uè preservada. A carta artística mantém sua base vetorial; a topografia V2 é uma camada experimental separada.</p><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label><input type="checkbox" checked={mereenTrade} onChange={e=>setMereenTrade(e.target.checked)}/> Circuitos propostos</label><label><input type="checkbox" checked={mereenProposals} onChange={e=>setMereenProposals(e.target.checked)}/> Posições em consulta</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div>{mereenMapMode==='topographic'&&<><div className="atlas-layer-panel"><label><input type="checkbox" checked={topoRelief} onChange={e=>setTopoRelief(e.target.checked)}/> Relevo</label><label><input type="checkbox" checked={topoHydro} onChange={e=>setTopoHydro(e.target.checked)}/> Hidrografia</label><label><input type="checkbox" checked={topoBasins} onChange={e=>setTopoBasins(e.target.checked)}/> Bacias</label><label><input type="checkbox" checked={topoVegetation} onChange={e=>setTopoVegetation(e.target.checked)}/> Vegetação</label><label><input type="checkbox" checked={topoTransport} onChange={e=>setTopoTransport(e.target.checked)}/> Transporte</label></div><p className="atlas-meta">Topografia editorial: elevação física modelada, biomas e bacias calculadas; sem altimetria medida. Estrada marrom, trilha pontilhada, travessia azul, porto quadrado. Contornos originais preservados.</p><div className="atlas-layer-panel" aria-label="Legenda topográfica"><span>Relevo 1–7: 0–99, 100–299, 300–599, 600–999, 1.000–1.799, 1.800–2.999, 3.000+ m modelados</span><span>Azul escuro: drenagem hipotética</span><span>Vegetação: tundra cinza, árido ocre, floresta verde, estepe oliva, bosque verde claro, campos bege, alpino claro e litoral amarelo</span></div></>}<MereenMapLegend/>{mereenTrade&&<p className="atlas-meta">Linhas tracejadas: ligações econômicas esquemáticas, não estradas ou navegação comprovada. Azul marítimo · laranja terrestre · violeta misto.</p>}{mereenProposals&&<p className="atlas-meta">? indica posição experimental, não incorporada às 43 âncoras de base.</p>}<p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
                 <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas e familiaridade',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes; posições V1 de Mereen são propostas, não coordenadas homologadas. A arte original conserva suas legendas impressas.</p></details>
                 {/* Live Search Results */}
                 {!activeDetailedMap && matchingZones.length > 0 && (

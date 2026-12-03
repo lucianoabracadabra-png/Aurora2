@@ -74,3 +74,19 @@
 .cosmic-overlay .cosmic-dialog-header .cosmic-dialog-title{font-size:var(--cosmic-title)}
 .cosmic-segmented{min-width:0}
 .cosmic-state-error,.cosmic-state-success{line-height:1.5}
+
+/* Stabilization: responsive shared surfaces, safe areas and explicit feedback. */
+.cosmic-overlay{overscroll-behavior:contain}.cosmic-overlay:not(.atlas-overlay){padding-bottom:max(1rem,env(safe-area-inset-bottom));padding-top:max(1rem,env(safe-area-inset-top))}
+.cosmic-dialog-body{overscroll-behavior:contain;min-width:0}
+.cosmic-dialog-footer{flex-wrap:wrap}.cosmic-dialog-footer>*{min-width:0}
+.cosmic-overlay[tabindex="-1"]:focus{outline:none}
+.cosmic-bottom-nav{bottom:max(1rem,env(safe-area-inset-bottom));max-width:calc(100vw - 16px)}
+.cosmic-menu-drawer{max-height:calc(100dvh - 108px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cosmic-feedback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 16px;text-align:center;min-height:120px;color:var(--cosmic-muted);line-height:1.5;font-size:var(--cosmic-body)}
+.cosmic-feedback strong{color:var(--cosmic-ink);font-size:15px}.cosmic-feedback-error{color:#fda4af}
+.cosmic-skeleton{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--cosmic-control),var(--cosmic-hover),var(--cosmic-control));background-size:200% 100%;animation:cosmic-skeleton-shift 1.5s ease-in-out infinite}
+@keyframes cosmic-skeleton-shift{to{background-position:-200% 0}}
+@media(max-width:639px){.cosmic-overlay:not(.atlas-overlay)>.cosmic-dialog-panel{max-height:calc(100dvh - 2rem - env(safe-area-inset-bottom));min-width:0}.cosmic-dialog-title{white-space:normal}.cosmic-dialog-footer{gap:8px}.cosmic-bottom-nav{bottom:max(1rem,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.cosmic-skeleton{animation:none}.cosmic-dialog-body{scroll-behavior:auto!important}.cosmic-menu-drawer{animation:none!important}}
+
+.cosmic-sync-alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:var(--cosmic-radius-inset);border:1px solid #fb71854d;background:#fb718511;color:#fecdd3;line-height:1.5}.cosmic-sync-alert button{min-height:44px;border:1px solid #fb71854d;border-radius:var(--cosmic-radius-control);padding:6px 10px;color:#ffe4e6}

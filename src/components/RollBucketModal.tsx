@@ -1,3 +1,4 @@
+import {FeedbackState} from './ui/FeedbackState';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Dices, Crown, Zap, SlidersHorizontal, Check } from 'lucide-react';
 import { Modal } from './ui/Modal';
@@ -285,10 +286,7 @@ export const RollBucketModal: React.FC<RollBucketModalProps> = ({
 
         {/* Lista simples de rolagens */}
         {filteredRolls.length === 0 ? (
-          <div className="py-10 px-4 text-center flex flex-col items-center justify-center gap-2 text-white/45">
-            <Dices size={28} className="text-amber-400/40" />
-            <p className="cosmic-state text-xs font-medium text-white/65">Nenhuma rolagem para as fichas selecionadas.</p>
-          </div>
+          <FeedbackState kind="empty" title="Nenhuma rolagem" detail="Não há rolagens para as fichas selecionadas."/>
         ) : (
           <div className="divide-y divide-white/10">
             {filteredRolls.map((entry) => {

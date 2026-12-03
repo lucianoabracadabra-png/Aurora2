@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import {createPortal} from 'react-dom';
+import {useModalLayer} from '../utils/modalStack';
+import {useDialogFocus} from '../utils/useDialogFocus';
+import React, { useRef, useState } from 'react';
 import { 
   User, 
   Crown, 
@@ -54,27 +57,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [tab, setTab] = useState<'player' | 'gm' | 'register'>(defaultTab);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [internalList, setInternalList] = useState<CharacterSummary[]>(availableCharacters);
+  const dialogRef=useRef<HTMLDivElement>(null);
+  const modalOpen=isOpen&&!isInitialScreen;
+  const {zIndex,isTopLayer}=useModalLayer(modalOpen,80);
+  useDialogFocus(modalOpen,dialogRef,isTopLayer);
+  React.useEffect(()=>{if(!modalOpen)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape'&&isTopLayer()){e.stopPropagation();onClose?.()}};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[modalOpen,isTopLayer,onClose]);
 
   React.useEffect(() => {
+    if(!isOpen)return;
+    let active=true;
     if (availableCharacters.length > 0) {
       setInternalList(availableCharacters);
     } else {
       StorageApi.getCharactersList().then((list) => {
-        if (list && list.length > 0) setInternalList(list);
-      });
+        if (active && list && list.length > 0) setInternalList(list);
+      }).catch(()=>{});
     }
-  }, [availableCharacters]);
+    return()=>{active=false};
+  }, [availableCharacters,isOpen]);
 
   // Player login state
   const [playerUsername, setPlayerUsername] = useState('');
-  const [playerPassword, setPlayerPassword] = useState('123123123');
+  const [playerPassword, setPlayerPassword] = useState('');
 
   // GM login state
   const [gmPassword, setGmPassword] = useState('');
 
   // Register state
   const [regUsername, setRegUsername] = useState('');
-  const [regPassword, setRegPassword] = useState('123123123');
+  const [regPassword, setRegPassword] = useState('');
   const [regName, setRegName] = useState('');
   const [regArchetype, setRegArchetype] = useState('');
   const [regFocusDist, setRegFocusDist] = useState<FocusDistributionType>('padrao');
@@ -85,7 +96,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [changeUser, setChangeUser] = useState(
     currentSession?.username && currentSession.username !== 'gamemaster' ? currentSession.username : ''
   );
-  const [changeOldPass, setChangeOldPass] = useState('123123123');
+  const [changeOldPass, setChangeOldPass] = useState('');
   const [changeNewPass, setChangeNewPass] = useState('');
   const [changeConfirmPass, setChangeConfirmPass] = useState('');
   const [changeIsGm, setChangeIsGm] = useState(currentSession?.role === 'gamemaster');
@@ -93,6 +104,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  React.useEffect(()=>{if(isOpen){setTab(defaultTab);setError(null)}else{setPlayerPassword('');setGmPassword('');setRegPassword('');setChangeOldPass('');setChangeNewPass('');setChangeConfirmPass('')}},[isOpen,defaultTab]);
 
   if (!isOpen) return null;
 
@@ -223,7 +235,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   // Preencher rápido com o login e senha padrão
   const selectQuickUser = (u: string) => {
     setPlayerUsername(u);
-    setPlayerPassword('123123123');
+    setPlayerPassword('');
     setError(null);
   };
 
@@ -542,7 +554,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <input
               type="password"
               required
-              placeholder="123123123"
+              placeholder="Digite a senha"
               value={playerPassword}
               onChange={(e) => setPlayerPassword(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-violet-400 rounded-xl text-white text-xs outline-none transition-colors"
@@ -635,7 +647,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <input
                 type="password"
                 required
-                placeholder="123123123"
+                placeholder="Digite a senha"
                 value={regPassword}
                 onChange={(e) => setRegPassword(e.target.value)}
                 className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-cyan-400 rounded-xl text-white text-xs outline-none transition-colors"
@@ -834,14 +846,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     return cardContent;
   }
 
-  return (
+  return typeof document === "undefined" ? null : createPortal(
     <div
-      role="dialog"
-      aria-modal="true"
+      ref={dialogRef} tabIndex={-1} role="dialog"
+      aria-modal="true" aria-label="Autenticação e conta" style={{zIndex}}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
-      onClick={onClose}
+      onClick={e=>{e.stopPropagation();if(e.target===e.currentTarget&&isTopLayer())onClose?.()}}
     >
       {cardContent}
-    </div>
+    </div>,document.body
   );
 };

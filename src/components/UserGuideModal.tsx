@@ -1,3 +1,4 @@
+import {FeedbackState} from './ui/FeedbackState';
 import React, { useState, useMemo } from 'react';
 import { 
   HelpCircle, 
@@ -819,10 +820,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                   </div>
                 ))
               ) : (
-                <div className="py-12 text-center text-white/40 flex flex-col items-center gap-2">
-                  <BookOpen size={28} className="text-white/20" />
-                  <p className="cosmic-state text-xs">Nenhum item encontrado para "{searchTerm}".</p>
-                </div>
+                <FeedbackState kind="empty" title="Nenhum resultado" detail={`Não encontramos itens para "${searchTerm}".`} onRetry={()=>setSearchTerm('')} retryLabel="Limpar busca"/>
               )}
             </div>
           </>
