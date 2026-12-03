@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "status": "working-foundation",
+  "authorDecisions": [
+    "Garças do Passado Infinito equivalem cosmologicamente ao Big Bang; criação em paralelo com evolução física (elementos, galáxias, planetas, continentes).",
+    "Último Ferimento do Sol é evento paralelo próximo do último filtro, em que energia de Babsin escapa; não uma era autônoma.",
+    "Filtro é evento; Templo é marcação de tempo.",
+    "Primeira geração cria Ânima; segunda usa Ânima, algumas criaturas criam Fluxo; terceira não possui essas capacidades naturais. A distinção entre ausência de acesso direto e ausência de Ânima é interpretação editorial coerente com regras existentes.",
+    "Universo e sociedade possuem datações universais distintas. Humanos comuns não conhecem datas dos Templos.",
+    "Calendário da Tormenta conta desde a primeira documentação por alguém externo; contagens anteriores persistem, sobretudo em planos exóticos como Spiritus e Animus (grafia do autor).",
+    "Ano 537 da Tormenta é o atual; jogadores estão há três anos na Tormenta. Não é duração do fenômeno nem tempo desde o ritual.",
+    "Passagem do tempo igual entre planos.",
+    "Ritual de Mogammet abre uma rachadura, não a primeira nem a única; já existiam outras.",
+    "Cada criação de filtro envolve um pecado de criação contrária ao Fluxo, destino ou vontade de Babsin."
+  ],
+  "calendars": [
+    {
+      "id": "universal",
+      "name": "Datação universal do universo",
+      "epoch": "Garças / manifestação equivalente ao Big Bang",
+      "epochStatus": "proposta de operacionalização",
+      "audience": "referência cosmológica/editorial; não conhecida por sociedade comum"
+    },
+    {
+      "id": "civil",
+      "name": "Datação universal da sociedade",
+      "epoch": "T3 247340 (fonte antiga)",
+      "epochStatus": "legado, ratificação pendente",
+      "candidateEndYear": 1537,
+      "candidateStatus": "preferência autoral aproximada; âncora exata pendente"
+    },
+    {
+      "id": "tormenta",
+      "name": "Calendário da Tormenta",
+      "epoch": "primeira documentação por pessoa externa à Tormenta",
+      "epochStatus": "confirmado",
+      "currentYear": 537,
+      "playerElapsedYears": 3,
+      "playerArrivalYearApprox": 534,
+      "playerArrivalStatus": "derivado se a contagem contínua usar anos completos; data intra-anual aberta"
+    },
+    {
+      "id": "luz",
+      "name": "Anos da Luz",
+      "epoch": "despertar da consciência de Babsin e organização da energia caótica",
+      "epochStatus": "conceito autoral; início numérico pendente"
+    },
+    {
+      "id": "lagrima",
+      "name": "Anos de Lágrima",
+      "epoch": "choro da Lua",
+      "epochStatus": "conceito sugerido pelo autor; episódio específico e data pendentes"
+    }
+  ],
+  "timeRate": {
+    "corpusToSpiritus": 1,
+    "otherPlanes": "passagem igual; não inferir sincronia de calendários por isso"
+  },
+  "open": [
+    "Idade universal e solução da sobreposição de -23/-13 bilhões",
+    "Âncora do ano civil 1537: final do T3, presente civil ou outra referência",
+    "Identidade/data do primeiro documentador externo",
+    "Relação entre ritual de Mogammet e chegada dos jogadores",
+    "Data e duração do Último Ferimento do Sol; esclarecer a lacuna antiga",
+    "Qual pecado motivou cada filtro e seus agentes",
+    "Data do choro da Lua; distinguir da lenda de Lunasa e de Rio das Lágrimas",
+    "Cronologia da criação de Fluxo e capacidades das gerações"
+  ],
+  "sources": {
+    "timeline": "https://app.notion.com/p/1417e1da63254710bdbbe7a530e35091",
+    "chronology": "https://app.notion.com/p/c85507d6b87944be8850c9a92ffea3d8",
+    "cosmogene": "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0",
+    "contos": "https://app.notion.com/p/c0463396123c4786b19a6d43224f4d87",
+    "sheets": "https://docs.google.com/spreadsheets/d/10yDfBmSjoJd9IEeSW0CCtGKvo0s_af8StbChxtF3V2M/edit"
+  }
+}
