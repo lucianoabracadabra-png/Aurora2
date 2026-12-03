@@ -48,3 +48,14 @@ Data editorial: 03/12/2026. Base: PR #5 integrado em main (3a1cc44). Branch atla
 
 ## Verificação pós-commit
 Inspeção automatizada dos dados recuperados da branch: 50 IDs únicos; 17 núcleos ativos/reocupados cobertos pelos 12 circuitos; todos os nós das rotas existentes na cartografia; sete propostas distintas, dentro do viewBox e fora das âncoras aprovadas; 20 eventos com eras válidas; presente da campanha sem ano universal; 1537 confirmado apenas para fim do T3. Presença da aba e dos filtros conferida estaticamente. Nova tentativa de acesso Git remoto retornou falha DNS; não executados lint, build, suíte integral nem inspeção visual. A escala de 13,7 bilhões é um cenário editorial deliberado; não deriva de calibração científica nem constitui decisão autoral.
+
+## Terceira entrega — decisões 07–12
+- 07 B — Evolução científica como referência, com intervalos próprios para o Bruxo.
+- 08 A — Templos são exclusivamente intervalos entre filtros.
+- 09 B — Tamanho urbano em escala 1–5 vinculada a população e infraestrutura.
+- 10 B — Estradas, portos, caminhos secundários, riscos e tempos de viagem.
+- 11 B — Preparar atributos econômicos regionais e urbanos, sem calculadora nesta fase.
+- 12 B — Mapa topográfico com relevo, hidrografia, vegetação e circulação.
+- Escala B substitui o cenário anterior de 13,7 bilhões; 14,1 bilhões até fim T3 é hipótese de trabalho. Referências científicas e adaptação registradas em event-scale.v1.json. Templos [filtro inicial, filtro final); identidade do filtro terminal T3 aberta.
+- Escala urbana 1–5: faixas 1–199, 200–999, 1.000–4.999, 5.000–19.999, 20.000+ e infraestrutura correspondente. 17 tiers propostos; 33 registros sem tier atual. Códigos históricos e currentSize homologado permanecem intactos.
+- Cinco atributos de capacidade econômica 1–5 (produção, mercado, conectividade, resiliência, capital), sete regiões e 17 centros com propostas; demais registros desconhecidos. Nenhuma fórmula econômica/PA ou preço alterado.

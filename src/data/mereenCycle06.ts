@@ -8,7 +8,13 @@ export const MEREEN_CYCLE06_DECISIONS = [
   "Separar tamanho, função, ocupação e categoria administrativa das localidades.",
   "Reconstruir criativamente as redes comerciais de Mereen.",
   "Propor posições fundamentadas das sete lacunas para aprovação, sem homologá-las.",
-  "Implementar linha do tempo interativa com filtros, eras e conversão de calendários."
+  "Implementar linha do tempo interativa com filtros, eras e conversão de calendários.",
+"07 B — Evolução científica como referência, com intervalos próprios para o Bruxo.",
+"08 A — Templos são exclusivamente intervalos entre filtros.",
+"09 B — Tamanho urbano em escala 1–5 vinculada a população e infraestrutura.",
+"10 B — Estradas, portos, caminhos secundários, riscos e tempos de viagem.",
+"11 B — Preparar atributos econômicos regionais e urbanos, sem calculadora nesta fase.",
+"12 B — Mapa topográfico com relevo, hidrografia, vegetação e circulação."
 ] as const;
 export const MEREEN_TRADE_ROUTES = [
   {

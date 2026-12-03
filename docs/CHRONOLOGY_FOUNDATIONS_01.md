@@ -67,3 +67,6 @@ O intervalo entre o antigo limite T2 e T3 é um problema de periodização, não
 
 ## Revisão autoral — 03/12/2026
 O ano civil 1537 é o final do Terceiro Templo, não o presente da campanha nem a chegada dos jogadores. As alternativas anteriores ficam arquivadas e não vigentes. Reconstruir a escala universal por acontecimentos; a hipótese A não foi aprovada. O novo arquivo chronology/event-scale.v1.json fornece cenário experimental de intervalos, não cânone. Tormenta 537 continua presente; não há conversão civil homologada.
+
+## Decisões 07–08 — 03/12/2026
+Ciência orienta ordens de grandeza; o Bruxo tem intervalos próprios. Templos são exclusivamente intervalos entre filtros. O limite final do T3 é civil 1537, mas a identidade/natureza do filtro terminal permanece aberta; não se inventa um quarto filtro nem se iguala ao ritual de Mogammet. Escala B experimental de 14,1 bilhões até fim T3 substitui cenário anterior; consultar fontes e intervalos no JSON.

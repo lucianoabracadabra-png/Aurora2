@@ -1,6 +1,6 @@
 {
   "status": "cenario-editorial-nao-homologado",
-  "note": "Escala experimental reconstruída por eventos, em anos decorridos desde Garças. 13,7 bilhões é resultado de intervalos escolhidos para simulação narrativa, não idade aprovada ou medição científica. Posições nulas não têm âncora universal; ordem de exibição não prova simultaneidade ou relação causal.",
+  "note": "Cenário B: evolução científica inspira ordens de grandeza, mas os intervalos do Bruxo são próprios. 14,1 bilhões até o fim simulado de T3, não idade homologada nem presente universal. A escala não sincroniza a campanha. Templos são intervalos entre filtros; a identidade do filtro terminal de T3 é desconhecida. Ordem de exibição não prova causalidade.",
   "eras": [
     {
       "id": "primordial",
@@ -48,7 +48,7 @@
       "era": "primordial",
       "kind": "cosmologia",
       "date": "Anos da Luz 0",
-      "scenarioYear": 200000000,
+      "scenarioYear": 180000000,
       "description": "Organização da energia caótica e consciência. Idade universal apenas cenário.",
       "status": "sequencia-documental-ou-proposta"
     },
@@ -58,7 +58,7 @@
       "era": "primordial",
       "kind": "cosmologia",
       "date": "Sem data",
-      "scenarioYear": 1000000000,
+      "scenarioYear": 750000000,
       "description": "Organização da matéria e ciclos; intervalo ilustrativo, não ordem química literal.",
       "status": "sequencia-documental-ou-proposta"
     },
@@ -68,7 +68,7 @@
       "era": "primordial",
       "kind": "ruptura",
       "date": "Sem data",
-      "scenarioYear": 8500000000,
+      "scenarioYear": 8700000000,
       "description": "Marco anterior aos conflitos do Primeiro Templo; causalidade e distância temporal abertas.",
       "status": "sequencia-documental-ou-proposta"
     },
@@ -78,8 +78,8 @@
       "era": "t1",
       "kind": "filtro",
       "date": "Sem data",
-      "scenarioYear": 9100000000,
-      "description": "Primeira geração produz Ânima; conexão temporal com o Primeiro Templo em estudo.",
+      "scenarioYear": 9200000000,
+      "description": "Primeira geração produz Ânima; abre T1.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -88,8 +88,8 @@
       "era": "t1",
       "kind": "era",
       "date": "Sem data",
-      "scenarioYear": 9100000000,
-      "description": "Formação planetária e da Terra como paralelo cosmológico; guerras elementares.",
+      "scenarioYear": 9200000000,
+      "description": "Intervalo [Filtro I, Filtro II): formação planetária e guerras elementares.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -98,8 +98,8 @@
       "era": "t2",
       "kind": "filtro",
       "date": "Sem data",
-      "scenarioYear": 10300000000,
-      "description": "Geração que usa Ânima; algumas criaturas criam Fluxo.",
+      "scenarioYear": 10050000000,
+      "description": "Geração usa Ânima, algumas criaturas criam Fluxo; encerra T1 e abre T2.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -108,8 +108,8 @@
       "era": "t2",
       "kind": "era",
       "date": "Sem data",
-      "scenarioYear": 10300000000,
-      "description": "Diversificação da vida, Jardim, povoamento Iakaré e guardiões; duração proposta.",
+      "scenarioYear": 10050000000,
+      "description": "Intervalo [Filtro II, Filtro III): diversificação da vida, Jardim, povoamento Iakaré e guardiões.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -128,7 +128,7 @@
       "era": "t2",
       "kind": "ruptura",
       "date": "Sem data",
-      "scenarioYear": 13699600000,
+      "scenarioYear": 14099550000,
       "description": "Expulsões e multiplicação de caminhos do Spiritus; sequência interna preservada.",
       "status": "sequencia-documental-ou-proposta"
     },
@@ -138,8 +138,8 @@
       "era": "transicao",
       "kind": "ruptura",
       "date": "Próximo do último filtro",
-      "scenarioYear": 13699700000,
-      "description": "Escape de energia de Babsin; paralelo ao filtro, não era independente.",
+      "scenarioYear": 14099690000,
+      "description": "Escape de energia de Babsin em evento paralelo próximo ao Filtro III; distância de 10 mil anos apenas experimental.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -148,8 +148,8 @@
       "era": "transicao",
       "kind": "filtro",
       "date": "Sem data",
-      "scenarioYear": 13699700000,
-      "description": "Terceira geração sem as capacidades naturais das anteriores.",
+      "scenarioYear": 14099700000,
+      "description": "Terceira geração sem capacidades naturais anteriores; encerra T2 e abre T3.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -158,8 +158,8 @@
       "era": "t3",
       "kind": "era",
       "date": "Sem data universal",
-      "scenarioYear": 13699700000,
-      "description": "Sociedades humanas e magia velada; início ilustrativo.",
+      "scenarioYear": 14099700000,
+      "description": "Intervalo entre Filtro III e o limite terminal de T3; identidade do filtro terminal em aberto.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -168,7 +168,7 @@
       "era": "t3",
       "kind": "sociedade",
       "date": "Sem data homologada",
-      "scenarioYear": 13699985000,
+      "scenarioYear": 14099986000,
       "description": "Marcos antigos preservados como legado; redistribuição numérica experimental.",
       "status": "sequencia-documental-ou-proposta"
     },
@@ -178,8 +178,8 @@
       "era": "t3",
       "kind": "sociedade",
       "date": "Civil 0",
-      "scenarioYear": 13699998463,
-      "description": "Posição no eixo universal apenas simulada a partir do final proposto de T3.",
+      "scenarioYear": 14099998463,
+      "description": "Âncora civil experimental, assumindo anos de mesma duração; antigo T3 247340 preservado como legado, não ratificado.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -188,8 +188,8 @@
       "era": "t3",
       "kind": "era",
       "date": "Civil 1537",
-      "scenarioYear": 13700000000,
-      "description": "Ano civil confirmado pelo autor; data universal experimental, não data da campanha.",
+      "scenarioYear": 14100000000,
+      "description": "Ano civil 1537 confirmado. Pela regra dos Templos, é um limite de filtro; não estabelece identidade, causa, número ou relação com o ritual.",
       "status": "referencia-confirmada"
     },
     {
@@ -231,6 +231,58 @@
       "scenarioYear": null,
       "description": "Ano atual confirmado; relação com 1537 civil não estabelecida.",
       "status": "referencia-confirmada"
+    }
+  ],
+  "scientificReferences": [
+    {
+      "title": "NASA — What Were the First Stars Like?",
+      "url": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-were-the-first-stars-like/",
+      "reference": "Primeiras estrelas possivelmente a partir de 100 milhões de anos após Big Bang.",
+      "adaptation": "Babsin em U 180 milhões como analogia narrativa, não identidade física."
+    },
+    {
+      "title": "NASA — Solar System: Facts",
+      "url": "https://science.nasa.gov/solar-system/solar-system-facts/",
+      "reference": "Sistema Solar formado há cerca de 4,6 bilhões de anos.",
+      "adaptation": "Filtro I em U 9,2 bilhões; intervalo próprio até Filtro II de 850 milhões."
+    },
+    {
+      "title": "NASA — What is the Universe?",
+      "url": "https://science.nasa.gov/exoplanets/what-is-the-universe/",
+      "reference": "Vida terrestre possivelmente há 3,8 bilhões de anos.",
+      "adaptation": "Filtro II em U 10,05 bilhões; diversificação e sociedades não equivalem a eventos terrestres."
+    },
+    {
+      "title": "Smithsonian — Homo sapiens",
+      "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens",
+      "reference": "Homo sapiens há cerca de 300 mil anos.",
+      "adaptation": "Filtro III inicia intervalo experimental de 300 mil anos até o fim de T3."
+    },
+    {
+      "title": "Smithsonian — Humans Change the World",
+      "url": "https://humanorigins.si.edu/human-characteristics/humans-change-world",
+      "reference": "Produção de alimentos nos últimos 12 mil anos.",
+      "adaptation": "Agricultura do Bruxo 14 mil anos antes do final simulado de T3."
+    }
+  ],
+  "templeIntervals": [
+    {
+      "id": "t1",
+      "startEventId": "filtro-1",
+      "endEventId": "filtro-2",
+      "endFilterStatus": "identificado"
+    },
+    {
+      "id": "t2",
+      "startEventId": "filtro-2",
+      "endEventId": "filtro-3",
+      "endFilterStatus": "identificado"
+    },
+    {
+      "id": "t3",
+      "startEventId": "filtro-3",
+      "endEventId": "fim-t3",
+      "endFilterStatus": "limite confirmado civil 1537; identidade e natureza do filtro terminal em aberto"
     }
   ]
 }

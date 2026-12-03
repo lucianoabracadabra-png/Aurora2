@@ -772,3 +772,6 @@ test('Ciclo 06: decisões, escala experimental, perfis e referências',()=>{
 });
 
 test('Conversão de anos extremos não perde precisão intermediária',()=>{assert.equal(convertCalendarYear(Number.MAX_SAFE_INTEGER,-1,-2),Number.MAX_SAFE_INTEGER-1);assert.equal(convertCalendarYear(Number.MAX_SAFE_INTEGER,-Number.MAX_SAFE_INTEGER,-Number.MAX_SAFE_INTEGER),Number.MAX_SAFE_INTEGER);});
+
+import { SETTLEMENT_TIERS,MEREEN_REGIONAL_ECONOMY,MEREEN_URBAN_ECONOMY,tierForPopulation } from '../src/data/mereenEconomy06';
+test('Ciclo 06: intervalos entre filtros e capacidade econômica sem preços',()=>{assert.equal(WORLD_EVENT_SCALE.templeIntervals.length,3);for(const t of WORLD_EVENT_SCALE.templeIntervals){const s=WORLD_EVENT_SCALE.events.find(e=>e.id===t.startEventId);const e=WORLD_EVENT_SCALE.events.find(e=>e.id===t.endEventId);assert.equal(s?.kind,'filtro');assert.ok(s?.scenarioYear!=null&&e?.scenarioYear!=null&&e.scenarioYear>s.scenarioYear)}assert.equal(SETTLEMENT_TIERS.length,5);for(const [n,t] of [[1,1],[199,1],[200,2],[999,2],[1000,3],[4999,3],[5000,4],[19999,4],[20000,5]])assert.equal(tierForPopulation(n),t);assert.equal(tierForPopulation(0),null);assert.equal(MEREEN_REGIONAL_ECONOMY.length,7);assert.equal(MEREEN_URBAN_ECONOMY.length,50);assert.equal(MEREEN_URBAN_ECONOMY.filter(p=>p.proposedTier!==null).length,17);});
