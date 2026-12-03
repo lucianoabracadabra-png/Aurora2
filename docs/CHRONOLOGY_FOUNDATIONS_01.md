@@ -70,3 +70,6 @@ O ano civil 1537 é o final do Terceiro Templo, não o presente da campanha nem 
 
 ## Decisões 07–08 — 03/12/2026
 Ciência orienta ordens de grandeza; o Bruxo tem intervalos próprios. Templos são exclusivamente intervalos entre filtros. O limite final do T3 é civil 1537, mas a identidade/natureza do filtro terminal permanece aberta; não se inventa um quarto filtro nem se iguala ao ritual de Mogammet. Escala B experimental de 14,1 bilhões até fim T3 substitui cenário anterior; consultar fontes e intervalos no JSON.
+
+## Correção autoral — 03/12/2026
+Os filtros são limitações impostas por Babsin, não necessariamente eventos de encerramento. O Filtro III não terminou; o Terceiro Templo foi rompido no ano civil 1537 e a Era da Tormenta no Corpus sucede-o, com guerras, pragas e criaturas do Vazio visíveis. O calendário civil continua. Não inventar Filtro IV; causa última é mistério. A regra de intervalos entre filtros descreve os Templos ordinários, com ruptura excepcional de T3. Não inferir sincronia com Tormenta 0 ou 537.

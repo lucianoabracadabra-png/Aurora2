@@ -67,3 +67,15 @@ Tempos: escala de simulação 1 km/px, estrada 20–35 km/dia, trilha 12–22, m
 
 ### Verificação da terceira entrega
 Dados lidos de volta do GitHub: 35 IDs de ligações únicos e endpoints válidos, 12 circuitos com referências válidas, 15 secundários, sete portos com células de terra/mar corretas, seis drenagens, cinco níveis de relevo e seis classes de vegetação. 764 centros de células amostrados e seus pontos intermediários sem divergência de meio (excluindo transbordos intencionais); zero descontinuidades entre pernas e zero divergências de comprimento da polilinha versus pixels armazenados. Maior offset de âncora observado: 6 px. Isso não equivale à validação geométrica contínua de cada cruzamento nem inspeção visual. 17 propostas de tier e capacidade 1–5 verificadas; sete regiões. Intervalos experimentais T1 850.000.000, T2 4.049.700.000, T3 300.000 anos. Presente de campanha permanece sem ano universal. Painel de transporte com filtros e escala editável. git ls-remote falhou por DNS; lint, build, suíte de testes integral e browser não executados. PR permanece draft.
+
+## Decisões 13–18 — 03/12/2026 (prevalecem sobre entregas anteriores)
+- 13 C — O mistério é cosmológico: o filtro não terminou; a limitação imposta por Babsin persiste. O Terceiro Templo foi rompido em civil 1537; nova Era da Tormenta no Corpus, com guerras, pragas e aparições de criaturas do Vazio. O calendário civil continua e o da Tormenta é distinto.
+- 14 A — Escala cartográfica global fixa em quilômetros; cada imagem requer registro espacial próprio.
+- 15 B — Tiers de população e infraestrutura independentes, ambos 1–7. Atributos e perícias mensuráveis de 1–7: 5 grande, 6 excepcional, 7 quase místico.
+- 16 B — Modificadores simples e cumulativos de região, cidade e estrutura.
+- 17 B — Relevo físico, bacias hidrográficas e biomas mais detalhados.
+- 18 D — Priorizar estabilização técnica e revisão estética global após Mereen.
+- A regra dos Templos tem a exceção explícita de T3: ruptura, não filtro IV. 1537 continua civil; a data da primeira documentação externa da Tormenta não foi sincronizada. A reorganização de Mereen é fase regional, não fim da atual Era da Tormenta.
+- Unidade global km; registros fixos propostos: world 24 km/unidade nativa (40.128 × 22.584 km de extensão projetada), Mereen 1 km/unidade nativa (1.448 × 1.086 km); demais mapas não registrados, sem distância inferida por resolução. Valores editoriais, não georreferenciamento entre imagens. Barra de escala a integrar.
+- Tier populacional e infraestrutural separados, 1–7; 5 grande (20–74.999), 6 excepcional (75–249.999), 7 quase místico (250.000+). Faixas e infraestrutura são propostas, não população real; 17 centros mantêm tiers populacionais anteriores e recebem avaliação infraestrutural independente. Notas de capacidade preservadas na nova escala sem promoção automática. Risco 1–7 separado.
+- Preço-base × [1 + 0,1 × ((região−4)+(cidade−4)+(estrutura−4))]; pressões marginais por produto 1–7; 4 neutro. Faixa 10–190% do preço-base; arredondar somente ao final. Não derivar pressão automaticamente de capacidade. Coeficiente 10% proposto; catálogo e regras de personagem intactos.

@@ -15,7 +15,8 @@
     "1537 é o ano civil do final do Terceiro Templo, independentemente da campanha.",
     "Reconstruir a escala universal a partir dos eventos cosmológicos; não ratificar as escalas antigas de 13 ou 23 bilhões.",
     "07 B — Evolução científica como referência, com intervalos próprios para o Bruxo.",
-    "08 A — Templos são exclusivamente intervalos entre filtros."
+    "08 A — Templos normalmente são intervalos entre filtros; exceção autoral: T3 foi rompido sem terminar o filtro III.",
+    "13 C — O mistério é cosmológico: o filtro não terminou; a limitação imposta por Babsin persiste. O Terceiro Templo foi rompido em civil 1537; nova Era da Tormenta no Corpus, com guerras, pragas e aparições de criaturas do Vazio. O calendário civil continua e o da Tormenta é distinto."
   ],
   "calendars": [
     {
@@ -31,7 +32,8 @@
       "epoch": "T3 247340 (fonte antiga)",
       "epochStatus": "legado, em reconstrução; não implica sincronização com Tormenta",
       "thirdTempleEndYear": 1537,
-      "thirdTempleEndStatus": "confirmado-03/12/2026"
+      "thirdTempleEndStatus": "confirmado-03/12/2026",
+      "continuesAfterThirdTemple": true
     },
     {
       "id": "tormenta",

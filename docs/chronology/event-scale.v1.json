@@ -1,6 +1,6 @@
 {
   "status": "cenario-editorial-nao-homologado",
-  "note": "Cenário B: evolução científica inspira ordens de grandeza, mas os intervalos do Bruxo são próprios. 14,1 bilhões até o fim simulado de T3, não idade homologada nem presente universal. A escala não sincroniza a campanha. Templos são intervalos entre filtros; a identidade do filtro terminal de T3 é desconhecida. Ordem de exibição não prova causalidade.",
+  "note": "Cenário B experimental, 14,1 bilhões até a ruptura de T3. A regra ordinária dos Templos é o intervalo entre filtros; T3 foi rompido, não encerrado por um novo filtro. A limitação de Babsin não terminou. Civil 1537 inicia a Era da Tormenta no Corpus, calendário civil continua; o zero da contagem da Tormenta permanece independente. Datas universais não homologadas.",
   "eras": [
     {
       "id": "primordial",
@@ -24,7 +24,7 @@
     },
     {
       "id": "tormenta",
-      "name": "Calendário da Tormenta"
+      "name": "Era da Tormenta / campanha"
     },
     {
       "id": "indefinida",
@@ -149,7 +149,7 @@
       "kind": "filtro",
       "date": "Sem data",
       "scenarioYear": 14099700000,
-      "description": "Terceira geração sem capacidades naturais anteriores; encerra T2 e abre T3.",
+      "description": "Terceira geração sem capacidades naturais anteriores; encerra T2 e abre T3. A limitação persiste mesmo após a ruptura do Templo.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -159,7 +159,7 @@
       "kind": "era",
       "date": "Sem data universal",
       "scenarioYear": 14099700000,
-      "description": "Intervalo entre Filtro III e o limite terminal de T3; identidade do filtro terminal em aberto.",
+      "description": "Iniciado pelo Filtro III; rompido no civil 1537 sem término da limitação de Babsin.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -184,12 +184,12 @@
     },
     {
       "id": "fim-t3",
-      "title": "Final do Terceiro Templo",
+      "title": "Ruptura do Terceiro Templo e início da Era da Tormenta",
       "era": "t3",
-      "kind": "era",
+      "kind": "ruptura",
       "date": "Civil 1537",
       "scenarioYear": 14100000000,
-      "description": "Ano civil 1537 confirmado. Pela regra dos Templos, é um limite de filtro; não estabelece identidade, causa, número ou relação com o ritual.",
+      "description": "Civil 1537: o Templo foi rompido, o filtro não terminou. O calendário civil continua. No Corpus inicia a era de guerras, pragas e manifestações do Vazio; não equivale ao zero do calendário da Tormenta.",
       "status": "referencia-confirmada"
     },
     {
@@ -201,6 +201,16 @@
       "scenarioYear": null,
       "description": "Abre uma entre várias rachaduras. Não igualar ao início da Tormenta ou ao fim de T3.",
       "status": "sequencia-documental-ou-proposta"
+    },
+    {
+      "id": "corpus-tormenta",
+      "title": "Corpus na Era da Tormenta",
+      "era": "tormenta",
+      "kind": "sociedade",
+      "date": "Após civil 1537",
+      "scenarioYear": null,
+      "description": "Guerras, pragas e criaturas do Vazio agora visíveis; calendário civil em continuidade. Sem data individual fixada.",
+      "status": "referencia-confirmada"
     },
     {
       "id": "tormenta-zero",
@@ -270,19 +280,22 @@
       "id": "t1",
       "startEventId": "filtro-1",
       "endEventId": "filtro-2",
-      "endFilterStatus": "identificado"
+      "endFilterStatus": "filtro identificado",
+      "endType": "filtro"
     },
     {
       "id": "t2",
       "startEventId": "filtro-2",
       "endEventId": "filtro-3",
-      "endFilterStatus": "identificado"
+      "endFilterStatus": "filtro identificado",
+      "endType": "filtro"
     },
     {
       "id": "t3",
       "startEventId": "filtro-3",
       "endEventId": "fim-t3",
-      "endFilterStatus": "limite confirmado civil 1537; identidade e natureza do filtro terminal em aberto"
+      "endFilterStatus": "ruptura do Templo; filtro III permanece; causa/natureza última em mistério",
+      "endType": "ruptura"
     }
   ]
 }

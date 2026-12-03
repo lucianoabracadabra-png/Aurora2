@@ -1,5 +1,6 @@
 import { MEREEN_LOCALITY_PROFILES } from './mereenCycle06';
-export type SettlementTier=1|2|3|4|5;
+import { type SystemTier } from './worldScale';
+export type SettlementTier=SystemTier;
 export const SETTLEMENT_TIERS=[
   {
     "tier": 1,
@@ -33,8 +34,22 @@ export const SETTLEMENT_TIERS=[
     "tier": 5,
     "name": "Grande centro",
     "min": 20000,
-    "max": null,
+    "max": 74999,
     "infrastructure": "rede de abastecimento, instituições complexas, múltiplos serviços e logística regional"
+  },
+  {
+    "tier": 6,
+    "name": "Metrópole excepcional",
+    "min": 75000,
+    "max": 249999,
+    "infrastructure": "distritos especializados, logística inter-regional, saneamento e instituições complexas de alta capacidade"
+  },
+  {
+    "tier": 7,
+    "name": "Centro quase mítico",
+    "min": 250000,
+    "max": null,
+    "infrastructure": "infraestrutura excepcional de alcance continental, sistemas redundantes e obras extraordinárias; magia não presumida"
   }
 ];
 export const ECONOMIC_AXES={production:'Produção',market:'Mercado',connectivity:'Conectividade',resilience:'Resiliência',capital:'Capital'} as const;
@@ -163,9 +178,10 @@ export const MEREEN_REGIONAL_ECONOMY=[
     "status": "proposta-editorial"
   }
 ];
-const urban:Record<string,{tier:SettlementTier;production:number;market:number;connectivity:number;resilience:number;capital:number}>={
+const urban:Record<string,{populationTier:SettlementTier;infrastructureTier:SettlementTier;production:number;market:number;connectivity:number;resilience:number;capital:number}>={
   "mereen-vermon": {
-    "tier": 4,
+    "populationTier": 4,
+    "infrastructureTier": 4,
     "production": 3,
     "market": 3,
     "connectivity": 3,
@@ -173,7 +189,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 3
   },
   "mereen-syndria": {
-    "tier": 4,
+    "populationTier": 4,
+    "infrastructureTier": 5,
     "production": 4,
     "market": 4,
     "connectivity": 4,
@@ -181,7 +198,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 4
   },
   "kana": {
-    "tier": 5,
+    "populationTier": 5,
+    "infrastructureTier": 5,
     "production": 4,
     "market": 5,
     "connectivity": 4,
@@ -189,7 +207,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 4
   },
   "mereen-lasos": {
-    "tier": 4,
+    "populationTier": 4,
+    "infrastructureTier": 4,
     "production": 3,
     "market": 4,
     "connectivity": 4,
@@ -197,7 +216,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 3
   },
   "mereen-porti": {
-    "tier": 3,
+    "populationTier": 3,
+    "infrastructureTier": 4,
     "production": 3,
     "market": 3,
     "connectivity": 4,
@@ -205,7 +225,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 3
   },
   "mereen-delphi": {
-    "tier": 3,
+    "populationTier": 3,
+    "infrastructureTier": 3,
     "production": 2,
     "market": 3,
     "connectivity": 3,
@@ -213,7 +234,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 3
   },
   "mereen-as-mohan": {
-    "tier": 2,
+    "populationTier": 2,
+    "infrastructureTier": 4,
     "production": 2,
     "market": 3,
     "connectivity": 2,
@@ -221,7 +243,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 2
   },
   "mereen-onteori": {
-    "tier": 2,
+    "populationTier": 2,
+    "infrastructureTier": 2,
     "production": 2,
     "market": 2,
     "connectivity": 3,
@@ -229,7 +252,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 2
   },
   "mereen-bristol": {
-    "tier": 4,
+    "populationTier": 4,
+    "infrastructureTier": 4,
     "production": 4,
     "market": 4,
     "connectivity": 3,
@@ -237,7 +261,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 3
   },
   "mereen-haran": {
-    "tier": 2,
+    "populationTier": 2,
+    "infrastructureTier": 2,
     "production": 2,
     "market": 2,
     "connectivity": 2,
@@ -245,7 +270,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 2
   },
   "mereen-naseth": {
-    "tier": 4,
+    "populationTier": 4,
+    "infrastructureTier": 4,
     "production": 3,
     "market": 4,
     "connectivity": 4,
@@ -253,7 +279,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 4
   },
   "mereen-elasim": {
-    "tier": 2,
+    "populationTier": 2,
+    "infrastructureTier": 2,
     "production": 2,
     "market": 2,
     "connectivity": 3,
@@ -261,7 +288,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 2
   },
   "mereen-parsir": {
-    "tier": 2,
+    "populationTier": 2,
+    "infrastructureTier": 2,
     "production": 2,
     "market": 2,
     "connectivity": 3,
@@ -269,7 +297,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 2
   },
   "mereen-papatuk": {
-    "tier": 4,
+    "populationTier": 4,
+    "infrastructureTier": 3,
     "production": 3,
     "market": 3,
     "connectivity": 2,
@@ -277,7 +306,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 2
   },
   "mereen-kirin": {
-    "tier": 4,
+    "populationTier": 4,
+    "infrastructureTier": 5,
     "production": 4,
     "market": 4,
     "connectivity": 4,
@@ -285,7 +315,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 4
   },
   "mereen-torin": {
-    "tier": 3,
+    "populationTier": 3,
+    "infrastructureTier": 4,
     "production": 3,
     "market": 4,
     "connectivity": 4,
@@ -293,7 +324,8 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
     "capital": 4
   },
   "mereen-basin": {
-    "tier": 3,
+    "populationTier": 3,
+    "infrastructureTier": 4,
     "production": 3,
     "market": 3,
     "connectivity": 4,
@@ -303,7 +335,7 @@ const urban:Record<string,{tier:SettlementTier;production:number;market:number;c
 };
 export const MEREEN_URBAN_ECONOMY=MEREEN_LOCALITY_PROFILES.map(p=>{
  const v=urban[p.id] as typeof urban[string]|undefined;
- return {id:p.id, proposedTier:v?.tier??null, populationBand:v?SETTLEMENT_TIERS.find(t=>t.tier===v.tier)??null:null,
+ return {id:p.id, populationTier:v?.populationTier??null, infrastructureTier:v?.infrastructureTier??null, populationBand:v?SETTLEMENT_TIERS.find(t=>t.tier===v.populationTier)??null:null, infrastructureBand:v?SETTLEMENT_TIERS.find(t=>t.tier===v.infrastructureTier)??null:null,
  production:v?.production??null,market:v?.market??null,connectivity:v?.connectivity??null,resilience:v?.resilience??null,capital:v?.capital??null,status:v?'proposta-editorial':'indefinido'};
 });
 export const mereenUrbanEconomyById=new Map(MEREEN_URBAN_ECONOMY.map(p=>[p.id,p]));

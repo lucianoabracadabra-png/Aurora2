@@ -14,7 +14,13 @@ export const MEREEN_CYCLE06_DECISIONS = [
 "09 B — Tamanho urbano em escala 1–5 vinculada a população e infraestrutura.",
 "10 B — Estradas, portos, caminhos secundários, riscos e tempos de viagem.",
 "11 B — Preparar atributos econômicos regionais e urbanos, sem calculadora nesta fase.",
-"12 B — Mapa topográfico com relevo, hidrografia, vegetação e circulação."
+"12 B — Mapa topográfico com relevo, hidrografia, vegetação e circulação.",
+"13 C — O mistério é cosmológico: o filtro não terminou; a limitação imposta por Babsin persiste. O Terceiro Templo foi rompido em civil 1537; nova Era da Tormenta no Corpus, com guerras, pragas e aparições de criaturas do Vazio. O calendário civil continua e o da Tormenta é distinto.",
+"14 A — Escala cartográfica global fixa em quilômetros; cada imagem requer registro espacial próprio.",
+"15 B — Tiers de população e infraestrutura independentes, ambos 1–7. Atributos e perícias mensuráveis de 1–7: 5 grande, 6 excepcional, 7 quase místico.",
+"16 B — Modificadores simples e cumulativos de região, cidade e estrutura.",
+"17 B — Relevo físico, bacias hidrográficas e biomas mais detalhados.",
+"18 D — Priorizar estabilização técnica e revisão estética global após Mereen."
 ] as const;
 export const MEREEN_TRADE_ROUTES = [
   {
