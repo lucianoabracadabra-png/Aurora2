@@ -50,3 +50,6 @@ PR #5 integrado em main (3a1cc44). Nova branch atlas-mereen-cycle-06. Sincroniza
 - Propor posições fundamentadas das sete lacunas para aprovação, sem homologá-las.
 - Implementar linha do tempo interativa com filtros, eras e conversão de calendários.
 Ciclo 06: consultar MEREEN_CYCLE_06.md; manter posições e rotas propostas separadas da base aprovada. Sem merge automático.
+
+### Decisões 07–12
+Referência científica com intervalos próprios; Templos estritamente entre filtros. Escala urbana 1–5 populacional e infraestrutural. Transporte com riscos e estimativas condicionais, atributos econômicos regionais/urbanos sem preço e topografia experimental de relevo, hidrografia, vegetação e circulação. Consultar MEREEN_CYCLE_06.md. Nenhuma nova data universal, faixa populacional individual ou posição cartográfica homologada por esta implementação.
