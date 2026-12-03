@@ -539,14 +539,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   return (
     <nav
       ref={navRef}
-      className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 bg-[#030014]/92 backdrop-blur-2xl border border-white/12 rounded-full px-2 py-1.5 z-50 shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
+      className="cosmic-bottom-nav fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 bg-[#030014]/92 backdrop-blur-2xl border border-white/12 rounded-full px-2 py-1.5 z-50 shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
       role="navigation"
       aria-label="Navegação rápida e menu principal"
     >
       {/* Triple-Bar Main Menu Drawer (Migrated Top Bar Actions) */}
       {isMainMenuOpen && (
         <div
-          className="absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-[#070414]/96 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_28px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
+          className="cosmic-menu-drawer absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-[#070414]/96 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_28px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
           role="dialog"
           aria-label="Menu principal"
         >

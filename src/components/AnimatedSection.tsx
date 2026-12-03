@@ -26,7 +26,7 @@ export const AnimatedSection: React.FC<AnimatedSectionProps> = ({
         initial={
           shouldReduceMotion
             ? { opacity: 1 }
-            : { opacity: 0, y: 14, scale: 0.99 }
+            : { opacity: 1, y: 8, scale: 1 }
         }
         whileInView={
           shouldReduceMotion

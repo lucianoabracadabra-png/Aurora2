@@ -36,10 +36,11 @@ export const GalaxyAuroraBackground = () => {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = motionPreference.matches;
 
     // Mouse coordinates with lerping for smooth parallax
     const targetMouse = { x: width / 2, y: height / 2 };
@@ -345,11 +346,14 @@ export const GalaxyAuroraBackground = () => {
     };
 
     const handleVisibilityChange = () => {
-      if (!document.hidden && !prefersReducedMotion) {
-        cancelAnimationFrame(animationFrameId);
-        animationFrameId = requestAnimationFrame(render);
-      }
+      cancelAnimationFrame(animationFrameId);
+      if (!document.hidden) animationFrameId = requestAnimationFrame(render);
     };
+    const handleMotionChange = (event:MediaQueryListEvent) => {
+      prefersReducedMotion=event.matches;
+      handleVisibilityChange();
+    };
+    motionPreference.addEventListener('change',handleMotionChange);
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     render();
@@ -357,6 +361,7 @@ export const GalaxyAuroraBackground = () => {
     return () => {
       cancelAnimationFrame(animationFrameId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      motionPreference.removeEventListener('change',handleMotionChange);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('deviceorientation', handleOrientation);
       window.removeEventListener('resize', handleResize);

@@ -56,6 +56,7 @@ export const Button: React.FC<ButtonProps> = ({
   icon,
   className = '',
   disabled,
+  type = 'button',
   ...props
 }) => {
   const variantClass = themeVariants[theme][variant];
@@ -63,6 +64,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
+      type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       data-cosmic-theme={theme}

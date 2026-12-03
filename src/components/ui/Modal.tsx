@@ -1,3 +1,4 @@
+import {useDialogFocus} from '../../utils/useDialogFocus';
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -91,7 +92,9 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const titleId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { zIndex, isTopLayer } = useModalLayer(isOpen, 80);
+  useDialogFocus(isOpen,dialogRef,isTopLayer);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -123,9 +126,12 @@ export const Modal: React.FC<ModalProps> = ({
 
   const modalContent = (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? titleId : undefined}
+      aria-label={title ? undefined : 'Janela de diálogo'}
       data-cosmic-theme={theme}
       className={`cosmic-overlay fixed inset-0 ${zIndexClass} flex ${placementClasses} justify-center px-3 sm:px-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200`}
       style={{ zIndex }}
@@ -196,7 +202,7 @@ export const Modal: React.FC<ModalProps> = ({
         {/* Modal Body */}
         <div
           ref={bodyRef}
-          className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-3.5 sm:p-6 overscroll-contain scrollbar-thin scrollbar-thumb-white/10 relative z-10"
+          className="cosmic-dialog-body flex-1 min-h-0 overflow-y-auto scroll-smooth p-3.5 sm:p-6 overscroll-contain scrollbar-thin scrollbar-thumb-white/10 relative z-10"
         >
           {children}
         </div>

@@ -69,7 +69,7 @@ export const NumericInput: React.FC<NumericInputProps> = ({
     if (raw === '-' || raw === '.' || raw === '-.') return;
 
     const parsed = allowDecimal ? parseFloat(raw) : parseInt(raw, 10);
-    if (!isNaN(parsed)) {
+    if (Number.isFinite(parsed)) {
       const clamped = clampValue(parsed);
       onChange(clamped);
     }
@@ -83,7 +83,7 @@ export const NumericInput: React.FC<NumericInputProps> = ({
       return;
     }
     const parsed = allowDecimal ? parseFloat(draft) : parseInt(draft, 10);
-    if (isNaN(parsed)) {
+    if (!Number.isFinite(parsed)) {
       const fallback = clampValue(fallbackValue !== undefined ? fallbackValue : min !== undefined ? Math.max(0, min) : 0);
       setDraft(String(fallback));
       onChange(fallback);

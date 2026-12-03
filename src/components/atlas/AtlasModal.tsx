@@ -1,3 +1,4 @@
+import {useDialogFocus} from '../../utils/useDialogFocus';
 import {mapKmPerUnit} from '../../data/atlasScale';
 import {WorldChronologyPanel} from './WorldChronologyPanel';
 import {MereenRegionalMap,MereenMapLegend} from './MereenRegionalMap';
@@ -45,24 +46,26 @@ function preloadAndDecodeAtlasImage(url: string): Promise<void> {
   const promise = new Promise<void>((resolve) => {
     const img = new Image();
     img.decoding = 'async';
-    const finalize = () => {
+    let settled=false;
+    const finish = (ok:boolean) => {
+      if(settled)return;
+      settled=true; clearTimeout(timeout); img.onload=null; img.onerror=null;
+      if(ok){
       FAILED_ATLAS_IMAGES.delete(url);
       DECODED_ATLAS_IMAGES.add(url);
+      }else{FAILED_ATLAS_IMAGES.add(url);}
       INFLIGHT_ATLAS_PRELOADS.delete(url);
       resolve();
     };
+    const timeout=setTimeout(()=>finish(false),15000);
     img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().then(finalize, () => { FAILED_ATLAS_IMAGES.add(url); INFLIGHT_ATLAS_PRELOADS.delete(url); resolve(); });
+        img.decode().then(()=>finish(true),()=>finish(false));
       } else {
-        finalize();
+        finish(true);
       }
     };
-    img.onerror = () => {
-      FAILED_ATLAS_IMAGES.add(url);
-      INFLIGHT_ATLAS_PRELOADS.delete(url);
-      resolve();
-    };
+    img.onerror = () => finish(false);
     img.src = url;
   });
 
@@ -134,6 +137,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const settleTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const { zIndex, isTopLayer } = useModalLayer(isOpen, 80);
+  const dialogRef=useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen,dialogRef,isTopLayer);
 
   const clearTransitionTimers = useCallback(() => {
     if (diveTimerRef.current !== null) {
@@ -371,7 +376,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog atlas-overlay"
       style={{ zIndex }}
-      role="dialog" aria-modal="true" aria-label="Atlas do Mundo Conhecido" data-cosmic-theme="amber"
+      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Atlas do Mundo Conhecido" data-cosmic-theme="amber"
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget && isTopLayer()) {
@@ -403,7 +408,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             type="button"
             onClick={onClose}
             className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
-            title="Fechar Atlas"
+            title="Fechar Atlas" aria-label="Fechar Atlas"
           >
             <X size={18} />
           </button>
@@ -444,7 +449,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 {/* In-Frame Cartographic Shimmer Skeleton (preserves full stage dimensions while decoding) */}
                 {(!isMereenRevision && !isCurrentImageDecoded && !FAILED_ATLAS_IMAGES.has(currentStageImageUrl) && cameraPhase !== 'diving') && (
                   <div
-                    aria-hidden="true"
+                    role="status" aria-live="polite"
                     className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#0c0913] flex items-center justify-center"
                   >
                     <div
@@ -463,12 +468,12 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     />
                     <div className="relative flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-400/25 bg-black/75 text-amber-200/85 text-xs font-semibold shadow-lg">
                       <Compass size={15} className="text-amber-300 animate-spin" />
-                      <span role="status">Carregando cartografia...</span>
+                      <span>Carregando cartografia...</span>
                     </div>
                   </div>
                 )}
 
-                {!isMereenRevision&&FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p>Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
+                {!isMereenRevision&&FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p role="alert">Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
                 {/* Scrollable Zoom Viewport */}
                 <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))pointerUp(e)}} onScroll={e=>{const v=e.currentTarget;if(v.clientWidth)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})}} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
                   {activeDetailedMap ? (
