@@ -318,6 +318,9 @@ export type CurrencyTransaction = {
   type: 'income' | 'expense';
   amount: number;
   coin: 'gold' | 'silver' | 'copper';
+  /** Optional audit fields; existing transaction history remains compatible. */
+  actualCopper?: number;
+  requestedCopper?: number;
   reason?: string;
   timestamp: number;
 };

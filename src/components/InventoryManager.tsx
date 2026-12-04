@@ -1,3 +1,4 @@
+import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement} from '../utils/inventoryOperations';
 import React, { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
@@ -222,11 +223,12 @@ type HoveredTooltipState =
 
 export const InventoryManager: React.FC<Props> = ({
   inventory,
-  onUpdateInventory,
+  onUpdateInventory:applyInventoryUpdate,
   readonly,
   onRollDamage,
   onOpenCraftingGuide
 }) => {
+  const onUpdateInventory:Props['onUpdateInventory']=updater=>{if(!readonly)applyInventoryUpdate(updater)};
   // Estados de navegação e filtros
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<'all' | 'weapons' | 'armors' | 'projectiles' | 'accessories' | 'supplies' | 'misc'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -622,31 +624,7 @@ export const InventoryManager: React.FC<Props> = ({
   const sendItemToStorage = (item: AnyItem, targetLocation: string = 'Carroça') => {
     const finalLocation = targetLocation.trim() || 'Carroça';
     addStorageLocation(finalLocation);
-    onUpdateInventory(prev => {
-      const updateList = (list: any[]) => {
-        return list.map(it => {
-          if (it.id === item.id) {
-            return {
-              ...it,
-              stored: true,
-              storageLocation: finalLocation,
-              location: finalLocation,
-              equipped: false
-            };
-          }
-          return it;
-        });
-      };
-
-      return {
-        ...prev,
-        weapons: updateList(prev.weapons || []),
-        armors: updateList(prev.armors || []),
-        projectiles: updateList(prev.projectiles || []),
-        accessories: updateList(prev.accessories || []),
-        generalItems: updateList(prev.generalItems || [])
-      };
-    });
+    onUpdateInventory(prev => sendToStorage(prev,item.id,finalLocation));
 
     if (selectedItem?.id === item.id) {
       setSelectedItem(prev => prev ? { ...prev, stored: true, storageLocation: finalLocation, location: finalLocation, equipped: false } : null);
@@ -655,31 +633,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const retrieveItemFromStorage = (item: AnyItem) => {
-    onUpdateInventory(prev => {
-      const updateList = (list: any[]) => {
-        return list.map(it => {
-          if (it.id === item.id) {
-            return {
-              ...it,
-              stored: false,
-              equipped: false,
-              storageLocation: undefined,
-              location: 'Mochila'
-            };
-          }
-          return it;
-        });
-      };
-
-      return {
-        ...prev,
-        weapons: updateList(prev.weapons || []),
-        armors: updateList(prev.armors || []),
-        projectiles: updateList(prev.projectiles || []),
-        accessories: updateList(prev.accessories || []),
-        generalItems: updateList(prev.generalItems || [])
-      };
-    });
+    onUpdateInventory(prev => retrieveFromStorage(prev,item.id));
 
     if (selectedItem?.id === item.id) {
       setSelectedItem(prev => prev ? { ...prev, stored: false, equipped: false, storageLocation: undefined, location: 'Mochila' } : null);
@@ -692,74 +646,17 @@ export const InventoryManager: React.FC<Props> = ({
   const equipItemDirectlyFromStorage = (item: AnyItem) => {
     const targetSlots = getItemSlots(item);
     const primarySlot = targetSlots[0];
-    onUpdateInventory(prev => {
-      const processList = (list: any[]) => {
-        return list.map(it => {
-          if (it.equipped && it.id !== item.id && getItemSlots(it).some(s => targetSlots.includes(s))) {
-            return {
-              ...it,
-              equipped: false,
-              location: 'Mochila',
-              stored: false,
-              storageLocation: undefined
-            };
-          }
-          if (it.id === item.id) {
-            return {
-              ...it,
-              equipped: true,
-              slot: primarySlot,
-              slots: targetSlots,
-              location: 'Equipado',
-              stored: false,
-              storageLocation: undefined
-            };
-          }
-          return it;
-        });
-      };
-
-      return {
-        ...prev,
-        weapons: processList(prev.weapons || []),
-        armors: processList(prev.armors || []),
-        projectiles: processList(prev.projectiles || []),
-        accessories: processList(prev.accessories || []),
-        generalItems: processList(prev.generalItems || [])
-      };
-    });
+    onUpdateInventory(prev => equipInventoryItem(prev,item.id,targetSlots));
 
     if (selectedItem?.id === item.id) {
-      setSelectedItem(prev => prev ? { ...prev, equipped: true, slot: primarySlot, slots: targetSlots, stored: false, location: 'Equipado' } : null);
+      setSelectedItem(prev => prev ? { ...prev, equipped: true, slot: primarySlot, slots: targetSlots, stored: false, storageLocation:undefined, location: 'Equipado' } : null);
     }
   };
 
   const updateItemStorageLocation = (item: AnyItem, newLoc: string) => {
     const finalLocation = newLoc.trim() || 'Armazém';
     addStorageLocation(finalLocation);
-    onUpdateInventory(prev => {
-      const updateList = (list: any[]) => {
-        return list.map(it => {
-          if (it.id === item.id) {
-            return {
-              ...it,
-              storageLocation: finalLocation,
-              location: finalLocation
-            };
-          }
-          return it;
-        });
-      };
-
-      return {
-        ...prev,
-        weapons: updateList(prev.weapons || []),
-        armors: updateList(prev.armors || []),
-        projectiles: updateList(prev.projectiles || []),
-        accessories: updateList(prev.accessories || []),
-        generalItems: updateList(prev.generalItems || [])
-      };
-    });
+    onUpdateInventory(prev => relocateStoredItem(prev,item.id,finalLocation));
 
     if (selectedItem?.id === item.id) {
       setSelectedItem(prev => prev ? { ...prev, storageLocation: finalLocation, location: finalLocation } : null);
@@ -777,28 +674,7 @@ export const InventoryManager: React.FC<Props> = ({
     const targetSlots = existingSlots.includes(targetSlot) ? existingSlots : [targetSlot];
     const primarySlot = targetSlots[0];
 
-    onUpdateInventory(prev => {
-      const desequipPrev = (list: any[]) => {
-        return list.map(it => {
-          if (it.equipped && it.id !== item.id && getItemSlots(it).some(s => targetSlots.includes(s))) {
-            return { ...it, equipped: false, location: 'Mochila' };
-          }
-          if (it.id === item.id) {
-            return { ...it, equipped: true, stored: false, storageLocation: undefined, slot: primarySlot, slots: targetSlots, location: 'Equipado' };
-          }
-          return it;
-        });
-      };
-
-      return {
-        ...prev,
-        weapons: desequipPrev(prev.weapons || []),
-        armors: desequipPrev(prev.armors || []),
-        projectiles: desequipPrev(prev.projectiles || []),
-        accessories: desequipPrev(prev.accessories || []),
-        generalItems: desequipPrev(prev.generalItems || [])
-      };
-    });
+    onUpdateInventory(prev => equipInventoryItem(prev,item.id,targetSlots));
 
     setSlotPickerTarget(null);
     if (selectedItem?.id === item.id) {
@@ -807,28 +683,10 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const unequipItem = (item: AnyItem) => {
-    onUpdateInventory(prev => {
-      const unequipFromList = (list: any[]) => {
-        return list.map(it => {
-          if (it.id === item.id) {
-            return { ...it, equipped: false, location: 'Mochila' };
-          }
-          return it;
-        });
-      };
-
-      return {
-        ...prev,
-        weapons: unequipFromList(prev.weapons || []),
-        armors: unequipFromList(prev.armors || []),
-        projectiles: unequipFromList(prev.projectiles || []),
-        accessories: unequipFromList(prev.accessories || []),
-        generalItems: unequipFromList(prev.generalItems || [])
-      };
-    });
+    onUpdateInventory(prev => unequipInventoryItem(prev,item.id));
 
     if (selectedItem?.id === item.id) {
-      setSelectedItem(prev => prev ? { ...prev, equipped: false, location: 'Mochila' } : null);
+      setSelectedItem(prev => prev ? { ...prev, equipped: false, location: 'Mochila', stored:false, storageLocation:undefined } : null);
     }
   };
 
@@ -847,18 +705,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const deleteItem = (item: AnyItem) => {
-    onUpdateInventory(prev => {
-      const categoryKey = item.category === 'general' ? 'generalItems'
-        : item.category === 'weapon' ? 'weapons'
-        : item.category === 'armor' ? 'armors'
-        : item.category === 'projectile' ? 'projectiles'
-        : 'accessories';
-
-      return {
-        ...prev,
-        [categoryKey]: ((prev[categoryKey] as any[]) || []).filter(it => it.id !== item.id)
-      };
-    });
+    onUpdateInventory(prev => removeInventoryItem(prev,item));
 
     if (selectedItem?.id === item.id) setSelectedItem(null);
     if (hoveredTooltip?.type === 'item' && hoveredTooltip.item.id === item.id) {
@@ -881,51 +728,13 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const adjustQuantity = (item: AnyItem, delta: number) => {
-    onUpdateInventory(prev => {
-      if (item.category === 'general') {
-        return {
-          ...prev,
-          generalItems: (prev.generalItems || []).map(g => {
-            if (g.id !== item.id) return g;
-            return { ...g, quantity: Math.max(0, (g.quantity || 1) + delta) };
-          })
-        };
-      }
-      if (item.category === 'projectile') {
-        return {
-          ...prev,
-          projectiles: (prev.projectiles || []).map(p => {
-            if (p.id !== item.id) return p;
-            return { ...p, quantity: Math.max(0, p.quantity + delta) };
-          })
-        };
-      }
-      return prev;
-    });
+    onUpdateInventory(prev => changeQuantity(prev,item,delta));
   };
 
   const setArmorDurabilityValue = (armorId: string, nextValue: number) => {
-    let clampedValue = nextValue;
-    onUpdateInventory(prev => ({
-      ...prev,
-      armors: (prev.armors || []).map(a => {
-        if (a.id !== armorId) return a;
-        const max = Math.max(0, a.durabilityMax ?? 8);
-        clampedValue = Math.max(0, Math.min(max, Math.round(nextValue)));
-        return {
-          ...a,
-          durabilityCurrent: clampedValue
-        };
-      })
-    }));
-    if (selectedItem?.id === armorId && selectedItem.category === 'armor') {
-      const max = Math.max(0, selectedItem.durabilityMax ?? 8);
-      setSelectedItem(prev =>
-        prev && prev.category === 'armor'
-          ? { ...prev, durabilityCurrent: Math.max(0, Math.min(max, Math.round(clampedValue))) }
-          : prev
-      );
-    }
+    if(!Number.isFinite(nextValue))return;
+    onUpdateInventory(prev=>changeDurability(prev,'armor',armorId,nextValue));
+    setSelectedItem(prev=>prev?.id===armorId&&prev.category==='armor'?{...prev,durabilityCurrent:clampDurability(nextValue,prev.durabilityMax??8)}:prev);
   };
 
   const adjustArmorDurability = (armorId: string, delta: number) => {
@@ -936,29 +745,9 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const setWeaponDurabilityValue = (weaponId: string, nextValue: number) => {
-    let resolvedMax = 10;
-    let clampedValue = nextValue;
-    onUpdateInventory(prev => ({
-      ...prev,
-      weapons: (prev.weapons || []).map(w => {
-        if (w.id !== weaponId) return w;
-        resolvedMax = Math.max(0, w.durabilityMax ?? 10);
-        clampedValue = Math.max(0, Math.min(resolvedMax, Math.round(nextValue)));
-        return {
-          ...w,
-          durabilityMax: resolvedMax,
-          durabilityCurrent: clampedValue
-        };
-      })
-    }));
-    if (selectedItem?.id === weaponId && selectedItem.category === 'weapon') {
-      const max = Math.max(0, selectedItem.durabilityMax ?? 10);
-      setSelectedItem(prev =>
-        prev && prev.category === 'weapon'
-          ? { ...prev, durabilityMax: max, durabilityCurrent: Math.max(0, Math.min(max, Math.round(clampedValue))) }
-          : prev
-      );
-    }
+    if(!Number.isFinite(nextValue))return;
+    onUpdateInventory(prev=>changeDurability(prev,'weapon',weaponId,nextValue));
+    setSelectedItem(prev=>prev?.id===weaponId&&prev.category==='weapon'?{...prev,durabilityMax:Math.max(0,prev.durabilityMax??10),durabilityCurrent:clampDurability(nextValue,prev.durabilityMax??10)}:prev);
   };
 
   const adjustWeaponDurability = (weaponId: string, delta: number) => {
@@ -983,40 +772,10 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const recordTransaction = (coin: 'gold' | 'silver' | 'copper', delta: number, reason?: string) => {
-    onUpdateInventory(prev => {
-      const cur = prev.currency || { gold: 0, silver: 0, copper: 0, gems: '', history: [] };
-      const currentNorm = normalizeCurrency(cur.gold || 0, cur.silver || 0, cur.copper || 0);
-
-      const deltaCopper = coin === 'gold' ? delta * 10000 : coin === 'silver' ? delta * 100 : delta;
-      const nextTotalCopper = Math.max(0, currentNorm.totalCopper + deltaCopper);
-      const nextNorm = normalizeCurrency(0, 0, nextTotalCopper);
-
-      if (nextNorm.totalCopper === currentNorm.totalCopper) return prev;
-
-      const isInc = delta > 0;
-      const coinLabel = coin === 'gold' ? 'Ouro' : coin === 'silver' ? 'Prata' : 'Cobre';
-      const newTx: CurrencyTransaction = {
-        id: `tx_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-        type: isInc ? 'income' : 'expense',
-        amount: Math.abs(delta),
-        coin,
-        reason: reason || (isInc ? `Incremento de ${coinLabel}` : `Decremento de ${coinLabel}`),
-        timestamp: Date.now()
-      };
-
-      const updatedHistory = [newTx, ...(cur.history || [])].slice(0, 30);
-
-      return {
-        ...prev,
-        currency: {
-          ...cur,
-          gold: nextNorm.gold,
-          silver: nextNorm.silver,
-          copper: nextNorm.copper,
-          history: updatedHistory
-        }
-      };
-    });
+    const type=delta>0?'income':'expense',amount=Math.abs(delta),timestamp=Date.now();
+    const label=coin==='gold'?'Ouro':coin==='silver'?'Prata':'Cobre';
+    const movement={gold:0,silver:0,copper:0,[coin]:amount,type,coin,amount,reason:reason||(type==='income'?'Incremento de ':'Decremento de ')+label,id:`tx_${timestamp}_${Math.random().toString(36).slice(2,7)}`,timestamp} as const;
+    onUpdateInventory(prev=>applyMoneyMovement(prev,movement));
   };
 
   const updateCurrency = (coin: 'gold' | 'silver' | 'copper', delta: number) => {
@@ -1034,49 +793,9 @@ export const InventoryManager: React.FC<Props> = ({
       return;
     }
 
-    onUpdateInventory(prev => {
-      const cur = prev.currency || { gold: 0, silver: 0, copper: 0, gems: '', history: [] };
-      const currentNorm = normalizeCurrency(cur.gold || 0, cur.silver || 0, cur.copper || 0);
-
-      const deltaCopper = (isInc ? 1 : -1) * ((g * 10000) + (s * 100) + c);
-      const nextTotalCopper = Math.max(0, currentNorm.totalCopper + deltaCopper);
-      const nextNorm = normalizeCurrency(0, 0, nextTotalCopper);
-
-      if (nextNorm.totalCopper === currentNorm.totalCopper) {
-        return prev;
-      }
-
-      const txs: CurrencyTransaction[] = [];
-      const parts: string[] = [];
-      if (g > 0) parts.push(`${g} O`);
-      if (s > 0) parts.push(`${s} P`);
-      if (c > 0) parts.push(`${c} C`);
-
-      const summaryText = parts.join(', ');
-      const txReason = moveReason.trim() || (isInc ? `Entrada: ${summaryText}` : `Saída: ${summaryText}`);
-
-      txs.push({
-        id: `tx_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        type: isInc ? 'income' : 'expense',
-        amount: g > 0 ? g : s > 0 ? s : c,
-        coin: g > 0 ? 'gold' : s > 0 ? 'silver' : 'copper',
-        reason: txReason,
-        timestamp: Date.now()
-      });
-
-      const updatedHistory = [...txs, ...(cur.history || [])].slice(0, 30);
-
-      return {
-        ...prev,
-        currency: {
-          ...cur,
-          gold: nextNorm.gold,
-          silver: nextNorm.silver,
-          copper: nextNorm.copper,
-          history: updatedHistory
-        }
-      };
-    });
+    const timestamp=Date.now(),parts=[g>0?`${g} O`:'',s>0?`${s} P`:'',c>0?`${c} C`:''].filter(Boolean);
+    const movement={gold:g,silver:s,copper:c,type:isInc?'income':'expense',reason:moveReason.trim()||`${isInc?'Entrada':'Saída'}: ${parts.join(', ')}`,id:`tx_${timestamp}_${Math.random().toString(36).slice(2,6)}`,timestamp} as const;
+    onUpdateInventory(prev=>applyMoneyMovement(prev,movement));
 
     setMoveGold('');
     setMoveSilver('');

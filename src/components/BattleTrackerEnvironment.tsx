@@ -1,3 +1,4 @@
+import {advanceBattleTick,nextBattleEntity,advanceCombatAction,undoCombatAction,patchCombatEntity,toggleCombatCondition,resetBattleTimeline,patchHealthTrack,type LocalBattleState} from '../utils/battleOperations';
 import {SyncDraftBanner} from './ui/SyncDraftBanner';
 import {FeedbackState} from './ui/FeedbackState';
 import {getBattlePersistence,subscribeBattlePersistence} from '../services/battlePersistence';
@@ -92,14 +93,6 @@ const TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   enemy: { label: 'Inimigo', color: '#f43f5e' },
   boss: { label: 'Chefe', color: '#f59e0b' },
 };
-
-interface LocalBattleState {
-  currentTick: number;
-  previousTick: number;
-  minTimespan: number;
-  entities: CombatEntity[];
-  initiativePrompt?: InitiativePrompt | null;
-}
 
 function normalizeEntity(e: any): CombatEntity {
   const history = Array.isArray(e.history) ? e.history.slice(0, 2) : [];
@@ -545,120 +538,20 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return state.entities.find((e) => e.id === healthModalTarget) || null;
   }, [state.entities, healthModalTarget]);
 
-  const advanceCurrentTick = (amount: number = 1) => {
-    setState((prev) => ({
-      ...prev,
-      previousTick: prev.currentTick,
-      currentTick: prev.currentTick + amount,
-    }));
+  const canActOn=(entityId:string)=>Boolean(battleActor&&isEntityOwnedByLoggedUser(state.entities.find(e=>e.id===entityId)??null));
+  const advanceCurrentTick=(amount=1)=>{if(isGmView)setState(prev=>advanceBattleTick(prev,amount))};
+  const jumpToNextAction=()=>{
+    if(!isGmView)return;
+    const next=nextBattleEntity(state);
+    if(next)setSelectedEntityId(next.id);
+    setState(prev=>{const entity=nextBattleEntity(prev);return advanceBattleTick(prev,entity?entity.currentTick-prev.currentTick:1)});
   };
-
-  const jumpToNextAction = () => {
-    const futureEntities = state.entities
-      .filter((e) => e.currentTick > state.currentTick)
-      .sort((a, b) => {
-        if (a.currentTick !== b.currentTick) return a.currentTick - b.currentTick;
-        return (b.initiative ?? 0) - (a.initiative ?? 0);
-      });
-
-    if (futureEntities.length > 0) {
-      const nextEntity = futureEntities[0];
-      setSelectedEntityId(nextEntity.id);
-      setState((prev) => ({
-        ...prev,
-        previousTick: prev.currentTick,
-        currentTick: nextEntity.currentTick,
-      }));
-    } else {
-      advanceCurrentTick(1);
-    }
+  const advanceEntityAction=(entityId:string,delay:number,options?:{isDefense?:boolean;resetDefenseChain?:boolean})=>{
+    if(canActOn(entityId))setState(prev=>advanceCombatAction(prev,entityId,delay,options));
   };
-
-  const advanceEntityAction = (
-    entityId: string,
-    delay: number,
-    options?: { isDefense?: boolean; resetDefenseChain?: boolean }
-  ) => {
-    if (delay <= 0) return;
-
-    setState((prev) => {
-      const updatedEntities = prev.entities.map((entity) => {
-        if (entity.id !== entityId) return entity;
-
-        const oldTick = entity.currentTick;
-        const baseTick = Math.max(entity.currentTick, prev.currentTick);
-        const newTick = baseTick + delay;
-
-        const newStep: CombatStep = { fromTick: baseTick, toTick: newTick };
-        const existingSteps = entity.steps || [];
-        const updatedSteps = [newStep, ...existingSteps].slice(0, 2);
-        const newHistory = [oldTick, ...(entity.history || [])].slice(0, 2);
-
-        let nextConsecDef = entity.consecutiveDefenses ?? 0;
-        if (options?.isDefense) {
-          nextConsecDef += 1;
-        } else if (options?.resetDefenseChain) {
-          nextConsecDef = 0;
-        }
-
-        return {
-          ...entity,
-          currentTick: newTick,
-          history: newHistory,
-          steps: updatedSteps,
-          consecutiveDefenses: nextConsecDef,
-        };
-      });
-
-      return { ...prev, entities: updatedEntities };
-    });
-  };
-
-  const undoEntityStep = (entityId: string) => {
-    setState((prev) => {
-      const updatedEntities = prev.entities.map((entity) => {
-        if (entity.id !== entityId) return entity;
-        const steps = entity.steps || [];
-        if (steps.length === 0 && (!entity.history || entity.history.length === 0)) return entity;
-
-        const lastStep = steps[0];
-        const prevTick = lastStep
-          ? lastStep.fromTick
-          : entity.history?.[0] ?? entity.currentTick;
-        const remainingSteps = steps.slice(1);
-        const remainingHistory = (entity.history || []).slice(1);
-
-        return {
-          ...entity,
-          currentTick: prevTick,
-          history: remainingHistory,
-          steps: remainingSteps,
-        };
-      });
-      return { ...prev, entities: updatedEntities };
-    });
-  };
-
-  const updateEntityPatch = (entityId: string, patch: Partial<CombatEntity>) => {
-    setState((prev) => ({
-      ...prev,
-      entities: prev.entities.map((e) => (e.id === entityId ? { ...e, ...patch } : e)),
-    }));
-  };
-
-  const toggleConditionOnEntity = (entityId: string, conditionLabel: string) => {
-    setState((prev) => ({
-      ...prev,
-      entities: prev.entities.map((e) => {
-        if (e.id !== entityId) return e;
-        const current = Array.isArray(e.conditions) ? e.conditions : [];
-        const next = current.includes(conditionLabel)
-          ? current.filter((c) => c !== conditionLabel)
-          : [...current, conditionLabel];
-        return { ...e, conditions: next };
-      }),
-    }));
-  };
+  const undoEntityStep=(entityId:string)=>{if(canActOn(entityId))setState(prev=>undoCombatAction(prev,entityId))};
+  const updateEntityPatch=(entityId:string,patch:Partial<CombatEntity>)=>{if(canActOn(entityId))setState(prev=>patchCombatEntity(prev,entityId,patch))};
+  const toggleConditionOnEntity=(entityId:string,label:string)=>{if(canActOn(entityId))setState(prev=>toggleCombatCondition(prev,entityId,label))};
 
   const joinBattleAsPlayer = () => {
     if (playerEntity) {
@@ -692,6 +585,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const handleGmRequestInitiative = () => {
+    if(!isGmView)return;
     const prompt = createInitiativePrompt(loggedUsername || 'Mestre', initPromptNote);
     setState((prev) => ({
       ...prev,
@@ -702,6 +596,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const handleGmRollNpcInitiatives = () => {
+    if(!isGmView)return;
     const rolledEntries: Array<{ entity: CombatEntity; roll: InitiativeRollResult }> = [];
     const completed = new Set(state.initiativePrompt?.completedEntityIds || []);
 
@@ -760,6 +655,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const handleGmCloseInitiativePrompt = () => {
+    if(!isGmView)return;
     setState((prev) => ({
       ...prev,
       initiativePrompt: null,
@@ -846,6 +742,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     basePrecision: number,
     skillOverride?: AttackSkillKey
   ) => {
+    if(!canActOn(targetEntity.id))return;
     const targetKey = skillOverride || attackSkillKey;
     const chosenSkill = skillCatalog.find((opt) => opt.key === targetKey) || {
       key: targetKey,
@@ -928,9 +825,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       if (!activeCharacterData && !isGmView) return;
       lastModifiedLocalTimeRef.current = Date.now();
       const baseHealth = activeCharacterData?.health || DEFAULT_BODY_HEALTH;
-      const updatedPart = [...baseHealth[part]];
-      updatedPart[index] = value;
-      const nextHealth: BodyHealth = { ...baseHealth, [part]: updatedPart };
+      const nextHealth=patchHealthTrack(baseHealth,part,index,value);
+      if(nextHealth===baseHealth)return;
       onUpdateCharacterHealth?.(nextHealth);
       return;
     }
@@ -945,9 +841,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     lastModifiedLocalTimeRef.current = Date.now();
 
     const baseTargetHealth = target.health || DEFAULT_BODY_HEALTH;
-    const updatedPart = [...baseTargetHealth[part]];
-    updatedPart[index] = value;
-    const updatedTargetHealth: BodyHealth = { ...baseTargetHealth, [part]: updatedPart };
+    const updatedTargetHealth=patchHealthTrack(baseTargetHealth,part,index,value);
+    if(updatedTargetHealth===baseTargetHealth)return;
 
     setState((prev) => ({
       ...prev,
@@ -964,35 +859,23 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const stretchTimespan = (amount: number = 5) => {
+    if(!isGmView||!Number.isFinite(amount)||amount<=0)return;
     setState((prev) => ({
       ...prev,
       minTimespan: prev.minTimespan + amount,
     }));
   };
 
-  const performResetBattle = () => {
-    setState((prev) => ({
-      ...prev,
-      currentTick: 0,
-      previousTick: 0,
-      minTimespan: 15,
-      entities: prev.entities.map((e) => ({
-        ...e,
-        currentTick: 0,
-        history: [],
-        steps: [],
-        consecutiveDefenses: 0,
-      })),
-    }));
-  };
+  const performResetBattle=()=>{if(isGmView)setState(resetBattleTimeline)};
 
   const resetBattle = () => {
+    if(!isGmView)return;
     setConfirmDialog({ type: 'reset' });
   };
 
   const handleSaveEntity = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newEntityName.trim()) return;
+    if (!isGmView||!newEntityName.trim()) return;
 
     const config = TYPE_CONFIG[newEntityType] || TYPE_CONFIG.inimigo;
     const newEntity: CombatEntity = {
@@ -1022,6 +905,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const deleteEntity = (entityId: string) => {
+    if(!isGmView)return;
     setState((prev) => ({
       ...prev,
       entities: prev.entities.filter((e) => e.id !== entityId),
@@ -1032,6 +916,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const addQuickPreset = (type: CombatEntityType, name: string, hp: number) => {
+    if(!isGmView)return;
     const config = TYPE_CONFIG[type] || TYPE_CONFIG.inimigo;
     const newEntity: CombatEntity = {
       id: `entity-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
