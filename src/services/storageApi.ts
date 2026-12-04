@@ -463,7 +463,7 @@ export const StorageApi = {
     // Do not mutate the React state object supplied by the caller.
     character = character.identity ? {...character,identity:{...character.identity,name:charName}} : character;
 
-    const updatedAt = new Date().toISOString();
+    const updatedAt = new Date(expectedRevision&&Number.isFinite(Date.parse(expectedRevision))?Math.max(Date.now(),Date.parse(expectedRevision)+1):Date.now()).toISOString();
     const updatePayload: any = {
       character,
       name: charName,
@@ -506,7 +506,7 @@ export const StorageApi = {
     const local = getLocalMasterData();
     if (!local.characters) local.characters = {};
     if (!local.characters[cleanUser]) {
-      local.characters[cleanUser] = { username: cleanUser, password: '123123123', name: charName, color: color || '#a855f7' };
+      local.characters[cleanUser] = { username: cleanUser, name: charName, color: color || '#a855f7' };
     }
     local.characters[cleanUser].character = character;
     local.characters[cleanUser].name = charName;
@@ -738,7 +738,7 @@ export const StorageApi = {
   },
   async saveBattleRevision(state:BattleTrackerState,actor:string,revision:string):Promise<{success:boolean;conflict?:boolean;revision?:string}>{
     if(!actor||!revision)return {success:false};
-    const updatedAt=new Date().toISOString();
+    const updatedAt=new Date(Math.max(Date.now(),Date.parse(revision)+1)).toISOString();
     try{const {data,error}=await supabase.from('battle').update({data:{...state,updatedAt},updated_at:updatedAt}).eq('id','main').eq('updated_at',revision).select('updated_at');
       if(error)return {success:false};if(!data?.length)return {success:false,conflict:true};
       const confirmed=data[0].updated_at||updatedAt;

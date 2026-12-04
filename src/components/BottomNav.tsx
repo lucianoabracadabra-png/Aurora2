@@ -564,7 +564,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 title="Sincronizar dados agora"
               >
                 <span className={`w-2 h-2 rounded-full shrink-0 ${syncDotClass}`} />
-                <span>{syncLabel}</span>
+                <span aria-live="polite">{syncLabel}</span>
                 <RefreshCw size={11} className="text-white/45 ml-0.5 shrink-0" />
               </button>
             </div>

@@ -1,6 +1,7 @@
+import {SyncDraftBanner} from './components/ui/SyncDraftBanner';
 import {createSheetPersistence,type SyncNotice} from './services/sheetPersistence';
 import {FeedbackState} from './components/ui/FeedbackState';
-import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { initialCharacterData, createEmptyCharacterData } from './initialState';
 import { normalizeCharacterData } from './utils/normalizeCharacterData';
 import {
@@ -250,8 +251,9 @@ export default function App() {
     try {
       setSyncStatus('carregando');
       const loadSeq=requestSeq.current;
+      const loadActor=actorRef.current;
       const fullList = await StorageApi.getAllFullCharacters();
-      if(loadSeq!==requestSeq.current)return;
+      if(loadSeq!==requestSeq.current||loadActor!==actorRef.current||!loadedCharacterIdRef.current)return;
       for(const item of fullList)if(item.revision&&!hasDraft(item.username)&&(!isEditingRef.current||loadedCharacterIdRef.current!==`char-${item.username}`))revisions.current.set(item.username,item.revision);
       if (fullList.length > 0) {
         const fullCharacters: CampaignCharacter[] = fullList.map((item) => ({
@@ -305,7 +307,7 @@ export default function App() {
       if (isInitialMountRef.current) {
         isInitialMountRef.current = false;
       }
-      setSyncStatus((prev) => (prev === 'erro' ? 'erro' : 'conectado'));
+      if(!hasDraft(loadedCharacterIdRef.current.replace(/^char-/,'')))setSyncStatus((prev) => (prev === 'erro' ? 'erro' : 'conectado'));
     }
   };
 
@@ -498,7 +500,7 @@ export default function App() {
   }, [activeCharacterId, canEditActiveCharacter]);
 
   // Durable per-character outbox: no timer cancellation on character switch.
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(isInitialMountRef.current||!canEditActiveCharacter||!authSession||loadedCharacterIdRef.current!==activeCharacterId)return;
     const entity=activeCharacterId.replace(/^char-/,'');
     const json=JSON.stringify(data);
@@ -1491,9 +1493,9 @@ export default function App() {
         />
       )}
 
-      {currentDraft&&<div className="cosmic-sync-alert max-w-lg mx-auto relative z-10" role="status"><span>{draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.'}{draftNotice?.durable===false?' Cache indisponível: não feche a página.':''}</span><button type="button" disabled={!canAccessActiveCharacter||switching} onClick={restoreCurrentDraft}>Restaurar / tentar sincronizar</button><button type="button" onClick={()=>{const raw=JSON.stringify(currentDraft.payload,null,2);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='aurora-rascunho.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Exportar rascunho</button><button type="button" disabled={!canAccessActiveCharacter||switching} onClick={discardCurrentDraft}>Descartar</button></div>}
+      {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft}/></div>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
-      {activeEnvironment === 'battleTracker' ? (
+      {switching ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment
           characterName={data.identity.name}
           characterAvatar={data.identity.avatarUrl}

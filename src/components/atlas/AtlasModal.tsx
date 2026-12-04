@@ -1,3 +1,4 @@
+import {DECODED_ATLAS_IMAGES,FAILED_ATLAS_IMAGES,preloadAndDecodeAtlasImage} from './atlasImageLoader';
 import {useDialogFocus} from '../../utils/useDialogFocus';
 import {mapKmPerUnit} from '../../data/atlasScale';
 import {WorldChronologyPanel} from './WorldChronologyPanel';
@@ -31,47 +32,6 @@ import {territoryById,searchTerritories,levelLabel} from '../../data/atlasTerrit
 import './atlasTerritorial.css';
 import { useModalLayer } from '../../utils/modalStack';
 import { ATLAS_REGIONAL_GEOMETRY } from '../../data/atlasRegionalGeometry';
-
-const DECODED_ATLAS_IMAGES = new Set<string>();
-const FAILED_ATLAS_IMAGES = new Set<string>();
-const INFLIGHT_ATLAS_PRELOADS = new Map<string, Promise<void>>();
-
-function preloadAndDecodeAtlasImage(url: string): Promise<void> {
-  if (!url || typeof Image === 'undefined' || DECODED_ATLAS_IMAGES.has(url)) {
-    return Promise.resolve();
-  }
-  const existing = INFLIGHT_ATLAS_PRELOADS.get(url);
-  if (existing) return existing;
-
-  const promise = new Promise<void>((resolve) => {
-    const img = new Image();
-    img.decoding = 'async';
-    let settled=false;
-    const finish = (ok:boolean) => {
-      if(settled)return;
-      settled=true; clearTimeout(timeout); img.onload=null; img.onerror=null;
-      if(ok){
-      FAILED_ATLAS_IMAGES.delete(url);
-      DECODED_ATLAS_IMAGES.add(url);
-      }else{FAILED_ATLAS_IMAGES.add(url);}
-      INFLIGHT_ATLAS_PRELOADS.delete(url);
-      resolve();
-    };
-    const timeout=setTimeout(()=>finish(false),15000);
-    img.onload = () => {
-      if (typeof img.decode === 'function') {
-        img.decode().then(()=>finish(true),()=>finish(false));
-      } else {
-        finish(true);
-      }
-    };
-    img.onerror = () => finish(false);
-    img.src = url;
-  });
-
-  INFLIGHT_ATLAS_PRELOADS.set(url, promise);
-  return promise;
-}
 
 export interface AtlasModalProps {
   isOpen: boolean;
@@ -132,6 +92,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [zoomOrigin, setZoomOrigin] = useState<string>('50% 50%');
   const [detailEnterActive, setDetailEnterActive] = useState<boolean>(true);
   const [decodedVersion, setDecodedVersion] = useState<number>(0);
+  const [mapLayersOpen,setMapLayersOpen]=useState(false);
 
   const diveTimerRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
@@ -1144,7 +1105,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                 )}
 
                 <div className="atlas-toolbar"><button type="button" onClick={()=>changeZoom(mapZoom-.25)} aria-label="Reduzir zoom"><ZoomOut size={16}/></button><input type="range" min={1} max={5} step={.05} value={mapZoom} onChange={e=>changeZoom(Number(e.target.value))} aria-label="Zoom cartográfico"/><button type="button" onClick={()=>changeZoom(mapZoom+.25)} aria-label="Ampliar zoom"><ZoomIn size={16}/></button><button type="button" onClick={()=>{changeZoom(1);viewportRef.current?.scrollTo(0,0)}}>Enquadrar</button><button type="button" aria-pressed={fullMap} onClick={()=>{setView('map');setFullMap(v=>!v)}}>{fullMap?'Restaurar':'Expandir'} mapa</button><span className="atlas-meta">{mapKmPerUnit(activeDetailedMapId||'world')===null?'Escala ainda não registrada':`${mapKmPerUnit(activeDetailedMapId||'world')} km/unidade nativa · registro editorial`}</span></div>
-                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenMapMode==='thematic'} onClick={()=>setMereenMapMode('thematic')}>Territorial V2</button><button type="button" aria-pressed={mereenMapMode==='artistic'} onClick={()=>setMereenMapMode('artistic')}>Carta artística</button><button type="button" aria-pressed={mereenMapMode==='topographic'} onClick={()=>setMereenMapMode('topographic')}>Topografia V2</button><button type="button" aria-pressed={mereenMapMode==='legacy'} onClick={()=>setMereenMapMode('legacy')}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras editoriais em contornos preservados. Ocupação aprovada como base; limites indicativos. Ari-Ka-Uè preservada. A carta artística mantém sua base vetorial; a topografia V2 é uma camada experimental separada.</p><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label><input type="checkbox" checked={mereenTrade} onChange={e=>setMereenTrade(e.target.checked)}/> Circuitos propostos</label><label><input type="checkbox" checked={mereenProposals} onChange={e=>setMereenProposals(e.target.checked)}/> Posições em consulta</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div>{mereenMapMode==='topographic'&&<><div className="atlas-layer-panel"><label><input type="checkbox" checked={topoRelief} onChange={e=>setTopoRelief(e.target.checked)}/> Relevo</label><label><input type="checkbox" checked={topoHydro} onChange={e=>setTopoHydro(e.target.checked)}/> Hidrografia</label><label><input type="checkbox" checked={topoBasins} onChange={e=>setTopoBasins(e.target.checked)}/> Bacias</label><label><input type="checkbox" checked={topoVegetation} onChange={e=>setTopoVegetation(e.target.checked)}/> Vegetação</label><label><input type="checkbox" checked={topoTransport} onChange={e=>setTopoTransport(e.target.checked)}/> Transporte</label></div><p className="atlas-meta">Topografia editorial: elevação física modelada, biomas e bacias calculadas; sem altimetria medida. Estrada marrom, trilha pontilhada, travessia azul, porto quadrado. Contornos originais preservados.</p><div className="atlas-layer-panel" aria-label="Legenda topográfica"><span>Relevo 1–7: 0–99, 100–299, 300–599, 600–999, 1.000–1.799, 1.800–2.999, 3.000+ m modelados</span><span>Azul escuro: drenagem hipotética</span><span>Vegetação: tundra cinza, árido ocre, floresta verde, estepe oliva, bosque verde claro, campos bege, alpino claro e litoral amarelo</span></div></>}<MereenMapLegend/>{mereenTrade&&<p className="atlas-meta">Linhas tracejadas: ligações econômicas esquemáticas, não estradas ou navegação comprovada. Azul marítimo · laranja terrestre · violeta misto.</p>}{mereenProposals&&<p className="atlas-meta">? indica posição experimental, não incorporada às 43 âncoras de base.</p>}<p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
+                {activeDetailedMapId==='mereen_arikaue'&&<section className="atlas-map-summary" style={{display:'block'}}><div className="atlas-toolbar"><button type="button" aria-pressed={mereenMapMode==='thematic'} onClick={()=>setMereenMapMode('thematic')}>Territorial V2</button><button type="button" aria-pressed={mereenMapMode==='artistic'} onClick={()=>setMereenMapMode('artistic')}>Carta artística</button><button type="button" aria-pressed={mereenMapMode==='topographic'} onClick={()=>setMereenMapMode('topographic')}>Topografia V2</button><button type="button" aria-pressed={mereenMapMode==='legacy'} onClick={()=>setMereenMapMode('legacy')}>Mapa geocultural original</button></div>{isMereenRevision&&<><p>43 âncoras editoriais em contornos preservados. Ocupação aprovada como base; limites indicativos. Ari-Ka-Uè preservada. A carta artística mantém sua base vetorial; a topografia V2 é uma camada experimental separada.</p><details className="atlas-mobile-layer-group" open={mapLayersOpen} onToggle={e=>setMapLayersOpen(e.currentTarget.open)}><summary>Camadas e filtros de Mereen</summary><div className="atlas-layer-panel"><label><input type="checkbox" checked={showRegions} onChange={e=>setShowRegions(e.target.checked)}/> Regiões</label><label><input type="checkbox" checked={mereenPlaces} onChange={e=>setMereenPlaces(e.target.checked)}/> Lugares</label><label><input type="checkbox" checked={mereenNames} onChange={e=>setMereenNames(e.target.checked)}/> Nomes</label><label><input type="checkbox" checked={mereenTrade} onChange={e=>setMereenTrade(e.target.checked)}/> Circuitos propostos</label><label><input type="checkbox" checked={mereenProposals} onChange={e=>setMereenProposals(e.target.checked)}/> Posições em consulta</label><label>Ocupação <select value={mereenOccupation} onChange={e=>setMereenOccupation(e.target.value as 'todos'|MereenOccupation)}><option value="todos">Todos</option><option value="ativa">Ativa</option><option value="reocupada">Reocupada</option><option value="ruina">Ruína</option><option value="abandonada">Abandonada</option><option value="referencia">Ponto de interesse</option></select></label></div>{mereenMapMode==='topographic'&&<><div className="atlas-layer-panel"><label><input type="checkbox" checked={topoRelief} onChange={e=>setTopoRelief(e.target.checked)}/> Relevo</label><label><input type="checkbox" checked={topoHydro} onChange={e=>setTopoHydro(e.target.checked)}/> Hidrografia</label><label><input type="checkbox" checked={topoBasins} onChange={e=>setTopoBasins(e.target.checked)}/> Bacias</label><label><input type="checkbox" checked={topoVegetation} onChange={e=>setTopoVegetation(e.target.checked)}/> Vegetação</label><label><input type="checkbox" checked={topoTransport} onChange={e=>setTopoTransport(e.target.checked)}/> Transporte</label></div><p className="atlas-meta">Topografia editorial: elevação física modelada, biomas e bacias calculadas; sem altimetria medida. Estrada marrom, trilha pontilhada, travessia azul, porto quadrado. Contornos originais preservados.</p><div className="atlas-layer-panel" aria-label="Legenda topográfica"><span>Relevo 1–7: 0–99, 100–299, 300–599, 600–999, 1.000–1.799, 1.800–2.999, 3.000+ m modelados</span><span>Azul escuro: drenagem hipotética</span><span>Vegetação: tundra cinza, árido ocre, floresta verde, estepe oliva, bosque verde claro, campos bege, alpino claro e litoral amarelo</span></div></>}</details><MereenMapLegend/>{mereenTrade&&<p className="atlas-meta">Linhas tracejadas: ligações econômicas esquemáticas, não estradas ou navegação comprovada. Azul marítimo · laranja terrestre · violeta misto.</p>}{mereenProposals&&<p className="atlas-meta">? indica posição experimental, não incorporada às 43 âncoras de base.</p>}<p className="atlas-meta">Amplie para ver todos os nomes. Toque nos pontos para consultar a ficha. Camadas linguísticas estão no mapa original.</p></>}</section>}
                 <details><summary className="text-sm text-amber-200 cursor-pointer py-2">Camadas cartográficas</summary><div className="atlas-layer-panel">{[{name:'Macrorregiões',value:showMacros,set:setShowMacros},{name:'Regiões',value:showRegions,set:setShowRegions},{name:'Circuitos geoculturais',value:showCircuit,set:setShowCircuit},{name:'Idiomas e familiaridade',value:showLanguages,set:setShowLanguages}].map(l=><label key={l.name}><input type="checkbox" checked={l.value} onChange={e=>l.set(e.target.checked)}/>{l.name}</label>)}</div><p className="atlas-meta">Cidades e rotas: disponíveis nos verbetes; posições V1 de Mereen são propostas, não coordenadas homologadas. A arte original conserva suas legendas impressas.</p></details>
                 {/* Live Search Results */}
                 {!activeDetailedMap && matchingZones.length > 0 && (

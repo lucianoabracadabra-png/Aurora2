@@ -90,3 +90,8 @@
 @media(prefers-reduced-motion:reduce){.cosmic-skeleton{animation:none}.cosmic-dialog-body{scroll-behavior:auto!important}.cosmic-menu-drawer{animation:none!important}}
 
 .cosmic-sync-alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:var(--cosmic-radius-inset);border:1px solid #fb71854d;background:#fb718511;color:#fecdd3;line-height:1.5}.cosmic-sync-alert button{min-height:44px;border:1px solid #fb71854d;border-radius:var(--cosmic-radius-control);padding:6px 10px;color:#ffe4e6}
+
+/* Cosmic UI 2.0 foundation: consistent status surfaces, mobile forms and focus. */
+.cosmic-sync-actions{display:flex;flex-wrap:wrap;gap:8px}.cosmic-sync-actions button:disabled{opacity:.45;cursor:not-allowed}.cosmic-dialog-title{overflow-wrap:anywhere;min-width:0}.cosmic-feedback{contain:layout style}.cosmic-menu-drawer{scroll-padding-block:12px}.cosmic-sync-alert{margin-block:8px}.cosmic-sync-alert span{flex:1 1 180px}
+@media(pointer:coarse){.cosmic-overlay :where(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){font-size:16px}.cosmic-sync-actions{width:100%}.cosmic-sync-actions button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.cosmic-overlay .animate-spin,.cosmic-overlay .animate-pulse{animation:none!important}}

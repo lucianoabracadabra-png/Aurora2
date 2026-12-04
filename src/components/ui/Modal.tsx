@@ -156,7 +156,7 @@ export const Modal: React.FC<ModalProps> = ({
             )}
             <div className="min-w-0">
               {title && (
-                <h3 id={titleId} className="cosmic-dialog-title text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100 flex items-center gap-2 truncate">
+                <h3 id={titleId} className="cosmic-dialog-title text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100 flex items-center gap-2 min-w-0">
                   {title}
                 </h3>
               )}
