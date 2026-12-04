@@ -738,12 +738,15 @@ export const StorageApi = {
   },
   async saveBattleRevision(state:BattleTrackerState,actor:string,revision:string):Promise<{success:boolean;conflict?:boolean;revision?:string}>{
     if(!actor||!revision)return {success:false};
-    const updatedAt=new Date(Math.max(Date.now(),Date.parse(revision)+1)).toISOString();
-    try{const {data,error}=await supabase.from('battle').update({data:{...state,updatedAt},updated_at:updatedAt}).eq('id','main').eq('updated_at',revision).select('updated_at');
+    const parsed=Date.parse(revision);if(!Number.isFinite(parsed))return {success:false};
+    const updatedAt=new Date(Math.max(Date.now(),parsed+1)).toISOString();
+    try{const previous=await this.getBattleSnapshot();if(!previous)return {success:false};if(previous.revision!==revision)return {success:false,conflict:true};
+      const {data,error}=await supabase.from('battle').update({data:{...state,updatedAt},updated_at:updatedAt}).eq('id','main').eq('updated_at',revision).select('updated_at');
       if(error)return {success:false};if(!data?.length)return {success:false,conflict:true};
       const confirmed=data[0].updated_at||updatedAt;
       try{const local=getLocalMasterData();local.battle={...state,updatedAt:confirmed};saveLocalMasterData(local)}catch{}
       try{realtimeSync.broadcastBattle({...state,previousTick:(state as any).previousTick||0,initiativePrompt:(state as any).initiativePrompt??null,updatedAt:confirmed})}catch{}
+      for(const entity of state.entities){const old=previous.state.entities.find(e=>e.id===entity.id);if(entity.health&&old&&JSON.stringify(old.health)!==JSON.stringify(entity.health))try{realtimeSync.broadcastEntityHealth({entityId:entity.id,health:entity.health,updatedAt:confirmed,updater:actor})}catch{}}
       return {success:true,revision:confirmed};
     }catch{return {success:false}}
   },

@@ -1,3 +1,4 @@
+import {getBattlePersistence} from './services/battlePersistence';
 import {SyncDraftBanner} from './components/ui/SyncDraftBanner';
 import {createSheetPersistence,type SyncNotice} from './services/sheetPersistence';
 import {FeedbackState} from './components/ui/FeedbackState';
@@ -243,9 +244,10 @@ export default function App() {
   const persistenceRef=useRef<ReturnType<typeof createSheetPersistence>|null>(null);
   if(!persistenceRef.current)persistenceRef.current=createSheetPersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision)revisions.current.set(n.entity,n.revision);if(loadedCharacterIdRef.current!==`char-${n.entity}`)return;setDraftNotice(n);setSaveStatus(n.status==='saved'?'saved':n.status==='pending'||n.status==='saving'?'saving':'error');setSyncStatus(n.status==='saved'?'conectado':n.status==='saving'||n.status==='pending'?'salvando':'erro');});
   const persistence=persistenceRef.current;
+  const battlePersistence=getBattlePersistence();
   const [,refreshJournal]=useState(0);
   useEffect(()=>{const onStorage=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith('sheet:aurora_outbox_v1:'))refreshJournal(n=>n+1)};window.addEventListener('storage',onStorage);return()=>window.removeEventListener('storage',onStorage)},[]);
-  useEffect(()=>{actorRef.current=authSession?.username??null;persistence.setActor(actorRef.current);},[authSession?.username,persistence]);
+  useLayoutEffect(()=>{actorRef.current=authSession?.username??null;persistence.setActor(actorRef.current);battlePersistence.setActor(actorRef.current)},[authSession?.username,persistence,battlePersistence]);
   const hasDraft=(username:string)=>Boolean(actorRef.current&&persistence.pending(actorRef.current,username));
 
   // O Fetch Inicial: 1 única chamada REST para carregar o estado das fichas
@@ -420,7 +422,11 @@ export default function App() {
         normalizedEntityId === `player${activeUser}` ||
         normalizedEntityId === activeUser
       ) {
-        setData((prev) => ({ ...prev, health: msg.health }));
+        const actor=actorRef.current,seq=requestSeq.current;void StorageApi.getBattleSnapshot().then(snapshot=>{
+          if(!snapshot||actor!==actorRef.current||seq!==requestSeq.current||hasDraft(activeUser)||isEditingRef.current)return;
+          const entity=snapshot.state.entities.find(e=>e.id===msg.entityId);
+          if(entity?.health&&JSON.stringify(entity.health)===JSON.stringify(msg.health))setData(prev=>({...prev,health:entity.health!}));
+        });
       }
     });
 
@@ -465,7 +471,7 @@ export default function App() {
     lastSavedJsonRef.current=json;
     setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data,name:data.identity?.name||ch.name,avatarUrl:data.identity?.avatarUrl}:ch));
   },[data,activeCharacterId,canEditActiveCharacter,authSession,isGmView,persistence]);
-  useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(persistence.hasVolatile()){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[persistence]);
+  useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(persistence.hasVolatile()||battlePersistence.hasVolatile()){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[persistence,battlePersistence]);
   const restoreCurrentDraft=()=>{
     if(!authSession||!canAccessActiveCharacter)return;
     const entity=activeCharacterId.replace(/^char-/,'');const d=persistence.restore(authSession.username,entity,currentDraft?.id);
@@ -571,7 +577,7 @@ export default function App() {
     newSession: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string },
     characterData?: any
   ) => {
-    actorRef.current=newSession.username;persistence.setActor(newSession.username);
+    actorRef.current=newSession.username;persistence.setActor(newSession.username);battlePersistence.setActor(newSession.username);
     setAuthSession(newSession);
 
     if (newSession.role === 'gamemaster') {
@@ -586,8 +592,8 @@ export default function App() {
 
   // Desconectar / Sair da conta (limpa o cache e volta para a tela inicial de login)
   const handleLogout = () => {
-    if(persistence.hasVolatile()&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
-    requestSeq.current++;persistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
+    if((persistence.hasVolatile()||battlePersistence.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
+    requestSeq.current++;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
     localStorage.removeItem('arcana_auth_session');
     setAuthSession(null);
     setIsGmView(false);
@@ -1436,7 +1442,7 @@ export default function App() {
       {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} draftCount={sheetDrafts.length} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft}/></div>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
       {switching ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" onRetry={()=>void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''))}/></main> : activeEnvironment === 'battleTracker' ? (
-        <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment
+        <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment key={authSession?.username??'guest'}
           characterName={data.identity.name}
           characterAvatar={data.identity.avatarUrl}
           isGmView={isGmView}
@@ -1444,7 +1450,7 @@ export default function App() {
           onUpdateCharacterHealth={(nextHealth: BodyHealth) =>
             setData((prev) => ({ ...prev, health: nextHealth }))
           }
-          loggedUsername={authSession?.username || (isGmView ? 'gamemaster' : undefined)}
+          loggedUsername={authSession?.username}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
           onOpenRollBucket={() => setIsRollBucketOpen(true)}
           rollsCount={rollBucketEntries.length}

@@ -15,3 +15,13 @@ export async function signInVerified(email:string,password:string){
  return profile;
 }
 export async function signOutVerified(){await supabase.auth.signOut()}
+
+// Staging-only RPC adapters. Do not call from legacy session; server verifies auth.uid().
+export async function patchVerifiedHealth(target:string,expected:string,health:import('../types').BodyHealth){
+ const profile=await getVerifiedProfile();if(!profile)throw new Error('Sessão não verificada.');
+ const {data,error}=await supabase.rpc('aurora_patch_health',{target,expected,health});if(error)throw new Error('Alteração de saúde não autorizada ou inválida.');return data as {success:boolean;conflict?:boolean;revision?:string;version?:number};
+}
+export async function submitVerifiedInitiative(target:string,expected:string,requestId:string,initiative:number){
+ const profile=await getVerifiedProfile();if(!profile)throw new Error('Sessão não verificada.');
+ const {data,error}=await supabase.rpc('aurora_submit_initiative',{target,expected,request_id:requestId,initiative});if(error)throw new Error('Iniciativa não autorizada ou inválida.');return data as {success:boolean;conflict?:boolean;revision?:string;version?:number};
+}

@@ -1,6 +1,6 @@
 import {SyncDraftBanner} from './ui/SyncDraftBanner';
 import {FeedbackState} from './ui/FeedbackState';
-import {createBattlePersistence} from '../services/battlePersistence';
+import {getBattlePersistence,subscribeBattlePersistence} from '../services/battlePersistence';
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   Swords,
@@ -232,14 +232,12 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const [battleNotice,setBattleNotice]=useState('');
   const [ready,setReady]=useState(false);
   const remoteRequest=useRef(0);
-  const battleQueueRef=useRef<ReturnType<typeof createBattlePersistence>|null>(null);
-  if(!battleQueueRef.current)battleQueueRef.current=createBattlePersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision)battleRevision.current=n.revision;setBattleNotice(n.status);setBattleSaveError(['conflict','error','unverified'].includes(n.status)||!n.durable&&n.status!=='saved')});
-  const battleQueue=battleQueueRef.current;
+  const battleQueue=getBattlePersistence();
+  useLayoutEffect(()=>subscribeBattlePersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision)battleRevision.current=n.revision;setBattleNotice(n.status);setBattleSaveError(['conflict','error','unverified','cleanup'].includes(n.status)||!n.durable&&n.status!=='saved')}),[battleQueue]);
   const [,refreshJournal]=useState(0);
   useEffect(()=>{const onStorage=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith('battle:aurora_outbox_v1:'))refreshJournal(n=>n+1)};window.addEventListener('storage',onStorage);return()=>window.removeEventListener('storage',onStorage)},[]);
-  useEffect(()=>{actorRef.current=battleActor;battleQueue.setActor(battleActor);},[battleActor,battleQueue]);
+  useLayoutEffect(()=>{actorRef.current=battleActor;},[battleActor]);
   const lastModifiedLocalTimeRef = useRef<number>(0);
-  const healthDebounceTimeoutRef = useRef<any>(null);
 
   const activeSkillKitHandle = useMemo(
     () => normalizeEntityHandle(loggedUsername || characterName) || 'default',
@@ -450,10 +448,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     const actor=actorRef.current;const seq=++remoteRequest.current;const snapshot=await StorageApi.getBattleSnapshot();
     if(seq!==remoteRequest.current||actor!==actorRef.current||!actor)return;
     if(!snapshot){setBattleSaveError(true);setReady(true);return}
-    if(battleQueue.pending(actor,'battle')){setBattleSaveError(true);setReady(true);return}
+    if(battleQueue.pending(actor,'battle')){const draft=battleQueue.active(actor,'battle')?battleQueue.pending(actor,'battle'):null;if(draft){const restored=draft.payload as LocalBattleState;lastSavedJsonRef.current=JSON.stringify(restored);setState(restored)}setBattleSaveError(true);setReady(true);return}
     battleRevision.current=snapshot.revision;mergeIncomingBattle(snapshot.state);setReady(true);
   };
-  useEffect(()=>{setReady(false);battleRevision.current=null;void syncFromServer();return()=>{remoteRequest.current++;battleQueue.setActor(null)}},[battleActor,battleQueue]);
+  useEffect(()=>{setReady(false);battleRevision.current=null;void syncFromServer();return()=>{remoteRequest.current++}},[battleActor,battleQueue]);
   useLayoutEffect(()=>{
     if(!ready||!battleActor)return;
     const json=JSON.stringify(state);if(json===lastSavedJsonRef.current)return;
@@ -960,17 +958,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       onUpdateCharacterHealth?.(updatedTargetHealth);
     }
 
-    if (healthDebounceTimeoutRef.current) {
-      clearTimeout(healthDebounceTimeoutRef.current);
-    }
-    healthDebounceTimeoutRef.current = setTimeout(() => {
-      realtimeSync.broadcastEntityHealth({
-        entityId: targetId,
-        health: updatedTargetHealth,
-        updatedAt: new Date().toISOString(),
-        updater: loggedUsername || 'player',
-      });
-    }, 500);
+    // Health broadcasts are emitted by the persistence service after confirmed CAS.
   };
 
   const stretchTimespan = (amount: number = 5) => {
