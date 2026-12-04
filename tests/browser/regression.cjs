@@ -77,5 +77,63 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
   });
   assert.deepEqual(errors,[]);console.log('Browser regression: 9 scenarios passed');
   await context.close();
+  await actualApp(browser);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+async function actualApp(browser){
+ const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ const rows=new Map();let fail=false,patches=0,confirmed=0;
+ const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
+ const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
+ await context.route('**/*',async route=>{
+  const u=new URL(route.request().url()),method=route.request().method();
+  if(u.origin===base){if(u.pathname.startsWith('/api/'))return json(route,{success:true,rolls:[],config:null});return route.continue()}
+  // Entire remote API is simulated. No real Supabase, external assets or sockets.
+  if(method==='OPTIONS')return route.fulfill({status:204,headers:cors,body:''});
+  if(u.pathname==='/rest/v1/characters'){
+   const user=u.searchParams.get('username')?.replace(/^eq\./,'');const row=rows.get(user);
+   if(method==='PATCH'){patches++;if(fail)return json(route,{message:'fixture failure'},503);
+    if(!row||u.searchParams.get('updated_at')!=='eq.'+row.updated_at)return json(route,[]);
+    const update=route.request().postDataJSON();Object.assign(row,update);confirmed++;return json(route,[{username:user,updated_at:row.updated_at}]);
+   }
+   if(method==='GET'){if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
+   return json(route,{message:'fixture mutation denied'},403);
+  }
+  if(u.pathname==='/rest/v1/battle')return json(route,{id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1});
+  return route.abort('blockedbyclient');
+ });
+ await context.routeWebSocket('**/*',ws=>ws.close());
+ try{
+  await page.goto(path);await page.waitForFunction(()=>window.qa);
+  const data=await page.evaluate(async()=>{const {createEmptyCharacterData}=await import('/src/initialState.ts');const character=createEmptyCharacterData('Fixture Alice','#a855f7');localStorage.setItem('arcana_auth_session',JSON.stringify({role:'player',username:'alice',name:'Fixture Alice'}));localStorage.setItem('arcana_campaign_characters',JSON.stringify([{id:'char-alice',username:'alice',name:'Fixture Alice',data:character,color:'#a855f7'}]));localStorage.setItem('arcana_active_character_id','char-alice');return character});
+  rows.set('alice',{username:'alice',name:'Fixture Alice',color:'#a855f7',character:data,updated_at:'2026-01-01T00:00:00.000Z'});
+  await page.goto(base+'/');
+  await page.getByText('Fixture Alice',{exact:true}).first().waitFor();
+  await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+  await page.getByTitle('Travada (clique para editar)').click();
+  const close=page.getByRole('button',{name:'Fechar menu',exact:true});if(await close.isVisible())await close.click();
+  const field=page.getByPlaceholder('Nome',{exact:true});await field.waitFor();
+  await check('real App: editing a sheet persists via revision guard',async()=>{
+   await field.fill('Fixture Alice editada');
+   await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')));
+   await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')),{},{timeout:10000});
+   assert.equal(rows.get('alice').character.identity.name,'Fixture Alice editada');
+   assert.ok(confirmed>=1);
+  });
+  await check('real App: failed edit survives reload, explicit restore confirms',async()=>{
+   fail=true;const before=patches;await field.fill('Fixture Alice recuperada');
+   await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')));
+   await page.getByRole('button',{name:'Restaurar / sincronizar'}).waitFor();
+   await page.waitForTimeout(1000);assert.ok(patches>before);assert.equal(rows.get('alice').character.identity.name,'Fixture Alice editada');
+   await page.reload();await page.getByRole('button',{name:'Restaurar / sincronizar'}).waitFor();
+   fail=false;await page.getByRole('button',{name:'Restaurar / sincronizar'}).click();
+   await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')),{},{timeout:10000});
+   assert.equal(rows.get('alice').character.identity.name,'Fixture Alice recuperada');
+   await page.screenshot({path:'tests/browser/screenshots/real-app-synthetic-390.png',fullPage:false});
+  });
+  assert.deepEqual(errors,[]);
+  console.log('Actual App regression: 2 scenarios passed');
+ }finally{await context.close()}
+}
+

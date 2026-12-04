@@ -239,10 +239,12 @@ export default function App() {
   const revisions=useRef(new Map<string,string>());
   const actorRef=useRef<string|null>(authSession?.username??null);
   const requestSeq=useRef(0);
+  const rosterReadSeq=useRef(0);
+  const mutationEpoch=useRef(0);
   const [switching,setSwitching]=useState(false);
   const [draftNotice,setDraftNotice]=useState<SyncNotice|null>(null);
   const persistenceRef=useRef<ReturnType<typeof createSheetPersistence>|null>(null);
-  if(!persistenceRef.current)persistenceRef.current=createSheetPersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision)revisions.current.set(n.entity,n.revision);if(loadedCharacterIdRef.current!==`char-${n.entity}`)return;setDraftNotice(n);setSaveStatus(n.status==='saved'?'saved':n.status==='pending'||n.status==='saving'?'saving':'error');setSyncStatus(n.status==='saved'?'conectado':n.status==='saving'||n.status==='pending'?'salvando':'erro');});
+  if(!persistenceRef.current)persistenceRef.current=createSheetPersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision){revisions.current.set(n.entity,n.revision);mutationEpoch.current++}if(loadedCharacterIdRef.current!==`char-${n.entity}`)return;setDraftNotice(n);setSaveStatus(n.status==='saved'?'saved':n.status==='pending'||n.status==='saving'?'saving':'error');setSyncStatus(n.status==='saved'?'conectado':n.status==='saving'||n.status==='pending'?'salvando':'erro');});
   const persistence=persistenceRef.current;
   const battlePersistence=getBattlePersistence();
   const [,refreshJournal]=useState(0);
@@ -255,10 +257,11 @@ export default function App() {
     try {
       setSyncStatus('carregando');
       const loadSeq=requestSeq.current;
+      const readSeq=++rosterReadSeq.current;
+      const epoch=mutationEpoch.current;
       const loadActor=actorRef.current;
       const fullList = await StorageApi.getAllFullCharacters();
-      if(loadSeq!==requestSeq.current||loadActor!==actorRef.current||!loadedCharacterIdRef.current)return;
-      for(const item of fullList)if(item.revision&&!hasDraft(item.username)&&(!isEditingRef.current||loadedCharacterIdRef.current!==`char-${item.username}`))revisions.current.set(item.username,item.revision);
+      if(loadSeq!==requestSeq.current||loadActor!==actorRef.current||readSeq!==rosterReadSeq.current||epoch!==mutationEpoch.current||!loadedCharacterIdRef.current)return;
       if (fullList.length > 0) {
         const fullCharacters: CampaignCharacter[] = fullList.map((item) => ({
           id: item.id || `char-${item.username}`,
@@ -287,12 +290,15 @@ export default function App() {
           setActiveCharacterId(nextChar.id);
           loadedCharacterIdRef.current = nextChar.id;
           lastSavedJsonRef.current = JSON.stringify(nextChar.data);
+          const source=fullList.find(item=>item.username===nextChar.username);if(source?.revision)revisions.current.set(source.username,source.revision);else if(nextChar.username)revisions.current.delete(nextChar.username);
           setData(nextChar.data);
         } else {
           const currentMatch = fullCharacters.find((c) => c.id === loadedCharacterIdRef.current || c.username === currentActiveUsername);
           if (currentMatch) {
             const serverJson = JSON.stringify(currentMatch.data);
-            if (isInitialMountRef.current || (!isEditingRef.current && saveStatus !== 'saving')) {
+            if (isInitialMountRef.current || !isEditingRef.current) {
+              const source=fullList.find(item=>item.username===currentMatch.username);
+              if(source?.revision)revisions.current.set(source.username,source.revision);else if(currentMatch.username)revisions.current.delete(currentMatch.username);
               if (serverJson !== lastSavedJsonRef.current) {
                 lastSavedJsonRef.current = serverJson;
                 setData(currentMatch.data);
@@ -301,7 +307,7 @@ export default function App() {
           }
         }
       }
-      setSyncStatus('conectado');
+      setSyncStatus(fullList.some(item=>item.username===loadedCharacterIdRef.current.replace(/^char-/,'')&&item.revision)?'conectado':'erro');
     } catch (err) {
       if (!silent) {
         console.warn('Initial single REST fetch error, using local cache:', err);
@@ -311,7 +317,7 @@ export default function App() {
       if (isInitialMountRef.current) {
         isInitialMountRef.current = false;
       }
-      if(!hasDraft(loadedCharacterIdRef.current.replace(/^char-/,'')))setSyncStatus((prev) => (prev === 'erro' ? 'erro' : 'conectado'));
+
     }
   };
 
@@ -382,7 +388,8 @@ export default function App() {
           return nextList;
         });
 
-        setSyncStatus(hasDraft(cleanUser)?'erro':'conectado');
+        isInitialMountRef.current=false;
+        setSyncStatus(hasDraft(cleanUser)||!res.revision?'erro':'conectado');
       }
     } catch (err) {
       if(sequence!==requestSeq.current)return;
@@ -397,11 +404,11 @@ export default function App() {
     realtimeSync.init();
 
     const unsubSheet=realtimeSync.onSheetUpdate(msg=>{
-      const user=msg.username, actor=actorRef.current, seq=requestSeq.current;
+      const user=msg.username, actor=actorRef.current, seq=requestSeq.current, epoch=mutationEpoch.current;
       if(!actor||hasDraft(user))return;
       // Verify against database; never use peer data as authoritative revision.
       void StorageApi.getCharacter(user,true).then(res=>{
-        if(actor!==actorRef.current||seq!==requestSeq.current||hasDraft(user)||!res.revision)return;
+        if(actor!==actorRef.current||seq!==requestSeq.current||epoch!==mutationEpoch.current||hasDraft(user)||!res.revision)return;
         if(loadedCharacterIdRef.current===`char-${user}`&&isEditingRef.current)return;
         const fresh=normalizeCharacterData(res.character);
         revisions.current.set(user,res.revision);
@@ -423,7 +430,7 @@ export default function App() {
         normalizedEntityId === activeUser
       ) {
         const actor=actorRef.current,seq=requestSeq.current;void StorageApi.getBattleSnapshot().then(snapshot=>{
-          if(!snapshot||actor!==actorRef.current||seq!==requestSeq.current||hasDraft(activeUser)||isEditingRef.current)return;
+          if(!snapshot||actor!==actorRef.current||seq!==requestSeq.current||hasDraft(activeUser)||isEditingRef.current||activeEnvironmentRef.current!=='sheet')return;
           const entity=snapshot.state.entities.find(e=>e.id===msg.entityId);
           if(entity?.health&&JSON.stringify(entity.health)===JSON.stringify(msg.health))setData(prev=>({...prev,health:entity.health!}));
         });
@@ -462,15 +469,16 @@ export default function App() {
 
   // Durable per-character outbox: no timer cancellation on character switch.
   useLayoutEffect(()=>{
-    if(isInitialMountRef.current||!canEditActiveCharacter||!authSession||loadedCharacterIdRef.current!==activeCharacterId)return;
+    if(isInitialMountRef.current||!canAccessActiveCharacter||!authSession||loadedCharacterIdRef.current!==activeCharacterId)return;
     const entity=activeCharacterId.replace(/^char-/,'');
     const json=JSON.stringify(data);
     if(json===lastSavedJsonRef.current)return;
     const ok=persistence.stage(authSession.username,entity,{data,color:activeChar?.color,name:data.identity?.name,isGm:authSession.role==='gamemaster'&&isGmView},revisions.current.get(entity)??null,true);
     if(!ok){setSyncStatus('erro');return;}
+    mutationEpoch.current++;
     lastSavedJsonRef.current=json;
     setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data,name:data.identity?.name||ch.name,avatarUrl:data.identity?.avatarUrl}:ch));
-  },[data,activeCharacterId,canEditActiveCharacter,authSession,isGmView,persistence]);
+  },[data,activeCharacterId,canAccessActiveCharacter,authSession,isGmView,persistence]);
   useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(persistence.hasVolatile()||battlePersistence.hasVolatile()){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[persistence,battlePersistence]);
   const restoreCurrentDraft=()=>{
     if(!authSession||!canAccessActiveCharacter)return;
