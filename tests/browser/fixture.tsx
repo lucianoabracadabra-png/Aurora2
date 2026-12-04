@@ -1,0 +1,37 @@
+import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {Modal} from '../../src/components/ui/Modal';
+import {ConfirmModal} from '../../src/components/ui/ConfirmModal';
+import {SyncDraftBanner} from '../../src/components/ui/SyncDraftBanner';
+import {createSaveQueue} from '../../src/services/saveQueue.mjs';
+import '../../src/index.css';
+
+const queue=createSaveQueue<{hp:number}>({storage:localStorage,namespace:'fixture',delay:120000,write:async(d,revision)=>{
+ const response=await fetch('/qa-write',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload:d.payload,revision})});return response.json();
+}});
+queue.setActor('fixture-player');
+const entity='fixture-sheet';
+Object.assign(window,{qa:{
+ stage:(hp:number,revision:string|null='v1',fork=false)=>queue.stage('fixture-player',entity,{hp},revision,fork),
+ flush:()=>queue.flush('fixture-player',entity),
+ list:()=>queue.list('fixture-player',entity),
+ restore:()=>queue.restore('fixture-player',entity),
+ discard:()=>queue.discard('fixture-player',entity),
+ active:()=>queue.active('fixture-player',entity)
+}});
+function Fixture(){
+ const [open,setOpen]=useState(false),[confirm,setConfirm]=useState(false),[confirmed,setConfirmed]=useState(false);
+ return <main className="p-4 max-w-lg mx-auto text-slate-100 min-h-screen">
+  <h1 className="text-xl mb-4">Homologação sintética Cosmic UI</h1>
+  <button type="button" onClick={()=>setOpen(true)}>Abrir modal</button>
+  <p role="status">{confirmed?'Confirmado':'Nenhuma alteração confirmada'}</p>
+  <SyncDraftBanner message="Rascunho sintético protegido" payload={{hp:4}} draftCount={2} onRestore={()=>{}} onDiscard={()=>{}}/>
+  <Modal isOpen={open} onClose={()=>setOpen(false)} title="Modal de homologação com título longo e adaptável" theme="violet" footer={<button type="button" onClick={()=>setOpen(false)}>Encerrar</button>}>
+    <label className="flex flex-col gap-2">Nome de teste<input className="border rounded p-2" defaultValue="Fixture"/></label>
+    <button type="button" className="mt-4" onClick={()=>setConfirm(true)}>Abrir confirmação</button>
+    {Array.from({length:12},(_,i)=><p key={i} className="py-3">Conteúdo sintético {i+1}</p>)}
+  </Modal>
+  <ConfirmModal isOpen={confirm} onClose={()=>setConfirm(false)} onConfirm={()=>setConfirmed(true)} title="Confirmação de teste" message="Apenas dados sintéticos."/>
+ </main>
+}
+createRoot(document.getElementById('root')!).render(<Fixture/>);
