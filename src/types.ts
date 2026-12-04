@@ -466,6 +466,8 @@ export type CharacterData = {
   health: BodyHealth;
   inventory: Inventory;
   spiritus: SpiritusData;
+  /** Legacy numeric Spiritus snapshot; canonical field is spiritus. */
+  flowAndPatron?: Partial<SpiritusData>;
   focusConfig?: FocusConfig;
   expBudget?: ExpBudget;
   gmModifiers?: GmModifiersMap;

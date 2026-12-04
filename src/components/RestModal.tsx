@@ -66,10 +66,10 @@ export const RestModal: React.FC<Props> = ({
   }, [characterData.domains]);
 
   const activeFluxo = useMemo(() => {
-    const spiritus = characterData.flowAndPatron || { fluxo: 2, patrono: 3, rachadura: [] };
+    const spiritus = characterData.spiritus || characterData.flowAndPatron || { fluxo: 2, patrono: 3, rachadura: [] };
     const rachaduras = (spiritus.rachadura || []).filter(Boolean).length;
     return Math.max(0, (spiritus.fluxo ?? 2) - rachaduras);
-  }, [characterData.flowAndPatron]);
+  }, [characterData.spiritus, characterData.flowAndPatron]);
 
   const rawManaPool = personalityTotal + domainsTotal + activeFluxo;
 
@@ -81,10 +81,10 @@ export const RestModal: React.FC<Props> = ({
   }, [characterData.attributes, characterData.gmModifiers]);
 
   const activePatrono = useMemo(() => {
-    const spiritus = characterData.flowAndPatron || { fluxo: 2, patrono: 3, rachadura: [] };
+    const spiritus = characterData.spiritus || characterData.flowAndPatron || { fluxo: 2, patrono: 3, rachadura: [] };
     const rachaduras = (spiritus.rachadura || []).filter(Boolean).length;
     return Math.max(0, (spiritus.patrono ?? 3) - rachaduras);
-  }, [characterData.flowAndPatron]);
+  }, [characterData.spiritus, characterData.flowAndPatron]);
 
   const rawHpPool = personalityTotal + constitutionVal + activePatrono;
 

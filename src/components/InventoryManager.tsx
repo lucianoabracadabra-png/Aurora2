@@ -4027,7 +4027,7 @@ export const InventoryManager: React.FC<Props> = ({
                     <div className="flex flex-col">
                       <span className="text-[9px] text-white/45 uppercase">Qualidade Real</span>
                       <strong className={`text-xs ${ITEM_RARITIES[paCalcState.resolvedQuality.stars].text}`}>
-                        {paCalcState.resolvedQuality.starSymbol}
+                        {ITEM_RARITIES[paCalcState.resolvedQuality.stars].starSymbol}
                       </strong>
                     </div>
                   </div>

@@ -8,7 +8,7 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   targetName: string; // Ex: 'Força', 'Armas Brancas', etc.
-  targetType: 'attribute' | 'skill';
+  targetType: string;
   currentModifier?: GmModifier;
   onSaveModifier: (name: string, modifier: GmModifier | null) => void;
   isGmView?: boolean;
@@ -122,7 +122,7 @@ export const GmModifierModal: React.FC<Props> = ({
                 </span>
               </div>
               <p className="text-[11px] font-mono text-white/50 font-normal">
-                {targetType === 'attribute' ? 'Atributo:' : 'Perícia:'} <span className="text-amber-300 font-bold">{targetName}</span>
+                {targetType === 'attribute' || targetType === 'atributo' ? 'Atributo:' : targetType === 'skill' || targetType === 'perícia' ? 'Perícia:' : targetType.charAt(0).toUpperCase() + targetType.slice(1) + ':'} <span className="text-amber-300 font-bold">{targetName}</span>
               </p>
             </div>
           </div>

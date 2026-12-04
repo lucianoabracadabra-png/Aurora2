@@ -254,11 +254,11 @@ export const Abilities: React.FC<Props> = ({
   // Build character context summary for the AI
   const getCharacterContextString = () => {
     if (!characterData) return '';
-    const ident = characterData.identity || {};
+    const ident = characterData.identity;
     const domains = characterData.domains || ({} as any);
     const attrs = characterData.attributes || ({} as any);
 
-    return `Personagem: ${ident.name || 'Aventureiro'} (${ident.origin || 'Arcana'})
+    return `Personagem: ${ident?.name || 'Aventureiro'} (${ident?.origin || 'Arcana'})
 Atributos Físicos: Força ${attrs.physical?.strength || 0}, Destreza ${attrs.physical?.dexterity || 0}, Agilidade ${attrs.physical?.agility || 0}, Constituição ${attrs.physical?.constitution || 0}
 Atributos Mentais: Inteligência ${attrs.mental?.intelligence || 0}, Percepção ${attrs.mental?.perception || 0}, Raciocínio ${attrs.mental?.reasoning || 0}, Sabedoria ${attrs.mental?.wisdom || 0}
 Atributos Sociais: Empatia ${attrs.social?.empathy || 0}, Manipulação ${attrs.social?.manipulation || 0}, Expressão ${attrs.social?.expression || 0}, Resiliência ${attrs.social?.resilience || 0}

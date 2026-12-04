@@ -43,3 +43,5 @@ Base: merge 8c6185d (Ciclo Mereen 06 + estabilização 01). Branch stabilization
 
 ## CI — primeira execução confirmada
 Run 47329996613: queue verde, 12/12, Node 22; release-security vermelho intencional (10 políticas públicas, 0 divergências de manifesto). Application falhou antes de compilar: Bun 1.3.5 não reconhece lockfileVersion 2. A documentação oficial (https://bun.com/blog/bun-v1.4) confirma introdução do formato em 1.4; runner atualizado para 1.4.4, sem modificar lockfile. Reexecução automática no push. Teste de namespace acrescentado; 12 cenários e namespace executados isoladamente após fix de timer, zero timers residuais.
+
+CI: a instalação congelada passou com Bun 1.4.4. O lint revelou ausência das declarações React; resolução real no runner 47330693972 gerou @types/react 19.3.3 e @types/react-dom 19.3.0. Manifests recuperados do runner e incorporados; removido job temporário de resolução. Corrigidos tipos legados, rótulo de modificador, símbolo de raridade e prioridade do campo Spiritus canônico no descanso (fórmula preservada). Novo CI necessário.
