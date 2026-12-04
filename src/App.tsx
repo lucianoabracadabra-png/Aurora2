@@ -234,7 +234,7 @@ export default function App() {
   }, [isGmView]);
 
   const loadedCharacterIdRef = useRef<string>(activeCharacterId);
-  const lastSavedJsonRef = useRef<string>('');
+  const lastSavedJsonRef = useRef<string>(JSON.stringify(data));
   const isInitialMountRef = useRef<boolean>(true);
   const revisions=useRef(new Map<string,string>());
   const actorRef=useRef<string|null>(authSession?.username??null);

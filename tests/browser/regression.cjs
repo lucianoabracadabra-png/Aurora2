@@ -82,7 +82,8 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
 })().catch(e=>{console.error(e);process.exitCode=1});
 async function actualApp(browser){
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
- const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
+ page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
  const rows=new Map();let fail=false,patches=0,confirmed=0;
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
  const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
@@ -109,7 +110,8 @@ async function actualApp(browser){
   const data=await page.evaluate(async()=>{const {createEmptyCharacterData}=await import('/src/initialState.ts');const character=createEmptyCharacterData('Fixture Alice','#a855f7');localStorage.setItem('arcana_auth_session',JSON.stringify({role:'player',username:'alice',name:'Fixture Alice'}));localStorage.setItem('arcana_campaign_characters',JSON.stringify([{id:'char-alice',username:'alice',name:'Fixture Alice',data:character,color:'#a855f7'}]));localStorage.setItem('arcana_active_character_id','char-alice');return character});
   rows.set('alice',{username:'alice',name:'Fixture Alice',color:'#a855f7',character:data,updated_at:'2026-01-01T00:00:00.000Z'});
   await page.goto(base+'/');
-  await page.getByText('Fixture Alice',{exact:true}).first().waitFor();
+  await page.locator('#identidade').waitFor({timeout:45000});
+  await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Fixture Alice'));
   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
   await page.getByTitle('Travada (clique para editar)').click();
   const close=page.getByRole('button',{name:'Fechar menu',exact:true});if(await close.isVisible())await close.click();
@@ -134,6 +136,6 @@ async function actualApp(browser){
   });
   assert.deepEqual(errors,[]);
   console.log('Actual App regression: 2 scenarios passed');
- }finally{await context.close()}
+ }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 
