@@ -1,3 +1,7 @@
+import {SnapshotReview} from './components/ui/SnapshotReview';
+import {toSnapshot,type JsonValue} from './utils/snapshotDiff';
+import type {Draft} from './services/saveQueue.mjs';
+import type {SheetPayload} from './services/sheetPersistence';
 import {getBattlePersistence} from './services/battlePersistence';
 import {SyncDraftBanner} from './components/ui/SyncDraftBanner';
 import {createSheetPersistence,type SyncNotice} from './services/sheetPersistence';
@@ -454,12 +458,28 @@ export default function App() {
   const currentEntity=activeCharacterId.replace(/^char-/,'');
   const sheetDrafts=authSession?persistence.list(authSession.username,currentEntity):[];
   const currentDraft=sheetDrafts[0]??null;
+  const [reviewDraft,setReviewDraft]=useState<Draft<SheetPayload>|null>(null);
+  const reviewActor=reviewDraft?.actor;
+  const reviewEntity=reviewDraft?.entity;
   const requiresRecovery=Boolean(currentDraft&&authSession&&!persistence.active(authSession.username,currentEntity));
   const canAccessActiveCharacter = Boolean(
     !switching&&loadedCharacterIdRef.current===activeCharacterId&&authSession&&(authSession.role==='gamemaster'&&isGmView || (authSession.role === 'player' && authSession.username === activeChar?.username))
   );
 
-  const canEditActiveCharacter=canAccessActiveCharacter&&!requiresRecovery;
+  const canEditActiveCharacter=canAccessActiveCharacter&&!requiresRecovery&&!reviewDraft;
+  useEffect(()=>{if(reviewDraft&&(reviewActor!==authSession?.username||reviewEntity!==currentEntity))setReviewDraft(null)},[reviewActor,reviewEntity,authSession?.username,currentEntity]);
+  const reviewLocal=useMemo(()=>reviewDraft?toSnapshot({data:normalizeCharacterData(JSON.parse(JSON.stringify(reviewDraft.payload.data))),color:reviewDraft.payload.color??'#a855f7'}):null,[reviewDraft]);
+  const readReviewRemote=async()=>{if(!reviewDraft||!canAccessActiveCharacter)throw Error('Ficha não autorizada.');const remote=await StorageApi.getCharacter(reviewDraft.entity,true);if(!remote.revision)throw Error('Revisão indisponível');return {payload:toSnapshot({data:normalizeCharacterData(remote.character),color:remote.color}),revision:remote.revision}};
+  const applyReview=async(merged:JsonValue,revision:string)=>{
+   if(!reviewDraft||!authSession||!canAccessActiveCharacter||actorRef.current!==reviewDraft.actor||loadedCharacterIdRef.current!==`char-${reviewDraft.entity}`)throw Error('A sessão ou ficha mudou. Abra a revisão novamente.');
+   const result=merged as unknown as {data:CharacterData;color:string};
+   const normalized=normalizeCharacterData(result.data);
+   const next=persistence.reconcile(authSession.username,reviewDraft.entity,reviewDraft,{data:normalized,color:result.color,name:normalized.identity.name,isGm:authSession.role==='gamemaster'&&isGmView},revision);
+   if(!next)throw Error('Rascunho alterado, gravação em curso ou armazenamento indisponível. Exporte o rascunho e tente novamente.');
+   mutationEpoch.current++;lastSavedJsonRef.current=JSON.stringify(normalized);setData(normalized);setIsEditing(false);setReviewDraft(null);
+   setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data:normalized,name:normalized.identity.name,color:result.color,avatarUrl:normalized.identity.avatarUrl}:ch));
+   await persistence.flush(authSession.username,reviewDraft.entity);
+  };
   // Trava automaticamente o modo de edição se o usuário selecionar a ficha de outro jogador
   useEffect(() => {
     if (!canEditActiveCharacter && isEditing) {
@@ -1447,7 +1467,8 @@ export default function App() {
         />
       )}
 
-      {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} draftCount={sheetDrafts.length} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft}/></div>}
+      {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} draftCount={sheetDrafts.length} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft} onReview={()=>{if(currentDraft&&canAccessActiveCharacter){setIsEditing(false);setReviewDraft(JSON.parse(JSON.stringify(currentDraft)))}}}/></div>}
+      {reviewDraft&&reviewLocal&&<SnapshotReview key={reviewDraft.id??'legacy'} isOpen local={reviewLocal} localRevision={reviewDraft.revision} loadRemote={readReviewRemote} onApply={applyReview} onClose={()=>setReviewDraft(null)}/>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
       {switching ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" onRetry={()=>void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment key={authSession?.username??'guest'}

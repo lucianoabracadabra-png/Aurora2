@@ -82,6 +82,19 @@ export function createSaveQueue({storage,write,notify=(_notice)=>{},delay=500,na
   const ok=[...(x?.superseded??[]),d].map(d=>removeExact(storage,d)).every(Boolean);
   if(ok){clearTimeout(x?.timer);entries.delete(k)}return ok
  }
+ function reconcile(a,e,expected,payload,revision){
+  if(a!==actor||!revision||!expected||expected.actor!==a||expected.entity!==e)return null;
+  const k=key(a,e),existing=entries.get(k);if(existing?.running||existing?.parked)return null;
+  const previous=existing?.draft??listDrafts(storage,a,e).find(d=>d.id===expected.id);
+  if(!previous||JSON.stringify(previous)!==JSON.stringify(expected))return null;
+  const replacement={id:newId(),actor:a,entity:e,payload:JSON.parse(JSON.stringify(payload)),revision,sequence:++serial,createdAt:Date.now()};
+  // Explicit reconciliation is accepted only when the new snapshot is durable.
+  if(!writeDraft(storage,replacement))return null;
+  const x=existing??entry(a,e,revision);clearTimeout(x.timer);x.timer=null;
+  x.superseded.push(previous);x.draft=replacement;x.revision=revision;x.durable=true;x.status='pending';
+  // Keep previous version until the new CAS is acknowledged, including on network failure.
+  entries.set(k,x);report(x);return replacement;
+ }
  function flushActor(a){if(a!==actor)return;for(const x of entries.values())if(x.actor===a&&x.status!=='conflict')void flush(a,x.entity)}
- return {setActor,pending,list,active,hasVolatile,stage,flush,restore,discard,flushActor};
+ return {setActor,pending,list,active,hasVolatile,stage,flush,restore,discard,reconcile,flushActor};
 }
