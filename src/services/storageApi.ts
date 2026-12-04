@@ -318,7 +318,7 @@ export const StorageApi = {
     };
   },
 
-  async getAllFullCharacters(): Promise<Array<{ id: string; username: string; name: string; avatarUrl?: string; color: string; data: CharacterData }>> {
+  async getAllFullCharacters(): Promise<Array<{ id: string; username: string; name: string; avatarUrl?: string; color: string; data: CharacterData; revision?: string }>> {
     logStorage('info', 'getAllFullCharacters', 'Carregando todas as fichas do Supabase em chamada REST única...');
     try {
       const { data, error } = await supabase.from('characters').select('username, name, color, character, updated_at');
@@ -330,7 +330,7 @@ export const StorageApi = {
           name: c.character?.identity?.name || c.name || c.username,
           avatarUrl: c.character?.identity?.avatarUrl,
           color: c.color || '#a855f7',
-          data: c.character
+          data: c.character, revision: c.updated_at || undefined
         }));
       }
     } catch (e: any) {
@@ -387,11 +387,12 @@ export const StorageApi = {
     return list;
   },
 
-  async getCharacter(username: string, _force = true): Promise<{ username: string; name: string; color: string; character: CharacterData }> {
+  async getCharacter(username: string, _force = true): Promise<{ username: string; name: string; color: string; character: CharacterData; revision?: string }> {
     const cleanUser = username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
     logStorage('info', 'getCharacter', `Buscando ficha de "${cleanUser}" no Supabase...`);
 
     let charRecord: any = null;
+    let revision:string|undefined;
 
     try {
       const { data, error } = await supabase
@@ -401,6 +402,7 @@ export const StorageApi = {
         .single();
       if (!error && data) {
         charRecord = data;
+        revision=data.updated_at||undefined;
       }
     } catch (e: any) {
       logStorage('warn', 'getCharacter', `Supabase query falhou: ${e?.message}`);
@@ -427,7 +429,7 @@ export const StorageApi = {
       username: cleanUser,
       name: charName,
       color: charRecord.color || '#a855f7',
-      character: charRecord.character || createEmptyCharacterData(cleanUser)
+      character: charRecord.character || createEmptyCharacterData(cleanUser), revision
     };
   },
 
@@ -441,12 +443,14 @@ export const StorageApi = {
     color?: string,
     name?: string,
     callerUser?: string,
-    isGm?: boolean
-  ): Promise<{ success: boolean; updatedAt: string }> {
+    isGm?: boolean,
+    expectedRevision?: string
+  ): Promise<{ success: boolean; updatedAt: string; conflict?: boolean }> {
     const cleanUser = username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
     const charName = name || character.identity?.name || cleanUser;
 
     // RLS / Role verification: non-GM players can only edit their own character
+    if (expectedRevision!==undefined&&!callerUser)throw new Error('Sessão necessária para gravação versionada.');
     if (callerUser && !isGm) {
       const cleanCaller = callerUser.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
       if (cleanCaller !== cleanUser) {
@@ -470,11 +474,11 @@ export const StorageApi = {
     let remoteConfirmed=false;
     // 1. Supabase update
     try {
-      const { data, error } = await supabase
-        .from('characters')
-        .update(updatePayload)
-        .eq('username', cleanUser).select('username');
+      let query=supabase.from('characters').update(updatePayload).eq('username',cleanUser);
+      if(expectedRevision!==undefined)query=query.eq('updated_at',expectedRevision);
+      const {data,error}=await query.select('username,updated_at');
       remoteConfirmed=!error&&Array.isArray(data)&&data.length>0;
+      if(expectedRevision!==undefined&&!error&&!remoteConfirmed)return {success:false,conflict:true,updatedAt:expectedRevision};
       if (error && error.code === '42501') {
         console.warn('[Supabase] RLS Policy warning ao atualizar ficha: execute supabase_schema.sql no painel.');
       }
@@ -483,7 +487,7 @@ export const StorageApi = {
     }
 
     // 2. Also notify backend server (when running Express filesystem server)
-    if (hasLocalExpressBackend()) {
+    if (expectedRevision===undefined&&hasLocalExpressBackend()) {
       try {
         const response=await fetch(`/api/characters/${cleanUser}`, {
           method: 'PUT',
@@ -494,6 +498,8 @@ export const StorageApi = {
       } catch {}
     }
 
+    // Versioned writes never bypass CAS through legacy Express or broadcast unconfirmed state.
+    if(expectedRevision!==undefined&&!remoteConfirmed)return {success:false,updatedAt:expectedRevision};
     // 3. Update local cache
     const local = getLocalMasterData();
     if (!local.characters) local.characters = {};
@@ -507,7 +513,7 @@ export const StorageApi = {
     saveLocalMasterData(local);
 
     // 4. Realtime broadcast to peers
-    try {
+    if(remoteConfirmed)try {
       realtimeSync.broadcastSheet({
         username: cleanUser,
         name: charName,

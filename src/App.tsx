@@ -1,3 +1,4 @@
+import {createSheetPersistence,type SyncNotice} from './services/sheetPersistence';
 import {FeedbackState} from './components/ui/FeedbackState';
 import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { initialCharacterData, createEmptyCharacterData } from './initialState';
@@ -233,12 +234,25 @@ export default function App() {
   const loadedCharacterIdRef = useRef<string>(activeCharacterId);
   const lastSavedJsonRef = useRef<string>('');
   const isInitialMountRef = useRef<boolean>(true);
+  const revisions=useRef(new Map<string,string>());
+  const actorRef=useRef<string|null>(authSession?.username??null);
+  const requestSeq=useRef(0);
+  const [switching,setSwitching]=useState(false);
+  const [draftNotice,setDraftNotice]=useState<SyncNotice|null>(null);
+  const persistenceRef=useRef<ReturnType<typeof createSheetPersistence>|null>(null);
+  if(!persistenceRef.current)persistenceRef.current=createSheetPersistence(n=>{if(n.actor!==actorRef.current)return;if(n.status==='saved'&&n.revision)revisions.current.set(n.entity,n.revision);if(loadedCharacterIdRef.current!==`char-${n.entity}`)return;setDraftNotice(n);setSyncStatus(n.status==='saved'?'conectado':n.status==='saving'||n.status==='pending'?'salvando':'erro');});
+  const persistence=persistenceRef.current;
+  useEffect(()=>{actorRef.current=authSession?.username??null;persistence.setActor(actorRef.current);},[authSession?.username,persistence]);
+  const hasDraft=(username:string)=>Boolean(actorRef.current&&persistence.pending(actorRef.current,username));
 
   // O Fetch Inicial: 1 única chamada REST para carregar o estado das fichas
   const loadCharactersFromFileSystem = async (silent = false) => {
     try {
       setSyncStatus('carregando');
+      const loadSeq=requestSeq.current;
       const fullList = await StorageApi.getAllFullCharacters();
+      if(loadSeq!==requestSeq.current)return;
+      for(const item of fullList)if(item.revision&&!hasDraft(item.username))revisions.current.set(item.username,item.revision);
       if (fullList.length > 0) {
         const fullCharacters: CampaignCharacter[] = fullList.map((item) => ({
           id: item.id || `char-${item.username}`,
@@ -249,7 +263,7 @@ export default function App() {
           data: normalizeCharacterData(item.data)
         }));
 
-        setCampaignCharacters(fullCharacters);
+        setCampaignCharacters(prev=>fullCharacters.map(next=>hasDraft(next.username)?prev.find(p=>p.id===next.id)??next:next));
         setAvailableCharacters(fullCharacters.map((c) => ({
           id: c.id,
           username: c.username,
@@ -259,7 +273,8 @@ export default function App() {
         })));
 
         // Sincroniza a ficha ativa na tela sem disparar novos fetches
-        const currentActiveUsername = activeCharacterId.replace(/^char-/, '');
+        const currentActiveUsername = loadedCharacterIdRef.current.replace(/^char-/, '');
+        if(hasDraft(currentActiveUsername)){setSyncStatus('erro');return}
         const currentExists = fullCharacters.some((c) => c.username === currentActiveUsername);
         if (!currentExists && fullCharacters.length > 0) {
           const nextChar = fullCharacters[0];
@@ -268,7 +283,7 @@ export default function App() {
           lastSavedJsonRef.current = JSON.stringify(nextChar.data);
           setData(nextChar.data);
         } else {
-          const currentMatch = fullCharacters.find((c) => c.id === activeCharacterId || c.username === currentActiveUsername);
+          const currentMatch = fullCharacters.find((c) => c.id === loadedCharacterIdRef.current || c.username === currentActiveUsername);
           if (currentMatch) {
             const serverJson = JSON.stringify(currentMatch.data);
             if (isInitialMountRef.current || (!isEditingRef.current && saveStatus !== 'saving')) {
@@ -300,13 +315,12 @@ export default function App() {
     if (!cleanUser) return;
     const charId = `char-${cleanUser}`;
 
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current);
-      saveTimeoutRef.current = null;
-    }
-
+    const sequence=++requestSeq.current;
+    const actor=actorRef.current;
+    if(actor)persistence.flushActor(actor);
+    setSwitching(true);setDraftNotice(null);
     setActiveCharacterId(charId);
-    loadedCharacterIdRef.current = charId;
+    loadedCharacterIdRef.current = '';
     localStorage.setItem('arcana_active_character_id', charId);
 
     // Se recebemos dados pré-carregados (ex: payload do login), aplica imediatamente para resposta visual instantânea
@@ -327,6 +341,8 @@ export default function App() {
       setSaveStatus('idle');
       setSyncStatus('carregando');
       const res = await StorageApi.getCharacter(cleanUser, true);
+      if(sequence!==requestSeq.current)return;
+      if(res.revision&&!hasDraft(cleanUser))revisions.current.set(cleanUser,res.revision);
       if (res && res.character) {
         const freshNormalized = normalizeCharacterData(res.character);
         const freshJson = JSON.stringify(freshNormalized);
@@ -334,6 +350,7 @@ export default function App() {
         loadedCharacterIdRef.current = charId;
         lastSavedJsonRef.current = freshJson;
         setData(freshNormalized);
+        if(hasDraft(cleanUser))setSyncStatus('erro');
 
         setCampaignCharacters((prev) => {
           const idx = prev.findIndex((c) => c.id === charId || c.username === cleanUser);
@@ -358,12 +375,13 @@ export default function App() {
           return nextList;
         });
 
-        setSyncStatus('conectado');
+        setSyncStatus(hasDraft(cleanUser)?'erro':'conectado');
       }
     } catch (err) {
+      if(sequence!==requestSeq.current)return;
       console.error(`[App:selectAndLoadCharacter:ERROR] Falha ao puxar ficha para "${cleanUser}":`, err);
       setSyncStatus('erro');
-    }
+    } finally {if(sequence===requestSeq.current)setSwitching(false)}
   };
 
   // O Fetch Inicial (1 chamada REST) e Canal Realtime (1 conexão WebSocket permanente)
@@ -372,6 +390,8 @@ export default function App() {
     realtimeSync.init();
 
     const unsubSheet = realtimeSync.onSheetUpdate((sheetMsg) => {
+      if(hasDraft(sheetMsg.username)){setSyncStatus('erro');return;}
+      if(sheetMsg.updatedAt)revisions.current.set(sheetMsg.username,sheetMsg.updatedAt);
       setSyncStatus('atualizando');
       setTimeout(() => {
         setSyncStatus('conectado');
@@ -435,7 +455,7 @@ export default function App() {
       if (!msg?.entityId || !msg?.health) return;
       if (activeEnvironmentRef.current !== 'sheet' || isEditingRef.current) return;
       const activeUser = normalizeEntityHandle(loadedCharacterIdRef.current.replace(/^char-/, ''));
-      if (!activeUser) return;
+      if (!activeUser||hasDraft(activeUser)) return;
       const normalizedEntityId = normalizeEntityHandle(msg.entityId);
       if (
         normalizedEntityId === `player-${activeUser}` ||
@@ -461,7 +481,7 @@ export default function App() {
 
   // Permissão RLS: Game Master pode editar qualquer ficha. Jogador só pode editar a sua própria!
   const canEditActiveCharacter = Boolean(
-    isGmView || (authSession?.role === 'player' && authSession.username === activeChar?.username)
+    !switching&&loadedCharacterIdRef.current===activeCharacterId&&authSession&&(authSession.role==='gamemaster'&&isGmView || (authSession.role === 'player' && authSession.username === activeChar?.username))
   );
 
   // Trava automaticamente o modo de edição se o usuário selecionar a ficha de outro jogador
@@ -471,72 +491,30 @@ export default function App() {
     }
   }, [activeCharacterId, canEditActiveCharacter]);
 
-  // Debounced Auto-Save to Supabase / Local database
-  const saveTimeoutRef = useRef<any>(null);
-  useEffect(() => {
-    // Prevent saving if on initial mount or during character switch transition
-    if (isInitialMountRef.current) return;
-    if (loadedCharacterIdRef.current !== activeCharacterId) return;
-
-    // Se o usuário não tiver permissão para editar esta ficha, bloqueia o salvamento
-    if (!canEditActiveCharacter) return;
-
-    const safeUser = activeCharacterId.replace(/^char-/, '');
-    if (!safeUser) return;
-
-    const currentJson = JSON.stringify(data);
-    if (currentJson === lastSavedJsonRef.current && lastSavedJsonRef.current !== '') {
-      // Nothing changed, don't re-save
-      return;
-    }
-
-    // Local state sync
-    setCampaignCharacters((prev) => {
-      const updated = prev.map((char) => {
-        if (char.id === activeCharacterId) {
-          return {
-            ...char,
-            name: data.identity?.name || char.name,
-            avatarUrl: data.identity?.avatarUrl,
-            data
-          };
-        }
-        return char;
-      });
-      localStorage.setItem('arcana_campaign_characters', JSON.stringify(updated));
-      return updated;
-    });
-    localStorage.setItem('arcana_character_data', currentJson);
-
-    // Auto-save to cloud storage & local database
-    setSaveStatus('saving');
-    setSyncStatus('salvando');
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    saveTimeoutRef.current = setTimeout(async () => {
-      try {
-        const result=await StorageApi.saveCharacter(
-          safeUser, 
-          data, 
-          activeChar?.color, 
-          data.identity?.name,
-          authSession?.username,
-          isGmView
-        );
-        if(!result.success)throw new Error('Sincronização remota não confirmada; confira o cache local antes de sair.');
-        lastSavedJsonRef.current = currentJson;
-        setSaveStatus('saved');
-        setSyncStatus('conectado');
-      } catch (err) {
-        console.error('Failed to save character:', err);
-        setSaveStatus('error');
-        setSyncStatus('erro');
-      }
-    }, 500);
-
-    return () => {
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    };
-  }, [data, activeCharacterId, canEditActiveCharacter, authSession, isGmView]);
+  // Durable per-character outbox: no timer cancellation on character switch.
+  useEffect(()=>{
+    if(isInitialMountRef.current||!canEditActiveCharacter||!authSession||loadedCharacterIdRef.current!==activeCharacterId)return;
+    const entity=activeCharacterId.replace(/^char-/,'');
+    const json=JSON.stringify(data);
+    if(json===lastSavedJsonRef.current)return;
+    const ok=persistence.stage(authSession.username,entity,{data,color:activeChar?.color,name:data.identity?.name,isGm:authSession.role==='gamemaster'&&isGmView},revisions.current.get(entity)??null);
+    if(!ok){setSyncStatus('erro');return;}
+    lastSavedJsonRef.current=json;
+    setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data,name:data.identity?.name||ch.name,avatarUrl:data.identity?.avatarUrl}:ch));
+  },[data,activeCharacterId,canEditActiveCharacter,authSession,isGmView,persistence]);
+  const currentDraft=authSession?persistence.pending(authSession.username,activeCharacterId.replace(/^char-/,'')):null;
+  const restoreCurrentDraft=()=>{
+    if(!authSession||!canEditActiveCharacter)return;
+    const entity=activeCharacterId.replace(/^char-/,'');const d=persistence.restore(authSession.username,entity);
+    if(!d)return;
+    setData(normalizeCharacterData(d.payload.data));setSyncStatus('erro');
+    // Explicit retry retains the original revision and never silently rebases.
+    void persistence.flush(authSession.username,entity);
+  };
+  const discardCurrentDraft=()=>{
+    if(!authSession||!canEditActiveCharacter||!window.confirm('Descartar o rascunho local? Esta ação não pode ser desfeita.'))return;
+    if(persistence.discard(authSession.username,activeCharacterId.replace(/^char-/,'')))void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''));
+  };
 
   // Handler for adding a new character directly to disk
   const handleAddCampaignCharacter = async (
@@ -630,6 +608,7 @@ export default function App() {
     newSession: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string },
     characterData?: any
   ) => {
+    actorRef.current=newSession.username;persistence.setActor(newSession.username);
     setAuthSession(newSession);
 
     if (newSession.role === 'gamemaster') {
@@ -645,6 +624,7 @@ export default function App() {
 
   // Desconectar / Sair da conta (limpa o cache e volta para a tela inicial de login)
   const handleLogout = () => {
+    requestSeq.current++;persistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
     localStorage.removeItem('arcana_auth_session');
     setAuthSession(null);
     setIsGmView(false);
@@ -1505,6 +1485,7 @@ export default function App() {
         />
       )}
 
+      {currentDraft&&<div className="cosmic-sync-alert max-w-lg mx-auto relative z-10" role="status"><span>{draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.'}{draftNotice?.durable===false?' Cache indisponível: não feche a página.':''}</span><button type="button" disabled={!canEditActiveCharacter||switching} onClick={restoreCurrentDraft}>Restaurar / tentar sincronizar</button><button type="button" onClick={()=>{const raw=JSON.stringify(currentDraft.payload,null,2);const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='aurora-rascunho.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Exportar rascunho</button><button type="button" disabled={!canEditActiveCharacter||switching} onClick={discardCurrentDraft}>Descartar</button></div>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
       {activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment
@@ -2097,7 +2078,7 @@ export default function App() {
         notesCount={data.notes?.length || 0}
         onOpenNotes={() => setIsNotesModalOpen(true)}
         syncStatus={syncStatus}
-        onRefreshSync={() => loadCharactersFromFileSystem(false)}
+        onRefreshSync={() => {if(actorRef.current)persistence.flushActor(actorRef.current);if(!currentDraft)void loadCharactersFromFileSystem(false)}}
         authSession={authSession}
         onOpenAuth={() => {
           setAuthModalTab('player');
