@@ -40,3 +40,6 @@ Base: merge 8c6185d (Ciclo Mereen 06 + estabilização 01). Branch stabilization
 | P1 | QA Cosmic UI em 360/390/768/1440, modais, teclado, animações, reduced motion | screenshots e regressão por ferramenta |
 | P1 | Profiling do bundle, render, imagens e Atlas | métricas reais, sem prejuízo de interação |
 | P2 | Cartografia V2 com revisão de trajetos e registro de mapas | não canonizar hipóteses nem alterar geometria sem autorização |
+
+## CI — primeira execução confirmada
+Run 47329996613: queue verde, 12/12, Node 22; release-security vermelho intencional (10 políticas públicas, 0 divergências de manifesto). Application falhou antes de compilar: Bun 1.3.5 não reconhece lockfileVersion 2. A documentação oficial (https://bun.com/blog/bun-v1.4) confirma introdução do formato em 1.4; runner atualizado para 1.4.4, sem modificar lockfile. Reexecução automática no push. Teste de namespace acrescentado; 12 cenários e namespace executados isoladamente após fix de timer, zero timers residuais.
