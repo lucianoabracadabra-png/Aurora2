@@ -708,7 +708,7 @@ export default function App() {
   const sheetPlayerEntityId = `player-${sheetPlayerHandle}`;
 
   const showSheetInitModal =
-    Boolean(authSession) &&
+    authSession?.role==='player' &&
     activeEnvironment === 'sheet' &&
     !isGmView &&
     Boolean(sheetInitPrompt) &&
@@ -719,32 +719,21 @@ export default function App() {
     if (!authSession) return;
     let active = true;
 
-    StorageApi.getBattleState()
-      .then((battle) => {
-        if (!active || !battle) return;
-        setSheetInitPrompt(battle.initiativePrompt ?? null);
-      })
-      .catch(() => {});
-
-    const unsubInit = realtimeSync.onInitiativePrompt((prompt) => {
-      if (!active) return;
-      setSheetInitPrompt(prompt);
-    });
-
-    const unsubBattle = realtimeSync.onBattleUpdate((battleMsg) => {
-      if (!active || battleMsg.initiativePrompt === undefined) return;
-      setSheetInitPrompt(battleMsg.initiativePrompt ?? null);
-    });
+    let readSequence=0;
+    const refreshPrompt=async()=>{const seq=++readSequence;try{const snapshot=await StorageApi.getBattleSnapshot();if(active&&seq===readSequence&&snapshot)setSheetInitPrompt(snapshot.state.initiativePrompt??null)}catch{}};
+    void refreshPrompt();
+    const unsubInit=realtimeSync.onInitiativePrompt(()=>void refreshPrompt());
+    const unsubBattle=realtimeSync.onBattleUpdate(()=>void refreshPrompt());
 
     const handleAuroraInitEvent = async (ev: Event) => {
       const prompt = (ev as CustomEvent<InitiativePrompt | null>).detail;
-      setSheetInitPrompt(prompt);
       if (activeEnvironmentRef.current === 'sheet') {
         try {
           if(!authSession?.username||authSession.role!=='gamemaster'||!isGmView)return;
           const snap=await StorageApi.getBattleSnapshot();if(!snap)throw new Error('Revisão indisponível');
           const result=await StorageApi.saveBattleRevision({...snap.state,initiativePrompt:prompt},authSession.username,snap.revision);
           if(!result.success)throw new Error('Conflito ou falha na iniciativa');
+          if(active)setSheetInitPrompt(prompt);
         } catch (err) {
           console.error('Failed to persist sheet-side initiative prompt:', err);
         }
@@ -763,17 +752,17 @@ export default function App() {
 
   const handleSubmitSheetInitiativeRoll = async (result: InitiativeRollResult) => {
     try {
-      if(!authSession?.username)throw new Error('Sessão necessária');
+      if(!authSession?.username||authSession.role!=='player')throw new Error('Sessão de jogador necessária');
       const snap=await StorageApi.getBattleSnapshot();if(!snap)throw new Error('Revisão indisponível');
       const current=snap.state;
       if(!current.initiativePrompt||current.initiativePrompt.requestId!==sheetInitPrompt?.requestId)throw new Error('Chamado de iniciativa alterado');
       const baseEntities = Array.isArray(current?.entities) ? current.entities : [];
       const existingMatch = baseEntities.find(
         (e) =>
-          e.id === sheetPlayerEntityId ||
-          normalizeEntityHandle(e.name) === sheetPlayerHandle
+          e.id === sheetPlayerEntityId && e.type==='player'
       );
       const targetId = existingMatch?.id || sheetPlayerEntityId;
+      if(!existingMatch&&baseEntities.some(e=>e.id===targetId))throw Error('Identificador de combatente em conflito');
 
       const updatedEntities = existingMatch
         ? baseEntities.map((e) =>

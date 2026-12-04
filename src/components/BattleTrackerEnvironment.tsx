@@ -1,4 +1,4 @@
-import {advanceBattleTick,nextBattleEntity,advanceCombatAction,undoCombatAction,patchCombatEntity,toggleCombatCondition,resetBattleTimeline,patchHealthTrack,type LocalBattleState} from '../utils/battleOperations';
+import {advanceBattleTick,nextBattleEntity,advanceCombatAction,undoCombatAction,patchCombatEntity,toggleCombatCondition,resetBattleTimeline,patchHealthTrack,ownsCombatEntity,type LocalBattleState} from '../utils/battleOperations';
 import {SyncDraftBanner} from './ui/SyncDraftBanner';
 import {FeedbackState} from './ui/FeedbackState';
 import {getBattlePersistence,subscribeBattlePersistence} from '../services/battlePersistence';
@@ -302,149 +302,38 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     }
   }, [equippedWeapons[0]?.id]);
 
-  const isEntityOwnedByLoggedUser = (entity: CombatEntity | null): boolean => {
-    if (!entity) return false;
-    if (isGmView) return true;
-    const activeUser = normalizeEntityHandle(loggedUsername || characterName);
-    const charNorm = normalizeEntityHandle(characterName);
-    const entityName = normalizeEntityHandle(entity.name);
-    const entityId = normalizeEntityHandle(entity.id);
+  const isEntityOwnedByLoggedUser=(entity:CombatEntity|null)=>ownsCombatEntity(entity,loggedUsername,isGmView);
+  // Names are not identity. Ambiguous legacy combatants require explicit GM mapping.
+  const playerEntity=useMemo(()=>state.entities.find(e=>ownsCombatEntity(e,loggedUsername,false))??null,[state.entities,loggedUsername]);
+  // Do not promote cached sheet HP into a server snapshot when the view opens.
 
-    const candidates = [activeUser, charNorm].filter(Boolean);
-    if (candidates.length === 0) return false;
-
-    return candidates.some(
-      (c) =>
-        entityName === c ||
-        entityId === `player${c}` ||
-        entityId === `player-${c}` ||
-        entityId === `char${c}` ||
-        entityId === `char-${c}`
-    );
-  };
-
-  // Match the current character / logged player entity in combat
-  const playerEntity = useMemo(() => {
-    const userNorm = normalizeEntityHandle(loggedUsername);
-    const charNorm = normalizeEntityHandle(characterName);
-    return (
-      state.entities.find((entity) => {
-        const eName = normalizeEntityHandle(entity.name);
-        const eId = normalizeEntityHandle(entity.id);
-        if (charNorm && (eName === charNorm || eId === `player-${charNorm}` || eId === `player${charNorm}`)) {
-          return true;
-        }
-        if (userNorm && (eName === userNorm || eId === `player-${userNorm}` || eId === `player${userNorm}`)) {
-          return true;
-        }
-        return false;
-      }) || null
-    );
-  }, [state.entities, loggedUsername, characterName]);
-
-  useEffect(() => {
-    if (!activeCharacterData?.health || !playerEntity) return;
-    if (Date.now() - lastModifiedLocalTimeRef.current < 1500) return;
-    const sheetHealthJson = JSON.stringify(activeCharacterData.health);
-    const entityHealthJson = JSON.stringify(playerEntity.health);
-    if (sheetHealthJson === entityHealthJson) return;
-
-    setState((prev) => ({
-      ...prev,
-      entities: prev.entities.map((e) =>
-        e.id === playerEntity.id ? { ...e, health: activeCharacterData.health } : e
-      ),
-    }));
-  }, [activeCharacterData?.health, playerEntity?.id]);
-
-  const mergeIncomingBattle = (remoteBattle: any) => {
-    if (!remoteBattle || !Array.isArray(remoteBattle.entities)) return;
+  const mergeIncomingBattle=(remoteBattle:any)=>{
+    if(!remoteBattle||!Array.isArray(remoteBattle.entities))return;
     if(actorRef.current&&battleQueue.pending(actorRef.current,'battle'))return;
-    const remoteJson = JSON.stringify(remoteBattle);
-    if (remoteJson === lastSavedJsonRef.current) return;
-
-    setState((prev) => {
-      const mergedEntities = remoteBattle.entities.map((remoteEnt:any)=>normalizeEntity(remoteEnt));
-
-      lastSavedJsonRef.current = JSON.stringify({currentTick:typeof remoteBattle.currentTick==='number'?remoteBattle.currentTick:prev.currentTick,previousTick:typeof remoteBattle.previousTick==='number'?remoteBattle.previousTick:prev.previousTick,minTimespan:Math.max(15,remoteBattle.minTimespan||prev.minTimespan||15),entities:mergedEntities,initiativePrompt:remoteBattle.initiativePrompt!==undefined?remoteBattle.initiativePrompt:prev.initiativePrompt??null});
-
-
-      return {
-        currentTick:
-          typeof remoteBattle.currentTick === 'number' ? remoteBattle.currentTick : prev.currentTick,
-        previousTick:
-          typeof remoteBattle.previousTick === 'number'
-            ? remoteBattle.previousTick
-            : prev.previousTick,
-        minTimespan: Math.max(15, remoteBattle.minTimespan || prev.minTimespan || 15),
-        entities: mergedEntities,
-        initiativePrompt:
-          remoteBattle.initiativePrompt !== undefined
-            ? remoteBattle.initiativePrompt
-            : prev.initiativePrompt ?? null,
-      };
-    });
+    const next:LocalBattleState={currentTick:typeof remoteBattle.currentTick==='number'?remoteBattle.currentTick:0,previousTick:typeof remoteBattle.previousTick==='number'?remoteBattle.previousTick:0,minTimespan:Math.max(15,remoteBattle.minTimespan||15),entities:remoteBattle.entities.map(normalizeEntity),initiativePrompt:remoteBattle.initiativePrompt??null};
+    lastSavedJsonRef.current=JSON.stringify(next);setState(next);
   };
-
-  useEffect(() => {
-    const unsubBattle = realtimeSync.onBattleUpdate(()=>{void syncFromServer()});
-
-    const unsubPrompt = realtimeSync.onInitiativePrompt((prompt) => {
-      if(actorRef.current&&battleQueue.pending(actorRef.current,'battle'))return;
-      setState((prev) => ({
-        ...prev,
-        initiativePrompt: prompt,
-      }));
-      if (prompt) {
-        setDismissedInitRequestId(null);
-        setForceOpenInitModal(false);
-      }
-    });
-
-    const handleAuroraPrompt = (ev: Event) => {
-      const prompt = (ev as CustomEvent<InitiativePrompt>).detail;
-      if (prompt && prompt.requestId) {
-        setState((prev) => ({
-          ...prev,
-          initiativePrompt: prompt,
-        }));
-      }
+  useEffect(()=>{
+    const invalidate=()=>{void syncFromServer()};
+    const unsubBattle=realtimeSync.onBattleUpdate(invalidate);
+    const unsubPrompt=realtimeSync.onInitiativePrompt(invalidate);
+    const unsubHealth=realtimeSync.onEntityHealthUpdate(invalidate);
+    const handleAuroraPrompt=(ev:Event)=>{
+      if(!isGmView||!actorRef.current)return;
+      const prompt=(ev as CustomEvent<InitiativePrompt|null>).detail;
+      if(prompt===null||prompt?.requestId)setState(prev=>({...prev,initiativePrompt:prompt}));
     };
-    window.addEventListener('aurora:request-initiative', handleAuroraPrompt);
-
-    const unsubHealth = realtimeSync.onEntityHealthUpdate((msg) => {
-      if(actorRef.current&&battleQueue.pending(actorRef.current,'battle'))return;
-      if (!msg || !msg.entityId || !msg.health) return;
-      if (healthModalTarget === msg.entityId && Date.now() - lastModifiedLocalTimeRef.current < 800) {
-        return;
-      }
-      setState((prev) => ({
-        ...prev,
-        entities: prev.entities.map((e) =>
-          e.id === msg.entityId ? { ...e, health: msg.health } : e
-        ),
-      }));
-    });
-
-    const unsubPeers = realtimeSync.onPeerCountChange((count) => {
-      setPeersCount(count);
-    });
-
-    return () => {
-      unsubBattle();
-      unsubPrompt();
-      window.removeEventListener('aurora:request-initiative', handleAuroraPrompt);
-      unsubHealth();
-      unsubPeers();
-    };
-  }, [healthModalTarget]);
+    window.addEventListener('aurora:request-initiative',handleAuroraPrompt);
+    const unsubPeers=realtimeSync.onPeerCountChange(setPeersCount);
+    return()=>{unsubBattle();unsubPrompt();unsubHealth();unsubPeers();window.removeEventListener('aurora:request-initiative',handleAuroraPrompt)};
+  },[isGmView,battleActor]);
 
   const syncFromServer=async()=>{
     const actor=actorRef.current;const seq=++remoteRequest.current;const snapshot=await StorageApi.getBattleSnapshot();
     if(seq!==remoteRequest.current||actor!==actorRef.current||!actor)return;
     if(!snapshot){setBattleSaveError(true);setReady(true);return}
     if(battleQueue.pending(actor,'battle')){const draft=battleQueue.active(actor,'battle')?battleQueue.pending(actor,'battle'):null;if(draft){const restored=draft.payload as LocalBattleState;lastSavedJsonRef.current=JSON.stringify(restored);setState(restored)}setBattleSaveError(true);setReady(true);return}
-    battleRevision.current=snapshot.revision;mergeIncomingBattle(snapshot.state);setReady(true);
+    battleRevision.current=snapshot.revision;mergeIncomingBattle(snapshot.state);setBattleSaveError(false);setReady(true);
   };
   useEffect(()=>{setReady(false);battleRevision.current=null;void syncFromServer();return()=>{remoteRequest.current++}},[battleActor,battleQueue]);
   useLayoutEffect(()=>{
@@ -554,11 +443,13 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const toggleConditionOnEntity=(entityId:string,label:string)=>{if(canActOn(entityId))setState(prev=>toggleCombatCondition(prev,entityId,label))};
 
   const joinBattleAsPlayer = () => {
+    if(!battleActor||currentRole!=='player')return;
     if (playerEntity) {
       setSelectedEntityId(playerEntity.id);
       return;
     }
-    const handle = normalizeEntityHandle(loggedUsername || characterName) || 'default';
+    const handle = normalizeEntityHandle(loggedUsername);
+    if(!handle)return;
     const newId = `player-${handle}`;
     const spawned: CombatEntity = {
       id: newId,
@@ -591,7 +482,6 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       ...prev,
       initiativePrompt: prompt,
     }));
-    realtimeSync.broadcastInitiativePrompt(prompt);
     setInitPromptNote('');
   };
 
@@ -660,12 +550,14 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       ...prev,
       initiativePrompt: null,
     }));
-    realtimeSync.broadcastInitiativePrompt(null);
   };
 
   const handleSubmitPlayerInitiative = (result: InitiativeRollResult) => {
-    const handle = normalizeEntityHandle(loggedUsername || characterName) || 'default';
+    if(!battleActor||currentRole!=='player'||!state.initiativePrompt)return;
+    const handle = normalizeEntityHandle(loggedUsername);if(!handle)return;
     const targetId = playerEntity?.id || `player-${handle}`;
+    if(state.initiativePrompt.completedEntityIds?.includes(targetId))return;
+    if(state.entities.some(e=>e.id===targetId&&!ownsCombatEntity(e,loggedUsername)))return;
 
     setState((prev) => {
       const exists = prev.entities.some((e) => e.id === targetId);

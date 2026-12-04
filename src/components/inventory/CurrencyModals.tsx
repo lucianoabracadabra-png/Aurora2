@@ -289,13 +289,13 @@ export const CurrencyHistoryModal: React.FC<CurrencyHistoryModalProps> = ({
                       }`}
                     >
                       {isInc ? '+' : '-'}
-                      {tx.amount}
+                      {tx.actualCopper===undefined?tx.amount:tx.actualCopper}
                     </span>
                     <div className="flex flex-col">
                       <span className="font-semibold text-white/90">
                         {tx.reason || (isInc ? 'Incremento' : 'Decremento')}
                       </span>
-                      <span className="text-[10px] text-white/40 font-mono">{coinName}</span>
+                      <span className="text-[10px] text-white/40 font-mono">{tx.actualCopper===undefined?coinName:'Cobre (C) · efetivo'}</span>{tx.actualCopper!==undefined&&tx.requestedCopper!==undefined&&tx.requestedCopper!==tx.actualCopper&&<span className="text-[10px] text-amber-300">Solicitado: {tx.requestedCopper} C</span>}
                     </div>
                   </div>
                   <span className="text-[10px] text-white/30 font-mono">

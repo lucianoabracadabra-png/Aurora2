@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {equipInventoryItem,sendToStorage,retrieveFromStorage,changeQuantity,changeDurability,applyMoneyMovement} from '../src/utils/inventoryOperations';
-import {advanceBattleTick,nextBattleEntity,advanceCombatAction,undoCombatAction,resetBattleTimeline,patchHealthTrack,toggleCombatCondition,type LocalBattleState} from '../src/utils/battleOperations';
+import {advanceBattleTick,nextBattleEntity,advanceCombatAction,undoCombatAction,resetBattleTimeline,patchHealthTrack,toggleCombatCondition,ownsCombatEntity,type LocalBattleState} from '../src/utils/battleOperations';
 import {createEmptyCharacterData} from '../src/initialState';
 import {DEFAULT_BODY_HEALTH} from '../src/utils/combatTrackerHelpers';
 import type {Inventory,GeneralItem,CombatEntity} from '../src/types';
@@ -17,3 +17,5 @@ test('advance action uses maximum of global and entity tick; history preserved',
 test('next tick tie breaks by initiative; invalid delay rejected',()=>{const a=battle();assert.equal(nextBattleEntity(a)?.id,'c');assert.equal(advanceCombatAction(a,'a',NaN),a);assert.equal(advanceBattleTick(a,2).previousTick,5)});
 test('reset timeline preserves identity, initiative and health; conditions toggle',()=>{const a=battle(),b=resetBattleTimeline(a);assert.equal(b.entities[2].initiative,5);assert.equal(b.entities[2].health,a.entities[2].health);assert.equal(b.currentTick,0);assert.deepEqual(toggleCombatCondition(toggleCombatCondition(a,'a','Lento'),'a','Lento').entities[0].conditions,[])});
 test('health track cannot grow or accept invalid index',()=>{const h=DEFAULT_BODY_HEALTH;assert.equal(patchHealthTrack(h,'head',h.head.length,'simple'),h);assert.equal(patchHealthTrack(h,'head',-1,'simple'),h);const next=patchHealthTrack(h,'head',0,'simple');assert.equal(next.head.length,h.head.length);assert.equal(next.head[0],'simple')});
+
+test('combat ownership uses exact stable player identifier, never display name',()=>{const e=entity('player-alice',0);assert.equal(ownsCombatEntity(e,'alice'),true);assert.equal(ownsCombatEntity({...e,id:'enemy-alice',name:'alice',type:'inimigo'},'alice'),false);assert.equal(ownsCombatEntity({...e,id:'player-bob',name:'alice'},'alice'),false);assert.equal(ownsCombatEntity(e,undefined,true),false);assert.equal(ownsCombatEntity(e,'gm',true),true)});

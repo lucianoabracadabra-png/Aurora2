@@ -25,3 +25,11 @@ export function patchHealthTrack(health:BodyHealth,part:keyof BodyHealth,index:n
  const track=health[part];if(!Array.isArray(track)||!Number.isInteger(index)||index<0||index>=track.length)return health;
  return {...health,[part]:track.map((x,i)=>i===index?value:x)};
 }
+
+/** Stable username identity. Display names are never an authorization token. */
+export function ownsCombatEntity(entity:CombatEntity|null|undefined,username:string|undefined,gm=false):boolean{
+ if(!entity||!username)return false;
+ if(gm)return true;
+ const user=username.toLowerCase().trim();
+ return /^[a-z0-9_-]+$/.test(user)&&entity.type==='player'&&entity.id==='player-'+user;
+}
