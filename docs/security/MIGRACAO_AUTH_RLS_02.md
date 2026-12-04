@@ -19,3 +19,7 @@ Candidato SQL agora contém revisões monotônicas e RPCs HP/iniciativa de comba
 
 ## Rodada 02.3
 O SQL candidato revoga UPDATE direto das três tabelas e exige RPCs aurora_save_sheet, aurora_save_battle e aurora_save_gm com revisão, papel e locks de registro. gmModifiers protegido contra jogador. createStagingAuth expõe os novos contratos. PostgreSQL sintético aprovado (34 verificações); nenhum rollout real, falta migração cliente/API e staging Auth/PostgREST/Realtime. Ver ../ESTABILIZACAO_RODADA_02_3.md.
+
+
+## Rodada 02.4
+RPC candidata aurora_combat_action cobre avanço AP, undo e condição com revisão e ownership; tipo player obrigatório nas operações de jogador. 45 assertions em PostgreSQL descartável, adapter staging não ativado. Identidade de combatente legado exige associação explícita. Migração de Auth/API/Realtime ainda pendente, sem banco de produção alterado.

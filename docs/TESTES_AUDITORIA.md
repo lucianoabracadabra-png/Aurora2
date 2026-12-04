@@ -88,3 +88,7 @@ Run 47368827263 (b3a338b): 16/16 queue, 56/56 suíte total, lint/build, 26/26 Po
 
 ## Rodada 02.3
 Run 47380645530 (679600e): queue 18/18, suíte 65/65, lint/build aprovado, PostgreSQL 34/34, Chromium 12/12. Run PR 47380654446 também aprovou os quatro jobs técnicos. Security gate permanece vermelho. Relatório ESTABILIZACAO_RODADA_02_3.md.
+
+
+## Rodada 02.4
+Run 47399637375 (2e882c6): 18 queue, 79 suíte, 45 SQL, 17 Chromium; lint/build aprovados. Novos cenários dos motores, moeda, dados, transição de modal e navegação durante autosave de combate. Security gate falha intencionalmente. Relatório ESTABILIZACAO_RODADA_02_4.md.

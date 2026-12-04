@@ -53,3 +53,7 @@ Ver [ESTABILIZACAO_RODADA_02_2.md](./ESTABILIZACAO_RODADA_02_2.md): snapshots im
 
 ## Rodada 02.3
 Ver [ESTABILIZACAO_RODADA_02_3.md](./ESTABILIZACAO_RODADA_02_3.md): reconciliação explícita por campo, sessão modularizada, RPCs versionadas sem UPDATE direto no candidato, lazy do catálogo, CI 65 testes, 34 verificações SQL e 12 cenários browser. Gate de produção permanece bloqueado.
+
+
+## Rodada 02.4
+Ver [ESTABILIZACAO_RODADA_02_4.md](./ESTABILIZACAO_RODADA_02_4.md): motores de inventário, combate e dados extraídos; animação de saída compartilhada; RPC granular candidata. CI 79 testes, 45 verificações SQL, 17 cenários Chromium. Gate de produção bloqueado.

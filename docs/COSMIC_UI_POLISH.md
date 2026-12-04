@@ -37,3 +37,7 @@ Chromium aprovou modal/confirm/foco/overflow e recuperação em 360,390,768,1440
 
 ## Rodada 02.3
 SnapshotReview responsivo integrado à ficha; escolhas explícitas, campos de JSON longos e fallback/erro. Teste App compilado em 390px confirma reconciliação de campos de duas versões. Catálogo lazy com fallback Cosmic, reinicia filtros ao fechar. Ver relatório e artefatos do run 47380645530.
+
+
+## Rodada 02.4
+Saída compartilhada Modal/ConfirmModal 160ms com foco e reduced motion; rolador com foco e cancelamento; moeda com grid mobile e histórico efetivo. Browser valida os novos cenários e captura interfaces sintéticas. Portais especializados e redesign por ferramenta pendentes.
