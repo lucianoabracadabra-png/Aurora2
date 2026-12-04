@@ -472,12 +472,14 @@ export const StorageApi = {
     if (color) updatePayload.color = color;
 
     let remoteConfirmed=false;
+    let confirmedRevision=updatedAt;
     // 1. Supabase update
     try {
       let query=supabase.from('characters').update(updatePayload).eq('username',cleanUser);
       if(expectedRevision!==undefined)query=query.eq('updated_at',expectedRevision);
       const {data,error}=await query.select('username,updated_at');
       remoteConfirmed=!error&&Array.isArray(data)&&data.length>0;
+      if(remoteConfirmed)confirmedRevision=data?.[0]?.updated_at||updatedAt;
       if(expectedRevision!==undefined&&!error&&!remoteConfirmed)return {success:false,conflict:true,updatedAt:expectedRevision};
       if (error && error.code === '42501') {
         console.warn('[Supabase] RLS Policy warning ao atualizar ficha: execute supabase_schema.sql no painel.');
@@ -524,7 +526,7 @@ export const StorageApi = {
     } catch {}
 
     logStorage(remoteConfirmed?'success':'warn', 'saveCharacter', remoteConfirmed?'Sincronização remota confirmada.':'Sincronização remota não confirmada.');
-    return { success: remoteConfirmed, updatedAt };
+    return { success: remoteConfirmed, updatedAt:confirmedRevision };
   },
 
   async deleteCharacterByGm(username: string, gmPassword: string) {
@@ -731,6 +733,20 @@ export const StorageApi = {
   // -------------------------------------------------------------------
   // BATTLE TRACKER & CONCURRENCY / RLS SAFE METHODS
   // -------------------------------------------------------------------
+  async getBattleSnapshot():Promise<{state:BattleTrackerState;revision:string}|null>{
+    try{const {data,error}=await supabase.from('battle').select('data,updated_at').eq('id','main').single();if(error||!data?.data||!data.updated_at)return null;return {state:data.data,revision:data.updated_at}}catch{return null}
+  },
+  async saveBattleRevision(state:BattleTrackerState,actor:string,revision:string):Promise<{success:boolean;conflict?:boolean;revision?:string}>{
+    if(!actor||!revision)return {success:false};
+    const updatedAt=new Date().toISOString();
+    try{const {data,error}=await supabase.from('battle').update({data:{...state,updatedAt},updated_at:updatedAt}).eq('id','main').eq('updated_at',revision).select('updated_at');
+      if(error)return {success:false};if(!data?.length)return {success:false,conflict:true};
+      const confirmed=data[0].updated_at||updatedAt;
+      try{const local=getLocalMasterData();local.battle={...state,updatedAt:confirmed};saveLocalMasterData(local)}catch{}
+      try{realtimeSync.broadcastBattle({...state,previousTick:(state as any).previousTick||0,initiativePrompt:(state as any).initiativePrompt??null,updatedAt:confirmed})}catch{}
+      return {success:true,revision:confirmed};
+    }catch{return {success:false}}
+  },
   async getBattleState(): Promise<any> {
     try {
       const { data } = await supabase.from('battle').select('*').eq('id', 'main').single();

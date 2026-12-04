@@ -5,11 +5,12 @@ export function readDraft(storage,actor,entity){
 }
 export function writeDraft(storage,draft){try{if(!storage)return false;storage.setItem(draftKey(draft.actor,draft.entity),JSON.stringify(draft));return true}catch{return false}}
 export function removeDraft(storage,actor,entity){try{storage?.removeItem(draftKey(actor,entity));return true}catch{return false}}
-export function createSaveQueue({storage,write,notify=()=>{},delay=500}){
+export function createSaveQueue({storage,write,notify=(_notice)=>{},delay=500}){
  const entries=new Map();let actor=null,serial=0;
  const key=(a,e)=>draftKey(a,e);
  function report(x){notify({actor:x.actor,entity:x.entity,status:x.status,durable:x.durable,revision:x.revision})}
  function setActor(next){actor=next;for(const x of entries.values()){if(x.actor!==next){clearTimeout(x.timer);x.timer=null}}}
+ function active(a,e){return entries.has(key(a,e))}
  function pending(a,e){return entries.get(key(a,e))?.draft??readDraft(storage,a,e)}
  function stage(a,e,payload,revision){
   if(!a||a!==actor)return false;
@@ -29,7 +30,7 @@ export function createSaveQueue({storage,write,notify=()=>{},delay=500}){
   const sent=x.draft;x.running=true;x.status='saving';report(x);
   try{
    const result=await write(sent,x.revision);
-   if(!result?.success){x.status=result?.conflict?'conflict':'error';report(x);return false}
+   if(!result?.success||!result.revision){x.status=result?.conflict?'conflict':'error';report(x);return false}
    x.revision=result.revision;
    if(x.draft.sequence===sent.sequence){
     x.status='saved';removeDraft(storage,a,e);entries.delete(k);report(x);return true
@@ -42,5 +43,5 @@ export function createSaveQueue({storage,write,notify=()=>{},delay=500}){
  function restore(a,e){if(a!==actor)return null;const d=readDraft(storage,a,e);if(!d)return null;const k=key(a,e);if(entries.has(k))return entries.get(k).draft;const x={actor:a,entity:e,draft:{...d,sequence:++serial},revision:d.revision,status:'pending',timer:null,running:false,durable:true};entries.set(k,x);report(x);return x.draft}
  function discard(a,e){if(a!==actor)return false;const k=key(a,e),x=entries.get(k);if(x?.running)return false;clearTimeout(x?.timer);entries.delete(k);return removeDraft(storage,a,e)}
  function flushActor(a){if(a!==actor)return;for(const x of entries.values())if(x.actor===a&&x.status!=='conflict')void flush(a,x.entity)}
- return {setActor,pending,stage,flush,restore,discard,flushActor};
+ return {setActor,pending,active,stage,flush,restore,discard,flushActor};
 }

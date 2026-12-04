@@ -1,3 +1,4 @@
+import {createBattlePersistence} from '../services/battlePersistence';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Swords,
@@ -223,9 +224,16 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const currentTickLineRef = useRef<HTMLDivElement>(null);
   const lastSavedJsonRef = useRef<string>(JSON.stringify(state));
   const isSyncingFromServerRef = useRef<boolean>(false);
-  const saveTimeoutRef = useRef<any>(null);
+  const battleRevision=useRef<string|null>(null);
+  const battleActor=loggedUsername??null;
+  const actorRef=useRef(battleActor);
   const [battleSaveError,setBattleSaveError]=useState(false);
-  const [retrySave,setRetrySave]=useState(0);
+  const [battleNotice,setBattleNotice]=useState('');
+  const [ready,setReady]=useState(false);
+  const battleQueueRef=useRef<ReturnType<typeof createBattlePersistence>|null>(null);
+  if(!battleQueueRef.current)battleQueueRef.current=createBattlePersistence(n=>{if(n.actor!==actorRef.current)return;if(n.status==='saved'&&n.revision)battleRevision.current=n.revision;setBattleNotice(n.status);setBattleSaveError(['conflict','error','unverified'].includes(n.status)||!n.durable&&n.status!=='saved')});
+  const battleQueue=battleQueueRef.current;
+  useEffect(()=>{actorRef.current=battleActor;battleQueue.setActor(battleActor);},[battleActor,battleQueue]);
   const lastModifiedLocalTimeRef = useRef<number>(0);
   const healthDebounceTimeoutRef = useRef<any>(null);
 
@@ -354,6 +362,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   const mergeIncomingBattle = (remoteBattle: any) => {
     if (!remoteBattle || !Array.isArray(remoteBattle.entities)) return;
+    if(actorRef.current&&battleQueue.pending(actorRef.current,'battle'))return;
     const remoteJson = JSON.stringify(remoteBattle);
     if (remoteJson === lastSavedJsonRef.current) return;
 
@@ -377,10 +386,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       });
 
       isSyncingFromServerRef.current = true;
-      lastSavedJsonRef.current = JSON.stringify({
-        ...remoteBattle,
-        entities: mergedEntities,
-      });
+      lastSavedJsonRef.current = JSON.stringify({currentTick:typeof remoteBattle.currentTick==='number'?remoteBattle.currentTick:prev.currentTick,previousTick:typeof remoteBattle.previousTick==='number'?remoteBattle.previousTick:prev.previousTick,minTimespan:Math.max(15,remoteBattle.minTimespan||prev.minTimespan||15),entities:mergedEntities,initiativePrompt:remoteBattle.initiativePrompt!==undefined?remoteBattle.initiativePrompt:prev.initiativePrompt??null});
 
       setTimeout(() => {
         isSyncingFromServerRef.current = false;
@@ -404,11 +410,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   useEffect(() => {
-    const unsubBattle = realtimeSync.onBattleUpdate((remoteBattle) => {
-      mergeIncomingBattle(remoteBattle);
-    });
+    const unsubBattle = realtimeSync.onBattleUpdate(()=>{void syncFromServer()});
 
     const unsubPrompt = realtimeSync.onInitiativePrompt((prompt) => {
+      if(actorRef.current&&battleQueue.pending(actorRef.current,'battle'))return;
       setState((prev) => ({
         ...prev,
         initiativePrompt: prompt,
@@ -431,6 +436,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     window.addEventListener('aurora:request-initiative', handleAuroraPrompt);
 
     const unsubHealth = realtimeSync.onEntityHealthUpdate((msg) => {
+      if(actorRef.current&&battleQueue.pending(actorRef.current,'battle'))return;
       if (!msg || !msg.entityId || !msg.health) return;
       if (healthModalTarget === msg.entityId && Date.now() - lastModifiedLocalTimeRef.current < 800) {
         return;
@@ -456,48 +462,30 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     };
   }, [healthModalTarget]);
 
-  const syncFromServer = async () => {
-    try {
-      const serverBattle = await StorageApi.getBattleState();
-      if (serverBattle && Array.isArray(serverBattle.entities)) {
-        mergeIncomingBattle(serverBattle);
-      }
-    } catch (e) {
-      console.warn('Battle sync warning:', e);
-    }
+  const syncFromServer=async()=>{
+    const actor=actorRef.current;const snapshot=await StorageApi.getBattleSnapshot();
+    if(actor!==actorRef.current||!actor)return;
+    if(!snapshot){setBattleSaveError(true);setReady(true);return}
+    if(battleQueue.pending(actor,'battle')){setBattleSaveError(true);setReady(true);return}
+    battleRevision.current=snapshot.revision;mergeIncomingBattle(snapshot.state);setReady(true);
   };
-
-  useEffect(() => {
-    syncFromServer();
-  }, []);
-
-  useEffect(() => {
-    try{localStorage.setItem(STORAGE_KEY, JSON.stringify(state));}catch{setBattleSaveError(true)}
-
-    if (isSyncingFromServerRef.current) return;
-
-    const currentJson = JSON.stringify(state);
-    if (currentJson === lastSavedJsonRef.current) return;
-
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    let active=true;
-    saveTimeoutRef.current = setTimeout(async () => {
-      try {
-        const saved=await StorageApi.saveBattleState(state, loggedUsername, isGmView);
-        if(!saved)throw new Error('Sincronização remota do combate não confirmada.');
-        if(active){lastSavedJsonRef.current = currentJson;setBattleSaveError(false)}
-      } catch (err) {
-        if(active)setBattleSaveError(true);
-        console.error('Failed to sync battle state to Supabase/server:', err);
-      }
-    }, 500);
-
-    return () => {
-      active=false;
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    };
-  }, [state, loggedUsername, isGmView,retrySave]);
-
+  useEffect(()=>{setReady(false);battleRevision.current=null;void syncFromServer();return()=>{battleQueue.setActor(null)}},[battleActor,battleQueue]);
+  useEffect(()=>{
+    if(!ready||!battleActor||isSyncingFromServerRef.current)return;
+    const json=JSON.stringify(state);if(json===lastSavedJsonRef.current)return;
+    if(battleQueue.stage(battleActor,'battle',state,battleRevision.current)){lastSavedJsonRef.current=json;try{localStorage.setItem(STORAGE_KEY,json)}catch{setBattleSaveError(true)}}
+    else setBattleSaveError(true);
+  },[state,ready,battleActor,battleQueue]);
+  const battleDraft=battleActor?battleQueue.pending(battleActor,'battle'):null;
+  const retryBattle=()=>{
+    if(!battleActor)return;
+    const draft=battleQueue.restore(battleActor,'battle');
+    if(!draft){void syncFromServer();return}
+    const restored=draft.payload as LocalBattleState;lastSavedJsonRef.current=JSON.stringify(restored);setState(restored);void battleQueue.flush(battleActor,'battle');
+  };
+  const discardBattle=()=>{
+    if(battleActor&&window.confirm('Descartar o rascunho local do combate?')&&battleQueue.discard(battleActor,'battle')){setBattleSaveError(false);setBattleNotice('');void syncFromServer()}
+  };
   const scrollInternalTimelineToTick = (behavior: ScrollBehavior = 'smooth') => {
     const container = chartScrollContainerRef.current;
     const lineEl = currentTickLineRef.current;
@@ -1167,7 +1155,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   return (
     <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-28">
-      {battleSaveError&&<div role="alert" className="cosmic-sync-alert"><span>Não foi possível confirmar a gravação do combate. Não saia antes de verificar a sincronização.</span><button type="button" onClick={()=>{lastSavedJsonRef.current="";setRetrySave(n=>n+1)}}>Tentar salvar novamente</button></div>}
+      {(battleSaveError||battleDraft)&&<div role="status" className="cosmic-sync-alert"><span>{battleNotice==='conflict'?'Conflito de revisão: alterações locais protegidas.':'Sincronização do combate não confirmada.'}</span><button type="button" onClick={retryBattle}>Restaurar / tentar sincronizar</button>{battleDraft&&<><button type="button" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(battleDraft.payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='aurora-combate-rascunho.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}}>Exportar rascunho</button><button type="button" onClick={discardBattle}>Descartar</button></>}</div>}
       {/* Slim Sticky Title Bar (Environment Title + Mini Ficha Trigger) */}
       <div className="sticky top-0 z-30 -mx-3 sm:-mx-5 px-3 sm:px-5 py-2 bg-[#02000c]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
