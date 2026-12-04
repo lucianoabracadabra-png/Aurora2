@@ -10,7 +10,7 @@
     "start": "tsx server.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/system-audit.test.ts tests/save-queue.test.mjs tests/snapshot-diff.test.ts tests/session-policy.test.ts tests/domain-operations.test.ts",
+    "test": "tsx --test tests/system-audit.test.ts tests/save-queue.test.mjs tests/snapshot-diff.test.ts tests/session-policy.test.ts tests/domain-operations.test.ts tests/dice-roll-operations.test.ts",
     "check": "npm run lint && npm test && npm run build",
     "audit:release": "node scripts/auditRelease.mjs",
     "test:queue": "node --test tests/save-queue.test.mjs"

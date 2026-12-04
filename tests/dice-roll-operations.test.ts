@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {rollAttributeDice,rollSkillDice,countSkillSuccesses} from '../src/utils/diceRollOperations';
+import {rollDiceFormula,parseDiceFormula} from '../src/utils/diceEngine';
+const faces=(...values:number[])=>{let i=0;return ()=>((values[i++]??2)-0.5)/10};
+test('attribute advantage and disadvantage preserve kept result and tie order',()=>{assert.equal(rollAttributeDice(10,'vantagem',faces(2,8)).kept,8);assert.equal(rollAttributeDice(10,'desvantagem',faces(2,8)).kept,2);assert.equal(rollAttributeDice(10,'vantagem',faces(5,5)).rolls[1].isDiscarded,true)});
+test('only retained tens explode, base ones subtract and explosion ones do not',()=>{const roll=rollSkillDice(2,'vantagem',faces(1,10,8,1));assert.equal(roll.length,4);assert.equal(roll[0].isDiscarded,true);assert.equal(roll[3].isExplosion,true);assert.deepEqual(countSkillSuccesses(roll,0,8),{grossHits:2,baseOnes:0,netSuccesses:2});const other=rollSkillDice(2,'normal',faces(1,9));assert.equal(countSkillSuccesses(other,0,8).netSuccesses,0)});
+test('explosion chains are bounded; discarded ten does not explode',()=>{assert.equal(rollSkillDice(1,'normal',()=>0.99).length,51);assert.equal(rollSkillDice(1,'desvantagem',faces(10,2)).length,2);assert.deepEqual(rollSkillDice(100000,'normal'),[])});
+test('damage formula with signed fixed modifier uses same engine as battle',()=>{const result=rollDiceFormula('2d10+4',faces(3,7));assert.equal(result.ok,true);if(result.ok)assert.equal(result.total,14);const negative=rollDiceFormula('d10-2',faces(5));if(negative.ok)assert.equal(negative.total,3);assert.equal(parseDiceFormula('500d10').ok,false);assert.equal(parseDiceFormula('invalid').ok,false)});

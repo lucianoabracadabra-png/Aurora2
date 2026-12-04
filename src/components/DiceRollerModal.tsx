@@ -1,3 +1,7 @@
+import {useRollAnimation} from '../hooks/useRollAnimation';
+import {rollAttributeDice,rollSkillDice,countSkillSuccesses,dieFace,type AttributeDieRoll,type SkillDieRoll} from '../utils/diceRollOperations';
+import {parseDiceFormula,rollDiceFormula} from '../utils/diceEngine';
+import {useDialogFocus} from '../utils/useDialogFocus';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown, SlidersHorizontal, ChevronRight } from 'lucide-react';
@@ -69,26 +73,18 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   const [numericModifier, setNumericModifier] = useState<number>(0);
   const [difficultyTarget, setDifficultyTarget] = useState<number>(10);
   const [isRolling, setIsRolling] = useState(false);
+  const [rollError,setRollError]=useState('');
+  const [damageModifier,setDamageModifier]=useState(0);
+  const animation=useRollAnimation(request,rollerIdentity?.username);
+  const mainDialogRef=useRef<HTMLDivElement>(null),pickerDialogRef=useRef<HTMLDivElement>(null);
   const [landedAnimationKey, setLandedAnimationKey] = useState<number>(0);
   const [rollStage, setRollStage] = useState<'config' | 'roll'>('config');
   
   // Attribute Roll State
-  type AttributeDieRoll = {
-    val: number;
-    isDiscarded: boolean;
-  };
   const [attributeResult, setAttributeResult] = useState<number | null>(null);
   const [attributeRolls, setAttributeRolls] = useState<AttributeDieRoll[]>([]);
 
   // Skill Roll State
-  type SkillDieRoll = {
-    id: string;
-    val: number;
-    isExplosion: boolean;
-    chainIndex: number;
-    isDiscarded?: boolean;
-    discardReason?: string;
-  };
   const [skillResults, setSkillResults] = useState<SkillDieRoll[]>([]);
   const [skillDiceCount, setSkillDiceCount] = useState<number>(1);
 
@@ -113,6 +109,8 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   const mainLayer = useModalLayer(Boolean(request), 65);
   const attrPickerLayer = useModalLayer(Boolean(request) && showAttributePicker, 75);
+  useDialogFocus(Boolean(request),mainDialogRef,mainLayer.isTopLayer);
+  useDialogFocus(Boolean(request)&&showAttributePicker,pickerDialogRef,attrPickerLayer.isTopLayer);
 
   useEffect(() => {
     if (!request) return;
@@ -195,6 +193,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   // Initialize states when request changes (starts on Configuração stage; damage rolls immediately)
   useEffect(() => {
     if (!request) return;
+    setRollError('');setDamageResults([]);setDamageModifier(0);
     setSelectedAttribute(null);
     setShowAttributePicker(false);
     setAttributeResult(null);
@@ -223,6 +222,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
       setSkillDiceCount(count);
     }
   }, [request]);
+  useEffect(()=>{setIsRolling(false)},[rollerIdentity?.username]);
 
   // Helper to dynamically get current attribute value from the character sheet attributes (+ bônus GM)
   const getAttrValue = (category: string, code: string, defaultValue: number) => {
@@ -360,66 +360,20 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   };
 
   const executeAttributeRoll = (die: DieType, modifier: RollModifier = rollModifier) => {
-    setIsRolling(true);
-    setAttributeResult(null);
-    setAttributeRolls([]);
-
-    const sides = DIE_SIDES[die];
-    let counter = 0;
-    const maxIterations = 14;
-
-    const interval = setInterval(() => {
-      setAttributeResult(Math.floor(Math.random() * sides) + 1);
-      counter++;
-      if (counter >= maxIterations) {
-        clearInterval(interval);
-        let keptVal = 1;
-        let finalAttributeRolls: AttributeDieRoll[] = [];
-        if (modifier === 'normal') {
-          const finalVal = Math.floor(Math.random() * sides) + 1;
-          keptVal = finalVal;
-          finalAttributeRolls = [{ val: finalVal, isDiscarded: false }];
-        } else {
-          const val1 = Math.floor(Math.random() * sides) + 1;
-          const val2 = Math.floor(Math.random() * sides) + 1;
-
-          let discardedIndex: number;
-          if (modifier === 'vantagem') {
-            if (val1 < val2) {
-              discardedIndex = 0;
-              keptVal = val2;
-            } else {
-              discardedIndex = 1;
-              keptVal = val1;
-            }
-          } else {
-            if (val1 > val2) {
-              discardedIndex = 0;
-              keptVal = val2;
-            } else {
-              discardedIndex = 1;
-              keptVal = val1;
-            }
-          }
-          finalAttributeRolls = [
-            { val: val1, isDiscarded: discardedIndex === 0 },
-            { val: val2, isDiscarded: discardedIndex === 1 },
-          ];
-        }
-        setAttributeResult(keptVal);
-        setAttributeRolls(finalAttributeRolls);
-        setIsRolling(false);
-        setLandedAnimationKey(Date.now());
-
+    const sides=DIE_SIDES[die],numericAtStart=latestNumericModRef.current,rollerAtStart=getRollerMeta();
+    setRollError('');setIsRolling(true);setAttributeResult(null);setAttributeRolls([]);
+    animation.run(14,()=>setAttributeResult(dieFace(sides)),()=>{
+      const {kept:keptVal,rolls:finalAttributeRolls}=rollAttributeDice(sides,modifier);
+      setAttributeResult(keptVal);setAttributeRolls(finalAttributeRolls);setIsRolling(false);setLandedAnimationKey(Date.now());
         if (request && request.type === 'attribute') {
           const gmBonus = ('gmBonus' in request && request.gmBonus) || 0;
-          const numMod = latestNumericModRef.current;
+          const numMod = numericAtStart;
           const totalMod = gmBonus + numMod;
           const effectiveTarget = request.value + totalMod;
           const isSuccess = keptVal <= effectiveTarget;
           const sumTotal = keptVal + effectiveTarget;
           void StorageApi.addRollToBucket({
-            ...getRollerMeta(),
+            ...rollerAtStart,
             rollKind: 'attribute',
             testTitle: request.name,
             formula: `${modifier === 'normal' ? '1' : '2'}${die}`,
@@ -433,127 +387,24 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             details: `Soma ${sumTotal}`,
           });
         }
-      }
-    }, 30);
+
+    });
   };
 
   const executeSkillRoll = (baseCount: number, modifier: RollModifier = rollModifier) => {
-    setIsRolling(true);
-    setSkillResults([]);
-
-    const hasExtraDie = modifier !== 'normal';
-    const initialDiceCount = baseCount + (hasExtraDie ? 1 : 0);
-
-    let counter = 0;
-    const maxIterations = 15;
-
-    const interval = setInterval(() => {
-      // Efeito Slot Reel: troca rápida de números no mesmo lugar
-      const fakeDice: SkillDieRoll[] = Array.from({ length: initialDiceCount }).map((_, i) => ({
-        id: `slot-${i}`,
-        val: Math.floor(Math.random() * 10) + 1,
-        isExplosion: false,
-        chainIndex: 0
-      }));
-      setSkillResults(fakeDice);
-      counter++;
-
-      if (counter >= maxIterations) {
-        clearInterval(interval);
-
-        // 1. Rola dados base
-        const baseRolls: SkillDieRoll[] = [];
-        for (let i = 0; i < initialDiceCount; i++) {
-          baseRolls.push({
-            id: `base-${i}`,
-            val: Math.floor(Math.random() * 10) + 1,
-            isExplosion: false,
-            chainIndex: 0
-          });
-        }
-
-        // 2. Aplica descarte se houver Vantagem ou Desvantagem
-        if (modifier === 'vantagem') {
-          // Descarta o menor dado
-          let minVal = 11;
-          let minIdx = -1;
-          baseRolls.forEach((r, idx) => {
-            if (r.val < minVal) {
-              minVal = r.val;
-              minIdx = idx;
-            }
-          });
-          if (minIdx !== -1) {
-            baseRolls[minIdx].isDiscarded = true;
-            baseRolls[minIdx].discardReason = 'Menor descartado (Vantagem)';
-          }
-        } else if (modifier === 'desvantagem') {
-          // Descarta o maior dado
-          let maxVal = -1;
-          let maxIdx = -1;
-          baseRolls.forEach((r, idx) => {
-            if (r.val > maxVal) {
-              maxVal = r.val;
-              maxIdx = idx;
-            }
-          });
-          if (maxIdx !== -1) {
-            baseRolls[maxIdx].isDiscarded = true;
-            baseRolls[maxIdx].discardReason = 'Maior descartado (Desvantagem)';
-          }
-        }
-
-        // 3. Explosão de 10 apenas para dados válidos (não descartados)
-        const finalRolls: SkillDieRoll[] = [...baseRolls];
-        const queue: { id: string; chainIndex: number }[] = [];
-
-        baseRolls.forEach((die) => {
-          if (!die.isDiscarded && die.val === 10) {
-            queue.push({
-              id: `exp-${die.id}-${Math.random().toString(36).substring(7)}`,
-              chainIndex: 1
-            });
-          }
-        });
-
-        let totalExplosions = 0;
-        const MAX_SAFETY = 50;
-
-        while (queue.length > 0 && totalExplosions < MAX_SAFETY) {
-          const item = queue.shift()!;
-          totalExplosions++;
-          const val = Math.floor(Math.random() * 10) + 1;
-          finalRolls.push({
-            id: item.id,
-            val,
-            isExplosion: true,
-            chainIndex: item.chainIndex,
-            isDiscarded: false
-          });
-
-          // 10 Explodes ad infinitum!
-          if (val === 10) {
-            queue.push({
-              id: `exp-${item.id}-${Math.random().toString(36).substring(7)}`,
-              chainIndex: item.chainIndex + 1
-            });
-          }
-        }
-
-        setSkillResults(finalRolls);
-        setIsRolling(false);
-        setLandedAnimationKey(Date.now());
-
+    if(!Number.isInteger(baseCount)||baseCount<1||baseCount>100){setRollError('Quantidade de dados inválida.');return}
+    const initialDiceCount=baseCount+(modifier==='normal'?0:1);
+    const selectedAtStart=latestSelectedValueRef.current,attrAtStart=latestSelectedAttrRef.current,numericAtStart=latestNumericModRef.current,difficultyAtStart=latestDifficultyRef.current,rollerAtStart=getRollerMeta();
+    setRollError('');setIsRolling(true);setSkillResults([]);
+    animation.run(15,()=>setSkillResults(Array.from({length:initialDiceCount},(_,i)=>({id:'slot-'+i,val:dieFace(10),isExplosion:false,chainIndex:0}))),()=>{
+      const finalRolls=rollSkillDice(baseCount,modifier);setSkillResults(finalRolls);setIsRolling(false);setLandedAnimationKey(Date.now());
         if (request && request.type !== 'attribute' && request.type !== 'damage') {
-          const attrSum = latestSelectedValueRef.current;
-          const attrInfo = latestSelectedAttrRef.current;
-          const numMod = latestNumericModRef.current;
+          const attrSum = selectedAtStart;
+          const attrInfo = attrAtStart;
+          const numMod = numericAtStart;
           const totalModifier = attrSum + numMod;
-          const diffTarget = latestDifficultyRef.current;
-          const activeDice = finalRolls.filter((d) => !d.isDiscarded);
-          const grossHits = activeDice.filter((d) => d.val + totalModifier >= diffTarget).length;
-          const baseOnes = activeDice.filter((d) => !d.isExplosion && d.val === 1).length;
-          const netSuccesses = grossHits - baseOnes;
+          const diffTarget = difficultyAtStart;
+          const {netSuccesses}=countSkillSuccesses(finalRolls,totalModifier,diffTarget);
           const outcomeLabel =
             netSuccesses >= 1
               ? `${netSuccesses} Sucesso(s)`
@@ -564,7 +415,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               : `Falha Agravada (${netSuccesses})`;
           const outcomeTone = netSuccesses >= 1 ? 'emerald' : netSuccesses === 0 ? 'slate' : 'rose';
           void StorageApi.addRollToBucket({
-            ...getRollerMeta(),
+            ...rollerAtStart,
             rollKind: request.type,
             testTitle: attrInfo ? `${request.name} + ${attrInfo.code}` : request.name,
             formula: `${initialDiceCount}d10`,
@@ -582,65 +433,20 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             details: `Dif ${diffTarget}`,
           });
         }
-      }
-    }, 30);
+
+    });
   };
 
-  const executeDamageRoll = (formula: string) => {
-    setIsRolling(true);
-    setDamageResults([]);
-
-    const match = formula.toLowerCase().match(/(\d+)?d(\d+)/);
-    const count = match && match[1] ? parseInt(match[1], 10) : 1;
-    const sides = match && match[2] ? parseInt(match[2], 10) : 6;
-
-    let counter = 0;
-    const maxIterations = 15;
-
-    const interval = setInterval(() => {
-      // Efeito Slot Reel para Dano
-      const fakeRolls: DamageDieResult[] = [];
-      for (let i = 0; i < count; i++) {
-        fakeRolls.push({
-          dieIndex: i,
-          sides,
-          val: Math.floor(Math.random() * sides) + 1
-        });
-      }
-      setDamageResults(fakeRolls);
-      counter++;
-
-      if (counter >= maxIterations) {
-        clearInterval(interval);
-
-        const rolls: DamageDieResult[] = [];
-        for (let i = 0; i < count; i++) {
-          rolls.push({
-            dieIndex: i,
-            sides,
-            val: Math.floor(Math.random() * sides) + 1
-          });
-        }
-        setDamageResults(rolls);
-        setIsRolling(false);
-        setLandedAnimationKey(Date.now());
-
-        if (request && request.type === 'damage') {
-          const totalDmg = rolls.reduce((acc, d) => acc + d.val, 0);
-          void StorageApi.addRollToBucket({
-            ...getRollerMeta(),
-            rollKind: 'damage',
-            testTitle: `${request.name}${request.actionName ? ` · ${request.actionName}` : ''}`,
-            formula,
-            diceFaces: rolls.map((r) => ({ val: r.val })),
-            totalValue: totalDmg,
-            outcomeLabel: `${totalDmg} Dano`,
-            outcomeTone: 'amber',
-            details: request.damageType?.toUpperCase(),
-          });
-        }
-      }
-    }, 30);
+  const executeDamageRoll=(formula:string)=>{
+    const parsed=parseDiceFormula(formula);animation.cancel();setDamageResults([]);
+    if(parsed.ok===false){setRollError(parsed.error);setIsRolling(false);return}
+    const {count,sides,modifier}=parsed,rollerAtStart=getRollerMeta();
+    setRollError('');setIsRolling(true);setDamageModifier(modifier);
+    animation.run(15,()=>setDamageResults(Array.from({length:count},(_,i)=>({dieIndex:i,sides,val:dieFace(sides)}))),()=>{
+      const result=rollDiceFormula(formula);if(result.ok===false){setRollError(result.error);setIsRolling(false);return}
+      const rolls=result.rolls.map((val,i)=>({dieIndex:i,sides,val}));setDamageResults(rolls);setIsRolling(false);setLandedAnimationKey(Date.now());
+      if(request?.type==='damage')void StorageApi.addRollToBucket({...rollerAtStart,rollKind:'damage',testTitle:`${request.name}${request.actionName?' · '+request.actionName:''}`,formula,diceFaces:rolls.map(r=>({val:r.val})),modifier,totalValue:result.total,outcomeLabel:`${result.total} Dano`,outcomeTone:'amber',details:request.damageType?.toUpperCase()});
+    });
   };
 
   if (!request) return null;
@@ -705,6 +511,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   const modalContent = (
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+      ref={mainDialogRef} tabIndex={-1} role="dialog" aria-label="Rolador de dados" aria-modal="true"
       style={{ zIndex: mainLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -713,13 +520,13 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     >
       <div 
         className={`bg-[#050508] border border-white/10 rounded-[2rem] w-full max-w-lg max-h-[90dvh] shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col relative transition-all duration-200 animate-in fade-in zoom-in-95 duration-200 ease-out ${
-          showAttributePicker ? 'min-h-[540px]' : ''
+          showAttributePicker ? 'min-h-[min(540px,85dvh)]' : ''
         }`}
         onClick={e => e.stopPropagation()}
       >
         {/* Pop-up Resumo dos Atributos (camada superior interna) */}
         {showAttributePicker && (
-          <div className="absolute inset-0 z-40 bg-[#050508]/95 backdrop-blur-2xl p-5 sm:p-6 flex flex-col justify-between overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-200 custom-scrollbar">
+          <div ref={pickerDialogRef} tabIndex={-1} role="dialog" aria-label="Somar atributo" aria-modal="true" className="absolute inset-0 z-40 bg-[#050508]/95 backdrop-blur-2xl p-5 sm:p-6 flex flex-col justify-between overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-200 custom-scrollbar">
             <div className="flex flex-col gap-4">
               {/* Pop-up Header */}
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
@@ -1268,7 +1075,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               <div className="bg-black/30 border border-white/5 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[160px] relative overflow-hidden">
                 <div className="absolute inset-0 bg-radial from-amber-500/10 via-transparent to-transparent pointer-events-none" />
                 
-                {damageResults.length === 0 ? (
+                {rollError ? <p role="alert" className="text-sm text-rose-300 break-words">{rollError}</p> : damageResults.length === 0 ? (
                   <div className="text-center py-4">
                     <span className="text-xs uppercase tracking-widest text-white/40 block mb-1">Aguardando golpe</span>
                     <span className="text-xl font-mono text-white/60 font-bold">Rolar Dano</span>
@@ -1280,7 +1087,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                   >
                     <div className="flex items-center justify-center">
                       <span className={`text-6xl font-black tracking-tight font-mono ${isRolling ? 'scale-110 opacity-70 blur-xs' : 'scale-100'} text-amber-400 drop-shadow-[0_0_25px_rgba(245,158,11,0.6)]`}>
-                        {damageResults.reduce((acc, d) => acc + d.val, 0)}
+                        {damageResults.reduce((acc, d) => acc + d.val, damageModifier)}
                       </span>
                     </div>
 
@@ -1296,6 +1103,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                       </div>
                     )}
 
+                    {damageModifier!==0&&<span className="text-xs text-amber-300">Modificador fixo: {damageModifier>0?'+':''}{damageModifier}</span>}
                     {/* Combat Properties Badges: AP & Precision */}
                     <div className="flex items-center gap-3 pt-2">
                       <div className="flex items-center gap-1.5 text-xs bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 px-3 py-1 rounded-full">

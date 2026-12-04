@@ -296,6 +296,7 @@ export default function App() {
     const charId = `char-${cleanUser}`;
 
     const sequence=++requestSeq.current;
+    setDiceRollRequest(null);
     const actor=actorRef.current;
     if(actor)persistence.flushActor(actor);
     setSwitching(true);setDraftNotice(null);
@@ -587,7 +588,7 @@ export default function App() {
   const handleLogout = () => {
     if((persistence.hasVolatile()||battlePersistence.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
     requestSeq.current++;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
-    revisions.current.clear();setIsEditing(false);setReviewDraft(null);writeLocal('arcana_auth_session',null);
+    revisions.current.clear();setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);writeLocal('arcana_auth_session',null);
     setAuthSession(null);
     setIsGmView(false);
     setIsAuthModalOpen(false);
