@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import {useDialogFocus} from '../../utils/useDialogFocus';
+import React, { useEffect,useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Coins, History, Minus, Plus, X } from 'lucide-react';
 import { CurrencyTransaction } from '../../types';
@@ -38,6 +39,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
   onConfirm,
 }) => {
   const modalLayer = useModalLayer(isOpen, 80);
+  const dialogRef=useRef<HTMLDivElement>(null);useDialogFocus(isOpen,dialogRef,modalLayer.isTopLayer);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -55,7 +57,8 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      ref={dialogRef} role="dialog" aria-modal="true" aria-label="Movimentar Moedas" tabIndex={-1} data-cosmic-theme="amber"
+      className="cosmic-overlay cosmic-legacy-dialog fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -65,7 +68,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
       }}
     >
       <div
-        className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
+        className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
@@ -75,7 +78,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={onClose} aria-label="Fechar movimentação"
             className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer"
           >
             <X size={18} />
@@ -95,7 +98,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
         </div>
 
         {/* Linha Principal de Slots: [ + / - ] [ QTD OURO ] [ QTD PRATA ] [ QTD COBRE ] */}
-        <div className="grid grid-cols-4 gap-2 sm:gap-3 items-stretch">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 items-stretch">
           <button
             type="button"
             onClick={onToggleOpType}
@@ -123,8 +126,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.8)] shrink-0" />
               <span>Ouro (O)</span>
             </div>
-            <input
-              type="number"
+            <input aria-label="Ouro" type="number"
               min={0}
               placeholder="1"
               value={moveGold}
@@ -140,8 +142,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
               <span className="w-2.5 h-2.5 rounded-full bg-slate-300 shadow-[0_0_6px_rgba(203,213,225,0.8)] shrink-0" />
               <span>Prata (P)</span>
             </div>
-            <input
-              type="number"
+            <input aria-label="Prata" type="number"
               min={0}
               placeholder="1"
               value={moveSilver}
@@ -157,8 +158,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
               <span className="w-2.5 h-2.5 rounded-full bg-orange-400 shadow-[0_0_6px_rgba(251,146,60,0.8)] shrink-0" />
               <span>Cobre (C)</span>
             </div>
-            <input
-              type="number"
+            <input aria-label="Cobre" type="number"
               min={0}
               placeholder="1"
               value={moveCopper}
@@ -221,6 +221,7 @@ export const CurrencyHistoryModal: React.FC<CurrencyHistoryModalProps> = ({
   history,
 }) => {
   const modalLayer = useModalLayer(isOpen, 80);
+  const dialogRef=useRef<HTMLDivElement>(null);useDialogFocus(isOpen,dialogRef,modalLayer.isTopLayer);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -238,7 +239,7 @@ export const CurrencyHistoryModal: React.FC<CurrencyHistoryModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      ref={dialogRef} role="dialog" aria-modal="true" aria-label="Histórico de transações" tabIndex={-1} data-cosmic-theme="amber" className="cosmic-overlay cosmic-legacy-dialog fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();

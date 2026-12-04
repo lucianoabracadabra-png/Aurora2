@@ -75,7 +75,14 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    assert.equal(download.suggestedFilename(),'aurora-rascunho.json');
    assert.deepEqual(JSON.parse(fs.readFileSync(await download.path(),'utf8')),{hp:4});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 9 scenarios passed');
+  await check('shared modal exit retains layer until completion and restores focus',async()=>{
+   await a.emulateMedia({reducedMotion:'no-preference'});await a.getByRole('button',{name:'Abrir modal',exact:true}).click();const modal=a.getByRole('dialog');await modal.waitFor();await a.keyboard.press('Escape');await modal.locator('xpath=self::*[@data-presence="exiting"]').waitFor();await modal.waitFor({state:'detached'});await a.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Abrir modal');await a.emulateMedia({reducedMotion:'reduce'});
+  });
+  await a.setViewportSize({width:390,height:844});await a.getByRole('button',{name:'Ferramentas de teste'}).click();
+  await check('roll animation cancels on changed request or identity',async()=>{await a.emulateMedia({reducedMotion:'no-preference'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar solicitação'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.emulateMedia({reducedMotion:'reduce'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.waitForFunction(()=>document.querySelector('[data-testid=animation-count]')?.textContent==='1')});
+  await check('actual dice roller includes modifier and rejects oversized formula',async()=>{await a.getByRole('button',{name:'Rolar dano sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.getByText('Modificador fixo: +10',{exact:true}).waitFor();await dialog.getByText(/^(11|12)$/).first().waitFor();await a.screenshot({path:'tests/browser/screenshots/dice-390.png'});await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await a.getByRole('button',{name:'Rolar fórmula inválida'}).click();await dialog.getByRole('alert').waitFor();await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'})});
+  await check('actual inventory currency movement reflects actual debit',async()=>{await a.getByTitle('Movimentar Moedas (Incrementar / Decrementar)').click();const dialog=a.getByRole('dialog',{name:'Movimentar Moedas'});await dialog.waitFor();await dialog.getByRole('button',{name:'Adicionar'}).click();await dialog.getByRole('spinbutton',{name:'Ouro',exact:true}).fill('2');await dialog.getByRole('button',{name:/Confirmar|Aplicar/}).click();await dialog.waitFor({state:'detached'});const cur=JSON.parse(await a.getByTestId('currency-state').innerText());assert.equal(cur.gold,0);assert.equal(cur.history[0].actualCopper,10000);assert.equal(cur.history[0].requestedCopper,20000);await a.screenshot({path:'tests/browser/screenshots/inventory-390.png'})});
+  assert.deepEqual(errors,[]);console.log('Browser regression: 13 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
@@ -86,6 +93,7 @@ async function actualApp(browser){
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
  page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
  const rows=new Map();let fail=false,patches=0,confirmed=0;
+ const battle={id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1};
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
  const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
  await context.route('**/*',async route=>{
@@ -102,7 +110,7 @@ async function actualApp(browser){
    if(method==='GET'){if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
    return json(route,{message:'fixture mutation denied'},403);
   }
-  if(u.pathname==='/rest/v1/battle')return json(route,{id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1});
+  if(u.pathname==='/rest/v1/battle'){if(method==='PATCH'){if(u.searchParams.get('updated_at')!=='eq.'+battle.updated_at)return json(route,[]);Object.assign(battle,route.request().postDataJSON());return json(route,[{updated_at:battle.updated_at}])}return json(route,battle)}
   return route.abort('blockedbyclient');
  });
  await context.routeWebSocket('**/*',ws=>ws.close());
@@ -165,8 +173,9 @@ async function actualApp(browser){
    assert.equal(row.character.identity.name,'Nome local reconciliado');
    assert.equal(row.character.identity.origin,'Origem remota preservada');
   });
+  await check('real App: battle entry persists after navigating away',async()=>{await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();await page.getByRole('button',{name:'Entrar',exact:true}).click();await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')));await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')),{},{timeout:10000});assert.equal(battle.data.entities[0].id,'player-alice');await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0);await page.screenshot({path:'tests/browser/screenshots/battle-390.png'})});
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 3 scenarios passed');
+  console.log('Actual App regression: 4 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 

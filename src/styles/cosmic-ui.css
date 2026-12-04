@@ -98,3 +98,11 @@
 
 /* Conflict review: no horizontal viewport scroll; inspect long values within each column. */
 .cosmic-review-field{min-width:0;border:1px solid #a78bfa33;border-radius:12px;padding:10px}.cosmic-review-choice{min-width:0;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff05;cursor:pointer;color:#e2e8f0;font-size:12px}.cosmic-review-choice:focus-within,.cosmic-review-selected{border-color:#fbbf24;background:#fbbf2410}.cosmic-review-value{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;font-size:11px;user-select:text}.cosmic-review-button{min-height:44px;padding:8px 12px;border:1px solid #ffffff25;border-radius:10px;color:#e2e8f0;font-size:12px}.cosmic-review-primary{border-color:#fbbf2470;color:#fde68a;background:#fbbf2418}.cosmic-review-button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Cosmic shared dialog exit: retain focus and layer until the exit animation ends. */
+@keyframes cosmic-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes cosmic-exit{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(5px) scale(.985)}}
+.cosmic-overlay[data-presence=exiting]{animation:cosmic-fade-out 160ms ease-in both}
+.cosmic-overlay[data-presence=exiting]>.cosmic-dialog-panel{animation:cosmic-exit 160ms ease-in both}
+.cosmic-dialog-footer{flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.cosmic-overlay[data-presence=exiting],.cosmic-overlay[data-presence=exiting]>.cosmic-dialog-panel{animation:none}}

@@ -1,3 +1,4 @@
+import {useModalPresence} from '../../hooks/useModalPresence';
 import {useDialogFocus} from '../../utils/useDialogFocus';
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -28,11 +29,12 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelLabel = 'Cancelar',
   tone = 'danger',
 }) => {
-  const { zIndex, isTopLayer } = useModalLayer(isOpen, 95);
+  const {present,exiting}=useModalPresence(isOpen);
+  const { zIndex, isTopLayer } = useModalLayer(present, 95);
   const dialogRef=useRef<HTMLDivElement>(null);
   const titleId=useId();
   const messageId=useId();
-  useDialogFocus(isOpen,dialogRef,isTopLayer);
+  useDialogFocus(present,dialogRef,isTopLayer);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -46,7 +48,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose, isTopLayer]);
 
-  if (!isOpen || typeof document === 'undefined') return null;
+  if (!present || typeof document === 'undefined') return null;
 
   const isDanger = tone === 'danger';
 
@@ -54,10 +56,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
     <div
       data-cosmic-theme={isDanger ? "rose" : "amber"}
       className="cosmic-overlay fixed inset-0 z-[95] flex items-center justify-center p-4 overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+      data-presence={exiting?'exiting':'open'}
+      onClickCapture={e=>{if(exiting){e.preventDefault();e.stopPropagation()}}}
+      onKeyDownCapture={e=>{if(exiting&&e.key!=='Tab'){e.preventDefault();e.stopPropagation()}}}
       style={{ zIndex }}
       onClick={(e) => {
         e.stopPropagation();
-        if (e.target === e.currentTarget && isTopLayer()) {
+        if (isOpen && e.target === e.currentTarget && isTopLayer()) {
           onClose();
         }
       }}
@@ -95,7 +100,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={()=>{if(isOpen)onClose()}}
             className="cosmic-close p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Fechar confirmação"
           >
@@ -106,8 +111,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         <div id={messageId} className="cosmic-state text-xs text-slate-300 leading-relaxed">{message}</div>
 
         <div className="cosmic-divider flex items-center justify-end gap-2 pt-2 border-t border-white/10">
-          <Button data-dialog-initial-focus type="button" variant="ghost" theme={isDanger ? 'rose' : 'amber'} onClick={onClose}>{cancelLabel}</Button>
-          <Button type="button" theme={isDanger ? 'rose' : 'amber'} onClick={() => { onConfirm(); onClose(); }} icon={isDanger ? <Trash2 size={16} /> : <AlertTriangle size={16} />}>{confirmLabel}</Button>
+          <Button data-dialog-initial-focus type="button" variant="ghost" theme={isDanger ? 'rose' : 'amber'} onClick={()=>{if(isOpen)onClose()}}>{cancelLabel}</Button>
+          <Button type="button" theme={isDanger ? 'rose' : 'amber'} onClick={() => { if(isOpen){onConfirm(); onClose();} }} icon={isDanger ? <Trash2 size={16} /> : <AlertTriangle size={16} />}>{confirmLabel}</Button>
         </div>
       </div>
     </div>,

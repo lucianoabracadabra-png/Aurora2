@@ -451,6 +451,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     const handle = normalizeEntityHandle(loggedUsername);
     if(!handle)return;
     const newId = `player-${handle}`;
+    if(state.entities.some(e=>e.id===newId)){setBattleSaveError(true);return}
     const spawned: CombatEntity = {
       id: newId,
       name: characterName || loggedUsername || 'Personagem',
