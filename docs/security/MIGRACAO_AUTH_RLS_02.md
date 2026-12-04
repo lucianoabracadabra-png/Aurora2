@@ -1,0 +1,13 @@
+# Migração Auth/RLS — plano de corte, rodada 02
+Estado: preparação, não ativado. Não executar no banco de produção. O SQL de instalação legado permanece intacto; contém permissões públicas e credenciais legadas. O novo adapter verifiedAuth não substitui login atual até haver homologação. O arquivo rls-cutover.STAGING.sql exige sinal explícito de staging e termina em ROLLBACK. Não alterar isso sem autorização e backup.
+
+## Sequência
+1. Criar projeto de homologação com fixtures sintéticas, inventariar políticas, grants, funções, canais e endpoints reais. Backup/exportação autorizado; não copiar senhas nem dados pessoais desnecessários.
+2. Provisionar contas Supabase Auth e associação administrada aurora_memberships (uma mesa main, role no servidor). Rotacionar credenciais legadas; excluir senhas em texto do banco/cache/histórico apenas com plano aprovado.
+3. Migrar SELECT explícito sem password, login por Auth e getUser, logout e expiração. Não confiar em role/username do cache local. Reautorizar cada API por JWT verificado e cada RPC por auth.uid(); proteger registro/exclusão e notas do GM. Revogar acesso anônimo.
+4. RLS: membros leem fichas da mesa; jogador atualiza a própria; GM atualiza fichas e estado global. Grant por coluna exclui password. Operações do jogador sobre HP/iniciativa requerem RPC transacional com entidade e identidade validadas, não update de JSON global; versão gerada no servidor. O SQL candidato bloqueia essas operações até RPCs existirem. Insert/delete devem ser operações administrativas verificadas.
+5. Realtime: migrar de canal compartilhado público para canal privado autorizado da mesa; BroadcastChannel local não constitui autenticação. Peer é invalidação, não autoridade. Testar revogação e expiração. Proteger chaves de IA fora do cache persistente, CSP e logs. Express local não é atalho de autorização.
+6. Testar matriz: anon negado; jogador A lê mesa e edita apenas A; jogador B não edita A; GM edita autorizado; sessão revogada negada; senha nunca retornada; conflito e erro de rede sem fallback indevido. Testar acesso cross-campaign antes de ampliar modelo.
+7. Homologar preview separado, preservar ids/dados canônicos, aprovar janela de migração, backup e rollback documentado. Não aplicar RLS de produção nesta rodada.
+
+Limites: nenhuma conta criada, credencial rotacionada, consulta de produção, SQL aplicado ou política real verificada. O adapter e a SQL são candidatos; faltam RPCs, migração do cliente/Express/realtime e testes de integração reais. A autorização legada permanece insegura; CAS é integridade, não autorização.
