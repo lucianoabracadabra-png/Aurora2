@@ -49,3 +49,7 @@ CI: a instalação congelada passou com Bun 1.4.4. O lint revelou ausência das 
 
 ## Rodada 02.2
 Ver [ESTABILIZACAO_RODADA_02_2.md](./ESTABILIZACAO_RODADA_02_2.md): snapshots imutáveis multi-aba, fila de combate por sessão, SQL staging com RPCs/revisões, 56 testes, 26 assertions PostgreSQL e 11 cenários Chromium aprovados (run 47368827263). Gate de segurança legado continua bloqueado.
+
+
+## Rodada 02.3
+Ver [ESTABILIZACAO_RODADA_02_3.md](./ESTABILIZACAO_RODADA_02_3.md): reconciliação explícita por campo, sessão modularizada, RPCs versionadas sem UPDATE direto no candidato, lazy do catálogo, CI 65 testes, 34 verificações SQL e 12 cenários browser. Gate de produção permanece bloqueado.

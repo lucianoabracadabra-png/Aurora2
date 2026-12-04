@@ -15,3 +15,7 @@ Limites: nenhuma conta criada, credencial rotacionada, consulta de produção, S
 
 ## Rodada 02.2
 Candidato SQL agora contém revisões monotônicas e RPCs HP/iniciativa de combatente existente, 26 assertions aprovadas em PostgreSQL 16 sintético. Adaptador createStagingAuth usa cliente independente e exige config; não conectado ao login legado. Faltam Auth real/PostgREST/Realtime privado, onboarding, cadastro/exclusão e migração do cliente/API; nenhuma execução em produção. Relatório ../ESTABILIZACAO_RODADA_02_2.md.
+
+
+## Rodada 02.3
+O SQL candidato revoga UPDATE direto das três tabelas e exige RPCs aurora_save_sheet, aurora_save_battle e aurora_save_gm com revisão, papel e locks de registro. gmModifiers protegido contra jogador. createStagingAuth expõe os novos contratos. PostgreSQL sintético aprovado (34 verificações); nenhum rollout real, falta migração cliente/API e staging Auth/PostgREST/Realtime. Ver ../ESTABILIZACAO_RODADA_02_3.md.

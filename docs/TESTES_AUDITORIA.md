@@ -84,3 +84,7 @@ CI run 47329996613: queue passou 12/12 no Node, security falhou como esperado (1
 
 ## Rodada 02.2
 Run 47368827263 (b3a338b): 16/16 queue, 56/56 suíte total, lint/build, 26/26 PostgreSQL e 11/11 browser aprovados; security gate reprovado intencionalmente. Ver relatório ESTABILIZACAO_RODADA_02_2.md. Não houve acesso a dados reais.
+
+
+## Rodada 02.3
+Run 47380645530 (679600e): queue 18/18, suíte 65/65, lint/build aprovado, PostgreSQL 34/34, Chromium 12/12. Run PR 47380654446 também aprovou os quatro jobs técnicos. Security gate permanece vermelho. Relatório ESTABILIZACAO_RODADA_02_3.md.

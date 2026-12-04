@@ -33,3 +33,7 @@ SyncDraftBanner unifica estados recuperáveis, exportação e descarte explícit
 
 ## Rodada 02.2
 Chromium aprovou modal/confirm/foco/overflow e recuperação em 360,390,768,1440; exportação e App compilado com API sintética. LazyAtlasModal centraliza entradas; chunk Atlas independente. Artefatos no run 47368827263. Revisão individual completa continua pendente.
+
+
+## Rodada 02.3
+SnapshotReview responsivo integrado à ficha; escolhas explícitas, campos de JSON longos e fallback/erro. Teste App compilado em 390px confirma reconciliação de campos de duas versões. Catálogo lazy com fallback Cosmic, reinicia filtros ao fechar. Ver relatório e artefatos do run 47380645530.
