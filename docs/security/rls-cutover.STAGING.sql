@@ -49,15 +49,12 @@ ALTER TABLE public.gamemaster ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.battle ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.characters,public.gamemaster,public.battle FROM PUBLIC,anon,authenticated;
 -- Column grants exclude legacy password columns. Legacy select('*') will intentionally fail.
-GRANT SELECT(username,name,color,character,created_at,updated_at),UPDATE(name,color,character,updated_at) ON public.characters TO authenticated;
-GRANT SELECT(id,name,connected_characters,campaign_notes,updated_at),UPDATE(name,connected_characters,campaign_notes,updated_at) ON public.gamemaster TO authenticated;
-GRANT SELECT(id,data,version,updated_at),UPDATE(data,version,updated_at) ON public.battle TO authenticated;
+GRANT SELECT(username,name,color,character,created_at,updated_at) ON public.characters TO authenticated;
+GRANT SELECT(id,name,connected_characters,campaign_notes,updated_at) ON public.gamemaster TO authenticated;
+GRANT SELECT(id,data,version,updated_at) ON public.battle TO authenticated;
 CREATE POLICY aurora_sheet_read ON public.characters FOR SELECT TO authenticated USING(public.aurora_is_member());
-CREATE POLICY aurora_sheet_update ON public.characters FOR UPDATE TO authenticated USING(public.aurora_is_gm() OR public.aurora_owns_sheet(username)) WITH CHECK(public.aurora_is_gm() OR public.aurora_owns_sheet(username));
 CREATE POLICY aurora_gm_read ON public.gamemaster FOR SELECT TO authenticated USING(public.aurora_is_gm());
-CREATE POLICY aurora_gm_update ON public.gamemaster FOR UPDATE TO authenticated USING(public.aurora_is_gm()) WITH CHECK(public.aurora_is_gm());
 CREATE POLICY aurora_battle_read ON public.battle FOR SELECT TO authenticated USING(public.aurora_is_member());
-CREATE POLICY aurora_battle_update ON public.battle FOR UPDATE TO authenticated USING(public.aurora_is_gm()) WITH CHECK(public.aurora_is_gm());
 -- Server-managed monotonic revisions; ignore timestamps supplied by clients.
 CREATE OR REPLACE FUNCTION public.aurora_revision() RETURNS trigger
  LANGUAGE plpgsql SET search_path=pg_catalog AS $$
@@ -70,6 +67,44 @@ CREATE TRIGGER aurora_sheet_revision BEFORE UPDATE ON public.characters FOR EACH
 CREATE TRIGGER aurora_battle_revision BEFORE UPDATE ON public.battle FOR EACH ROW EXECUTE FUNCTION public.aurora_revision();
 CREATE TRIGGER aurora_gm_revision BEFORE UPDATE ON public.gamemaster FOR EACH ROW EXECUTE FUNCTION public.aurora_revision();
 
+-- All mutations through authenticated, version-checked RPCs; no direct UPDATE grant.
+CREATE OR REPLACE FUNCTION public.aurora_save_sheet(target text, expected timestamptz, sheet jsonb, display_name text, display_color text)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE row_data public.characters%ROWTYPE;
+BEGIN
+ IF NOT (public.aurora_is_gm() OR public.aurora_owns_sheet(target)) THEN RAISE EXCEPTION 'Not authorized' USING ERRCODE='42501'; END IF;
+ IF expected IS NULL OR jsonb_typeof(sheet) IS DISTINCT FROM 'object' OR display_name IS NULL OR display_color IS NULL THEN RAISE EXCEPTION 'Invalid sheet' USING ERRCODE='22023'; END IF;
+ SELECT * INTO row_data FROM public.characters WHERE username=target FOR UPDATE;
+ IF NOT FOUND OR row_data.updated_at IS DISTINCT FROM expected THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
+ -- The master-managed modifiers cannot be replaced by a player snapshot.
+ IF NOT public.aurora_is_gm() AND coalesce(sheet->'gmModifiers','{}'::jsonb) IS DISTINCT FROM coalesce(row_data.character->'gmModifiers','{}'::jsonb) THEN RAISE EXCEPTION 'GM modifiers are protected' USING ERRCODE='42501'; END IF;
+ UPDATE public.characters SET character=sheet,name=display_name,color=display_color WHERE username=target RETURNING * INTO row_data;
+ RETURN jsonb_build_object('success',true,'revision',row_data.updated_at);
+END $$;
+CREATE OR REPLACE FUNCTION public.aurora_save_battle(expected timestamptz, snapshot jsonb)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE row_data public.battle%ROWTYPE;
+BEGIN
+ IF NOT public.aurora_is_gm() THEN RAISE EXCEPTION 'Not authorized' USING ERRCODE='42501'; END IF;
+ IF expected IS NULL OR jsonb_typeof(snapshot) IS DISTINCT FROM 'object' OR jsonb_typeof(snapshot->'entities') IS DISTINCT FROM 'array' OR jsonb_typeof(snapshot->'currentTick') IS DISTINCT FROM 'number' THEN RAISE EXCEPTION 'Invalid battle' USING ERRCODE='22023'; END IF;
+ SELECT * INTO row_data FROM public.battle WHERE id='main' FOR UPDATE;
+ IF NOT FOUND OR row_data.updated_at IS DISTINCT FROM expected THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
+ UPDATE public.battle SET data=snapshot WHERE id='main' RETURNING * INTO row_data;
+ RETURN jsonb_build_object('success',true,'revision',row_data.updated_at,'version',row_data.version);
+END $$;
+CREATE OR REPLACE FUNCTION public.aurora_save_gm(expected timestamptz, display_name text, connected text[], notes text)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE row_data public.gamemaster%ROWTYPE;
+BEGIN
+ IF NOT public.aurora_is_gm() THEN RAISE EXCEPTION 'Not authorized' USING ERRCODE='42501'; END IF;
+ IF expected IS NULL OR display_name IS NULL OR connected IS NULL OR notes IS NULL THEN RAISE EXCEPTION 'Invalid GM data' USING ERRCODE='22023'; END IF;
+ SELECT * INTO row_data FROM public.gamemaster WHERE id='gm' FOR UPDATE;
+ IF NOT FOUND OR row_data.updated_at IS DISTINCT FROM expected THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
+ UPDATE public.gamemaster SET name=display_name,connected_characters=connected,campaign_notes=notes WHERE id='gm' RETURNING * INTO row_data;
+ RETURN jsonb_build_object('success',true,'revision',row_data.updated_at);
+END $$;
+REVOKE ALL ON FUNCTION public.aurora_save_sheet(text,timestamptz,jsonb,text,text),public.aurora_save_battle(timestamptz,jsonb),public.aurora_save_gm(timestamptz,text,text[],text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.aurora_save_sheet(text,timestamptz,jsonb,text,text),public.aurora_save_battle(timestamptz,jsonb),public.aurora_save_gm(timestamptz,text,text[],text) TO authenticated;
 -- Patch a single existing combatant; no whole-battle write access for players.
 -- Both RPCs lock and compare the current revision; stale writes return conflict.
 CREATE OR REPLACE FUNCTION public.aurora_patch_health(target text, expected timestamptz, health jsonb)

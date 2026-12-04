@@ -1,11 +1,11 @@
 // Explicit staging-only adapter: does not instantiate or reuse the legacy production client.
 import {createClient,type SupabaseClient} from '@supabase/supabase-js';
-import type {BodyHealth} from '../types';
+import type {BodyHealth,CharacterData,BattleTrackerState} from '../types';
 export type VerifiedProfile={userId:string;campaignId:string;username:string;role:'player'|'gamemaster'};
 export function createStagingAuth(config:{enabled:boolean;url:string;anonKey:string}){
  if(!config.enabled||!config.url||!config.anonKey)throw new Error('Ambiente de homologação não configurado.');
  const endpoint=new URL(config.url);
- if(endpoint.protocol!=='https:'&&endpoint.hostname!=='localhost'&&endpoint.hostname!=='127.0.0.1')throw new Error('Endpoint de homologação inválido.');
+ if(endpoint.username||endpoint.password||endpoint.search||endpoint.hash||(!['https:','http:'].includes(endpoint.protocol))||(endpoint.protocol==='http:'&&!['localhost','127.0.0.1'].includes(endpoint.hostname)))throw new Error('Endpoint de homologação inválido.');
  if(endpoint.hostname===new URL("https://urofgdfhpvjcnwmdjvsp.supabase.co").hostname)throw new Error('O endpoint legado de produção é proibido neste adaptador.');
  const client:SupabaseClient=createClient(endpoint.href,config.anonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  async function getVerifiedProfile():Promise<VerifiedProfile|null>{
@@ -28,5 +28,22 @@ export function createStagingAuth(config:{enabled:boolean;url:string;anonKey:str
   if(!await getVerifiedProfile())throw new Error('Sessão não verificada.');
   const {data,error}=await client.rpc('aurora_submit_initiative',{target,expected,request_id:requestId,initiative});if(error)throw new Error('Iniciativa não autorizada ou inválida.');return data as {success:boolean;conflict?:boolean;revision?:string;version?:number};
  }
- return {getVerifiedProfile,signInVerified,signOutVerified,patchVerifiedHealth,submitVerifiedInitiative};
+ async function readSheet(target:string){
+  if(!await getVerifiedProfile())throw Error('Sessão não verificada.');
+  const {data,error}=await client.from('characters').select('username,name,color,character,updated_at').eq('username',target).single();
+  if(error||!data?.updated_at)throw Error('Ficha indisponível.');return {payload:data.character as CharacterData,revision:data.updated_at as string,name:data.name as string,color:data.color as string};
+ }
+ async function saveSheet(target:string,expected:string,sheet:CharacterData,displayName:string,displayColor:string){
+  if(!await getVerifiedProfile())throw Error('Sessão não verificada.');
+  const {data,error}=await client.rpc('aurora_save_sheet',{target,expected,sheet,display_name:displayName,display_color:displayColor});if(error)throw Error('Ficha não autorizada ou inválida.');return data as {success:boolean;conflict?:boolean;revision?:string};
+ }
+ async function saveBattle(expected:string,snapshot:BattleTrackerState){
+  if((await getVerifiedProfile())?.role!=='gamemaster')throw Error('Sessão de mestre necessária.');
+  const {data,error}=await client.rpc('aurora_save_battle',{expected,snapshot});if(error)throw Error('Combate não autorizado ou inválido.');return data as {success:boolean;conflict?:boolean;revision?:string;version?:number};
+ }
+ async function saveGm(expected:string,displayName:string,connected:string[],notes:string){
+  if((await getVerifiedProfile())?.role!=='gamemaster')throw Error('Sessão de mestre necessária.');
+  const {data,error}=await client.rpc('aurora_save_gm',{expected,display_name:displayName,connected,notes});if(error)throw Error('Notas de mestre não autorizadas ou inválidas.');return data as {success:boolean;conflict?:boolean;revision?:string};
+ }
+ return {getVerifiedProfile,signInVerified,signOutVerified,readSheet,saveSheet,saveBattle,saveGm,patchVerifiedHealth,submitVerifiedInitiative};
 }

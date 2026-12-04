@@ -20,12 +20,16 @@ DO $$ DECLARE n integer; old_revision timestamptz; new_revision timestamptz; r j
 BEGIN
  BEGIN PERFORM password FROM characters; RAISE EXCEPTION 'password exposed'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: password column denied'; END;
  BEGIN UPDATE aurora_memberships SET role='gamemaster'; RAISE EXCEPTION 'role escalated'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: role escalation denied'; END;
- UPDATE characters SET name='Denied' WHERE username='bob'; GET DIAGNOSTICS n=ROW_COUNT; PERFORM test_assert(n=0,'player cannot write another sheet');
+ BEGIN UPDATE characters SET name='Denied' WHERE username='alice'; RAISE EXCEPTION 'direct sheet update permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: direct sheet write without CAS denied'; END;
  SELECT updated_at INTO old_revision FROM characters WHERE username='alice';
- UPDATE characters SET name='Updated',updated_at='2000-01-01' WHERE username='alice' AND updated_at=old_revision RETURNING updated_at INTO new_revision;
- PERFORM test_assert(new_revision>old_revision,'own sheet update; server monotonic revision');
- UPDATE characters SET name='Stale' WHERE username='alice' AND updated_at=old_revision; GET DIAGNOSTICS n=ROW_COUNT; PERFORM test_assert(n=0,'stale CAS denied');
- UPDATE battle SET data='{}' WHERE id='main'; GET DIAGNOSTICS n=ROW_COUNT; PERFORM test_assert(n=0,'player cannot replace battle JSON');
+ BEGIN PERFORM aurora_save_sheet('bob',old_revision,'{}','Denied','#aaa'); RAISE EXCEPTION 'foreign sheet permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: player cannot write another sheet'; END;
+ BEGIN PERFORM aurora_save_sheet('alice',old_revision,'{"gmModifiers":{"Força":1}}','Denied','#aaa'); RAISE EXCEPTION 'GM modifier write permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: player cannot change GM modifiers'; END;
+ r:=aurora_save_sheet('alice',old_revision,'{"identity":{"name":"Updated"}}','Updated','#aaa'); new_revision:=(r->>'revision')::timestamptz;
+ PERFORM test_assert((r->>'success')::boolean AND new_revision>old_revision,'own sheet RPC; server monotonic revision');
+ r:=aurora_save_sheet('alice',old_revision,'{}','Stale','#aaa'); PERFORM test_assert((r->>'conflict')::boolean,'stale CAS denied');
+ BEGIN UPDATE battle SET data='{}' WHERE id='main'; RAISE EXCEPTION 'direct battle update permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: direct battle write denied'; END;
+ BEGIN PERFORM aurora_save_battle(now(),'{}'); RAISE EXCEPTION 'player replaced battle'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: player cannot replace battle JSON'; END;
+ BEGIN PERFORM aurora_save_gm(now(),'Denied',ARRAY[]::text[],'Denied'); RAISE EXCEPTION 'player wrote GM notes'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: player cannot write GM notes'; END;
  SELECT updated_at,data#>'{entities,0,health}' INTO old_revision,health FROM battle WHERE id='main';
  health:=jsonb_set(health,'{head,0}','"simple"');
  BEGIN PERFORM aurora_patch_health('player-bob',old_revision,health); RAISE EXCEPTION 'foreign HP write permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign HP denied'; END;
@@ -42,10 +46,19 @@ BEGIN
  r:=aurora_submit_initiative('player-alice',new_revision,'fixture-1',15); PERFORM test_assert((r->>'conflict')::boolean,'duplicate initiative conflicts');
 END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
-DO $$ DECLARE n integer; BEGIN UPDATE characters SET name='Denied' WHERE username='alice'; GET DIAGNOSTICS n=ROW_COUNT; PERFORM test_assert(n=0,'second player cannot write first sheet'); END $$;
+DO $$ BEGIN BEGIN PERFORM aurora_save_sheet('alice',now(),'{}','Denied','#aaa'); RAISE EXCEPTION 'foreign sheet permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: second player cannot write first sheet'; END; END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
 SELECT test_assert((SELECT count(id) FROM gamemaster)=1,'GM reads GM notes');
-DO $$ DECLARE n integer; before_version bigint; after_version bigint; BEGIN UPDATE characters SET name='GM edit' WHERE username='bob'; GET DIAGNOSTICS n=ROW_COUNT; PERFORM test_assert(n=1,'GM edits another sheet'); SELECT version INTO before_version FROM battle; UPDATE battle SET data=jsonb_set(data,'{currentTick}','8'),version=0 WHERE id='main' RETURNING version INTO after_version; PERFORM test_assert(after_version=before_version+1,'server ignores client battle version'); END $$;
+DO $$ DECLARE old_revision timestamptz; before_version bigint; r jsonb; snap jsonb;
+BEGIN
+ SELECT updated_at INTO old_revision FROM characters WHERE username='bob'; r:=aurora_save_sheet('bob',old_revision,'{"identity":{"name":"GM edit"}}','GM edit','#bbb'); PERFORM test_assert((r->>'success')::boolean,'GM edits another sheet');
+ SELECT version,updated_at,data INTO before_version,old_revision,snap FROM battle WHERE id='main';
+ BEGIN UPDATE battle SET version=0 WHERE id='main'; RAISE EXCEPTION 'GM bypassed revision'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: even GM cannot bypass CAS'; END;
+ r:=aurora_save_battle(old_revision,jsonb_set(snap,'{currentTick}','8')); PERFORM test_assert((r->>'version')::bigint=before_version+1,'server increments battle version');
+ r:=aurora_save_battle(old_revision,snap); PERFORM test_assert((r->>'conflict')::boolean,'GM stale battle snapshot conflicts');
+ SELECT updated_at INTO old_revision FROM gamemaster WHERE id='gm'; r:=aurora_save_gm(old_revision,'GM',ARRAY['alice','bob'],'Updated notes'); PERFORM test_assert((r->>'success')::boolean,'GM notes versioned RPC');
+ r:=aurora_save_gm(old_revision,'GM',ARRAY['alice'],'Stale notes'); PERFORM test_assert((r->>'conflict')::boolean,'GM stale notes conflict');
+END $$;
 RESET ROLE;
 DELETE FROM aurora_memberships WHERE username='alice';
 SET ROLE authenticated;

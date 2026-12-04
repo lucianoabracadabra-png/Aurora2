@@ -142,8 +142,33 @@ async function actualApp(browser){
    assert.equal(rows.get('alice').character.identity.name,'Fixture Alice recuperada');
    await page.screenshot({path:'tests/browser/screenshots/real-app-synthetic-390.png',fullPage:false});
   });
+  await check('real App: explicit field reconciliation preserves remote field and local field',async()=>{
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+   await page.getByTitle('Travada (clique para editar)').click();
+   if(await close.isVisible())await close.click();
+   fail=true;const before=patches;await field.fill('Nome local reconciliado');
+   await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')));
+   await page.waitForTimeout(1000);assert.ok(patches>before);
+   const row=rows.get('alice');row.character.identity.origin='Origem remota preservada';row.updated_at=new Date(Date.parse(row.updated_at)+1000).toISOString();
+   fail=false;
+   await page.getByRole('button',{name:'Comparar versões'}).click();
+   const review=page.getByRole('dialog',{name:'Revisar divergências'});await review.waitFor();
+   const confirm=review.getByRole('button',{name:'Confirmar reconciliação'});
+   const name=review.locator('fieldset').filter({hasText:'data › identity › name'});await name.waitFor();
+   assert.equal(await confirm.isEnabled(),false);
+   await name.getByRole('radio',{name:/Usar local/}).check();
+   const origin=review.locator('fieldset').filter({hasText:'data › identity › origin'});await origin.getByRole('radio',{name:/Usar remoto/}).check();
+   for(const group of await review.locator('fieldset').all()){const selected=await group.locator('input:checked').count();if(!selected)await group.getByRole('radio',{name:/Usar remoto/}).check()}
+   await aScreenshot(page,'conflict-review-390.png');
+   await confirm.click();
+   await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')),{},{timeout:10000});
+   assert.equal(row.character.identity.name,'Nome local reconciliado');
+   assert.equal(row.character.identity.origin,'Origem remota preservada');
+  });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 2 scenarios passed');
+  console.log('Actual App regression: 3 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 
+
+async function aScreenshot(page,name){await page.screenshot({path:'tests/browser/screenshots/'+name,fullPage:false})}
