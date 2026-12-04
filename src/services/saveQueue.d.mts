@@ -1,8 +1,9 @@
-export interface Draft<T=any>{actor:string;entity:string;payload:T;revision:string|null;sequence:number;createdAt:number}
+export interface Draft<T=any>{id?:string;actor:string;entity:string;payload:T;revision:string|null;sequence:number;createdAt:number}
 export interface SaveNotice{actor:string;entity:string;status:string;durable:boolean;revision:string|null}
 export interface SaveResult{success:boolean;conflict?:boolean;revision?:string|null}
-export interface Queue<T=any>{setActor(actor:string|null):void;pending(actor:string,entity:string):Draft<T>|null;active(actor:string,entity:string):boolean;hasVolatile():boolean;stage(actor:string,entity:string,payload:T,revision:string|null):boolean;flush(actor:string,entity:string):Promise<boolean>;restore(actor:string,entity:string):Draft<T>|null;discard(actor:string,entity:string):boolean;flushActor(actor:string):void}
+export interface Queue<T=any>{setActor(actor:string|null):void;pending(actor:string,entity:string):Draft<T>|null;list(actor:string,entity:string):Draft<T>[];active(actor:string,entity:string):boolean;hasVolatile():boolean;stage(actor:string,entity:string,payload:T,revision:string|null,allowFork?:boolean):boolean;flush(actor:string,entity:string):Promise<boolean>;restore(actor:string,entity:string,id?:string):Draft<T>|null;discard(actor:string,entity:string,id?:string):boolean;flushActor(actor:string):void}
 export function draftKey(actor:string,entity:string):string;
+export function listDrafts<T=any>(storage:Storage|undefined,actor:string,entity:string):Draft<T>[];
 export function readDraft<T=any>(storage:Storage|undefined,actor:string,entity:string):Draft<T>|null;
 export function writeDraft<T=any>(storage:Storage|undefined,draft:Draft<T>):boolean;
 export function removeDraft(storage:Storage|undefined,actor:string,entity:string):boolean;

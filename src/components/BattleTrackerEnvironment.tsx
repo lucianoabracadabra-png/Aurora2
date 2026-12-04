@@ -233,8 +233,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const [ready,setReady]=useState(false);
   const remoteRequest=useRef(0);
   const battleQueueRef=useRef<ReturnType<typeof createBattlePersistence>|null>(null);
-  if(!battleQueueRef.current)battleQueueRef.current=createBattlePersistence(n=>{if(n.actor!==actorRef.current)return;if(n.status==='saved'&&n.revision)battleRevision.current=n.revision;setBattleNotice(n.status);setBattleSaveError(['conflict','error','unverified'].includes(n.status)||!n.durable&&n.status!=='saved')});
+  if(!battleQueueRef.current)battleQueueRef.current=createBattlePersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision)battleRevision.current=n.revision;setBattleNotice(n.status);setBattleSaveError(['conflict','error','unverified'].includes(n.status)||!n.durable&&n.status!=='saved')});
   const battleQueue=battleQueueRef.current;
+  const [,refreshJournal]=useState(0);
+  useEffect(()=>{const onStorage=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith('battle:aurora_outbox_v1:'))refreshJournal(n=>n+1)};window.addEventListener('storage',onStorage);return()=>window.removeEventListener('storage',onStorage)},[]);
   useEffect(()=>{actorRef.current=battleActor;battleQueue.setActor(battleActor);},[battleActor,battleQueue]);
   const lastModifiedLocalTimeRef = useRef<number>(0);
   const healthDebounceTimeoutRef = useRef<any>(null);
@@ -455,19 +457,20 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   useLayoutEffect(()=>{
     if(!ready||!battleActor)return;
     const json=JSON.stringify(state);if(json===lastSavedJsonRef.current)return;
-    if(battleQueue.stage(battleActor,'battle',state,battleRevision.current)){lastSavedJsonRef.current=json;try{localStorage.setItem(STORAGE_KEY,json)}catch{setBattleSaveError(true)}}
+    if(battleQueue.stage(battleActor,'battle',state,battleRevision.current,true)){lastSavedJsonRef.current=json;try{localStorage.setItem(STORAGE_KEY,json)}catch{setBattleSaveError(true)}}
     else setBattleSaveError(true);
   },[state,ready,battleActor,battleQueue]);
-  const battleDraft=battleActor?battleQueue.pending(battleActor,'battle'):null;
+  const battleDrafts=battleActor?battleQueue.list(battleActor,'battle'):[];
+  const battleDraft=battleDrafts[0]??null;
   useEffect(()=>{const guard=(e:BeforeUnloadEvent)=>{if(battleQueue.hasVolatile()){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[battleQueue]);
   const retryBattle=()=>{
     if(!battleActor)return;
-    const draft=battleQueue.restore(battleActor,'battle');
+    const draft=battleQueue.restore(battleActor,'battle',battleDraft?.id);
     if(!draft){void syncFromServer();return}
     const restored=draft.payload as LocalBattleState;lastSavedJsonRef.current=JSON.stringify(restored);setState(restored);void battleQueue.flush(battleActor,'battle');
   };
   const discardBattle=()=>{
-    if(battleActor&&window.confirm('Descartar o rascunho local do combate?')&&battleQueue.discard(battleActor,'battle')){setBattleSaveError(false);setBattleNotice('');void syncFromServer()}
+    if(battleActor&&window.confirm('Descartar o rascunho local do combate?')&&battleQueue.discard(battleActor,'battle',battleDraft?.id)){setBattleSaveError(false);setBattleNotice('');void syncFromServer()}
   };
   const scrollInternalTimelineToTick = (behavior: ScrollBehavior = 'smooth') => {
     const container = chartScrollContainerRef.current;
@@ -1137,10 +1140,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   }, [state.entities, state.initiativePrompt]);
 
   if(!ready)return <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Verificando revisão do combate" skeleton/></main>;
-  if(battleDraft&&battleActor&&!battleQueue.active(battleActor,'battle'))return <main className="max-w-lg mx-auto p-4"><SyncDraftBanner message="Rascunho recuperável encontrado. Restaure ou exporte antes de editar." payload={battleDraft.payload} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={discardBattle}/></main>;
+  if(battleDraft&&battleActor&&!battleQueue.active(battleActor,'battle'))return <main className="max-w-lg mx-auto p-4"><SyncDraftBanner message="Rascunho recuperável encontrado. Restaure ou exporte antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={discardBattle}/></main>;
   return (
     <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-28">
-      {(battleSaveError||battleDraft)&&<SyncDraftBanner message={battleNotice==='conflict'?'Conflito de revisão: alterações locais protegidas.':'Sincronização do combate não confirmada.'} payload={battleDraft?.payload} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={battleDraft?discardBattle:undefined}/>} 
+      {(battleSaveError||battleDraft)&&<SyncDraftBanner message={battleNotice==='conflict'?'Conflito de revisão: alterações locais protegidas.':'Sincronização do combate não confirmada.'} payload={battleDraft?.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={battleDraft?discardBattle:undefined}/>} 
       {/* Slim Sticky Title Bar (Environment Title + Mini Ficha Trigger) */}
       <div className="sticky top-0 z-30 -mx-3 sm:-mx-5 px-3 sm:px-5 py-2 bg-[#02000c]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">

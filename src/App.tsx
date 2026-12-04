@@ -241,8 +241,10 @@ export default function App() {
   const [switching,setSwitching]=useState(false);
   const [draftNotice,setDraftNotice]=useState<SyncNotice|null>(null);
   const persistenceRef=useRef<ReturnType<typeof createSheetPersistence>|null>(null);
-  if(!persistenceRef.current)persistenceRef.current=createSheetPersistence(n=>{if(n.actor!==actorRef.current)return;if(n.status==='saved'&&n.revision)revisions.current.set(n.entity,n.revision);if(loadedCharacterIdRef.current!==`char-${n.entity}`)return;setDraftNotice(n);setSaveStatus(n.status==='saved'?'saved':n.status==='pending'||n.status==='saving'?'saving':'error');setSyncStatus(n.status==='saved'?'conectado':n.status==='saving'||n.status==='pending'?'salvando':'erro');});
+  if(!persistenceRef.current)persistenceRef.current=createSheetPersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision)revisions.current.set(n.entity,n.revision);if(loadedCharacterIdRef.current!==`char-${n.entity}`)return;setDraftNotice(n);setSaveStatus(n.status==='saved'?'saved':n.status==='pending'||n.status==='saving'?'saving':'error');setSyncStatus(n.status==='saved'?'conectado':n.status==='saving'||n.status==='pending'?'salvando':'erro');});
   const persistence=persistenceRef.current;
+  const [,refreshJournal]=useState(0);
+  useEffect(()=>{const onStorage=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith('sheet:aurora_outbox_v1:'))refreshJournal(n=>n+1)};window.addEventListener('storage',onStorage);return()=>window.removeEventListener('storage',onStorage)},[]);
   useEffect(()=>{actorRef.current=authSession?.username??null;persistence.setActor(actorRef.current);},[authSession?.username,persistence]);
   const hasDraft=(username:string)=>Boolean(actorRef.current&&persistence.pending(actorRef.current,username));
 
@@ -437,7 +439,8 @@ export default function App() {
 
   // Permissão RLS: Game Master pode editar qualquer ficha. Jogador só pode editar a sua própria!
   const currentEntity=activeCharacterId.replace(/^char-/,'');
-  const currentDraft=authSession?persistence.pending(authSession.username,currentEntity):null;
+  const sheetDrafts=authSession?persistence.list(authSession.username,currentEntity):[];
+  const currentDraft=sheetDrafts[0]??null;
   const requiresRecovery=Boolean(currentDraft&&authSession&&!persistence.active(authSession.username,currentEntity));
   const canAccessActiveCharacter = Boolean(
     !switching&&loadedCharacterIdRef.current===activeCharacterId&&authSession&&(authSession.role==='gamemaster'&&isGmView || (authSession.role === 'player' && authSession.username === activeChar?.username))
@@ -457,7 +460,7 @@ export default function App() {
     const entity=activeCharacterId.replace(/^char-/,'');
     const json=JSON.stringify(data);
     if(json===lastSavedJsonRef.current)return;
-    const ok=persistence.stage(authSession.username,entity,{data,color:activeChar?.color,name:data.identity?.name,isGm:authSession.role==='gamemaster'&&isGmView},revisions.current.get(entity)??null);
+    const ok=persistence.stage(authSession.username,entity,{data,color:activeChar?.color,name:data.identity?.name,isGm:authSession.role==='gamemaster'&&isGmView},revisions.current.get(entity)??null,true);
     if(!ok){setSyncStatus('erro');return;}
     lastSavedJsonRef.current=json;
     setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data,name:data.identity?.name||ch.name,avatarUrl:data.identity?.avatarUrl}:ch));
@@ -465,7 +468,7 @@ export default function App() {
   useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(persistence.hasVolatile()){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[persistence]);
   const restoreCurrentDraft=()=>{
     if(!authSession||!canAccessActiveCharacter)return;
-    const entity=activeCharacterId.replace(/^char-/,'');const d=persistence.restore(authSession.username,entity);
+    const entity=activeCharacterId.replace(/^char-/,'');const d=persistence.restore(authSession.username,entity,currentDraft?.id);
     if(!d)return;
     const restored=normalizeCharacterData(d.payload.data);lastSavedJsonRef.current=JSON.stringify(restored);setData(restored);setSyncStatus('erro');
     // Explicit retry retains the original revision and never silently rebases.
@@ -473,7 +476,7 @@ export default function App() {
   };
   const discardCurrentDraft=()=>{
     if(!authSession||!canAccessActiveCharacter||!window.confirm('Descartar o rascunho local? Esta ação não pode ser desfeita.'))return;
-    if(persistence.discard(authSession.username,activeCharacterId.replace(/^char-/,'')))void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''));
+    if(persistence.discard(authSession.username,activeCharacterId.replace(/^char-/,''),currentDraft?.id))void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''));
   };
 
   // Handler for adding a new character directly to disk
@@ -1430,7 +1433,7 @@ export default function App() {
         />
       )}
 
-      {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft}/></div>}
+      {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} draftCount={sheetDrafts.length} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft}/></div>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
       {switching ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" onRetry={()=>void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment
