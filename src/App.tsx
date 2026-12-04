@@ -1,3 +1,5 @@
+import {useLegacySession} from './hooks/useLegacySession';
+import {canEditSheet,readLocal,writeLocal} from './services/sessionPolicy';
 import {SnapshotReview} from './components/ui/SnapshotReview';
 import {toSnapshot,type JsonValue} from './utils/snapshotDiff';
 import type {Draft} from './services/saveQueue.mjs';
@@ -119,23 +121,7 @@ export default function App() {
   }, [isEditing]);
 
   const [isAuroraOpen, setIsAuroraOpen] = useState(false);
-  const [isGmView, setIsGmView] = useState<boolean>(() => {
-    return localStorage.getItem('arcana_is_gm_view') === 'true';
-  });
-
-  // Authentication session (Player or Game Master) - Inicia nulo se não houver no cache
-  const [authSession, setAuthSession] = useState<AuthSession | null>(() => {
-    const saved = localStorage.getItem('arcana_auth_session');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.username && parsed.role) {
-          return parsed;
-        }
-      } catch (e) {}
-    }
-    return null;
-  });
+  const {authSession,setAuthSession,isGmView,setIsGmView}=useLegacySession();
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'player' | 'gm' | 'register'>('player');
@@ -145,7 +131,7 @@ export default function App() {
   const [syncStatus, setSyncStatus] = useState<'conectado' | 'carregando' | 'salvando' | 'atualizando' | 'erro'>('conectado');
 
   const [campaignCharacters, setCampaignCharacters] = useState<CampaignCharacter[]>(() => {
-    const saved = localStorage.getItem('arcana_campaign_characters');
+    const saved = readLocal('arcana_campaign_characters');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -204,16 +190,8 @@ export default function App() {
   });
 
   const [activeCharacterId, setActiveCharacterId] = useState<string>(() => {
-    const savedSession = localStorage.getItem('arcana_auth_session');
-    if (savedSession) {
-      try {
-        const parsed = JSON.parse(savedSession);
-        if (parsed?.role === 'player' && parsed.username) {
-          return `char-${parsed.username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '')}`;
-        }
-      } catch (e) {}
-    }
-    const saved = localStorage.getItem('arcana_active_character_id');
+    if(authSession?.role==='player')return `char-${authSession.username}`;
+    const saved = readLocal('arcana_active_character_id');
     if (saved && saved !== 'char-elias' && saved !== 'char-valerius' && saved !== 'char-kaelen') {
       return saved;
     }
@@ -222,20 +200,6 @@ export default function App() {
 
   const activeChar = campaignCharacters.find((c) => c.id === activeCharacterId) || campaignCharacters[0];
   const [data, setData] = useState<CharacterData>(() => activeChar?.data || initialCharacterData);
-
-  // Sync auth session to localStorage
-  useEffect(() => {
-    if (authSession) {
-      localStorage.setItem('arcana_auth_session', JSON.stringify(authSession));
-    } else {
-      localStorage.removeItem('arcana_auth_session');
-    }
-  }, [authSession]);
-
-  // Keep GM view saved
-  useEffect(() => {
-    localStorage.setItem('arcana_is_gm_view', isGmView ? 'true' : 'false');
-  }, [isGmView]);
 
   const loadedCharacterIdRef = useRef<string>(activeCharacterId);
   const lastSavedJsonRef = useRef<string>(JSON.stringify(data));
@@ -463,7 +427,7 @@ export default function App() {
   const reviewEntity=reviewDraft?.entity;
   const requiresRecovery=Boolean(currentDraft&&authSession&&!persistence.active(authSession.username,currentEntity));
   const canAccessActiveCharacter = Boolean(
-    !switching&&loadedCharacterIdRef.current===activeCharacterId&&authSession&&(authSession.role==='gamemaster'&&isGmView || (authSession.role === 'player' && authSession.username === activeChar?.username))
+    !switching&&loadedCharacterIdRef.current===activeCharacterId&&canEditSheet(authSession,isGmView,activeChar?.username)
   );
 
   const canEditActiveCharacter=canAccessActiveCharacter&&!requiresRecovery&&!reviewDraft;
@@ -605,6 +569,7 @@ export default function App() {
     newSession: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string },
     characterData?: any
   ) => {
+    revisions.current.clear();setIsEditing(false);setReviewDraft(null);
     actorRef.current=newSession.username;persistence.setActor(newSession.username);battlePersistence.setActor(newSession.username);
     setAuthSession(newSession);
 
@@ -622,7 +587,7 @@ export default function App() {
   const handleLogout = () => {
     if((persistence.hasVolatile()||battlePersistence.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
     requestSeq.current++;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
-    localStorage.removeItem('arcana_auth_session');
+    revisions.current.clear();setIsEditing(false);setReviewDraft(null);writeLocal('arcana_auth_session',null);
     setAuthSession(null);
     setIsGmView(false);
     setIsAuthModalOpen(false);
@@ -874,7 +839,7 @@ export default function App() {
 
   const [pinnedOnScreenNoteId, setPinnedOnScreenNoteId] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('arcana_pinned_screen_note_id');
+      return readLocal('arcana_pinned_screen_note_id');
     }
     return null;
   });
@@ -1064,7 +1029,7 @@ export default function App() {
 
   // Save to local storage whenever data changes
   useEffect(() => {
-    localStorage.setItem('arcana_character_data', JSON.stringify(data));
+    writeLocal('arcana_character_data',JSON.stringify(data));
   }, [data]);
 
   const updateIdentity = (field: keyof IdentityType, value: string | string[]) => {
@@ -1462,7 +1427,7 @@ export default function App() {
           onAddCharacter={handleAddCampaignCharacter}
           onRequestDeleteCharacter={(char) => setCharacterToDelete(char)}
           isEditing={isEditing}
-          onToggleEdit={() => setIsEditing(!isEditing)}
+          onToggleEdit={() => {if(canEditActiveCharacter)setIsEditing(v=>!v)}}
           isGmView={isGmView}
         />
       )}
@@ -1476,9 +1441,7 @@ export default function App() {
           characterAvatar={data.identity.avatarUrl}
           isGmView={isGmView}
           activeCharacterData={data}
-          onUpdateCharacterHealth={(nextHealth: BodyHealth) =>
-            setData((prev) => ({ ...prev, health: nextHealth }))
-          }
+          onUpdateCharacterHealth={(nextHealth: BodyHealth) => {if(canEditActiveCharacter)setData(prev=>({...prev,health:nextHealth}))}}
           loggedUsername={authSession?.username}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
           onOpenRollBucket={() => setIsRollBucketOpen(true)}

@@ -39,7 +39,7 @@ export function createSaveQueue({storage,write,notify=(_notice)=>{},delay=500,na
   if(prior)x.superseded.push(prior);
   x.draft=d;x.durable=writeDraft(storage,d);
   // Persist replacement before removing earlier copies. Keep older durable copies on quota failure.
-  if(x.durable)x.superseded=x.superseded.filter(s=>!removeExact(storage,s));
+  if(x.durable)x.superseded=x.superseded.filter(s=>x.protected?.has(s.id)||!removeExact(storage,s));
  }
  function stage(a,e,payload,revision,allowFork=false){
   if(!a||a!==actor)return false;
@@ -91,7 +91,7 @@ export function createSaveQueue({storage,write,notify=(_notice)=>{},delay=500,na
   // Explicit reconciliation is accepted only when the new snapshot is durable.
   if(!writeDraft(storage,replacement))return null;
   const x=existing??entry(a,e,revision);clearTimeout(x.timer);x.timer=null;
-  x.superseded.push(previous);x.draft=replacement;x.revision=revision;x.durable=true;x.status='pending';
+  x.superseded.push(previous);(x.protected??=new Set()).add(previous.id);x.draft=replacement;x.revision=revision;x.durable=true;x.status='pending';
   // Keep previous version until the new CAS is acknowledged, including on network failure.
   entries.set(k,x);report(x);return replacement;
  }

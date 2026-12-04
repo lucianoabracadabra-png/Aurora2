@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   Sword, 
@@ -112,7 +112,8 @@ import { StorageLocationModal, WarehouseModal } from './inventory/WarehouseModal
 import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
 import { DiceGrowthModal } from './inventory/DiceGrowthModal';
 import { DamageTypeSwitch, WeaponCombatEditor } from './inventory/WeaponCombatEditor';
-import { ItemsCatalogModal } from './inventory/ItemsCatalogModal';
+import {FeedbackState} from './ui/FeedbackState';
+const ItemsCatalogModal=lazy(()=>import('./inventory/ItemsCatalogModal').then(m=>({default:m.ItemsCatalogModal})));
 
 const MATERIAL_GROUP_ORDER = ['Material', 'Aprimoramento', 'Encantamento'] as const;
 
@@ -5631,7 +5632,7 @@ export const InventoryManager: React.FC<Props> = ({
         </div>
       </Modal>
 
-      <ItemsCatalogModal
+      {showItemsCatalog&&<Suspense fallback={<Modal isOpen onClose={()=>setShowItemsCatalog(false)} title="Catálogo de itens" theme="amber"><FeedbackState kind="loading" title="Carregando catálogo" skeleton/></Modal>}>      <ItemsCatalogModal
         isOpen={showItemsCatalog}
         onClose={() => setShowItemsCatalog(false)}
         readonly={readonly}
@@ -5645,7 +5646,7 @@ export const InventoryManager: React.FC<Props> = ({
           setShowItemsCatalog(false);
           setIsAddModalOpen(true);
         }}
-      />
+      /></Suspense>}
 
       <ConfirmModal
         isOpen={Boolean(confirmDialog)}

@@ -397,7 +397,7 @@ export const StorageApi = {
     try {
       const { data, error } = await supabase
         .from('characters')
-        .select('*')
+        .select('username,name,color,character,updated_at')
         .eq('username', cleanUser)
         .single();
       if (!error && data) {
@@ -578,7 +578,7 @@ export const StorageApi = {
     let updatedAt = new Date().toISOString();
 
     try {
-      const { data: gm } = await supabase.from('gamemaster').select('*').eq('id', 'gm').single();
+      const { data: gm } = await supabase.from('gamemaster').select('id,name,connected_characters,campaign_notes,updated_at').eq('id', 'gm').single();
       if (gm) {
         gmName = gm.name || gmName;
         connectedChars = gm.connected_characters || connectedChars;

@@ -124,13 +124,15 @@ function normalizeEntity(e: any): CombatEntity {
 export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> = ({
   characterName = 'Personagem',
   characterAvatar,
-  isGmView = false,
+  isGmView:requestedGmView = false,
+  currentRole,
   activeCharacterData,
   onUpdateCharacterHealth,
   loggedUsername,
   onOpenRollBucket,
   rollsCount = 0,
 }) => {
+  const isGmView=requestedGmView&&currentRole==='gamemaster';
   const [state, setState] = useState<LocalBattleState>(() => {
     let saved:string|null=null;try{saved=localStorage.getItem(STORAGE_KEY)}catch{}
     if (saved) {
