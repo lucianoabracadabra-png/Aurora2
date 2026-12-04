@@ -68,7 +68,7 @@ jobs:
           { echo "SET aurora.staging_cutover = 'approved-staging-only';"; sed '$s/^ROLLBACK;$/COMMIT;/' docs/security/rls-cutover.STAGING.sql; } | psql_test
           psql_test < tests/security/assertions.sql
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
