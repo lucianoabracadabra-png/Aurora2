@@ -346,7 +346,8 @@ export default function App() {
       if(sequence!==requestSeq.current)return;
       if(res.revision&&!hasDraft(cleanUser))revisions.current.set(cleanUser,res.revision);else if(!hasDraft(cleanUser))revisions.current.delete(cleanUser);
       if (res && res.character) {
-        const freshNormalized = normalizeCharacterData(res.character);
+        const pending=actor&&persistence.active(actor,cleanUser)?persistence.pending(actor,cleanUser):null;
+        const freshNormalized = normalizeCharacterData(pending?.payload.data??res.character);
         const freshJson = JSON.stringify(freshNormalized);
 
         loadedCharacterIdRef.current = charId;
@@ -391,68 +392,19 @@ export default function App() {
     loadCharactersFromFileSystem();
     realtimeSync.init();
 
-    const unsubSheet = realtimeSync.onSheetUpdate((sheetMsg) => {
-      if(hasDraft(sheetMsg.username)){setSyncStatus('erro');return;}
-      // Peer broadcasts are invalidations, not trusted database revision tokens.
-      if(!isEditingRef.current||loadedCharacterIdRef.current!==`char-${sheetMsg.username}`)revisions.current.delete(sheetMsg.username);
-      setSyncStatus('atualizando');
-      setTimeout(() => {
-        if(!hasDraft(loadedCharacterIdRef.current.replace(/^char-/,'')))setSyncStatus('conectado');
-      }, 1500);
-
-      try {
-        localStorage.setItem(`arcana_char_data_${sheetMsg.username}`, JSON.stringify(sheetMsg.character));
-      } catch {}
-
-      // Sincronização em Tempo Real (WebSocket):
-      // Qualquer alteração feita pelo Mestre ou outro cliente chega por esse canal
-      // e atualiza o estado local silenciosamente na tela, sem disparar novas requisições de fetch!
-      const currentActiveUser = loadedCharacterIdRef.current.replace(/^char-/, '');
-      if(sheetMsg.username===currentActiveUser&&!isEditingRef.current){
-        const seq=requestSeq.current;void StorageApi.getCharacter(currentActiveUser,true).then(res=>{
-          if(seq!==requestSeq.current||hasDraft(currentActiveUser)||isEditingRef.current||!res.revision||loadedCharacterIdRef.current!==`char-${currentActiveUser}`)return;
-          const fresh=normalizeCharacterData(res.character);revisions.current.set(currentActiveUser,res.revision);lastSavedJsonRef.current=JSON.stringify(fresh);setData(fresh);
-        }).catch(()=>setSyncStatus('erro'));
-      }
-
-      setCampaignCharacters((prev) => {
-        const charId = `char-${sheetMsg.username}`;
-        const existingIdx = prev.findIndex((c) => c.id === charId);
-        const updatedItem = {
-          id: charId,
-          username: sheetMsg.username,
-          name: sheetMsg.name || sheetMsg.character.identity?.name || sheetMsg.username,
-          avatarUrl: sheetMsg.character.identity?.avatarUrl,
-          color: sheetMsg.color || '#a855f7',
-          data: normalizeCharacterData(sheetMsg.character),
-        };
-        if (existingIdx >= 0) {
-          const next = [...prev];
-          next[existingIdx] = updatedItem;
-          return next;
-        } else {
-          return [...prev, updatedItem];
-        }
-      });
-
-      setAvailableCharacters((prev) => {
-        const existingIdx = prev.findIndex((c) => c.username === sheetMsg.username);
-        const summaryItem = {
-          id: `char-${sheetMsg.username}`,
-          username: sheetMsg.username,
-          name: sheetMsg.name || sheetMsg.character.identity?.name || sheetMsg.username,
-          avatarUrl: sheetMsg.character.identity?.avatarUrl,
-          color: sheetMsg.color || '#a855f7',
-          updatedAt: sheetMsg.updatedAt || new Date().toISOString()
-        };
-        if (existingIdx >= 0) {
-          const next = [...prev];
-          next[existingIdx] = summaryItem;
-          return next;
-        } else {
-          return [...prev, summaryItem];
-        }
-      });
+    const unsubSheet=realtimeSync.onSheetUpdate(msg=>{
+      const user=msg.username, actor=actorRef.current, seq=requestSeq.current;
+      if(!actor||hasDraft(user))return;
+      // Verify against database; never use peer data as authoritative revision.
+      void StorageApi.getCharacter(user,true).then(res=>{
+        if(actor!==actorRef.current||seq!==requestSeq.current||hasDraft(user)||!res.revision)return;
+        if(loadedCharacterIdRef.current===`char-${user}`&&isEditingRef.current)return;
+        const fresh=normalizeCharacterData(res.character);
+        revisions.current.set(user,res.revision);
+        const item={id:`char-${user}`,username:user,name:res.name,color:res.color,avatarUrl:fresh.identity?.avatarUrl,data:fresh};
+        setCampaignCharacters(prev=>prev.some(x=>x.id===item.id)?prev.map(x=>x.id===item.id?item:x):[...prev,item]);
+        if(loadedCharacterIdRef.current===item.id){lastSavedJsonRef.current=JSON.stringify(fresh);setData(fresh);setSyncStatus('conectado')}
+      }).catch(()=>{if(actor===actorRef.current)setSyncStatus('erro')});
     });
 
     const unsubHealth = realtimeSync.onEntityHealthUpdate((msg) => {
@@ -510,7 +462,7 @@ export default function App() {
     lastSavedJsonRef.current=json;
     setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data,name:data.identity?.name||ch.name,avatarUrl:data.identity?.avatarUrl}:ch));
   },[data,activeCharacterId,canEditActiveCharacter,authSession,isGmView,persistence]);
-  useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(draftNotice&&draftNotice.status!=='saved'&&draftNotice.durable===false){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[draftNotice]);
+  useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(persistence.hasVolatile()){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[persistence]);
   const restoreCurrentDraft=()=>{
     if(!authSession||!canAccessActiveCharacter)return;
     const entity=activeCharacterId.replace(/^char-/,'');const d=persistence.restore(authSession.username,entity);
@@ -621,9 +573,8 @@ export default function App() {
 
     if (newSession.role === 'gamemaster') {
       setIsGmView(true);
-      loadCharactersFromFileSystem();
       const currentUsername = activeCharacterId.replace(/^char-/, '') || 'jose';
-      selectAndLoadCharacter(currentUsername);
+      void selectAndLoadCharacter(currentUsername).then(()=>loadCharactersFromFileSystem());
     } else {
       setIsGmView(false);
       selectAndLoadCharacter(newSession.username, characterData);
@@ -787,17 +738,10 @@ export default function App() {
       setSheetInitPrompt(prompt);
       if (activeEnvironmentRef.current === 'sheet') {
         try {
-          const current = await StorageApi.getBattleState();
-          await StorageApi.saveBattleState(
-            {
-              currentTick: current?.currentTick ?? 0,
-              minTimespan: current?.minTimespan ?? 20,
-              entities: current?.entities ?? [],
-              initiativePrompt: prompt,
-            },
-            authSession?.username,
-            isGmView
-          );
+          if(!authSession?.username||authSession.role!=='gamemaster'||!isGmView)return;
+          const snap=await StorageApi.getBattleSnapshot();if(!snap)throw new Error('Revisão indisponível');
+          const result=await StorageApi.saveBattleRevision({...snap.state,initiativePrompt:prompt},authSession.username,snap.revision);
+          if(!result.success)throw new Error('Conflito ou falha na iniciativa');
         } catch (err) {
           console.error('Failed to persist sheet-side initiative prompt:', err);
         }
@@ -816,7 +760,10 @@ export default function App() {
 
   const handleSubmitSheetInitiativeRoll = async (result: InitiativeRollResult) => {
     try {
-      const current = await StorageApi.getBattleState();
+      if(!authSession?.username)throw new Error('Sessão necessária');
+      const snap=await StorageApi.getBattleSnapshot();if(!snap)throw new Error('Revisão indisponível');
+      const current=snap.state;
+      if(!current.initiativePrompt||current.initiativePrompt.requestId!==sheetInitPrompt?.requestId)throw new Error('Chamado de iniciativa alterado');
       const baseEntities = Array.isArray(current?.entities) ? current.entities : [];
       const existingMatch = baseEntities.find(
         (e) =>
@@ -850,24 +797,13 @@ export default function App() {
           ];
 
       const completed = Array.from(
-        new Set([...(sheetInitPrompt?.completedEntityIds || []), targetId])
+        new Set([...(current.initiativePrompt?.completedEntityIds || []), targetId])
       );
-      const nextPrompt = sheetInitPrompt
-        ? { ...sheetInitPrompt, completedEntityIds: completed }
-        : null;
-
+      if(current.initiativePrompt.completedEntityIds?.includes(targetId))return;
+      const nextPrompt={...current.initiativePrompt,completedEntityIds:completed};
+      const committed=await StorageApi.saveBattleRevision({...current,entities:updatedEntities,initiativePrompt:nextPrompt},authSession.username,snap.revision);
+      if(!committed.success)throw new Error('Conflito ou falha ao confirmar iniciativa');
       setSheetInitPrompt(nextPrompt);
-
-      await StorageApi.saveBattleState(
-        {
-          currentTick: current?.currentTick ?? 0,
-          minTimespan: current?.minTimespan ?? 20,
-          entities: updatedEntities,
-          initiativePrompt: nextPrompt,
-        },
-        authSession?.username,
-        false
-      );
 
       void StorageApi.addRollToBucket({
         rollerName: data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
@@ -894,7 +830,7 @@ export default function App() {
         details: `Vel ${result.velocidade} · ${result.netSuccesses} suc.`,
       });
     } catch (err) {
-      console.error('Failed to submit sheet initiative roll:', err);
+      setSyncStatus('erro');console.error('Failed to submit sheet initiative roll:', err);
     }
   };
 
@@ -1495,7 +1431,7 @@ export default function App() {
 
       {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft}/></div>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
-      {switching ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : activeEnvironment === 'battleTracker' ? (
+      {switching ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" onRetry={()=>void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment
           characterName={data.identity.name}
           characterAvatar={data.identity.avatarUrl}

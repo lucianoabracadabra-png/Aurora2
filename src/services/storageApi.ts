@@ -863,8 +863,11 @@ export const StorageApi = {
     logStorage('info', 'updateCombatantHealth', `Atualizando HP de "${entityId}" por caller=${callerUser} (isGm=${isGm})...`);
 
     // Obter estado atual
-    const currentBattle = await this.getBattleState();
-    if (!currentBattle || !Array.isArray(currentBattle.entities)) return false;
+    if(!callerUser)return false;
+    const snapshot=await this.getBattleSnapshot();
+    if(!snapshot)return false;
+    const currentBattle=snapshot.state;
+    if (!Array.isArray(currentBattle.entities)) return false;
 
     const targetEntity = currentBattle.entities.find((e: CombatEntity) => e.id === entityId);
     if (!targetEntity) return false;
@@ -894,7 +897,7 @@ export const StorageApi = {
       entities: updatedEntities
     };
 
-    return this.saveBattleState(updatedBattle, callerUser, isGm);
+    return (await this.saveBattleRevision(updatedBattle,callerUser,snapshot.revision)).success;
   },
 
   // -------------------------------------------------------------------

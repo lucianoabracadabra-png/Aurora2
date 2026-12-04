@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Globe2, Map as MapIcon, MapPin, Sparkles, X } from 'lucide-react';
 import {
@@ -6,7 +6,8 @@ import {
   LANGUAGE_TOOLTIPS,
   LanguageTooltipInfo,
 } from '../../data/atlasMereenData';
-import { AtlasModal } from './AtlasModal';
+import {FeedbackState} from '../ui/FeedbackState';
+const AtlasModal=lazy(()=>import('./AtlasModal').then(m=>({default:m.AtlasModal})));
 
 export interface TooltipAnchorState {
   info: LanguageTooltipInfo;
@@ -176,14 +177,14 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
         </button>}
       </div>
 
-      <AtlasModal
+      {isAtlasOpen&&<Suspense fallback={<div className="fixed inset-0 z-[80] bg-black/80 flex items-center justify-center"><FeedbackState kind="loading" title="Carregando Atlas" onRetry={()=>setIsAtlasOpen(false)} retryLabel="Cancelar" skeleton/></div>}>      <AtlasModal
         isOpen={isAtlasOpen}
         onClose={() => setIsAtlasOpen(false)}
         selectedLanguages={selectedLanguages}
         onToggleLanguage={toggleLanguage}
         readonly={readonly}
         initialZoneId={atlasInitialZone}
-      />
+      /></Suspense>}
 
       {isOpen && <LanguageFloatingTooltip anchor={tooltipAnchor} />}
 

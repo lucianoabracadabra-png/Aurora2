@@ -132,7 +132,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   rollsCount = 0,
 }) => {
   const [state, setState] = useState<LocalBattleState>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    let saved:string|null=null;try{saved=localStorage.getItem(STORAGE_KEY)}catch{}
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -475,6 +475,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     else setBattleSaveError(true);
   },[state,ready,battleActor,battleQueue]);
   const battleDraft=battleActor?battleQueue.pending(battleActor,'battle'):null;
+  useEffect(()=>{const guard=(e:BeforeUnloadEvent)=>{if(battleQueue.hasVolatile()){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[battleQueue]);
   const retryBattle=()=>{
     if(!battleActor)return;
     const draft=battleQueue.restore(battleActor,'battle');
