@@ -41,6 +41,9 @@ DROP POLICY IF EXISTS "Public update gamemaster" ON public.gamemaster;
 DROP POLICY IF EXISTS "Public select battle" ON public.battle;
 DROP POLICY IF EXISTS "Public insert battle" ON public.battle;
 DROP POLICY IF EXISTS "Public update battle" ON public.battle;
+DO $ BEGIN
+ IF EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename IN ('characters','gamemaster','battle')) THEN RAISE EXCEPTION 'Unexpected existing policy; inventory before cutover'; END IF;
+END $;
 ALTER TABLE public.characters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gamemaster ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.battle ENABLE ROW LEVEL SECURITY;
@@ -55,6 +58,71 @@ CREATE POLICY aurora_gm_read ON public.gamemaster FOR SELECT TO authenticated US
 CREATE POLICY aurora_gm_update ON public.gamemaster FOR UPDATE TO authenticated USING(public.aurora_is_gm()) WITH CHECK(public.aurora_is_gm());
 CREATE POLICY aurora_battle_read ON public.battle FOR SELECT TO authenticated USING(public.aurora_is_member());
 CREATE POLICY aurora_battle_update ON public.battle FOR UPDATE TO authenticated USING(public.aurora_is_gm()) WITH CHECK(public.aurora_is_gm());
--- Registration/deletion, player HP/initiative, private broadcasts and membership provisioning need server RPCs.
+-- Server-managed monotonic revisions; ignore timestamps supplied by clients.
+CREATE OR REPLACE FUNCTION public.aurora_revision() RETURNS trigger
+ LANGUAGE plpgsql SET search_path=pg_catalog AS $
+BEGIN
+ NEW.updated_at:=greatest(clock_timestamp(),coalesce(OLD.updated_at,'-infinity'::timestamptz)+interval '1 microsecond');
+ IF TG_TABLE_NAME='battle' THEN NEW.version:=coalesce(OLD.version,0)+1; END IF;
+ RETURN NEW;
+END $;
+CREATE TRIGGER aurora_sheet_revision BEFORE UPDATE ON public.characters FOR EACH ROW EXECUTE FUNCTION public.aurora_revision();
+CREATE TRIGGER aurora_battle_revision BEFORE UPDATE ON public.battle FOR EACH ROW EXECUTE FUNCTION public.aurora_revision();
+CREATE TRIGGER aurora_gm_revision BEFORE UPDATE ON public.gamemaster FOR EACH ROW EXECUTE FUNCTION public.aurora_revision();
+
+-- Patch a single existing combatant; no whole-battle write access for players.
+-- Both RPCs lock and compare the current revision; stale writes return conflict.
+CREATE OR REPLACE FUNCTION public.aurora_patch_health(target text, expected timestamptz, health jsonb)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $
+DECLARE current_row public.battle%ROWTYPE; idx integer; matches integer; part text; value jsonb;
+BEGIN
+ IF NOT (public.aurora_is_gm() OR (target LIKE 'player-%' AND public.aurora_owns_sheet(substr(target,8)))) THEN
+  RAISE EXCEPTION 'Not authorized' USING ERRCODE='42501';
+ END IF;
+ IF expected IS NULL OR jsonb_typeof(health) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Invalid patch' USING ERRCODE='22023'; END IF;
+ IF (SELECT count(*) FROM jsonb_object_keys(health))<>6 THEN RAISE EXCEPTION 'Invalid health keys' USING ERRCODE='22023'; END IF;
+ FOREACH part IN ARRAY ARRAY['head','torso','leftArm','rightArm','leftLeg','rightLeg'] LOOP
+  IF jsonb_typeof(health->part) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid health part' USING ERRCODE='22023'; END IF;
+  FOR value IN SELECT * FROM jsonb_array_elements(health->part) LOOP
+   IF value NOT IN ('"none"'::jsonb,'"simple"'::jsonb,'"lethal"'::jsonb,'"aggravated"'::jsonb) THEN RAISE EXCEPTION 'Invalid damage type' USING ERRCODE='22023'; END IF;
+  END LOOP;
+ END LOOP;
+ SELECT * INTO current_row FROM public.battle WHERE id='main' FOR UPDATE;
+ IF NOT FOUND OR current_row.updated_at IS DISTINCT FROM expected THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
+ SELECT count(*),min(ord-1) INTO matches,idx FROM jsonb_array_elements(current_row.data->'entities') WITH ORDINALITY AS e(item,ord) WHERE item->>'id'=target;
+ IF matches<>1 THEN RAISE EXCEPTION 'Entity not uniquely identified' USING ERRCODE='22023'; END IF;
+ -- Retain the existing health track lengths; no rule mutation through this RPC.
+ FOREACH part IN ARRAY ARRAY['head','torso','leftArm','rightArm','leftLeg','rightLeg'] LOOP
+  IF jsonb_typeof(current_row.data#>ARRAY['entities',idx::text,'health',part]) IS DISTINCT FROM 'array'
+    OR jsonb_array_length(current_row.data#>ARRAY['entities',idx::text,'health',part])<>jsonb_array_length(health->part) THEN
+   RAISE EXCEPTION 'Health track shape changed' USING ERRCODE='22023';
+  END IF;
+ END LOOP;
+ UPDATE public.battle SET data=jsonb_set(current_row.data,ARRAY['entities',idx::text,'health'],health,false) WHERE id='main' RETURNING * INTO current_row;
+ RETURN jsonb_build_object('success',true,'revision',current_row.updated_at,'version',current_row.version);
+END $;
+CREATE OR REPLACE FUNCTION public.aurora_submit_initiative(target text, expected timestamptz, request_id text, initiative integer)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $
+DECLARE current_row public.battle%ROWTYPE; idx integer; matches integer; completed jsonb; next_data jsonb;
+BEGIN
+ IF NOT (target LIKE 'player-%' AND public.aurora_owns_sheet(substr(target,8))) THEN RAISE EXCEPTION 'Not authorized' USING ERRCODE='42501'; END IF;
+ IF expected IS NULL OR request_id IS NULL OR initiative IS NULL THEN RAISE EXCEPTION 'Invalid initiative' USING ERRCODE='22023'; END IF;
+ SELECT * INTO current_row FROM public.battle WHERE id='main' FOR UPDATE;
+ IF NOT FOUND OR current_row.updated_at IS DISTINCT FROM expected OR current_row.data#>>'{initiativePrompt,requestId}' IS DISTINCT FROM request_id THEN
+  RETURN jsonb_build_object('success',false,'conflict',true);
+ END IF;
+ completed:=coalesce(current_row.data#>'{initiativePrompt,completedEntityIds}','[]'::jsonb);
+ IF jsonb_typeof(completed) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid prompt' USING ERRCODE='22023'; END IF;
+ IF completed ? target THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
+ SELECT count(*),min(ord-1) INTO matches,idx FROM jsonb_array_elements(current_row.data->'entities') WITH ORDINALITY AS e(item,ord) WHERE item->>'id'=target;
+ IF matches<>1 THEN RAISE EXCEPTION 'Entity not uniquely identified' USING ERRCODE='22023'; END IF;
+ next_data:=jsonb_set(current_row.data,ARRAY['entities',idx::text,'initiative'],to_jsonb(initiative),true);
+ next_data:=jsonb_set(next_data,'{initiativePrompt,completedEntityIds}',completed||jsonb_build_array(target),true);
+ UPDATE public.battle SET data=next_data WHERE id='main' RETURNING * INTO current_row;
+ RETURN jsonb_build_object('success',true,'revision',current_row.updated_at,'version',current_row.version);
+END $;
+REVOKE ALL ON FUNCTION public.aurora_patch_health(text,timestamptz,jsonb),public.aurora_submit_initiative(text,timestamptz,text,integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.aurora_patch_health(text,timestamptz,jsonb),public.aurora_submit_initiative(text,timestamptz,text,integer) TO authenticated;
+-- Registration/deletion, onboarding missing combatants, private broadcasts and membership provisioning remain administrative / pending.
 -- No commit by default: review, test and build verified clients/API first.
 ROLLBACK;
