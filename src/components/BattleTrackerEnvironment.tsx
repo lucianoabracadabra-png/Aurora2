@@ -369,23 +369,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     if (remoteJson === lastSavedJsonRef.current) return;
 
     setState((prev) => {
-      const activeEditingEntityId =
-        healthModalTarget &&
-        healthModalTarget !== 'sheet' &&
-        Date.now() - lastModifiedLocalTimeRef.current < 2500
-          ? healthModalTarget
-          : null;
-
-      const mergedEntities = remoteBattle.entities.map((remoteEnt: any) => {
-        const normalized = normalizeEntity(remoteEnt);
-        if (activeEditingEntityId && remoteEnt.id === activeEditingEntityId) {
-          const localCurrent = prev.entities.find((e) => e.id === activeEditingEntityId);
-          if (localCurrent && localCurrent.health) {
-            return { ...normalized, health: localCurrent.health };
-          }
-        }
-        return normalized;
-      });
+      const mergedEntities = remoteBattle.entities.map((remoteEnt:any)=>normalizeEntity(remoteEnt));
 
       lastSavedJsonRef.current = JSON.stringify({currentTick:typeof remoteBattle.currentTick==='number'?remoteBattle.currentTick:prev.currentTick,previousTick:typeof remoteBattle.previousTick==='number'?remoteBattle.previousTick:prev.previousTick,minTimespan:Math.max(15,remoteBattle.minTimespan||prev.minTimespan||15),entities:mergedEntities,initiativePrompt:remoteBattle.initiativePrompt!==undefined?remoteBattle.initiativePrompt:prev.initiativePrompt??null});
 

@@ -323,7 +323,7 @@ export default function App() {
     setSwitching(true);setDraftNotice(null);
     setActiveCharacterId(charId);
     loadedCharacterIdRef.current = '';
-    localStorage.setItem('arcana_active_character_id', charId);
+    try{localStorage.setItem('arcana_active_character_id', charId)}catch{}
 
     // Se recebemos dados pré-carregados (ex: payload do login), aplica imediatamente para resposta visual instantânea
     if (preloadedData) {
@@ -583,6 +583,7 @@ export default function App() {
 
   // Desconectar / Sair da conta (limpa o cache e volta para a tela inicial de login)
   const handleLogout = () => {
+    if(persistence.hasVolatile()&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
     requestSeq.current++;persistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
     localStorage.removeItem('arcana_auth_session');
     setAuthSession(null);

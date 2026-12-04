@@ -75,3 +75,6 @@ npm run build
 
 ## Estabilização global — rodada 01
 `npm run audit:release`: divergências de manifesto/lockfile e políticas SQL públicas irrestritas, sem expor valores de credenciais. Resultado da leitura dos arquivos da branch: 0 divergências, 10 políticas públicas irrestritas, release bloqueado. 17 verificações isoladas/estáticas concluídas, incluindo pilha com objeto document simulado, restauração do overflow original, z-index, remoção fora de ordem e duplicação, confirmação remota e lazy loading. Teste de pilha adicionado à suíte. Não confundir com execução de npm test. git ls-remote falhou por DNS; sem build, lint, suíte completa ou navegador. Ver AUDITORIA_GLOBAL_AURORA2_01.md para matriz manual.
+
+## Rodada 02
+12 cenários reais da lógica de fila, executáveis com node --test tests/save-queue.test.mjs. Código recuperado e rodado em JavaScript com relógio simulado e assertions no ambiente do conector: 12/12 passaram; detectado timer residual em edição concorrente, corrigido. Automação GitHub Actions adicionada (queue, application, release-security); primeira execução observada queued. Segurança SQL candidata termina em rollback e não foi aplicada. Lint/build/browser não executados localmente por DNS. Ver ESTABILIZACAO_RODADA_02.md para riscos e matriz.

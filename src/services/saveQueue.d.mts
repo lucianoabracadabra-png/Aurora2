@@ -6,4 +6,4 @@ export function draftKey(actor:string,entity:string):string;
 export function readDraft<T=any>(storage:Storage|undefined,actor:string,entity:string):Draft<T>|null;
 export function writeDraft<T=any>(storage:Storage|undefined,draft:Draft<T>):boolean;
 export function removeDraft(storage:Storage|undefined,actor:string,entity:string):boolean;
-export function createSaveQueue<T=any>(options:{storage?:Storage;write:(draft:Draft<T>,revision:string)=>Promise<SaveResult>;notify?:(notice:SaveNotice)=>void;delay?:number}):Queue<T>;
+export function createSaveQueue<T=any>(options:{storage?:Storage;write:(draft:Draft<T>,revision:string)=>Promise<SaveResult>;notify?:(notice:SaveNotice)=>void;delay?:number;namespace?:string}):Queue<T>;

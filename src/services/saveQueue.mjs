@@ -5,7 +5,8 @@ export function readDraft(storage,actor,entity){
 }
 export function writeDraft(storage,draft){try{if(!storage)return false;storage.setItem(draftKey(draft.actor,draft.entity),JSON.stringify(draft));return true}catch{return false}}
 export function removeDraft(storage,actor,entity){try{storage?.removeItem(draftKey(actor,entity));return true}catch{return false}}
-export function createSaveQueue({storage,write,notify=(_notice)=>{},delay=500}){
+export function createSaveQueue({storage,write,notify=(_notice)=>{},delay=500,namespace='default'}){
+ if(storage&&namespace!=='default'){const raw=storage;const prefix=namespace+':';storage={getItem:k=>raw.getItem(prefix+k),setItem:(k,v)=>raw.setItem(prefix+k,v),removeItem:k=>raw.removeItem(prefix+k)}}
  const entries=new Map();let actor=null,serial=0;
  const key=(a,e)=>draftKey(a,e);
  function report(x){notify({actor:x.actor,entity:x.entity,status:x.status,durable:x.durable,revision:x.revision})}
@@ -39,7 +40,7 @@ export function createSaveQueue({storage,write,notify=(_notice)=>{},delay=500}){
    }
    x.draft={...x.draft,revision:x.revision};x.durable=writeDraft(storage,x.draft);x.status='pending';report(x);
   }catch{x.status='error';report(x);return false}
-  finally{x.running=false;if(x.status==='pending'&&actor===a&&!x.parked)x.timer=setTimeout(()=>void flush(a,e),0)}
+  finally{x.running=false;if(x.status==='pending'&&actor===a&&!x.parked){clearTimeout(x.timer);x.timer=setTimeout(()=>void flush(a,e),0)}}
   return true;
  }
  function restore(a,e){if(a!==actor)return null;const k=key(a,e);const existing=entries.get(k);if(existing){existing.parked=false;report(existing);return existing.draft}const d=readDraft(storage,a,e);if(!d)return null;const x={actor:a,entity:e,draft:{...d,sequence:++serial},revision:d.revision,status:'pending',timer:null,running:false,durable:true};entries.set(k,x);report(x);return x.draft}
