@@ -126,6 +126,7 @@ BEGIN
  IF NOT FOUND OR current_row.updated_at IS DISTINCT FROM expected THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
  SELECT count(*),min(ord-1) INTO matches,idx FROM jsonb_array_elements(current_row.data->'entities') WITH ORDINALITY AS e(item,ord) WHERE item->>'id'=target;
  IF matches<>1 THEN RAISE EXCEPTION 'Entity not uniquely identified' USING ERRCODE='22023'; END IF;
+ IF NOT public.aurora_is_gm() AND current_row.data#>>ARRAY['entities',idx::text,'type'] IS DISTINCT FROM 'player' THEN RAISE EXCEPTION 'Not a player combatant' USING ERRCODE='42501'; END IF;
  -- Retain the existing health track lengths; no rule mutation through this RPC.
  FOREACH part IN ARRAY ARRAY['head','torso','leftArm','rightArm','leftLeg','rightLeg'] LOOP
   IF jsonb_typeof(current_row.data#>ARRAY['entities',idx::text,'health',part]) IS DISTINCT FROM 'array'
@@ -151,6 +152,7 @@ BEGIN
  IF completed ? target THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
  SELECT count(*),min(ord-1) INTO matches,idx FROM jsonb_array_elements(current_row.data->'entities') WITH ORDINALITY AS e(item,ord) WHERE item->>'id'=target;
  IF matches<>1 THEN RAISE EXCEPTION 'Entity not uniquely identified' USING ERRCODE='22023'; END IF;
+ IF NOT public.aurora_is_gm() AND current_row.data#>>ARRAY['entities',idx::text,'type'] IS DISTINCT FROM 'player' THEN RAISE EXCEPTION 'Not a player combatant' USING ERRCODE='42501'; END IF;
  next_data:=jsonb_set(current_row.data,ARRAY['entities',idx::text,'initiative'],to_jsonb(initiative),true);
  next_data:=jsonb_set(next_data,'{initiativePrompt,completedEntityIds}',completed||jsonb_build_array(target),true);
  UPDATE public.battle SET data=next_data WHERE id='main' RETURNING * INTO current_row;
@@ -159,5 +161,45 @@ END $$;
 REVOKE ALL ON FUNCTION public.aurora_patch_health(text,timestamptz,jsonb),public.aurora_submit_initiative(text,timestamptz,text,integer) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.aurora_patch_health(text,timestamptz,jsonb),public.aurora_submit_initiative(text,timestamptz,text,integer) TO authenticated;
 -- Registration/deletion, onboarding missing combatants, private broadcasts and membership provisioning remain administrative / pending.
+-- Scoped combat mutations; preserve timeline and history semantics of battleOperations.ts.
+CREATE OR REPLACE FUNCTION public.aurora_combat_action(target text, expected timestamptz, operation text, delay_ap numeric DEFAULT NULL, defense boolean DEFAULT false, reset_chain boolean DEFAULT false, condition_label text DEFAULT NULL)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE row_data public.battle%ROWTYPE; idx integer; matches integer; ent jsonb; steps jsonb; history jsonb; conditions jsonb; old_tick numeric; base_tick numeric; new_tick numeric; chain integer;
+BEGIN
+ IF NOT coalesce(public.aurora_is_gm() OR (target LIKE 'player-%' AND public.aurora_owns_sheet(substr(target,8))),false) THEN RAISE EXCEPTION 'Not authorized' USING ERRCODE='42501'; END IF;
+ IF expected IS NULL OR operation IS NULL OR operation NOT IN ('advance','undo','condition') THEN RAISE EXCEPTION 'Invalid operation' USING ERRCODE='22023'; END IF;
+ SELECT * INTO row_data FROM public.battle WHERE id='main' FOR UPDATE;
+ IF NOT FOUND OR row_data.updated_at IS DISTINCT FROM expected THEN RETURN jsonb_build_object('success',false,'conflict',true); END IF;
+ SELECT count(*),min(ord-1) INTO matches,idx FROM jsonb_array_elements(row_data.data->'entities') WITH ORDINALITY AS e(item,ord) WHERE item->>'id'=target;
+ IF matches<>1 THEN RAISE EXCEPTION 'Entity not uniquely identified' USING ERRCODE='22023'; END IF;
+ ent:=row_data.data#>ARRAY['entities',idx::text];
+ IF NOT public.aurora_is_gm() AND ent->>'type' IS DISTINCT FROM 'player' THEN RAISE EXCEPTION 'Not a player combatant' USING ERRCODE='42501'; END IF;
+ steps:=coalesce(ent->'steps','[]'::jsonb); history:=coalesce(ent->'history','[]'::jsonb);
+ IF jsonb_typeof(steps) IS DISTINCT FROM 'array' OR jsonb_typeof(history) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid timeline' USING ERRCODE='22023'; END IF;
+ IF operation='advance' THEN
+  IF delay_ap IS NULL OR delay_ap::text IN ('NaN','Infinity','-Infinity') OR delay_ap<=0 OR delay_ap>9007199254740991 THEN RAISE EXCEPTION 'Invalid action delay' USING ERRCODE='22023'; END IF;
+  old_tick:=(ent->>'currentTick')::numeric; base_tick:=greatest(old_tick,(row_data.data->>'currentTick')::numeric); new_tick:=base_tick+delay_ap;
+  IF old_tick IS NULL OR new_tick IS NULL OR new_tick>9007199254740991 THEN RAISE EXCEPTION 'Invalid tick' USING ERRCODE='22023'; END IF;
+  chain:=coalesce((ent->>'consecutiveDefenses')::integer,0);
+  IF defense THEN chain:=chain+1; ELSIF reset_chain THEN chain:=0; END IF;
+  steps:=jsonb_build_array(jsonb_build_object('fromTick',base_tick,'toTick',new_tick))||CASE WHEN jsonb_array_length(steps)>0 THEN jsonb_build_array(steps->0) ELSE '[]'::jsonb END;
+  history:=jsonb_build_array(old_tick)||CASE WHEN jsonb_array_length(history)>0 THEN jsonb_build_array(history->0) ELSE '[]'::jsonb END;
+  ent:=ent||jsonb_build_object('currentTick',new_tick,'steps',steps,'history',history,'consecutiveDefenses',chain);
+ ELSIF operation='undo' THEN
+  IF jsonb_array_length(steps)=0 AND jsonb_array_length(history)=0 THEN RETURN jsonb_build_object('success',true,'revision',row_data.updated_at,'version',row_data.version); END IF;
+  new_tick:=coalesce((steps->0->>'fromTick')::numeric,(history->>0)::numeric,(ent->>'currentTick')::numeric);
+  ent:=ent||jsonb_build_object('currentTick',new_tick,'steps',steps-0,'history',history-0);
+ ELSE
+  IF condition_label IS NULL OR length(btrim(condition_label))=0 OR length(condition_label)>256 THEN RAISE EXCEPTION 'Invalid condition' USING ERRCODE='22023'; END IF;
+  conditions:=coalesce(ent->'conditions','[]'::jsonb);
+  IF jsonb_typeof(conditions) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Invalid conditions' USING ERRCODE='22023'; END IF;
+  IF conditions ? condition_label THEN conditions:=conditions-condition_label; ELSE conditions:=conditions||jsonb_build_array(condition_label); END IF;
+  ent:=ent||jsonb_build_object('conditions',conditions);
+ END IF;
+ UPDATE public.battle SET data=jsonb_set(row_data.data,ARRAY['entities',idx::text],ent,false) WHERE id='main' RETURNING * INTO row_data;
+ RETURN jsonb_build_object('success',true,'revision',row_data.updated_at,'version',row_data.version);
+END $$;
+REVOKE ALL ON FUNCTION public.aurora_combat_action(text,timestamptz,text,numeric,boolean,boolean,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.aurora_combat_action(text,timestamptz,text,numeric,boolean,boolean,text) TO authenticated;
 -- No commit by default: review, test and build verified clients/API first.
 ROLLBACK;

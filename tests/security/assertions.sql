@@ -44,6 +44,21 @@ BEGIN
  PERFORM test_assert((SELECT data#>>'{entities,0,initiative}' FROM battle)='12','initiative stored');
  SELECT updated_at INTO new_revision FROM battle;
  r:=aurora_submit_initiative('player-alice',new_revision,'fixture-1',15); PERFORM test_assert((r->>'conflict')::boolean,'duplicate initiative conflicts');
+ -- Synthetic fixture's entity needs timeline keys to exercise real action semantics.
+ BEGIN PERFORM aurora_combat_action('player-bob',new_revision,'advance',3); RAISE EXCEPTION 'foreign AP permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign action denied'; END;
+ BEGIN PERFORM aurora_combat_action('player-alice',new_revision,'advance',0); RAISE EXCEPTION 'invalid AP permitted'; EXCEPTION WHEN invalid_parameter_value THEN RAISE NOTICE 'PASS: zero delay denied'; END;
+ r:=aurora_combat_action('player-alice',new_revision,'condition',NULL,false,false,'Lento'); PERFORM test_assert((r->>'success')::boolean,'own condition toggled');
+ PERFORM test_assert((SELECT data#>'{entities,0,conditions}' FROM battle)='["Lento"]'::jsonb,'condition recorded on owned entity');
+ r:=aurora_combat_action('player-alice',new_revision,'condition',NULL,false,false,'Lento'); PERFORM test_assert((r->>'conflict')::boolean,'stale condition operation conflicts');
+ SELECT updated_at INTO new_revision FROM battle;
+ r:=aurora_combat_action('player-alice',new_revision,'condition',NULL,false,false,'Lento'); PERFORM test_assert((r->>'success')::boolean AND (SELECT data#>'{entities,0,conditions}' FROM battle)='[]'::jsonb,'condition removal');
+ SELECT updated_at INTO new_revision FROM battle;
+ r:=aurora_combat_action('player-alice',new_revision,'advance',3,true,false); PERFORM test_assert((r->>'success')::boolean,'own AP action accepted');
+ PERFORM test_assert((SELECT data#>>'{entities,0,currentTick}' FROM battle)='10','AP advances from global tick');
+ PERFORM test_assert((SELECT data#>>'{entities,0,consecutiveDefenses}' FROM battle)='1','defense chain increments');
+ SELECT updated_at INTO new_revision FROM battle;
+ r:=aurora_combat_action('player-alice',new_revision,'undo'); PERFORM test_assert((r->>'success')::boolean AND (SELECT data#>>'{entities,0,currentTick}' FROM battle)='7','undo preserves legacy fromTick semantics');
+ PERFORM test_assert((SELECT data->>'currentTick' FROM battle)='7','scoped action leaves global tick unchanged');
 END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
 DO $$ BEGIN BEGIN PERFORM aurora_save_sheet('alice',now(),'{}','Denied','#aaa'); RAISE EXCEPTION 'foreign sheet permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: second player cannot write first sheet'; END; END $$;

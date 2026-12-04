@@ -13,8 +13,8 @@ CREATE TABLE public.battle(id text PRIMARY KEY,data jsonb,version bigint DEFAULT
 INSERT INTO public.characters(username,name,color,character,password) VALUES ('alice','Alice','#aaa','{"identity":{"name":"Alice"}}','fixture-only'),('bob','Bob','#bbb','{"identity":{"name":"Bob"}}','fixture-only');
 INSERT INTO public.gamemaster VALUES ('gm','GM','fixture-only',ARRAY['alice','bob'],'fixture note',now());
 INSERT INTO public.battle(id,data) VALUES ('main',jsonb_build_object('currentTick',7,'entities',jsonb_build_array(
- jsonb_build_object('id','player-alice','health','{"head":["none"],"torso":["none"],"leftArm":["none"],"rightArm":["none"],"leftLeg":["none"],"rightLeg":["none"]}'::jsonb),
- jsonb_build_object('id','player-bob','health','{"head":["none"],"torso":["none"],"leftArm":["none"],"rightArm":["none"],"leftLeg":["none"],"rightLeg":["none"]}'::jsonb)),
+ jsonb_build_object('id','player-alice','type','player','currentTick',0,'health','{"head":["none"],"torso":["none"],"leftArm":["none"],"rightArm":["none"],"leftLeg":["none"],"rightLeg":["none"]}'::jsonb),
+ jsonb_build_object('id','player-bob','type','player','currentTick',0,'health','{"head":["none"],"torso":["none"],"leftArm":["none"],"rightArm":["none"],"leftLeg":["none"],"rightLeg":["none"]}'::jsonb)),
  'initiativePrompt','{"requestId":"fixture-1","completedEntityIds":[]}'::jsonb));
 ALTER TABLE characters ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gamemaster ENABLE ROW LEVEL SECURITY;

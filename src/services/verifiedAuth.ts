@@ -45,5 +45,9 @@ export function createStagingAuth(config:{enabled:boolean;url:string;anonKey:str
   if((await getVerifiedProfile())?.role!=='gamemaster')throw Error('Sessão de mestre necessária.');
   const {data,error}=await client.rpc('aurora_save_gm',{expected,display_name:displayName,connected,notes});if(error)throw Error('Notas de mestre não autorizadas ou inválidas.');return data as {success:boolean;conflict?:boolean;revision?:string};
  }
- return {getVerifiedProfile,signInVerified,signOutVerified,readSheet,saveSheet,saveBattle,saveGm,patchVerifiedHealth,submitVerifiedInitiative};
+ async function combatAction(target:string,expected:string,action:{operation:'advance'|'undo'|'condition';delay?:number;defense?:boolean;resetChain?:boolean;condition?:string}){
+  if(!await getVerifiedProfile())throw Error('Sessão não verificada.');
+  const {data,error}=await client.rpc('aurora_combat_action',{target,expected,operation:action.operation,delay_ap:action.delay??null,defense:action.defense??false,reset_chain:action.resetChain??false,condition_label:action.condition??null});if(error)throw Error('Ação não autorizada ou inválida.');return data as {success:boolean;conflict?:boolean;revision?:string;version?:number};
+ }
+ return {getVerifiedProfile,signInVerified,signOutVerified,readSheet,saveSheet,saveBattle,saveGm,patchVerifiedHealth,submitVerifiedInitiative,combatAction};
 }

@@ -25,7 +25,7 @@ Object.assign(window,{qa:{
 }});
 function Fixture(){
  const [showTools,setShowTools]=useState(false),[dice,setDice]=useState<DiceRollRequest|null>(null),[identity,setIdentity]=useState('alice');
- const [inventory,setInventory]=useState(()=>({...createEmptyCharacterData('Fixture').inventory,currency:{gold:1,silver:0,copper:0,history:[]}}));
+ const [inventory,setInventory]=useState<import('../../src/types').Inventory>(()=>({...createEmptyCharacterData('Fixture').inventory,currency:{gold:1,silver:0,copper:0,history:[]}}));
  const [animationCount,setAnimationCount]=useState(0),[animationRequest,setAnimationRequest]=useState(0);
  const animation=useRollAnimation(animationRequest,identity);
  const [open,setOpen]=useState(false),[confirm,setConfirm]=useState(false),[confirmed,setConfirmed]=useState(false);

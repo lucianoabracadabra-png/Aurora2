@@ -227,8 +227,9 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const [battleNotice,setBattleNotice]=useState('');
   const [ready,setReady]=useState(false);
   const remoteRequest=useRef(0);
+  const mutationEpoch=useRef(0);
   const battleQueue=getBattlePersistence();
-  useLayoutEffect(()=>subscribeBattlePersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision)battleRevision.current=n.revision;setBattleNotice(n.status);setBattleSaveError(['conflict','error','unverified','cleanup'].includes(n.status)||!n.durable&&n.status!=='saved')}),[battleQueue]);
+  useLayoutEffect(()=>subscribeBattlePersistence(n=>{if(n.actor!==actorRef.current)return;if((n.status==='saved'||n.status==='cleanup')&&n.revision){battleRevision.current=n.revision;mutationEpoch.current++}setBattleNotice(n.status);setBattleSaveError(['conflict','error','unverified','cleanup'].includes(n.status)||!n.durable&&n.status!=='saved')}),[battleQueue]);
   const [,refreshJournal]=useState(0);
   useEffect(()=>{const onStorage=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith('battle:aurora_outbox_v1:'))refreshJournal(n=>n+1)};window.addEventListener('storage',onStorage);return()=>window.removeEventListener('storage',onStorage)},[]);
   useLayoutEffect(()=>{actorRef.current=battleActor;},[battleActor]);
@@ -329,8 +330,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   },[isGmView,battleActor]);
 
   const syncFromServer=async()=>{
-    const actor=actorRef.current;const seq=++remoteRequest.current;const snapshot=await StorageApi.getBattleSnapshot();
-    if(seq!==remoteRequest.current||actor!==actorRef.current||!actor)return;
+    const actor=actorRef.current;const seq=++remoteRequest.current,epoch=mutationEpoch.current;const snapshot=await StorageApi.getBattleSnapshot();
+    if(seq!==remoteRequest.current||epoch!==mutationEpoch.current||actor!==actorRef.current||!actor)return;
     if(!snapshot){setBattleSaveError(true);setReady(true);return}
     if(battleQueue.pending(actor,'battle')){const draft=battleQueue.active(actor,'battle')?battleQueue.pending(actor,'battle'):null;if(draft){const restored=draft.payload as LocalBattleState;lastSavedJsonRef.current=JSON.stringify(restored);setState(restored)}setBattleSaveError(true);setReady(true);return}
     battleRevision.current=snapshot.revision;mergeIncomingBattle(snapshot.state);setBattleSaveError(false);setReady(true);
@@ -339,7 +340,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   useLayoutEffect(()=>{
     if(!ready||!battleActor)return;
     const json=JSON.stringify(state);if(json===lastSavedJsonRef.current)return;
-    if(battleQueue.stage(battleActor,'battle',state,battleRevision.current,true)){lastSavedJsonRef.current=json;try{localStorage.setItem(STORAGE_KEY,json)}catch{setBattleSaveError(true)}}
+    if(battleQueue.stage(battleActor,'battle',state,battleRevision.current,true)){mutationEpoch.current++;lastSavedJsonRef.current=json;try{localStorage.setItem(STORAGE_KEY,json)}catch{setBattleSaveError(true)}}
     else setBattleSaveError(true);
   },[state,ready,battleActor,battleQueue]);
   const battleDrafts=battleActor?battleQueue.list(battleActor,'battle'):[];
