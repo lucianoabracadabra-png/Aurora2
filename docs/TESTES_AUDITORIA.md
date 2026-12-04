@@ -80,3 +80,7 @@ npm run build
 12 cenários reais da lógica de fila, executáveis com node --test tests/save-queue.test.mjs. Código recuperado e rodado em JavaScript com relógio simulado e assertions no ambiente do conector: 12/12 passaram; detectado timer residual em edição concorrente, corrigido. Automação GitHub Actions adicionada (queue, application, release-security); primeira execução observada queued. Segurança SQL candidata termina em rollback e não foi aplicada. Lint/build/browser não executados localmente por DNS. Ver ESTABILIZACAO_RODADA_02.md para riscos e matriz.
 
 CI run 47329996613: queue passou 12/12 no Node, security falhou como esperado (10 políticas), application bloqueado pelo Bun 1.3.5 e lockfile v2. Atualizado para Bun 1.4.4 (formato v2 introduzido em 1.4), sem modificar dependências. Novo teste de namespaces. Não declarar build verde sem resultado do novo run.
+
+
+## Rodada 02.2
+Run 47368827263 (b3a338b): 16/16 queue, 56/56 suíte total, lint/build, 26/26 PostgreSQL e 11/11 browser aprovados; security gate reprovado intencionalmente. Ver relatório ESTABILIZACAO_RODADA_02_2.md. Não houve acesso a dados reais.

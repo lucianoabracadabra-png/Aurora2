@@ -11,3 +11,7 @@ Estado: preparação, não ativado. Não executar no banco de produção. O SQL 
 7. Homologar preview separado, preservar ids/dados canônicos, aprovar janela de migração, backup e rollback documentado. Não aplicar RLS de produção nesta rodada.
 
 Limites: nenhuma conta criada, credencial rotacionada, consulta de produção, SQL aplicado ou política real verificada. O adapter e a SQL são candidatos; faltam RPCs, migração do cliente/Express/realtime e testes de integração reais. A autorização legada permanece insegura; CAS é integridade, não autorização.
+
+
+## Rodada 02.2
+Candidato SQL agora contém revisões monotônicas e RPCs HP/iniciativa de combatente existente, 26 assertions aprovadas em PostgreSQL 16 sintético. Adaptador createStagingAuth usa cliente independente e exige config; não conectado ao login legado. Faltam Auth real/PostgREST/Realtime privado, onboarding, cadastro/exclusão e migração do cliente/API; nenhuma execução em produção. Relatório ../ESTABILIZACAO_RODADA_02_2.md.

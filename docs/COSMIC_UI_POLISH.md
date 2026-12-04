@@ -29,3 +29,7 @@ FeedbackState compartilhado, spinner/skeleton real, erro global recuperável; fo
 
 ## Cosmic UI 2.0 — fundação incremental (rodada 02)
 SyncDraftBanner unifica estados recuperáveis, exportação e descarte explícito; loading de troca de ficha/combate e Atlas sob demanda. Títulos de modal quebram linha em vez de cortar. Formulários coarse pointer em 16px, ações de rascunho adaptáveis, status vivo na navegação, redução de animações de feedback, Atlas com grupo de camadas recolhível e foco SVG. Sem substituir cores/efeitos de gameplay. Revisão visual individual (incluindo inventário, rolagens, notas, descanso e animação de saída dos modais) ainda pendente; não é conclusão do redesign Cosmic UI 2.0.
+
+
+## Rodada 02.2
+Chromium aprovou modal/confirm/foco/overflow e recuperação em 360,390,768,1440; exportação e App compilado com API sintética. LazyAtlasModal centraliza entradas; chunk Atlas independente. Artefatos no run 47368827263. Revisão individual completa continua pendente.
