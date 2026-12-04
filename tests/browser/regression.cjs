@@ -81,6 +81,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
 async function actualApp(browser){
+ const appOrigin='http://127.0.0.1:4174';
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
  page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
@@ -89,7 +90,7 @@ async function actualApp(browser){
  const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url()),method=route.request().method();
-  if(u.origin===base){if(u.pathname.startsWith('/api/'))return json(route,{success:true,rolls:[],config:null});return route.continue()}
+  if(u.origin===base||u.origin===appOrigin){if(u.pathname.startsWith('/api/')&&['fetch','xhr'].includes(route.request().resourceType()))return json(route,{success:true,rolls:[],config:null});return route.continue()}
   // Entire remote API is simulated. No real Supabase, external assets or sockets.
   if(method==='OPTIONS')return route.fulfill({status:204,headers:cors,body:''});
   if(u.pathname==='/rest/v1/characters'){
@@ -107,10 +108,17 @@ async function actualApp(browser){
  await context.routeWebSocket('**/*',ws=>ws.close());
  try{
   await page.goto(path);await page.waitForFunction(()=>window.qa);
-  const data=await page.evaluate(async()=>{const {createEmptyCharacterData}=await import('/src/initialState.ts');const character=createEmptyCharacterData('Fixture Alice','#a855f7');localStorage.setItem('arcana_auth_session',JSON.stringify({role:'player',username:'alice',name:'Fixture Alice'}));localStorage.setItem('arcana_campaign_characters',JSON.stringify([{id:'char-alice',username:'alice',name:'Fixture Alice',data:character,color:'#a855f7'}]));localStorage.setItem('arcana_active_character_id','char-alice');return character});
+  const data=await page.evaluate(async()=>{const {createEmptyCharacterData}=await import('/src/initialState.ts');return createEmptyCharacterData('Fixture Alice','#a855f7')});
+  await page.addInitScript(({appOrigin,data})=>{
+   if(location.origin!==appOrigin||sessionStorage.getItem('fixture-initialized'))return;
+   localStorage.setItem('arcana_auth_session',JSON.stringify({role:'player',username:'alice',name:'Fixture Alice'}));
+   localStorage.setItem('arcana_campaign_characters',JSON.stringify([{id:'char-alice',username:'alice',name:'Fixture Alice',data,color:'#a855f7'}]));
+   localStorage.setItem('arcana_active_character_id','char-alice');sessionStorage.setItem('fixture-initialized','1');
+  },{appOrigin,data});
   rows.set('alice',{username:'alice',name:'Fixture Alice',color:'#a855f7',character:data,updated_at:'2026-01-01T00:00:00.000Z'});
-  await page.goto(base+'/');
-  await page.locator('#identidade').waitFor({timeout:45000});
+  const initialRead=page.waitForResponse(res=>new URL(res.url()).pathname==='/rest/v1/characters'&&res.request().method()==='GET');
+  await page.goto(appOrigin+'/');await initialRead;
+  await page.locator('#identidade').waitFor({timeout:30000});
   await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Fixture Alice'));
   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
   await page.getByTitle('Travada (clique para editar)').click();

@@ -85,11 +85,15 @@ jobs:
       - name: Browser regression (synthetic fixtures, no external network)
         run: |
           set -euo pipefail
+          bun run build
           DISABLE_HMR=true ./node_modules/.bin/vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/aurora-browser-vite.log 2>&1 &
           server=$!
-          trap 'kill "$server" || true' EXIT
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4174 --strictPort > /tmp/aurora-browser-preview.log 2>&1 &
+          preview=$!
+          trap 'kill "$server" "$preview" || true' EXIT
           for attempt in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/tests/browser/index.html >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:4173/tests/browser/index.html >/dev/null
+          curl -fsS http://127.0.0.1:4174/ >/dev/null
           NODE_PATH="$RUNNER_TEMP/aurora-browser/node_modules" node tests/browser/regression.cjs
       - uses: actions/upload-artifact@v4
         if: always()
