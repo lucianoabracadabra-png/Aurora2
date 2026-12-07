@@ -1,3 +1,4 @@
+import {AtlasModal} from '../../src/components/atlas/AtlasModal';
 import {useGuardedSheetMutation} from '../../src/hooks/useGuardedSheetMutation';
 import {useRollAnimation} from '../../src/hooks/useRollAnimation';
 import {DiceRollerModal,type DiceRollRequest} from '../../src/components/DiceRollerModal';
@@ -25,6 +26,7 @@ Object.assign(window,{qa:{
  active:()=>queue.active('fixture-player',entity)
 }});
 function Fixture(){
+ const [atlasOpen,setAtlasOpen]=useState(false);
  const [showTools,setShowTools]=useState(false),[dice,setDice]=useState<DiceRollRequest|null>(null),[identity,setIdentity]=useState('alice');
  const [inventory,setInventory]=useState<import('../../src/types').Inventory>(()=>({...createEmptyCharacterData('Fixture').inventory,currency:{gold:1,silver:0,copper:0,history:[]}}));
  const [guardData,setGuardData]=useState(()=>createEmptyCharacterData('Guard fixture'));
@@ -35,6 +37,7 @@ function Fixture(){
  const animation=useRollAnimation(animationRequest,identity);
  const [open,setOpen]=useState(false),[confirm,setConfirm]=useState(false),[confirmed,setConfirmed]=useState(false);
  return <main className="p-4 max-w-lg mx-auto text-slate-100" style={{position:"fixed",inset:0,overflowY:"auto",overflowX:"hidden",height:"100dvh"}}>
+  <AtlasModal isOpen={atlasOpen} onClose={()=>setAtlasOpen(false)} selectedLanguages={[]} onToggleLanguage={()=>{}} readonly/><button type="button" onClick={()=>setAtlasOpen(true)}>Abrir Atlas sintético</button>
   <h1 className="text-xl mb-4">Homologação sintética Cosmic UI</h1>
   <button type="button" onClick={()=>setOpen(true)}>Abrir modal</button>
   <p role="status">{confirmed?'Confirmado':'Nenhuma alteração confirmada'}</p>

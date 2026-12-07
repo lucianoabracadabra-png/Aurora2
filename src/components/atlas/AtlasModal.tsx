@@ -1,3 +1,4 @@
+import {useAtlasCamera} from '../../hooks/useAtlasCamera';
 import {DECODED_ATLAS_IMAGES,FAILED_ATLAS_IMAGES,preloadAndDecodeAtlasImage} from './atlasImageLoader';
 import {useDialogFocus} from '../../utils/useDialogFocus';
 import {mapKmPerUnit} from '../../data/atlasScale';
@@ -58,7 +59,6 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [mapMode, setMapMode] = useState<'complete' | 'clean'>('complete');
   const svgId = useId().replace(/:/g, '');
   const [zoneQuery, setZoneQuery] = useState<string>('');
-  const [mapZoom, setMapZoom] = useState(1);
   const [view,setView]=useState<'map'|'explore'|'article'|'chronology'>('map');
   const [placeId,setPlaceId]=useState<string|null>(null);
   const [showCircuit,setShowCircuit]=useState(false);
@@ -74,19 +74,8 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   const [mereenOccupation,setMereenOccupation]=useState<'todos'|MereenOccupation>('todos');
   const isMereenRevision=activeDetailedMapId==='mereen_arikaue'&&mereenMapMode!=='legacy';
   const [fullMap,setFullMap]=useState(false);
-  const viewportRef=useRef<HTMLDivElement>(null);
-  const cameraByMap=useRef(new Map<string,{zoom:number;left:number;top:number}>());
+  const {mapZoom,setMapZoom,viewportRef,saveCamera,restoreCamera,restoreScroll,changeZoom,pointerDown,pointerMove,pointerUp,suppressClick,recordScroll}=useAtlasCamera(isOpen,activeDetailedMapId||'world',view);
   const previousInitial=useRef<string|null>(null);
-  const pointers=useRef(new Map<number,{x:number;y:number}>());
-  const gesture=useRef<{distance:number;zoom:number;left:number;top:number;x:number;y:number;moved:boolean}|null>(null);
-  const suppressClick=useRef(false);
-  const zoomClamp=(z:number)=>Math.max(1,Math.min(5,z));
-  const saveCamera=()=>{const v=viewportRef.current;if(v&&v.clientWidth>0)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})};
-  const restoreCamera=(id:string)=>{const s=cameraByMap.current.get(id);setMapZoom(s?.zoom||1);window.requestAnimationFrame(()=>{viewportRef.current?.scrollTo(s?.left||0,s?.top||0)})};
-  const changeZoom=(z:number)=>{const next=zoomClamp(z);setMapZoom(next);const v=viewportRef.current;if(v)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:next,left:v.scrollLeft,top:v.scrollTop})};
-  const pointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{if(e.button!==0&&e.pointerType==='mouse')return;const v=e.currentTarget;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...pointers.current.values()];gesture.current={distance:ps.length>1?Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y):0,zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop,x:e.clientX,y:e.clientY,moved:ps.length>1};if(ps.length>1)suppressClick.current=true};
-  const pointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{if(!pointers.current.has(e.pointerId)||!gesture.current)return;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=gesture.current,ps=[...pointers.current.values()];if(ps.length>1&&g.distance>0){g.moved=true;changeZoom(g.zoom*Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)/g.distance)}else if(ps.length===1&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){g.moved=true;e.currentTarget.scrollLeft=g.left+g.x-e.clientX;e.currentTarget.scrollTop=g.top+g.y-e.clientY}if(g.moved){suppressClick.current=true;try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}};
-  const pointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{pointers.current.delete(e.pointerId);if(!pointers.current.size){gesture.current=null;window.setTimeout(()=>{suppressClick.current=false},0)}};
   const zoneColor=(z:AtlasMapZone)=>showCircuit?z.color:'#d8c9a4';
   const [cameraPhase, setCameraPhase] = useState<'idle' | 'diving' | 'settling'>('idle');
   const [zoomOrigin, setZoomOrigin] = useState<string>('50% 50%');
@@ -141,7 +130,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       clearTransitionTimers();
-      setCameraPhase('idle');setDetailEnterActive(true);pointers.current.clear();gesture.current=null;suppressClick.current=false;
+      setCameraPhase('idle');setDetailEnterActive(true);
       return;
     }
     if (initialZoneId && previousInitial.current!==initialZoneId) {
@@ -150,9 +139,9 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     }
     ensureImageDecoded(ATLAS_MAP_BORDERLESS_IMAGE_URL);
     return () => {clearTransitionTimers();};
-  }, [isOpen, initialZoneId, ensureImageDecoded, clearTransitionTimers]);
+  }, [isOpen, initialZoneId, ensureImageDecoded, clearTransitionTimers,setMapZoom]);
 
-  useEffect(()=>{if(isOpen){const url=activeDetailedMapId?ATLAS_DETAILED_MAPS.find(m=>m.id===activeDetailedMapId)?.imageUrl:activeMapImageUrl;if(url)ensureImageDecoded(url);const saved=cameraByMap.current.get(activeDetailedMapId||'world');if(saved)requestAnimationFrame(()=>viewportRef.current?.scrollTo(saved.left,saved.top));}},[isOpen,activeDetailedMapId,activeMapImageUrl,ensureImageDecoded]);
+  useEffect(()=>{if(isOpen){const url=activeDetailedMapId?ATLAS_DETAILED_MAPS.find(m=>m.id===activeDetailedMapId)?.imageUrl:activeMapImageUrl;if(url)ensureImageDecoded(url);restoreScroll(activeDetailedMapId||'world');}},[isOpen,activeDetailedMapId,activeMapImageUrl,ensureImageDecoded,restoreScroll]);
 
   const zonesById = useMemo(
     () => new Map<string, AtlasMapZone>(ATLAS_ZONES.map((z) => [z.id, z])),
@@ -203,7 +192,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     restoreCamera('world');
     setZoomOrigin('50% 50%');
     triggerSettleTransition();
-  }, [clearTransitionTimers, triggerSettleTransition, activeDetailedMapId, mapZoom]);
+  }, [clearTransitionTimers,triggerSettleTransition,saveCamera,restoreCamera]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -219,7 +208,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isTopLayer, activeDetailedMapId, onClose, returnToWorldMap]);
+  }, [isOpen,isTopLayer,activeDetailedMapId,onClose,returnToWorldMap,view,saveCamera]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
@@ -436,7 +425,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
                 {!isMereenRevision&&FAILED_ATLAS_IMAGES.has(currentStageImageUrl)&&<div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#0b0816]"><p role="alert">Não foi possível carregar o mapa.</p><button type="button" className="atlas-link" onClick={()=>{FAILED_ATLAS_IMAGES.delete(currentStageImageUrl);ensureImageDecoded(currentStageImageUrl);setDecodedVersion(v=>v+1)}}>Tentar novamente</button></div>}
                 {/* Scrollable Zoom Viewport */}
-                <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))pointerUp(e)}} onScroll={e=>{const v=e.currentTarget;if(v.clientWidth)cameraByMap.current.set(activeDetailedMapId||'world',{zoom:mapZoom,left:v.scrollLeft,top:v.scrollTop})}} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
+                <div ref={viewportRef} className="atlas-viewport absolute inset-0 overflow-auto custom-scrollbar flex bg-[#09070f]" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp} onPointerLeave={e=>{if(!e.currentTarget.hasPointerCapture(e.pointerId))pointerUp(e)}} onScroll={recordScroll} onClickCapture={e=>{if(suppressClick.current){e.stopPropagation();e.preventDefault()}}} onWheel={e=>{if(e.ctrlKey||e.metaKey)changeZoom(mapZoom-e.deltaY*.005)}}>
                   {activeDetailedMap ? (
                     <div
                       className="relative shrink-0 will-change-transform"
@@ -938,7 +927,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
                       <button
                         type="button"
-                        onClick={() => setMapZoom((z) => zoomClamp(z + (z>=5?-4:.5)))}
+                        onClick={() => changeZoom(mapZoom>=5?1:mapZoom+.5)}
                         className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           mapZoom > 1
                             ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
@@ -1084,7 +1073,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                     {/* Zoom Toggle */}
                     <button
                       type="button"
-                      onClick={() => setMapZoom((z) => zoomClamp(z + (z>=5?-4:.5)))}
+                      onClick={() => changeZoom(mapZoom>=5?1:mapZoom+.5)}
                       className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         mapZoom > 1
                           ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'

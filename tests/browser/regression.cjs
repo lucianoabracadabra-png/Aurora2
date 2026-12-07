@@ -139,7 +139,14 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
     await a.getByRole('button',{name:'Reter edição antiga'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');
     await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');await a.getByRole('button',{name:'Editar contexto atual'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'CURRENT');
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 19 scenarios passed');
+  await check('atlas camera retains zoom across views and reopening',async()=>{
+    const launch=a.getByRole('button',{name:'Abrir Atlas sintético'});await launch.click();const dialog=a.getByRole('dialog',{name:'Atlas do Mundo Conhecido'});await dialog.waitFor();
+    const zoom=dialog.getByRole('slider',{name:'Zoom cartográfico'});await zoom.waitFor();assert.equal(await zoom.inputValue(),'1');
+    await dialog.getByRole('button',{name:'Ampliar zoom',exact:true}).click();await dialog.getByRole('button',{name:'Ampliar zoom',exact:true}).click();assert.equal(await zoom.inputValue(),'1.5');
+    const nav=dialog.getByRole('navigation',{name:'Perspectivas do Atlas'});await nav.getByRole('button',{name:'Explorar',exact:true}).click();await nav.getByRole('button',{name:'Mapa',exact:true}).click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');
+    await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await launch.click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  assert.deepEqual(errors,[]);console.log('Browser regression: 20 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
