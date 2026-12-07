@@ -110,7 +110,17 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await creator.getByRole('button',{name:'Salvar Item',exact:true}).click();await creator.waitFor({state:'detached'});
    assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).find(x=>x.name==='Fixture item modular')?.description,'Descrição de teste');
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 15 scenarios passed');
+  await check('inventory creation draft survives unmount and stays isolated by account',async()=>{
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
+   const name=creator.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...');await name.fill('Rascunho privado Alice');
+   await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
+   await a.getByRole('button',{name:'Trocar identidade'}).click();
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();await creator.waitFor();assert.notEqual(await name.inputValue(),'Rascunho privado Alice');
+   await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});await a.getByRole('button',{name:'Trocar identidade'}).click();
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();await creator.waitFor();assert.equal(await name.inputValue(),'Rascunho privado Alice');
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Rascunho privado Alice'),false);await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
+  });
+  assert.deepEqual(errors,[]);console.log('Browser regression: 16 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}

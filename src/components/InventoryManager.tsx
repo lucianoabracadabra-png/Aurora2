@@ -1,3 +1,4 @@
+import {inventoryDraftJournal,itemFingerprint,canApplyEdit,currentInventoryItem} from '../utils/inventoryDraftJournal';
 import {BagPanel} from './inventory/BagPanel';
 import {ItemDetailsCard} from './inventory/ItemDetailsCard';
 import {useInventoryFormState} from '../hooks/useInventoryFormState';
@@ -12,7 +13,7 @@ import {DeferredDialog} from './ui/DeferredDialog';
 import {EquipmentPanel} from './inventory/EquipmentPanel';
 import {CurrencyPanel} from './inventory/CurrencyPanel';
 import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement} from '../utils/inventoryOperations';
-import React, { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   Sword, 
@@ -173,7 +174,8 @@ type HoveredTooltipState =
   | { type: 'slot'; slot: SlotDefinition; x: number; y: number }
   | null;
 
-export const InventoryManager: React.FC<Props> = ({
+export const InventoryManager:React.FC<Props> = props=><InventoryManagerInstance key={props.preferenceScope??'unscoped'} {...props}/>;
+const InventoryManagerInstance: React.FC<Props> = ({
   preferenceScope,
   inventory,
   onUpdateInventory:applyInventoryUpdate,
@@ -258,7 +260,11 @@ export const InventoryManager: React.FC<Props> = ({
   const [slotPickerTarget, setSlotPickerTarget] = useState<EquipmentSlot | null>(null);
 
   // Modal de Consulta Rápida de PA e Orçamentos
-  const forms=useInventoryFormState();
+  const forms=useInventoryFormState(preferenceScope,readonly);
+  const editBaseRef=useRef<{id:string;base:string;initial:string}|null>(null);
+  const [pendingEdit,setPendingEdit]=useState<{item:AnyItem;base:string}|null>(null);
+  const [formConflict,setFormConflict]=useState('');
+  const [recoveredEdit,setRecoveredEdit]=useState(false);
   const {showPaQuickTable,setShowPaQuickTable,isAddModalOpen,setIsAddModalOpen,createActiveTab,setCreateActiveTab,showCategoryPicker,setShowCategoryPicker,showItemsCatalog,setShowItemsCatalog,presetSearchQuery,setPresetSearchQuery,materialSearchQuery,setMaterialSearchQuery,materialCategoryFilter,setMaterialCategoryFilter,newCategory,setNewCategory,newGeneralItemType,setNewGeneralItemType,newItemName,setNewItemName,newItemSlot,setNewItemSlot,newItemSlots,setNewItemSlots,showAllCreateSlots,setShowAllCreateSlots,newItemWeight,setNewItemWeight,newItemMechanicalWeight,setNewItemMechanicalWeight,newItemSize,setNewItemSize,newItemDestination,setNewItemDestination,newItemStorageLocation,setNewItemStorageLocation,newItemQuantity,setNewItemQuantity,newItemExtras,setNewItemExtras,newItemMagicalEffect,setNewItemMagicalEffect,newItemDesc,setNewItemDesc,newItemImageUrl,setNewItemImageUrl,newItemStars,setNewItemStars,newItemPaSpent,setNewItemPaSpent,ignoreMagicInPA,setIgnoreMagicInPA,allowDrawbacksInRandomizer,setAllowDrawbacksInRandomizer,magicPaReserve,setMagicPaReserve,accessoryManualPa,setAccessoryManualPa,newItemCustomValues,setNewItemCustomValues,weaponThrustDmg,setWeaponThrustDmg,weaponThrustType,setWeaponThrustType,weaponThrustAP,setWeaponThrustAP,weaponThrustPre,setWeaponThrustPre,weaponSwingDmg,setWeaponSwingDmg,weaponSwingType,setWeaponSwingType,weaponSwingAP,setWeaponSwingAP,weaponSwingPre,setWeaponSwingPre,weaponReach,setWeaponReach,weaponResistance,setWeaponResistance,weaponDurability,setWeaponDurability,armorSlashing,setArmorSlashing,armorBludgeoning,setArmorBludgeoning,armorPiercing,setArmorPiercing,armorCoverage,setArmorCoverage,armorResistance,setArmorResistance,armorDurability,setArmorDurability,projDmg,setProjDmg,projType,setProjType,projAP,setProjAP,projPre,setProjPre,editingItem,setEditingItem,editActiveTab,setEditActiveTab,showAllEditSlots,setShowAllEditSlots,diceGrowthTarget,setDiceGrowthTarget,createModalBodyRef,editModalBodyRef,selectedEquipCategoryKey,setSelectedEquipCategoryKey}=forms;
 
   // Camadas de modais para os portais inline (somente o modal do topo fecha no Esc / backdrop)
@@ -390,6 +396,7 @@ export const InventoryManager: React.FC<Props> = ({
 
   // Ações de Armazenamento / Depósito
   const sendItemToStorage = (item: AnyItem, targetLocation: string = 'Carroça') => {
+    if(readonly)return;
     const finalLocation = targetLocation.trim() || 'Carroça';
     addStorageLocation(finalLocation);
     onUpdateInventory(prev => sendToStorage(prev,item.id,finalLocation));
@@ -401,6 +408,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const retrieveItemFromStorage = (item: AnyItem) => {
+    if(readonly)return;
     onUpdateInventory(prev => retrieveFromStorage(prev,item.id));
 
     if (selectedItem?.id === item.id) {
@@ -412,6 +420,7 @@ export const InventoryManager: React.FC<Props> = ({
   // Equipar diretamente do armazém no personagem (suporta multi-slot):
   // Se já havia itens equipados nos slots alvo, eles vão para a MOCHILA (não para o armazém)
   const equipItemDirectlyFromStorage = (item: AnyItem) => {
+    if(readonly)return;
     const targetSlots = getItemSlots(item);
     const primarySlot = targetSlots[0];
     onUpdateInventory(prev => equipInventoryItem(prev,item.id,targetSlots));
@@ -422,6 +431,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const updateItemStorageLocation = (item: AnyItem, newLoc: string) => {
+    if(readonly)return;
     const finalLocation = newLoc.trim() || 'Armazém';
     addStorageLocation(finalLocation);
     onUpdateInventory(prev => relocateStoredItem(prev,item.id,finalLocation));
@@ -438,6 +448,7 @@ export const InventoryManager: React.FC<Props> = ({
   // AÇÕES: EQUIPAR / DESEQUIPAR / SWAP DE ITENS (MULTI-SLOT)
   // ---------------------------------------------------------------------------
   const equipItemToSlot = (item: AnyItem, targetSlot: EquipmentSlot) => {
+    if(readonly)return;
     const existingSlots = Array.isArray(item.slots) && item.slots.length > 0 ? getItemSlots(item) : [];
     const targetSlots = existingSlots.includes(targetSlot) ? existingSlots : [targetSlot];
     const primarySlot = targetSlots[0];
@@ -451,6 +462,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const unequipItem = (item: AnyItem) => {
+    if(readonly)return;
     onUpdateInventory(prev => unequipInventoryItem(prev,item.id));
 
     if (selectedItem?.id === item.id) {
@@ -459,6 +471,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const toggleEquipAuto = (item: AnyItem) => {
+    if(readonly)return;
     if (item.equipped) {
       unequipItem(item);
     } else {
@@ -473,6 +486,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const deleteItem = (item: AnyItem) => {
+    if(readonly)return;
     onUpdateInventory(prev => removeInventoryItem(prev,item));
 
     if (selectedItem?.id === item.id) setSelectedItem(null);
@@ -482,6 +496,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const requestDeleteItem = (item: AnyItem) => {
+    if(readonly)return;
     setConfirmDialog({
       title: 'Excluir Equipamento / Item',
       itemName: item.name,
@@ -585,6 +600,7 @@ export const InventoryManager: React.FC<Props> = ({
   }, []);
 
   const openCreateItemModal = () => {
+    if(readonly)return;
     setCreateActiveTab('base');
     setShowCategoryPicker(false);
     setPresetSearchQuery('');
@@ -592,10 +608,35 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   const openEditItemModal = (item: AnyItem) => {
-    setShowAllEditSlots(false);
-    setEditActiveTab('base');
-    setEditingItem({ ...item, name: cleanItemTitle(item.name) });
+    if(readonly)return;
+    const current=currentInventoryItem(inventory,item.id);if(!current)return;
+    const base=itemFingerprint(current);
+    const initial={...current,name:cleanItemTitle(current.name)} as AnyItem;
+    const draft=inventoryDraftJournal.readEdit(preferenceScope,current.id);
+    if(draft&&draft.base!==base){
+      setConfirmDialog({title:'Rascunho em conflito',itemName:current.name,message:<>O item foi alterado desde a abertura do rascunho. A versão atual está protegida. Deseja descartar o rascunho antigo e editar a versão atual?</>,confirmLabel:'Descartar rascunho',onConfirm:()=>{inventoryDraftJournal.clearEdit(preferenceScope,current.id);openEditItemModal(current)}});
+      return;
+    }
+    editBaseRef.current={id:current.id,base,initial:itemFingerprint(initial)};
+    setFormConflict('');setRecoveredEdit(Boolean(draft));setShowAllEditSlots(false);setEditActiveTab('base');
+    setEditingItem(draft?.item??initial);
   };
+  useLayoutEffect(()=>{
+    const base=editBaseRef.current;if(!editingItem||readonly||!base||base.id!==editingItem.id)return;
+    if(itemFingerprint(editingItem)!==base.initial)inventoryDraftJournal.writeEdit(preferenceScope,base.base,editingItem);
+    else inventoryDraftJournal.clearEdit(preferenceScope,editingItem.id);
+  },[editingItem,preferenceScope,readonly]);
+  useEffect(()=>{
+    if(!pendingEdit)return;
+    const latest=currentInventoryItem(inventory,pendingEdit.item.id);
+    if(latest&&itemFingerprint(latest)===itemFingerprint(pendingEdit.item)){
+      inventoryDraftJournal.clearEdit(preferenceScope,pendingEdit.item.id);
+      editBaseRef.current=null;
+      if(selectedItem?.id===latest.id)setSelectedItem(latest);
+      setEditingItem(null);setShowAllEditSlots(false);setFormConflict('');
+    }else setFormConflict('Edição não aplicada: o item mudou ou não está mais disponível. Seu rascunho foi preservado.');
+    setPendingEdit(null);
+  },[pendingEdit,inventory,preferenceScope]);
 
   const clearBagLongPress = () => {
     if (bagLongPressTimerRef.current) {
@@ -801,12 +842,13 @@ export const InventoryManager: React.FC<Props> = ({
   // ---------------------------------------------------------------------------
   const handleCreateNewItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newItemName.trim()) return;
+    if (readonly || !newItemName.trim()) return;
 
     const id = `${newCategory[0]}_${Math.random().toString(36).substring(7)}`;
     const item=buildInventoryItem({newCategory,newGeneralItemType,newItemName,newItemSlot,newItemSlots,newItemWeight,newItemMechanicalWeight,newItemSize,newItemDestination,newItemStorageLocation,newItemQuantity,newItemExtras,newItemMagicalEffect,newItemDesc,newItemImageUrl,newItemStars,newItemCustomValues,weaponThrustDmg,weaponThrustType,weaponThrustAP,weaponThrustPre,weaponSwingDmg,weaponSwingType,weaponSwingAP,weaponSwingPre,weaponReach,weaponResistance,weaponDurability,armorSlashing,armorBludgeoning,armorPiercing,armorCoverage,armorResistance,armorDurability,projDmg,projType,projAP,projPre},id,equippedBySlot);
     if(item.stored&&item.storageLocation)addStorageLocation(item.storageLocation);
     onUpdateInventory(prev=>commitInventoryItem(prev,item,false));
+    forms.clearCreationDraft();
 
     setNewItemName('');
     setNewItemExtras('');
@@ -831,17 +873,15 @@ export const InventoryManager: React.FC<Props> = ({
 
   const handleSaveEditedItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingItem) return;
-
+    if (readonly || !editingItem || pendingEdit) return;
+    const base=editBaseRef.current;
+    if(!base||base.id!==editingItem.id||!canApplyEdit(inventory,editingItem.id,base.base)){
+      setFormConflict('O item foi alterado ou removido. Seu rascunho foi preservado; nenhuma alteração foi aplicada.');return;
+    }
     const normalizedItem=normalizeEditedItem(editingItem,equippedBySlot);
     if(normalizedItem.stored&&normalizedItem.storageLocation)addStorageLocation(normalizedItem.storageLocation);
-    onUpdateInventory(prev=>commitInventoryItem(prev,normalizedItem,true));
-
-    if (selectedItem?.id === normalizedItem.id) {
-      setSelectedItem(normalizedItem);
-    }
-    setShowAllEditSlots(false);
-    setEditingItem(null);
+    setPendingEdit({item:normalizedItem,base:base.base});
+    onUpdateInventory(prev=>canApplyEdit(prev,normalizedItem.id,base.base)?commitInventoryItem(prev,normalizedItem,true):prev);
   };
 
   // ---------------------------------------------------------------------------
@@ -1211,6 +1251,7 @@ export const InventoryManager: React.FC<Props> = ({
                 ref={createModalBodyRef}
                 className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
               >
+                {forms.recoveredCreation&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado desta ficha.</p>}
                 <CreateItemFormBody forms={forms} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal} applyPresetTemplate={applyPresetTemplate} paCalcState={paCalcState} handleRandomizeProperties={handleRandomizeProperties}/>
               </div>
 
@@ -1218,10 +1259,10 @@ export const InventoryManager: React.FC<Props> = ({
               <div className="cosmic-dialog-footer flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(false)}
+                  onClick={()=>{if(window.confirm('Descartar as alterações não salvas deste formulário?'))forms.discardCreationDraft()}}
                   className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
                 >
-                  Cancelar
+                  Descartar rascunho
                 </button>
                 <button
                   type="submit"
@@ -1320,16 +1361,18 @@ export const InventoryManager: React.FC<Props> = ({
                 ref={editModalBodyRef}
                 className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
               >
+                {recoveredEdit&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado deste item.</p>}
+                {formConflict&&<p role="alert" className="text-xs text-rose-300">{formConflict}</p>}
                 <EditItemFormBody forms={forms} editingItem={editingItem} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal}/>
               </div>
 
               <div className="cosmic-dialog-footer flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
                 <button
                   type="button"
-                  onClick={() => setEditingItem(null)}
+                  onClick={()=>{if(editingItem&&window.confirm('Descartar o rascunho de edição?')){inventoryDraftJournal.clearEdit(preferenceScope,editingItem.id);setEditingItem(null)}}}
                   className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
                 >
-                  Cancelar
+                  Descartar rascunho
                 </button>
                 <button
                   type="submit"
