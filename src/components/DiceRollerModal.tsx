@@ -14,35 +14,8 @@ import { Attributes, SpiritusData, FocusConfig, ModifierCondition, GmModifier } 
 import { StorageApi } from '../services/storageApi';
 import { useModalLayer } from '../utils/modalStack';
 
-export type DiceRollRequest = 
-  | {
-      type: 'attribute';
-      name: string;
-      value: number;
-      theme: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
-      gmBonus?: number;
-      gmCondition?: ModifierCondition;
-      gmReason?: string;
-    }
-  | {
-      type: 'skill' | 'personality' | 'domain' | 'spiritus';
-      name: string;
-      dots: number;
-      theme: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
-      gmBonus?: number;
-      gmCondition?: ModifierCondition;
-      gmReason?: string;
-    }
-  | {
-      type: 'damage';
-      name: string;
-      actionName?: string;
-      formula: string;
-      damageType: string;
-      ap?: number;
-      precision?: number;
-      theme?: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
-    };
+import type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
+export type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
 
 type Props = {
   request: DiceRollRequest | null;
@@ -70,7 +43,7 @@ const DIE_SIDES: Record<DieType, number> = {
   d20: 20
 };
 
-export type RollModifier = 'normal' | 'vantagem' | 'desvantagem';
+
 
 export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity }) => {
   const [selectedDie, setSelectedDie] = useState<DieType>('d8');

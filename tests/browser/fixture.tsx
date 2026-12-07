@@ -1,8 +1,9 @@
+import {useGuardedSheetMutation} from '../../src/hooks/useGuardedSheetMutation';
 import {useRollAnimation} from '../../src/hooks/useRollAnimation';
 import {DiceRollerModal,type DiceRollRequest} from '../../src/components/DiceRollerModal';
 import {InventoryManager} from '../../src/components/InventoryManager';
 import {createEmptyCharacterData} from '../../src/initialState';
-import React,{useState} from 'react';
+import React,{useState,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Modal} from '../../src/components/ui/Modal';
 import {ConfirmModal} from '../../src/components/ui/ConfirmModal';
@@ -26,6 +27,10 @@ Object.assign(window,{qa:{
 function Fixture(){
  const [showTools,setShowTools]=useState(false),[dice,setDice]=useState<DiceRollRequest|null>(null),[identity,setIdentity]=useState('alice');
  const [inventory,setInventory]=useState<import('../../src/types').Inventory>(()=>({...createEmptyCharacterData('Fixture').inventory,currency:{gold:1,silver:0,copper:0,history:[]}}));
+ const [guardData,setGuardData]=useState(()=>createEmptyCharacterData('Guard fixture'));
+ const guardActor=useRef<string|null>(identity),guardCharacter=useRef('fixture-sheet');guardActor.current=identity;
+ const guardApply=useGuardedSheetMutation(identity,'fixture-sheet',true,guardActor,guardCharacter,setGuardData);
+ const retainedGuard=useRef<(()=>void)|null>(null);
  const [animationCount,setAnimationCount]=useState(0),[animationRequest,setAnimationRequest]=useState(0);
  const animation=useRollAnimation(animationRequest,identity);
  const [open,setOpen]=useState(false),[confirm,setConfirm]=useState(false),[confirmed,setConfirmed]=useState(false);
@@ -34,7 +39,7 @@ function Fixture(){
   <button type="button" onClick={()=>setOpen(true)}>Abrir modal</button>
   <p role="status">{confirmed?'Confirmado':'Nenhuma alteração confirmada'}</p>
   <button type="button" onClick={()=>setShowTools(v=>!v)}>Ferramentas de teste</button>
-  {showTools&&<><section className="grid grid-cols-2 gap-2 py-3" style={{flexShrink:0}}><button onClick={()=>animation.run(14,()=>{},()=>setAnimationCount(n=>n+1))}>Iniciar animação de teste</button><button onClick={()=>setAnimationRequest(n=>n+1)}>Trocar solicitação</button><button onClick={()=>setIdentity(x=>x==='alice'?'bob':'alice')}>Trocar identidade</button><output data-testid="animation-count">{animationCount}</output><button onClick={()=>setDice({type:'attribute',name:'Força',value:3,theme:'rose'})}>Rolar atributo sintético</button><button onClick={()=>setDice({type:'skill',name:'Briga',dots:2,theme:'rose'})}>Rolar perícia sintética</button><button onClick={()=>setDice({type:'damage',name:'Fixture',formula:'1d2+10',damageType:'cor'})}>Rolar dano sintético</button><button onClick={()=>setDice({type:'damage',name:'Fixture',formula:'999999d2',damageType:'cor'})}>Rolar fórmula inválida</button></section><DiceRollerModal request={dice} onClose={()=>setDice(null)} rollerIdentity={{name:'Fixture',username:identity}}/><InventoryManager key={identity} preferenceScope={JSON.stringify([identity,'fixture-sheet'])} inventory={inventory} readonly={false} onUpdateInventory={setInventory} onRollDamage={()=>{}}/><output data-testid="inventory-state">{JSON.stringify(inventory.generalItems)}</output><output data-testid="currency-state">{JSON.stringify(inventory.currency)}</output></>}
+  {showTools&&<><section className="grid grid-cols-2 gap-2 py-3" style={{flexShrink:0}}><button onClick={()=>{retainedGuard.current=()=>guardApply(prev=>({...prev,identity:{...prev.identity,name:'STALE'}}))}}>Reter edição antiga</button><button onClick={()=>retainedGuard.current?.()}>Executar edição antiga</button><button onClick={()=>guardApply(prev=>({...prev,identity:{...prev.identity,name:'CURRENT'}}))}>Editar contexto atual</button><output data-testid="guard-name">{guardData.identity.name}</output><button onClick={()=>animation.run(14,()=>{},()=>setAnimationCount(n=>n+1))}>Iniciar animação de teste</button><button onClick={()=>setAnimationRequest(n=>n+1)}>Trocar solicitação</button><button onClick={()=>setIdentity(x=>x==='alice'?'bob':'alice')}>Trocar identidade</button><output data-testid="animation-count">{animationCount}</output><button onClick={()=>setDice({type:'attribute',name:'Força',value:3,theme:'rose'})}>Rolar atributo sintético</button><button onClick={()=>setDice({type:'skill',name:'Briga',dots:2,theme:'rose'})}>Rolar perícia sintética</button><button onClick={()=>setDice({type:'damage',name:'Fixture',formula:'1d2+10',damageType:'cor'})}>Rolar dano sintético</button><button onClick={()=>setDice({type:'damage',name:'Fixture',formula:'999999d2',damageType:'cor'})}>Rolar fórmula inválida</button></section><DiceRollerModal request={dice} onClose={()=>setDice(null)} rollerIdentity={{name:'Fixture',username:identity}}/><InventoryManager key={identity} preferenceScope={JSON.stringify([identity,'fixture-sheet'])} inventory={inventory} readonly={false} onUpdateInventory={setInventory} onRollDamage={()=>{}}/><output data-testid="inventory-state">{JSON.stringify(inventory.generalItems)}</output><output data-testid="currency-state">{JSON.stringify(inventory.currency)}</output></>}
   <SyncDraftBanner message="Rascunho sintético protegido" payload={{hp:4}} draftCount={2} onRestore={()=>{}} onDiscard={()=>{}}/>
   <Modal isOpen={open} onClose={()=>setOpen(false)} title="Modal de homologação com título longo e adaptável" theme="violet" footer={<button type="button" onClick={()=>setOpen(false)}>Encerrar</button>}>
     <label className="flex flex-col gap-2">Nome de teste<input className="border rounded p-2" defaultValue="Fixture"/></label>

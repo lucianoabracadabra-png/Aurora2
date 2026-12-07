@@ -1,3 +1,7 @@
+import {useGuardedSheetMutation} from './hooks/useGuardedSheetMutation';
+import {createSheetActions} from './utils/sheetActions';
+import {manaRegeneration,healthRegeneration} from './utils/sheetRegeneration';
+import {sheetAttributeRequest,sheetSkillRequest,sheetSpiritusRequest,sheetDamageRequest} from './utils/sheetRollRequests';
 import {useEnvironmentPosition} from './hooks/useEnvironmentPosition';
 import {DeferredDialog} from './components/ui/DeferredDialog';
 import {useLegacySession} from './hooks/useLegacySession';
@@ -857,326 +861,22 @@ export default function App() {
     }
   };
 
-  const handleApplyRest = (updates: {
-    manaSpent: { physical: number; mental: number; social: number };
-    health: BodyHealth;
-  }) => {
-    if(!canEditActiveCharacter)return;
-    setData((prev) => ({
-      ...prev,
-      manaSpent: updates.manaSpent,
-      health: updates.health,
-    }));
-  };
-
-  const handleSaveGmModifier = (name: string, modifier: GmModifier | null) => {
-    setData((prev) => {
-      const nextModifiers = { ...(prev.gmModifiers || {}) };
-      if (!modifier) {
-        delete nextModifiers[name];
-      } else {
-        nextModifiers[name] = modifier;
-      }
-      return {
-        ...prev,
-        gmModifiers: nextModifiers,
-      };
-    });
-  };
-
-  const handleUpdateNotes = (notes: CharacterNote[]) => {
-    if(!canEditActiveCharacter)return;
-    setData((prev) => ({
-      ...prev,
-      notes,
-    }));
-  };
-
-  // Cálculos automáticos de Regen de Mana e HP para exibição nas respectivas caixas da ficha
-  const manaRegenTotal = useMemo(() => {
-    const p = data.personality || { courage: 0, conviction: 0, serenity: 0 };
-    const pSum = (p.courage || 0) + (p.conviction || 0) + (p.serenity || 0);
-    const d = data.domains || { water: 0, air: 0, anima: 0, fire: 0, earth: 0 };
-    const dSum = (d.water || 0) + (d.air || 0) + (d.anima || 0) + (d.fire || 0) + (d.earth || 0);
-    const sp = data.spiritus || { fluxo: 2, patrono: 3, rachadura: [] };
-    const rachaduras = (sp.rachadura || []).filter(Boolean).length;
-    const activeFluxo = Math.max(0, (sp.fluxo ?? 2) - rachaduras);
-    return pSum + dSum + activeFluxo;
-  }, [data.personality, data.domains, data.spiritus]);
-
-  const hpRegenTotal = useMemo(() => {
-    const p = data.personality || { courage: 0, conviction: 0, serenity: 0 };
-    const pSum = (p.courage || 0) + (p.conviction || 0) + (p.serenity || 0);
-    const constBase = data.attributes?.physical?.constitution ?? 0;
-    const gmBonus = data.gmModifiers?.['Constituição']?.bonus ?? 0;
-    const constVal = constBase + gmBonus;
-    const sp = data.spiritus || { fluxo: 2, patrono: 3, rachadura: [] };
-    const rachaduras = (sp.rachadura || []).filter(Boolean).length;
-    const activePatrono = Math.max(0, (sp.patrono ?? 3) - rachaduras);
-    return pSum + constVal + activePatrono;
-  }, [data.personality, data.attributes?.physical?.constitution, data.gmModifiers, data.spiritus]);
-
-  const rollAttribute = (name: string, value: number, theme: 'rose' | 'cyan' | 'emerald' | 'amber') => {
-    if (isEditing) return;
-    const mod = data.gmModifiers ? data.gmModifiers[name] : undefined;
-    setDiceRollRequest({
-      type: 'attribute',
-      name,
-      value,
-      theme,
-      gmBonus: mod?.bonus,
-      gmCondition: mod?.condition,
-      gmReason: mod?.reason,
-    });
-  };
-
-  const rollSkill = (name: string, dots: number, theme: 'rose' | 'cyan' | 'emerald') => {
-    if (isEditing) return;
-    const mod = data.gmModifiers ? data.gmModifiers[name] : undefined;
-    setDiceRollRequest({
-      type: 'skill',
-      name,
-      dots,
-      theme,
-      gmBonus: mod?.bonus,
-      gmCondition: mod?.condition,
-      gmReason: mod?.reason,
-    });
-  };
-
-  const rollPersonality = (name: string, value: number) => {
-    if (isEditing) return;
-    const mod = data.gmModifiers ? data.gmModifiers[name] : undefined;
-    setDiceRollRequest({
-      type: 'personality',
-      name,
-      dots: value,
-      theme: 'violet',
-      gmBonus: mod?.bonus,
-      gmCondition: mod?.condition,
-      gmReason: mod?.reason,
-    });
-  };
-
-  const rollDomain = (name: string, value: number, theme: 'blue' | 'cyan' | 'violet' | 'orange' | 'emerald') => {
-    if (isEditing) return;
-    const mod = data.gmModifiers ? data.gmModifiers[name] : undefined;
-    setDiceRollRequest({
-      type: 'domain',
-      name,
-      dots: Math.max(1, value),
-      theme,
-      gmBonus: mod?.bonus,
-      gmCondition: mod?.condition,
-      gmReason: mod?.reason,
-    });
-  };
-
-  const rollFluxo = () => {
-    if (isEditing) return;
-    const mod = data.gmModifiers ? data.gmModifiers['Fluxo'] : undefined;
-    const fluxoVal = data.spiritus?.fluxo ?? data.flowAndPatron?.fluxo ?? 2;
-    setDiceRollRequest({
-      type: 'spiritus',
-      name: 'Fluxo',
-      dots: fluxoVal,
-      theme: 'amber',
-      gmBonus: mod?.bonus,
-      gmCondition: mod?.condition,
-      gmReason: mod?.reason,
-    });
-  };
-
-  const rollPatrono = () => {
-    if (isEditing) return;
-    const mod = data.gmModifiers ? data.gmModifiers['Patrono'] : undefined;
-    const patronoVal = data.spiritus?.patrono ?? data.flowAndPatron?.patrono ?? 3;
-    setDiceRollRequest({
-      type: 'spiritus',
-      name: 'Patrono',
-      dots: patronoVal,
-      theme: 'amber',
-      gmBonus: mod?.bonus,
-      gmCondition: mod?.condition,
-      gmReason: mod?.reason,
-    });
-  };
-
-  const rollDamage = (name: string, actionName: string, formula: string, damageType: string, ap?: number, precision?: number) => {
-    if (isEditing) return;
-    setDiceRollRequest({
-      type: 'damage',
-      name,
-      actionName,
-      formula,
-      damageType,
-      ap,
-      precision,
-      theme: 'amber',
-    });
-  };
-
-  const updateInventory = (updater: (prev: Inventory) => Inventory) => {
-    if(!canEditActiveCharacter)return;
-    setData((prev) => ({
-      ...prev,
-      inventory: updater(prev.inventory || initialCharacterData.inventory),
-    }));
-  };
-
+  const applySheetMutation=useGuardedSheetMutation(authSession?.username??null,activeCharacterId,canEditActiveCharacter,actorRef,loadedCharacterIdRef,setData);
+  const {handleApplyRest,handleSaveGmModifier,handleUpdateNotes,updateInventory,updateIdentity,updateAlignment,updatePersonality,updateAttributes,updateSkills,updateDomains,addAbility,updateAbility,removeAbility,toggleAbilitySelect,addTrait,updateTrait,removeTrait,addCustomSkill,updateCustomSkill,removeCustomSkill,updateSpiritusFluxo,updateSpiritusPatrono,updateSpiritusRachadura}=useMemo(()=>createSheetActions(applySheetMutation,authSession?.role==='gamemaster'&&isGmView),[applySheetMutation,authSession?.role,isGmView]);
+  const manaRegenTotal=useMemo(()=>manaRegeneration(data),[data.personality,data.domains,data.spiritus]);
+  const hpRegenTotal=useMemo(()=>healthRegeneration(data),[data.personality,data.attributes?.physical?.constitution,data.gmModifiers,data.spiritus]);
+  const rollAttribute=(name:string,value:number,theme:'rose'|'cyan'|'emerald'|'amber')=>{if(!isEditing)setDiceRollRequest(sheetAttributeRequest(data,name,value,theme))};
+  const rollSkill=(name:string,dots:number,theme:'rose'|'cyan'|'emerald')=>{if(!isEditing)setDiceRollRequest(sheetSkillRequest(data,'skill',name,dots,theme))};
+  const rollPersonality=(name:string,value:number)=>{if(!isEditing)setDiceRollRequest(sheetSkillRequest(data,'personality',name,value,'violet'))};
+  const rollDomain=(name:string,value:number,theme:'blue'|'cyan'|'violet'|'orange'|'emerald')=>{if(!isEditing)setDiceRollRequest(sheetSkillRequest(data,'domain',name,value,theme))};
+  const rollFluxo=()=>{if(!isEditing)setDiceRollRequest(sheetSpiritusRequest(data,'Fluxo'))};
+  const rollPatrono=()=>{if(!isEditing)setDiceRollRequest(sheetSpiritusRequest(data,'Patrono'))};
+  const rollDamage=(name:string,actionName:string,formula:string,damageType:string,ap?:number,precision?:number)=>{if(!isEditing)setDiceRollRequest(sheetDamageRequest(name,actionName,formula,damageType,ap,precision))};
   // Save to local storage whenever data changes
   useEffect(() => {
     writeLocal('arcana_character_data',JSON.stringify(data));
   }, [data]);
 
-  const updateIdentity = (field: keyof IdentityType, value: string | string[]) => {
-    setData((prev) => ({ ...prev, identity: { ...prev.identity, [field]: value } }));
-  };
-
-  const updateAlignment = (field: keyof AlignmentType, value: number) => {
-    setData((prev) => ({ ...prev, alignment: { ...prev.alignment, [field]: value } }));
-  };
-
-  const updatePersonality = (field: keyof PersonalityType, value: number) => {
-    setData((prev) => ({ ...prev, personality: { ...prev.personality, [field]: value } }));
-  };
-
-  const updateAttributes = (category: keyof AttributesType, field: string, value: number) => {
-    setData((prev) => ({
-      ...prev,
-      attributes: {
-        ...prev.attributes,
-        [category]: {
-          ...prev.attributes[category],
-          [field]: value,
-        },
-      },
-    }));
-  };
-
-  const updateSkills = (category: keyof SkillsType, field: string, value: number) => {
-    setData((prev) => ({
-      ...prev,
-      skills: {
-        ...prev.skills,
-        [category]: {
-          ...prev.skills[category],
-          [field]: value,
-        },
-      },
-    }));
-  };
-
-  const updateDomains = (field: keyof DomainsType, value: number) => {
-    setData((prev) => ({ ...prev, domains: { ...prev.domains, [field]: value } }));
-  };
-
-  const addAbility = (ability: Omit<Ability, 'id'>) => {
-    const newAbility = { ...ability, id: Math.random().toString(36).substring(7) };
-    setData((prev) => ({ ...prev, abilities: [...prev.abilities, newAbility] }));
-  };
-
-  const updateAbility = (updatedAbility: Ability) => {
-    setData((prev) => ({
-      ...prev,
-      abilities: prev.abilities.map((a) => (a.id === updatedAbility.id ? updatedAbility : a))
-    }));
-  };
-
-  const removeAbility = (id: string) => {
-    setData((prev) => ({ ...prev, abilities: prev.abilities.filter((a) => a.id !== id) }));
-  };
-
-  const toggleAbilitySelect = (id: string) => {
-    setData((prev) => ({
-      ...prev,
-      abilities: prev.abilities.map((a) =>
-        a.id === id ? { ...a, selected: !(a.selected ?? true) } : a
-      ),
-    }));
-  };
-
-  const addTrait = (trait: Omit<Trait, 'id'>) => {
-    const newTrait = { ...trait, id: Math.random().toString(36).substring(7) };
-    setData((prev) => ({ ...prev, traits: [...prev.traits, newTrait] }));
-  };
-
-  const updateTrait = (updatedTrait: Trait) => {
-    setData((prev) => ({
-      ...prev,
-      traits: prev.traits.map((t) => (t.id === updatedTrait.id ? updatedTrait : t))
-    }));
-  };
-
-  const removeTrait = (id: string) => {
-    setData((prev) => ({ ...prev, traits: prev.traits.filter((t) => t.id !== id) }));
-  };
-
-  const addCustomSkill = (category: 'treinamentos' | 'ciencias' | 'artes', name: string) => {
-    const newSkill = { id: Math.random().toString(36).substring(7), name, value: 0 };
-    setData((prev) => ({
-      ...prev,
-      customSkills: {
-        ...prev.customSkills,
-        [category]: [...prev.customSkills[category], newSkill],
-      }
-    }));
-  };
-
-  const updateCustomSkill = (category: 'treinamentos' | 'ciencias' | 'artes', id: string, value: number) => {
-    setData((prev) => ({
-      ...prev,
-      customSkills: {
-        ...prev.customSkills,
-        [category]: prev.customSkills[category].map(skill => skill.id === id ? { ...skill, value } : skill),
-      }
-    }));
-  };
-
-  const removeCustomSkill = (category: 'treinamentos' | 'ciencias' | 'artes', id: string) => {
-    setData((prev) => ({
-      ...prev,
-      customSkills: {
-        ...prev.customSkills,
-        [category]: prev.customSkills[category].filter(skill => skill.id !== id),
-      }
-    }));
-  };
-
-  const updateSpiritusFluxo = (val: number) => {
-    setData((prev) => ({
-      ...prev,
-      spiritus: {
-        ...(prev.spiritus || initialCharacterData.spiritus),
-        fluxo: val
-      }
-    }));
-  };
-
-  const updateSpiritusPatrono = (val: number) => {
-    setData((prev) => ({
-      ...prev,
-      spiritus: {
-        ...(prev.spiritus || initialCharacterData.spiritus),
-        patrono: val
-      }
-    }));
-  };
-
-  const updateSpiritusRachadura = (index: number, val: boolean) => {
-    setData((prev) => {
-      const spiritus = prev.spiritus || initialCharacterData.spiritus;
-      const rachadura = [...(spiritus.rachadura || Array(10).fill(false))];
-      rachadura[index] = val;
-      return {
-        ...prev,
-        spiritus: {
-          ...spiritus,
-          rachadura
-        }
-      };
-    });
-  };
 
   useEffect(() => {
     const getDocTop = (el: HTMLElement | null) =>
@@ -1418,7 +1118,7 @@ export default function App() {
           characterAvatar={data.identity.avatarUrl}
           isGmView={isGmView}
           activeCharacterData={data}
-          onUpdateCharacterHealth={(nextHealth: BodyHealth) => {if(canEditActiveCharacter)setData(prev=>({...prev,health:nextHealth}))}}
+          onUpdateCharacterHealth={(nextHealth: BodyHealth) => {if(canEditActiveCharacter)applySheetMutation(prev=>({...prev,health:nextHealth}))}}
           loggedUsername={authSession?.username}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
           onOpenRollBucket={() => setIsRollBucketOpen(true)}
@@ -1559,7 +1259,7 @@ export default function App() {
               theme="rose"
               manaTotal={(Object.values(data.attributes.physical) as number[]).reduce((a, b) => a + b, 0)}
               manaSpent={data.manaSpent.physical}
-              onManaChange={(v: number) => setData(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, physical: v } }))}
+              onManaChange={(v: number) => applySheetMutation(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, physical: v } }))}
               readonly={!isEditing}
               focusLevel={data.focusConfig?.physical}
               onOpenFocusModal={() => setIsFocusExpModalOpen(true)}
@@ -1618,7 +1318,7 @@ export default function App() {
               theme="cyan"
               manaTotal={(Object.values(data.attributes.mental) as number[]).reduce((a, b) => a + b, 0)}
               manaSpent={data.manaSpent.mental}
-              onManaChange={(v: number) => setData(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, mental: v } }))}
+              onManaChange={(v: number) => applySheetMutation(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, mental: v } }))}
               readonly={!isEditing}
               focusLevel={data.focusConfig?.mental}
               onOpenFocusModal={() => setIsFocusExpModalOpen(true)}
@@ -1677,7 +1377,7 @@ export default function App() {
               theme="emerald"
               manaTotal={(Object.values(data.attributes.social) as number[]).reduce((a, b) => a + b, 0)}
               manaSpent={data.manaSpent.social}
-              onManaChange={(v: number) => setData(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, social: v } }))}
+              onManaChange={(v: number) => applySheetMutation(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, social: v } }))}
               readonly={!isEditing}
               focusLevel={data.focusConfig?.social}
               onOpenFocusModal={() => setIsFocusExpModalOpen(true)}
@@ -1743,7 +1443,7 @@ export default function App() {
                 domains={data.domains} 
                 personalityTotal={(Object.values(data.personality) as number[]).reduce((a, b) => a + b, 0)}
                 naturezaSpent={data.naturezaSpent}
-                onNaturezaChange={(domain, v) => setData(prev => ({ ...prev, naturezaSpent: { ...prev.naturezaSpent, [domain]: v } }))}
+                onNaturezaChange={(domain, v) => applySheetMutation(prev => ({ ...prev, naturezaSpent: { ...prev.naturezaSpent, [domain]: v } }))}
                 readonly={false}
               />
             </div>
@@ -1778,15 +1478,15 @@ export default function App() {
 
               <HealthTracker 
                 data={data.health} 
-                update={(part, idx, val) => setData(prev => {
+                update={(part, idx, val) => applySheetMutation(prev => {
                   const newPart = [...prev.health[part]];
                   newPart[idx] = val;
                   return { ...prev, health: { ...prev.health, [part]: newPart } };
                 })}
-                readonly={false} 
+                readonly={!canEditActiveCharacter} 
                 isGmView={isGmView}
                 isEditing={isEditing}
-                onResizePart={(part, delta) => setData(prev => {
+                onResizePart={(part, delta) => applySheetMutation(prev => {
                   const current = prev.health[part] || [];
                   if (delta > 0) {
                     if (current.length >= 16) return prev;
@@ -1870,14 +1570,14 @@ export default function App() {
         characterData={data}
         onUpdateFocusConfig={(newConfig) => {
           if(!canEditActiveCharacter||!isEditing)return;
-          setData((prev) => ({
+          applySheetMutation((prev) => ({
             ...prev,
             focusConfig: newConfig
           }));
         }}
         onUpdateExpBudget={(newBudget) => {
           if(!canEditActiveCharacter||!isEditing)return;
-          setData((prev) => ({
+          applySheetMutation((prev) => ({
             ...prev,
             expBudget: newBudget
           }));
@@ -1912,7 +1612,7 @@ export default function App() {
         onClose={() => setIsAuroraOpen(false)}
         characterData={data}
         onUpdateCharacterData={(updater) => {
-          if(canEditActiveCharacter)setData(updater);
+          if(canEditActiveCharacter)applySheetMutation(updater);
         }}
         accentColor={activeChar?.color || '#a855f7'}
       /></DeferredDialog>

@@ -135,7 +135,11 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await dialog.getByRole('button',{name:'ATRIBUTO',exact:true}).click();const picker=a.getByRole('dialog',{name:'Somar atributo'});await picker.waitFor();await picker.getByRole('button',{name:/Força/}).count().then(async count=>{if(count)await picker.getByRole('button',{name:/Força/}).first().click();else await picker.getByRole('button',{name:/FOR/}).first().click()});await picker.waitFor({state:'detached'});
    await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 18 scenarios passed');
+  await check('stale sheet mutation cannot cross account or return to prior scope',async()=>{
+    await a.getByRole('button',{name:'Reter edição antiga'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');
+    await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');await a.getByRole('button',{name:'Editar contexto atual'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'CURRENT');
+  });
+  assert.deepEqual(errors,[]);console.log('Browser regression: 19 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
