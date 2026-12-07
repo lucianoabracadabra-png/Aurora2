@@ -1,7 +1,7 @@
 import type {Inventory,WeaponItem,ArmorItem,ProjectileItem,AccessoryItem,GeneralItem,EquipmentSlot,MechanicalWeight,ItemCustomValue} from '../types';
 import {type AnyItem,getItemSlots,getSuggestedSlotsForCategory,getItemCustomValues,sanitizeCustomValues,cleanItemTitle} from './inventoryCatalog';
 import {ITEM_RARITIES} from './itemRarities';
-import {sanitizeAvatarUrl} from './imageUpload';
+import {sanitizeAvatarUrl} from './imageUrl';
 export interface CreateItemDraft {
 newCategory:AnyItem['category'];
 newGeneralItemType:GeneralItem['itemType'];
@@ -325,7 +325,7 @@ return normalizedItem;
 }
 /** Creation appends without removing existing identities; editing replaces across categories. */
 export function commitInventoryItem(prev:Inventory,item:AnyItem,replace:boolean):Inventory{
- const slots=getItemSlots(item);
+ const slots=item.slots?.length?item.slots:getItemSlots(item);
  const clean=<T extends AnyItem>(list:T[]):T[]=>list.filter(it=>!replace||it.id!==item.id).map(it=>item.equipped&&it.equipped&&getItemSlots(it).some(s=>slots.includes(s))?{...it,equipped:false,location:'Mochila'}:it);
  const weapons=clean(prev.weapons||[]),armors=clean(prev.armors||[]),projectiles=clean(prev.projectiles||[]),accessories=clean(prev.accessories||[]),generalItems=clean(prev.generalItems||[]);
  if(item.category==='weapon')weapons.push(item);else if(item.category==='armor')armors.push(item);else if(item.category==='projectile')projectiles.push(item);else if(item.category==='accessory')accessories.push(item);else generalItems.push(item);
