@@ -16,3 +16,8 @@ Escopo: contratos assíncronos, proteção de formulários e validação de resp
 | auroraParser | 42273 | validação de entradas |
 
 Pendências: homologar CI, rascunhos duráveis, autenticação real e staging autorizado; nenhuma mudança de regras, produção ou schema. A forja ainda utiliza o modelo de credenciais legado; não tratar cancelamento como autorização servidor.
+
+## Assistente Aurora — risco P0 de sobrescrita
+- NLP/LLM e undo não aplicam snapshots integrais sem comparar a base com o estado atual; confirmação de commit React antes de indicar sucesso. Guarda de escopo de App permanece obrigatória. Conflito rejeita a operação em vez de reconciliar automaticamente.
+- Cancelamento de requisições ao fechar, cleanup de reconhecimento de voz e foco, histórico por conta/ficha limitado a 80 mensagens/provedor, sem snapshots integrais no storage, undo somente da última operação confirmada. Histórico global legado preservado, não migrado automaticamente.
+- Teste puro de concorrência/undo. Ainda requer homologação com IA real e testes de voz em dispositivos físicos.

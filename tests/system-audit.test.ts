@@ -809,3 +809,6 @@ test('Roll snapshot merges newer events instead of dropping them',()=>{const mak
 
 import {mergeSuggestedAbilityFields} from '../src/utils/abilitySuggestions';
 test('Ability suggestions preserve fields edited while a request is in flight',()=>{const original={name:'Old',cost:'',mechanic:'',description:''};const current={...original,name:'Manual',tags:['local']};const merged=mergeSuggestedAbilityFields(current,original,{name:'AI',cost:'2',mechanic:'Teste',description:'Lore'});assert.equal(merged.name,'Manual');assert.equal(merged.cost,'2');assert.deepEqual(merged.tags,['local']);assert.equal(current.cost,'');});
+
+import {applySheetSnapshot} from '../src/utils/snapshotCommit';
+test('Aurora full-sheet commit refuses a concurrent edit and undo refuses later changes',()=>{const base=createEmptyCharacterData('Original');const proposed=structuredClone(base);proposed.identity.name='AI';const concurrent=structuredClone(base);concurrent.identity.origin='Manual';assert.equal(applySheetSnapshot(concurrent,base,proposed),concurrent);assert.equal(applySheetSnapshot(base,base,proposed),proposed);const later=structuredClone(proposed);later.identity.origin='Manual depois';assert.equal(applySheetSnapshot(later,proposed,base),later);assert.equal(applySheetSnapshot(proposed,proposed,base),base)});

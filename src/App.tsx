@@ -1236,6 +1236,8 @@ export default function App() {
       {/* Aurora: Auxiliar Semi-Inteligente da Ficha (Zero Custos de IA / Regras Determinísticas) */}
       <DeferredDialog key={JSON.stringify(['isAuroraOpen',authSession?.username,activeCharacterId])} open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
       <AuroraAssistant
+        preferenceScope={JSON.stringify([authSession?.username,activeCharacterId])}
+        readonly={!canEditActiveCharacter}
         isOpen={isAuroraOpen}
         onClose={() => setIsAuroraOpen(false)}
         characterData={data}
