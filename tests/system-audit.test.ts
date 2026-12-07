@@ -569,10 +569,10 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
     assert.ok(spreadsheetDataSrc.includes(`label: ${JSON.stringify(sheetLabel)}`), `Folha ${sheetLabel} deve existir na planilha`);
   }
   assert.doesNotMatch(invSrc, /TOTAL_ARSENAL_PRESET_COUNT/);
-  assert.match(invSrc, /ARSENAL_V2_MATERIALS_EXTRAS/);
-  assert.match(invSrc, /MATERIAL_GROUP_ORDER/);
-  assert.match(invSrc, /paCost/);
-  assert.match(invSrc, /aria-pressed=/);
+  assert.match(formsSrc, /ARSENAL_V2_MATERIALS_EXTRAS/);
+  assert.match(formsSrc, /MATERIAL_GROUP_ORDER/);
+  assert.match(formsSrc, /paCost/);
+  assert.match(formsSrc, /aria-pressed=/);
   assert.match(invSrc, /useModalLayer/);
 
   // Tipo de dano compacto (COR / PER / ESM + nome completo ao hover/click), seletor oculto e sem descrição verbosa em valores customizados
