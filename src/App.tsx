@@ -989,7 +989,7 @@ export default function App() {
               titleClassName="text-violet-400"
               icon={<Scale size={15} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />}
             >
-              <Traits data={data.traits} add={addTrait} update={updateTrait} remove={removeTrait} readonly={!isEditing} />
+              <Traits key={JSON.stringify([authSession?.username,activeCharacterId])} data={data.traits} add={addTrait} update={updateTrait} remove={removeTrait} readonly={!isEditing} />
             </BentoBox>
           </AnimatedSection>
 
@@ -1148,7 +1148,7 @@ export default function App() {
               titleClassName="text-fuchsia-400"
               icon={<Zap size={15} className="text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.5)]" />}
             >
-              <Abilities 
+              <Abilities key={JSON.stringify([authSession?.username,activeCharacterId])}
                 data={data.abilities} 
                 add={addAbility} 
                 update={updateAbility}

@@ -610,7 +610,7 @@ export const StorageApi = {
   // BATTLE TRACKER & CONCURRENCY / RLS SAFE METHODS
   // -------------------------------------------------------------------
   async getBattleSnapshot():Promise<{state:BattleTrackerState;revision:string}|null>{
-    try{const {data,error}=await supabase.from('battle').select('data,updated_at').eq('id','main').single();if(error||!data?.data||!data.updated_at)return null;return {state:data.data,revision:data.updated_at}}catch{return null}
+    try{const {data,error}=await supabase.from('battle').select('data,updated_at').eq('id','main').single();if(error||!data?.data||typeof data.updated_at!=='string'||!Number.isFinite(Date.parse(data.updated_at)))return null;const state=data.data;if(!Array.isArray(state.entities)||!Number.isFinite(state.currentTick)||state.entities.some((e:any)=>!e||typeof e.id!=='string')||new Set(state.entities.map((e:any)=>e.id)).size!==state.entities.length)return null;return {state,revision:data.updated_at}}catch{return null}
   },
   async saveBattleRevision(state:BattleTrackerState,actor:string,revision:string):Promise<{success:boolean;conflict?:boolean;revision?:string}>{
     if(!actor||!revision)return {success:false};

@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import {useRequestSlot} from '../hooks/useRequestSlot';
+import {mergeSuggestedAbilityFields} from '../utils/abilitySuggestions';
+import {readLocal} from '../services/sessionPolicy';
 import { Ability, CharacterData } from '../types';
 import { 
   Plus, 
@@ -130,6 +133,15 @@ export const Abilities: React.FC<Props> = ({
   const [copiedSuccess, setCopiedSuccess] = useState(false);
   const [refiningAbility, setRefiningAbility] = useState<Ability | null>(null);
 
+  const [suggestError,setSuggestError]=useState('');
+  const [forgeError,setForgeError]=useState('');
+  const suggestSlot=useRequestSlot(JSON.stringify([isAddingOpen,editingAbilityId,readonly]));
+  const forgeSlot=useRequestSlot(JSON.stringify([isAiForgeOpen,refiningAbility?.id,readonly]));
+  const copiedTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  useEffect(()=>()=>{if(copiedTimer.current)clearTimeout(copiedTimer.current)},[]);
+  useEffect(()=>{setIsSuggestingFields(false);setSuggestError('')},[isAddingOpen,editingAbilityId,readonly]);
+  useEffect(()=>{setIsForging(false);setForgeError('');setForgedResult(null)},[isAiForgeOpen,refiningAbility?.id,readonly]);
+
   // Cycling arcane messages during AI call
   useEffect(() => {
     let timer: any;
@@ -142,6 +154,7 @@ export const Abilities: React.FC<Props> = ({
   }, [isForging]);
 
   const resetAbilityForm = () => {
+    suggestSlot.cancel();
     setNewAbility({ name: '', description: '', mechanic: '', cost: '', inTraining: false, tags: [] });
     setCustomTagInput('');
   };
@@ -172,7 +185,7 @@ export const Abilities: React.FC<Props> = ({
   };
 
   const handleSave = () => {
-    if (!newAbility.name.trim()) return;
+    if (readonly||!newAbility.name.trim()) return;
     const sanitizedTags = Array.from(new Set(newAbility.tags.map((t) => t.trim()).filter(Boolean)));
     if (editingAbilityId && update) {
       const existing = data.find(a => a.id === editingAbilityId);
@@ -198,16 +211,18 @@ export const Abilities: React.FC<Props> = ({
 
   // Sugerir com IA: analisa os campos preenchidos e completa os faltantes diretamente nos inputs
   const handleSuggestFields = async () => {
-    setIsSuggestingFields(true);
+    if(readonly||!isAddingOpen)return;
+    const controller=suggestSlot.begin(),original=structuredClone(newAbility);
+    setSuggestError('');setIsSuggestingFields(true);
     try {
-      const savedProvider = localStorage.getItem('arcana_aurora_provider');
+      const savedProvider = readLocal('arcana_aurora_provider');
       const provider = savedProvider === 'groq' ? 'groq' : 'gemini';
-      const geminiKey = localStorage.getItem('arcana_aurora_gemini_key') || '';
-      const groqKey = localStorage.getItem('arcana_aurora_groq_key') || '';
+      const geminiKey = readLocal('arcana_aurora_gemini_key') || '';
+      const groqKey = readLocal('arcana_aurora_groq_key') || '';
       const effectiveKey = provider === 'groq' ? groqKey : geminiKey;
 
       const res = await fetch('/api/aurora/suggest-ability-fields', {
-        method: 'POST',
+        signal:controller.signal,method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           currentFields: newAbility,
@@ -217,28 +232,18 @@ export const Abilities: React.FC<Props> = ({
         })
       });
 
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && json.ability) {
-          setNewAbility({
-            ...newAbility,
-            name: json.ability.name || newAbility.name,
-            cost: json.ability.cost || newAbility.cost,
-            mechanic: json.ability.mechanic || newAbility.mechanic,
-            description: json.ability.description || newAbility.description
-          });
-        }
-      }
-    } catch (err) {
-      console.warn('[Abilities:SuggestError]', err);
-    } finally {
-      setIsSuggestingFields(false);
-    }
+      if(!res.ok)throw new Error('Sugestão indisponível ('+res.status+').');
+      const json=await res.json();
+      if(!json.success||!json.ability)throw new Error('A IA não retornou uma sugestão válida.');
+      if(suggestSlot.isCurrent(controller))setNewAbility(current=>mergeSuggestedAbilityFields(current,original,json.ability));
+    }catch(err){if(suggestSlot.isCurrent(controller))setSuggestError(err instanceof Error?err.message:'Falha ao sugerir campos.')}
+    finally{if(suggestSlot.isCurrent(controller))setIsSuggestingFields(false)}
   };
 
   const handleStartEdit = (ability: Ability, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setEditingAbilityId(ability.id);
+    if(readonly)return;
+    suggestSlot.cancel();setEditingAbilityId(ability.id);
     setNewAbility({
       name: ability.name,
       cost: ability.cost || '',
@@ -268,21 +273,23 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
 
   // Call AI Forge endpoint
   const handleForgeAbility = async (customPrompt?: string, actionOverride?: string) => {
+    if(readonly||!isAiForgeOpen)return;
+    const controller=forgeSlot.begin();setForgeError('');setForgedResult(null);
     const finalPrompt = customPrompt !== undefined ? customPrompt : forgePrompt;
     const finalAction = actionOverride || (refiningAbility ? 'refine' : 'create');
 
     setIsForging(true);
     setArcaneMsgIndex(0);
 
-    const savedProvider = localStorage.getItem('arcana_aurora_provider');
+    const savedProvider = readLocal('arcana_aurora_provider');
     const provider = savedProvider === 'groq' ? 'groq' : 'gemini';
-    const geminiKey = localStorage.getItem('arcana_aurora_gemini_key') || '';
-    const groqKey = localStorage.getItem('arcana_aurora_groq_key') || '';
+    const geminiKey = readLocal('arcana_aurora_gemini_key') || '';
+    const groqKey = readLocal('arcana_aurora_groq_key') || '';
     const effectiveKey = provider === 'groq' ? groqKey : geminiKey;
 
     try {
       const res = await fetch('/api/aurora/forge-ability', {
-        method: 'POST',
+        signal:controller.signal,method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: finalPrompt || (refiningAbility ? refiningAbility.name : 'Poder elemental balanceado'),
@@ -302,6 +309,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
       }
 
       const json = await res.json();
+      if(!forgeSlot.isCurrent(controller))return;
       if (json.success && json.ability) {
         setForgedResult(json.ability);
         setActiveVariantTab('main');
@@ -309,9 +317,9 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         throw new Error(json.error || 'Falha ao forjar habilidade');
       }
     } catch (err: any) {
-      console.warn('[Abilities:ForgeError]', err);
+      if(forgeSlot.isCurrent(controller))setForgeError(err instanceof Error?err.message:'Falha ao forjar habilidade.');
     } finally {
-      setIsForging(false);
+      if(forgeSlot.isCurrent(controller))setIsForging(false);
     }
   };
 
@@ -345,12 +353,15 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
 
   // Apply forged ability directly to sheet
   const handleApplyForgedAbility = () => {
+    if(readonly||isForging)return;
     const disp = currentDisplayedAbility();
     if (!disp) return;
 
     if (refiningAbility && update) {
+      const live=data.find(a=>a.id===refiningAbility.id);
+      if(!live||JSON.stringify(live)!==JSON.stringify(refiningAbility)){setForgeError('A habilidade foi alterada durante a forja. Reabra a edição para não sobrescrever mudanças.');return}
       update({
-        ...refiningAbility,
+        ...live,
         name: disp.name,
         cost: disp.cost,
         mechanic: disp.mechanic,
@@ -382,6 +393,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
 
   // Copy forged ability to manual form for manual fine-tuning
   const handleCopyToManualForm = () => {
+    if(readonly||isForging)return;
     const disp = currentDisplayedAbility();
     if (!disp) return;
     setNewAbility({
@@ -637,7 +649,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
       {/* FORJA ARCANA DE HABILIDADES COM IA MODAL                                    */}
       {/* ========================================================================= */}
       <Modal
-        isOpen={isAiForgeOpen}
+        isOpen={isAiForgeOpen&&!readonly}
         onClose={() => {
           setIsAiForgeOpen(false);
           setRefiningAbility(null);
@@ -766,6 +778,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
             </div>
           </div>
 
+          {forgeError&&<p role="alert" className="text-rose-300">{forgeError}</p>}
           {/* Loading Arcane State */}
           {isForging && (
             <div className="py-8 px-4 flex flex-col items-center justify-center gap-3 bg-fuchsia-950/15 border border-fuchsia-500/20 rounded-2xl animate-pulse">
@@ -866,9 +879,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                         type="button"
                         onClick={() => {
                           const textToCopy = `${disp.name}\nCusto: ${disp.cost}\nMecânica: ${disp.mechanic}\nDescrição: ${disp.description}`;
-                          navigator.clipboard.writeText(textToCopy);
-                          setCopiedSuccess(true);
-                          setTimeout(() => setCopiedSuccess(false), 2000);
+                          void navigator.clipboard.writeText(textToCopy).then(()=>{setCopiedSuccess(true);if(copiedTimer.current)clearTimeout(copiedTimer.current);copiedTimer.current=setTimeout(()=>setCopiedSuccess(false),2000)}).catch(()=>setForgeError('Não foi possível copiar o texto.'));
                         }}
                         className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/40 hover:text-white transition-all cursor-pointer"
                         title="Copiar texto da habilidade"
@@ -1218,6 +1229,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         }
       >
         <div className="flex flex-col gap-3.5">
+          {suggestError&&<p role="alert" className="text-rose-300">{suggestError}</p>}
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider font-bold text-white/50">
               Dados da Habilidade

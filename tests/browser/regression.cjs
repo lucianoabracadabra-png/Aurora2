@@ -156,7 +156,7 @@ async function actualApp(browser){
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
  page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
- const rows=new Map();let fail=false,readFail=false,battleReadFail=false,patches=0,confirmed=0;
+ const rows=new Map();let fail=false,readFail=false,battleReadFail=false,patches=0,confirmed=0,deleteAttempts=0;
  const battle={id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1};
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
  const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
@@ -171,9 +171,12 @@ async function actualApp(browser){
     if(!row||u.searchParams.get('updated_at')!=='eq.'+row.updated_at)return json(route,[]);
     const update=route.request().postDataJSON();Object.assign(row,update);confirmed++;return json(route,[{username:user,updated_at:row.updated_at}]);
    }
+   if(method==='POST')return json(route,{code:'23505',message:'fixture duplicate'},409);
+   if(method==='DELETE'){deleteAttempts++;return json(route,[])}
    if(method==='GET'){if(readFail)return json(route,{code:'PGRST000',message:'fixture read failure'},503);if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
    return json(route,{message:'fixture mutation denied'},403);
   }
+  if(u.pathname==='/rest/v1/gamemaster'&&method==='GET')return json(route,{id:'gm',password:'fixture-gm-only'});
   if(u.pathname==='/rest/v1/battle'){if(method==='GET'&&battleReadFail)return json(route,{message:'battle unavailable'},503);if(method==='PATCH'){if(u.searchParams.get('updated_at')!=='eq.'+battle.updated_at)return json(route,[]);Object.assign(battle,route.request().postDataJSON());return json(route,[{updated_at:battle.updated_at}])}return json(route,battle)}
   return route.abort('blockedbyclient');
  });
@@ -267,8 +270,23 @@ async function actualApp(browser){
    await page.locator('#identidade').waitFor();await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Nome local reconciliado'));
    assert.equal(patches,before);
   });
+  await check('real App: denied creation retains form and confirmed existing sheet',async()=>{
+   await page.getByTitle('Criar Novo Arquivo de Ficha no Servidor').click();
+   const fields=page.getByPlaceholder('Vazio',{exact:true});await fields.first().fill('Duplicada');await fields.nth(1).fill('alice');
+   await page.getByRole('button',{name:'Criar Personagem',exact:true}).click();
+   await page.getByText('Este login já está registrado. Nenhuma ficha foi substituída.',{exact:true}).waitFor();
+   assert.equal(await fields.first().inputValue(),'Duplicada');assert.equal(rows.get('alice').character.identity.name,'Nome local reconciliado');
+   await page.reload();await page.locator('#identidade').waitFor();
+  });
+  await check('real App: unconfirmed deletion preserves verified character',async()=>{
+   await page.getByTitle('Apagar ficha de @alice com a senha do GM').click();
+   await page.getByPlaceholder('Digite a senha do GM...').fill('fixture-gm-only');
+   await page.getByRole('button',{name:'Confirmar & Apagar',exact:true}).click();
+   await page.getByText(/Exclusão não confirmada/).waitFor();assert.equal(deleteAttempts,1);
+   assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice').count(),1);
+  });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 7 scenarios passed');
+  console.log('Actual App regression: 9 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 
