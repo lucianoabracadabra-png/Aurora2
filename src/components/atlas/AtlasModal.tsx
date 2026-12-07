@@ -105,12 +105,14 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     }
   }, []);
 
-  const ensureImageDecoded = useCallback((url: string) => {
-    if (!url || DECODED_ATLAS_IMAGES.has(url)) return;
-    void preloadAndDecodeAtlasImage(url).then(() => {
-      setDecodedVersion((v) => v + 1);
-    });
-  }, []);
+  const mountedRef=useRef(false);
+  const pendingImages=useRef(new Set<string>());
+  useEffect(()=>{mountedRef.current=true;return()=>{mountedRef.current=false;pendingImages.current.clear()}},[]);
+  const ensureImageDecoded=useCallback((url:string)=>{
+    if(!url||DECODED_ATLAS_IMAGES.has(url)||pendingImages.current.has(url))return;
+    pendingImages.current.add(url);
+    void preloadAndDecodeAtlasImage(url).finally(()=>{pendingImages.current.delete(url);if(mountedRef.current)setDecodedVersion(v=>v+1)});
+  },[]);
 
   const activeMapImageUrl =
     mapMode === 'clean' ? ATLAS_MAP_CLEAN_IMAGE_URL : ATLAS_MAP_BORDERLESS_IMAGE_URL;

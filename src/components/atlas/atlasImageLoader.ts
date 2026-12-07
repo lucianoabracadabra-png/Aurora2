@@ -19,14 +19,14 @@ export function preloadAndDecodeAtlasImage(url: string): Promise<void> {
       if(ok){
       FAILED_ATLAS_IMAGES.delete(url);
       DECODED_ATLAS_IMAGES.add(url);
-      }else{FAILED_ATLAS_IMAGES.add(url);}
+      }else if(!DECODED_ATLAS_IMAGES.has(url)){FAILED_ATLAS_IMAGES.add(url);}
       INFLIGHT_ATLAS_PRELOADS.delete(url);
       resolve();
     };
     const timeout=setTimeout(()=>finish(false),15000);
     img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().then(()=>finish(true),()=>finish(false));
+        img.decode().then(()=>finish(true),()=>finish(img.complete&&img.naturalWidth>0));
       } else {
         finish(true);
       }

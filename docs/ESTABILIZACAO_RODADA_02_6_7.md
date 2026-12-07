@@ -5,3 +5,7 @@ Base 43e1fe9: todos os 23 cenários da fixture passaram, inclusive reload de ite
 - Canvas decorativo limitado a 2.073.600 pixels, até 550 estrelas, tempo por frame limitado, pausa quando oculto, resize coalescido, redução de movimento sem pulso CSS; sem redesign.
 - Imagens de cards com carregamento lazy e mídia identificada pela URL.
 - Não alterar regras canônicas nem produção. Medir build e validar regressões antes de release.
+
+- Eventos Realtime por ficha coalescidos em janela de 40 ms, leitura serializada com invalidação trailing, rejeição de revisão anterior e cleanup ao desmontar; nenhuma confiança no payload remoto não verificado.
+- Scroll da ficha limitado a uma leitura de geometria por frame. Atlas deduplica callbacks locais e evita atualização de estado após desmontagem; falha de decode não mascara imagem já carregada.
+- Build produz métricas de bytes/gzip de toda a árvore estática inicial via manifest Vite, distinguindo chunks dinâmicos (sem orçamento arbitrário ainda).

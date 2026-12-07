@@ -1,3 +1,4 @@
+import {createCoalescedTasks,isOlderRevision} from './utils/coalescedTasks';
 import {FormRecoveryCenter} from './components/ui/FormRecoveryCenter';
 import {formDraftJournal} from './utils/formDraftJournal';
 import {SheetFocusSections} from './components/sheet/SheetFocusSections';
@@ -284,19 +285,25 @@ export default function App() {
     loadCharactersFromFileSystem();
     realtimeSync.init();
 
-    const unsubSheet=realtimeSync.onSheetUpdate(msg=>{
-      const user=msg.username, actor=actorRef.current, seq=requestSeq.current, epoch=mutationEpoch.current;
-      if(!actor||hasDraft(user))return;
-      // Verify against database; never use peer data as authoritative revision.
-      void StorageApi.getCharacter(user,true).then(res=>{
-        if(actor!==actorRef.current||seq!==requestSeq.current||epoch!==mutationEpoch.current||hasDraft(user)||!res.revision)return;
+    let listening=true;
+    const sheetReads=createCoalescedTasks<string,{actor:string;seq:number;epoch:number}>(async(user,scope)=>{
+      const valid=()=>listening&&scope.actor===actorRef.current&&scope.seq===requestSeq.current&&scope.epoch===mutationEpoch.current&&!hasDraft(user);
+      if(!valid())return;
+      try{
+        const res=await StorageApi.getCharacter(user,true);
+        if(!valid()||!res.revision||isOlderRevision(res.revision,revisions.current.get(user)))return;
         if(loadedCharacterIdRef.current===`char-${user}`&&isEditingRef.current)return;
         const fresh=normalizeCharacterData(res.character);
         revisions.current.set(user,res.revision);
         const item={id:`char-${user}`,username:user,name:res.name,color:res.color,avatarUrl:fresh.identity?.avatarUrl,data:fresh};
         setCampaignCharacters(prev=>prev.some(x=>x.id===item.id)?prev.map(x=>x.id===item.id?item:x):[...prev,item]);
         if(loadedCharacterIdRef.current===item.id){lastSavedJsonRef.current=JSON.stringify(fresh);setData(fresh);setSyncStatus('conectado')}
-      }).catch(()=>{if(actor===actorRef.current)setSyncStatus('erro')});
+      }catch{if(valid())setSyncStatus('erro')}
+    });
+    const unsubSheet=realtimeSync.onSheetUpdate(msg=>{
+      const user=msg?.username,actor=actorRef.current;
+      if(!actor||typeof user!=='string'||!/^[a-z0-9_-]+$/.test(user)||hasDraft(user))return;
+      sheetReads.push(user,{actor,seq:requestSeq.current,epoch:mutationEpoch.current});
     });
 
     const unsubHealth = realtimeSync.onEntityHealthUpdate((msg) => {
@@ -323,7 +330,7 @@ export default function App() {
     });
 
     return () => {
-      unsubSheet();
+      listening=false;sheetReads.close();unsubSheet();
       unsubHealth();
       unsubDelete();
       realtimeSync.cleanup();
@@ -777,11 +784,13 @@ export default function App() {
         : null;
     sheetSnapObserverRef.current = snapObserver;
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    let scrollFrame=0;
+    const onScroll=()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;handleScroll()})};
+    window.addEventListener('scroll',onScroll,{passive:true});
     handleScroll();
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll',onScroll);cancelAnimationFrame(scrollFrame);
       snapObserver?.cleanup();
       if (sheetSnapObserverRef.current === snapObserver) {
         sheetSnapObserverRef.current = null;
