@@ -312,7 +312,7 @@ test('5.1 modais pop-up usam Portal centralizado no meio da tela e zero overlays
   const btSrc = readWorkspaceFile('src/components/BattleTrackerEnvironment.tsx');
   const miniSrc = readWorkspaceFile('src/components/battle/MiniCharacterSheetModal.tsx');
   const initSrc = readWorkspaceFile('src/components/InitiativePromptModal.tsx');
-  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
+  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/RollConfigControls.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
@@ -401,7 +401,7 @@ test('7.1 BottomNav exclui Armazém/Grimório, exibe tira [conta][edit][Sair] e 
 });
 
 test('7.2 DiceRollerModal mantém layout compacto na mesma linha de dificuldade sem verbosidade', () => {
-  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
+  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/RollConfigControls.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
 
   assert.match(diceSrc, /grid-cols-6/);
   assert.match(diceSrc, /Dificuldade/);
@@ -531,8 +531,8 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
   // Títulos limpos, abas BASE / STATS / PA / EXTRAS, Catálogo de Itens antes de Categoria (e fora da Mochila) e zero contagens
-  assert.match(invSrc, />Novo Item</);
-  assert.match(invSrc, />Editar Item</);
+  assert.match(readWorkspaceFile('src/components/inventory/ItemFormDialog.tsx'), /'Novo Item'/);
+  assert.match(readWorkspaceFile('src/components/inventory/ItemFormDialog.tsx'), /'Editar Item'/);
   assert.doesNotMatch(invSrc, />NOVO EQUIPAMENTO \/ ITEM</i);
   assert.match(tabsSrc, /label:\s*'BASE'/);
   assert.match(tabsSrc, /label:\s*'STATS'/);
@@ -595,7 +595,7 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
 });
 
 test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem por tags de fichas', () => {
-  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
+  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/RollConfigControls.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
   const bucketSrc = readWorkspaceFile('src/components/RollBucketModal.tsx');
   const modalStackSrc = readWorkspaceFile('src/utils/modalStack.ts');
   const paTableSrc = readWorkspaceFile('src/components/inventory/PaQuickTableModal.tsx');

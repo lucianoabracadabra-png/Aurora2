@@ -1,11 +1,12 @@
 import React from 'react';
 export type ItemFormTab='base'|'stats'|'quality'|'notes';
-export function ItemFormTabs({activeTab,onChange,bodyRef,label}:{activeTab:ItemFormTab;onChange:(tab:ItemFormTab)=>void;bodyRef:React.RefObject<HTMLDivElement|null>;label:string}){
+export function ItemFormTabs({activeTab,onChange,bodyRef,label,idPrefix}:{activeTab:ItemFormTab;onChange:(tab:ItemFormTab)=>void;bodyRef:React.RefObject<HTMLDivElement|null>;label:string;idPrefix:string}){
 return (
               <div
                 className="cosmic-segmented px-4 sm:px-6 py-2 border-b border-white/10 bg-black/45 grid grid-cols-4 gap-1.5 shrink-0"
                 role="tablist"
                 aria-label={label}
+                onKeyDown={event=>{const order:ItemFormTab[]=['base','stats','quality','notes'];let next=order.indexOf(activeTab);if(event.key==='ArrowRight')next=(next+1)%order.length;else if(event.key==='ArrowLeft')next=(next+order.length-1)%order.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=order.length-1;else return;event.preventDefault();onChange(order[next]);if(bodyRef.current)bodyRef.current.scrollTop=0;document.getElementById(idPrefix+'-'+order[next])?.focus()}}
               >
                 {([
                   { id: 'base', label: 'BASE' },
@@ -20,6 +21,9 @@ return (
                       type="button"
                       role="tab"
                       aria-selected={isActive}
+                      tabIndex={isActive?0:-1}
+                      id={idPrefix+'-'+tab.id}
+                      aria-controls={idPrefix+'-panel'}
                       onClick={() => {
                         onChange(tab.id);
                         if (bodyRef.current) {

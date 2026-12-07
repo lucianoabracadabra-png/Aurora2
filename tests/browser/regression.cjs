@@ -120,7 +120,22 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await a.getByRole('button',{name:'Novo Item',exact:true}).click();await creator.waitFor();assert.equal(await name.inputValue(),'Rascunho privado Alice');
    assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Rascunho privado Alice'),false);await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 16 scenarios passed');
+  await check('inventory form tabs support keyboard traversal and expose one tab panel',async()=>{
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const dialog=a.getByRole('dialog',{name:'Criar item'});await dialog.waitFor();
+   const base=dialog.getByRole('tab',{name:'BASE',exact:true});await base.focus();await a.keyboard.press('ArrowRight');assert.equal(await dialog.getByRole('tab',{name:'STATS',exact:true}).getAttribute('aria-selected'),'true');
+   await a.keyboard.press('End');assert.equal(await dialog.getByRole('tab',{name:'EXTRAS',exact:true}).getAttribute('aria-selected'),'true');assert.equal(await dialog.getByRole('tabpanel').count(),1);
+   await a.keyboard.press('Home');assert.equal(await base.getAttribute('aria-selected'),'true');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  await check('shared roll controls keep attribute and skill configurations independent',async()=>{
+   await a.getByRole('button',{name:'Rolar atributo sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.waitFor();
+   await dialog.getByRole('button',{name:'Vantagem',exact:true}).click();assert.equal(await dialog.getByRole('button',{name:'Vantagem',exact:true}).getAttribute('aria-pressed'),'true');
+   await dialog.getByRole('button',{name:'+3',exact:true}).click();await dialog.getByRole('button',{name:'d6',exact:true}).click();await dialog.getByText('Pronto para rolar 2d6').waitFor();
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await a.getByRole('button',{name:'Rolar perícia sintética'}).click();await dialog.waitFor();await dialog.getByRole('button',{name:'Desvantagem',exact:true}).click();assert.equal(await dialog.getByRole('button',{name:'Desvantagem',exact:true}).getAttribute('aria-pressed'),'true');
+   await dialog.getByRole('button',{name:'ATRIBUTO',exact:true}).click();const picker=a.getByRole('dialog',{name:'Somar atributo'});await picker.waitFor();await picker.getByRole('button',{name:/Força/}).count().then(async count=>{if(count)await picker.getByRole('button',{name:/Força/}).first().click();else await picker.getByRole('button',{name:/FOR/}).first().click()});await picker.waitFor({state:'detached'});
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  assert.deepEqual(errors,[]);console.log('Browser regression: 18 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}

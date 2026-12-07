@@ -4,7 +4,7 @@ import {ItemDetailsCard} from './inventory/ItemDetailsCard';
 import {useInventoryFormState} from '../hooks/useInventoryFormState';
 import {CreateItemFormBody} from './inventory/CreateItemFormBody';
 import {EditItemFormBody} from './inventory/EditItemFormBody';
-import {ItemFormTabs} from './inventory/ItemFormTabs';
+import {ItemFormDialog} from './inventory/ItemFormDialog';
 import {selectEquippedBySlot,summarizeInventoryLoad,selectStorageLocations,selectBagItems,type BagPreferences} from '../utils/inventorySelectors';
 import {calculateItemCreationPA} from '../utils/itemCreationPA';
 import {buildInventoryItem,commitInventoryItem,convertEditingItemCategory,normalizeEditedItem} from '../utils/inventoryItemDraft';
@@ -1217,72 +1217,12 @@ const InventoryManagerInstance: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 6. MODAL: ADICIONAR NOVO EQUIPAMENTO / ITEM                                */}
       {/* ========================================================================= */}
-      {isAddModalOpen && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
-          ref={addDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Criar item" data-cosmic-theme="amber"
-          style={{ zIndex: addModalLayer.zIndex }}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (e.target === e.currentTarget && addModalLayer.isTopLayer()) {
-              setIsAddModalOpen(false);
-            }
-          }}
-        >
-          <div
-            className="bg-[#0b0816] border border-amber-500/30 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
-              <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-                <Plus size={18} className="stroke-[2.5]" />
-                <span className="cosmic-dialog-title uppercase tracking-wider">Novo Item</span>
-              </div>
-              <button onClick={() => setIsAddModalOpen(false)} className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateNewItem} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              {/* ABAS REAIS DO MODAL DE CRIAÇÃO (SEM NÚMEROS) */}
-              <ItemFormTabs activeTab={createActiveTab} onChange={setCreateActiveTab} bodyRef={createModalBodyRef} label="Etapas de criação do item"/>
-
-              <div
-                ref={createModalBodyRef}
-                className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
-              >
-                {forms.recoveredCreation&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado desta ficha.</p>}
-                <CreateItemFormBody forms={forms} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal} applyPresetTemplate={applyPresetTemplate} paCalcState={paCalcState} handleRandomizeProperties={handleRandomizeProperties}/>
-              </div>
-
-              {/* BOTÕES DE AÇÃO FIXADOS NO RODAPÉ */}
-              <div className="cosmic-dialog-footer flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
-                <button
-                  type="button"
-                  onClick={()=>{if(window.confirm('Descartar as alterações não salvas deste formulário?'))forms.discardCreationDraft()}}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
-                >
-                  Descartar rascunho
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer flex items-center gap-1.5"
-                >
-                  <Check size={16} />
-                  <span>
-                    {newItemDestination === 'stored'
-                      ? 'Salvar no Armazém'
-                      : newItemDestination === 'equipped'
-                        ? 'Salvar e Equipar'
-                        : 'Salvar Item'}
-                  </span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+      {isAddModalOpen&&<ItemFormDialog mode="create" dialogRef={addDialogRef} bodyRef={createModalBodyRef} layer={addModalLayer} activeTab={createActiveTab} onTabChange={setCreateActiveTab} onClose={()=>setIsAddModalOpen(false)}
+        onDiscard={()=>setConfirmDialog({title:'Descartar rascunho',message:'Descartar as alterações não salvas deste formulário?',confirmLabel:'Descartar',onConfirm:forms.discardCreationDraft})}
+        onSubmit={handleCreateNewItem} disabled={readonly||!newItemName.trim()} submitLabel={newItemDestination==='stored'?'Salvar no Armazém':newItemDestination==='equipped'?'Salvar e Equipar':'Salvar Item'}>
+        {forms.recoveredCreation&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado desta ficha.</p>}
+        <CreateItemFormBody forms={forms} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal} applyPresetTemplate={applyPresetTemplate} paCalcState={paCalcState} handleRandomizeProperties={handleRandomizeProperties}/>
+      </ItemFormDialog>}
 
       <PaQuickTableModal
         isOpen={showPaQuickTable}
@@ -1327,65 +1267,13 @@ const InventoryManagerInstance: React.FC<Props> = ({
       {/* ========================================================================= */}
       {/* 7. MODAL: EDITAR ITEM EXISTENTE                                           */}
       {/* ========================================================================= */}
-      {editingItem && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
-          ref={editDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Editar item" data-cosmic-theme="amber"
-          style={{ zIndex: editModalLayer.zIndex }}
-          onClick={(e) => {
-            e.stopPropagation();
-            if (e.target === e.currentTarget && editModalLayer.isTopLayer()) {
-              setEditingItem(null);
-            }
-          }}
-        >
-          <div
-            className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full h-[88vh] max-h-[820px] min-h-[440px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                <Edit3 size={16} />
-                <span className="cosmic-dialog-title uppercase tracking-wider">Editar Item</span>
-              </div>
-              <button onClick={() => setEditingItem(null)} className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer">
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveEditedItem} className="flex-1 min-h-0 flex flex-col overflow-hidden text-xs">
-              {/* ABAS REAIS DO MODAL DE EDIÇÃO (SEM NÚMEROS) */}
-              <ItemFormTabs activeTab={editActiveTab} onChange={setEditActiveTab} bodyRef={editModalBodyRef} label="Etapas de edição do item"/>
-
-              <div
-                ref={editModalBodyRef}
-                className="flex-1 min-h-0 overflow-y-auto scroll-smooth p-4 sm:p-6 flex flex-col gap-4 custom-scrollbar"
-              >
-                {recoveredEdit&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado deste item.</p>}
-                {formConflict&&<p role="alert" className="text-xs text-rose-300">{formConflict}</p>}
-                <EditItemFormBody forms={forms} editingItem={editingItem} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal}/>
-              </div>
-
-              <div className="cosmic-dialog-footer flex items-center justify-end gap-2 p-3 sm:p-4 border-t border-white/10 shrink-0 bg-black/40">
-                <button
-                  type="button"
-                  onClick={()=>{if(editingItem&&window.confirm('Descartar o rascunho de edição?')){inventoryDraftJournal.clearEdit(preferenceScope,editingItem.id);setEditingItem(null)}}}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
-                >
-                  Descartar rascunho
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
-                >
-                  Salvar Alterações
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+      {editingItem&&<ItemFormDialog mode="edit" dialogRef={editDialogRef} bodyRef={editModalBodyRef} layer={editModalLayer} activeTab={editActiveTab} onTabChange={setEditActiveTab} onClose={()=>setEditingItem(null)}
+        onDiscard={()=>setConfirmDialog({title:'Descartar rascunho',message:'Descartar o rascunho de edição?',confirmLabel:'Descartar',onConfirm:()=>{inventoryDraftJournal.clearEdit(preferenceScope,editingItem.id);setEditingItem(null)}})}
+        onSubmit={handleSaveEditedItem} disabled={readonly||Boolean(pendingEdit)} submitLabel="Salvar Alterações">
+        {recoveredEdit&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado deste item.</p>}
+        {formConflict&&<p role="alert" className="text-xs text-rose-300">{formConflict}</p>}
+        <EditItemFormBody forms={forms} editingItem={editingItem} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal}/>
+      </ItemFormDialog>}
 
       <StorageLocationModal
         item={storageDialogItem}
