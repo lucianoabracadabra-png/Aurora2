@@ -543,6 +543,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   };
 
   const handleClearHistory = () => {
+    requestSlot.cancel();busyRef.current=false;setIsThinking(false);
     setMessagesByProvider((prev) => ({
       ...prev,
       [provider]: defaultWelcomeMessages[provider]

@@ -21,3 +21,6 @@ Pendências: homologar CI, rascunhos duráveis, autenticação real e staging au
 - NLP/LLM e undo não aplicam snapshots integrais sem comparar a base com o estado atual; confirmação de commit React antes de indicar sucesso. Guarda de escopo de App permanece obrigatória. Conflito rejeita a operação em vez de reconciliar automaticamente.
 - Cancelamento de requisições ao fechar, cleanup de reconhecimento de voz e foco, histórico por conta/ficha limitado a 80 mensagens/provedor, sem snapshots integrais no storage, undo somente da última operação confirmada. Histórico global legado preservado, não migrado automaticamente.
 - Teste puro de concorrência/undo. Ainda requer homologação com IA real e testes de voz em dispositivos físicos.
+
+## Evidência e correções de fixture
+2eb7f01: application, browser (20 fixtures + 7 App compilado), queue e staging-database aprovados. 00e648c: application/queue/staging aprovados; browser passou até criação duplicada, mas teste de exclusão não encontrou o botão (o GM exige >1 ficha). Fixture corrigida adicionando um segundo personagem sintético. Novo teste confirma commit real React e rejeição de snapshot concorrente. Sem alteração de regra de exclusão da última ficha. Gate release-security continua intencionalmente bloqueado.

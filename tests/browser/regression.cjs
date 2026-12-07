@@ -139,6 +139,21 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
     await a.getByRole('button',{name:'Reter edição antiga'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');
     await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');await a.getByRole('button',{name:'Editar contexto atual'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'CURRENT');
   });
+  await check('snapshot commits confirm actual React state and reject intervening edits',async()=>{
+   await a.getByRole('button',{name:'Capturar snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Aplicar snapshot IA',exact:true}).click();
+   await a.waitForFunction(()=>document.querySelector('[data-testid="snapshot-result"]')?.textContent==='confirmado');
+   assert.equal(await a.getByTestId('snapshot-name').textContent(),'IA');
+   await a.getByRole('button',{name:'Capturar snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Editar snapshot manualmente',exact:true}).click();
+   await a.getByRole('button',{name:'Aplicar snapshot IA',exact:true}).click();
+   await a.waitForFunction(()=>document.querySelector('[data-testid="snapshot-result"]')?.textContent==='rejeitado');
+   assert.equal(await a.getByTestId('snapshot-name').textContent(),'Manual');
+   await a.getByRole('button',{name:'Capturar snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Alternar permissão snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Aplicar snapshot IA',exact:true}).click();
+   assert.equal(await a.getByTestId('snapshot-name').textContent(),'Manual');
+  });
   await check('atlas camera retains zoom across views and reopening',async()=>{
     const launch=a.getByRole('button',{name:'Abrir Atlas sintético'});await launch.click();const dialog=a.getByRole('dialog',{name:'Atlas do Mundo Conhecido'});await dialog.waitFor();
     const zoom=dialog.getByRole('slider',{name:'Zoom cartográfico'});await zoom.waitFor();assert.equal(await zoom.inputValue(),'1');
@@ -146,7 +161,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
     const nav=dialog.getByRole('navigation',{name:'Perspectivas do Atlas'});await nav.getByRole('button',{name:'Explorar',exact:true}).click();await nav.getByRole('button',{name:'Mapa',exact:true}).click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');
     await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await launch.click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 20 scenarios passed');
+  assert.deepEqual(errors,[]);console.log('Browser regression: 21 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
@@ -276,6 +291,7 @@ async function actualApp(browser){
    await page.getByRole('button',{name:'Criar Personagem',exact:true}).click();
    await page.getByText('Este login já está registrado. Nenhuma ficha foi substituída.',{exact:true}).waitFor();
    assert.equal(await fields.first().inputValue(),'Duplicada');assert.equal(rows.get('alice').character.identity.name,'Nome local reconciliado');
+   const bob=structuredClone(rows.get('alice'));bob.username='bob';bob.name='Fixture Bob';bob.character.identity.name='Fixture Bob';rows.set('bob',bob);
    await page.reload();await page.locator('#identidade').waitFor();
   });
   await check('real App: unconfirmed deletion preserves verified character',async()=>{

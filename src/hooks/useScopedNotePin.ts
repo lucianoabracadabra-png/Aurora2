@@ -6,11 +6,12 @@ export function useScopedNotePin(actor:string|null,character:string){
  const scope=useMemo(()=>({key}),[key]);
  const committed=useRef<typeof scope|null>(null);
  const [entry,setEntry]=useState<{key:string|null;id:string|null}>(()=>({key,id:key?readLocal(key):null}));
- useLayoutEffect(()=>{committed.current=scope;setEntry({key,id:key?readLocal(key):null});return()=>{if(committed.current===scope)committed.current=null}},[scope,key]);
+ const live=useRef(entry);
+ useLayoutEffect(()=>{committed.current=scope;const next={key,id:key?readLocal(key):null};live.current=next;setEntry(next);return()=>{if(committed.current===scope)committed.current=null}},[scope,key]);
  const handleTogglePinOnScreen=useCallback((id:string)=>{
   if(!key||committed.current!==scope)return;
-  const next=readLocal(key)===id?null:id;
-  writeLocal(key,next);setEntry({key,id:next});
+  const next=live.current.key===key&&live.current.id===id?null:id;
+  writeLocal(key,next);live.current={key,id:next};setEntry(live.current);
  },[key,scope]);
  return {pinnedOnScreenNoteId:entry.key===key?entry.id:null,handleTogglePinOnScreen};
 }
