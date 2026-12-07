@@ -267,44 +267,17 @@ export const StorageApi = {
 
     logStorage('info', 'register', `Registrando ficha para "${cleanUser}"...`);
 
-    // 1. Supabase insert
-    try {
-      const { error } = await supabase.from('characters').insert({
-        username: cleanUser,
-        password: finalPassword,
-        name: charName,
-        color,
-        character: baseData,
-        updated_at: new Date().toISOString()
-      });
-      if (error) {
-        if (error.code === '42501') {
-          console.warn('[Supabase] RLS Policy notice: Acesso negado. Verifique a configuração autorizada; não execute scripts de reset.');
-        } else {
-          console.warn('[Supabase] Insert error:', error.message);
-        }
-      }
-    } catch (e: any) {
-      logStorage('warn', 'register', `Supabase insert falhou: ${e?.message}`);
-    }
-
-    // 2. Also notify backend server (when running Express filesystem server)
-    if (hasLocalExpressBackend()) {
-      try {
-        await fetch('/api/characters', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: cleanUser,
-            password: finalPassword,
-            name: charName,
-            color,
-            characterData: baseData
-          })
-        });
-      } catch {}
-    }
-
+    if(!cleanUser)throw new Error('Identificador de ficha inválido.');
+    const {data,error}=await supabase.from('characters').insert({
+      username:cleanUser,password:finalPassword,name:charName,color,character:baseData,updated_at:new Date().toISOString()
+    }).select('username,name,color,character,updated_at').single();
+    if(error)throw new Error(error.code==='23505'?'Este login já está registrado. Nenhuma ficha foi substituída.':'Criação não confirmada pelo Supabase. Confira a conexão antes de tentar novamente.');
+    const confirmed=verifiedSheetRow(data);
+    if(confirmed.username!==cleanUser)throw new Error('Identidade da ficha criada não confirmada.');
+    // Mirror only after confirmed database insert; never use a local response as proof.
+    if(hasLocalExpressBackend())try{
+      await fetch('/api/characters',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:cleanUser,password:finalPassword,name:charName,color,characterData:confirmed.data})});
+    }catch{}
     // 3. Update local cache
     const local = getLocalMasterData();
     if (!local.characters) local.characters = {};
@@ -315,7 +288,7 @@ export const StorageApi = {
       color,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      character: baseData
+      character: confirmed.data
     };
     saveLocalMasterData(local);
 
@@ -324,7 +297,8 @@ export const StorageApi = {
       success: true,
       role: 'player' as const,
       user: { username: cleanUser, name: charName, color },
-      character: baseData,
+      character: confirmed.data,
+      revision:confirmed.revision,
       color
     };
   },
@@ -448,34 +422,17 @@ export const StorageApi = {
     return { success: remoteConfirmed, updatedAt:confirmedRevision };
   },
 
-  async deleteCharacterByGm(username: string, gmPassword: string) {
+  async deleteCharacterByGm(username: string, gmPassword: string,expectedRevision?:string,stillAuthorized:()=>boolean=()=>false) {
     const cleanUser = username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
     logStorage('info', 'deleteCharacterByGm', `Excluindo ficha "${cleanUser}" pelo GM...`);
 
-    let gmPass = 'saidaquiburro';
-    try {
-      const { data: gmRecord } = await supabase.from('gamemaster').select('*').eq('id', 'gm').single();
-      if (gmRecord && gmRecord.password) gmPass = gmRecord.password;
-    } catch {}
-
-    if (gmPassword !== gmPass && gmPassword !== 'saidaquiburro') {
-      throw new Error('Senha do Game Master incorreta.');
-    }
-
-    try {
-      await supabase.from('characters').delete().eq('username', cleanUser);
-    } catch {}
-
-    if (hasLocalExpressBackend()) {
-      try {
-        await fetch(`/api/characters/${cleanUser}`, {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ gmPassword })
-        });
-      } catch {}
-    }
-
+    const {data:gmRecord,error:gmError}=await supabase.from('gamemaster').select('password').eq('id','gm').single();
+    if(gmError||!gmRecord?.password)throw new Error('Não foi possível confirmar a autorização do mestre.');
+    if(gmPassword!==gmRecord.password)throw new Error('Senha do Game Master incorreta.');
+    if(!cleanUser||!expectedRevision)throw new Error('Revisão da ficha não confirmada. Atualize a campanha antes de excluir.');
+    if(!stillAuthorized())throw new Error('Sessão alterada. Exclusão cancelada.');
+    const {data,error}=await supabase.from('characters').delete().eq('username',cleanUser).eq('updated_at',expectedRevision).select('username');
+    if(error||!Array.isArray(data)||data.length!==1||data[0]?.username!==cleanUser)throw new Error('Exclusão não confirmada. A ficha pode ter sido alterada; atualize antes de repetir.');
     const local = getLocalMasterData();
     if (local.characters && local.characters[cleanUser]) {
       delete local.characters[cleanUser];

@@ -160,6 +160,9 @@ export default function App() {
   const isInitialMountRef = useRef<boolean>(true);
   const revisions=useRef(new Map<string,string>());
   const actorRef=useRef<string|null>(authSession?.username??null);
+  const sessionRef=useRef(authSession);
+  const gmViewRef=useRef(isGmView);
+  useLayoutEffect(()=>{sessionRef.current=authSession;gmViewRef.current=isGmView},[authSession,isGmView]);
   const requestSeq=useRef(0);
   const rosterReadSeq=useRef(0);
   const mutationEpoch=useRef(0);
@@ -182,6 +185,7 @@ export default function App() {
     try{
       const list=await StorageApi.getAllFullCharacters();
       if(!valid())return;
+      for(const item of list)if(!hasDraft(item.username)&&!(loadedCharacterIdRef.current===item.id&&isEditingRef.current))revisions.current.set(item.username,item.revision);
       const fullCharacters=list.map(item=>({id:item.id,username:item.username,name:item.name,avatarUrl:item.avatarUrl,color:item.color,data:normalizeCharacterData(structuredClone(item.data))}));
       setCampaignCharacters(prev=>{const merged=fullCharacters.map(next=>hasDraft(next.username)?prev.find(p=>p.id===next.id)??next:next);return [...merged,...prev.filter(ch=>hasDraft(ch.username)&&!merged.some(n=>n.id===ch.id))]});
       setAvailableCharacters(fullCharacters.map(({id,username,name,avatarUrl,color})=>({id,username,name,avatarUrl,color})));
@@ -314,9 +318,8 @@ export default function App() {
       }
     });
 
-    const unsubDelete = realtimeSync.onDeleteSheet(({ username }) => {
-      setCampaignCharacters((prev) => prev.filter((c) => c.id !== `char-${username}`));
-      setAvailableCharacters((prev) => prev.filter((c) => c.username !== username));
+    const unsubDelete = realtimeSync.onDeleteSheet(() => {
+      if(actorRef.current)void loadCharactersFromFileSystem(true,sessionRef.current);
     });
 
     return () => {
@@ -394,56 +397,32 @@ export default function App() {
     username?: string,
     password?: string
   ) => {
-    const safeUser = username || name.toLowerCase().replace(/[^a-z0-9_-]/g, '') || `char_${Date.now()}`;
-    const newId = `char-${safeUser}`;
-    const emptyData = createEmptyCharacterData(name, color || '#06b6d4');
-
-    try {
-      setSaveStatus('saving');
-      const res = await StorageApi.register({
-        username: safeUser,
-        password: password || '1',
-        name,
-        role: role || '',
-        color: color || '#06b6d4',
-        characterData: emptyData,
-      });
-
-      const newChar: CampaignCharacter = {
-        id: newId,
-        username: safeUser,
-        name,
-        color: color || '#06b6d4',
-        data: normalizeCharacterData(res.character || emptyData)
-      };
-
-      setCampaignCharacters((prev) => [...prev.filter((c) => c.id !== newId), newChar]);
-      setActiveCharacterId(newId);
-      loadedCharacterIdRef.current = newId;
-      lastSavedJsonRef.current = JSON.stringify(newChar.data);
-      setData(newChar.data);
-      setSaveStatus('saved');
-      loadCharactersFromFileSystem();
-    } catch (err: any) {
-      console.warn('Falha na criação de ficha:',err);setSaveStatus('error');setSheetReadError('Criação não confirmada pelo servidor.');setSyncStatus('erro');
-    }
+    const actor=actorRef.current,sequence=requestSeq.current;
+    const authorized=()=>actor&&actor===actorRef.current&&sequence===requestSeq.current&&sessionRef.current?.role==='gamemaster'&&gmViewRef.current;
+    if(!authorized())throw new Error('Apenas o mestre ativo pode criar fichas.');
+    const safeUser=(username||name).toLowerCase().trim().replace(/[^a-z0-9_-]/g,'');
+    if(!safeUser)throw new Error('Informe um login válido.');
+    const emptyData=createEmptyCharacterData(name,color||'#06b6d4');
+    setSaveStatus('saving');
+    try{
+      const result=await StorageApi.register({username:safeUser,password:password||'1',name,role,color:color||'#06b6d4',characterData:emptyData});
+      if(!authorized())return;
+      revisions.current.set(safeUser,result.revision);setSaveStatus('saved');
+      await selectAndLoadCharacter(safeUser);
+      if(actor===actorRef.current)await loadCharactersFromFileSystem(false,sessionRef.current);
+    }catch(err){if(authorized()){setSaveStatus('error');setSyncStatus('erro')}throw err}
   };
 
-  // Handler for deleting a character file with GM password 'saidaquiburro'
-  const handleConfirmDeleteCharacter = async (username: string, gmPassword: string) => {
-    await StorageApi.deleteCharacterByGm(username, gmPassword);
-    const targetId = `char-${username}`;
-
-    setCampaignCharacters((prev) => {
-      const remaining = prev.filter((c) => c.id !== targetId);
-      if (remaining.length > 0 && activeCharacterId === targetId) {
-        setActiveCharacterId(remaining[0].id);
-        setData(remaining[0].data);
-      }
-      return remaining;
-    });
-
-    loadCharactersFromFileSystem();
+  const handleConfirmDeleteCharacter=async(username:string,gmPassword:string)=>{
+    const actor=actorRef.current,sequence=requestSeq.current;
+    const authorized=()=>Boolean(actor&&actor===actorRef.current&&sequence===requestSeq.current&&sessionRef.current?.role==='gamemaster'&&gmViewRef.current&&!hasDraft(username));
+    if(!authorized())throw new Error('Exclusão indisponível: confirme a sessão e resolva rascunhos pendentes.');
+    const revision=revisions.current.get(username);
+    await StorageApi.deleteCharacterByGm(username,gmPassword,revision,authorized);
+    if(!authorized())return;
+    revisions.current.delete(username);
+    if(loadedCharacterIdRef.current==='char-'+username){loadedCharacterIdRef.current='';setIsEditing(false)}
+    await loadCharactersFromFileSystem(false,sessionRef.current);
   };
 
   // Toggle GM View - prompts for password 'saidaquiburro' if not yet authenticated as GM
@@ -466,7 +445,7 @@ export default function App() {
     characterData?: any
   ) => {
     revisions.current.clear();setIsEditing(false);setReviewDraft(null);
-    actorRef.current=newSession.username;persistence.setActor(newSession.username);battlePersistence.setActor(newSession.username);
+    sessionRef.current=newSession;gmViewRef.current=newSession.role==='gamemaster';actorRef.current=newSession.username;persistence.setActor(newSession.username);battlePersistence.setActor(newSession.username);
     setAuthSession(newSession);
 
     if (newSession.role === 'gamemaster') {
@@ -483,7 +462,7 @@ export default function App() {
   // Desconectar / Sair da conta (limpa o cache e volta para a tela inicial de login)
   const handleLogout = () => {
     if((persistence.hasVolatile()||battlePersistence.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
-    requestSeq.current++;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
+    requestSeq.current++;sessionRef.current=null;gmViewRef.current=false;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
     revisions.current.clear();loadedCharacterIdRef.current='';setSheetReadError('');setRosterLoading(false);setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);writeLocal('arcana_auth_session',null);
     setAuthSession(null);
     setIsGmView(false);
@@ -530,7 +509,7 @@ export default function App() {
   const [modalInitialNoteId, setModalInitialNoteId] = useState<string | null>(null);
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const rollBucketSheets = useMemo(

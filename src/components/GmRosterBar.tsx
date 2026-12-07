@@ -13,7 +13,7 @@ interface GmRosterBarProps {
   characters: CampaignCharacter[];
   activeCharacterId: string;
   onSelectCharacter: (id: string) => void;
-  onAddCharacter: (name: string, role?: string, color?: string, username?: string, password?: string) => void;
+  onAddCharacter: (name: string, role?: string, color?: string, username?: string, password?: string) => Promise<void>;
   onRequestDeleteCharacter: (char: CampaignCharacter) => void;
   isEditing: boolean;
   onToggleEdit: () => void;
@@ -44,14 +44,17 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
   const [newCharPassword, setNewCharPassword] = useState('1');
   const [newCharColor, setNewCharColor] = useState('#06b6d4');
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const [creating,setCreating]=useState(false);
+  const [createError,setCreateError]=useState('');
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCharName.trim()) return;
+    if (!newCharName.trim()||creating) return;
+    setCreating(true);setCreateError('');
     const finalUsername = newCharUsername.trim()
       ? newCharUsername.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '')
       : newCharName.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
 
-    onAddCharacter(
+    try{await onAddCharacter(
       newCharName.trim(),
       '',
       newCharColor,
@@ -62,9 +65,10 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
     setNewCharUsername('');
     setNewCharPassword('1');
     setIsModalOpen(false);
+    }catch(err){setCreateError(err instanceof Error?err.message:'Criação não confirmada.')}finally{setCreating(false)}
   };
 
-  const activeChar = characters.find((c) => c.id === activeCharacterId) || characters[0];
+  const activeChar = characters.find((c) => c.id === activeCharacterId);
 
   return (
     <div className={`w-full backdrop-blur-xl px-4 py-2.5 relative z-20 shadow-[0_10px_30px_rgba(0,0,0,0.6)] animate-in slide-in-from-top-3 duration-200 border-b ${
@@ -212,7 +216,7 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleAddSubmit} className="flex flex-col gap-3 text-xs">
+            <form onSubmit={handleAddSubmit} className="flex flex-col gap-3 text-xs">{createError&&<p role="alert" className="text-rose-300">{createError}</p>}
               <div>
                 <label className="text-white/70 block mb-1 font-semibold">Nome do Personagem</label>
                 <input
@@ -283,7 +287,7 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
                   Cancelar
                 </button>
                 <button
-                  type="submit"
+                  type="submit" disabled={creating}
                   className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black text-xs font-bold transition-all shadow-md cursor-pointer"
                 >
                   Criar Personagem
