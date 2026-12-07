@@ -1,3 +1,5 @@
+import {FormRecoveryCenter} from './components/ui/FormRecoveryCenter';
+import {formDraftJournal} from './utils/formDraftJournal';
 import {SheetFocusSections} from './components/sheet/SheetFocusSections';
 import {useRollBucket} from './hooks/useRollBucket';
 import {useScopedNotePin} from './hooks/useScopedNotePin';
@@ -372,7 +374,7 @@ export default function App() {
     lastSavedJsonRef.current=json;
     setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data,name:data.identity?.name||ch.name,avatarUrl:data.identity?.avatarUrl}:ch));
   },[data,activeCharacterId,canAccessActiveCharacter,authSession,isGmView,persistence]);
-  useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(persistence.hasVolatile()||battlePersistence.hasVolatile()){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[persistence,battlePersistence]);
+  useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(persistence.hasVolatile()||battlePersistence.hasVolatile()||formDraftJournal.hasVolatile()){event.preventDefault();event.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[persistence,battlePersistence]);
   const restoreCurrentDraft=()=>{
     if(!authSession||!canAccessActiveCharacter)return;
     const entity=activeCharacterId.replace(/^char-/,'');const d=persistence.restore(authSession.username,entity,currentDraft?.id);
@@ -458,7 +460,7 @@ export default function App() {
 
   // Desconectar / Sair da conta (limpa o cache e volta para a tela inicial de login)
   const handleLogout = () => {
-    if((persistence.hasVolatile()||battlePersistence.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
+    if((persistence.hasVolatile()||battlePersistence.hasVolatile()||formDraftJournal.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
     requestSeq.current++;sessionRef.current=null;gmViewRef.current=false;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
     revisions.current.clear();loadedCharacterIdRef.current='';setSheetReadError('');setRosterLoading(false);setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);writeLocal('arcana_auth_session',null);
     setAuthSession(null);
@@ -506,7 +508,9 @@ export default function App() {
   const [modalInitialNoteId, setModalInitialNoteId] = useState<string | null>(null);
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null)},[authSession?.username,activeCharacterId]);
+  const [isFormRecoveryOpen,setIsFormRecoveryOpen]=useState(false);
+  const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const rollBucketSheets = useMemo(
@@ -1328,6 +1332,7 @@ export default function App() {
       /></DeferredDialog>
 
       {/* Floating Bottom Navigation & Main Menu Drawer */}
+      <FormRecoveryCenter key={recoveryScope??'unavailable'} open={isFormRecoveryOpen&&Boolean(recoveryScope)} onClose={()=>setIsFormRecoveryOpen(false)} scope={recoveryScope}/>
       <BottomNav
         activeEnvironment={activeEnvironment}
         onToggleEnvironment={handleToggleEnvironment}
@@ -1341,6 +1346,7 @@ export default function App() {
         onOpenNotes={() => setIsNotesModalOpen(true)}
         syncStatus={syncStatus}
         onRefreshSync={() => {if(actorRef.current)persistence.flushActor(actorRef.current);if(!currentDraft)void loadCharactersFromFileSystem(false)}}
+        onOpenFormRecovery={recoveryScope?()=>setIsFormRecoveryOpen(true):undefined}
         authSession={authSession}
         onOpenAuth={() => {
           setAuthModalTab('player');

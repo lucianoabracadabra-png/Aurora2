@@ -3,6 +3,7 @@ export const FORM_DRAFT_PREFIX='aurora_form_draft_v1:';
 export type DraftStorage=Pick<Storage,'getItem'|'setItem'|'removeItem'|'key'|'length'>;
 export type FormDraftRecord<T>={version:1;updatedAt:number;value:T};
 export type DraftStatus={count:number;durable:boolean;unreadable:number};
+export type ScopedDraftExport={slot:string;key:string;updatedAt:number|null;durable:boolean;raw:string};
 type Entry<T>={key:string;raw:string;record:FormDraftRecord<T>;durable:boolean};
 export function validDraftScope(scope:string|undefined):scope is string{
  if(!scope)return false;try{const v=JSON.parse(scope);return Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.trim().length>0&&x.length<=256)}catch{return false}
@@ -27,6 +28,15 @@ export function createFormDraftJournal(storage:()=>DraftStorage|undefined=local,
   return {entries,unreadable};
  }
  return {
+  hasVolatile:()=>volatile.size>0,
+  listScope(scope:string|undefined):ScopedDraftExport[]{
+   if(!validDraftScope(scope))return [];
+   const values=new Map<string,{raw:string;durable:boolean}>();
+   const match=(key:string)=>{if(!key.startsWith(FORM_DRAFT_PREFIX))return null;try{const encoded=key.slice(FORM_DRAFT_PREFIX.length).split(':')[0];const parsed=JSON.parse(decodeURIComponent(encoded));return Array.isArray(parsed)&&JSON.stringify(parsed[0])===JSON.stringify(JSON.parse(scope))&&typeof parsed[1]==='string'?parsed[1]:null}catch{return null}};
+   try{const st=storage();if(st)for(let i=0;i<st.length;i++){const key=st.key(i);if(key&&match(key)){const raw=st.getItem(key);if(raw!==null)values.set(key,{raw,durable:true})}}}catch{}
+   for(const [key,raw] of volatile)if(match(key))values.set(key,{raw,durable:false});
+   return [...values].map(([key,{raw,durable}])=>{let updatedAt:number|null=null;try{const parsed=JSON.parse(raw);if(parsed?.version===1&&Number.isFinite(parsed.updatedAt))updatedAt=parsed.updatedAt}catch{}return {slot:match(key)!,key,updatedAt,durable,raw}}).sort((a,b)=>(b.updatedAt??0)-(a.updatedAt??0));
+  },
   read<T>(scope:string|undefined,slot:string,validate:(value:unknown)=>value is T):T|null{
    if(!validDraftScope(scope))return null;
    const p=prefix(scope,slot),{entries}=scan(scope,slot,validate);

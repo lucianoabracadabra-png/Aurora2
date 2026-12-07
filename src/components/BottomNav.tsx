@@ -239,6 +239,7 @@ export interface BottomNavProps {
   // Controls migrated from top HeaderBar into Triple-Bar Main Menu
   syncStatus: 'conectado' | 'carregando' | 'salvando' | 'atualizando' | 'erro';
   onRefreshSync: () => void;
+  onOpenFormRecovery?:()=>void;
   authSession: AuthSession | null;
   onOpenAuth: () => void;
   onLogout: () => void;
@@ -451,6 +452,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenNotes,
   syncStatus,
   onRefreshSync,
+  onOpenFormRecovery,
   authSession,
   onOpenAuth,
   onLogout,
@@ -579,6 +581,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             </button>
           </div>
 
+          {onOpenFormRecovery&&<button type="button" className="min-h-[36px] px-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs font-medium text-left" onClick={()=>{setIsMainMenuOpen(false);onOpenFormRecovery()}}>Central de recuperação local</button>}
           {/* Environment Switcher: Ficha / Battle Tracker */}
           <div
             className="grid grid-cols-2 gap-1.5 p-1 bg-[#04020d] border border-white/10 rounded-2xl"

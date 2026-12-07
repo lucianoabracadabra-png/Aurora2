@@ -9,3 +9,6 @@ Formulário manual recuperável por conta/ficha e habilidade, inclusive tag em e
 
 ## Validação de navegador
 Fixture anterior alternava a identidade para Bob antes do teste chamado Alice e recarregava em Alice. Corrigido para definir e verificar a identidade antes de escrever e após reload, sem enfraquecer o teste. Adicionado cenário de recuperação real de habilidade e confirmação de criação. Restaurar um rascunho sem editar não cria outra versão; voltar aos valores iniciais não descarta automaticamente um rascunho de edição.
+
+## Central de recuperação local
+Menu principal oferece exportação por versão e pacote de rascunhos da conta/ficha selecionada, inclusive registros órfãos ou inválidos. Não há importação automática nem exclusão pela central. Guarda de saída/reload agora inclui formulários voláteis. A central não é backup do banco nem recupera dados de outros domínios ou dispositivos.
