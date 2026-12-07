@@ -832,3 +832,6 @@ test('Form journal preserves volatile drafts and rejects malformed stored payloa
  map.set(FORM_DRAFT_PREFIX+encodeURIComponent(JSON.stringify([JSON.parse(scope),'create']))+':broken','not json');
  assert.equal(a.status(scope,'create',valid).unreadable,1);assert.equal(a.clear(scope,'create'),true);assert.equal(map.size,1);
 });
+
+import {abilityFingerprint,canEditAbility,validAbilityDraft,emptyAbilityFields} from '../src/utils/abilityDraft';
+test('Ability draft rejects stale and duplicate targets; validates local fields',()=>{const a={id:'a',name:'A',cost:'',mechanic:'',description:'',selected:true};const base=abilityFingerprint(a);assert.equal(canEditAbility([a],'a',base),true);assert.equal(canEditAbility([{...a,name:'Remote'}],'a',base),false);assert.equal(canEditAbility([a,a],'a',base),false);assert.equal(validAbilityDraft({id:'a',base,fields:emptyAbilityFields(),customTag:''}),true);assert.equal(validAbilityDraft({id:'a',base,fields:{name:'invalid'},customTag:''}),false)});

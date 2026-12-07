@@ -1148,7 +1148,7 @@ export default function App() {
               titleClassName="text-fuchsia-400"
               icon={<Zap size={15} className="text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.5)]" />}
             >
-              <Abilities key={JSON.stringify([authSession?.username,activeCharacterId])}
+              <Abilities key={JSON.stringify([authSession?.username,activeCharacterId])} preferenceScope={JSON.stringify([authSession?.username,activeCharacterId])}
                 data={data.abilities} 
                 add={addAbility} 
                 update={updateAbility}

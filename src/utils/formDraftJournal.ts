@@ -49,7 +49,7 @@ export function createFormDraftJournal(storage:()=>DraftStorage|undefined=local,
    let ok=true;
    for(const [key,raw] of observed){
     if(volatile.get(key)===raw)volatile.delete(key);
-    try{const st=storage();if(st&&st.getItem(key)===raw)st.removeItem(key);else if(st&&key===p+writer&&st.getItem(key)!==null&&observed.has(key)){/* an older durable copy may remain after a quota failure */ok=false}}catch{ok=false}
+    try{const st=storage();if(st&&(key===p+writer||st.getItem(key)===raw))st.removeItem(key);}catch{ok=false}
    }
    if(ok)selected.delete(p);return ok;
   },

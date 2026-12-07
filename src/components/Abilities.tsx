@@ -1,4 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import {abilityDrafts,abilityFingerprint,currentAbility,canEditAbility,emptyAbilityFields,type AbilityFormDraft} from '../utils/abilityDraft';
+import {downloadFormDraft} from '../utils/formDraftJournal';
+import {FormDraftNotice} from './ui/FormDraftNotice';
 import {useRequestSlot} from '../hooks/useRequestSlot';
 import {mergeSuggestedAbilityFields} from '../utils/abilitySuggestions';
 import {readLocal} from '../services/sessionPolicy';
@@ -57,9 +60,10 @@ export interface ForgedAbilityResult {
 
 type Props = {
   data: Ability[];
-  add: (ability: Omit<Ability, 'id'>) => void;
-  update?: (ability: Ability) => void;
-  remove: (id: string) => void;
+  add: (ability: Omit<Ability, 'id'>,id?:string) => void;
+  update?: (ability: Ability,expected?:string) => void;
+  remove: (id: string,expected?:string) => void;
+  preferenceScope?:string;
   toggleSelect: (id: string) => void;
   readonly?: boolean;
   characterData?: CharacterData;
@@ -94,7 +98,8 @@ export const Abilities: React.FC<Props> = ({
   toggleSelect,
   readonly = false,
   characterData,
-  isGamemaster = false
+  isGamemaster = false,
+  preferenceScope
 }) => {
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [isAddingOpen, setIsAddingOpen] = useState(false);
@@ -108,6 +113,12 @@ export const Abilities: React.FC<Props> = ({
     tags: string[];
   }>({ name: '', description: '', mechanic: '', cost: '', inTraining: false, tags: [] });
   const [customTagInput, setCustomTagInput] = useState('');
+  const formRef=useRef<{id:string;base:string|null;baseline:string}|null>(null);
+  const [draftStatus,setDraftStatus]=useState({count:0,durable:true,unreadable:0});
+  const [formError,setFormError]=useState('');
+  const [discardOpen,setDiscardOpen]=useState(false);
+  const [pendingAbility,setPendingAbility]=useState<{item:Ability;slot:string|null}|null>(null);
+  const [deleteError,setDeleteError]=useState('');
   const [managerTagFilter, setManagerTagFilter] = useState<string>('all');
   const [selectedAbility, setSelectedAbility] = useState<Ability | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -154,7 +165,7 @@ export const Abilities: React.FC<Props> = ({
   }, [isForging]);
 
   const resetAbilityForm = () => {
-    suggestSlot.cancel();
+    formRef.current=null;setFormError('');suggestSlot.cancel();
     setNewAbility({ name: '', description: '', mechanic: '', cost: '', inTraining: false, tags: [] });
     setCustomTagInput('');
   };
@@ -184,30 +195,51 @@ export const Abilities: React.FC<Props> = ({
     setCustomTagInput('');
   };
 
-  const handleSave = () => {
-    if (readonly||!newAbility.name.trim()) return;
-    const sanitizedTags = Array.from(new Set(newAbility.tags.map((t) => t.trim()).filter(Boolean)));
-    if (editingAbilityId && update) {
-      const existing = data.find(a => a.id === editingAbilityId);
-      update({
-        id: editingAbilityId,
-        ...newAbility,
-        name: newAbility.name.trim(),
-        tags: sanitizedTags,
-        selected: existing ? existing.selected : true
-      });
-      setEditingAbilityId(null);
-    } else {
-      add({
-        ...newAbility,
-        name: newAbility.name.trim(),
-        tags: sanitizedTags,
-        selected: true
-      });
-    }
-    resetAbilityForm();
-    setIsAddingOpen(false);
+  const saveDraft=()=>{
+    const form=formRef.current;if(!form)return;
+    const draft:AbilityFormDraft={id:form.id,base:form.base,fields:newAbility,customTag:customTagInput};
+    abilityDrafts.write(preferenceScope,editingAbilityId,draft);
+    setDraftStatus(abilityDrafts.status(preferenceScope,editingAbilityId));
   };
+  useLayoutEffect(()=>{
+    const form=formRef.current;if(!isAddingOpen||readonly||!form)return;
+    const json=JSON.stringify([newAbility,customTagInput]);
+    if(form.baseline!==json){saveDraft();form.baseline=json}
+  },[isAddingOpen,editingAbilityId,newAbility,customTagInput,readonly,preferenceScope]);
+
+  const openAbilityForm=(ability?:Ability,seed?:typeof newAbility)=>{
+    if(readonly)return;
+    suggestSlot.cancel();const id=ability?.id??null;
+    const live=id?currentAbility(data,id):null;
+    if(id&&!live)return;
+    const initial=live?{name:live.name,cost:live.cost||'',mechanic:live.mechanic||'',description:live.description||'',inTraining:checkIsTraining(live),tags:[...(live.tags||[])]}:emptyAbilityFields();
+    const draft=abilityDrafts.read(preferenceScope,id);
+    const fields=draft?.fields??seed??initial,customTag=draft?.customTag??'';
+    const base=draft?draft.base:live?abilityFingerprint(live):null;
+    formRef.current={id:draft?.id??live?.id??crypto.randomUUID(),base,baseline:JSON.stringify([initial,''])};
+    setEditingAbilityId(id);setNewAbility(fields);setCustomTagInput(customTag);setDraftStatus(abilityDrafts.status(preferenceScope,id));
+    setFormError(live&&base!==abilityFingerprint(live)?'A habilidade mudou desde o rascunho. Exporte ou descarte o rascunho antes de editar a versão atual.':'');
+    setIsAddingOpen(true);
+  };
+
+  const handleSave=()=>{
+    const form=formRef.current;if(readonly||!newAbility.name.trim()||pendingAbility||!form)return;
+    const sanitizedTags=Array.from(new Set(newAbility.tags.map(t=>t.trim()).filter(Boolean)));
+    const existing=editingAbilityId?currentAbility(data,editingAbilityId):null;
+    if(editingAbilityId&&(!update||!existing||!form.base||!canEditAbility(data,editingAbilityId,form.base))){setFormError('A habilidade mudou ou foi removida. Rascunho preservado.');return}
+    const item:Ability={...(existing??{}),...newAbility,id:form.id,name:newAbility.name.trim(),tags:sanitizedTags,selected:existing?existing.selected:true};
+    saveDraft();setPendingAbility({item,slot:editingAbilityId});
+    if(existing&&update)update(item,form.base!);
+    else{const {id,...payload}=item;add(payload,id)}
+  };
+  useEffect(()=>{
+    if(!pendingAbility)return;
+    const current=currentAbility(data,pendingAbility.item.id);
+    setPendingAbility(null);
+    if(!current||abilityFingerprint(current)!==abilityFingerprint(pendingAbility.item)){setFormError('Alteração não confirmada na ficha. Rascunho preservado.');return}
+    abilityDrafts.clear(preferenceScope,pendingAbility.slot);
+    setIsAddingOpen(false);setEditingAbilityId(null);resetAbilityForm();
+  },[pendingAbility,data,preferenceScope]);
 
   // Sugerir com IA: analisa os campos preenchidos e completa os faltantes diretamente nos inputs
   const handleSuggestFields = async () => {
@@ -240,21 +272,7 @@ export const Abilities: React.FC<Props> = ({
     finally{if(suggestSlot.isCurrent(controller))setIsSuggestingFields(false)}
   };
 
-  const handleStartEdit = (ability: Ability, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    if(readonly)return;
-    suggestSlot.cancel();setEditingAbilityId(ability.id);
-    setNewAbility({
-      name: ability.name,
-      cost: ability.cost || '',
-      mechanic: ability.mechanic || '',
-      description: ability.description || '',
-      inTraining: checkIsTraining(ability),
-      tags: Array.isArray(ability.tags) ? [...ability.tags] : []
-    });
-    setCustomTagInput('');
-    setIsAddingOpen(true);
-  };
+  const handleStartEdit=(ability:Ability,e?:React.MouseEvent)=>{e?.stopPropagation();openAbilityForm(ability)};
 
   // Build character context summary for the AI
   const getCharacterContextString = () => {
@@ -367,7 +385,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         mechanic: disp.mechanic,
         description: disp.description,
         tags: refiningAbility.tags?.length ? refiningAbility.tags : (forgedResult?.category ? [forgedResult.category] : [])
-      });
+      },abilityFingerprint(live));
       setSelectedAbility({
         ...refiningAbility,
         name: disp.name,
@@ -392,22 +410,12 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
   };
 
   // Copy forged ability to manual form for manual fine-tuning
-  const handleCopyToManualForm = () => {
+  const handleCopyToManualForm=()=>{
     if(readonly||isForging)return;
-    const disp = currentDisplayedAbility();
-    if (!disp) return;
-    setNewAbility({
-      name: disp.name,
-      cost: disp.cost,
-      mechanic: disp.mechanic,
-      description: disp.description,
-      inTraining: false,
-      tags: forgedResult?.category ? [forgedResult.category] : []
-    });
-    setCustomTagInput('');
-    setIsAddingOpen(true);
-    setIsAiForgeOpen(false);
-    setRefiningAbility(null);
+    const disp=currentDisplayedAbility();if(!disp)return;
+    if(abilityDrafts.read(preferenceScope,null)){setForgeError('Já existe um rascunho de criação. Abra a nova habilidade e exporte ou descarte o rascunho antes de copiar.');return}
+    openAbilityForm(undefined,{...disp,inTraining:false,tags:forgedResult?.category?[forgedResult.category]:[]});
+    setIsAiForgeOpen(false);setRefiningAbility(null);
   };
 
   // Filter abilities that should appear on the profile card (selected !== false)
@@ -462,9 +470,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
           <button
             type="button"
             onClick={() => {
-              setEditingAbilityId(null);
-              resetAbilityForm();
-              setIsAddingOpen(true);
+              openAbilityForm();
             }}
             className="px-3 py-1.5 rounded-xl bg-fuchsia-600/20 hover:bg-fuchsia-600/35 border border-fuchsia-500/40 text-fuchsia-200 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(232,121,249,0.15)] active:scale-95"
           >
@@ -962,9 +968,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
               <button
                 type="button"
                 onClick={() => {
-                  setEditingAbilityId(null);
-                  resetAbilityForm();
-                  setIsAddingOpen(true);
+                  openAbilityForm();
                 }}
                 className="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_14px_rgba(232,121,249,0.3)] active:scale-95"
               >
@@ -1205,6 +1209,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
               })()}
             </div>
             <div className="flex items-center gap-2 ml-auto">
+              <button type="button" onClick={()=>setDiscardOpen(true)} className="text-xs underline text-amber-300">Descartar rascunho</button>
               <button
                 type="button"
                 onClick={() => {
@@ -1218,7 +1223,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
               </button>
               <button
                 type="button"
-                disabled={!newAbility.name.trim()}
+                disabled={readonly||!newAbility.name.trim()||Boolean(pendingAbility)}
                 onClick={handleSave}
                 className="px-5 py-2 bg-fuchsia-600 hover:bg-fuchsia-500 disabled:opacity-40 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-[0_0_12px_rgba(232,121,249,0.3)]"
               >
@@ -1229,6 +1234,8 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         }
       >
         <div className="flex flex-col gap-3.5">
+          <FormDraftNotice status={draftStatus} onExport={()=>downloadFormDraft(abilityDrafts.versions(preferenceScope,editingAbilityId),'aurora-habilidade-rascunhos.json')}/>
+          {formError&&<p role="alert" className="text-rose-300">{formError}</p>}
           {suggestError&&<p role="alert" className="text-rose-300">{suggestError}</p>}
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider font-bold text-white/50">
@@ -1362,12 +1369,15 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         </div>
       </Modal>
 
+      <ConfirmModal isOpen={discardOpen} onClose={()=>setDiscardOpen(false)} onConfirm={()=>{abilityDrafts.clear(preferenceScope,editingAbilityId);setDiscardOpen(false);setIsAddingOpen(false);setEditingAbilityId(null);resetAbilityForm()}} title="Descartar rascunho de habilidade" message="Somente o rascunho local selecionado será descartado; a ficha não será modificada." confirmLabel="Descartar"/>
       <ConfirmModal
         isOpen={!!confirmDeleteAbility}
-        onClose={() => setConfirmDeleteAbility(null)}
+        onClose={() => {setConfirmDeleteAbility(null);setDeleteError('')}}
         onConfirm={() => {
-          if (!confirmDeleteAbility) return;
-          remove(confirmDeleteAbility.id);
+          if (!confirmDeleteAbility||readonly) return;
+          if(abilityDrafts.status(preferenceScope,confirmDeleteAbility.id).count){setDeleteError('Há rascunhos desta habilidade. Abra a edição e exporte ou descarte antes de excluir.');return}
+          if(!canEditAbility(data,confirmDeleteAbility.id,abilityFingerprint(confirmDeleteAbility))){setDeleteError('A habilidade mudou. Reabra a confirmação.');return}
+          remove(confirmDeleteAbility.id,abilityFingerprint(confirmDeleteAbility));
           if (selectedAbility?.id === confirmDeleteAbility.id) {
             setSelectedAbility(null);
           }
@@ -1375,7 +1385,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         }}
         title="Excluir Habilidade"
         itemName={confirmDeleteAbility?.name}
-        message="Tem certeza que deseja excluir definitivamente esta habilidade da ficha?"
+        message={<>{deleteError&&<p role="alert" className="text-rose-300">{deleteError}</p>}Tem certeza que deseja excluir definitivamente esta habilidade da ficha?</>}
         confirmLabel="Excluir"
       />
     </div>

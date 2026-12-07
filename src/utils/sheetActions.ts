@@ -1,3 +1,4 @@
+import {abilityFingerprint,currentAbility} from './abilityDraft';
 import type {CharacterData,Identity as IdentityType,Alignment as AlignmentType,Personality as PersonalityType,Attributes as AttributesType,Skills as SkillsType,Domains as DomainsType,Ability,Trait,Inventory,GmModifier,CharacterNote,BodyHealth} from '../types';
 import {initialCharacterData} from '../initialState';
 /** All interactive sheet edits are dispatched through the scoped mutation boundary. */
@@ -82,20 +83,17 @@ export function createSheetActions(apply:(updater:(prev:CharacterData)=>Characte
     apply((prev) => ({ ...prev, domains: { ...prev.domains, [field]: value } }));
   };
 
-  const addAbility = (ability: Omit<Ability, 'id'>) => {
-    const newAbility = { ...ability, id: Math.random().toString(36).substring(7) };
-    apply((prev) => ({ ...prev, abilities: [...prev.abilities, newAbility] }));
+  const addAbility = (ability: Omit<Ability, 'id'>,id=crypto.randomUUID()) => {
+    const newAbility = { ...ability, id };
+    apply(prev=>prev.abilities.some(a=>a.id===id)?prev:{...prev,abilities:[...prev.abilities,newAbility]});
   };
 
-  const updateAbility = (updatedAbility: Ability) => {
-    apply((prev) => ({
-      ...prev,
-      abilities: prev.abilities.map((a) => (a.id === updatedAbility.id ? updatedAbility : a))
-    }));
+  const updateAbility = (updatedAbility:Ability,expected?:string) => {
+    apply(prev=>{const current=currentAbility(prev.abilities,updatedAbility.id);return !current||(expected!==undefined&&abilityFingerprint(current)!==expected)?prev:{...prev,abilities:prev.abilities.map(a=>a.id===updatedAbility.id?updatedAbility:a)}});
   };
 
-  const removeAbility = (id: string) => {
-    apply((prev) => ({ ...prev, abilities: prev.abilities.filter((a) => a.id !== id) }));
+  const removeAbility = (id:string,expected?:string) => {
+    apply(prev=>{const current=currentAbility(prev.abilities,id);return !current||(expected!==undefined&&abilityFingerprint(current)!==expected)?prev:{...prev,abilities:prev.abilities.filter(a=>a.id!==id)}});
   };
 
   const toggleAbilitySelect = (id: string) => {
