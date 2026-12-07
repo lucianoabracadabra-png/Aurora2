@@ -1,3 +1,6 @@
+import {selectEquippedBySlot,summarizeInventoryLoad,selectStorageLocations,selectBagItems,type BagPreferences} from '../utils/inventorySelectors';
+import {calculateItemCreationPA} from '../utils/itemCreationPA';
+import {buildInventoryItem,commitInventoryItem,convertEditingItemCategory,normalizeEditedItem} from '../utils/inventoryItemDraft';
 import {useDialogFocus} from '../utils/useDialogFocus';
 import {DeferredDialog} from './ui/DeferredDialog';
 import {EquipmentPanel} from './inventory/EquipmentPanel';
@@ -204,7 +207,7 @@ export {
   ItemIcon,
 };
 
-type BagPreferences={category:'all'|'weapons'|'armors'|'projectiles'|'accessories'|'supplies'|'misc';query:string;mode:'grid'|'list';sort:'default'|'name'|'rarity'|'weight'};
+
 const bagPreferences=new Map<string,BagPreferences>();
 type Props = {
   preferenceScope?:string;
@@ -489,78 +492,10 @@ export const InventoryManager: React.FC<Props> = ({
   useEffect(()=>{setSelectedItem(prev=>prev?(allItems.find(it=>it.id===prev.id&&it.category===prev.category)??null):null)},[allItems]);
 
   // Mapa de itens atualmente equipados em cada Slot (suporta multi-slot)
-  const equippedBySlot = useMemo(() => {
-    const map = new Map<EquipmentSlot, AnyItem>();
-
-    const registerEquipped = (list: AnyItem[]) => {
-      list.filter(it => it.equipped && !it.stored).forEach(it => {
-        getItemSlots(it).forEach(slot => {
-          if (!map.has(slot)) map.set(slot, it);
-        });
-      });
-    };
-
-    registerEquipped(weapons);
-    registerEquipped(armors);
-    registerEquipped(projectiles);
-    registerEquipped(accessories);
-    registerEquipped(generalItems);
-
-    return map;
-  }, [weapons, armors, projectiles, accessories, generalItems]);
+  const equippedBySlot=useMemo(()=>selectEquippedBySlot(weapons,armors,projectiles,accessories,generalItems),[weapons,armors,projectiles,accessories,generalItems]);
 
   // Resumo de carga e defesas ativas
-  const { totalWeightG, equippedWeightG, storedWeightG, warehouseWeightG, activeDefense } = useMemo(() => {
-    let totalG = 0;
-    let equippedG = 0;
-    let warehouseG = 0;
-    let sumSlashing = 0;
-    let sumBludgeoning = 0;
-    let sumPiercing = 0;
-    let maxCoverage = 0;
-    let maxResistance = 0;
-    let equippedArmorCount = 0;
-
-    allItems.forEach(item => {
-      const qty = 'quantity' in item && typeof item.quantity === 'number' ? item.quantity : 1;
-      const weight = (item.weight || 0) * qty;
-
-      // Se o item estiver armazenado no Armazém, NÃO conta na carga do personagem!
-      if (item.stored) {
-        warehouseG += weight;
-        return;
-      }
-
-      totalG += weight;
-
-      if (item.equipped) {
-        equippedG += weight;
-        if (item.category === 'armor') {
-          equippedArmorCount++;
-          sumSlashing += Number(item.slashing) || 0;
-          sumBludgeoning += Number(item.bludgeoning) || 0;
-          sumPiercing += Number(item.piercing) || 0;
-          maxCoverage = Math.max(maxCoverage, Number(item.coverage) || 0);
-          maxResistance = Math.max(maxResistance, Number(item.resistance) || 0);
-        }
-      }
-    });
-
-    return {
-      totalWeightG: totalG,
-      equippedWeightG: equippedG,
-      storedWeightG: Math.max(0, totalG - equippedG),
-      warehouseWeightG: warehouseG,
-      activeDefense: {
-        count: equippedArmorCount,
-        sumSlashing,
-        sumBludgeoning,
-        sumPiercing,
-        maxCoverage,
-        maxResistance
-      }
-    };
-  }, [allItems]);
+  const {totalWeightG,equippedWeightG,storedWeightG,warehouseWeightG,activeDefense}=useMemo(()=>summarizeInventoryLoad(allItems),[allItems]);
 
   // Itens guardados no Armazém / Depósito (isentos do peso da carga)
   const warehouseItems = useMemo(() => {
@@ -568,22 +503,7 @@ export const InventoryManager: React.FC<Props> = ({
   }, [allItems]);
 
   // Locais conhecidos onde há itens guardados ou salvos
-  const availableLocations = useMemo(() => {
-    const locSet = new Set<string>();
-    warehouseItems.forEach(item => {
-      const loc = (item.storageLocation || item.location || '').trim();
-      if (loc && loc.toLowerCase() !== 'mochila' && loc.toLowerCase() !== 'equipado') {
-        locSet.add(loc);
-      }
-    });
-    savedStorageLocations.forEach(loc => {
-      const trimmed = loc.trim();
-      if (trimmed && trimmed.toLowerCase() !== 'mochila' && trimmed.toLowerCase() !== 'equipado') {
-        locSet.add(trimmed);
-      }
-    });
-    return Array.from(locSet);
-  }, [warehouseItems, savedStorageLocations]);
+  const availableLocations=useMemo(()=>selectStorageLocations(warehouseItems,savedStorageLocations),[warehouseItems,savedStorageLocations]);
 
   const formatWeight = (g: number) => {
     if (g >= 1000) {
@@ -593,49 +513,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   // Filtragem e Ordenação da Mochila WoW (apenas itens NÃO armazenados no Armazém)
-  const bagItems = useMemo(() => {
-    let list = allItems.filter(item => {
-      // Itens no armazém não ficam na mochila ativa
-      if (item.stored) return false;
-
-      if (activeCategoryFilter === 'weapons' && item.category !== 'weapon') return false;
-      if (activeCategoryFilter === 'armors' && item.category !== 'armor') return false;
-      if (activeCategoryFilter === 'projectiles' && item.category !== 'projectile') return false;
-      if (activeCategoryFilter === 'accessories' && item.category !== 'accessory') return false;
-      if (activeCategoryFilter === 'supplies') {
-        if (item.category !== 'general') return false;
-        const isMiscType = item.itemType === 'misc' || item.itemType === 'tool' || item.itemType === 'valuable';
-        if (isMiscType) return false;
-      }
-      if (activeCategoryFilter === 'misc') {
-        if (item.category !== 'general') return false;
-        const isMiscType = item.itemType === 'misc' || item.itemType === 'tool' || item.itemType === 'valuable';
-        if (!isMiscType) return false;
-      }
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchName = item.name.toLowerCase().includes(q);
-        const matchLoc = (item.location || '').toLowerCase().includes(q);
-        const matchDesc = 'description' in item && typeof item.description === 'string' && item.description.toLowerCase().includes(q);
-        const matchExtras = 'extras' in item && typeof item.extras === 'string' && item.extras.toLowerCase().includes(q);
-        return matchName || matchLoc || matchDesc || matchExtras;
-      }
-
-      return true;
-    });
-
-    if (sortOption === 'name') {
-      list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    } else if (sortOption === 'weight') {
-      list = [...list].sort((a, b) => (b.weight || 0) - (a.weight || 0));
-    } else if (sortOption === 'rarity') {
-      const rarityRank = (it: AnyItem) => getItemRarity(it).stars;
-      list = [...list].sort((a, b) => rarityRank(b) - rarityRank(a));
-    }
-
-    return list;
-  }, [allItems, activeCategoryFilter, searchQuery, sortOption]);
+  const bagItems=useMemo(()=>selectBagItems(allItems,activeCategoryFilter,searchQuery,sortOption),[allItems,activeCategoryFilter,searchQuery,sortOption]);
 
   // Ações de Armazenamento / Depósito
   const sendItemToStorage = (item: AnyItem, targetLocation: string = 'Carroça') => {
@@ -944,107 +822,7 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   // Base 3★ (0 PA) da categoria selecionada e cálculo ao vivo de PA
-  const paCalcState = useMemo(() => {
-    const currentCat = EQUIPMENT_CATEGORIES.find(c => c.key === selectedEquipCategoryKey) || EQUIPMENT_CATEGORIES[0];
-    const zeroPreset = currentCat.presetTemplates.find(p => (p.stars ?? 3) === 3) || currentCat.presetTemplates[0];
-    const kind = currentCat.kind;
-
-    const baseWeapon: WeaponStatsDraft = {
-      thrustDmg: zeroPreset?.thrustDmg || '1d4',
-      thrustAP: zeroPreset?.thrustAP ?? 5,
-      thrustPre: zeroPreset?.thrustPre ?? 1,
-      swingDmg: zeroPreset?.swingDmg || '1d6',
-      swingAP: zeroPreset?.swingAP ?? 6,
-      swingPre: zeroPreset?.swingPre ?? 0,
-      reach: zeroPreset?.reach || '2',
-      resistance: zeroPreset?.resistance ?? 10,
-      durability: zeroPreset?.durability ?? 10,
-    };
-
-    const currentWeapon: WeaponStatsDraft = {
-      thrustDmg: weaponThrustDmg,
-      thrustAP: Number(weaponThrustAP) || 1,
-      thrustPre: Number(weaponThrustPre) || 0,
-      swingDmg: weaponSwingDmg,
-      swingAP: Number(weaponSwingAP) || 1,
-      swingPre: Number(weaponSwingPre) || 0,
-      reach: weaponReach,
-      resistance: Number(weaponResistance) || 0,
-      durability: Number(weaponDurability) || 0,
-    };
-
-    const baseArmor: ArmorStatsDraft = {
-      slashing: zeroPreset?.slashing ?? 3,
-      bludgeoning: zeroPreset?.bludgeoning ?? 3,
-      piercing: zeroPreset?.piercing ?? 4,
-      coverage: zeroPreset?.coverage ?? 2,
-      resistance: zeroPreset?.resistance ?? 10,
-      durability: zeroPreset?.durability ?? 8,
-    };
-
-    const currentArmor: ArmorStatsDraft = {
-      slashing: Number(armorSlashing) || 5,
-      bludgeoning: Number(armorBludgeoning) || 5,
-      piercing: Number(armorPiercing) || 5,
-      coverage: Number(armorCoverage) || 0,
-      resistance: Number(armorResistance) || 0,
-      durability: Number(armorDurability) || 0,
-    };
-
-    const breakdown = kind === 'weapon'
-      ? computeWeaponBuildPA(currentWeapon, baseWeapon, newItemStars)
-      : kind === 'armor'
-        ? computeArmorBuildPA(currentArmor, baseArmor, newItemStars)
-        : {
-            positivePA: Math.max(0, accessoryManualPa),
-            creditPA: Math.min(0, accessoryManualPa),
-            netPA: accessoryManualPa,
-            overDrawbackLimit: false,
-            maxAllowedCredit: getMaxDrawbackPAReturn(newItemStars),
-          };
-
-    const magicCost = ignoreMagicInPA ? 0 : (Number(magicPaReserve) || 0);
-    const totalNetPA = breakdown.netPA + magicCost;
-    const targetPA = Number(newItemPaSpent) || 0;
-    const diffFromTarget = totalNetPA - targetPA;
-
-    return {
-      kind,
-      baseWeapon,
-      baseArmor,
-      currentWeapon,
-      currentArmor,
-      breakdown,
-      magicCost,
-      totalNetPA,
-      targetPA,
-      diffFromTarget,
-      resolvedQuality: resolveItemRarityByPA(totalNetPA),
-    };
-  }, [
-    selectedEquipCategoryKey,
-    weaponThrustDmg,
-    weaponThrustAP,
-    weaponThrustPre,
-    weaponSwingDmg,
-    weaponSwingAP,
-    weaponSwingPre,
-    weaponReach,
-    weaponResistance,
-    weaponDurability,
-    armorSlashing,
-    armorBludgeoning,
-    armorPiercing,
-    armorCoverage,
-    armorResistance,
-    armorDurability,
-    newItemStars,
-    accessoryManualPa,
-    ignoreMagicInPA,
-    magicPaReserve,
-    newItemPaSpent,
-  ]);
-
+  const paCalcState=useMemo(()=>calculateItemCreationPA({selectedEquipCategoryKey,weaponThrustDmg,weaponThrustAP,weaponThrustPre,weaponSwingDmg,weaponSwingAP,weaponSwingPre,weaponReach,weaponResistance,weaponDurability,armorSlashing,armorBludgeoning,armorPiercing,armorCoverage,armorResistance,armorDurability,newItemStars,accessoryManualPa,ignoreMagicInPA,magicPaReserve,newItemPaSpent}),[selectedEquipCategoryKey,weaponThrustDmg,weaponThrustAP,weaponThrustPre,weaponSwingDmg,weaponSwingAP,weaponSwingPre,weaponReach,weaponResistance,weaponDurability,armorSlashing,armorBludgeoning,armorPiercing,armorCoverage,armorResistance,armorDurability,newItemStars,accessoryManualPa,ignoreMagicInPA,magicPaReserve,newItemPaSpent]);
   const handleRandomizeProperties = () => {
     const targetForPhysicalStats =
       (Number(newItemPaSpent) || 0) - (ignoreMagicInPA ? 0 : (Number(magicPaReserve) || 0));
@@ -1152,216 +930,9 @@ export const InventoryManager: React.FC<Props> = ({
     if (!newItemName.trim()) return;
 
     const id = `${newCategory[0]}_${Math.random().toString(36).substring(7)}`;
-    const isStored = newItemDestination === 'stored';
-    const isEquipped = !isStored && newItemDestination === 'equipped';
-    const finalStorageLoc = isStored ? (newItemStorageLocation.trim() || 'Carroça') : undefined;
-    const magicalEffectVal = newItemMagicalEffect.trim() || undefined;
-    let finalSlots = newItemSlots.length > 0 ? Array.from(new Set(newItemSlots)) : [newItemSlot];
-    if (isEquipped && finalSlots.length === 1 && finalSlots[0].startsWith('etc_')) {
-      const etcOrder: EquipmentSlot[] = ['etc_1', 'etc_2', 'etc_3', 'etc_4'];
-      const freeEtc = etcOrder.find(s => !equippedBySlot.has(s));
-      if (freeEtc) finalSlots = [freeEtc];
-    }
-    const primarySlot = finalSlots[0];
-
-    if (isStored && finalStorageLoc) {
-      addStorageLocation(finalStorageLoc);
-    }
-
-    const unequipSlot = (list: any[]) => {
-      if (!isEquipped) return list;
-      return list.map(it => {
-        if (it.equipped && getItemSlots(it).some(s => finalSlots.includes(s))) {
-          return { ...it, equipped: false, location: 'Mochila' };
-        }
-        return it;
-      });
-    };
-
-    const resolvedStars = Math.max(1, Math.min(9, newItemStars || 3));
-    const resolvedImageUrl = sanitizeAvatarUrl(newItemImageUrl || '') || undefined;
-    const cleanedCustomValues = sanitizeCustomValues(newItemCustomValues);
-    const customValuesProp = cleanedCustomValues.length > 0 ? cleanedCustomValues : undefined;
-
-    if (newCategory === 'weapon') {
-      const w: WeaponItem = {
-        id,
-        name: cleanItemTitle(newItemName.trim()),
-        category: 'weapon',
-        equipped: isEquipped,
-        stored: isStored,
-        storageLocation: finalStorageLoc,
-        slot: primarySlot,
-        slots: finalSlots,
-        thrust: {
-          damage: weaponThrustDmg.trim() || '1d8',
-          type: weaponThrustType,
-          ap: Number(weaponThrustAP) || 1,
-          precision: Number(weaponThrustPre) || 0
-        },
-        swing: {
-          damage: weaponSwingDmg.trim() || '1d6',
-          type: weaponSwingType,
-          ap: Number(weaponSwingAP) || 1,
-          precision: Number(weaponSwingPre) || 0
-        },
-        size: newItemSize,
-        weight: Number(newItemWeight) || 0,
-        mechanicalWeight: newItemMechanicalWeight,
-        reach: weaponReach.trim() || '1',
-        resistance: Number(weaponResistance) || 10,
-        durabilityMax: Number(weaponDurability) || 10,
-        durabilityCurrent: Number(weaponDurability) || 10,
-        location: isStored ? finalStorageLoc! : (isEquipped ? 'Em Mãos' : 'Mochila'),
-        magicalEffect: magicalEffectVal,
-        extras: newItemExtras.trim() || undefined,
-        description: newItemDesc.trim() || undefined,
-        stars: resolvedStars,
-        rarity: ITEM_RARITIES[resolvedStars].name,
-        imageUrl: resolvedImageUrl,
-        customValues: customValuesProp,
-      };
-      onUpdateInventory(prev => ({
-        ...prev,
-        weapons: [...unequipSlot(prev.weapons || []), w],
-        armors: unequipSlot(prev.armors || []),
-        projectiles: unequipSlot(prev.projectiles || []),
-        accessories: unequipSlot(prev.accessories || []),
-        generalItems: unequipSlot(prev.generalItems || [])
-      }));
-    } else if (newCategory === 'armor') {
-      const a: ArmorItem = {
-        id,
-        name: cleanItemTitle(newItemName.trim()),
-        category: 'armor',
-        equipped: isEquipped,
-        stored: isStored,
-        storageLocation: finalStorageLoc,
-        slot: primarySlot,
-        slots: finalSlots,
-        slashing: Number(armorSlashing) || 0,
-        bludgeoning: Number(armorBludgeoning) || 0,
-        piercing: Number(armorPiercing) || 0,
-        coverage: Number(armorCoverage) || 0,
-        resistance: Number(armorResistance) || 0,
-        durabilityMax: Number(armorDurability) || 8,
-        durabilityCurrent: Number(armorDurability) || 8,
-        size: newItemSize,
-        weight: Number(newItemWeight) || 0,
-        mechanicalWeight: newItemMechanicalWeight,
-        location: isStored ? finalStorageLoc! : (isEquipped ? 'Equipado' : 'Mochila'),
-        magicalEffect: magicalEffectVal,
-        extras: newItemExtras.trim() || undefined,
-        description: newItemDesc.trim() || undefined,
-        stars: resolvedStars,
-        rarity: ITEM_RARITIES[resolvedStars].name,
-        imageUrl: resolvedImageUrl,
-        customValues: customValuesProp,
-      };
-      onUpdateInventory(prev => ({
-        ...prev,
-        weapons: unequipSlot(prev.weapons || []),
-        armors: [...unequipSlot(prev.armors || []), a],
-        projectiles: unequipSlot(prev.projectiles || []),
-        accessories: unequipSlot(prev.accessories || []),
-        generalItems: unequipSlot(prev.generalItems || [])
-      }));
-    } else if (newCategory === 'projectile') {
-      const p: ProjectileItem = {
-        id,
-        name: cleanItemTitle(newItemName.trim()),
-        category: 'projectile',
-        equipped: isEquipped,
-        stored: isStored,
-        storageLocation: finalStorageLoc,
-        slot: primarySlot,
-        slots: finalSlots,
-        damage: projDmg.trim() || '1d8',
-        type: projType,
-        ap: Number(projAP) || 0,
-        precision: Number(projPre) || 0,
-        quantity: Math.max(1, Number(newItemQuantity) || 1),
-        size: newItemSize,
-        weight: Number(newItemWeight) || 0,
-        mechanicalWeight: newItemMechanicalWeight,
-        location: isStored ? finalStorageLoc! : (isEquipped ? 'Coldre' : 'Mochila'),
-        magicalEffect: magicalEffectVal,
-        extras: newItemExtras.trim() || undefined,
-        description: newItemDesc.trim() || undefined,
-        stars: resolvedStars,
-        rarity: ITEM_RARITIES[resolvedStars].name,
-        imageUrl: resolvedImageUrl,
-        customValues: customValuesProp,
-      };
-      onUpdateInventory(prev => ({
-        ...prev,
-        weapons: unequipSlot(prev.weapons || []),
-        armors: unequipSlot(prev.armors || []),
-        projectiles: [...unequipSlot(prev.projectiles || []), p],
-        accessories: unequipSlot(prev.accessories || []),
-        generalItems: unequipSlot(prev.generalItems || [])
-      }));
-    } else if (newCategory === 'accessory') {
-      const acc: AccessoryItem = {
-        id,
-        name: cleanItemTitle(newItemName.trim()),
-        category: 'accessory',
-        equipped: isEquipped,
-        stored: isStored,
-        storageLocation: finalStorageLoc,
-        slot: primarySlot,
-        slots: finalSlots,
-        effect: newItemExtras.trim() || undefined,
-        magicalEffect: magicalEffectVal,
-        description: newItemDesc.trim() || undefined,
-        size: newItemSize,
-        weight: Number(newItemWeight) || 0,
-        mechanicalWeight: newItemMechanicalWeight,
-        location: isStored ? finalStorageLoc! : (isEquipped ? 'No Corpo' : 'Mochila'),
-        stars: resolvedStars,
-        rarity: ITEM_RARITIES[resolvedStars].name,
-        imageUrl: resolvedImageUrl,
-        customValues: customValuesProp,
-      };
-      onUpdateInventory(prev => ({
-        ...prev,
-        weapons: unequipSlot(prev.weapons || []),
-        armors: unequipSlot(prev.armors || []),
-        projectiles: unequipSlot(prev.projectiles || []),
-        accessories: [...unequipSlot(prev.accessories || []), acc],
-        generalItems: unequipSlot(prev.generalItems || [])
-      }));
-    } else {
-      const gen: GeneralItem = {
-        id,
-        name: cleanItemTitle(newItemName.trim()),
-        category: 'general',
-        itemType: newGeneralItemType || 'misc',
-        quantity: Math.max(1, Number(newItemQuantity) || 1),
-        weight: Number(newItemWeight) || 0,
-        mechanicalWeight: newItemMechanicalWeight,
-        equipped: isEquipped,
-        stored: isStored,
-        storageLocation: finalStorageLoc,
-        slot: primarySlot,
-        slots: finalSlots,
-        location: isStored ? finalStorageLoc! : (isEquipped ? 'Equipado (Misc)' : 'Mochila'),
-        magicalEffect: magicalEffectVal,
-        description: newItemDesc.trim() || newItemExtras.trim() || undefined,
-        stars: resolvedStars,
-        rarity: ITEM_RARITIES[resolvedStars].name,
-        imageUrl: resolvedImageUrl,
-        customValues: customValuesProp,
-      };
-      onUpdateInventory(prev => ({
-        ...prev,
-        weapons: unequipSlot(prev.weapons || []),
-        armors: unequipSlot(prev.armors || []),
-        projectiles: unequipSlot(prev.projectiles || []),
-        accessories: unequipSlot(prev.accessories || []),
-        generalItems: [...unequipSlot(prev.generalItems || []), gen]
-      }));
-    }
+    const item=buildInventoryItem({newCategory,newGeneralItemType,newItemName,newItemSlot,newItemSlots,newItemWeight,newItemMechanicalWeight,newItemSize,newItemDestination,newItemStorageLocation,newItemQuantity,newItemExtras,newItemMagicalEffect,newItemDesc,newItemImageUrl,newItemStars,newItemCustomValues,weaponThrustDmg,weaponThrustType,weaponThrustAP,weaponThrustPre,weaponSwingDmg,weaponSwingType,weaponSwingAP,weaponSwingPre,weaponReach,weaponResistance,weaponDurability,armorSlashing,armorBludgeoning,armorPiercing,armorCoverage,armorResistance,armorDurability,projDmg,projType,projAP,projPre},id,equippedBySlot);
+    if(item.stored&&item.storageLocation)addStorageLocation(item.storageLocation);
+    onUpdateInventory(prev=>commitInventoryItem(prev,item,false));
 
     setNewItemName('');
     setNewItemExtras('');
@@ -1382,160 +953,15 @@ export const InventoryManager: React.FC<Props> = ({
   // ---------------------------------------------------------------------------
   // EDITAR ITEM EXISTENTE (SUPORTA TROCA DE CATEGORIA E MULTI-SLOT)
   // ---------------------------------------------------------------------------
-  const convertEditingItemCategory = (item: AnyItem, nextCat: AnyItem['category']): AnyItem => {
-    if (item.category === nextCat) return item;
-    const suggestedSlots = getSuggestedSlotsForCategory(nextCat);
-    const currentSlots = getItemSlots(item);
-    const validCurrent = currentSlots.filter(s =>
-      suggestedSlots.includes(s) || (s.startsWith('etc_') && suggestedSlots.includes('etc_1'))
-    );
-    const nextPrimarySlot = validCurrent[0] || suggestedSlots[0];
-    const nextSlots = validCurrent.length > 0 ? validCurrent : [nextPrimarySlot];
 
-    const base = {
-      id: item.id,
-      name: item.name,
-      equipped: item.stored ? false : item.equipped,
-      slot: nextPrimarySlot,
-      slots: nextSlots,
-      size: 'size' in item && item.size ? item.size : 'm',
-      weight: item.weight || 0,
-      mechanicalWeight: item.mechanicalWeight,
-      location: item.location || 'Mochila',
-      stored: item.stored,
-      storageLocation: item.storageLocation,
-      magicalEffect: item.magicalEffect,
-      description: item.description,
-      stars: item.stars,
-      rarity: item.rarity,
-      imageUrl: item.imageUrl,
-      customValues: getItemCustomValues(item).length > 0 ? getItemCustomValues(item) : undefined,
-    };
-    const existingExtras = ('extras' in item ? item.extras : 'effect' in item ? item.effect : '') || '';
-
-    if (nextCat === 'weapon') {
-      return {
-        ...base,
-        category: 'weapon',
-        thrust: { damage: '1d4', type: 'per', ap: 5, precision: 1 },
-        swing: { damage: '1d6', type: 'cor', ap: 6, precision: 0 },
-        reach: '2',
-        resistance: 10,
-        durabilityMax: 10,
-        durabilityCurrent: 10,
-        extras: existingExtras,
-      };
-    }
-    if (nextCat === 'armor') {
-      return {
-        ...base,
-        category: 'armor',
-        slashing: 3,
-        bludgeoning: 3,
-        piercing: 4,
-        coverage: 2,
-        resistance: 10,
-        durabilityMax: 8,
-        durabilityCurrent: 8,
-        extras: existingExtras,
-      };
-    }
-    if (nextCat === 'projectile') {
-      return {
-        ...base,
-        category: 'projectile',
-        damage: '1d6',
-        type: 'per',
-        ap: 5,
-        precision: 1,
-        quantity: 'quantity' in item && typeof item.quantity === 'number' ? item.quantity : 20,
-        extras: existingExtras,
-      };
-    }
-    if (nextCat === 'accessory') {
-      return {
-        ...base,
-        category: 'accessory',
-        effect: existingExtras || undefined,
-      };
-    }
-    return {
-      ...base,
-      category: 'general',
-      itemType: 'misc',
-      quantity: 'quantity' in item && typeof item.quantity === 'number' ? item.quantity : 1,
-      description: base.description || existingExtras || undefined,
-    };
-  };
 
   const handleSaveEditedItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
 
-    const finalStored = Boolean(editingItem.stored);
-    const finalEquipped = finalStored ? false : Boolean(editingItem.equipped);
-    const finalStorageLoc = finalStored ? (editingItem.storageLocation?.trim() || 'Carroça') : undefined;
-    if (finalStored && finalStorageLoc) {
-      addStorageLocation(finalStorageLoc);
-    }
-
-    let targetSlots = getItemSlots(editingItem);
-    if (finalEquipped && targetSlots.length === 1 && targetSlots[0].startsWith('etc_')) {
-      const etcOrder: EquipmentSlot[] = ['etc_1', 'etc_2', 'etc_3', 'etc_4'];
-      const currentOwner = equippedBySlot.get(targetSlots[0]);
-      if (currentOwner && currentOwner.id !== editingItem.id) {
-        const freeEtc = etcOrder.find(s => !equippedBySlot.has(s));
-        if (freeEtc) targetSlots = [freeEtc];
-      }
-    }
-
-    const cleanedEditCustomValues = sanitizeCustomValues(getItemCustomValues(editingItem));
-
-    const normalizedItem: AnyItem = {
-      ...editingItem,
-      name: cleanItemTitle(editingItem.name.trim()) || editingItem.name,
-      equipped: finalEquipped,
-      stored: finalStored,
-      storageLocation: finalStorageLoc,
-      location: finalStored ? finalStorageLoc! : (finalEquipped ? 'Equipado' : 'Mochila'),
-      slot: targetSlots[0],
-      slots: targetSlots,
-      imageUrl: editingItem.imageUrl ? sanitizeAvatarUrl(editingItem.imageUrl) || undefined : undefined,
-      customValues: cleanedEditCustomValues.length > 0 ? cleanedEditCustomValues : undefined,
-    };
-
-    onUpdateInventory(prev => {
-      const cleanAndUnequip = (list: any[]) =>
-        list
-          .filter(it => it.id !== normalizedItem.id)
-          .map(it => {
-            if (normalizedItem.equipped && it.equipped && getItemSlots(it).some(s => targetSlots.includes(s))) {
-              return { ...it, equipped: false, location: 'Mochila' };
-            }
-            return it;
-          });
-
-      const weapons = cleanAndUnequip(prev.weapons || []);
-      const armors = cleanAndUnequip(prev.armors || []);
-      const projectiles = cleanAndUnequip(prev.projectiles || []);
-      const accessories = cleanAndUnequip(prev.accessories || []);
-      const generalItems = cleanAndUnequip(prev.generalItems || []);
-
-      if (normalizedItem.category === 'weapon') weapons.push(normalizedItem);
-      else if (normalizedItem.category === 'armor') armors.push(normalizedItem);
-      else if (normalizedItem.category === 'projectile') projectiles.push(normalizedItem);
-      else if (normalizedItem.category === 'accessory') accessories.push(normalizedItem);
-      else generalItems.push(normalizedItem);
-
-      return {
-        ...prev,
-        weapons,
-        armors,
-        projectiles,
-        accessories,
-        generalItems,
-      };
-    });
+    const normalizedItem=normalizeEditedItem(editingItem,equippedBySlot);
+    if(normalizedItem.stored&&normalizedItem.storageLocation)addStorageLocation(normalizedItem.storageLocation);
+    onUpdateInventory(prev=>commitInventoryItem(prev,normalizedItem,true));
 
     if (selectedItem?.id === normalizedItem.id) {
       setSelectedItem(normalizedItem);
