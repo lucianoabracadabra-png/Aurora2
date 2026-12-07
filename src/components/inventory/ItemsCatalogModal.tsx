@@ -1,3 +1,6 @@
+import {searchCatalogRows,catalogPage} from '../../utils/catalogSearch';
+import {CatalogRecordList} from './CatalogRecordList';
+import {FeedbackState} from '../ui/FeedbackState';
 import React, { useMemo, useRef, useState } from 'react';
 import { Search, Table2, X } from 'lucide-react';
 import { Modal } from '../ui/Modal';
@@ -29,6 +32,8 @@ export const ItemsCatalogModal: React.FC<ItemsCatalogModalProps> = ({
 }) => {
   const [activeSheetId, setActiveSheetId] = useState<string>(EXCEL_SHEETS[0]?.id || 'cac_resumo');
   const [searchQuery, setSearchQuery] = useState('');
+  const [view,setView]=useState<'records'|'table'>(()=>typeof matchMedia==='function'&&matchMedia('(max-width: 639px)').matches?'records':'table');
+  const [requestedPage,setRequestedPage]=useState(0);
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
   const activeSheet = useMemo(
@@ -41,18 +46,14 @@ export const ItemsCatalogModal: React.FC<ItemsCatalogModalProps> = ({
     [activeSheet, readonly]
   );
 
-  const filteredRows = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return activeSheet.rows;
-    const terms = q.split(/\s+/).filter(Boolean);
-    return activeSheet.rows.filter((row) => {
-      const joined = row.cells.join(' ').toLowerCase();
-      return terms.every((t) => joined.includes(t));
-    });
-  }, [activeSheet, searchQuery]);
+  const matches=useMemo(()=>searchCatalogRows(activeSheet.rows,searchQuery),[activeSheet,searchQuery]);
+  const pagination=catalogPage(matches,requestedPage);
+  const filteredRows=pagination.rows;
+  const resetScroll=()=>{if(tableContainerRef.current){tableContainerRef.current.scrollTop=0;tableContainerRef.current.scrollLeft=0}};
+  const movePage=(page:number)=>{setRequestedPage(page);resetScroll()};
 
   const handleSelectSheet = (sheetId: string) => {
-    setActiveSheetId(sheetId);
+    setActiveSheetId(sheetId);setRequestedPage(0);
     if (tableContainerRef.current) {
       tableContainerRef.current.scrollTop = 0;
       tableContainerRef.current.scrollLeft = 0;
@@ -80,7 +81,7 @@ export const ItemsCatalogModal: React.FC<ItemsCatalogModalProps> = ({
               <button
                 key={sheet.id}
                 type="button"
-                onClick={() => handleSelectSheet(sheet.id)}
+                aria-pressed={isActive} onClick={() => handleSelectSheet(sheet.id)}
                 className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-amber-500/25 border-amber-400/70 text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.2)]'
@@ -110,14 +111,14 @@ export const ItemsCatalogModal: React.FC<ItemsCatalogModalProps> = ({
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Pesquisar no catálogo" onChange={(e) => {setSearchQuery(e.target.value);setRequestedPage(0);resetScroll()}}
               placeholder={`Filtrar em ${activeSheet.label}...`}
               className="w-full min-h-[34px] bg-black/60 border border-white/15 rounded-xl pl-8 pr-8 py-1.5 text-xs text-slate-200 placeholder:text-white/35 focus:outline-none focus:border-amber-400/60"
             />
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => {setSearchQuery('');setRequestedPage(0);resetScroll()}}
                 className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-white/45 hover:text-white cursor-pointer"
                 title="Limpar filtro"
               >
@@ -127,10 +128,12 @@ export const ItemsCatalogModal: React.FC<ItemsCatalogModalProps> = ({
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-2 items-center justify-between"><span role="status" className="text-xs text-white/60">{pagination.total} registros · página {pagination.page+1}/{pagination.pages}</span><div role="group" aria-label="Visualização do catálogo" className="flex gap-1">{(['records','table'] as const).map(mode=><button key={mode} type="button" aria-pressed={view===mode} onClick={()=>{setView(mode);resetScroll()}} className={'min-h-[44px] px-3 rounded-lg border '+(view===mode?'border-amber-400/50 text-amber-200 bg-amber-500/15':'border-white/10 text-white/60')}>{mode==='records'?'Registros':'Tabela'}</button>)}</div></div>
+        {pagination.total===0?<FeedbackState kind="empty" title="Nenhum registro encontrado" onRetry={()=>{setSearchQuery('');setRequestedPage(0)}} retryLabel="Limpar busca"/>:view==='records'?<CatalogRecordList sheet={activeSheet} rows={filteredRows} readonly={readonly} onUse={onUseCatalogEntry}/>:<>
         {/* Grade estilo Excel / Database alinhada */}
         <div
           ref={tableContainerRef}
-          className="border border-white/15 rounded-xl bg-[#070510] max-h-[56vh] overflow-auto custom-scrollbar shadow-inner"
+          className="border border-white/15 rounded-xl bg-[#070510] max-h-[56dvh] overflow-auto custom-scrollbar shadow-inner"
         >
           <table className="w-full border-collapse text-left">
             <thead className="sticky top-0 z-20 bg-[#141026] shadow-[0_1px_0_rgba(245,158,11,0.28)]">
@@ -241,7 +244,8 @@ export const ItemsCatalogModal: React.FC<ItemsCatalogModalProps> = ({
               )}
             </tbody>
           </table>
-        </div>
+        </div></>}
+        {pagination.pages>1&&<nav aria-label="Paginação do catálogo" className="flex items-center justify-between gap-2"><button type="button" disabled={pagination.page===0} onClick={()=>movePage(pagination.page-1)} className="min-h-[44px] px-3 rounded-lg border border-white/15 disabled:opacity-30">Anterior</button><span>{pagination.page+1} / {pagination.pages}</span><button type="button" disabled={pagination.page===pagination.pages-1} onClick={()=>movePage(pagination.page+1)} className="min-h-[44px] px-3 rounded-lg border border-white/15 disabled:opacity-30">Próxima</button></nav>}
       </div>
     </Modal>
   );

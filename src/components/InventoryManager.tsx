@@ -1,3 +1,4 @@
+import {DeferredDialog} from './ui/DeferredDialog';
 import {EquipmentPanel} from './inventory/EquipmentPanel';
 import {CurrencyPanel} from './inventory/CurrencyPanel';
 import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement} from '../utils/inventoryOperations';
@@ -5240,7 +5241,7 @@ export const InventoryManager: React.FC<Props> = ({
         </div>
       </Modal>
 
-      {showItemsCatalog&&<Suspense fallback={<Modal isOpen onClose={()=>setShowItemsCatalog(false)} title="Catálogo de itens" theme="amber"><FeedbackState kind="loading" title="Carregando catálogo" skeleton/></Modal>}>      <ItemsCatalogModal
+      <DeferredDialog open={showItemsCatalog} onClose={()=>setShowItemsCatalog(false)} title="Catálogo de Itens" theme="amber"><ItemsCatalogModal
         isOpen={showItemsCatalog}
         onClose={() => setShowItemsCatalog(false)}
         readonly={readonly}
@@ -5254,7 +5255,7 @@ export const InventoryManager: React.FC<Props> = ({
           setShowItemsCatalog(false);
           setIsAddModalOpen(true);
         }}
-      /></Suspense>}
+      /></DeferredDialog>
 
       <ConfirmModal
         isOpen={Boolean(confirmDialog)}

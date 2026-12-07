@@ -1,3 +1,4 @@
+import {DeferredDialog} from './components/ui/DeferredDialog';
 import {useLegacySession} from './hooks/useLegacySession';
 import {canEditSheet,readLocal,writeLocal} from './services/sessionPolicy';
 import {SnapshotReview} from './components/ui/SnapshotReview';
@@ -55,8 +56,8 @@ import { HealthTracker } from './components/HealthTracker';
 import { DiceRollerModal, DiceRollRequest } from './components/DiceRollerModal';
 import { InventoryManager } from './components/InventoryManager';
 import { GalaxyAuroraBackground } from './components/GalaxyAuroraBackground';
-import { UserGuideModal } from './components/UserGuideModal';
-import { FocusExpModal } from './components/FocusExpModal';
+const UserGuideModal=lazy(()=>import('./components/UserGuideModal').then(m=>({default:m.UserGuideModal})));
+const FocusExpModal=lazy(()=>import('./components/FocusExpModal').then(m=>({default:m.FocusExpModal})));
 import { Spiritus } from './components/Spiritus';
 import { AttributeInput } from './components/AttributeInput';
 import { CustomSkillsSection } from './components/CustomSkillsSection';
@@ -65,13 +66,13 @@ import { GmRosterBar } from './components/GmRosterBar';
 
 import { AuthModal } from './components/AuthModal';
 import { DeleteCharacterModal } from './components/DeleteCharacterModal';
-import { AuroraAssistant } from './components/AuroraAssistant';
+const AuroraAssistant=lazy(()=>import('./components/AuroraAssistant').then(m=>({default:m.AuroraAssistant})));
 import { GmModifierModal } from './components/GmModifierModal';
-import { NotesModal } from './components/NotesModal';
+const NotesModal=lazy(()=>import('./components/NotesModal').then(m=>({default:m.NotesModal})));
 import { ModifierDetailsModal } from './components/ModifierDetailsModal';
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
-import { RestModal } from './components/RestModal';
-import { RollBucketModal } from './components/RollBucketModal';
+const RestModal=lazy(()=>import('./components/RestModal').then(m=>({default:m.RestModal})));
+const RollBucketModal=lazy(()=>import('./components/RollBucketModal').then(m=>({default:m.RollBucketModal})));
 import {
   BottomNav,
   BottomNavSteps,
@@ -1866,14 +1867,16 @@ export default function App() {
       />
 
       {/* Guia de Ferramentas & Usabilidade (?) */}
+      <DeferredDialog open={isGuideOpen} title="Guia de ferramentas" onClose={()=>setIsGuideOpen(false)}>
       <UserGuideModal
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
         characterData={data}
         initialTab={guideInitialTab}
-      />
+      /></DeferredDialog>
 
       {/* Focos & Calculadora de EXP */}
+      <DeferredDialog open={isFocusExpModalOpen} title="Focos e experiência" onClose={()=>setIsFocusExpModalOpen(false)}>
       <FocusExpModal
         isOpen={isFocusExpModalOpen}
         onClose={() => setIsFocusExpModalOpen(false)}
@@ -1891,7 +1894,7 @@ export default function App() {
           }));
         }}
         readonly={!isEditing}
-      />
+      /></DeferredDialog>
 
       {/* Autenticação & Troca de Conta / Ficha File-System */}
       <AuthModal
@@ -1914,6 +1917,7 @@ export default function App() {
       />
 
       {/* Aurora: Auxiliar Semi-Inteligente da Ficha (Zero Custos de IA / Regras Determinísticas) */}
+      <DeferredDialog open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
       <AuroraAssistant
         isOpen={isAuroraOpen}
         onClose={() => setIsAuroraOpen(false)}
@@ -1922,7 +1926,7 @@ export default function App() {
           setData(updater);
         }}
         accentColor={activeChar?.color || '#a855f7'}
-      />
+      /></DeferredDialog>
 
       {/* Modal de Modificador do GM (Bônus & Vantagem/Desvantagem) */}
       <GmModifierModal
@@ -1936,6 +1940,7 @@ export default function App() {
       />
 
       {/* Modal de Anotações Dinâmicas (Caderno de Notas) */}
+      <DeferredDialog open={isNotesModalOpen} title="Anotações" onClose={()=>setIsNotesModalOpen(false)}>
       <NotesModal
         isOpen={isNotesModalOpen}
         onClose={() => {
@@ -1948,7 +1953,7 @@ export default function App() {
         pinnedOnScreenNoteId={pinnedOnScreenNoteId}
         onTogglePinOnScreen={handleTogglePinOnScreen}
         initialNoteId={modalInitialNoteId}
-      />
+      /></DeferredDialog>
 
       {/* Modal de Detalhes de Modificador (Visualização para Jogador e Mestre) */}
       <ModifierDetailsModal
@@ -1969,13 +1974,14 @@ export default function App() {
       />
 
       {/* Modal de Descanso Parcial / Total (0 a 10) */}
+      <DeferredDialog open={isRestModalOpen} title="Descanso" onClose={()=>setIsRestModalOpen(false)}>
       <RestModal
         isOpen={isRestModalOpen}
         onClose={() => setIsRestModalOpen(false)}
         characterData={data}
         onApplyRest={handleApplyRest}
         readonly={!canEditActiveCharacter && !isGmView}
-      />
+      /></DeferredDialog>
 
       {/* Pop-up global de chamada de Iniciativa única solicitada pelo Mestre */}
       <InitiativePromptModal
@@ -1988,6 +1994,7 @@ export default function App() {
       />
 
       {/* Balde de Rolagem Compartilhado da Mesa */}
+      <DeferredDialog open={isRollBucketOpen} title="Balde de rolagens" onClose={()=>setIsRollBucketOpen(false)}>
       <RollBucketModal
         isOpen={isRollBucketOpen}
         onClose={() => setIsRollBucketOpen(false)}
@@ -1999,7 +2006,7 @@ export default function App() {
           setRollBucketVisibleSheets(next);
           void StorageApi.saveRollBucketConfig(next);
         }}
-      />
+      /></DeferredDialog>
 
       {/* Floating Bottom Navigation & Main Menu Drawer */}
       <BottomNav
