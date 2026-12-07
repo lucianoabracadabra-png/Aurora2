@@ -112,7 +112,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   rollsCount = 0,
 }) => {
   const isGmView=requestedGmView&&currentRole==='gamemaster';
-  const {state,setState,peersCount,battleActor,battleSaveError,battleNotice,ready,battleDraft,battleDrafts,battleDraftActive,retryBattle,discardBattle}=useBattleSync(characterName,loggedUsername,isGmView);
+  const {state,setState,peersCount,battleActor,battleSaveError,reportBattleError,battleNotice,ready,battleDraft,battleDrafts,battleDraftActive,retryBattle,discardBattle}=useBattleSync(characterName,loggedUsername,isGmView);
 
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(() => {
     return state.entities[0]?.id || null;
@@ -318,7 +318,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     const handle = normalizeEntityHandle(loggedUsername);
     if(!handle)return;
     const newId = `player-${handle}`;
-    if(state.entities.some(e=>e.id===newId)){setBattleSaveError(true);return}
+    if(state.entities.some(e=>e.id===newId)){reportBattleError();return}
     const spawned: CombatEntity = {
       id: newId,
       name: characterName || loggedUsername || 'Personagem',

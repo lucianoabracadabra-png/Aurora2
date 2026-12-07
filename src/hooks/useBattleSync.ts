@@ -149,5 +149,5 @@ export function useBattleSync(characterName:string,loggedUsername:string|undefin
   const discardBattle=()=>{
     if(battleActor&&window.confirm('Descartar o rascunho local do combate?')&&battleQueue.discard(battleActor,'battle',battleDraft?.id)){setBattleSaveError(false);setBattleNotice('');void syncFromServer()}
   };
-return {state,setState,peersCount,battleActor,battleSaveError,battleNotice,ready,battleDraft,battleDrafts,battleDraftActive:Boolean(battleActor&&battleQueue.active(battleActor,'battle')),retryBattle,discardBattle};
+return {state,setState,peersCount,battleActor,battleSaveError,reportBattleError:()=>setBattleSaveError(true),battleNotice,ready,battleDraft,battleDrafts,battleDraftActive:Boolean(battleActor&&battleQueue.active(battleActor,'battle')),retryBattle,discardBattle};
 }
