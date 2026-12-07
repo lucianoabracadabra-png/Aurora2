@@ -12,3 +12,5 @@ Fixture anterior alternava a identidade para Bob antes do teste chamado Alice e 
 
 ## Central de recuperação local
 Menu principal oferece exportação por versão e pacote de rascunhos da conta/ficha selecionada, inclusive registros órfãos ou inválidos. Não há importação automática nem exclusão pela central. Guarda de saída/reload agora inclui formulários voláteis. A central não é backup do banco nem recupera dados de outros domínios ou dispositivos.
+
+Fixture de habilidades montada somente sob demanda, em região identificada. Seletores de inventário e habilidade delimitados para não confundir controles de componentes diferentes. Não alterar comportamento produtivo para contornar teste.

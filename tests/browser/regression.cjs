@@ -81,7 +81,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
   await a.setViewportSize({width:390,height:844});await a.getByRole('button',{name:'Ferramentas de teste'}).click();
   await check('roll animation cancels on changed request or identity',async()=>{await a.emulateMedia({reducedMotion:'no-preference'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar solicitação'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.emulateMedia({reducedMotion:'reduce'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.waitForFunction(()=>document.querySelector('[data-testid=animation-count]')?.textContent==='1')});
   await check('actual dice roller includes modifier and rejects oversized formula',async()=>{await a.getByRole('button',{name:'Rolar dano sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.getByText('Modificador fixo: +10',{exact:true}).waitFor();await dialog.getByText(/^(11|12)$/).first().waitFor();await a.screenshot({path:'tests/browser/screenshots/dice-390.png'});await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await a.getByRole('button',{name:'Rolar fórmula inválida'}).click();await dialog.getByRole('alert').waitFor();await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'})});
-  await check('actual inventory currency movement reflects actual debit',async()=>{await a.getByTitle('Movimentar Moedas (Incrementar / Decrementar)').click();const dialog=a.getByRole('dialog',{name:'Movimentar Moedas'});await dialog.waitFor();await dialog.getByRole('button',{name:'Adicionar'}).click();await dialog.getByRole('spinbutton',{name:'Ouro',exact:true}).fill('2');await dialog.getByRole('button',{name:/Confirmar|Aplicar/}).click();await dialog.waitFor({state:'detached'});const cur=JSON.parse(await a.getByTestId('currency-state').innerText());assert.equal(cur.gold,0);assert.equal(cur.history[0].actualCopper,10000);assert.equal(cur.history[0].requestedCopper,20000);await a.screenshot({path:'tests/browser/screenshots/inventory-390.png'})});
+  await check('actual inventory currency movement reflects actual debit',async()=>{await a.getByTestId('inventory-fixture').getByTitle('Movimentar Moedas (Incrementar / Decrementar)',{exact:true}).click();const dialog=a.getByRole('dialog',{name:'Movimentar Moedas'});await dialog.waitFor();await dialog.getByRole('button',{name:'Adicionar'}).click();await dialog.getByRole('spinbutton',{name:'Ouro',exact:true}).fill('2');await dialog.getByRole('button',{name:/Confirmar|Aplicar/}).click();await dialog.waitFor({state:'detached'});const cur=JSON.parse(await a.getByTestId('currency-state').innerText());assert.equal(cur.gold,0);assert.equal(cur.history[0].actualCopper,10000);assert.equal(cur.history[0].requestedCopper,20000);await a.screenshot({path:'tests/browser/screenshots/inventory-390.png'})});
   await check('inventory catalog mobile records, table and preserved search',async()=>{
    await a.getByRole('button',{name:'Novo Item',exact:true}).click();
    const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
@@ -137,20 +137,22 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await a.keyboard.press('Home');assert.equal(await base.getAttribute('aria-selected'),'true');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
   await check('ability draft survives reload and only commits when saved',async()=>{
-   await a.getByRole('button',{name:'Nova Habilidade',exact:true}).click();
+   await a.getByRole('button',{name:'Ferramentas de habilidade',exact:true}).click();
+   await a.getByTestId('ability-fixture').getByRole('button',{name:'Nova Habilidade',exact:true}).click();
    const dialog=a.getByRole('dialog',{name:'Nova Habilidade Especial'});await dialog.waitFor();
    await dialog.getByPlaceholder('Nome da habilidade').fill('Habilidade em rascunho');
    await dialog.getByPlaceholder('Descreva regras, bônus, alcance, dano e testes...').fill('Regra de teste');
    assert.equal(JSON.parse(await a.getByTestId('ability-state').textContent()).length,0);
    await a.reload();await a.waitForFunction(()=>window.qa);await a.getByRole('button',{name:'Ferramentas de teste',exact:true}).click();
-   await a.getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
+   await a.getByRole('button',{name:'Ferramentas de habilidade',exact:true}).click();
+   await a.getByTestId('ability-fixture').getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
    assert.equal(await dialog.getByPlaceholder('Nome da habilidade').inputValue(),'Habilidade em rascunho');
    assert.equal(await dialog.getByPlaceholder('Descreva regras, bônus, alcance, dano e testes...').inputValue(),'Regra de teste');
    await dialog.getByRole('button',{name:'Salvar',exact:true}).click();await dialog.waitFor({state:'detached'});
    const abilities=JSON.parse(await a.getByTestId('ability-state').textContent());assert.equal(abilities.length,1);assert.equal(abilities[0].name,'Habilidade em rascunho');
-   await a.getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
+   await a.getByTestId('ability-fixture').getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
    assert.equal(await dialog.getByPlaceholder('Nome da habilidade').inputValue(),'');
-   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await a.getByRole('button',{name:'Ferramentas de habilidade',exact:true}).click();
   });
   await check('shared roll controls keep attribute and skill configurations independent',async()=>{
    await a.getByRole('button',{name:'Rolar atributo sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.waitFor();
