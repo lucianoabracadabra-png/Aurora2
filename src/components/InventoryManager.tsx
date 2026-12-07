@@ -1,3 +1,5 @@
+import {EquipmentPanel} from './inventory/EquipmentPanel';
+import {CurrencyPanel} from './inventory/CurrencyPanel';
 import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement} from '../utils/inventoryOperations';
 import React, { useState, useMemo, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
@@ -2218,130 +2220,17 @@ export const InventoryManager: React.FC<Props> = ({
   };
 
   // Separação em dois pilares de slots (7 slots em cada coluna) + 4 slots ETC
-  const pillar1Slots = EQUIPMENT_SLOTS.slice(0, 7);
-  const pillar2Slots = EQUIPMENT_SLOTS.slice(7, 14);
-  const etcQuickSlots = EQUIPMENT_SLOTS.slice(14, 18);
 
   return (
     <div className="flex flex-col gap-6 w-full relative">
       {/* ========================================================================= */}
       {/* 1. SEÇÃO DE ESPAÇOS DE EQUIPAMENTO (DOIS PILARES + 4 SLOTS ETC)           */}
       {/* ========================================================================= */}
-      <div id="inv-equipamentos" className="scroll-mt-6 snap-start bg-[#050508]/40 backdrop-blur-xl border border-white/10 hover:border-amber-500/30 rounded-[2rem] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-6 relative overflow-hidden transition-all duration-300">
-        {/* Glows Místicos de Fundo */}
-        <div className="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/10 rounded-full blur-[90px] pointer-events-none" />
-
-        {/* Topo do Painel de Equipamentos */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 relative z-10">
-          <div className="flex flex-col justify-center">
-            <div className="flex items-center gap-2">
-              <Shield size={16} className="text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
-              <span className="text-xs uppercase font-bold tracking-[0.2em] text-amber-400">
-                Espaços de Equipamento
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-[11px] text-white/50 mt-0.5 font-mono">
-              <span>{EQUIPMENT_SLOTS.filter(s => equippedBySlot.has(s.id)).length} / {EQUIPMENT_SLOTS.length} equipados</span>
-              <span className="text-white/20">·</span>
-              <span>Carga: <strong className="text-amber-300 font-semibold">{formatWeight(equippedWeightG)}</strong></span>
-            </div>
-          </div>
-        </div>
-
-        {/* DOIS PILARES DE SLOTS DE EQUIPAMENTO */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 relative z-10">
-          <div className="flex flex-col gap-2.5">
-            {pillar1Slots.map(renderSlotCard)}
-          </div>
-          <div className="flex flex-col gap-2.5">
-            {pillar2Slots.map(renderSlotCard)}
-          </div>
-        </div>
-
-        {/* 4 ESPAÇOS MISC */}
-        <div className="pt-4 border-t border-white/10 relative z-10 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase font-bold tracking-wider text-sky-300/90 flex items-center gap-1.5">
-              <Wrench size={13} className="text-sky-400" />
-              <span>Espaços Misc</span>
-            </span>
-            <span className="text-[10px] font-mono text-white/40">
-              {etcQuickSlots.filter(s => equippedBySlot.has(s.id)).length} / 4 em uso
-            </span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            {etcQuickSlots.map(renderSlotCard)}
-          </div>
-        </div>
-      </div>
-
+      <EquipmentPanel equippedBySlot={equippedBySlot} equippedWeightG={equippedWeightG} formatWeight={formatWeight} renderSlotCard={renderSlotCard}/>
       {/* ========================================================================= */}
       {/* 2. BOLSA DE RIQUEZAS (POSICIONADA SEPARADA ENTRE INVENTÁRIO E MOCHILA)     */}
       {/* ========================================================================= */}
-      <div id="inv-riquezas" className="scroll-mt-6 snap-start bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-600/10 border border-amber-500/25 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] flex flex-col gap-3.5 w-full transition-all">
-        {/* Linha 1: Título e Botões de Ação Menores (+ e Histórico) + Saldo Consolidado */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Coins size={16} className="text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
-            <span className="text-xs uppercase font-bold tracking-wider text-amber-300 whitespace-nowrap select-none">
-              Bolsa de Riquezas
-            </span>
-          </div>
-
-          {/* Saldo total e botões no canto superior direito */}
-          <div className="flex items-center gap-2">
-            {/* Código de Saldo Total Consolidado ex: 52o08p02c */}
-            <div className="px-2.5 py-1 rounded-lg bg-black/60 border border-amber-500/30 font-mono font-bold text-xs text-amber-300 tracking-wider shadow-inner select-none" title="Saldo Total Consolidado">
-              {`${normalizedCurrency.gold}o${normalizedCurrency.silver.toString().padStart(2, '0')}p${normalizedCurrency.copper.toString().padStart(2, '0')}c`}
-            </div>
-
-            {!readonly && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMoveOpType('income');
-                  setIsCurrencyModalOpen(true);
-                }}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 active:scale-95 text-amber-300 hover:text-amber-100 border border-amber-500/50 hover:border-amber-400 flex items-center justify-center transition-all shadow-[0_0_10px_rgba(245,158,11,0.2)] cursor-pointer"
-                title="Movimentar Moedas (Incrementar / Decrementar)"
-              >
-                <Plus size={15} className="stroke-[3]" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setIsHistoryModalOpen(true)}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-black/60 hover:bg-black/90 active:scale-95 text-amber-300/80 hover:text-amber-300 border border-white/15 hover:border-amber-500/50 flex items-center justify-center transition-all shadow-sm cursor-pointer"
-              title="Histórico de Transações da Bolsa"
-            >
-              <List size={14} className="stroke-[2.5]" />
-            </button>
-          </div>
-        </div>
-
-        {/* Linha 2: Caixinhas de Ouro, Prata e Cobre */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full items-center">
-          {/* Ouro */}
-          <div className="flex items-center justify-center gap-2 bg-black/60 px-3 py-2 rounded-xl border border-amber-500/30 shadow-inner select-none w-full h-9 sm:h-10" title="Ouro">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)] inline-block shrink-0" />
-            <span className="font-mono font-bold text-amber-300 text-xs sm:text-sm">{normalizedCurrency.gold}</span>
-          </div>
-
-          {/* Prata */}
-          <div className="flex items-center justify-center gap-2 bg-black/60 px-3 py-2 rounded-xl border border-slate-300/30 shadow-inner select-none w-full h-9 sm:h-10" title="Prata">
-            <span className="w-2.5 h-2.5 rounded-full bg-slate-300 shadow-[0_0_8px_rgba(203,213,225,0.8)] inline-block shrink-0" />
-            <span className="font-mono font-bold text-slate-200 text-xs sm:text-sm">{normalizedCurrency.silver}</span>
-          </div>
-
-          {/* Cobre */}
-          <div className="flex items-center justify-center gap-2 bg-black/60 px-3 py-2 rounded-xl border border-orange-500/30 shadow-inner select-none w-full h-9 sm:h-10" title="Cobre">
-            <span className="w-2.5 h-2.5 rounded-full bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.8)] inline-block shrink-0" />
-            <span className="font-mono font-bold text-orange-300 text-xs sm:text-sm">{normalizedCurrency.copper}</span>
-          </div>
-        </div>
-      </div>
-
+      <CurrencyPanel normalizedCurrency={normalizedCurrency} readonly={readonly} onMove={()=>{setMoveOpType('income');setIsCurrencyModalOpen(true)}} onHistory={()=>setIsHistoryModalOpen(true)}/>
       {/* ========================================================================= */}
       {/* 3. MOCHILA DE ITENS (GRID DE CAIXINHAS AO ESTILO WOW)                       */}
       {/* ========================================================================= */}
