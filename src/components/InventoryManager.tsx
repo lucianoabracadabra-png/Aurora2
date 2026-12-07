@@ -4,8 +4,6 @@ import {inventoryDraftJournal,itemFingerprint,canApplyEdit,currentInventoryItem}
 import {BagPanel} from './inventory/BagPanel';
 import {ItemDetailsCard} from './inventory/ItemDetailsCard';
 import {useInventoryFormState} from '../hooks/useInventoryFormState';
-const CreateItemFormBody=lazy(()=>import('./inventory/CreateItemFormBody').then(m=>({default:m.CreateItemFormBody})));
-const EditItemFormBody=lazy(()=>import('./inventory/EditItemFormBody').then(m=>({default:m.EditItemFormBody})));
 import {ItemFormDialog} from './inventory/ItemFormDialog';
 import {selectEquippedBySlot,summarizeInventoryLoad,selectStorageLocations,selectBagItems,type BagPreferences} from '../utils/inventorySelectors';
 import {calculateItemCreationPA} from '../utils/itemCreationPA';
@@ -130,6 +128,8 @@ import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
 import { DiceGrowthModal } from './inventory/DiceGrowthModal';
 import { DamageTypeSwitch, WeaponCombatEditor } from './inventory/WeaponCombatEditor';
 import {FeedbackState} from './ui/FeedbackState';
+const CreateItemFormBody=lazy(()=>import('./inventory/CreateItemFormBody').then(m=>({default:m.CreateItemFormBody})));
+const EditItemFormBody=lazy(()=>import('./inventory/EditItemFormBody').then(m=>({default:m.EditItemFormBody})));
 const ItemsCatalogModal=lazy(()=>import('./inventory/ItemsCatalogModal').then(m=>({default:m.ItemsCatalogModal})));
 
 

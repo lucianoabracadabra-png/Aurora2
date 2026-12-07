@@ -30,3 +30,6 @@ A partir desta fronteira, o redesign deve compor os contratos existentes, sem al
 
 ## Próxima frente: Cosmic UI 2.0
 Inventário de padrões visuais, tokens, hierarquia tipográfica, linguagem de estados, componentes interativos e composição mobile-first. Nenhum redesign nesta rodada. A arquitetura pode receber correções de regressões, mas novas funções sistêmicas ficam fora do escopo visual.
+
+## Correção de bootstrap
+c154000: build e testes unitários aprovados, fixture Vite não inicializou. As declarações lazy do inventário foram posicionadas depois dos imports runtime, prevenindo acesso a binding React antes da inicialização no modo dev; adicionados logs de exceção e HTTP no bootstrap da fixture. A causa será confirmada pela próxima execução, não presumida como resolvida.

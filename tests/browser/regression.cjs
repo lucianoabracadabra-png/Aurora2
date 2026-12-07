@@ -23,7 +23,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
   });
   await context.routeWebSocket('**/*',ws=>ws.close());
   const a=await context.newPage(),b=await context.newPage();
-  const errors=[];a.on('pageerror',e=>errors.push(String(e)));b.on('pageerror',e=>errors.push(String(e)));
+  const errors=[];for(const p of [a,b]){p.on('pageerror',e=>{errors.push(String(e));console.log('FIXTURE PAGE ERROR:',String(e))});p.on('response',res=>{if(res.status()>=400&&new URL(res.url()).origin===base)console.log('FIXTURE HTTP:',res.status(),new URL(res.url()).pathname)});p.on('console',m=>{if(m.type()==='error')console.log('FIXTURE CONSOLE:',m.text().slice(0,500))})}
   await a.goto(path);await b.goto(path);await a.waitForFunction(()=>window.qa);await b.waitForFunction(()=>window.qa);
   await check('two browser tabs: CAS preserves conflicting draft',async()=>{
    assert.equal(await a.evaluate(()=>qa.stage(4,'v1')),true);
