@@ -1,3 +1,5 @@
+import {useRollBucket} from './hooks/useRollBucket';
+import {useScopedNotePin} from './hooks/useScopedNotePin';
 import {useGuardedSheetMutation} from './hooks/useGuardedSheetMutation';
 import {createSheetActions} from './utils/sheetActions';
 import {manaRegeneration,healthRegeneration} from './utils/sheetRegeneration';
@@ -150,7 +152,7 @@ export default function App() {
     return 'char-jose';
   });
 
-  const activeChar = campaignCharacters.find((c) => c.id === activeCharacterId) || campaignCharacters[0];
+  const activeChar = campaignCharacters.find((c) => c.id === activeCharacterId);
   const [data, setData] = useState<CharacterData>(() => activeChar?.data || initialCharacterData);
 
   const loadedCharacterIdRef = useRef<string>('');
@@ -529,61 +531,7 @@ export default function App() {
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
   useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null)},[authSession?.username,activeCharacterId]);
-  const [rollBucketEntries, setRollBucketEntries] = useState<RollBucketEntry[]>([]);
-  const [rollBucketVisibleSheets, setRollBucketVisibleSheets] = useState<string[] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    StorageApi.getRollBucket()
-      .then((entries) => {
-        if (active && Array.isArray(entries)) {
-          setRollBucketEntries(entries.slice(0, 80));
-        }
-      })
-      .catch(() => {});
-
-    StorageApi.getRollBucketConfig()
-      .then((keys) => {
-        if (active) {
-          setRollBucketVisibleSheets(keys);
-        }
-      })
-      .catch(() => {});
-
-    const appendRoll = (entry: RollBucketEntry) => {
-      if (!active || !entry?.id) return;
-      setRollBucketEntries((prev) =>
-        [entry, ...prev.filter((r) => r.id !== entry.id)].slice(0, 80)
-      );
-    };
-
-    const applyConfig = (keys: string[] | null) => {
-      if (!active) return;
-      setRollBucketVisibleSheets(keys);
-    };
-
-    const unsubAdded = realtimeSync.onRollAdded(appendRoll);
-    const unsubConfig = realtimeSync.onRollConfigUpdate(applyConfig);
-    const onLocalAdded = (ev: Event) => {
-      const detail = (ev as CustomEvent<RollBucketEntry>).detail;
-      if (detail) appendRoll(detail);
-    };
-    const onLocalConfig = (ev: Event) => {
-      const detail = (ev as CustomEvent<string[] | null>).detail;
-      applyConfig(detail ?? null);
-    };
-
-    window.addEventListener('aurora:roll-added', onLocalAdded as EventListener);
-    window.addEventListener('aurora:roll-config-updated', onLocalConfig as EventListener);
-
-    return () => {
-      active = false;
-      unsubAdded();
-      unsubConfig();
-      window.removeEventListener('aurora:roll-added', onLocalAdded as EventListener);
-      window.removeEventListener('aurora:roll-config-updated', onLocalConfig as EventListener);
-    };
-  }, []);
+  const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const rollBucketSheets = useMemo(
     () => [
@@ -613,6 +561,7 @@ export default function App() {
     dismissedSheetInitId !== sheetInitPrompt?.requestId;
 
   useEffect(() => {
+    setSheetInitPrompt(null);setDismissedSheetInitId(null);
     if (!authSession) return;
     let active = true;
 
@@ -628,6 +577,7 @@ export default function App() {
         try {
           if(!authSession?.username||authSession.role!=='gamemaster'||!isGmView)return;
           const snap=await StorageApi.getBattleSnapshot();if(!snap)throw new Error('Revisão indisponível');
+          if(!active||actorRef.current!==authSession.username||activeEnvironmentRef.current!=='sheet')return;
           const result=await StorageApi.saveBattleRevision({...snap.state,initiativePrompt:prompt},authSession.username,snap.revision);
           if(!result.success)throw new Error('Conflito ou falha na iniciativa');
           if(active)setSheetInitPrompt(prompt);
@@ -648,9 +598,12 @@ export default function App() {
   }, [Boolean(authSession), authSession?.username, isGmView]);
 
   const handleSubmitSheetInitiativeRoll = async (result: InitiativeRollResult) => {
+    const actor=actorRef.current,sequence=requestSeq.current,character=loadedCharacterIdRef.current;
+    const valid=()=>actor===actorRef.current&&sequence===requestSeq.current&&character===loadedCharacterIdRef.current;
     try {
       if(!authSession?.username||authSession.role!=='player')throw new Error('Sessão de jogador necessária');
       const snap=await StorageApi.getBattleSnapshot();if(!snap)throw new Error('Revisão indisponível');
+      if(!valid())return;
       const current=snap.state;
       if(!current.initiativePrompt||current.initiativePrompt.requestId!==sheetInitPrompt?.requestId)throw new Error('Chamado de iniciativa alterado');
       const baseEntities = Array.isArray(current?.entities) ? current.entities : [];
@@ -692,6 +645,7 @@ export default function App() {
       const nextPrompt={...current.initiativePrompt,completedEntityIds:completed};
       const committed=await StorageApi.saveBattleRevision({...current,entities:updatedEntities,initiativePrompt:nextPrompt},authSession.username,snap.revision);
       if(!committed.success)throw new Error('Conflito ou falha ao confirmar iniciativa');
+      if(!valid())return;
       setSheetInitPrompt(nextPrompt);
 
       void StorageApi.addRollToBucket({
@@ -719,28 +673,11 @@ export default function App() {
         details: `Vel ${result.velocidade} · ${result.netSuccesses} suc.`,
       });
     } catch (err) {
-      setSyncStatus('erro');console.error('Failed to submit sheet initiative roll:', err);
+      if(valid())setSyncStatus('erro');console.error('Failed to submit sheet initiative roll:', err);
     }
   };
 
-  const [pinnedOnScreenNoteId, setPinnedOnScreenNoteId] = useState<string | null>(() => {
-    if (typeof window !== 'undefined') {
-      return readLocal('arcana_pinned_screen_note_id');
-    }
-    return null;
-  });
-
-  const handleTogglePinOnScreen = (noteId: string) => {
-    setPinnedOnScreenNoteId((prev) => {
-      const next = prev === noteId ? null : noteId;
-      if (next) {
-        localStorage.setItem('arcana_pinned_screen_note_id', next);
-      } else {
-        localStorage.removeItem('arcana_pinned_screen_note_id');
-      }
-      return next;
-    });
-  };
+  const {pinnedOnScreenNoteId,handleTogglePinOnScreen}=useScopedNotePin(authSession?.username??null,activeCharacterId);
 
   const handleOpenModifierDetails = (name: string, type: string = 'Atributo') => {
     const mod = data.gmModifiers?.[name];
@@ -749,7 +686,7 @@ export default function App() {
     }
   };
 
-  const applySheetMutation=useGuardedSheetMutation(authSession?.username??null,activeCharacterId,canEditActiveCharacter,actorRef,loadedCharacterIdRef,setData);
+  const applySheetMutation=useGuardedSheetMutation(authSession?.username??null,activeCharacterId,canEditActiveCharacter,actorRef,loadedCharacterIdRef,setData,`${authSession?.role??''}:${isGmView}`);
   const {handleApplyRest,handleSaveGmModifier,handleUpdateNotes,updateInventory,updateIdentity,updateAlignment,updatePersonality,updateAttributes,updateSkills,updateDomains,addAbility,updateAbility,removeAbility,toggleAbilitySelect,addTrait,updateTrait,removeTrait,addCustomSkill,updateCustomSkill,removeCustomSkill,updateSpiritusFluxo,updateSpiritusPatrono,updateSpiritusRachadura}=useMemo(()=>createSheetActions(applySheetMutation,authSession?.role==='gamemaster'&&isGmView),[applySheetMutation,authSession?.role,isGmView]);
   const manaRegenTotal=useMemo(()=>manaRegeneration(data),[data.personality,data.domains,data.spiritus]);
   const hpRegenTotal=useMemo(()=>healthRegeneration(data),[data.personality,data.attributes?.physical?.constitution,data.gmModifiers,data.spiritus]);

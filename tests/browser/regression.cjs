@@ -156,7 +156,7 @@ async function actualApp(browser){
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
  page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
- const rows=new Map();let fail=false,readFail=false,patches=0,confirmed=0;
+ const rows=new Map();let fail=false,readFail=false,battleReadFail=false,patches=0,confirmed=0;
  const battle={id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1};
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
  const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
@@ -174,7 +174,7 @@ async function actualApp(browser){
    if(method==='GET'){if(readFail)return json(route,{code:'PGRST000',message:'fixture read failure'},503);if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
    return json(route,{message:'fixture mutation denied'},403);
   }
-  if(u.pathname==='/rest/v1/battle'){if(method==='PATCH'){if(u.searchParams.get('updated_at')!=='eq.'+battle.updated_at)return json(route,[]);Object.assign(battle,route.request().postDataJSON());return json(route,[{updated_at:battle.updated_at}])}return json(route,battle)}
+  if(u.pathname==='/rest/v1/battle'){if(method==='GET'&&battleReadFail)return json(route,{message:'battle unavailable'},503);if(method==='PATCH'){if(u.searchParams.get('updated_at')!=='eq.'+battle.updated_at)return json(route,[]);Object.assign(battle,route.request().postDataJSON());return json(route,[{updated_at:battle.updated_at}])}return json(route,battle)}
   return route.abort('blockedbyclient');
  });
  await context.routeWebSocket('**/*',ws=>ws.close());
@@ -237,6 +237,17 @@ async function actualApp(browser){
    assert.equal(row.character.identity.name,'Nome local reconciliado');
    assert.equal(row.character.identity.origin,'Origem remota preservada');
   });
+  await check('real App: unavailable battle has no demo combatants and recovers',async()=>{
+   battleReadFail=true;
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+   await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();
+   await page.getByText('Combate não carregado',{exact:true}).waitFor();
+   assert.equal(await page.locator('#bt-timeline').count(),0);
+   assert.equal(await page.getByText('Assassino Sombrio',{exact:true}).count(),0);
+   battleReadFail=false;await page.getByRole('button',{name:'Tentar novamente',exact:true}).click();
+   await page.locator('#bt-timeline').waitFor();
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#identidade').waitFor();
+  });
   await check('real App: battle entry persists after navigating away',async()=>{await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();await page.getByRole('button',{name:'Entrar',exact:true}).click();await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')));await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')),{},{timeout:10000});assert.equal(battle.data.entities[0].id,'player-alice');await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0);await page.screenshot({path:'tests/browser/screenshots/battle-390.png'})});
   await check('real App: environment return restores sheet position',async()=>{
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#fisico').waitFor();
@@ -257,7 +268,7 @@ async function actualApp(browser){
    assert.equal(patches,before);
   });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 6 scenarios passed');
+  console.log('Actual App regression: 7 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 

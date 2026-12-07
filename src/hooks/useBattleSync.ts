@@ -27,65 +27,7 @@ function normalizeEntity(e: any): CombatEntity {
 }
 /** Owns combat snapshot hydration, queue, invalidation and recoverable draft actions. */
 export function useBattleSync(characterName:string,loggedUsername:string|undefined,isGmView:boolean){
-  const [state, setState] = useState<LocalBattleState>(() => {
-    let saved:string|null=null;try{saved=localStorage.getItem(STORAGE_KEY)}catch{}
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.currentTick === 'number' && Array.isArray(parsed.entities)) {
-          return {
-            currentTick: parsed.currentTick,
-            previousTick:
-              typeof parsed.previousTick === 'number'
-                ? parsed.previousTick
-                : Math.max(0, parsed.currentTick - 1),
-            minTimespan: Math.max(15, parsed.minTimespan || 15),
-            entities: parsed.entities.map(normalizeEntity),
-            initiativePrompt: parsed.initiativePrompt ?? null,
-          };
-        }
-      } catch (err) {
-        console.error('Error loading battle tracker:', err);
-      }
-    }
-    return {
-      currentTick: 0,
-      previousTick: 0,
-      minTimespan: 15,
-      entities: [
-        {
-          id: 'player-default',
-          name: characterName || 'Personagem',
-          type: 'player',
-          color: '#a855f7',
-          currentTick: 0,
-          history: [],
-          steps: [],
-          hp: 20,
-          maxHp: 20,
-          defaultDelay: 3,
-          health: DEFAULT_BODY_HEALTH,
-          consecutiveDefenses: 0,
-          conditions: [],
-        },
-        {
-          id: 'enemy-sample',
-          name: 'Assassino Sombrio',
-          type: 'inimigo',
-          color: '#f43f5e',
-          currentTick: 2,
-          history: [0],
-          steps: [{ fromTick: 0, toTick: 2 }],
-          hp: 14,
-          maxHp: 14,
-          defaultDelay: 3,
-          health: DEFAULT_BODY_HEALTH,
-          consecutiveDefenses: 0,
-          conditions: [],
-        },
-      ],
-    };
-  });
+  const [state,setState]=useState<LocalBattleState>({currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null});
   const [peersCount, setPeersCount] = useState<number>(0);
   const lastSavedJsonRef = useRef<string>(JSON.stringify(state));
   const battleRevision=useRef<string|null>(null);
@@ -94,6 +36,7 @@ export function useBattleSync(characterName:string,loggedUsername:string|undefin
   const [battleSaveError,setBattleSaveError]=useState(false);
   const [battleNotice,setBattleNotice]=useState('');
   const [readyActor,setReadyActor]=useState<string|null>(null);
+  const [readError,setReadError]=useState(false);
   const ready=Boolean(battleActor&&readyActor===battleActor);
   const remoteRequest=useRef(0);
   const mutationEpoch=useRef(0);
@@ -114,23 +57,23 @@ export function useBattleSync(characterName:string,loggedUsername:string|undefin
     const unsubPrompt=realtimeSync.onInitiativePrompt(invalidate);
     const unsubHealth=realtimeSync.onEntityHealthUpdate(invalidate);
     const handleAuroraPrompt=(ev:Event)=>{
-      if(!isGmView||!actorRef.current)return;
+      if(!isGmView||!actorRef.current||!ready||!battleRevision.current)return;
       const prompt=(ev as CustomEvent<InitiativePrompt|null>).detail;
       if(prompt===null||prompt?.requestId)setState(prev=>({...prev,initiativePrompt:prompt}));
     };
     window.addEventListener('aurora:request-initiative',handleAuroraPrompt);
     const unsubPeers=realtimeSync.onPeerCountChange(setPeersCount);
     return()=>{unsubBattle();unsubPrompt();unsubHealth();unsubPeers();window.removeEventListener('aurora:request-initiative',handleAuroraPrompt)};
-  },[isGmView,battleActor]);
+  },[isGmView,battleActor,ready]);
 
   const syncFromServer=async()=>{
-    const actor=actorRef.current;const seq=++remoteRequest.current,epoch=mutationEpoch.current;const snapshot=await StorageApi.getBattleSnapshot();
+    const actor=actorRef.current;const seq=++remoteRequest.current,epoch=mutationEpoch.current;setReadError(false);const snapshot=await StorageApi.getBattleSnapshot();
     if(seq!==remoteRequest.current||epoch!==mutationEpoch.current||actor!==actorRef.current||!actor)return;
-    if(!snapshot){setBattleSaveError(true);setReadyActor(actor);return}
-    if(battleQueue.pending(actor,'battle')){const draft=battleQueue.active(actor,'battle')?battleQueue.pending(actor,'battle'):null;if(draft){const restored=draft.payload as LocalBattleState;lastSavedJsonRef.current=JSON.stringify(restored);setState(restored)}setBattleSaveError(true);setReadyActor(actor);return}
+    if(!snapshot){setBattleSaveError(true);setReadError(true);return}
+    if(battleQueue.pending(actor,'battle')){const draft=battleQueue.active(actor,'battle')?battleQueue.pending(actor,'battle'):null;if(draft){const restored=draft.payload as LocalBattleState;lastSavedJsonRef.current=JSON.stringify(restored);setState(restored)}else{const next:LocalBattleState={currentTick:snapshot.state.currentTick,previousTick:snapshot.state.previousTick,minTimespan:Math.max(15,snapshot.state.minTimespan||15),entities:snapshot.state.entities.map(normalizeEntity),initiativePrompt:snapshot.state.initiativePrompt??null};lastSavedJsonRef.current=JSON.stringify(next);setState(next)}battleRevision.current=snapshot.revision;setBattleSaveError(true);setReadyActor(actor);return}
     battleRevision.current=snapshot.revision;mergeIncomingBattle(snapshot.state);setBattleSaveError(false);setReadyActor(actor);
   };
-  useEffect(()=>{setReadyActor(null);battleRevision.current=null;void syncFromServer();return()=>{remoteRequest.current++}},[battleActor,battleQueue]);
+  useEffect(()=>{setReadyActor(null);setReadError(false);battleRevision.current=null;void syncFromServer();return()=>{remoteRequest.current++}},[battleActor,battleQueue]);
   useLayoutEffect(()=>{
     if(!ready||!battleActor)return;
     const json=JSON.stringify(state);if(json===lastSavedJsonRef.current)return;
@@ -149,5 +92,5 @@ export function useBattleSync(characterName:string,loggedUsername:string|undefin
   const discardBattle=()=>{
     if(battleActor&&window.confirm('Descartar o rascunho local do combate?')&&battleQueue.discard(battleActor,'battle',battleDraft?.id)){setBattleSaveError(false);setBattleNotice('');void syncFromServer()}
   };
-return {state,setState,peersCount,battleActor,battleSaveError,reportBattleError:()=>setBattleSaveError(true),battleNotice,ready,battleDraft,battleDrafts,battleDraftActive:Boolean(battleActor&&battleQueue.active(battleActor,'battle')),retryBattle,discardBattle};
+return {state,setState,peersCount,battleActor,readError,refreshBattle:syncFromServer,battleSaveError,reportBattleError:()=>setBattleSaveError(true),battleNotice,ready,battleDraft,battleDrafts,battleDraftActive:Boolean(battleActor&&battleQueue.active(battleActor,'battle')),retryBattle,discardBattle};
 }

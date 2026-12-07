@@ -112,7 +112,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   rollsCount = 0,
 }) => {
   const isGmView=requestedGmView&&currentRole==='gamemaster';
-  const {state,setState,peersCount,battleActor,battleSaveError,reportBattleError,battleNotice,ready,battleDraft,battleDrafts,battleDraftActive,retryBattle,discardBattle}=useBattleSync(characterName,loggedUsername,isGmView);
+  const {state,setState,peersCount,battleActor,readError,refreshBattle,battleSaveError,reportBattleError,battleNotice,ready,battleDraft,battleDrafts,battleDraftActive,retryBattle,discardBattle}=useBattleSync(characterName,loggedUsername,isGmView);
 
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(() => {
     return state.entities[0]?.id || null;
@@ -775,7 +775,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return state.entities.filter((e) => e.type === 'player' && done.has(e.id)).length;
   }, [state.entities, state.initiativePrompt]);
 
-  if(!ready)return <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Verificando revisão do combate" skeleton/></main>;
+  if(!ready)return <main className="max-w-lg mx-auto p-4">{readError?<FeedbackState kind="error" title="Combate não carregado" detail="O servidor não confirmou a revisão. Nenhum combatente fictício será exibido." onRetry={()=>void refreshBattle()}/>:<FeedbackState kind="loading" title="Verificando revisão do combate" skeleton/>}{battleDraft&&<SyncDraftBanner message="Rascunho local preservado. Exporte ou tente recuperar a conexão antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" blocked onRestore={retryBattle} onDiscard={discardBattle}/>}</main>;
   if(battleDraft&&battleActor&&!battleDraftActive)return <main className="max-w-lg mx-auto p-4"><SyncDraftBanner message="Rascunho recuperável encontrado. Restaure ou exporte antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={discardBattle}/></main>;
   return (
     <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-28">
