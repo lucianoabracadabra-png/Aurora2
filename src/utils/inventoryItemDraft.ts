@@ -325,6 +325,7 @@ return normalizedItem;
 }
 /** Creation appends without removing existing identities; editing replaces across categories. */
 export function commitInventoryItem(prev:Inventory,item:AnyItem,replace:boolean):Inventory{
+ if(!replace&&[...(prev.weapons||[]),...(prev.armors||[]),...(prev.projectiles||[]),...(prev.accessories||[]),...(prev.generalItems||[])].some(it=>it.id===item.id))return prev;
  const slots=item.slots?.length?item.slots:getItemSlots(item);
  const clean=<T extends AnyItem>(list:T[]):T[]=>list.filter(it=>!replace||it.id!==item.id).map(it=>item.equipped&&it.equipped&&getItemSlots(it).some(s=>slots.includes(s))?{...it,equipped:false,location:'Mochila'}:it);
  const weapons=clean(prev.weapons||[]),armors=clean(prev.armors||[]),projectiles=clean(prev.projectiles||[]),accessories=clean(prev.accessories||[]),generalItems=clean(prev.generalItems||[]);

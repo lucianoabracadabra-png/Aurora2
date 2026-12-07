@@ -2,7 +2,7 @@ import type {AnyItem} from './inventoryCatalog';
 import type {CreateItemDraft} from './inventoryItemDraft';
 import type {ItemCreationPAInput} from './itemCreationPA';
 import type {Inventory} from '../types';
-export type CreationDraftSnapshot=CreateItemDraft & ItemCreationPAInput & {allowDrawbacksInRandomizer:boolean};
+export type CreationDraftSnapshot=CreateItemDraft & ItemCreationPAInput & {allowDrawbacksInRandomizer:boolean;creationId?:string};
 type EditDraft={base:string;item:AnyItem};
 import {createFormDraftJournal,formDraftJournal,validDraftScope,type DraftStorage} from './formDraftJournal';
 export {validDraftScope};
@@ -16,7 +16,7 @@ const custom=(v:unknown)=>Array.isArray(v)&&v.every(x=>object(x)&&typeof x.name=
 const slots=(v:unknown)=>Array.isArray(v)&&v.every(x=>typeof x==='string');
 const categories=['general','weapon','armor','projectile','accessory'];
 export function validCreationDraft(v:unknown):v is CreationDraftSnapshot{
- return object(v)&&strings.every(k=>typeof v[k]==='string')&&numbers.every(k=>typeof v[k]==='number'&&Number.isFinite(v[k]))&&categories.includes(String(v.newCategory))&&['consumable','tool','supply','valuable','misc'].includes(String(v.newGeneralItemType))&&['leve','medio','pesado'].includes(String(v.newItemMechanicalWeight))&&['bag','equipped','stored'].includes(String(v.newItemDestination))&&typeof v.ignoreMagicInPA==='boolean'&&typeof v.allowDrawbacksInRandomizer==='boolean'&&slots(v.newItemSlots)&&custom(v.newItemCustomValues);
+ return object(v)&&(v.creationId===undefined||typeof v.creationId==='string'&&v.creationId.length>0&&v.creationId.length<=128)&&strings.every(k=>typeof v[k]==='string')&&numbers.every(k=>typeof v[k]==='number'&&Number.isFinite(v[k]))&&categories.includes(String(v.newCategory))&&['consumable','tool','supply','valuable','misc'].includes(String(v.newGeneralItemType))&&['leve','medio','pesado'].includes(String(v.newItemMechanicalWeight))&&['bag','equipped','stored'].includes(String(v.newItemDestination))&&typeof v.ignoreMagicInPA==='boolean'&&typeof v.allowDrawbacksInRandomizer==='boolean'&&slots(v.newItemSlots)&&custom(v.newItemCustomValues);
 }
 const attack=(v:unknown)=>object(v)&&typeof v.damage==='string'&&typeof v.type==='string'&&typeof v.ap==='number'&&typeof v.precision==='number';
 function validEdit(v:unknown):v is EditDraft{

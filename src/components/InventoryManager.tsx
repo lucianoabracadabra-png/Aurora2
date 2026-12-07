@@ -851,12 +851,14 @@ const InventoryManagerInstance: React.FC<Props> = ({
     e.preventDefault();
     if (readonly || !newItemName.trim() || pendingCreate) return;
 
-    const id = `${newCategory[0]}_${Math.random().toString(36).substring(7)}`;
+    const id=forms.creationSnapshot.creationId??crypto.randomUUID();
     const item=buildInventoryItem({newCategory,newGeneralItemType,newItemName,newItemSlot,newItemSlots,newItemWeight,newItemMechanicalWeight,newItemSize,newItemDestination,newItemStorageLocation,newItemQuantity,newItemExtras,newItemMagicalEffect,newItemDesc,newItemImageUrl,newItemStars,newItemCustomValues,weaponThrustDmg,weaponThrustType,weaponThrustAP,weaponThrustPre,weaponSwingDmg,weaponSwingType,weaponSwingAP,weaponSwingPre,weaponReach,weaponResistance,weaponDurability,armorSlashing,armorBludgeoning,armorPiercing,armorCoverage,armorResistance,armorDurability,projDmg,projType,projAP,projPre},id,equippedBySlot);
+    const existing=currentInventoryItem(inventory,id);
+    if(existing&&itemFingerprint(existing)!==itemFingerprint(item)){setCreationConflict('Já existe um item com a identidade deste rascunho, mas os dados são diferentes. Exporte o rascunho antes de descartá-lo ou editar o item existente.');return}
     if(item.stored&&item.storageLocation)addStorageLocation(item.storageLocation);
     inventoryDraftJournal.writeCreate(preferenceScope,forms.creationSnapshot);
     setPendingCreate(item);setCreationConflict('');
-    onUpdateInventory(prev=>currentInventoryItem(prev,item.id)?prev:commitInventoryItem(prev,item,false));
+    onUpdateInventory(prev=>commitInventoryItem(prev,item,false));
   };
   useEffect(()=>{
     if(!pendingCreate)return;

@@ -11,3 +11,6 @@ Base 43e1fe9: todos os 23 cenários da fixture passaram, inclusive reload de ite
 - Build produz métricas de bytes/gzip de toda a árvore estática inicial via manifest Vite, distinguindo chunks dinâmicos (sem orçamento arbitrário ainda).
 
 - Acessibilidade sem redesenho: valores de atributo e rótulos de perícia acionáveis por teclado, nomes individuais dos controles de edição e GM, estado selecionado no roster e modos de mochila, imagens de roster lazy. Teste App compilado de primeira abertura lazy do rolador por Enter e central de recuperação sem gravação de ficha.
+
+## Métricas e orçamento
+3236bf3: index 1.472.070 bytes aprox.; chunks CreateItemFormBody 49,02 kB, EditItemFormBody 27,19 kB, DiceRollerModal 49,58 kB. a480baf: manifest inicial 1.473.037 raw / 417.106 gzip, 1 arquivo estático; total 2.782.451 raw / 703.569 gzip em 20 arquivos. Orçamento inicial 1.550.000 raw / 440.000 gzip, cerca de 5% de folga; revisão deliberada se o redesign exigir. Valores de build, não medições de latência em aparelho.
