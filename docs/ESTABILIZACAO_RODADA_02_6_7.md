@@ -9,3 +9,5 @@ Base 43e1fe9: todos os 23 cenários da fixture passaram, inclusive reload de ite
 - Eventos Realtime por ficha coalescidos em janela de 40 ms, leitura serializada com invalidação trailing, rejeição de revisão anterior e cleanup ao desmontar; nenhuma confiança no payload remoto não verificado.
 - Scroll da ficha limitado a uma leitura de geometria por frame. Atlas deduplica callbacks locais e evita atualização de estado após desmontagem; falha de decode não mascara imagem já carregada.
 - Build produz métricas de bytes/gzip de toda a árvore estática inicial via manifest Vite, distinguindo chunks dinâmicos (sem orçamento arbitrário ainda).
+
+- Acessibilidade sem redesenho: valores de atributo e rótulos de perícia acionáveis por teclado, nomes individuais dos controles de edição e GM, estado selecionado no roster e modos de mochila, imagens de roster lazy. Teste App compilado de primeira abertura lazy do rolador por Enter e central de recuperação sem gravação de ficha.

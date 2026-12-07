@@ -238,6 +238,16 @@ async function actualApp(browser){
   await page.goto(appOrigin+'/');await initialRead;
   await page.locator('#identidade').waitFor({timeout:30000});
   await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Fixture Alice'));
+  await check('real App: keyboard opens deferred dice and recovery center without mutation',async()=>{
+   const before=patches;
+   const roll=page.locator('#fisico').getByRole('button',{name:'Rolar Força',exact:true});
+   await roll.focus();await page.keyboard.press('Enter');
+   const dice=page.getByRole('dialog',{name:'Rolador de dados',exact:true});await dice.waitFor();await dice.getByText('Força',{exact:true}).first().waitFor();
+   await page.keyboard.press('Escape');await dice.waitFor({state:'detached'});
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Central de recuperação local',exact:true}).click();
+   const recovery=page.getByRole('dialog',{name:'Central de recuperação local',exact:true});await recovery.waitFor();await recovery.getByText('Nenhum rascunho local encontrado para esta ficha.',{exact:true}).waitFor();
+   await page.keyboard.press('Escape');await recovery.waitFor({state:'detached'});assert.equal(patches,before);
+  });
   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
   await page.getByTitle('Travada (clique para editar)').click();
   const close=page.getByRole('button',{name:'Fechar menu',exact:true});if(await close.isVisible())await close.click();
@@ -330,7 +340,7 @@ async function actualApp(browser){
    assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice',{exact:true}).count(),1);
   });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 9 scenarios passed');
+  console.log('Actual App regression: 10 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 

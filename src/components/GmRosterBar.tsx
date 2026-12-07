@@ -126,12 +126,12 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
                   style={{
                     backgroundColor: char.avatarUrl ? 'transparent' : color,
                   }}
-                  title={`Ficha de @${username}`}
+                  title={`Ficha de @${username}`} aria-label={`Ficha de @${username}`} aria-pressed={isActive}
                 >
                   {char.avatarUrl ? (
                     <img
                       src={char.avatarUrl}
-                      alt={username}
+                      alt="" loading="lazy" decoding="async"
                       className="w-full h-full rounded-full object-cover border border-white/20"
                     />
                   ) : (

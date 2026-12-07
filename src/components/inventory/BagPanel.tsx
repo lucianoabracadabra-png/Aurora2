@@ -163,7 +163,7 @@ export function BagPanel({activeCategoryFilter,setActiveCategoryFilter,searchQue
                   className={`p-1.5 rounded-lg transition-colors ${
                     bagViewMode === 'grid' ? 'bg-amber-500/20 text-amber-300' : 'text-white/40 hover:text-white'
                   }`}
-                  title="Modo Grade (WoW Caixinhas)"
+                  title="Modo Grade (WoW Caixinhas)" aria-pressed={bagViewMode==='grid'} aria-label="Modo grade"
                 >
                   <Grid size={15} />
                 </button>
@@ -172,7 +172,7 @@ export function BagPanel({activeCategoryFilter,setActiveCategoryFilter,searchQue
                   className={`p-1.5 rounded-lg transition-colors ${
                     bagViewMode === 'list' ? 'bg-amber-500/20 text-amber-300' : 'text-white/40 hover:text-white'
                   }`}
-                  title="Modo Lista Compacta"
+                  title="Modo Lista Compacta" aria-pressed={bagViewMode==='list'} aria-label="Modo lista"
                 >
                   <List size={15} />
                 </button>
@@ -241,7 +241,7 @@ export function BagPanel({activeCategoryFilter,setActiveCategoryFilter,searchQue
                     style={{
                       borderColor: rarity.color
                     }}
-                    title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'} • Segure para editar`}
+                    aria-label={`Inspecionar ${cleanItemTitle(item.name)}`} title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'} • Segure para editar`}
                   >
                     {/* Ícone Expressivo ou Imagem */}
                     <ItemVisual item={item} size={22} fillContainer />
@@ -303,7 +303,7 @@ export function BagPanel({activeCategoryFilter,setActiveCategoryFilter,searchQue
                     }}
                     onMouseMove={(e) => handleItemMouseMove(item, e)}
                     onMouseLeave={handleMouseLeave}
-                    title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'} • Segure para editar`}
+                    aria-label={`Inspecionar ${cleanItemTitle(item.name)}`} title={`${cleanItemTitle(item.name)} • Clique duplo para ${item.equipped ? 'desequipar' : 'equipar'} • Segure para editar`}
                     className={`p-3 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all select-none ${
                       isSelected 
                         ? 'bg-amber-500/15 border-amber-400 shadow-md' 
