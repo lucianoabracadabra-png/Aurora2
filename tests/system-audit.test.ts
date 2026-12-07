@@ -801,3 +801,8 @@ test('Pressão de preços: todas as combinações 1–7 e fronteiras populaciona
 
 import {pushModalLayer,removeModalLayer,isTopModalLayer,getActiveModalLayerCount} from '../src/utils/modalStack';
 test('Estabilização: pilha de modais mantém prioridade e restaura estado',()=>{const a='audit-parent',b='audit-child';try{const first=pushModalLayer(a,80);const next=pushModalLayer(b,95);assert.ok(next>first);assert.equal(pushModalLayer(a,80),first);assert.equal(getActiveModalLayerCount(),2);assert.equal(isTopModalLayer(b),true);removeModalLayer(a);assert.equal(isTopModalLayer(b),true)}finally{removeModalLayer(a);removeModalLayer(b)}assert.equal(getActiveModalLayerCount(),0)});
+
+import {SHEET_AXIS_DEFINITIONS} from '../src/data/sheetAxisDefinitions';
+import {mergeRollEntries} from '../src/utils/rollBucketEntries';
+test('Sheet axes preserve canonical order, keys and custom categories',()=>{const axes=Object.values(SHEET_AXIS_DEFINITIONS);assert.deepEqual(axes.map(a=>a.id),['fisico','mental','social']);assert.deepEqual(axes.map(a=>a.index),[5,6,7]);assert.deepEqual(axes.map(a=>a.category),['treinamentos','ciencias','artes']);for(const a of axes){assert.equal(a.attr.length,4);assert.equal(a.skills.length,8);assert.equal(new Set(a.attr.map(x=>x[0])).size,4);assert.equal(new Set(a.skills.map(x=>x[0])).size,8)}});
+test('Roll snapshot merges newer events instead of dropping them',()=>{const make=(id:string,time:number)=>({id,createdAt:new Date(time).toISOString()} as import('../src/types').RollBucketEntry);const recent=make('recent',5000),old=make('old',1000);assert.deepEqual(mergeRollEntries([recent],[old,recent]).map(r=>r.id),['recent','old']);assert.equal(mergeRollEntries([],Array.from({length:100},(_,i)=>make(String(i),i))).length,80)});

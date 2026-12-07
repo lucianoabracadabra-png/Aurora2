@@ -2,10 +2,7 @@ import {useEffect,useState} from 'react';
 import type {RollBucketEntry} from '../types';
 import {StorageApi} from '../services/storageApi';
 import {realtimeSync} from '../services/realtimeSync';
-export function mergeRollEntries(current:RollBucketEntry[],incoming:RollBucketEntry[]){
- const map=new Map<string,RollBucketEntry>();for(const e of [...incoming,...current])if(e?.id)map.set(e.id,e);
- return [...map.values()].sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0)).slice(0,80);
-}
+import {mergeRollEntries} from '../utils/rollBucketEntries';
 export function useRollBucket(actor:string|null){
  const [rollBucketEntries,setRollBucketEntries]=useState<RollBucketEntry[]>([]);
  const [rollBucketVisibleSheets,setRollBucketVisibleSheets]=useState<string[]|null>(null);

@@ -1,3 +1,4 @@
+import {SheetFocusSections} from './components/sheet/SheetFocusSections';
 import {useRollBucket} from './hooks/useRollBucket';
 import {useScopedNotePin} from './hooks/useScopedNotePin';
 import {useGuardedSheetMutation} from './hooks/useGuardedSheetMutation';
@@ -58,7 +59,6 @@ import { Domains } from './components/Domains';
 import { NaturezaTracker } from './components/NaturezaTracker';
 import { Abilities } from './components/Abilities';
 import { Traits } from './components/Traits';
-import { DotRating } from './components/DotRating';
 import { HealthTracker } from './components/HealthTracker';
 import { DiceRollerModal, DiceRollRequest } from './components/DiceRollerModal';
 import { InventoryManager } from './components/InventoryManager';
@@ -66,9 +66,6 @@ import { GalaxyAuroraBackground } from './components/GalaxyAuroraBackground';
 const UserGuideModal=lazy(()=>import('./components/UserGuideModal').then(m=>({default:m.UserGuideModal})));
 const FocusExpModal=lazy(()=>import('./components/FocusExpModal').then(m=>({default:m.FocusExpModal})));
 import { Spiritus } from './components/Spiritus';
-import { AttributeInput } from './components/AttributeInput';
-import { CustomSkillsSection } from './components/CustomSkillsSection';
-import { StatIntersectionBox } from './components/StatIntersectionBox';
 import { GmRosterBar } from './components/GmRosterBar';
 
 import { AuthModal } from './components/AuthModal';
@@ -1058,181 +1055,7 @@ export default function App() {
           </AnimatedSection>
 
           {/* 6. Atributos & Perícias Físicos */}
-          <AnimatedSection id="fisico" index={5}>
-            <StatIntersectionBox 
-              title="Físico" 
-              theme="rose"
-              manaTotal={(Object.values(data.attributes.physical) as number[]).reduce((a, b) => a + b, 0)}
-              manaSpent={data.manaSpent.physical}
-              onManaChange={(v: number) => applySheetMutation(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, physical: v } }))}
-              readonly={!isEditing}
-              focusLevel={data.focusConfig?.physical}
-              onOpenFocusModal={() => setIsFocusExpModalOpen(true)}
-            >
-              <div className="flex flex-col gap-6" tabIndex={0}>
-                <div className="flex flex-col gap-3">
-                  <h3 className="cosmic-section-b text-[10px] tracking-widest text-rose-300/90 uppercase font-medium mb-1 text-left">Atributos</h3>
-                  <div className="grid grid-cols-4 gap-3">
-                    <AttributeInput label="Força" value={data.attributes.physical.strength} onChange={(v: number) => updateAttributes('physical', 'strength', v)} theme="rose" readonly={!isEditing} onRoll={() => rollAttribute('Força', data.attributes.physical.strength, 'rose')} gmModifier={data.gmModifiers?.['Força']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Força', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Força', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Destreza" value={data.attributes.physical.dexterity} onChange={(v: number) => updateAttributes('physical', 'dexterity', v)} theme="rose" readonly={!isEditing} onRoll={() => rollAttribute('Destreza', data.attributes.physical.dexterity, 'rose')} gmModifier={data.gmModifiers?.['Destreza']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Destreza', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Destreza', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Agilidade" value={data.attributes.physical.agility} onChange={(v: number) => updateAttributes('physical', 'agility', v)} theme="rose" readonly={!isEditing} onRoll={() => rollAttribute('Agilidade', data.attributes.physical.agility, 'rose')} gmModifier={data.gmModifiers?.['Agilidade']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Agilidade', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Agilidade', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Constituição" value={data.attributes.physical.constitution} onChange={(v: number) => updateAttributes('physical', 'constitution', v)} theme="rose" readonly={!isEditing} onRoll={() => rollAttribute('Constituição', data.attributes.physical.constitution, 'rose')} gmModifier={data.gmModifiers?.['Constituição']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Constituição', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Constituição', 'Atributo')} isGmView={isGmView} />
-                  </div>
-                </div>
-                
-                <div className="h-px w-full bg-gradient-to-r from-transparent via-rose-500/20 to-transparent" />
-                
-                <div className="flex flex-col gap-4">
-                  <h3 className="cosmic-section-b text-[10px] tracking-widest text-rose-300/90 uppercase font-medium text-left">Perícias</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <DotRating label="Armas Brancas" value={data.skills.physical.melee} onChange={(v) => updateSkills('physical', 'melee', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Armas Brancas', data.skills.physical.melee, 'rose')} gmModifier={data.gmModifiers?.['Armas Brancas']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Armas Brancas', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Armas Brancas', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Atletismo" value={data.skills.physical.athletics} onChange={(v) => updateSkills('physical', 'athletics', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Atletismo', data.skills.physical.athletics, 'rose')} gmModifier={data.gmModifiers?.['Atletismo']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Atletismo', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Atletismo', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Briga" value={data.skills.physical.brawl} onChange={(v) => updateSkills('physical', 'brawl', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Briga', data.skills.physical.brawl, 'rose')} gmModifier={data.gmModifiers?.['Briga']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Briga', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Briga', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Combate" value={data.skills.physical.combat} onChange={(v) => updateSkills('physical', 'combat', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Combate', data.skills.physical.combat, 'rose')} gmModifier={data.gmModifiers?.['Combate']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Combate', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Combate', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Condução" value={data.skills.physical.driving} onChange={(v) => updateSkills('physical', 'driving', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Condução', data.skills.physical.driving, 'rose')} gmModifier={data.gmModifiers?.['Condução']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Condução', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Condução', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Furtividade" value={data.skills.physical.stealth} onChange={(v) => updateSkills('physical', 'stealth', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Furtividade', data.skills.physical.stealth, 'rose')} gmModifier={data.gmModifiers?.['Furtividade']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Furtividade', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Furtividade', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Pontaria" value={data.skills.physical.marksmanship} onChange={(v) => updateSkills('physical', 'marksmanship', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Pontaria', data.skills.physical.marksmanship, 'rose')} gmModifier={data.gmModifiers?.['Pontaria']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Pontaria', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Pontaria', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Prontidão" value={data.skills.physical.alertness} onChange={(v) => updateSkills('physical', 'alertness', v)} theme="rose" readonly={!isEditing} onRoll={() => rollSkill('Prontidão', data.skills.physical.alertness, 'rose')} gmModifier={data.gmModifiers?.['Prontidão']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Prontidão', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Prontidão', 'Perícia')} isGmView={isGmView} />
-                  </div>
-                </div>
-                  
-                <div className="h-px bg-gradient-to-r from-transparent via-rose-500/20 to-transparent w-full" />
-                
-                <CustomSkillsSection 
-                  title="Técnicas" 
-                  skills={data.customSkills.treinamentos} 
-                  add={(name) => addCustomSkill('treinamentos', name)} 
-                  update={(id, v) => updateCustomSkill('treinamentos', id, v)} 
-                  remove={(id) => removeCustomSkill('treinamentos', id)} 
-                  readonly={!isEditing} 
-                  theme="rose" 
-                  onRoll={(name, val) => rollSkill(name, val, 'rose')}
-                  gmModifiers={data.gmModifiers}
-                  onConfigureGmModifier={(name) => setGmModifierTarget({ name, type: 'skill' })}
-                  onViewModifierDetails={(name, mod) => setActiveViewerModifier({ name, type: 'Perícia', modifier: mod })}
-                  isGmView={isGmView}
-                />
-              </div>
-            </StatIntersectionBox>
-          </AnimatedSection>
-
-          {/* 7. Mental */}
-          <AnimatedSection id="mental" index={6}>
-            <StatIntersectionBox 
-              title="Mental" 
-              theme="cyan"
-              manaTotal={(Object.values(data.attributes.mental) as number[]).reduce((a, b) => a + b, 0)}
-              manaSpent={data.manaSpent.mental}
-              onManaChange={(v: number) => applySheetMutation(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, mental: v } }))}
-              readonly={!isEditing}
-              focusLevel={data.focusConfig?.mental}
-              onOpenFocusModal={() => setIsFocusExpModalOpen(true)}
-            >
-              <div className="flex flex-col gap-6" tabIndex={0}>
-                <div className="flex flex-col gap-3">
-                  <h3 className="cosmic-section-b text-[10px] tracking-widest text-cyan-300/90 uppercase font-medium mb-1 text-left">Atributos</h3>
-                  <div className="grid grid-cols-4 gap-3">
-                    <AttributeInput label="Inteligência" value={data.attributes.mental.intelligence} onChange={(v: number) => updateAttributes('mental', 'intelligence', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollAttribute('Inteligência', data.attributes.mental.intelligence, 'cyan')} gmModifier={data.gmModifiers?.['Inteligência']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Inteligência', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Inteligência', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Percepção" value={data.attributes.mental.perception} onChange={(v: number) => updateAttributes('mental', 'perception', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollAttribute('Percepção', data.attributes.mental.perception, 'cyan')} gmModifier={data.gmModifiers?.['Percepção']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Percepção', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Percepção', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Raciocínio" value={data.attributes.mental.reasoning} onChange={(v: number) => updateAttributes('mental', 'reasoning', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollAttribute('Raciocínio', data.attributes.mental.reasoning, 'cyan')} gmModifier={data.gmModifiers?.['Raciocínio']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Raciocínio', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Raciocínio', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Sabedoria" value={data.attributes.mental.wisdom} onChange={(v: number) => updateAttributes('mental', 'wisdom', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollAttribute('Sabedoria', data.attributes.mental.wisdom, 'cyan')} gmModifier={data.gmModifiers?.['Sabedoria']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Sabedoria', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Sabedoria', 'Atributo')} isGmView={isGmView} />
-                  </div>
-                </div>
-                
-                <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
-                
-                <div className="flex flex-col gap-4">
-                  <h3 className="cosmic-section-b text-[10px] tracking-widest text-cyan-300/90 uppercase font-medium text-left">Perícias</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <DotRating label="Acadêmicos" value={data.skills.mental.academics} onChange={(v) => updateSkills('mental', 'academics', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Acadêmicos', data.skills.mental.academics, 'cyan')} gmModifier={data.gmModifiers?.['Acadêmicos']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Acadêmicos', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Acadêmicos', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Intuição" value={data.skills.mental.intuition} onChange={(v) => updateSkills('mental', 'intuition', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Intuição', data.skills.mental.intuition, 'cyan')} gmModifier={data.gmModifiers?.['Intuição']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Intuição', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Intuição', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Investigação" value={data.skills.mental.investigation} onChange={(v) => updateSkills('mental', 'investigation', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Investigação', data.skills.mental.investigation, 'cyan')} gmModifier={data.gmModifiers?.['Investigação']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Investigação', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Investigação', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Mecanismos" value={data.skills.mental.mechanisms} onChange={(v) => updateSkills('mental', 'mechanisms', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Mecanismos', data.skills.mental.mechanisms, 'cyan')} gmModifier={data.gmModifiers?.['Mecanismos']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Mecanismos', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Mecanismos', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Medicina" value={data.skills.mental.medicine} onChange={(v) => updateSkills('mental', 'medicine', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Medicina', data.skills.mental.medicine, 'cyan')} gmModifier={data.gmModifiers?.['Medicina']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Medicina', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Medicina', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Ocultismo" value={data.skills.mental.occultism} onChange={(v) => updateSkills('mental', 'occultism', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Ocultismo', data.skills.mental.occultism, 'cyan')} gmModifier={data.gmModifiers?.['Ocultismo']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Ocultismo', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Ocultismo', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Segurança" value={data.skills.mental.security} onChange={(v) => updateSkills('mental', 'security', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Segurança', data.skills.mental.security, 'cyan')} gmModifier={data.gmModifiers?.['Segurança']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Segurança', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Segurança', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Sobrevivência" value={data.skills.mental.survival} onChange={(v) => updateSkills('mental', 'survival', v)} theme="cyan" readonly={!isEditing} onRoll={() => rollSkill('Sobrevivência', data.skills.mental.survival, 'cyan')} gmModifier={data.gmModifiers?.['Sobrevivência']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Sobrevivência', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Sobrevivência', 'Perícia')} isGmView={isGmView} />
-                  </div>
-                </div>
-                  
-                <div className="h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent w-full" />
-                
-                <CustomSkillsSection 
-                  title="Conhecimentos" 
-                  skills={data.customSkills.ciencias} 
-                  add={(name) => addCustomSkill('ciencias', name)} 
-                  update={(id, v) => updateCustomSkill('ciencias', id, v)} 
-                  remove={(id) => removeCustomSkill('ciencias', id)} 
-                  readonly={!isEditing} 
-                  theme="cyan" 
-                  onRoll={(name, val) => rollSkill(name, val, 'cyan')}
-                  gmModifiers={data.gmModifiers}
-                  onConfigureGmModifier={(name) => setGmModifierTarget({ name, type: 'skill' })}
-                  onViewModifierDetails={(name, mod) => setActiveViewerModifier({ name, type: 'Perícia', modifier: mod })}
-                  isGmView={isGmView}
-                />
-              </div>
-            </StatIntersectionBox>
-          </AnimatedSection>
-
-          {/* 8. Social */}
-          <AnimatedSection id="social" index={7}>
-            <StatIntersectionBox 
-              title="Social" 
-              theme="emerald"
-              manaTotal={(Object.values(data.attributes.social) as number[]).reduce((a, b) => a + b, 0)}
-              manaSpent={data.manaSpent.social}
-              onManaChange={(v: number) => applySheetMutation(prev => ({ ...prev, manaSpent: { ...prev.manaSpent, social: v } }))}
-              readonly={!isEditing}
-              focusLevel={data.focusConfig?.social}
-              onOpenFocusModal={() => setIsFocusExpModalOpen(true)}
-            >
-              <div className="flex flex-col gap-6" tabIndex={0}>
-                <div className="flex flex-col gap-3">
-                  <h3 className="cosmic-section-b text-[10px] tracking-widest text-emerald-300/90 uppercase font-medium mb-1 text-left">Atributos</h3>
-                  <div className="grid grid-cols-4 gap-3">
-                    <AttributeInput label="Empatia" value={data.attributes.social.empathy} onChange={(v: number) => updateAttributes('social', 'empathy', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollAttribute('Empatia', data.attributes.social.empathy, 'emerald')} gmModifier={data.gmModifiers?.['Empatia']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Empatia', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Empatia', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Manipulação" value={data.attributes.social.manipulation} onChange={(v: number) => updateAttributes('social', 'manipulation', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollAttribute('Manipulação', data.attributes.social.manipulation, 'emerald')} gmModifier={data.gmModifiers?.['Manipulação']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Manipulação', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Manipulação', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Expressão" value={data.attributes.social.expression} onChange={(v: number) => updateAttributes('social', 'expression', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollAttribute('Expressão', data.attributes.social.expression, 'emerald')} gmModifier={data.gmModifiers?.['Expressão']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Expressão', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Expressão', 'Atributo')} isGmView={isGmView} />
-                    <AttributeInput label="Resiliência" value={data.attributes.social.resilience} onChange={(v: number) => updateAttributes('social', 'resilience', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollAttribute('Resiliência', data.attributes.social.resilience, 'emerald')} gmModifier={data.gmModifiers?.['Resiliência']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Resiliência', type: 'attribute' })} onViewModifierDetails={() => handleOpenModifierDetails('Resiliência', 'Atributo')} isGmView={isGmView} />
-                  </div>
-                </div>
-                
-                <div className="h-px w-full bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
-                
-                <div className="flex flex-col gap-4">
-                  <h3 className="cosmic-section-b text-[10px] tracking-widest text-emerald-300/90 uppercase font-medium text-left">Perícias</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <DotRating label="Adestramento" value={data.skills.social.taming} onChange={(v) => updateSkills('social', 'taming', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Adestramento', data.skills.social.taming, 'emerald')} gmModifier={data.gmModifiers?.['Adestramento']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Adestramento', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Adestramento', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Etiqueta" value={data.skills.social.etiquette} onChange={(v) => updateSkills('social', 'etiquette', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Etiqueta', data.skills.social.etiquette, 'emerald')} gmModifier={data.gmModifiers?.['Etiqueta']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Etiqueta', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Etiqueta', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Intimidação" value={data.skills.social.intimidation} onChange={(v) => updateSkills('social', 'intimidation', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Intimidação', data.skills.social.intimidation, 'emerald')} gmModifier={data.gmModifiers?.['Intimidação']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Intimidação', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Intimidação', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Liderança" value={data.skills.social.leadership} onChange={(v) => updateSkills('social', 'leadership', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Liderança', data.skills.social.leadership, 'emerald')} gmModifier={data.gmModifiers?.['Liderança']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Liderança', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Liderança', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Performance" value={data.skills.social.performance} onChange={(v) => updateSkills('social', 'performance', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Performance', data.skills.social.performance, 'emerald')} gmModifier={data.gmModifiers?.['Performance']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Performance', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Performance', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Persuasão" value={data.skills.social.persuasion} onChange={(v) => updateSkills('social', 'persuasion', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Persuasão', data.skills.social.persuasion, 'emerald')} gmModifier={data.gmModifiers?.['Persuasão']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Persuasão', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Persuasão', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Sagacidade" value={data.skills.social.sagacity} onChange={(v) => updateSkills('social', 'sagacity', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Sagacidade', data.skills.social.sagacity, 'emerald')} gmModifier={data.gmModifiers?.['Sagacidade']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Sagacidade', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Sagacidade', 'Perícia')} isGmView={isGmView} />
-                    <DotRating label="Tradições" value={data.skills.social.traditions} onChange={(v) => updateSkills('social', 'traditions', v)} theme="emerald" readonly={!isEditing} onRoll={() => rollSkill('Tradições', data.skills.social.traditions, 'emerald')} gmModifier={data.gmModifiers?.['Tradições']} onConfigureGmModifier={() => setGmModifierTarget({ name: 'Tradições', type: 'skill' })} onViewModifierDetails={() => handleOpenModifierDetails('Tradições', 'Perícia')} isGmView={isGmView} />
-                  </div>
-                </div>
-                  
-                <div className="h-px bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent w-full" />
-                
-                <CustomSkillsSection 
-                  title="Dinâmicas" 
-                  skills={data.customSkills.artes} 
-                  add={(name) => addCustomSkill('artes', name)} 
-                  update={(id, v) => updateCustomSkill('artes', id, v)} 
-                  remove={(id) => removeCustomSkill('artes', id)} 
-                  readonly={!isEditing} 
-                  theme="emerald" 
-                  onRoll={(name, val) => rollSkill(name, val, 'emerald')}
-                  gmModifiers={data.gmModifiers}
-                  onConfigureGmModifier={(name) => setGmModifierTarget({ name, type: 'skill' })}
-                  onViewModifierDetails={(name, mod) => setActiveViewerModifier({ name, type: 'Perícia', modifier: mod })}
-                  isGmView={isGmView}
-                />
-              </div>
-            </StatIntersectionBox>
-          </AnimatedSection>
+          <SheetFocusSections data={data} isEditing={isEditing} isGmView={isGmView} applySheetMutation={applySheetMutation} onOpenFocusModal={()=>setIsFocusExpModalOpen(true)} actions={{updateAttributes,updateSkills,addCustomSkill,updateCustomSkill,removeCustomSkill}} rollAttribute={rollAttribute} rollSkill={rollSkill} setGmModifierTarget={setGmModifierTarget} handleOpenModifierDetails={handleOpenModifierDetails} setActiveViewerModifier={setActiveViewerModifier}/>
 
           {/* 9. Natureza */}
           <AnimatedSection id="natureza" index={8}>
