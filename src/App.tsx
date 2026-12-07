@@ -136,64 +136,10 @@ export default function App() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
   const [syncStatus, setSyncStatus] = useState<'conectado' | 'carregando' | 'salvando' | 'atualizando' | 'erro'>('conectado');
 
-  const [campaignCharacters, setCampaignCharacters] = useState<CampaignCharacter[]>(() => {
-    const saved = readLocal('arcana_campaign_characters');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // If previous cache only has old deleted characters, discard it
-          const hasOldSeeds = parsed.some((c: any) => c.id === 'char-elias' || c.id === 'char-valerius');
-          if (!hasOldSeeds) {
-            return parsed.map((c: any) => ({
-              ...c,
-              data: normalizeCharacterData(c.data)
-            }));
-          }
-        }
-      } catch (e) {
-        console.error('Error loading campaign characters:', e);
-      }
-    }
-
-    return [
-      {
-        id: 'char-jose',
-        username: 'jose',
-        name: 'Jose',
-        color: '#a855f7',
-        data: createEmptyCharacterData('Jose', '#a855f7')
-      },
-      {
-        id: 'char-breno',
-        username: 'breno',
-        name: 'Breno',
-        color: '#06b6d4',
-        data: createEmptyCharacterData('Breno', '#06b6d4')
-      },
-      {
-        id: 'char-lucas',
-        username: 'lucas',
-        name: 'Lucas',
-        color: '#10b981',
-        data: createEmptyCharacterData('Lucas', '#10b981')
-      },
-      {
-        id: 'char-gabo',
-        username: 'gabo',
-        name: 'Gabo',
-        color: '#f59e0b',
-        data: createEmptyCharacterData('Gabo', '#f59e0b')
-      },
-      {
-        id: 'char-kami',
-        username: 'kami',
-        name: 'Kami',
-        color: '#ec4899',
-        data: createEmptyCharacterData('Kami', '#ec4899')
-      }
-    ];
-  });
+  // Never present bootstrap/demo characters as remote records.
+  const [campaignCharacters,setCampaignCharacters]=useState<CampaignCharacter[]>([]);
+  const [sheetReadError,setSheetReadError]=useState('');
+  const [rosterLoading,setRosterLoading]=useState(true);
 
   const [activeCharacterId, setActiveCharacterId] = useState<string>(() => {
     if(authSession?.role==='player')return `char-${authSession.username}`;
@@ -207,7 +153,7 @@ export default function App() {
   const activeChar = campaignCharacters.find((c) => c.id === activeCharacterId) || campaignCharacters[0];
   const [data, setData] = useState<CharacterData>(() => activeChar?.data || initialCharacterData);
 
-  const loadedCharacterIdRef = useRef<string>(activeCharacterId);
+  const loadedCharacterIdRef = useRef<string>('');
   const lastSavedJsonRef = useRef<string>(JSON.stringify(data));
   const isInitialMountRef = useRef<boolean>(true);
   const revisions=useRef(new Map<string,string>());
@@ -227,71 +173,37 @@ export default function App() {
   const hasDraft=(username:string)=>Boolean(actorRef.current&&persistence.pending(actorRef.current,username));
 
   // O Fetch Inicial: 1 única chamada REST para carregar o estado das fichas
-  const loadCharactersFromFileSystem = async (silent = false) => {
-    try {
-      setSyncStatus('carregando');
-      const loadSeq=requestSeq.current;
-      const readSeq=++rosterReadSeq.current;
-      const epoch=mutationEpoch.current;
-      const loadActor=actorRef.current;
-      const fullList = await StorageApi.getAllFullCharacters();
-      if(loadSeq!==requestSeq.current||loadActor!==actorRef.current||readSeq!==rosterReadSeq.current||epoch!==mutationEpoch.current||!loadedCharacterIdRef.current)return;
-      if (fullList.length > 0) {
-        const fullCharacters: CampaignCharacter[] = fullList.map((item) => ({
-          id: item.id || `char-${item.username}`,
-          username: item.username,
-          name: item.name,
-          avatarUrl: item.avatarUrl,
-          color: item.color,
-          data: normalizeCharacterData(item.data)
-        }));
-
-        setCampaignCharacters(prev=>{const merged=fullCharacters.map(next=>hasDraft(next.username)?prev.find(p=>p.id===next.id)??next:next);return [...merged,...prev.filter(ch=>hasDraft(ch.username)&&!merged.some(n=>n.id===ch.id))]});
-        setAvailableCharacters(fullCharacters.map((c) => ({
-          id: c.id,
-          username: c.username,
-          name: c.name,
-          avatarUrl: c.avatarUrl,
-          color: c.color
-        })));
-
-        // Sincroniza a ficha ativa na tela sem disparar novos fetches
-        const currentActiveUsername = loadedCharacterIdRef.current.replace(/^char-/, '');
-        if(hasDraft(currentActiveUsername)){setSyncStatus('erro');return}
-        const currentExists = fullCharacters.some((c) => c.username === currentActiveUsername);
-        if (!currentExists && fullCharacters.length > 0) {
-          const nextChar = fullCharacters.find(ch=>ch.username===actorRef.current)??fullCharacters[0];
-          setActiveCharacterId(nextChar.id);
-          loadedCharacterIdRef.current = nextChar.id;
-          lastSavedJsonRef.current = JSON.stringify(nextChar.data);
-          const source=fullList.find(item=>item.username===nextChar.username);if(source?.revision)revisions.current.set(source.username,source.revision);else if(nextChar.username)revisions.current.delete(nextChar.username);
-          setData(nextChar.data);
-        } else {
-          const currentMatch = fullCharacters.find((c) => c.id === loadedCharacterIdRef.current || c.username === currentActiveUsername);
-          if (currentMatch) {
-            const serverJson = JSON.stringify(currentMatch.data);
-            if (isInitialMountRef.current || !isEditingRef.current) {
-              const source=fullList.find(item=>item.username===currentMatch.username);
-              if(source?.revision)revisions.current.set(source.username,source.revision);else if(currentMatch.username)revisions.current.delete(currentMatch.username);
-              if (serverJson !== lastSavedJsonRef.current) {
-                lastSavedJsonRef.current = serverJson;
-                setData(currentMatch.data);
-              }
-            }
-          }
-        }
-      }
-      setSyncStatus(fullList.some(item=>item.username===loadedCharacterIdRef.current.replace(/^char-/,'')&&item.revision)?'conectado':'erro');
-    } catch (err) {
-      if (!silent) {
-        console.warn('Initial single REST fetch error, using local cache:', err);
-      }
+  const loadCharactersFromFileSystem = async (silent=false,session=authSession) => {
+    const loadSeq=requestSeq.current,readSeq=++rosterReadSeq.current,epoch=mutationEpoch.current,actor=actorRef.current;
+    const valid=()=>loadSeq===requestSeq.current&&actor===actorRef.current&&readSeq===rosterReadSeq.current&&epoch===mutationEpoch.current;
+    setRosterLoading(true);setSyncStatus('carregando');setSheetReadError('');
+    try{
+      const list=await StorageApi.getAllFullCharacters();
+      if(!valid())return;
+      const fullCharacters=list.map(item=>({id:item.id,username:item.username,name:item.name,avatarUrl:item.avatarUrl,color:item.color,data:normalizeCharacterData(structuredClone(item.data))}));
+      setCampaignCharacters(prev=>{const merged=fullCharacters.map(next=>hasDraft(next.username)?prev.find(p=>p.id===next.id)??next:next);return [...merged,...prev.filter(ch=>hasDraft(ch.username)&&!merged.some(n=>n.id===ch.id))]});
+      setAvailableCharacters(fullCharacters.map(({id,username,name,avatarUrl,color})=>({id,username,name,avatarUrl,color})));
+      if(!session){setSyncStatus('conectado');return}
+      const requested=session.role==='player'?'char-'+session.username:(loadedCharacterIdRef.current||activeCharacterId);
+      const target=fullCharacters.find(c=>c.id===requested)??(session.role==='gamemaster'?fullCharacters[0]:undefined);
+      if(!target){loadedCharacterIdRef.current='';setSheetReadError('Nenhuma ficha disponível para esta sessão.');setSyncStatus('erro');return}
+      const source=list.find(item=>item.username===target.username)!;
+      if(hasDraft(target.username)&&loadedCharacterIdRef.current===target.id){setSyncStatus('erro');return}
+      if(loadedCharacterIdRef.current===target.id&&isEditingRef.current){setSyncStatus('conectado');return}
+      if(!hasDraft(target.username))revisions.current.set(target.username,source.revision);
+      const pending=actor&&persistence.active(actor,target.username)?persistence.pending(actor,target.username):null;
+      const fresh=pending?normalizeCharacterData(structuredClone(pending.payload.data)):target.data;
+      loadedCharacterIdRef.current=target.id;lastSavedJsonRef.current=JSON.stringify(fresh);
+      setActiveCharacterId(target.id);setData(fresh);
+      writeLocal('arcana_active_character_id',target.id);
+      setSyncStatus(hasDraft(target.username)?'erro':'conectado');
+    }catch(err){
+      if(!valid())return;
+      if(!silent)console.warn('Falha de leitura da campanha:',err);
+      setSheetReadError(err instanceof Error?err.message:'Falha ao consultar o servidor de fichas.');
       setSyncStatus('erro');
-    } finally {
-      if (isInitialMountRef.current) {
-        isInitialMountRef.current = false;
-      }
-
+    }finally{
+      if(loadSeq===requestSeq.current&&readSeq===rosterReadSeq.current&&actor===actorRef.current){isInitialMountRef.current=false;setRosterLoading(false)}
     }
   };
 
@@ -305,30 +217,18 @@ export default function App() {
     setDiceRollRequest(null);
     const actor=actorRef.current;
     if(actor)persistence.flushActor(actor);
-    setSwitching(true);setDraftNotice(null);
+    setSwitching(true);setDraftNotice(null);setRosterLoading(false);setSheetReadError('');
     setActiveCharacterId(charId);
     loadedCharacterIdRef.current = '';
     try{localStorage.setItem('arcana_active_character_id', charId)}catch{}
 
-    // Se recebemos dados pré-carregados (ex: payload do login), aplica imediatamente para resposta visual instantânea
-    if (preloadedData) {
-      const normalized = normalizeCharacterData(preloadedData);
-      lastSavedJsonRef.current = JSON.stringify(normalized);
-      setData(normalized);
-    } else {
-      const inMemoryMatch = campaignCharacters.find((c) => c.id === charId || c.username === cleanUser);
-      if (inMemoryMatch && inMemoryMatch.data) {
-        lastSavedJsonRef.current = JSON.stringify(inMemoryMatch.data);
-        setData(inMemoryMatch.data);
-      }
-    }
-
+    // Do not render login/cache payloads before confirming the remote identity.
     // SEMPRE puxa a versão autoritativa e fresca do servidor para o username selecionado
     try {
       setSaveStatus('idle');
       setSyncStatus('carregando');
       const res = await StorageApi.getCharacter(cleanUser, true);
-      if(sequence!==requestSeq.current)return;
+      if(sequence!==requestSeq.current||actor!==actorRef.current)return;
       if(res.revision&&!hasDraft(cleanUser))revisions.current.set(cleanUser,res.revision);else if(!hasDraft(cleanUser))revisions.current.delete(cleanUser);
       if (res && res.character) {
         const pending=actor&&persistence.active(actor,cleanUser)?persistence.pending(actor,cleanUser):null;
@@ -368,8 +268,8 @@ export default function App() {
       }
     } catch (err) {
       if(sequence!==requestSeq.current)return;
-      console.error(`[App:selectAndLoadCharacter:ERROR] Falha ao puxar ficha para "${cleanUser}":`, err);
-      setSyncStatus('erro');
+      console.error('Falha ao carregar ficha:',err);
+      setSheetReadError(err instanceof Error?err.message:'Falha ao consultar a ficha.');setSyncStatus('erro');
     } finally {if(sequence===requestSeq.current)setSwitching(false)}
   };
 
@@ -437,7 +337,7 @@ export default function App() {
     !switching&&loadedCharacterIdRef.current===activeCharacterId&&canEditSheet(authSession,isGmView,activeChar?.username)
   );
 
-  const canEditActiveCharacter=canAccessActiveCharacter&&!requiresRecovery&&!reviewDraft;
+  const canEditActiveCharacter=canAccessActiveCharacter&&!requiresRecovery&&!reviewDraft&&revisions.current.has(currentEntity);
   useEffect(()=>{if(reviewDraft&&(reviewActor!==authSession?.username||reviewEntity!==currentEntity))setReviewDraft(null)},[reviewActor,reviewEntity,authSession?.username,currentEntity]);
   const reviewLocal=useMemo(()=>reviewDraft?toSnapshot({data:normalizeCharacterData(JSON.parse(JSON.stringify(reviewDraft.payload.data))),color:reviewDraft.payload.color??'#a855f7'}):null,[reviewDraft]);
   const readReviewRemote=async()=>{if(!reviewDraft||!canAccessActiveCharacter)throw Error('Ficha não autorizada.');const remote=await StorageApi.getCharacter(reviewDraft.entity,true);if(!remote.revision)throw Error('Revisão indisponível');return {payload:toSnapshot({data:normalizeCharacterData(remote.character),color:remote.color}),revision:remote.revision}};
@@ -460,7 +360,7 @@ export default function App() {
 
   // Durable per-character outbox: no timer cancellation on character switch.
   useLayoutEffect(()=>{
-    if(isInitialMountRef.current||!canAccessActiveCharacter||!authSession||loadedCharacterIdRef.current!==activeCharacterId)return;
+    if(isInitialMountRef.current||!canAccessActiveCharacter||!authSession||loadedCharacterIdRef.current!==activeCharacterId||!revisions.current.has(currentEntity))return;
     const entity=activeCharacterId.replace(/^char-/,'');
     const json=JSON.stringify(data);
     if(json===lastSavedJsonRef.current)return;
@@ -523,20 +423,7 @@ export default function App() {
       setSaveStatus('saved');
       loadCharactersFromFileSystem();
     } catch (err: any) {
-      console.warn('Fallback creating character:', err);
-      const fallbackChar: CampaignCharacter = {
-        id: newId,
-        username: safeUser,
-        name,
-        color: color || '#06b6d4',
-        data: emptyData
-      };
-      setCampaignCharacters((prev) => [...prev.filter((c) => c.id !== newId), fallbackChar]);
-      setActiveCharacterId(newId);
-      loadedCharacterIdRef.current = newId;
-      lastSavedJsonRef.current = JSON.stringify(emptyData);
-      setData(fallbackChar.data);
-      setSaveStatus('saved');
+      console.warn('Falha na criação de ficha:',err);setSaveStatus('error');setSheetReadError('Criação não confirmada pelo servidor.');setSyncStatus('erro');
     }
   };
 
@@ -583,10 +470,11 @@ export default function App() {
     if (newSession.role === 'gamemaster') {
       setIsGmView(true);
       const currentUsername = activeCharacterId.replace(/^char-/, '') || 'jose';
-      void selectAndLoadCharacter(currentUsername).then(()=>loadCharactersFromFileSystem());
+      requestSeq.current++;loadedCharacterIdRef.current='';setSwitching(false);
+      void loadCharactersFromFileSystem(false,newSession);
     } else {
       setIsGmView(false);
-      selectAndLoadCharacter(newSession.username, characterData);
+      void selectAndLoadCharacter(newSession.username, characterData);
     }
   };
 
@@ -594,7 +482,7 @@ export default function App() {
   const handleLogout = () => {
     if((persistence.hasVolatile()||battlePersistence.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
     requestSeq.current++;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
-    revisions.current.clear();setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);writeLocal('arcana_auth_session',null);
+    revisions.current.clear();loadedCharacterIdRef.current='';setSheetReadError('');setRosterLoading(false);setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);writeLocal('arcana_auth_session',null);
     setAuthSession(null);
     setIsGmView(false);
     setIsAuthModalOpen(false);
@@ -1112,7 +1000,8 @@ export default function App() {
       {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} draftCount={sheetDrafts.length} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft} onReview={()=>{if(currentDraft&&canAccessActiveCharacter){setIsEditing(false);setReviewDraft(JSON.parse(JSON.stringify(currentDraft)))}}}/></div>}
       {reviewDraft&&reviewLocal&&<SnapshotReview key={reviewDraft.id??'legacy'} isOpen local={reviewLocal} localRevision={reviewDraft.revision} loadRemote={readReviewRemote} onApply={applyReview} onClose={()=>setReviewDraft(null)}/>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
-      {switching ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" onRetry={()=>void selectAndLoadCharacter(activeCharacterId.replace(/^char-/,''))}/></main> : activeEnvironment === 'battleTracker' ? (
+      {sheetReadError&&loadedCharacterIdRef.current===activeCharacterId&&<div className="max-w-lg mx-auto"><FeedbackState kind="error" title="Não foi possível atualizar a ficha" detail={sheetReadError} onRetry={()=>void loadCharactersFromFileSystem(false)}/></div>}
+      {switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment key={authSession?.username??'guest'}
           characterName={data.identity.name}
           characterAvatar={data.identity.avatarUrl}

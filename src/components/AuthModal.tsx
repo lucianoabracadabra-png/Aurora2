@@ -71,7 +71,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } else {
       StorageApi.getCharactersList().then((list) => {
         if (active && list && list.length > 0) setInternalList(list);
-      }).catch(()=>{});
+      }).catch(err=>{if(active)setError(err instanceof Error?err.message:'Não foi possível carregar a lista de fichas.')});
     }
     return()=>{active=false};
   }, [availableCharacters,isOpen]);

@@ -1,0 +1,5 @@
+# Incidente P0 — fichas zeradas no Preview Vercel
+
+Relato: produção/main continua exibindo fichas reais; Preview PR #7 exibe fichas zeradas. Configuração de Supabase e Vercel idêntica no Git. Não houve alteração de banco nesta intervenção. Causa observada no código: leitura malsucedida era confundida com cache/seeds vazios; o login GM tentava carregar o username padrão antes de listar a campanha; se falhasse, o guard da listagem descartava a resposta. A causa específica da requisição real ainda depende do log do Preview.
+
+Correção: leituras de ficha/roster exigem resposta remota válida com revisão; sem fallback para seeds. App começa sem fichas fictícias, GM busca roster antes de selecionar a ficha real, erros são visíveis e permitem retry, gravação protegida por revisão. Teste de navegador simula falha de leitura seguida de recuperação de campanha sem username padrão. Não alterar schema, não publicar na main. Preview compartilha configuração do banco real; evitar gravações durante diagnóstico.

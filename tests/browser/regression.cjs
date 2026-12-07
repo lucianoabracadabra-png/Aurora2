@@ -156,7 +156,7 @@ async function actualApp(browser){
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
  page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
- const rows=new Map();let fail=false,patches=0,confirmed=0;
+ const rows=new Map();let fail=false,readFail=false,patches=0,confirmed=0;
  const battle={id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1};
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
  const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
@@ -171,7 +171,7 @@ async function actualApp(browser){
     if(!row||u.searchParams.get('updated_at')!=='eq.'+row.updated_at)return json(route,[]);
     const update=route.request().postDataJSON();Object.assign(row,update);confirmed++;return json(route,[{username:user,updated_at:row.updated_at}]);
    }
-   if(method==='GET'){if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
+   if(method==='GET'){if(readFail)return json(route,{code:'PGRST000',message:'fixture read failure'},503);if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
    return json(route,{message:'fixture mutation denied'},403);
   }
   if(u.pathname==='/rest/v1/battle'){if(method==='PATCH'){if(u.searchParams.get('updated_at')!=='eq.'+battle.updated_at)return json(route,[]);Object.assign(battle,route.request().postDataJSON());return json(route,[{updated_at:battle.updated_at}])}return json(route,battle)}
@@ -247,8 +247,17 @@ async function actualApp(browser){
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#fisico').waitFor();
    await page.waitForFunction(before=>Math.abs(document.getElementById('fisico').getBoundingClientRect().top-before)<150,before,{timeout:10000});
   });
+  await check('real App: cold GM preview loads actual campaign without default username',async()=>{
+   readFail=true;const before=patches;
+   await page.evaluate(()=>{localStorage.clear();localStorage.setItem('arcana_auth_session',JSON.stringify({role:'gamemaster',username:'gamemaster',name:'Fixture GM'}));localStorage.setItem('arcana_is_gm_view','true')});
+   await page.reload();await page.getByText('Ficha ainda não carregada',{exact:true}).waitFor();
+   assert.equal(await page.locator('#identidade').count(),0);assert.equal(patches,before);
+   readFail=false;await page.getByRole('button',{name:'Tentar novamente',exact:true}).first().click();
+   await page.locator('#identidade').waitFor();await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Nome local reconciliado'));
+   assert.equal(patches,before);
+  });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 5 scenarios passed');
+  console.log('Actual App regression: 6 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 
