@@ -1,0 +1,35 @@
+# Aurora2 — Rodada 02.5: composição das ferramentas e continuidade de contexto
+Base 8f5f507f4e0bc968b68a65a2b546aad2f341b1ae. Branch stabilization-cycle-02, PR #7 rascunho. Código validado em 5f5ece83aa0c65a06abd0807a843cc7be9ae2f77. Nenhum merge, alteração de banco de produção, catálogo canônico, dados de mundo ou fórmulas de RPG.
+
+## Entregas e decisões
+- EquipmentPanel e CurrencyPanel: separação visual do equipamento e bolsa; callbacks/slots e dados mantidos, melhor quebra de linha do cabeçalho monetário, controles de 44px no mobile. InventoryManager ainda concentra seleção, criação/edição, mochila e armazenamento. Quatro portais legados de inventário ganham role/label e focus trap; ainda não migrados integralmente para Modal com saída animada.
+- BattleTimeline, BattleTurnQueue, BattleGmControls: painéis extraídos com contratos tipados. Fila vazia explícita, seleção aria-pressed, ações de mestre maiores e rótulo de contexto. timelineWindow limita geração a 120 linhas e permite navegar entre janelas, sem alterar AP/tick/ordem/histórico persistido. Focar atual retorna à janela corrente. Teste unitário com 10 milhões de ticks; não equivale a benchmark de FPS nem a teste de batalha real com 10 milhões de ticks. As colunas continuam proporcionais ao número de entidades.
+- DamageRollPanel: apresentação de dano extraída, quebra de linha das faces e da fórmula em mobile. Motor, modificadores e histórico mantidos. Configuração e resultados de atributos/perícias ainda no DiceRollerModal.
+- Catálogo: busca sem acentos/case e conjunção de termos; paginação de 40 registros; seleção de folha e busca resetam página. Modo registros (default até 639px na primeira montagem) usa detalhes expansíveis com todas as colunas da entrada; tabela original opcional em qualquer viewport. Presets existentes preservados, ação Usar condicionada a readonly. Estado preservado ao fechar/reabrir na mesma montagem do inventário. Não persiste estado do catálogo após desmontar a ficha ou recarregar. Sem alteração nos dados referenciais.
+- DeferredDialog: ferramentas carregam ao primeiro uso, mantêm instância após fechar; fallback skeleton e boundary de erro local. Guia, Focos/EXP, Aurora, Notas, Descanso e Balde de rolagens passam a chunks próprios. Atlas e catálogo usam wrapper comum; a identidade do componente é isolada por ferramenta/conta/ficha no App. Erro de chunk pede fechamento e recarga após exportação de rascunhos; não promete retry automático de import rejeitado. Fechamento de ferramenta dependente de ficha na troca de conta/char. Retenção após visita consome memória enquanto montada, escolha deliberada para preservar contexto.
+- Navegação: captura âncora e offset antes de trocar de ambiente e restaura quando o elemento aparece após carregamento lazy, com limite de observação de 5s. Estado em memória por conta/ficha (ficha) e conta (combate). Não persiste após reload; se âncora indisponível, não força scroll tardio. Filtros de mochila, busca, ordem e modo de visualização ficam em mapa em memória limitado a 50 escopos. Seleção de item inspecionado acompanha snapshot atualizado. Atlas registra câmera no fechamento por botão, backdrop e Escape (Escape em mapa regional continua voltando ao mapa mundial). Não redesenha topografia ou recalcula rotas.
+- Proteção: InventoryManager recebe readonly quando canEditActiveCharacter é falso; updateInventory, notas, descanso, Aurora e callbacks de foco/EXP guardam edição; foco/EXP requer também isEditing. Mantém convenção anterior de inventário editável sem destravar ficha, desde que conta/ficha/revisão possam editar. Não é autorização de servidor, nem substitui RLS. Nenhuma política ou SQL de produção modificados.
+
+## Validação executada
+Run https://github.com/lucianoabracadabra-png/Aurora2/actions/runs/47876316655 — commit 5f5ece8.
+- Queue 18/18 (subconjunto dos 83).
+- Application: instalação congelada, lint TypeScript, 83/83 testes, build 5.82s. Novos casos: busca normalizada, paginação sem perda, escopos de navegação, janela de AP limitada.
+- PostgreSQL 16 descartável: 45/45 verificações anteriores. Sem novos SQLs, sem Supabase real.
+- Chromium: 19/19 cenários (14 fixtures + 5 App compilado). Novo teste percorre inventário → criar item → catálogo, busca, registros, tabela, fechamento/reabertura e preservação de busca e modo. Novo teste no App compilado muda ficha/combate/ficha e confirma retorno aproximado à posição de rolagem. Cenários anteriores de persistência, conflito, AP modal, moedas, dados e viewports preservados. APIs sintéticas, tráfego externo bloqueado. Capturas: https://github.com/lucianoabracadabra-png/Aurora2/actions/runs/47876316655/artifacts/16084159066.
+- Release-security falha pelas 10 políticas públicas legadas; não é CI integralmente verde. Runs intermediários 47875255645 e 47875770514 aprovaram suíte técnica anterior; run 47876191144 foi substituído pelo commit de chaves distintas, browser cancelado pela concorrência do CI. Último run aprovou todo o escopo técnico.
+- Build: index 1595.52 kB minificado (gzip 428.21), anterior 1830.83 kB (gzip 486.46), redução de 235.31 kB / 12.85% nesta rodada, 39.71% acumulada desde 2646.38 kB. Chunks: RollBucket 8.59, Notes 15.26, Rest 18.06, FocusExp 30.69, UserGuide 38.24, AuroraAssistant 117.98, Atlas 354.35, ItemsCatalog 477.26 kB. Não confundir com latência ou FPS medidos.
+- Componentes antes/depois: InventoryManager 5382→5290 (-92), BattleTrackerEnvironment 1809→1414 (-395), DiceRollerModal 1582→1504 (-78), total -565 linhas nos componentes. Extração não implica redução equivalente de LOC total; novos componentes e testes acrescentam código.
+
+## Próximas intervenções
+| Prioridade | Entrega | Impacto | Complexidade |
+|---|---|---|---|
+| P0 | Staging Supabase autorizado, Auth/PostgREST/Realtime e migração RPC; revisão de permissões reais e associação explícita dos combatentes legados | crítico | alta |
+| P0 | Atomicidade de ações granulares e onboarding, revogação, HP e iniciativa com duas sessões autenticadas | crítico | alta |
+| P1 | Separar criação/edição/PA e mochila/armazenamento do InventoryManager; manter rascunho de formulários durante navegação quando apropriado | alto | alta |
+| P1 | Extrair hook de sincronização do combate, ações e histórico; revisão de configuração/perícia/atributo do rolador | alto | alta |
+| P1 | Migrar portais especializados para presença compartilhada; auditar acessibilidade e fluxos individuais das ferramentas | alto | média |
+| P1 | Medir carregamento e interação em dispositivo real; avaliar divisão adicional do bundle inicial e renderização das colunas de batalha | alto | média |
+| P1 | QA Atlas mobile por viewport, preservar câmera em transições, imagens e interações; revisar cartografia e redes de transporte sem alterar cânone | alto | alta |
+| P2 | Retomar desenvolvimento dos módulos de estruturas/economia territorial quando os gates de integridade estiverem resolvidos | alto | alta |
+
+PR permanece rascunho e não se recomenda deploy/merge antes de sanar o gate de autorização. A homologação real do Supabase depende de ambiente explicitamente autorizado. Não houve acesso ao banco de produção.

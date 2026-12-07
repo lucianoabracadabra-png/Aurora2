@@ -41,3 +41,7 @@ SnapshotReview responsivo integrado à ficha; escolhas explícitas, campos de JS
 
 ## Rodada 02.4
 Saída compartilhada Modal/ConfirmModal 160ms com foco e reduced motion; rolador com foco e cancelamento; moeda com grid mobile e histórico efetivo. Browser valida os novos cenários e captura interfaces sintéticas. Portais especializados e redesign por ferramenta pendentes.
+
+
+## Rodada 02.5
+Painéis de equipamento, bolsa, timeline, fila, GM e dano extraídos. Catálogo com registros expansíveis, paginação e tabela; contexto de navegação, focus trap nos quatro portais de inventário, lazy/fallback compartilhado. Testes Chromium aprovados; não corresponde à revisão visual integral do Atlas ou de todas as ferramentas. Ver relatório ESTABILIZACAO_RODADA_02_5.md.

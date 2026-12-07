@@ -92,3 +92,7 @@ Run 47380645530 (679600e): queue 18/18, suíte 65/65, lint/build aprovado, Postg
 
 ## Rodada 02.4
 Run 47399637375 (2e882c6): 18 queue, 79 suíte, 45 SQL, 17 Chromium; lint/build aprovados. Novos cenários dos motores, moeda, dados, transição de modal e navegação durante autosave de combate. Security gate falha intencionalmente. Relatório ESTABILIZACAO_RODADA_02_4.md.
+
+
+## Rodada 02.5
+Run 47876316655 (5f5ece8): 18 queue, 83 suíte, 45 SQL, 19 Chromium; lint/build aprovados. Novos cenários de catálogo e retorno de navegação, dados sintéticos. Security gate falha. Relatório ESTABILIZACAO_RODADA_02_5.md.

@@ -57,3 +57,7 @@ Ver [ESTABILIZACAO_RODADA_02_3.md](./ESTABILIZACAO_RODADA_02_3.md): reconciliaç
 
 ## Rodada 02.4
 Ver [ESTABILIZACAO_RODADA_02_4.md](./ESTABILIZACAO_RODADA_02_4.md): motores de inventário, combate e dados extraídos; animação de saída compartilhada; RPC granular candidata. CI 79 testes, 45 verificações SQL, 17 cenários Chromium. Gate de produção bloqueado.
+
+
+## Rodada 02.5
+Ver [ESTABILIZACAO_RODADA_02_5.md](./ESTABILIZACAO_RODADA_02_5.md): painéis extraídos, lazy de seis ferramentas, catálogo responsivo, contexto por conta/ficha e timeline em janelas. CI 83 testes, 45 verificações SQL e 19 Chromium; gate legado bloqueado.
