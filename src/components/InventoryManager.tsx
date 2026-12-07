@@ -4,14 +4,14 @@ import {inventoryDraftJournal,itemFingerprint,canApplyEdit,currentInventoryItem}
 import {BagPanel} from './inventory/BagPanel';
 import {ItemDetailsCard} from './inventory/ItemDetailsCard';
 import {useInventoryFormState} from '../hooks/useInventoryFormState';
-import {CreateItemFormBody} from './inventory/CreateItemFormBody';
-import {EditItemFormBody} from './inventory/EditItemFormBody';
+const CreateItemFormBody=lazy(()=>import('./inventory/CreateItemFormBody').then(m=>({default:m.CreateItemFormBody})));
+const EditItemFormBody=lazy(()=>import('./inventory/EditItemFormBody').then(m=>({default:m.EditItemFormBody})));
 import {ItemFormDialog} from './inventory/ItemFormDialog';
 import {selectEquippedBySlot,summarizeInventoryLoad,selectStorageLocations,selectBagItems,type BagPreferences} from '../utils/inventorySelectors';
 import {calculateItemCreationPA} from '../utils/itemCreationPA';
 import {buildInventoryItem,commitInventoryItem,convertEditingItemCategory,normalizeEditedItem} from '../utils/inventoryItemDraft';
 import {useDialogFocus} from '../utils/useDialogFocus';
-import {DeferredDialog} from './ui/DeferredDialog';
+import {DeferredDialog,DeferredContent} from './ui/DeferredDialog';
 import {EquipmentPanel} from './inventory/EquipmentPanel';
 import {CurrencyPanel} from './inventory/CurrencyPanel';
 import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement} from '../utils/inventoryOperations';
@@ -1238,7 +1238,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
         {forms.recoveredCreation&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado desta ficha.</p>}
         {creationConflict&&<p role="alert" className="text-xs text-rose-300">{creationConflict}</p>}
         <FormDraftNotice status={forms.creationDraftStatus} onExport={()=>downloadFormDraft(inventoryDraftJournal.createVersions(preferenceScope),'aurora-item-criacao.json')}/>
-        <CreateItemFormBody forms={forms} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal} applyPresetTemplate={applyPresetTemplate} paCalcState={paCalcState} handleRandomizeProperties={handleRandomizeProperties}/>
+        <DeferredContent title="criação de item"><CreateItemFormBody forms={forms} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal} applyPresetTemplate={applyPresetTemplate} paCalcState={paCalcState} handleRandomizeProperties={handleRandomizeProperties}/></DeferredContent>
       </ItemFormDialog>}
 
       <PaQuickTableModal
@@ -1290,7 +1290,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
         {recoveredEdit&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado deste item.</p>}
         <FormDraftNotice status={editDraftStatus} onExport={()=>downloadFormDraft(inventoryDraftJournal.editVersions(preferenceScope,editingItem.id),'aurora-item-edicao.json')}/>
         {formConflict&&<p role="alert" className="text-xs text-rose-300">{formConflict}</p>}
-        <EditItemFormBody forms={forms} editingItem={editingItem} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal}/>
+        <DeferredContent title="edição de item"><EditItemFormBody forms={forms} editingItem={editingItem} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal}/></DeferredContent>
       </ItemFormDialog>}
 
       <StorageLocationModal

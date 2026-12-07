@@ -62,7 +62,8 @@ import { NaturezaTracker } from './components/NaturezaTracker';
 import { Abilities } from './components/Abilities';
 import { Traits } from './components/Traits';
 import { HealthTracker } from './components/HealthTracker';
-import { DiceRollerModal, DiceRollRequest } from './components/DiceRollerModal';
+import type {DiceRollRequest} from './components/DiceRollerModal';
+const DiceRollerModal=lazy(()=>import('./components/DiceRollerModal').then(m=>({default:m.DiceRollerModal})));
 import { InventoryManager } from './components/InventoryManager';
 import { GalaxyAuroraBackground } from './components/GalaxyAuroraBackground';
 const UserGuideModal=lazy(()=>import('./components/UserGuideModal').then(m=>({default:m.UserGuideModal})));
@@ -510,7 +511,7 @@ export default function App() {
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
   const [isFormRecoveryOpen,setIsFormRecoveryOpen]=useState(false);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const rollBucketSheets = useMemo(
@@ -1170,6 +1171,7 @@ export default function App() {
 
 
       {/* Dice Roller Tool */}
+      <DeferredDialog key={JSON.stringify(['dice',authSession?.username,activeCharacterId])} open={Boolean(diceRollRequest)} title="Rolador de dados" onClose={()=>setDiceRollRequest(null)}>
       <DiceRollerModal 
         request={diceRollRequest} 
         onClose={() => setDiceRollRequest(null)} 
@@ -1183,7 +1185,7 @@ export default function App() {
           color: activeChar?.color || '#a855f7',
           isGm: isGmView || authSession?.role === 'gamemaster',
         }}
-      />
+      /></DeferredDialog>
 
       {/* Guia de Ferramentas & Usabilidade (?) */}
       <DeferredDialog key={JSON.stringify(['isGuideOpen',authSession?.username,activeCharacterId])} open={isGuideOpen} title="Guia de ferramentas" onClose={()=>setIsGuideOpen(false)}>

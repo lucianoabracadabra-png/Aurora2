@@ -327,7 +327,7 @@ async function actualApp(browser){
    await page.getByPlaceholder('Digite a senha do GM...').fill('fixture-gm-only');
    await page.getByRole('button',{name:'Confirmar & Apagar',exact:true}).click();
    await page.getByText(/Exclusão não confirmada/).waitFor();assert.ok(deleteAttempts.length>=1);assert.ok(deleteAttempts.every(x=>x.user==='alice'&&x.revision==='eq.'+rows.get('alice').updated_at));
-   assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice').count(),1);
+   assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice',{exact:true}).count(),1);
   });
   assert.deepEqual(errors,[]);
   console.log('Actual App regression: 9 scenarios passed');

@@ -258,6 +258,7 @@ export const ItemVisual: React.FC<{
         )}
         {isWebmMedia(safeUrl) ? (
           <video
+            key={safeUrl}
             src={safeUrl}
             autoPlay
             loop
@@ -269,8 +270,10 @@ export const ItemVisual: React.FC<{
           />
         ) : (
           <img
+            key={safeUrl}
             src={safeUrl}
             alt={item.name}
+            loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
             onLoad={() => setImgLoaded(true)}

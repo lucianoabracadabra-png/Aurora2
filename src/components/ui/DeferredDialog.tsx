@@ -16,3 +16,8 @@ export function DeferredDialog({open,onClose,title,children,theme='violet'}:Prop
  <Suspense fallback={open?<Modal isOpen onClose={onClose} title={title} theme={theme}><FeedbackState kind="loading" title={'Carregando '+title.toLowerCase()} skeleton/></Modal>:null}>{children}</Suspense>
  </ChunkBoundary>
 }
+
+/** A chunk loaded inside an existing dialog, preserving the parent focus trap. */
+export function DeferredContent({title,children}:{title:string;children:React.ReactNode}){
+ return <ChunkBoundary fallback={<FeedbackState kind="error" title="Não foi possível carregar o formulário" detail="Seu rascunho permanece local. Feche o formulário, exporte o rascunho e recarregue a aplicação."/>}><Suspense fallback={<FeedbackState kind="loading" title={'Carregando '+title.toLowerCase()} skeleton/>}>{children}</Suspense></ChunkBoundary>
+}
