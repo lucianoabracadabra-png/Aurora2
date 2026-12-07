@@ -82,7 +82,25 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
   await check('roll animation cancels on changed request or identity',async()=>{await a.emulateMedia({reducedMotion:'no-preference'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar solicitação'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.emulateMedia({reducedMotion:'reduce'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.waitForFunction(()=>document.querySelector('[data-testid=animation-count]')?.textContent==='1')});
   await check('actual dice roller includes modifier and rejects oversized formula',async()=>{await a.getByRole('button',{name:'Rolar dano sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.getByText('Modificador fixo: +10',{exact:true}).waitFor();await dialog.getByText(/^(11|12)$/).first().waitFor();await a.screenshot({path:'tests/browser/screenshots/dice-390.png'});await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await a.getByRole('button',{name:'Rolar fórmula inválida'}).click();await dialog.getByRole('alert').waitFor();await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'})});
   await check('actual inventory currency movement reflects actual debit',async()=>{await a.getByTitle('Movimentar Moedas (Incrementar / Decrementar)').click();const dialog=a.getByRole('dialog',{name:'Movimentar Moedas'});await dialog.waitFor();await dialog.getByRole('button',{name:'Adicionar'}).click();await dialog.getByRole('spinbutton',{name:'Ouro',exact:true}).fill('2');await dialog.getByRole('button',{name:/Confirmar|Aplicar/}).click();await dialog.waitFor({state:'detached'});const cur=JSON.parse(await a.getByTestId('currency-state').innerText());assert.equal(cur.gold,0);assert.equal(cur.history[0].actualCopper,10000);assert.equal(cur.history[0].requestedCopper,20000);await a.screenshot({path:'tests/browser/screenshots/inventory-390.png'})});
-  assert.deepEqual(errors,[]);console.log('Browser regression: 13 scenarios passed');
+  await check('inventory catalog mobile records, table and preserved search',async()=>{
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();
+   const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
+   await creator.getByRole('button',{name:/Catálogo de Itens/i}).click();
+   const catalog=a.getByRole('dialog',{name:'Catálogo de Itens',exact:true});await catalog.waitFor();
+   const search=catalog.getByRole('textbox',{name:'Pesquisar no catálogo'});await search.fill('adaga');
+   await catalog.getByRole('button',{name:'Registros',exact:true}).click();
+   assert.equal(await catalog.getByRole('button',{name:'Registros',exact:true}).getAttribute('aria-pressed'),'true');
+   await catalog.locator('details summary').first().click();
+   await a.screenshot({path:'tests/browser/screenshots/catalog-records-390.png'});
+   assert.equal(await catalog.evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
+   await catalog.getByRole('button',{name:'Tabela',exact:true}).click();
+   await catalog.locator('table').waitFor();await a.keyboard.press('Escape');await catalog.waitFor({state:'detached'});
+   await creator.getByRole('button',{name:/Catálogo de Itens/i}).click();await catalog.waitFor();
+   assert.equal(await catalog.getByRole('textbox',{name:'Pesquisar no catálogo'}).inputValue(),'adaga');
+   assert.equal(await catalog.getByRole('button',{name:'Tabela',exact:true}).getAttribute('aria-pressed'),'true');
+   await a.keyboard.press('Escape');await catalog.waitFor({state:'detached'});await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
+  });
+  assert.deepEqual(errors,[]);console.log('Browser regression: 14 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
@@ -174,8 +192,17 @@ async function actualApp(browser){
    assert.equal(row.character.identity.origin,'Origem remota preservada');
   });
   await check('real App: battle entry persists after navigating away',async()=>{await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();await page.getByRole('button',{name:'Entrar',exact:true}).click();await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')));await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')),{},{timeout:10000});assert.equal(battle.data.entities[0].id,'player-alice');await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0);await page.screenshot({path:'tests/browser/screenshots/battle-390.png'})});
+  await check('real App: environment return restores sheet position',async()=>{
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#fisico').waitFor();
+   await page.locator('#fisico').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await page.waitForTimeout(250);
+   const before=await page.locator('#fisico').evaluate(el=>el.getBoundingClientRect().top);
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#fisico').waitFor();
+   await page.waitForFunction(before=>Math.abs(document.getElementById('fisico').getBoundingClientRect().top-before)<150,before,{timeout:10000});
+  });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 4 scenarios passed');
+  console.log('Actual App regression: 5 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 

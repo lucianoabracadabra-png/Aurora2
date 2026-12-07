@@ -1804,7 +1804,8 @@ export default function App() {
 
           {/* 11. Equipamentos */}
           <AnimatedSection id="equipamentos" index={10}>
-            <InventoryManager
+            <InventoryManager key={JSON.stringify([authSession?.username,activeCharacterId])}
+              preferenceScope={JSON.stringify([authSession?.username,activeCharacterId])}
               inventory={data.inventory || initialCharacterData.inventory}
               onUpdateInventory={updateInventory}
               readonly={!canEditActiveCharacter}
@@ -1853,7 +1854,7 @@ export default function App() {
       />
 
       {/* Guia de Ferramentas & Usabilidade (?) */}
-      <DeferredDialog open={isGuideOpen} title="Guia de ferramentas" onClose={()=>setIsGuideOpen(false)}>
+      <DeferredDialog key={JSON.stringify([authSession?.username,activeCharacterId])} open={isGuideOpen} title="Guia de ferramentas" onClose={()=>setIsGuideOpen(false)}>
       <UserGuideModal
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
@@ -1862,7 +1863,7 @@ export default function App() {
       /></DeferredDialog>
 
       {/* Focos & Calculadora de EXP */}
-      <DeferredDialog open={isFocusExpModalOpen} title="Focos e experiência" onClose={()=>setIsFocusExpModalOpen(false)}>
+      <DeferredDialog key={JSON.stringify([authSession?.username,activeCharacterId])} open={isFocusExpModalOpen} title="Focos e experiência" onClose={()=>setIsFocusExpModalOpen(false)}>
       <FocusExpModal
         isOpen={isFocusExpModalOpen}
         onClose={() => setIsFocusExpModalOpen(false)}
@@ -1905,7 +1906,7 @@ export default function App() {
       />
 
       {/* Aurora: Auxiliar Semi-Inteligente da Ficha (Zero Custos de IA / Regras Determinísticas) */}
-      <DeferredDialog open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
+      <DeferredDialog key={JSON.stringify([authSession?.username,activeCharacterId])} open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
       <AuroraAssistant
         isOpen={isAuroraOpen}
         onClose={() => setIsAuroraOpen(false)}
@@ -1928,7 +1929,7 @@ export default function App() {
       />
 
       {/* Modal de Anotações Dinâmicas (Caderno de Notas) */}
-      <DeferredDialog open={isNotesModalOpen} title="Anotações" onClose={()=>setIsNotesModalOpen(false)}>
+      <DeferredDialog key={JSON.stringify([authSession?.username,activeCharacterId])} open={isNotesModalOpen} title="Anotações" onClose={()=>setIsNotesModalOpen(false)}>
       <NotesModal
         isOpen={isNotesModalOpen}
         onClose={() => {
@@ -1962,7 +1963,7 @@ export default function App() {
       />
 
       {/* Modal de Descanso Parcial / Total (0 a 10) */}
-      <DeferredDialog open={isRestModalOpen} title="Descanso" onClose={()=>setIsRestModalOpen(false)}>
+      <DeferredDialog key={JSON.stringify([authSession?.username,activeCharacterId])} open={isRestModalOpen} title="Descanso" onClose={()=>setIsRestModalOpen(false)}>
       <RestModal
         isOpen={isRestModalOpen}
         onClose={() => setIsRestModalOpen(false)}
@@ -1982,7 +1983,7 @@ export default function App() {
       />
 
       {/* Balde de Rolagem Compartilhado da Mesa */}
-      <DeferredDialog open={isRollBucketOpen} title="Balde de rolagens" onClose={()=>setIsRollBucketOpen(false)}>
+      <DeferredDialog key={JSON.stringify([authSession?.username,activeCharacterId])} open={isRollBucketOpen} title="Balde de rolagens" onClose={()=>setIsRollBucketOpen(false)}>
       <RollBucketModal
         isOpen={isRollBucketOpen}
         onClose={() => setIsRollBucketOpen(false)}

@@ -204,7 +204,10 @@ export {
   ItemIcon,
 };
 
+type BagPreferences={category:'all'|'weapons'|'armors'|'projectiles'|'accessories'|'supplies'|'misc';query:string;mode:'grid'|'list';sort:'default'|'name'|'rarity'|'weight'};
+const bagPreferences=new Map<string,BagPreferences>();
 type Props = {
+  preferenceScope?:string;
   inventory: Inventory;
   onUpdateInventory: (updater: (prev: Inventory) => Inventory) => void;
   readonly: boolean;
@@ -226,6 +229,7 @@ type HoveredTooltipState =
   | null;
 
 export const InventoryManager: React.FC<Props> = ({
+  preferenceScope,
   inventory,
   onUpdateInventory:applyInventoryUpdate,
   readonly,
@@ -234,10 +238,11 @@ export const InventoryManager: React.FC<Props> = ({
 }) => {
   const onUpdateInventory:Props['onUpdateInventory']=updater=>{if(!readonly)applyInventoryUpdate(updater)};
   // Estados de navegação e filtros
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState<'all' | 'weapons' | 'armors' | 'projectiles' | 'accessories' | 'supplies' | 'misc'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [bagViewMode, setBagViewMode] = useState<'grid' | 'list'>('grid');
-  const [sortOption, setSortOption] = useState<'default' | 'name' | 'rarity' | 'weight'>('default');
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState<BagPreferences['category']>(()=>preferenceScope?bagPreferences.get(preferenceScope)?.category??'all':'all');
+  const [searchQuery, setSearchQuery] = useState(()=>preferenceScope?bagPreferences.get(preferenceScope)?.query??'':'');
+  const [bagViewMode, setBagViewMode] = useState<BagPreferences['mode']>(()=>preferenceScope?bagPreferences.get(preferenceScope)?.mode??'grid':'grid');
+  const [sortOption, setSortOption] = useState<BagPreferences['sort']>(()=>preferenceScope?bagPreferences.get(preferenceScope)?.sort??'default':'default');
+  useEffect(()=>{if(!preferenceScope)return;bagPreferences.set(preferenceScope,{category:activeCategoryFilter,query:searchQuery,mode:bagViewMode,sort:sortOption});if(bagPreferences.size>50)bagPreferences.delete(bagPreferences.keys().next().value!)},[preferenceScope,activeCategoryFilter,searchQuery,bagViewMode,sortOption]);
   
   // Hover & Tooltip flutuante de alta precisão
   const [hoveredTooltip, setHoveredTooltip] = useState<HoveredTooltipState>(null);

@@ -213,7 +213,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
         if (activeDetailedMapId) {
           returnToWorldMap();
         } else {
-          onClose();
+          if(view==='map')saveCamera();onClose();
         }
       }
     };
@@ -341,7 +341,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget && isTopLayer()) {
-          onClose();
+          if(view==='map')saveCamera();onClose();
         }
       }}
     >
