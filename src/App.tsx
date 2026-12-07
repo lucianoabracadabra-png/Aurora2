@@ -1,3 +1,4 @@
+import {useEnvironmentPosition} from './hooks/useEnvironmentPosition';
 import {DeferredDialog} from './components/ui/DeferredDialog';
 import {useLegacySession} from './hooks/useLegacySession';
 import {canEditSheet,readLocal,writeLocal} from './services/sessionPolicy';
@@ -616,6 +617,7 @@ export default function App() {
   const [showDamageBreakdownOverlay, setShowDamageBreakdownOverlay] = useState(false);
   const [activeEnvironment, setActiveEnvironment] = useState<'sheet' | 'battleTracker'>('sheet');
   const activeEnvironmentRef = useRef(activeEnvironment);
+  const captureEnvironmentPosition=useEnvironmentPosition(authSession?.username,activeCharacterId,activeEnvironment,()=>{programmaticScrollUntilRef.current=Date.now()+950});
   useEffect(() => {
     activeEnvironmentRef.current = activeEnvironment;
   }, [activeEnvironment]);
@@ -634,6 +636,7 @@ export default function App() {
   const [modalInitialNoteId, setModalInitialNoteId] = useState<string | null>(null);
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null)},[authSession?.username,activeCharacterId]);
   const [rollBucketEntries, setRollBucketEntries] = useState<RollBucketEntry[]>([]);
   const [rollBucketVisibleSheets, setRollBucketVisibleSheets] = useState<string[] | null>(null);
 
@@ -858,6 +861,7 @@ export default function App() {
     manaSpent: { physical: number; mental: number; social: number };
     health: BodyHealth;
   }) => {
+    if(!canEditActiveCharacter)return;
     setData((prev) => ({
       ...prev,
       manaSpent: updates.manaSpent,
@@ -881,6 +885,7 @@ export default function App() {
   };
 
   const handleUpdateNotes = (notes: CharacterNote[]) => {
+    if(!canEditActiveCharacter)return;
     setData((prev) => ({
       ...prev,
       notes,
@@ -1012,6 +1017,7 @@ export default function App() {
   };
 
   const updateInventory = (updater: (prev: Inventory) => Inventory) => {
+    if(!canEditActiveCharacter)return;
     setData((prev) => ({
       ...prev,
       inventory: updater(prev.inventory || initialCharacterData.inventory),
@@ -1290,30 +1296,10 @@ export default function App() {
   };
 
   const handleToggleEnvironment = (nextEnv: 'sheet' | 'battleTracker') => {
-    programmaticScrollUntilRef.current = Date.now() + 950;
+    if(nextEnv===activeEnvironment)return;
+    captureEnvironmentPosition(nextEnv);
+    programmaticScrollUntilRef.current=Date.now()+950;
     setActiveEnvironment(nextEnv);
-
-    if (nextEnv === 'sheet') {
-      setActiveTab('profile');
-      setNavSubSteps((prev) => ({ ...prev, profile: 0 }));
-    } else {
-      setBtActiveTab('combat');
-      setNavSubSteps((prev) => ({ ...prev, btCombat: 0 }));
-    }
-
-    const entryAnchorId = nextEnv === 'battleTracker' ? 'bt-timeline' : 'identidade';
-    if (nextEnv === 'sheet') {
-      sheetSnapObserverRef.current?.markHandled('identidade');
-    }
-    window.requestAnimationFrame(() => {
-      window.setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        const entryEl = document.getElementById(entryAnchorId);
-        if (entryEl) {
-          triggerAnchorHighlight(entryEl, 1150, 500);
-        }
-      }, 45);
-    });
   };
 
   const handleSelectBottomTab = (tab: NavTab) => {
@@ -1821,7 +1807,7 @@ export default function App() {
             <InventoryManager
               inventory={data.inventory || initialCharacterData.inventory}
               onUpdateInventory={updateInventory}
-              readonly={false}
+              readonly={!canEditActiveCharacter}
               onRollDamage={rollDamage}
             />
           </AnimatedSection>
@@ -1882,12 +1868,14 @@ export default function App() {
         onClose={() => setIsFocusExpModalOpen(false)}
         characterData={data}
         onUpdateFocusConfig={(newConfig) => {
+          if(!canEditActiveCharacter||!isEditing)return;
           setData((prev) => ({
             ...prev,
             focusConfig: newConfig
           }));
         }}
         onUpdateExpBudget={(newBudget) => {
+          if(!canEditActiveCharacter||!isEditing)return;
           setData((prev) => ({
             ...prev,
             expBudget: newBudget
@@ -1923,7 +1911,7 @@ export default function App() {
         onClose={() => setIsAuroraOpen(false)}
         characterData={data}
         onUpdateCharacterData={(updater) => {
-          setData(updater);
+          if(canEditActiveCharacter)setData(updater);
         }}
         accentColor={activeChar?.color || '#a855f7'}
       /></DeferredDialog>
@@ -1949,7 +1937,7 @@ export default function App() {
         }}
         notes={data.notes || []}
         onUpdateNotes={handleUpdateNotes}
-        readonly={!canEditActiveCharacter && !isGmView}
+        readonly={!canEditActiveCharacter}
         pinnedOnScreenNoteId={pinnedOnScreenNoteId}
         onTogglePinOnScreen={handleTogglePinOnScreen}
         initialNoteId={modalInitialNoteId}
@@ -1980,7 +1968,7 @@ export default function App() {
         onClose={() => setIsRestModalOpen(false)}
         characterData={data}
         onApplyRest={handleApplyRest}
-        readonly={!canEditActiveCharacter && !isGmView}
+        readonly={!canEditActiveCharacter}
       /></DeferredDialog>
 
       {/* Pop-up global de chamada de Iniciativa única solicitada pelo Mestre */}

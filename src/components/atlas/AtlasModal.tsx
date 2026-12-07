@@ -367,7 +367,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={()=>{if(view==='map')saveCamera();onClose()}}
             className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
             title="Fechar Atlas" aria-label="Fechar Atlas"
           >

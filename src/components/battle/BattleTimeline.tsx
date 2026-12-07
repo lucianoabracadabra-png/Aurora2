@@ -2,8 +2,8 @@ import React from 'react';
 import {Clock} from 'lucide-react';
 import {BentoBox} from '../BentoBox';
 import type {CombatEntity} from '../../types';
-type Props={state:{currentTick:number;entities:CombatEntity[]};selectedEntity:CombatEntity|null;setSelectedEntityId:(id:string)=>void;scrollToCurrentTick:()=>void;chartScrollContainerRef:React.RefObject<HTMLDivElement|null>;currentTickLineRef:React.RefObject<HTMLDivElement|null>;ticksDescending:number[];getStepForTick:(entity:CombatEntity,tick:number)=>{opacity:number}|null};
-export function BattleTimeline({state,selectedEntity,setSelectedEntityId,scrollToCurrentTick,chartScrollContainerRef,currentTickLineRef,ticksDescending,getStepForTick}:Props){
+type Props={state:{currentTick:number;entities:CombatEntity[]};selectedEntity:CombatEntity|null;setSelectedEntityId:(id:string)=>void;scrollToCurrentTick:()=>void;chartScrollContainerRef:React.RefObject<HTMLDivElement|null>;currentTickLineRef:React.RefObject<HTMLDivElement|null>;ticksDescending:number[];tickWindow:{start:number;end:number;total:number;hasEarlier:boolean;hasLater:boolean};onShiftWindow:(direction:number)=>void;getStepForTick:(entity:CombatEntity,tick:number)=>{opacity:number}|null};
+export function BattleTimeline({state,selectedEntity,setSelectedEntityId,scrollToCurrentTick,chartScrollContainerRef,currentTickLineRef,ticksDescending,tickWindow,onShiftWindow,getStepForTick}:Props){
  return (
 <div id="bt-timeline" className="scroll-mt-20 snap-start">
             <BentoBox
@@ -20,6 +20,7 @@ export function BattleTimeline({state,selectedEntity,setSelectedEntityId,scrollT
                 </button>
               }
             >
+              {tickWindow.total>120&&<nav aria-label="Janela de AP" className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs"><button type="button" disabled={!tickWindow.hasEarlier} onClick={()=>onShiftWindow(-1)} className="min-h-[44px] px-2 border border-white/10 rounded-lg disabled:opacity-30">Ticks anteriores</button><span>{tickWindow.start}–{tickWindow.end} / {tickWindow.total-1}</span><button type="button" disabled={!tickWindow.hasLater} onClick={()=>onShiftWindow(1)} className="min-h-[44px] px-2 border border-white/10 rounded-lg disabled:opacity-30">Ticks seguintes</button></nav>}
               <div className="bg-[#03010b]/85 border border-white/10 rounded-xl overflow-hidden flex flex-col relative shadow-inner">
                 {/* Synchronized Horizontal Scroll Container for Header + Tick Rows */}
                 <div role="region" aria-label="Linha do tempo de combate" tabIndex={0} className="overflow-x-auto custom-scrollbar">

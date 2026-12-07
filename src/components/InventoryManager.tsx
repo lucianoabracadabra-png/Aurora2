@@ -1,3 +1,4 @@
+import {useDialogFocus} from '../utils/useDialogFocus';
 import {DeferredDialog} from './ui/DeferredDialog';
 import {EquipmentPanel} from './inventory/EquipmentPanel';
 import {CurrencyPanel} from './inventory/CurrencyPanel';
@@ -384,6 +385,11 @@ export const InventoryManager: React.FC<Props> = ({
   const slotPickerLayer = useModalLayer(Boolean(slotPickerTarget), 70);
   const addModalLayer = useModalLayer(isAddModalOpen, 75);
   const editModalLayer = useModalLayer(Boolean(editingItem), 75);
+  const inspectDialogRef=useRef<HTMLDivElement>(null),slotDialogRef=useRef<HTMLDivElement>(null),addDialogRef=useRef<HTMLDivElement>(null),editDialogRef=useRef<HTMLDivElement>(null);
+  useDialogFocus(Boolean(selectedItem),inspectDialogRef,inspectLayer.isTopLayer);
+  useDialogFocus(Boolean(slotPickerTarget),slotDialogRef,slotPickerLayer.isTopLayer);
+  useDialogFocus(isAddModalOpen,addDialogRef,addModalLayer.isTopLayer);
+  useDialogFocus(Boolean(editingItem),editDialogRef,editModalLayer.isTopLayer);
 
   useEffect(() => {
     const hasOpenInlineModal =
@@ -473,6 +479,9 @@ export const InventoryManager: React.FC<Props> = ({
       ...generalItems
     ];
   }, [weapons, armors, projectiles, accessories, generalItems]);
+
+  // Inspect the current inventory snapshot, not stale copies after quantity/slot changes.
+  useEffect(()=>{setSelectedItem(prev=>prev?(allItems.find(it=>it.id===prev.id&&it.category===prev.category)??null):null)},[allItems]);
 
   // Mapa de itens atualmente equipados em cada Slot (suporta multi-slot)
   const equippedBySlot = useMemo(() => {
@@ -2585,6 +2594,7 @@ export const InventoryManager: React.FC<Props> = ({
       {selectedItem && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+          ref={inspectDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Detalhes do item" data-cosmic-theme="amber"
           style={{ zIndex: inspectLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -2680,6 +2690,7 @@ export const InventoryManager: React.FC<Props> = ({
       {slotPickerTarget && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+          ref={slotDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Equipar item" data-cosmic-theme="amber"
           style={{ zIndex: slotPickerLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -2784,6 +2795,7 @@ export const InventoryManager: React.FC<Props> = ({
       {isAddModalOpen && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+          ref={addDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Criar item" data-cosmic-theme="amber"
           style={{ zIndex: addModalLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -4135,6 +4147,7 @@ export const InventoryManager: React.FC<Props> = ({
       {editingItem && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+          ref={editDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Editar item" data-cosmic-theme="amber"
           style={{ zIndex: editModalLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();

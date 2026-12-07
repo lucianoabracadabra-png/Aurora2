@@ -1,3 +1,4 @@
+import {timelineWindow} from '../utils/timelineWindow';
 import {BattleTimeline} from './battle/BattleTimeline';
 import {BattleTurnQueue} from './battle/BattleTurnQueue';
 import {BattleGmControls} from './battle/BattleGmControls';
@@ -398,13 +399,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return Math.max(state.minTimespan, 15, maxFoundTick + 2);
   }, [state.currentTick, state.previousTick, state.minTimespan, state.entities]);
 
-  const ticksDescending = useMemo(() => {
-    const list: number[] = [];
-    for (let t = totalTimespanLength - 1; t >= 0; t--) {
-      list.push(t);
-    }
-    return list;
-  }, [totalTimespanLength]);
+  const [timelineFocus,setTimelineFocus]=useState<number|null>(null);
+  useEffect(()=>setTimelineFocus(null),[state.currentTick]);
+  const tickWindow=useMemo(()=>timelineWindow(totalTimespanLength,timelineFocus??state.currentTick),[totalTimespanLength,timelineFocus,state.currentTick]);
+  const ticksDescending=tickWindow.ticks;
 
   const sortedTurnQueue = useMemo(() => {
     return [...state.entities].sort((a, b) => {
@@ -838,7 +836,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const scrollToCurrentTick = () => {
-    scrollInternalTimelineToTick('smooth');
+    setTimelineFocus(null);
+    requestAnimationFrame(()=>scrollInternalTimelineToTick('smooth'));
   };
 
   const getStepForTick = (
@@ -968,7 +967,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
         {/* LEFT COLUMN (Timeline + Turn Queue) */}
         <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
           {/* 1. TIMELINE */}
-          <BattleTimeline state={state} selectedEntity={selectedEntity} setSelectedEntityId={setSelectedEntityId} scrollToCurrentTick={scrollToCurrentTick} chartScrollContainerRef={chartScrollContainerRef} currentTickLineRef={currentTickLineRef} ticksDescending={ticksDescending} getStepForTick={getStepForTick}/>
+          <BattleTimeline state={state} selectedEntity={selectedEntity} setSelectedEntityId={setSelectedEntityId} scrollToCurrentTick={scrollToCurrentTick} chartScrollContainerRef={chartScrollContainerRef} currentTickLineRef={currentTickLineRef} ticksDescending={ticksDescending} tickWindow={tickWindow} onShiftWindow={direction=>setTimelineFocus(Math.max(0,Math.min(tickWindow.total-1,(timelineFocus??state.currentTick)+direction*120)))} getStepForTick={getStepForTick}/>
           {/* 2. FILA NA LINHA DO TEMPO (Ordem Imediata de Ação) */}
           <BattleTurnQueue sortedTurnQueue={sortedTurnQueue} currentTick={state.currentTick} selectedEntity={selectedEntity} setSelectedEntityId={setSelectedEntityId} isEntityOwnedByLoggedUser={isEntityOwnedByLoggedUser} isGmView={isGmView}/>
         </div>
