@@ -440,17 +440,23 @@ test('7.3 Dice Growth (100 níveis) e catálogo Arsenal V2 integrados ao constru
 
 test('7.4 InventoryManager usa abas reais, categoria expansível, Local de Uso, DiceGrowthModal e touch gestures', () => {
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const createSrc=readWorkspaceFile('src/components/inventory/CreateItemFormBody.tsx');
+  const editSrc=readWorkspaceFile('src/components/inventory/EditItemFormBody.tsx');
+  const formsSrc=createSrc+'\n'+editSrc;
   const weaponEditorSrc = readWorkspaceFile('src/components/inventory/WeaponCombatEditor.tsx');
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
   assert.match(invSrc, /showCategoryPicker/);
-  assert.match(invSrc, /Local de Uso/);
-  assert.doesNotMatch(invSrc, /Local de Uso \/ Slots/);
-  assert.match(invSrc, /Padrão/);
-  assert.match(invSrc, /Todos/);
+  assert.match(createSrc, /Local de Uso/);
+  assert.match(editSrc, /Local de Uso/);
+  assert.doesNotMatch(formsSrc, /Local de Uso \/ Slots/);
+  assert.match(formsSrc, /Padrão/);
+  assert.match(formsSrc, /Todos/);
   assert.match(invSrc, /onDoubleClick=/);
   assert.match(invSrc, /onPointerDown=/);
-  assert.match(invSrc, /WeaponCombatEditor/);
+  assert.match(formsSrc, /<WeaponCombatEditor/);
+  assert.match(invSrc, /<CreateItemFormBody/);
+  assert.match(invSrc, /<EditItemFormBody/);
   assert.match(invSrc, /DiceGrowthModal/);
 
   assert.match(weaponEditorSrc, /DamageTypeSwitch/);
@@ -513,6 +519,10 @@ test('8.1 CSV Materiais Extras (53 linhas) e catálogo integral Arsenal V2 (>= 3
 
 test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomValuesEditor e novo DiceGrowthModal em faixas', () => {
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const createSrc=readWorkspaceFile('src/components/inventory/CreateItemFormBody.tsx');
+  const editSrc=readWorkspaceFile('src/components/inventory/EditItemFormBody.tsx');
+  const formsSrc=createSrc+'\n'+editSrc;
+  const tabsSrc=readWorkspaceFile('src/components/inventory/ItemFormTabs.tsx');
   const itemsCatalogSrc = readWorkspaceFile('src/components/inventory/ItemsCatalogModal.tsx');
   const spreadsheetDataSrc = readWorkspaceFile('src/data/arsenalSpreadsheetData.ts');
   const weaponEditorSrc = readWorkspaceFile('src/components/inventory/WeaponCombatEditor.tsx');
@@ -523,17 +533,17 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
   assert.match(invSrc, />Novo Item</);
   assert.match(invSrc, />Editar Item</);
   assert.doesNotMatch(invSrc, />NOVO EQUIPAMENTO \/ ITEM</i);
-  assert.match(invSrc, /label:\s*'BASE'/);
-  assert.match(invSrc, /label:\s*'STATS'/);
-  assert.match(invSrc, /label:\s*'PA'/);
-  assert.match(invSrc, /label:\s*'EXTRAS'/);
-  assert.doesNotMatch(invSrc, /id="create-stage-1"\s+className="[^"]*border-white\/10/);
-  assert.doesNotMatch(invSrc, /id="edit-stage-1"\s+className="[^"]*border-white\/10/);
+  assert.match(tabsSrc, /label:\s*'BASE'/);
+  assert.match(tabsSrc, /label:\s*'STATS'/);
+  assert.match(tabsSrc, /label:\s*'PA'/);
+  assert.match(tabsSrc, /label:\s*'EXTRAS'/);
+  assert.doesNotMatch(createSrc, /id="create-stage-1"\s+className="[^"]*border-white\/10/);
+  assert.doesNotMatch(editSrc, /id="edit-stage-1"\s+className="[^"]*border-white\/10/);
   assert.match(invSrc, /isOpen=\{showCategoryPicker\}/);
   assert.match(invSrc, /isOpen=\{showItemsCatalog\}/);
   assert.doesNotMatch(invSrc, /Catálogo de Armas/);
-  const catalogBtnIdx = invSrc.indexOf('<span>Catálogo de Itens</span>');
-  const categoryLabelIdx = invSrc.indexOf('Categoria\n                          </label>');
+  const catalogBtnIdx = createSrc.indexOf('<span>Catálogo de Itens</span>');
+  const categoryLabelIdx = createSrc.indexOf('Categoria\n                          </label>');
   assert.ok(catalogBtnIdx > 0 && categoryLabelIdx > catalogBtnIdx, 'Catálogo de Itens deve aparecer antes de Categoria em Novo Item');
   assert.match(itemsCatalogSrc, /title="Catálogo de Itens"/);
   assert.match(itemsCatalogSrc, /<table\b/);
@@ -572,8 +582,8 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
   assert.match(weaponEditorSrc, /value:\s*'cor',\s*label:\s*'Cortante'/);
   assert.match(weaponEditorSrc, /value:\s*'per',\s*label:\s*'Perfurante'/);
   assert.match(weaponEditorSrc, /value:\s*'esm',\s*label:\s*'Esmagamento'/);
-  assert.match(invSrc, /<DamageTypeSwitch[\s\S]*showLabel/);
-  assert.match(invSrc, /editingItem\.category === 'accessory'[\s\S]*editingItem\.effect/);
+  assert.match(formsSrc, /<DamageTypeSwitch[\s\S]*showLabel/);
+  assert.match(editSrc, /editingItem\.category === 'accessory'[\s\S]*editingItem\.effect/);
   assert.doesNotMatch(customValsSrc, /Adicione atributos numéricos ou de estado extras/);
 
   // DiceGrowthModal redesenhado em faixas legíveis (1–20 ... 81–100) sem régua estreita

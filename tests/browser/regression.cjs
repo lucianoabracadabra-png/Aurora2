@@ -100,7 +100,17 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    assert.equal(await catalog.getByRole('button',{name:'Tabela',exact:true}).getAttribute('aria-pressed'),'true');
    await a.keyboard.press('Escape');await catalog.waitFor({state:'detached'});await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 14 scenarios passed');
+  await check('inventory creation retains fields across tabs and persists only on submit',async()=>{
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
+   const name=creator.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...');await name.fill('Fixture item modular');
+   await creator.getByRole('tab',{name:'EXTRAS',exact:true}).click();await creator.getByPlaceholder('História, aparência ou anotações do item...').fill('Descrição de teste');
+   await creator.getByRole('tab',{name:'BASE',exact:true}).click();assert.equal(await name.inputValue(),'Fixture item modular');
+   await creator.getByRole('tab',{name:'EXTRAS',exact:true}).click();assert.equal(await creator.getByPlaceholder('História, aparência ou anotações do item...').inputValue(),'Descrição de teste');
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Fixture item modular'),false);
+   await creator.getByRole('button',{name:'Salvar Item',exact:true}).click();await creator.waitFor({state:'detached'});
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).find(x=>x.name==='Fixture item modular')?.description,'Descrição de teste');
+  });
+  assert.deepEqual(errors,[]);console.log('Browser regression: 15 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
