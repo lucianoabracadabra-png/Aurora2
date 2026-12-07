@@ -216,7 +216,7 @@ export const Abilities: React.FC<Props> = ({
     const draft=abilityDrafts.read(preferenceScope,id);
     const fields=draft?.fields??seed??initial,customTag=draft?.customTag??'';
     const base=draft?draft.base:live?abilityFingerprint(live):null;
-    formRef.current={id:draft?.id??live?.id??crypto.randomUUID(),base,baseline:JSON.stringify([initial,''])};
+    formRef.current={id:draft?.id??live?.id??crypto.randomUUID(),base,baseline:JSON.stringify(draft?[fields,customTag]:[initial,''])};
     setEditingAbilityId(id);setNewAbility(fields);setCustomTagInput(customTag);setDraftStatus(abilityDrafts.status(preferenceScope,id));
     setFormError(live&&base!==abilityFingerprint(live)?'A habilidade mudou desde o rascunho. Exporte ou descarte o rascunho antes de editar a versão atual.':'');
     setIsAddingOpen(true);

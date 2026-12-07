@@ -111,6 +111,8 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).find(x=>x.name==='Fixture item modular')?.description,'Descrição de teste');
   });
   await check('inventory creation draft survives unmount and stays isolated by account',async()=>{
+   if(await a.getByTestId('fixture-account').textContent()!=='alice')await a.getByRole('button',{name:'Trocar identidade'}).click();
+   assert.equal(await a.getByTestId('fixture-account').textContent(),'alice');
    await a.getByRole('button',{name:'Novo Item',exact:true}).click();const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
    const name=creator.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...');await name.fill('Rascunho privado Alice');
    await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
@@ -122,6 +124,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
   });
   await check('inventory form draft survives reload without creating an item',async()=>{
    await a.reload();await a.waitForFunction(()=>window.qa);await a.getByRole('button',{name:'Ferramentas de teste',exact:true}).click();
+   assert.equal(await a.getByTestId('fixture-account').textContent(),'alice');
    await a.getByRole('button',{name:'Novo Item',exact:true}).click();const dialog=a.getByRole('dialog',{name:'Criar item'});await dialog.waitFor();
    assert.equal(await dialog.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...').inputValue(),'Rascunho privado Alice');
    assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Rascunho privado Alice'),false);
@@ -132,6 +135,22 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    const base=dialog.getByRole('tab',{name:'BASE',exact:true});await base.focus();await a.keyboard.press('ArrowRight');assert.equal(await dialog.getByRole('tab',{name:'STATS',exact:true}).getAttribute('aria-selected'),'true');
    await a.keyboard.press('End');assert.equal(await dialog.getByRole('tab',{name:'EXTRAS',exact:true}).getAttribute('aria-selected'),'true');assert.equal(await dialog.getByRole('tabpanel').count(),1);
    await a.keyboard.press('Home');assert.equal(await base.getAttribute('aria-selected'),'true');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  await check('ability draft survives reload and only commits when saved',async()=>{
+   await a.getByRole('button',{name:'Nova Habilidade',exact:true}).click();
+   const dialog=a.getByRole('dialog',{name:'Nova Habilidade Especial'});await dialog.waitFor();
+   await dialog.getByPlaceholder('Nome da habilidade').fill('Habilidade em rascunho');
+   await dialog.getByPlaceholder('Descreva regras, bônus, alcance, dano e testes...').fill('Regra de teste');
+   assert.equal(JSON.parse(await a.getByTestId('ability-state').textContent()).length,0);
+   await a.reload();await a.waitForFunction(()=>window.qa);await a.getByRole('button',{name:'Ferramentas de teste',exact:true}).click();
+   await a.getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
+   assert.equal(await dialog.getByPlaceholder('Nome da habilidade').inputValue(),'Habilidade em rascunho');
+   assert.equal(await dialog.getByPlaceholder('Descreva regras, bônus, alcance, dano e testes...').inputValue(),'Regra de teste');
+   await dialog.getByRole('button',{name:'Salvar',exact:true}).click();await dialog.waitFor({state:'detached'});
+   const abilities=JSON.parse(await a.getByTestId('ability-state').textContent());assert.equal(abilities.length,1);assert.equal(abilities[0].name,'Habilidade em rascunho');
+   await a.getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
+   assert.equal(await dialog.getByPlaceholder('Nome da habilidade').inputValue(),'');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
   await check('shared roll controls keep attribute and skill configurations independent',async()=>{
    await a.getByRole('button',{name:'Rolar atributo sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.waitFor();
@@ -168,7 +187,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
     const nav=dialog.getByRole('navigation',{name:'Perspectivas do Atlas'});await nav.getByRole('button',{name:'Explorar',exact:true}).click();await nav.getByRole('button',{name:'Mapa',exact:true}).click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');
     await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await launch.click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 22 scenarios passed');
+  assert.deepEqual(errors,[]);console.log('Browser regression: 23 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}

@@ -6,3 +6,6 @@ Limites: armazenamento depende do navegador e origem Vercel; não é backup remo
 
 ## Habilidades
 Formulário manual recuperável por conta/ficha e habilidade, inclusive tag em edição. ID de criação estável no rascunho, revisão de edição comparada no ponto de mutação, confirmação de estado antes de descartar. Fechar não significa descartar; exportar e descartar explícitos. Refinamento IA inclui guarda de versão no updater. Exclusão bloqueada quando há rascunhos do alvo. Cópia da forja não sobrescreve rascunho de criação. Correção do descarte após falha de quota no journal compartilhado.
+
+## Validação de navegador
+Fixture anterior alternava a identidade para Bob antes do teste chamado Alice e recarregava em Alice. Corrigido para definir e verificar a identidade antes de escrever e após reload, sem enfraquecer o teste. Adicionado cenário de recuperação real de habilidade e confirmação de criação. Restaurar um rascunho sem editar não cria outra versão; voltar aos valores iniciais não descarta automaticamente um rascunho de edição.

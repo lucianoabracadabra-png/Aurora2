@@ -623,14 +623,14 @@ const InventoryManagerInstance: React.FC<Props> = ({
       setConfirmDialog({title:'Rascunho em conflito',itemName:current.name,message:<>O item foi alterado desde a abertura do rascunho. A versão atual está protegida. <button type="button" className="underline text-amber-300" onClick={()=>downloadFormDraft(inventoryDraftJournal.editVersions(preferenceScope,current.id),'aurora-item-rascunhos.json')}>Exportar versões antes de descartar</button>. Deseja descartar o rascunho antigo e editar a versão atual?</>,confirmLabel:'Descartar rascunho',onConfirm:()=>{inventoryDraftJournal.clearEdit(preferenceScope,current.id);openEditItemModal(current)}});
       return;
     }
-    editBaseRef.current={id:current.id,base,initial:itemFingerprint(initial)};
+    editBaseRef.current={id:current.id,base,initial:itemFingerprint(draft?.item??initial)};
     setFormConflict('');setRecoveredEdit(Boolean(draft));setShowAllEditSlots(false);setEditActiveTab('base');
     setEditingItem(draft?.item??initial);
   };
   useLayoutEffect(()=>{
     const base=editBaseRef.current;if(!editingItem||readonly||!base||base.id!==editingItem.id)return;
-    if(itemFingerprint(editingItem)!==base.initial)inventoryDraftJournal.writeEdit(preferenceScope,base.base,editingItem);
-    else inventoryDraftJournal.clearEdit(preferenceScope,editingItem.id);
+    const fingerprint=itemFingerprint(editingItem);
+    if(fingerprint!==base.initial){inventoryDraftJournal.writeEdit(preferenceScope,base.base,editingItem);base.initial=fingerprint}
     setEditDraftStatus(inventoryDraftJournal.editStatus(preferenceScope,editingItem.id));
   },[editingItem,preferenceScope,readonly]);
   useEffect(()=>{
