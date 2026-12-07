@@ -1,0 +1,5 @@
+# 02.6.6 — Integridade e recuperação
+
+Primeiro corte: rascunhos locais de criação/edição de itens com envelope versionado, chave por conta/ficha/formulário e escritor independente por página. Sem gravação automática em inventário ou Supabase. Versões concorrentes preservadas; exportação de JSON e descarte apenas de versões observadas. Limite de 512.000 caracteres por registro, fallback em memória com aviso explícito. Registros inválidos preservados sem aplicação. Criação exige confirmação na ficha antes de limpar rascunho; persistência remota continua sob outbox/CAS. Testes de reload, isolamento, quota e concorrência. Teste de exclusão verifica que todas as tentativas têm usuário e revisão exatos (cliente pode repetir), sem alterar regra de exclusão.
+
+Limites: armazenamento depende do navegador e origem Vercel; não é backup remoto. Rascunhos concorrentes não são mesclados automaticamente; exportação permite comparação. Acesso local não equivale a autorização de servidor. Não alterar schema/produção/main.

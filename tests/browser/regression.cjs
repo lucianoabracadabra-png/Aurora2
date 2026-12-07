@@ -120,6 +120,13 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await a.getByRole('button',{name:'Novo Item',exact:true}).click();await creator.waitFor();assert.equal(await name.inputValue(),'Rascunho privado Alice');
    assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Rascunho privado Alice'),false);await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
   });
+  await check('inventory form draft survives reload without creating an item',async()=>{
+   await a.reload();await a.waitForFunction(()=>window.qa);await a.getByRole('button',{name:'Ferramentas de teste',exact:true}).click();
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const dialog=a.getByRole('dialog',{name:'Criar item'});await dialog.waitFor();
+   assert.equal(await dialog.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...').inputValue(),'Rascunho privado Alice');
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Rascunho privado Alice'),false);
+   await dialog.getByText('Rascunho recuperado desta ficha.',{exact:true}).waitFor();await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
   await check('inventory form tabs support keyboard traversal and expose one tab panel',async()=>{
    await a.getByRole('button',{name:'Novo Item',exact:true}).click();const dialog=a.getByRole('dialog',{name:'Criar item'});await dialog.waitFor();
    const base=dialog.getByRole('tab',{name:'BASE',exact:true});await base.focus();await a.keyboard.press('ArrowRight');assert.equal(await dialog.getByRole('tab',{name:'STATS',exact:true}).getAttribute('aria-selected'),'true');
@@ -161,7 +168,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
     const nav=dialog.getByRole('navigation',{name:'Perspectivas do Atlas'});await nav.getByRole('button',{name:'Explorar',exact:true}).click();await nav.getByRole('button',{name:'Mapa',exact:true}).click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');
     await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await launch.click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 21 scenarios passed');
+  assert.deepEqual(errors,[]);console.log('Browser regression: 22 scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
@@ -171,7 +178,7 @@ async function actualApp(browser){
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
  page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
- const rows=new Map();let fail=false,readFail=false,battleReadFail=false,patches=0,confirmed=0,deleteAttempts=0;
+ const rows=new Map();let fail=false,readFail=false,battleReadFail=false,patches=0,confirmed=0;const deleteAttempts=[];
  const battle={id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1};
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
  const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
@@ -187,7 +194,7 @@ async function actualApp(browser){
     const update=route.request().postDataJSON();Object.assign(row,update);confirmed++;return json(route,[{username:user,updated_at:row.updated_at}]);
    }
    if(method==='POST')return json(route,{code:'23505',message:'fixture duplicate'},409);
-   if(method==='DELETE'){deleteAttempts++;return json(route,[])}
+   if(method==='DELETE'){deleteAttempts.push({user,revision:u.searchParams.get('updated_at')});return json(route,[])}
    if(method==='GET'){if(readFail)return json(route,{code:'PGRST000',message:'fixture read failure'},503);if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
    return json(route,{message:'fixture mutation denied'},403);
   }
@@ -298,7 +305,7 @@ async function actualApp(browser){
    await page.getByTitle('Apagar ficha de @alice com a senha do GM').click();
    await page.getByPlaceholder('Digite a senha do GM...').fill('fixture-gm-only');
    await page.getByRole('button',{name:'Confirmar & Apagar',exact:true}).click();
-   await page.getByText(/Exclusão não confirmada/).waitFor();assert.equal(deleteAttempts,1);
+   await page.getByText(/Exclusão não confirmada/).waitFor();assert.ok(deleteAttempts.length>=1);assert.ok(deleteAttempts.every(x=>x.user==='alice'&&x.revision==='eq.'+rows.get('alice').updated_at));
    assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice').count(),1);
   });
   assert.deepEqual(errors,[]);

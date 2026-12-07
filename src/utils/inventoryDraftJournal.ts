@@ -4,27 +4,45 @@ import type {ItemCreationPAInput} from './itemCreationPA';
 import type {Inventory} from '../types';
 export type CreationDraftSnapshot=CreateItemDraft & ItemCreationPAInput & {allowDrawbacksInRandomizer:boolean};
 type EditDraft={base:string;item:AnyItem};
-const clone=<T>(value:T):T=>structuredClone(value);
+import {createFormDraftJournal,formDraftJournal,validDraftScope,type DraftStorage} from './formDraftJournal';
+export {validDraftScope};
 export function itemFingerprint(value:AnyItem):string{
  return JSON.stringify(value,(_key,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 }
-export function validDraftScope(scope:string|undefined):scope is string{
- if(!scope)return false;try{const v=JSON.parse(scope);return Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.trim().length>0)}catch{return false}
+const object=(v:unknown):v is Record<string,unknown>=>Boolean(v&&typeof v==='object'&&!Array.isArray(v));
+const strings=['newCategory','newGeneralItemType','newItemName','newItemSlot','newItemMechanicalWeight','newItemSize','newItemDestination','newItemStorageLocation','newItemExtras','newItemMagicalEffect','newItemDesc','newItemImageUrl','weaponThrustDmg','weaponThrustType','weaponSwingDmg','weaponSwingType','weaponReach','projDmg','projType','selectedEquipCategoryKey'];
+const numbers=['newItemWeight','newItemQuantity','newItemStars','weaponThrustAP','weaponThrustPre','weaponSwingAP','weaponSwingPre','weaponResistance','weaponDurability','armorSlashing','armorBludgeoning','armorPiercing','armorCoverage','armorResistance','armorDurability','projAP','projPre','newItemPaSpent','magicPaReserve','accessoryManualPa'];
+const custom=(v:unknown)=>Array.isArray(v)&&v.every(x=>object(x)&&typeof x.name==='string'&&typeof x.value==='string');
+const slots=(v:unknown)=>Array.isArray(v)&&v.every(x=>typeof x==='string');
+const categories=['general','weapon','armor','projectile','accessory'];
+export function validCreationDraft(v:unknown):v is CreationDraftSnapshot{
+ return object(v)&&strings.every(k=>typeof v[k]==='string')&&numbers.every(k=>typeof v[k]==='number'&&Number.isFinite(v[k]))&&categories.includes(String(v.newCategory))&&['consumable','tool','supply','valuable','misc'].includes(String(v.newGeneralItemType))&&['leve','medio','pesado'].includes(String(v.newItemMechanicalWeight))&&['bag','equipped','stored'].includes(String(v.newItemDestination))&&typeof v.ignoreMagicInPA==='boolean'&&typeof v.allowDrawbacksInRandomizer==='boolean'&&slots(v.newItemSlots)&&custom(v.newItemCustomValues);
 }
-/** Deliberately in-memory: survives route changes, never persists character data to disk.
- * Scope is [account, character]. No automatic writes to inventory or server. */
-export function createInventoryDraftJournal(){
- const creates=new Map<string,CreationDraftSnapshot>(),edits=new Map<string,Map<string,EditDraft>>();
+const attack=(v:unknown)=>object(v)&&typeof v.damage==='string'&&typeof v.type==='string'&&typeof v.ap==='number'&&typeof v.precision==='number';
+function validEdit(v:unknown):v is EditDraft{
+ if(!object(v)||typeof v.base!=='string'||!object(v.item))return false;
+ const i=v.item;if(typeof i.id!=='string'||typeof i.name!=='string'||!categories.includes(String(i.category))||typeof i.equipped!=='boolean'||typeof i.weight!=='number'||typeof i.location!=='string'||(i.slots!==undefined&&!slots(i.slots))||(i.customValues!==undefined&&!custom(i.customValues)))return false;
+ if(i.category==='weapon')return attack(i.thrust)&&attack(i.swing);
+ if(i.category==='projectile')return typeof i.damage==='string'&&typeof i.type==='string'&&typeof i.ap==='number'&&typeof i.precision==='number'&&typeof i.quantity==='number';
+ if(i.category==='general')return typeof i.quantity==='number';
+ return true;
+}
+function adapt(journal:ReturnType<typeof createFormDraftJournal>){
  return {
-  readCreate(scope:string|undefined){if(!validDraftScope(scope))return null;const d=creates.get(scope);return d?clone(d):null},
-  writeCreate(scope:string|undefined,value:CreationDraftSnapshot){if(validDraftScope(scope))creates.set(scope,clone(value))},
-  clearCreate(scope:string|undefined){if(validDraftScope(scope))creates.delete(scope)},
-  readEdit(scope:string|undefined,id:string){if(!validDraftScope(scope))return null;const d=edits.get(scope)?.get(id);return d?clone(d):null},
-  writeEdit(scope:string|undefined,base:string,item:AnyItem){if(!validDraftScope(scope))return;let group=edits.get(scope);if(!group){group=new Map();edits.set(scope,group)}group.set(item.id,{base,item:clone(item)})},
-  clearEdit(scope:string|undefined,id:string){if(!validDraftScope(scope))return;const group=edits.get(scope);group?.delete(id);if(group?.size===0)edits.delete(scope)},
+  readCreate:(scope:string|undefined)=>journal.read(scope,'inventory:create',validCreationDraft),
+  writeCreate:(scope:string|undefined,value:CreationDraftSnapshot)=>journal.write(scope,'inventory:create',value),
+  clearCreate:(scope:string|undefined)=>journal.clear(scope,'inventory:create'),
+  createStatus:(scope:string|undefined)=>journal.status(scope,'inventory:create',validCreationDraft),
+  createVersions:(scope:string|undefined)=>journal.versions(scope,'inventory:create',validCreationDraft),
+  readEdit:(scope:string|undefined,id:string)=>journal.read(scope,'inventory:edit:'+id,validEdit),
+  writeEdit:(scope:string|undefined,base:string,item:AnyItem)=>journal.write(scope,'inventory:edit:'+item.id,{base,item}),
+  clearEdit:(scope:string|undefined,id:string)=>journal.clear(scope,'inventory:edit:'+id),
+  editStatus:(scope:string|undefined,id:string)=>journal.status(scope,'inventory:edit:'+id,validEdit),
+  editVersions:(scope:string|undefined,id:string)=>journal.versions(scope,'inventory:edit:'+id,validEdit),
  };
 }
-export const inventoryDraftJournal=createInventoryDraftJournal();
+export function createInventoryDraftJournal(storage?:()=>DraftStorage|undefined,writer?:string){return adapt(createFormDraftJournal(storage,writer))}
+export const inventoryDraftJournal=adapt(formDraftJournal);
 export function currentInventoryItem(inventory:Inventory,id:string):AnyItem|null{
  const matches=[...(inventory.weapons||[]),...(inventory.armors||[]),...(inventory.projectiles||[]),...(inventory.accessories||[]),...(inventory.generalItems||[])].filter(x=>x.id===id);
  return matches.length===1?matches[0]:null;

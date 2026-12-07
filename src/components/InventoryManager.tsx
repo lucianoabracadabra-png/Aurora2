@@ -1,3 +1,5 @@
+import {FormDraftNotice} from './ui/FormDraftNotice';
+import {downloadFormDraft} from '../utils/formDraftJournal';
 import {inventoryDraftJournal,itemFingerprint,canApplyEdit,currentInventoryItem} from '../utils/inventoryDraftJournal';
 import {BagPanel} from './inventory/BagPanel';
 import {ItemDetailsCard} from './inventory/ItemDetailsCard';
@@ -263,6 +265,9 @@ const InventoryManagerInstance: React.FC<Props> = ({
   const forms=useInventoryFormState(preferenceScope,readonly);
   const editBaseRef=useRef<{id:string;base:string;initial:string}|null>(null);
   const [pendingEdit,setPendingEdit]=useState<{item:AnyItem;base:string}|null>(null);
+  const [pendingCreate,setPendingCreate]=useState<AnyItem|null>(null);
+  const [creationConflict,setCreationConflict]=useState('');
+  const [editDraftStatus,setEditDraftStatus]=useState({count:0,durable:true,unreadable:0});
   const [formConflict,setFormConflict]=useState('');
   const [recoveredEdit,setRecoveredEdit]=useState(false);
   const {showPaQuickTable,setShowPaQuickTable,isAddModalOpen,setIsAddModalOpen,createActiveTab,setCreateActiveTab,showCategoryPicker,setShowCategoryPicker,showItemsCatalog,setShowItemsCatalog,presetSearchQuery,setPresetSearchQuery,materialSearchQuery,setMaterialSearchQuery,materialCategoryFilter,setMaterialCategoryFilter,newCategory,setNewCategory,newGeneralItemType,setNewGeneralItemType,newItemName,setNewItemName,newItemSlot,setNewItemSlot,newItemSlots,setNewItemSlots,showAllCreateSlots,setShowAllCreateSlots,newItemWeight,setNewItemWeight,newItemMechanicalWeight,setNewItemMechanicalWeight,newItemSize,setNewItemSize,newItemDestination,setNewItemDestination,newItemStorageLocation,setNewItemStorageLocation,newItemQuantity,setNewItemQuantity,newItemExtras,setNewItemExtras,newItemMagicalEffect,setNewItemMagicalEffect,newItemDesc,setNewItemDesc,newItemImageUrl,setNewItemImageUrl,newItemStars,setNewItemStars,newItemPaSpent,setNewItemPaSpent,ignoreMagicInPA,setIgnoreMagicInPA,allowDrawbacksInRandomizer,setAllowDrawbacksInRandomizer,magicPaReserve,setMagicPaReserve,accessoryManualPa,setAccessoryManualPa,newItemCustomValues,setNewItemCustomValues,weaponThrustDmg,setWeaponThrustDmg,weaponThrustType,setWeaponThrustType,weaponThrustAP,setWeaponThrustAP,weaponThrustPre,setWeaponThrustPre,weaponSwingDmg,setWeaponSwingDmg,weaponSwingType,setWeaponSwingType,weaponSwingAP,setWeaponSwingAP,weaponSwingPre,setWeaponSwingPre,weaponReach,setWeaponReach,weaponResistance,setWeaponResistance,weaponDurability,setWeaponDurability,armorSlashing,setArmorSlashing,armorBludgeoning,setArmorBludgeoning,armorPiercing,setArmorPiercing,armorCoverage,setArmorCoverage,armorResistance,setArmorResistance,armorDurability,setArmorDurability,projDmg,setProjDmg,projType,setProjType,projAP,setProjAP,projPre,setProjPre,editingItem,setEditingItem,editActiveTab,setEditActiveTab,showAllEditSlots,setShowAllEditSlots,diceGrowthTarget,setDiceGrowthTarget,createModalBodyRef,editModalBodyRef,selectedEquipCategoryKey,setSelectedEquipCategoryKey}=forms;
@@ -601,7 +606,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
 
   const openCreateItemModal = () => {
     if(readonly)return;
-    setCreateActiveTab('base');
+    setCreationConflict('');setCreateActiveTab('base');
     setShowCategoryPicker(false);
     setPresetSearchQuery('');
     setIsAddModalOpen(true);
@@ -613,8 +618,9 @@ const InventoryManagerInstance: React.FC<Props> = ({
     const base=itemFingerprint(current);
     const initial={...current,name:cleanItemTitle(current.name)} as AnyItem;
     const draft=inventoryDraftJournal.readEdit(preferenceScope,current.id);
+    setEditDraftStatus(inventoryDraftJournal.editStatus(preferenceScope,current.id));
     if(draft&&draft.base!==base){
-      setConfirmDialog({title:'Rascunho em conflito',itemName:current.name,message:<>O item foi alterado desde a abertura do rascunho. A versão atual está protegida. Deseja descartar o rascunho antigo e editar a versão atual?</>,confirmLabel:'Descartar rascunho',onConfirm:()=>{inventoryDraftJournal.clearEdit(preferenceScope,current.id);openEditItemModal(current)}});
+      setConfirmDialog({title:'Rascunho em conflito',itemName:current.name,message:<>O item foi alterado desde a abertura do rascunho. A versão atual está protegida. <button type="button" className="underline text-amber-300" onClick={()=>downloadFormDraft(inventoryDraftJournal.editVersions(preferenceScope,current.id),'aurora-item-rascunhos.json')}>Exportar versões antes de descartar</button>. Deseja descartar o rascunho antigo e editar a versão atual?</>,confirmLabel:'Descartar rascunho',onConfirm:()=>{inventoryDraftJournal.clearEdit(preferenceScope,current.id);openEditItemModal(current)}});
       return;
     }
     editBaseRef.current={id:current.id,base,initial:itemFingerprint(initial)};
@@ -625,6 +631,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
     const base=editBaseRef.current;if(!editingItem||readonly||!base||base.id!==editingItem.id)return;
     if(itemFingerprint(editingItem)!==base.initial)inventoryDraftJournal.writeEdit(preferenceScope,base.base,editingItem);
     else inventoryDraftJournal.clearEdit(preferenceScope,editingItem.id);
+    setEditDraftStatus(inventoryDraftJournal.editStatus(preferenceScope,editingItem.id));
   },[editingItem,preferenceScope,readonly]);
   useEffect(()=>{
     if(!pendingEdit)return;
@@ -842,12 +849,20 @@ const InventoryManagerInstance: React.FC<Props> = ({
   // ---------------------------------------------------------------------------
   const handleCreateNewItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (readonly || !newItemName.trim()) return;
+    if (readonly || !newItemName.trim() || pendingCreate) return;
 
     const id = `${newCategory[0]}_${Math.random().toString(36).substring(7)}`;
     const item=buildInventoryItem({newCategory,newGeneralItemType,newItemName,newItemSlot,newItemSlots,newItemWeight,newItemMechanicalWeight,newItemSize,newItemDestination,newItemStorageLocation,newItemQuantity,newItemExtras,newItemMagicalEffect,newItemDesc,newItemImageUrl,newItemStars,newItemCustomValues,weaponThrustDmg,weaponThrustType,weaponThrustAP,weaponThrustPre,weaponSwingDmg,weaponSwingType,weaponSwingAP,weaponSwingPre,weaponReach,weaponResistance,weaponDurability,armorSlashing,armorBludgeoning,armorPiercing,armorCoverage,armorResistance,armorDurability,projDmg,projType,projAP,projPre},id,equippedBySlot);
     if(item.stored&&item.storageLocation)addStorageLocation(item.storageLocation);
-    onUpdateInventory(prev=>commitInventoryItem(prev,item,false));
+    inventoryDraftJournal.writeCreate(preferenceScope,forms.creationSnapshot);
+    setPendingCreate(item);setCreationConflict('');
+    onUpdateInventory(prev=>currentInventoryItem(prev,item.id)?prev:commitInventoryItem(prev,item,false));
+  };
+  useEffect(()=>{
+    if(!pendingCreate)return;
+    const current=currentInventoryItem(inventory,pendingCreate.id);
+    setPendingCreate(null);
+    if(!current||itemFingerprint(current)!==itemFingerprint(pendingCreate)){setCreationConflict('Criação não confirmada na ficha. O rascunho foi preservado.');return}
     forms.clearCreationDraft();
 
     setNewItemName('');
@@ -864,7 +879,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
     setNewItemDestination('bag');
     setShowAllCreateSlots(false);
     setIsAddModalOpen(false);
-  };
+  },[pendingCreate,inventory,preferenceScope]);
 
   // ---------------------------------------------------------------------------
   // EDITAR ITEM EXISTENTE (SUPORTA TROCA DE CATEGORIA E MULTI-SLOT)
@@ -1219,8 +1234,10 @@ const InventoryManagerInstance: React.FC<Props> = ({
       {/* ========================================================================= */}
       {isAddModalOpen&&<ItemFormDialog mode="create" dialogRef={addDialogRef} bodyRef={createModalBodyRef} layer={addModalLayer} activeTab={createActiveTab} onTabChange={setCreateActiveTab} onClose={()=>setIsAddModalOpen(false)}
         onDiscard={()=>setConfirmDialog({title:'Descartar rascunho',message:'Descartar as alterações não salvas deste formulário?',confirmLabel:'Descartar',onConfirm:forms.discardCreationDraft})}
-        onSubmit={handleCreateNewItem} disabled={readonly||!newItemName.trim()} submitLabel={newItemDestination==='stored'?'Salvar no Armazém':newItemDestination==='equipped'?'Salvar e Equipar':'Salvar Item'}>
+        onSubmit={handleCreateNewItem} disabled={readonly||!newItemName.trim()||Boolean(pendingCreate)} submitLabel={newItemDestination==='stored'?'Salvar no Armazém':newItemDestination==='equipped'?'Salvar e Equipar':'Salvar Item'}>
         {forms.recoveredCreation&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado desta ficha.</p>}
+        {creationConflict&&<p role="alert" className="text-xs text-rose-300">{creationConflict}</p>}
+        <FormDraftNotice status={forms.creationDraftStatus} onExport={()=>downloadFormDraft(inventoryDraftJournal.createVersions(preferenceScope),'aurora-item-criacao.json')}/>
         <CreateItemFormBody forms={forms} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal} applyPresetTemplate={applyPresetTemplate} paCalcState={paCalcState} handleRandomizeProperties={handleRandomizeProperties}/>
       </ItemFormDialog>}
 
@@ -1271,6 +1288,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
         onDiscard={()=>setConfirmDialog({title:'Descartar rascunho',message:'Descartar o rascunho de edição?',confirmLabel:'Descartar',onConfirm:()=>{inventoryDraftJournal.clearEdit(preferenceScope,editingItem.id);setEditingItem(null)}})}
         onSubmit={handleSaveEditedItem} disabled={readonly||Boolean(pendingEdit)} submitLabel="Salvar Alterações">
         {recoveredEdit&&<p role="status" className="text-xs text-amber-200">Rascunho recuperado deste item.</p>}
+        <FormDraftNotice status={editDraftStatus} onExport={()=>downloadFormDraft(inventoryDraftJournal.editVersions(preferenceScope,editingItem.id),'aurora-item-edicao.json')}/>
         {formConflict&&<p role="alert" className="text-xs text-rose-300">{formConflict}</p>}
         <EditItemFormBody forms={forms} editingItem={editingItem} savedStorageLocations={savedStorageLocations} openItemImageModal={openItemImageModal}/>
       </ItemFormDialog>}

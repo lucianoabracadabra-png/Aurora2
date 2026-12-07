@@ -812,3 +812,23 @@ test('Ability suggestions preserve fields edited while a request is in flight',(
 
 import {applySheetSnapshot} from '../src/utils/snapshotCommit';
 test('Aurora full-sheet commit refuses a concurrent edit and undo refuses later changes',()=>{const base=createEmptyCharacterData('Original');const proposed=structuredClone(base);proposed.identity.name='AI';const concurrent=structuredClone(base);concurrent.identity.origin='Manual';assert.equal(applySheetSnapshot(concurrent,base,proposed),concurrent);assert.equal(applySheetSnapshot(base,base,proposed),proposed);const later=structuredClone(proposed);later.identity.origin='Manual depois';assert.equal(applySheetSnapshot(later,proposed,base),later);assert.equal(applySheetSnapshot(proposed,proposed,base),base)});
+
+import {createFormDraftJournal,FORM_DRAFT_PREFIX} from '../src/utils/formDraftJournal';
+test('Durable form journal isolates scopes and concurrent writers; discard never erases another draft',()=>{
+ const map=new Map<string,string>();const storage={get length(){return map.size},key:(i:number)=>[...map.keys()][i]??null,getItem:(k:string)=>map.get(k)??null,setItem:(k:string,v:string)=>{map.set(k,v)},removeItem:(k:string)=>{map.delete(k)}};
+ const scope=JSON.stringify(['alice','char-alice']),other=JSON.stringify(['bob','char-bob']);const valid=(v:unknown):v is string=>typeof v==='string';
+ const a=createFormDraftJournal(()=>storage,'a'),b=createFormDraftJournal(()=>storage,'b');
+ assert.equal(a.write(scope,'create','original'),true);assert.equal(b.read(scope,'create',valid),'original');assert.equal(b.read(other,'create',valid),null);
+ b.write(scope,'create','bob-tab');a.write(scope,'create','alice-tab');
+ assert.equal(a.status(scope,'create',valid).count,2);assert.equal(b.clear(scope,'create'),true);
+ assert.deepEqual(a.versions(scope,'create',valid).map(x=>x.value),['alice-tab']);
+ const reopened=createFormDraftJournal(()=>storage,'new');assert.equal(reopened.read(scope,'create',valid),'alice-tab');
+ assert.equal(reopened.clear(scope,'create'),true);assert.equal(map.size,0);
+});
+test('Form journal preserves volatile drafts and rejects malformed stored payload',()=>{
+ const map=new Map<string,string>();const storage={get length(){return map.size},key:(i:number)=>[...map.keys()][i]??null,getItem:(k:string)=>map.get(k)??null,setItem:()=>{throw Error('quota')},removeItem:(k:string)=>{map.delete(k)}};
+ const scope=JSON.stringify(['alice','char-alice']);const valid=(v:unknown):v is string=>typeof v==='string';const a=createFormDraftJournal(()=>storage,'a');
+ assert.equal(a.write(scope,'create','unsaved'),false);assert.equal(a.read(scope,'create',valid),'unsaved');assert.equal(a.status(scope,'create',valid).durable,false);
+ map.set(FORM_DRAFT_PREFIX+encodeURIComponent(JSON.stringify([JSON.parse(scope),'create']))+':broken','not json');
+ assert.equal(a.status(scope,'create',valid).unreadable,1);assert.equal(a.clear(scope,'create'),true);assert.equal(map.size,1);
+});
