@@ -372,6 +372,44 @@
       ],
       "markdown": "## Identidade e geografia\n\nCidade errante de Nagaram (Spiritus); posição não fixa.\n\nCidade constituída ao redor de um palácio extraordinariamente suntuoso e rico; viajantes buscam auxílio e formam sociedade no entorno. Citada por Hadrun, não visitada na sessão. Origem cultural de intermediário de fretes residente em Passo do Estilhaço; história de transporte de bagagens e reparo de vestes. Mecanismo de deslocamento não definido, sem atribuição de trajetória, coordenadas ou área.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
       "notionPage": "https://app.notion.com/p/431da6a3ee2b819a96b4c54533a61af4"
+    },
+    {
+      "id": "men-aj",
+      "name": "Fendas de Men-Aj",
+      "type": "Rachadura",
+      "scope": "Ma’isha",
+      "plane": "Corpus",
+      "regionId": "7.2",
+      "territoryId": "7.2",
+      "parentUrl": "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a",
+      "relative": "Nos desertos de Bag’Batè, Ma’isha (código 7.2).",
+      "notes": "Identidade e ID já existentes no cadastro territorial do Git. A formação do Corpus é documentada no contexto dos desertos e planaltos de Bag’Batè. A semelhança com Fendas de Menaj, citadas na campanha em Nagaram, não demonstra identidade física nem correspondência entre planos. Manter duas referências documentais com planos distintos; relação cosmológica ainda não estabelecida.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "markdown": "## Identidade e geografia\n\nNos desertos de Bag’Batè, Ma’isha (código 7.2).\n\nIdentidade e ID já existentes no cadastro territorial do Git. A formação do Corpus é documentada no contexto dos desertos e planaltos de Bag’Batè. A semelhança com Fendas de Menaj, citadas na campanha em Nagaram, não demonstra identidade física nem correspondência entre planos. Manter duas referências documentais com planos distintos; relação cosmológica ainda não estabelecida.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts)\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b815eacc6f9c27a86a3e0"
+    },
+    {
+      "id": "spiritus-casa-tear",
+      "name": "Casa do Tear — Passo do Estilhaço",
+      "type": "Estrutura",
+      "scope": "Nagaram",
+      "plane": "Spiritus",
+      "regionId": null,
+      "territoryId": "spiritus-passo-estilhaco",
+      "parentUrl": "https://app.notion.com/p/431da6a3ee2b816fbcc3f9d648d9f1c3",
+      "relative": "Em Passo do Estilhaço; Nagaram (Spiritus).",
+      "notes": "Residência e sede da célula dos jogadores. Encontrada danificada no primeiro ano, recuperada ao longo de três anos: dormitórios, jardim, cozinha e despensa, laboratório, biblioteca e estrutura. Seis quartos fixos e quatro de visitantes ao fim do período. Térreo, primeiro andar, porão e jardim/pátio documentados. Adamastor e Odran contribuíram para a reconstrução; Adamastor saiu em missão sete dias antes da cena presente. A ficha de QG permanece fonte das instalações e regras, não duplicar números no Atlas. Organização Tear não equivale à casa física. Usar grafia Passo do Estilhaço conforme canonização posterior.",
+      "occupation": "Reocupada",
+      "sources": [
+        "https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca",
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "markdown": "## Identidade e geografia\n\nEm Passo do Estilhaço; Nagaram (Spiritus).\n\nResidência e sede da célula dos jogadores. Encontrada danificada no primeiro ano, recuperada ao longo de três anos: dormitórios, jardim, cozinha e despensa, laboratório, biblioteca e estrutura. Seis quartos fixos e quatro de visitantes ao fim do período. Térreo, primeiro andar, porão e jardim/pátio documentados. Adamastor e Odran contribuíram para a reconstrução; Adamastor saiu em missão sete dias antes da cena presente. A ficha de QG permanece fonte das instalações e regras, não duplicar números no Atlas. Organização Tear não equivale à casa física. Usar grafia Passo do Estilhaço conforme canonização posterior.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b815dad28f8269f85f0d6"
     }
   ]
 }
