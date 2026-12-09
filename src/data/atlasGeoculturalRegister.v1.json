@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "sourceSha": "de79a25f3ca4e8b2071367954582666cf36dac49",
   "sourcePath": "src/data/atlasMereenData.ts",
-  "status": "verified-with-legacy-reference-exception",
+  "status": "verified",
   "entries": [
     {
       "id": "1",
@@ -809,7 +809,7 @@
     "managed": 122,
     "legacy": 10,
     "propertyComparisons": 231,
-    "mismatches": 1,
+    "mismatches": 0,
     "created": 13,
     "reconciled": 10,
     "previouslyRegistered": 3,
@@ -837,6 +837,11 @@
           "https://app.notion.com/p/6f2cec6a44fd4a4bb2a063ceeaaa11c5"
         ]
       }
-    ]
+    ],
+    "followup": {
+      "checkedRows": 132,
+      "remainingRelations": [],
+      "note": "Archived four references to previously deleted pages, then attempted to clear two parent properties; no pages deleted."
+    }
   }
 }
