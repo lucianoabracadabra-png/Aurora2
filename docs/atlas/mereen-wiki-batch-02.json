@@ -1,0 +1,753 @@
+{
+  "version": 1,
+  "date": "2026-12-09",
+  "batch": 2,
+  "status": "prepared",
+  "entries": [
+    {
+      "order": 26,
+      "id": "mereen-taipo",
+      "name": "Taipó",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81d398faebb4da8f8e43",
+      "atlasType": "Localidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        },
+        {
+          "title": "Rudá",
+          "url": "https://app.notion.com/p/c87e92da9f8c4bb6806aa54af13d31c0"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nNúcleo de campos ligado historicamente a Rudá, no território Papatuk. O código de porto '*' não equivale a porto convencional de nível definido. O personagem Taipó aparece com Tupã nas Garras da Sombra, em Papatuk; é entidade distinta da localidade homônima, sem evidência de que a tenha fundado. A distribuição atual registra o núcleo abandonado.\n\n### Geografia e classificação\nTipo Atlas: Localidade. Região: Territórios Papatuk. Geografia histórica: Campos. Referência cartográfica: mereen_arikaue (258, 562). Ocupação do cadastro vigente: abandonada. \n\n### Registro econômico e social\nAssociação política antiga: Rudá. Não representa soberania atual. Escala histórica de importância: riqueza 1, variedade 3, tamanho 3, alinhamento B/C. Serviços: Ferraria 3; Boticário 4; Artefatos 2; Estábulo 2; Escriba 3; Igreja 2. Não equivalem a níveis atuais de qualidade ou volume. Sem perfil econômico atual definido.\n\n### Lacunas documentais\nNão há evento individual de abandono ou identificação do porto. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Rudá](https://app.notion.com/p/c87e92da9f8c4bb6806aa54af13d31c0)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 27,
+      "id": "mereen-semona",
+      "name": "Semona",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81419af3db0888b06295",
+      "atlasType": "Localidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        },
+        {
+          "title": "Recap",
+          "url": "https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nNúcleo de zonas alagadas (a tabela usa Everglades), associado a Sayer. No recap, John Malkovich vinha de Semona, descrita como grande pântano gelado acima de Kanta, rumo a Delphi. Rafael Nensa é o taverneiro da Botina Furada; Marcus Mayer, Meister do Grande Círculo, ligado às ciências biológicas. O registro contemporâneo de abandono não comprova destino dessas pessoas nem funcionamento da taverna.\n\n### Geografia e classificação\nTipo Atlas: Localidade. Região: Terras de Vermon. Geografia histórica: Everglades. Referência cartográfica: mereen_arikaue (1218, 242). Ocupação do cadastro vigente: abandonada. \n\n### Registro econômico e social\nAssociação política antiga: Sayer. Não representa soberania atual. Escala histórica de importância: riqueza 1, variedade 1, tamanho 3, alinhamento B/C. Serviços: Boticário 2; Artefatos 3; Escriba 2; Igreja 1. Não equivalem a níveis atuais de qualidade ou volume. Sem perfil econômico atual definido.\n\n### Lacunas documentais\nSeparar assentamento e pântano homônimo quando houver delimitação; vigência dos estabelecimentos e personagens. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Recap](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 28,
+      "id": "mereen-vermon",
+      "name": "Vermon",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b814d85b7c6a50bb0b891",
+      "atlasType": "Cidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nCidade-estado histórica no extremo frio, planalto de tundra junto ao penhasco. Museu de Estranhices consta na tabela. O Gênesi registra Avatar da Água e salas secretas de estudos mágicos. Siri Gueijo aparece como taverneiro do Peixe Escamoso; Mariani Ricci é Meister de ocultismo e clima. Sayer é associação histórica, não governo automaticamente atual. A cidade segue ativa.\n\n### Geografia e classificação\nTipo Atlas: Cidade. Região: Terras de Vermon. Geografia histórica: Planalto tundra ponta de penhasco. Referência cartográfica: mereen_arikaue (946, 106). Ocupação do cadastro vigente: ativa. \n\n### Registro econômico e social\nAssociação política antiga: Sayer. Não representa soberania atual. Escala histórica de importância: riqueza 4, variedade 3, tamanho 3, alinhamento N/O. Serviços: Ferraria 2; Boticário 4; Joalheria 3; Artefatos 3; Estábulo 1; Escriba 5; Igreja 3. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: polo de infraestrutura; acervos; comércio de inverno; população tier 4, infraestrutura tier 4; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nDestinos do museu, Avatar, taverna e autoridade após a Tormenta. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 29,
+      "id": "mereen-syndria",
+      "name": "Syndria",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b810aab3cd9c9bfd5b44c",
+      "atlasType": "Cidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Sinbad Saibó",
+          "url": "https://app.notion.com/p/425da6a3ee2b818d8a41de073ed1d2b6"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nCidade-estado histórica e polo industrial da Montanha Vermelha. Sinbad Syndriani/Saibó é a mesma pessoa, economista, político, ligado à Mão de Midas e ao Concílio da Estrela; o Gênesi descreve sua articulação com Kanta, Porti e Lasos. O norte minerador concentra duas grandes joalherias e uma mineradora em disputa; não atribuir todos os estabelecimentos ao núcleo urbano. O S.A.M. destaca apoio a brica-braques. O Gênesi registra Eris, Avatar do Fogo na montanha do norte, e mercado clandestino Sarjeta do Vômito. Lista de Personagens: dojo Kaze no Kami (Yu Kanda); Beregue Edetes (Felipe Fernandes); Tic Tac (Mashid Van Dyke); Del Rey (Alana Astley; Darlenne, amiga dos espíritos e de Yaranaika); Armadura Pesada (Abel); Espeto de Pau (Joaquim Nabuco); Olho de Vidro (Manoel Macedo); Pé Chato (Francisco Cortez); Scarlett Tuzumir, Mão de Midas; Jon Fournier, Meister de antropologia na basílica; Adelamir consta sem estabelecimento nomeado. Banco consta na tabela.\n\n### Geografia e classificação\nTipo Atlas: Cidade. Região: Cinturão da Montanha Vermelha. Geografia histórica: Estepes gelados. Referência cartográfica: mereen_arikaue (1122, 330). Ocupação do cadastro vigente: ativa. \n\n### Registro econômico e social\nAssociação política antiga: Sinbad. Não representa soberania atual. Escala histórica de importância: riqueza 5, variedade 3, tamanho 3, alinhamento N/N. Serviços: Ferraria 5; Boticário 5; Joalheria 3; Bugigangas 5; Artefatos 3; Estábulo 3; Escriba 3; Igreja 3. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: engenharia; manufaturas; crédito; população tier 4, infraestrutura tier 5; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nConfirmar operação contemporânea das oficinas, banco, mercado clandestino e autoridades. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Sinbad Saibó](https://app.notion.com/p/425da6a3ee2b818d8a41de073ed1d2b6)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 30,
+      "id": "mereen-kirin",
+      "name": "Kirin",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b819da532ee2be9c6918b",
+      "atlasType": "Cidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Concílio das Estrelas",
+          "url": "https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nIlha rochosa mercante da Confederação das Três Estrelas, especializada em manufaturas no registro histórico. Palácio Resplandecente: banco controlador, sede do Conselho da Estrela, cunhagem de moedas de Mereen e auditorias de empresas e governos. Concílio da Lua e Conselho/Concílio da Estrela são versões históricas da mesma instituição por decisão de 01/12. Nagius Walsh, Meister do Grande Círculo, associado a conhecimento de batalha. Distinguir economia conjunta das três ilhas de funções específicas de Kirin.\n\n### Geografia e classificação\nTipo Atlas: Cidade. Região: Três Estrelas. Geografia histórica: Ilha rodeada por rochas. Referência cartográfica: mereen_arikaue (354, 186). Ocupação do cadastro vigente: ativa. \n\n### Registro econômico e social\nAssociação política antiga: Três estrelas. Não representa soberania atual. Escala histórica de importância: riqueza 5, variedade 5, tamanho 3, alinhamento N/O. Serviços: Porto 5; Ferraria 5; Boticário 5; Joalheria 5; Bugigangas 3; Artefatos 3. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: manufaturas; população tier 4, infraestrutura tier 5; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nPerímetros insulares, casas e vigência atual dos estabelecimentos; autoridade municipal. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Concílio das Estrelas](https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 31,
+      "id": "mereen-elasim",
+      "name": "Elasim",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8114882fecfdab398abb",
+      "atlasType": "Localidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nAssentamento de savana, associado historicamente a Trevisan, reocupado no cadastro. A joalheria de importância 5 e ferraria e estábulo 4 documentam especialização anterior. Robert Morse, duque dos Seguidores do Rei, é registrado em Elasim como duelista; não comprova governo atual ou escola de duelo.\n\n### Geografia e classificação\nTipo Atlas: Localidade. Região: Bacia de Moth. Geografia histórica: Savana. Referência cartográfica: mereen_arikaue (442, 874). Ocupação do cadastro vigente: reocupada. \n\n### Registro econômico e social\nAssociação política antiga: Trevisan. Não representa soberania atual. Escala histórica de importância: riqueza 4, variedade 3, tamanho 3, alinhamento O/N. Serviços: Ferraria 4; Boticário 2; Joalheria 5; Estábulo 4; Escriba 3; Igreja 1. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: circulação regional; população tier 2, infraestrutura tier 2; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nCircunstâncias da reocupação, instalações e função presente do duque. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 32,
+      "id": "mereen-parsir",
+      "name": "Parsir",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b810cad3ed10f136e0b89",
+      "atlasType": "Localidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nLocalidade árida rochosa, associação histórica Trevisan, reocupada. Egbard Senno é taverneiro do Papo Furado; Ceban Moser, Meister de ciências exatas; Sabó Goiat, duquesa dos Seguidores do Rei. O S.A.M. situa os Jardins de Aran bem ao sul de Parsir em mar profundo, não na cidade. Escriba 4 e artefatos/igreja 3 são importância antiga.\n\n### Geografia e classificação\nTipo Atlas: Localidade. Região: Bacia de Moth. Geografia histórica: Árido rochoso. Referência cartográfica: mereen_arikaue (314, 762). Ocupação do cadastro vigente: reocupada. \n\n### Registro econômico e social\nAssociação política antiga: Trevisan. Não representa soberania atual. Escala histórica de importância: riqueza 4, variedade 3, tamanho 3, alinhamento O/N. Serviços: Ferraria 2; Joalheria 2; Artefatos 3; Escriba 4; Igreja 3. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: circulação regional; população tier 2, infraestrutura tier 2; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nData de reocupação, situação da taverna e ligação marítima efetiva com os Jardins. Planejamento de ritual de preguiça/terra não prova evento. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 33,
+      "id": "mereen-naseth",
+      "name": "Naseth",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b814f95e4c6a490561b3a",
+      "atlasType": "Cidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Anotações aleatórias",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nCidade-estado histórica de savana associada a Valieri, com banco. O S.A.M. vincula o Exército do Deserto Vermelho a financiamento governamental em Naseth e registra descontentamento popular com governo truculento e corrupto. O Gênesi cita Cambridge, salas secretas de estudo mágico, Baixada das Pulgas (mercado clandestino) e Maison, Avatar do Fogo. Anotação pós-Tormenta de 31/07/2023 destaca artesanias em metal. Clauss Bertrand, duque dos Seguidores do Rei, e Costa Serra, Meister de céu e ocultismo, constam na lista. Morfadim Mariann aparece no S.A.M. como assassino do deserto vermelho, sem prova de residência na cidade.\n\n### Geografia e classificação\nTipo Atlas: Cidade. Região: Bacia de Moth. Geografia histórica: Savana. Referência cartográfica: mereen_arikaue (570, 802). Ocupação do cadastro vigente: ativa. \n\n### Registro econômico e social\nAssociação política antiga: Valieri. Não representa soberania atual. Escala histórica de importância: riqueza 5, variedade 5, tamanho 4, alinhamento O/N. Serviços: Ferraria 5; Boticário 4; Joalheria 4; Bugigangas 2; Artefatos 1; Coliseu 4; Estábulo 4; Escriba 4; Igreja 4. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: crédito; mercado; população tier 4, infraestrutura tier 4; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nVigência das autoridades, exército e banco, presença atual do Avatar e escola. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 34,
+      "id": "kana",
+      "name": "Kana",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8169b632ebf1df6add91",
+      "atlasType": "Cidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        },
+        {
+          "title": "Theodoro Magistrus",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a49c56db390a6809b8"
+        },
+        {
+          "title": "Dahl Nasser",
+          "url": "https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nAntiga Kanta, chamada Kana após o assassinato de Theodoro Magistrus, o filho, por decisão de 01/12/2026. Núcleo de estepes rochosas ligado historicamente a Duvivier, articulado ao cinturão de Sinbad. Gênesi destaca importância econômica de Kanta. A escola de Verona consta com direção (Morgana e Theodoro Magistrus), anfiteatro (Ariadne Ferlita, Doris Abasto, Gregori Platypus), ateliê (Antonio Alcabú), auditório (Raimundo Masung), biblioteca (Teobaldo Castiglioni), cavernas (Zenodoros Salem, Nassar Ferrant), cozinha (Ducia), enfermagem (Adelaide Tudor), galpão (Marcus Barnabus), jardins (Ata-Kaan), laboratório inferior (Vincent St. Clair), placa de avisos (Hisdon Batur), quartel (Rafar Martinno), salas 01/02/04/05 (Valentin Zorita, Latif Seline, Levi Calder, Carmin Lheops), subterrâneos (Antony Daeneru) e torre (Finn St. Clair). Lojas: Mãe da Pinha (Bené Figueira), Manopla Endurecida (Higor Fiorde), Ensopado do Bob (família Belcher); Rosetti Martinelli, Meister de artes, Bruno Barbieri, conde. Biografia de Dahl Nasser registra feira de mercadores e guildas em Kantah, com seus pais Qetesh e Anat e Lamir. Kana hoje é ativa; a ocupação posterior de Verona não deve ser inferida da lista histórica.\n\n### Geografia e classificação\nTipo Atlas: Cidade. Região: Cinturão da Montanha Vermelha. Geografia histórica: Estepes rochosos. Referência cartográfica: mereen_arikaue (1250, 402). Ocupação do cadastro vigente: ativa. Grafias preservadas: Kanta.\n\n### Registro econômico e social\nAssociação política antiga: Duvivier. Não representa soberania atual. Escala histórica de importância: riqueza 4, variedade 5, tamanho 5, alinhamento B/C. Serviços: Porto 2; Ferraria 3; Boticário 5; Joalheria 2; Bugigangas 3; Artefatos 2; Estábulo 4; Escriba 5; Igreja 5. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: impressos; formação; crédito; população tier 5, infraestrutura tier 5; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nData e circunstâncias do assassinato, identidade do pai, permanência dos docentes e lojas, imprensa contemporânea. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Theodoro Magistrus](https://app.notion.com/p/425da6a3ee2b81a49c56db390a6809b8)\n- [Dahl Nasser](https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 35,
+      "id": "mereen-lasos",
+      "name": "Lasos",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c79a2fdd36d733ecb1",
+      "atlasType": "Cidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Anotações aleatórias",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        },
+        {
+          "title": "Dahl Nasser",
+          "url": "https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nCidade-estado histórica, porto de estepes com farol, associação Duvivier. O S.A.M. descreve tensões entre gangues piratas e abstenção governamental; o Gênesi situa Lasos no cinturão industrial e um Avatar da Água na bacia entre Porti e Lasos. Em 31/07/2023 o autor destaca o porto de Lasos após a Tormenta. Lista: Catedral e sacerdotes da Divina Santidade Serafim, Alfredo e Manoel; James Furnum, taverneiro do Calção Furado; Leto Lumpert, Gran Meister de água e biologia marítima; Mariane Barbossa, duquesa. A história de Dahl menciona a baía de Lasos como cenário de uma história inventada pelo personagem — não prova criatura ou joia reais. Reocupada no cadastro.\n\n### Geografia e classificação\nTipo Atlas: Cidade. Região: Cinturão da Montanha Vermelha. Geografia histórica: Estepes. Referência cartográfica: mereen_arikaue (1026, 306). Ocupação do cadastro vigente: reocupada. \n\n### Registro econômico e social\nAssociação política antiga: Duvivier. Não representa soberania atual. Escala histórica de importância: riqueza 5, variedade 5, tamanho 5, alinhamento B/C. Serviços: Porto 5; Ferraria 4; Boticário 2; Bugigangas 1; Coliseu 5; Escriba 2; Igreja 3. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: porto; redistribuição; população tier 4, infraestrutura tier 4; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nIdentidade das gangues, autoridade e funcionamento contemporâneo do farol, porto e catedral. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Dahl Nasser](https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 36,
+      "id": "mereen-papatuk",
+      "name": "Papatuk",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8194a8fde910cb1282c2",
+      "atlasType": "Localidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        },
+        {
+          "title": "Rudá",
+          "url": "https://app.notion.com/p/c87e92da9f8c4bb6806aa54af13d31c0"
+        },
+        {
+          "title": "Anotações aleatórias",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nAssentamento e território do povo Papatuk, descendente dos Iakaré por decisão autoral; não confundir povo, culto e núcleo. Registro geográfico de floresta amazônica e grande árvore totem. O S.A.M. documenta incursões do Exército Vermelho contra os Papatuk, extermínio, escravização e extração de bens religiosos; Gênesi registra religião Iakaré e Avatar Água/Terra. Grande Tribo: Rudá (Kabaka Jabuti, morto), Bira (Kabaka Arara), Yaranaika (Sopro da Vida). Ayô Arizandar é general dos Papatuk; Taipó e Tupã nas Garras da Sombra. El'Ok, amarrador, e Anahí Pará, Aruana Itagiba, Caiuá Tabajara, Cauê Jatobá, Iberê Cairu, Inaiê Suaçuna, Iraê Tibiriçá, Jaciara Porã, Janaina Anchieta, Kaique Capiperibe, Kauã Murici, Kauane Jaguaribe, Mayara Cairu, Peri Araripe, Porã Itaú, Raíra Macunaíma, Teçá Pitangui, Yacamim Iramaia, Yandará Saraíba e Yara Raoni têm Papatuk como cidade na lista. Anotações de 01/08/2023 narram massacre por barco de símbolo de lança com asas e sobreviventes vinculados a Yaranaika; não assumir que ocorreu neste assentamento específico.\n\n### Geografia e classificação\nTipo Atlas: Localidade. Região: Territórios Papatuk. Geografia histórica: Amazônica. Referência cartográfica: mereen_arikaue (170, 514). Ocupação do cadastro vigente: ativa. \n\n### Registro econômico e social\nAssociação política antiga: Rudá. Não representa soberania atual. Escala histórica de importância: riqueza 4, variedade 5, tamanho 5, alinhamento B/C. Serviços: Ferraria 2; Boticário 4; Artefatos 5; Estábulo 1; Escriba 3; Igreja 4. Não equivalem a níveis atuais de qualidade ou volume. Funções do perfil vigente: assentamento ancestral; trocas comunitárias; população tier 4, infraestrutura tier 3; valores editoriais do ciclo 06 preservados, não recalibrados.\n\n### Lacunas documentais\nDelimitar árvore, vila, território e grupos; confrontar a página legada A vila da árvore papatuk antes de fundir. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Rudá](https://app.notion.com/p/c87e92da9f8c4bb6806aa54af13d31c0)\n- [Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 37,
+      "id": "mereen-pa-cima",
+      "name": "Vigia Alta",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81fabb9fe01e850a012c",
+      "atlasType": "Posto",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nPosto antigo PA CIMA, renomeado editorialmente Vigia Alta. Associação Duvivier na tabela; cadastro recente o situa no cinturão da Montanha Vermelha e em ruínas. O Gênesi também fala de dois postos em torno da grande rachadura com aval comercial Vondor; não há identificação segura desses postos com PA CIMA e PA BAIXO. O conflito Vondor–Mariann não pode ser transferido a este posto sem vínculo documental.\n\n### Geografia e classificação\nTipo Atlas: Posto. Região: Cinturão da Montanha Vermelha.  Referência cartográfica: mereen_arikaue (1138, 458). Ocupação do cadastro vigente: ruina. Grafias preservadas: Pa Cima, PA CIMA.\n\n### Registro econômico e social\nAssociação política antiga: Duvivier. Não representa soberania atual. Escala histórica de importância: riqueza —, variedade —, tamanho —, alinhamento —. Serviços: sem valores registrados. Não equivalem a níveis atuais de qualidade ou volume. Sem perfil econômico atual definido.\n\n### Lacunas documentais\nFunção e localização antiga exata, relação com postos da rachadura e motivo da destruição. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 38,
+      "id": "mereen-pa-baixo",
+      "name": "Porta Baixa",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b812cb7daecc9b1a470b3",
+      "atlasType": "Posto",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Tabela histórica",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nPosto antigo PA BAIXO, renomeado editorialmente Porta Baixa. Associação histórica Duvivier; ruína no cinturão da Montanha Vermelha. A menção do Gênesi a dois postos comerciais Vondor ao redor da grande rachadura é registro distinto até estabelecer identidade. Não presumir que ambos tenham sido destruídos na guerra Mariann.\n\n### Geografia e classificação\nTipo Atlas: Posto. Região: Cinturão da Montanha Vermelha.  Referência cartográfica: mereen_arikaue (1058, 426). Ocupação do cadastro vigente: ruina. Grafias preservadas: Pa Baixo, PA BAIXO.\n\n### Registro econômico e social\nAssociação política antiga: Duvivier. Não representa soberania atual. Escala histórica de importância: riqueza —, variedade —, tamanho —, alinhamento —. Serviços: sem valores registrados. Não equivalem a níveis atuais de qualidade ou volume. Sem perfil econômico atual definido.\n\n### Lacunas documentais\nIdentidade dos postos, função operacional e sequência de destruição. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Tabela histórica](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 39,
+      "id": "mereen-khal-doren",
+      "name": "Khal Doren",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b818c94a7ebcf0b706a0e",
+      "atlasType": "Cidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nUma das sete cidades-estado do Corpus pré-Tormenta, listada no S.A.M. com alinhamento histórico Caos/Mal. A decisão de 01/12 situa a lista antes da Tormenta, e não no presente. Sem coordenada absoluta ou condição de ocupação definida.\n\n### Geografia e classificação\nTipo Atlas: Cidade. Região ainda não definida.  Localização relativa: Cidade-estado do Corpus anterior à Tormenta, em Mereen.. Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nLocalização, povo, governo e destino após a Tormenta. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 40,
+      "id": "mereen-marfel",
+      "name": "Marfél",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8154b0d7efae350d1923",
+      "atlasType": "Localidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nLocalidade de Mereen destacada pelo S.A.M. por sua grande economia de artefatos e do mundo místico. Não transferir automaticamente sua posição para o Corredor de Delphi apenas por afinidade com As'Mohan. Não há população, tipo administrativo nem coordenada estabelecidos.\n\n### Geografia e classificação\nTipo Atlas: Localidade. Região ainda não definida.  Localização relativa: Localidade de Mereen associada historicamente ao comércio de artefatos.. Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nIdentificar estabelecimentos, posição e vigência do comércio. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 41,
+      "id": "mereen-moth",
+      "name": "Vulcão de Moth",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81f98ce9d0f4c5463a45",
+      "atlasType": "Vulcão",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Pontos de interesse",
+          "url": "https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        },
+        {
+          "title": "Taurotomo",
+          "url": "https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nVulcão do sudoeste de Mereen, listado em Pontos de Interesse. Gênesi registra Erin, Avatar do Fogo, e a geração anterior do império Mariann/Belmont em torno do vulcão. Barrabás Mariann declarou guerra com apoio das famílias do entorno após conflito envolvendo Joe Mariann e Vondor; o Gênesi descreve chacina de mais de 15 anos, sem data civil consolidada. Marian Martin, rei morto dos Seguidores do Rei, consta com Moth na lista; não identificar com Barrabás pelo nome. A ligação cosmogônica com Taurotomo foi confirmada em 01/12: como se os grandes vulcões repousassem sobre suas costas, sustentando e movimentando a terra. Não confundir entidade com acidente geográfico.\n\n### Geografia e classificação\nTipo Atlas: Vulcão. Região: Bacia de Moth.  Referência cartográfica: mereen_arikaue (426, 818). Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nSeparar formação, deserto, bacia e jurisdições históricas; geometria do vulcão e localização de Erin. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Pontos de interesse](https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Taurotomo](https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 42,
+      "id": "mereen-floresta-de-pedra",
+      "name": "Floresta de Pedra",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81b9a551dff062333c0d",
+      "atlasType": "Formação",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Pontos de interesse",
+          "url": "https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nFormação rochosa de colunas verticais semelhantes a pinheiros; rochas menores lembram folhas e grama, daí o nome. Gênesi situa ao norte do deserto de Moth, em Tuscam e próxima a Papatuk, região de antigos confrontos e conhecimento geográfico escrito. Referência a Avatar da Terra. Não é floresta vegetal por sua denominação.\n\n### Geografia e classificação\nTipo Atlas: Formação. Região ainda não definida.  Localização relativa: Ao norte do deserto do vulcão de Moth, associada a Tuscam e próxima dos Papatuk.. Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nPerímetro, ponto de acesso, relação com o pilar místico de Tuscam; sem coordenada absoluta. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Pontos de interesse](https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 43,
+      "id": "mereen-grande-rachadura",
+      "name": "Grande Rachadura",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81fab423c5cd6db4ecc8",
+      "atlasType": "Rachadura",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Pontos de interesse",
+          "url": "https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Anotações aleatórias",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nFormação registrada em Pontos de Interesse. Gênesi menciona Kaymoth e Kaybreez, Avatares do Ar na rachadura, dois postos com aval comercial Vondor e guerra Mariann que produziu tensões no trânsito norte–sul. S.A.M. situa a sede do Serviço de Envio Xamoa Oni e da Postagem Universal Terra e Ar na cidade da rachadura. Não fundir a cidade, a formação geográfica, a ruptura cosmológica ou Menaj sem comprovação. Anotação de 31/07/2023 menciona rachadura deixada pelo grande evento; sua identidade com esta formação não foi estabelecida.\n\n### Geografia e classificação\nTipo Atlas: Rachadura. Região ainda não definida.  Localização relativa: Formação registrada em Mereen.. Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nDefinir a cidade da rachadura como entidade separada, a posição da formação, extensão e relação com os eventos cósmicos. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Pontos de interesse](https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 44,
+      "id": "mereen-montanha-kanta",
+      "name": "Montanha de Kanta",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8191a927d61a9553420b",
+      "atlasType": "Montanha",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Pontos de interesse",
+          "url": "https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Theodoro Magistrus",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a49c56db390a6809b8"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nFormação montanhosa listada em Pontos de Interesse sob a grafia histórica Kanta. O nome da cidade tornou-se Kana; não existe decisão que renomeie também a montanha. O Gênesi registra Eris na Montanha do Norte de Syndria, e o cinturão de minérios; não estabelecer equivalência automática entre a Montanha de Kanta e a Montanha Vermelha.\n\n### Geografia e classificação\nTipo Atlas: Montanha. Região ainda não definida.  Localização relativa: Formação montanhosa historicamente registrada em Mereen.. Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nDefinir relação espacial e distinção entre as montanhas; posição absoluta. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Pontos de interesse](https://app.notion.com/p/3131c2f892f84665913392ed7c33b88d)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Theodoro Magistrus](https://app.notion.com/p/425da6a3ee2b81a49c56db390a6809b8)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 45,
+      "id": "mereen-cidade-das-tribos",
+      "name": "Confluência de Évora",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c09289dc88bc01c3bc",
+      "atlasType": "Localidade",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nRótulo Cidade das Tribos no mapa anotado, renomeado editorialmente Confluência de Évora. O S.A.M. documenta uma tribo nas florestas de Évora que desenvolveu capacidade de troca de partes corporais por partes animais e habilidades de convivência com animais. Essa referência é regional e não demonstra que a tribo resida na Confluência. Não assumir governo unificado.\n\n### Geografia e classificação\nTipo Atlas: Localidade. Região: Terras de Évora.  Referência cartográfica: mereen_arikaue (874, 666). Estado de ocupação não definido ou não aplicável. Grafias preservadas: Cidade das Tribos.\n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nForma urbana, comunidades efetivas, continuidade e autoridades. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 46,
+      "id": "mereen-travessa",
+      "name": "Travessa",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b810d8474ede7e24734a5",
+      "atlasType": "Ponto de interesse",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nRótulo Travessa no mapa anotado, no Corredor de Delphi. Não há descrição individual que estabeleça se é estrada, passagem, povoado ou estrutura. Preservar o ponto e o nome sem atribuir função.\n\n### Geografia e classificação\nTipo Atlas: Ponto de interesse. Região: Corredor de Delphi.  Referência cartográfica: mereen_arikaue (1050, 658). Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nNatureza, extensão, uso e ocupação. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 47,
+      "id": "mereen-casa-velha-druida",
+      "name": "Ermida das Raízes",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8179a5bddeb77485f413",
+      "atlasType": "Estrutura",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nRótulo Casa da velha druida no mapa anotado, renomeado editorialmente Ermida das Raízes. Trata-se de referência a uma casa/estrutura, não a um assentamento urbano comprovado. Não deduzir religião, proprietário ou presença atual de druidas a partir do nome editorial.\n\n### Geografia e classificação\nTipo Atlas: Estrutura. Região: Terras de Évora.  Referência cartográfica: mereen_arikaue (954, 786). Estado de ocupação não definido ou não aplicável. Grafias preservadas: Casa da velha druida.\n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nIdentidade da druida, natureza da estrutura e situação atual. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 48,
+      "id": "mereen-evora",
+      "name": "Évora",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81119b7fda7415f59b35",
+      "atlasType": "Floresta",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Lista de Personagens",
+          "url": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nÁrea arborizada registrada no mapa. S.A.M. descreve florestas de Évora e uma tribo com paradigma de troca de partes corporais por partes animais; convivência profunda desenvolveu habilidades semelhantes às de tigres, javalis e ursos. Lista de Personagens situa Hakesh, espírito ancião dos Laidin, felino associado a leão da montanha, em Évora. Não identificar o espírito como membro da tribo sem fonte. Terras de Évora é região maior; Évora é a floresta.\n\n### Geografia e classificação\nTipo Atlas: Floresta. Região: Terras de Évora.  Referência cartográfica: mereen_arikaue (802, 682). Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nLimites florestais, nome da tribo, relação dos Laidin e assentamentos. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 49,
+      "id": "mereen-comonare",
+      "name": "Comonare",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81209e09d4b959151802",
+      "atlasType": "Floresta",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Dahl Nasser",
+          "url": "https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nFloresta registrada também como Commonare e Commanare. Gênesi situa ao sul dela O Pôr do Sol, rancho de uma família com vila/fazenda comunitária de produção e beneficiamento. Biografia de Dahl Nasser registra nascimento na região da floresta, burgos seminômades mercantes entre Delphi e montanhas, e burgo da ferradura na estrada de Commanare; seus pais Qetesh e Anat negociavam em caravanas. Não fundir rancho e burgo. A floresta não é cidade.\n\n### Geografia e classificação\nTipo Atlas: Floresta. Região: Terras de Évora.  Referência cartográfica: mereen_arikaue (1002, 738). Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nPerímetro, cadastro separado do Pôr do Sol e do burgo da ferradura, confirmação das grafias. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Dahl Nasser](https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566)\n\n---\n## Registro anterior preservado\n"
+    },
+    {
+      "order": 50,
+      "id": "mereen-jardins-aran",
+      "name": "Jardins de Aran",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81ce9d18d37a1b09b189",
+      "atlasType": "Ruína",
+      "sources": [
+        {
+          "title": "Conciliação geopolítica",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Decisões e cartografia",
+          "url": "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        }
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 02 (09/12/2026)\n\nS.A.M. descreve ruínas de vila ou templo de um Avatar da Água, originalmente em caverna cristalizada nos trópicos, bem ao sul de Parsir e já no mar profundo. Na época do relato não era habitada por humanos; não implica ausência de toda vida. É patrimônio subaquático, não porto ou bairro de Parsir.\n\n### Geografia e classificação\nTipo Atlas: Ruína. Região ainda não definida.  Localização relativa: Caverna cristalizada em mar profundo, bem ao sul de Parsir; relato de antigo templo ou vila de avatar da água.. Estado de ocupação não definido ou não aplicável. \n\n### Registro econômico e social\nSem perfil econômico atual definido.\n\n### Lacunas documentais\nPlano, coordenada, identidade do Avatar, natureza original (vila ou templo) e ocupação contemporânea. Não preencher lacunas por inferência sem decisão autoral.\n\n### Fontes\n- [Conciliação geopolítica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Decisões e cartografia](https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n\n---\n## Registro anterior preservado\n"
+    }
+  ],
+  "newEntityReview": [
+    "O Pôr do Sol (rancho ao sul de Commonare)",
+    "Burgo da Ferradura (estrada de Commanare)",
+    "Cidade da Rachadura (sede das duas companhias postais)",
+    "Pântano de Semona (distinguir do núcleo urbano)",
+    "Montanha Vermelha (confrontar Montanha de Kanta)",
+    "Baía de Lasos",
+    "Bacia entre Portel e Lasos",
+    "Tribo Coaline e pedra da cobra"
+  ],
+  "policy": "Cadastros planos e relação Território; classificação específica quando sustentada. Não confundir rascunho narrativo com acontecimento. Sem invenção de números."
+}
