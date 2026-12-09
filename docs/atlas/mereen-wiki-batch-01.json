@@ -4,7 +4,7 @@
   "batch": 1,
   "scope": "25 primeiras entidades por ordem de registro V1 (linha histórica)",
   "registry": "src/data/mereenCanonicalRegister.v1.json",
-  "status": "prepared",
+  "status": "written-and-readback-verified",
   "sourcePolicy": "Datas de edição não são datas diegéticas; não converter esboços em acontecimentos; manter níveis atuais e histórico separado. Dossiês em Markdown são espelho do Notion; preservar conteúdo anterior.",
   "entries": [
     {
@@ -810,5 +810,12 @@
       "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
       "extraEvidence": true
     }
-  ]
+  ],
+  "audit": {
+    "notionWritesConfirmed": 25,
+    "notionReadbacksConfirmed": 25,
+    "verification": "Heading present in all 25 pages; content generated from same Git Markdown. Not a byte-for-byte comparison of Notion normalized markup.",
+    "specificAdditionalEvidence": 13,
+    "exhaustive": false
+  }
 }
