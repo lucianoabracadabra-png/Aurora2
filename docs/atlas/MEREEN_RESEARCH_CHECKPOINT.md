@@ -210,3 +210,45 @@ Fonte primária: [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b806
 ## Outras evidências e limites
 
 Grande Círculo: Ceban Moser (Parsir, exatas), Costa Serra (Naseth, céu e ocultismo), Marcus Mayer (Semona, biológicas), Leto Lumpert (Lasos, Gran Meister, água e biologia marítima), Mariani Ricci (Vermon, ocultismo e clima). Bruno Barbieri: conde dos Seguidores do Rei em Kanta; referência de equipamento/aparência não estabelece governo. Não criar instalações para esses vínculos nem promover títulos a cargos atuais. Ata-Kaan não tem origem em Tantumá comprovada; Finn e Vincent St. Clair não têm parentesco demonstrado. Os corpos de 17 docentes contêm descrições visuais explicitamente propostas, não novas evidências. Fonte primária: [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35). Próximo lote: Bestiário e grupos ainda não examinados, incluindo relação de disciplinas com fontes canônicas de magia/biologia, sem inferir espécies mantidas em Verona; Ducia e demais fichas não cobertas; Drive, anexos e biblioteca. Não houve nova varredura desses repositórios ou dos corpos do Bestiário nesta rodada. Nenhuma geometria, regra, banco de produção, main ou agenda alterada. Operação contínua.
+
+
+# Magnum Opus — Varredura 09 (manual)
+
+09/12/2026. Bestiário DB: consulta da view 3aed9d05-6b28-4486-956a-a5af60b4bc1c, 100 + 42 registros ativos, paginação encerrada. Lote de 25 fichas individuais (8/8/9), corpo textual e propriedades examinados; imagens identificadas como blocos, conteúdo visual não inspecionado. Revisitados Gênesi, Criaturas, Bestiário, Inventário e decisões de limpeza, ficha Portel, manifesto e cadastros. Não se trata de varredura integral dos 142 corpos.
+
+## Entregas verificadas
+
+- [Portel](https://app.notion.com/p/431da6a3ee2b8190a48fca8893d5277b) e [Tha’Gee](https://app.notion.com/p/99ff770e06854ef289d75b216c62162c): vínculo recíproco com fonte [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703) (Terra — Tha'gee — Caverna em porti). Referência histórica, sem identidade cartográfica individual da caverna, posição ou residência atual comprovada. Cadastro V1 atualizado no commit 5ee3c5ef421462b9df087e84a7594fbb1c6c7488, relido: 99 lugares e 43 âncoras mantidos.
+- [Areia viva](https://app.notion.com/p/1ad2631f260f4896bd83b5022da639c2): ressalva de cronologia (Tormenta vs séculos de aquisição de técnicas); não corrigir era sem fonte. [Bestiário | Inventário e decisões de limpeza](https://app.notion.com/p/425da6a3ee2b818380f5c6b4fc937c74): conciliação de habitats e identidades, sem fundir espécies. Quatro páginas substantivas relidas.
+
+## Cobertura de corpos — 25 fichas
+
+- [Multun](https://app.notion.com/p/4fd5d4f79cd740cbaeb28d8e5d1a57fe) — ilha não identificada, Koukei.
+- [Jachawari](https://app.notion.com/p/2fe22a12f032421c912bb30902b86479) — relato de gigantes tornados montanhas, fragmento inconclusivo.
+- [Areia viva](https://app.notion.com/p/1ad2631f260f4896bd83b5022da639c2) — descrição extensa, deserto não localizado, tensão cronológica.
+- [Ovelhas da Névoa](https://app.notion.com/p/349dedd97fb74d50a378763f9b10fffe) — somente imagens no corpo, Spiritus, 2º templo.
+- [Itamiçu](https://app.notion.com/p/f0801d7083894fc2abc95a2829516044) — somente imagem, Corpus.
+- [Alduham](https://app.notion.com/p/25743c1bd4e04a9ea10dc37ef5268057) — somente imagem, Corpus.
+- [Gaibaten](https://app.notion.com/p/c9e4ac180e3442809d03c4c161a35b3e) — somente imagem, Corpus.
+- [Ahamasu](https://app.notion.com/p/e0030ae3c6b34d84a62f4e2480c7ef67) — somente imagem, Corpus.
+- [Kundaine](https://app.notion.com/p/f03cc368d83342b1ac950d4c46f058ba) — imagens no corpo, propriedades de bioma genérico.
+- [Verme de cemitério](https://app.notion.com/p/78eb87ff06134b688f463c12833c060b) — somente imagem, Corpus.
+- [Sapo flamejante](https://app.notion.com/p/57c1f8e23c1242cd87c534ba08044a3d) — somente imagem, Corpus.
+- [Puma do spiritus](https://app.notion.com/p/b1f63297e0ff4c8f9908b16668fdd0aa) — imagem, biomas florestais e plano Spiritus nas propriedades.
+- [Raishajara](https://app.notion.com/p/a5221b414e5d4983bf7f01b22d95645e) — somente imagem, Spiritus.
+- [Miftar](https://app.notion.com/p/9e759ddb27a740b29e809a241c220c79) — somente imagem, Spiritus/Mundi.
+- [Aranha-diamante](https://app.notion.com/p/425da6a3ee2b81b296f3f51a2725068a) — remissão ao S.A.M., identidade aberta.
+- [Cavalo-naval](https://app.notion.com/p/425da6a3ee2b81c195dcc11f0f3314f7) — espécie rara marinha, sem local.
+- [Tha’Gee](https://app.notion.com/p/99ff770e06854ef289d75b216c62162c) — sem corpo textual retornado, título e domínios nas propriedades; Gênesi confirma Porti.
+- [Aranha-de-cristal](https://app.notion.com/p/c7133c3b8b6948eb84d273fd35e0fd3d) — combinação mineral e animal, identidade aberta.
+- [Nebulovis](https://app.notion.com/p/76f16673e6b04658b793d1c3c3bfc223) — 100 ovelhas de nuvem, possível correspondência com ovelhares.
+- [Brumar](https://app.notion.com/p/714eb4d56d2c47008d16d6c64743944a) — leão de ar, sem geografia.
+- [Crisalhes](https://app.notion.com/p/c0947cffcbe94b19bce442c122fa8695) — sem corpo textual retornado, descrição nas propriedades.
+- [Litodonte](https://app.notion.com/p/df92d62d56e24a68995584bf7624d77f) — sem corpo textual retornado, descrição nas propriedades.
+- [Besouro do vazio](https://app.notion.com/p/ca3482f6079e4730b4c86a592256a867) — fontes sobre energia/elementos, quitinas no Recap.
+- [Besouro tudo](https://app.notion.com/p/5108899a735048bd80a75a3b1611b2df) — forma daquilo que come ou rola, divergência preservada.
+- [Lacraia dos tomos](https://app.notion.com/p/53416256e2fd4534b3d142dd7260b88c) — descrição conceitual e possível nome Centopéia alfabeto; sem local.
+
+## Limites e continuidade
+
+Habitat genérico não equivale a distribuição territorial; plano não define localização. Mitos de formação não definem acidentes geográficos específicos. Nenhuma espécie presumida em Verona; quitinas no Recap não homologam receita ou efeito. Caelovis já examinada na 04, não relida nesta rodada. Nenhuma nova entidade, coordenada, regra, propriedade, main ou banco de produção alterados. Não houve nova leitura de Drive, biblioteca ou anexos; próximos lotes: demais corpos do Bestiário (especialmente entidades cosmológicas, guardiões e avatares), fontes de cronologia, grupos, anexos e Drive. Não repetir as 25 fichas sem evidência nova; investigar a identidade da caverna de Portel e dos lugares indeterminados antes de criar novos marcadores. Operação contínua.
