@@ -7,15 +7,15 @@
   },
   "registry": {
     "path": "src/data/mereenCanonicalRegister.v1.json",
-    "blobSha": "5dfaa51ef31c583b85bf7d75213b7eaf2db9b088",
-    "revision": "af5222e6ec507c799a6220f7ed114773cc7f7091",
+    "blobSha": "5cd91b9090f593f6a578ff00592a7881e356fc33",
+    "revision": "18b1d804e7dd844c1ce2258938ba4154a261a19a",
     "branch": "atlas-consolidation-cycle-07"
   },
   "audit": {
     "date": "2026-12-09",
-    "records": 74,
+    "records": 89,
     "regions": 7,
-    "places": 66,
+    "places": 81,
     "positioned": 43,
     "urbanEconomies": 17,
     "checkedProperties": 2114,
@@ -43,6 +43,12 @@
       "addendaReadbacksConfirmed": 11,
       "khalDorenRelativeLocationVerified": true,
       "parityScope": "16 new entries: name/type/territory/region/relative location/absence of coordinates verified; 11 addenda: heading and Khal Doren relative location verified. Not byte-for-byte normalized content comparison."
+    },
+    "batch04": {
+      "newMereen": 15,
+      "scope": "Mereen only; global and Spiritus entries documented separately",
+      "date": "2026-12-09",
+      "coordinateChanges": 0
     }
   },
   "pageByAtlasId": {
@@ -119,7 +125,22 @@
     "mereen-palacio-resplandecente": "https://app.notion.com/p/431da6a3ee2b81e99af2fc59782ffdcc",
     "mereen-pantano-semona": "https://app.notion.com/p/431da6a3ee2b81269f99c81629ade005",
     "mereen-pedra-cobra": "https://app.notion.com/p/431da6a3ee2b813eb8c4d84709e9ca4a",
-    "mereen-torre-magos-as-mohan": "https://app.notion.com/p/431da6a3ee2b81dfa760fa80d5ab1cc6"
+    "mereen-torre-magos-as-mohan": "https://app.notion.com/p/431da6a3ee2b81dfa760fa80d5ab1cc6",
+    "mereen-delphi-galopar": "https://app.notion.com/p/431da6a3ee2b8195ae68fa6df6ac5ac7",
+    "mereen-delphi-ferradura-prata": "https://app.notion.com/p/431da6a3ee2b81f79b54fbf41a4b91e3",
+    "mereen-delphi-mustang": "https://app.notion.com/p/431da6a3ee2b817eb6a5dfac3de55a89",
+    "mereen-delphi-sacrificio-ferro": "https://app.notion.com/p/431da6a3ee2b813b8abbf4719ebcd293",
+    "mereen-delphi-horizonte-metal": "https://app.notion.com/p/431da6a3ee2b8148977eeec3b94593ef",
+    "mereen-delphi-tear-bronze": "https://app.notion.com/p/431da6a3ee2b81b380cdfa003c935614",
+    "mereen-delphi-joalheiro-tacas": "https://app.notion.com/p/431da6a3ee2b81eb8a0ae3c4abcb7a65",
+    "mereen-delphi-herbal-enrijecido": "https://app.notion.com/p/431da6a3ee2b8155a7afd38aa2c7c451",
+    "mereen-delphi-presente-terra": "https://app.notion.com/p/431da6a3ee2b81f58a16feb88bbe0638",
+    "mereen-delphi-albergue-urso": "https://app.notion.com/p/431da6a3ee2b818f9de5cdade8f4f3f9",
+    "mereen-delphi-potes-livros-penas": "https://app.notion.com/p/431da6a3ee2b81d8b680d4256f9a62fa",
+    "mereen-delphi-livro-sujo": "https://app.notion.com/p/431da6a3ee2b81f2b661eadf588927d1",
+    "mereen-castelo-mariann-naseth": "https://app.notion.com/p/431da6a3ee2b81e0b46df30a2184d6ee",
+    "mereen-posto-xan-dorai-onteori": "https://app.notion.com/p/431da6a3ee2b816e9f5be1c5646e1514",
+    "mar-interior": "https://app.notion.com/p/431da6a3ee2b81c58953e38b0801ce08"
   },
   "syncProtocol": {
     "identity": "ID Atlas (stable); never match by name alone",
