@@ -1,0 +1,2774 @@
+{
+  "version": 1,
+  "editorialDate": "2026-12-09",
+  "scope": {
+    "macroterritoryId": "3",
+    "name": "Mereen",
+    "plane": "Corpus",
+    "period": "Era da Tormenta — reorganização regional"
+  },
+  "policy": {
+    "publicContent": "Exibe a geografia de referência, ocupação vigente e história documentada; null significa informação ainda não registrada, não uma hipótese nem valor zero.",
+    "coordinates": "Coordenadas nativas do mapa regional existente; não latitude/longitude. Preserva 43 âncoras da base aprovada; sete posições antigas ainda não publicadas como coordenadas definitivas.",
+    "history": "Códigos da planilha histórica não equivalem a tiers contemporâneos de 1–7. Renomeações editoriais não são eventos históricos.",
+    "scopeLimits": "Cadastro de referência derivado, ainda não conectado à interface. Limites regionais geográficos de trabalho não definem soberania; escala global/regional ainda sem transformação espacial homologada."
+  },
+  "map": {
+    "id": "mereen_arikaue",
+    "width": 1448,
+    "height": 1086,
+    "unit": "native-image-unit",
+    "kmPerUnitWorking": 1,
+    "axis": "x-right/y-down",
+    "geometrySource": "src/data/atlasRegionalGeometry.ts",
+    "territorialLayerSource": "src/data/mereenCartography.ts"
+  },
+  "regions": [
+    {
+      "id": "mereen-region-vermon",
+      "parentId": "3",
+      "name": "Terras de Vermon",
+      "geography": "Tundras, penhascos, áreas alagadas e estuários.",
+      "placeIds": [
+        "mereen-vermon",
+        "mereen-eudora",
+        "mereen-elami",
+        "mereen-semona",
+        "mereen-keipu"
+      ],
+      "politicalBoundary": null
+    },
+    {
+      "id": "mereen-region-montanha-vermelha",
+      "parentId": "3",
+      "name": "Cinturão da Montanha Vermelha",
+      "geography": "Estepes rochosas, montanha mineral e costa com portos.",
+      "placeIds": [
+        "mereen-syndria",
+        "kana",
+        "mereen-lasos",
+        "mereen-porti",
+        "mereen-baogum",
+        "mereen-pa-cima",
+        "mereen-pa-baixo"
+      ],
+      "politicalBoundary": null
+    },
+    {
+      "id": "mereen-region-delphi",
+      "parentId": "3",
+      "name": "Corredor de Delphi",
+      "geography": "Campos, passagens montanhosas, florestas e ilhas orientais.",
+      "placeIds": [
+        "mereen-delphi",
+        "mereen-as-mohan",
+        "mereen-panshaw",
+        "mereen-grestin",
+        "mereen-onteori",
+        "mereen-bilierge",
+        "mereen-ziore",
+        "mereen-travessa"
+      ],
+      "politicalBoundary": null
+    },
+    {
+      "id": "mereen-region-evora",
+      "parentId": "3",
+      "name": "Terras de Évora",
+      "geography": "Florestas meridionais, vales, savanas de transição e litoral.",
+      "placeIds": [
+        "mereen-bristol",
+        "mereen-haran",
+        "mereen-aramoor",
+        "mereen-azimar",
+        "mereen-tokau",
+        "mereen-cidade-das-tribos",
+        "mereen-casa-velha-druida",
+        "mereen-evora",
+        "mereen-comonare"
+      ],
+      "politicalBoundary": null
+    },
+    {
+      "id": "mereen-region-moth",
+      "parentId": "3",
+      "name": "Bacia de Moth",
+      "geography": "Savana, terrenos áridos, vulcão e transições rochosas.",
+      "placeIds": [
+        "mereen-naseth",
+        "mereen-elasim",
+        "mereen-parsir",
+        "mereen-marrakati",
+        "mereen-lamorra",
+        "mereen-borsat",
+        "mereen-kotor",
+        "mereen-tuscam",
+        "mereen-moth"
+      ],
+      "politicalBoundary": null
+    },
+    {
+      "id": "mereen-region-papatuk",
+      "parentId": "3",
+      "name": "Territórios Papatuk",
+      "geography": "Ilha e campos do setor ocidental, com floresta e árvore totêmica.",
+      "placeIds": [
+        "mereen-papatuk",
+        "mereen-taipo"
+      ],
+      "politicalBoundary": null
+    },
+    {
+      "id": "mereen-region-tres-marias",
+      "parentId": "3",
+      "name": "Três Estrelas",
+      "geography": "Três ilhas mercantes no arco marítimo setentrional.",
+      "placeIds": [
+        "mereen-kirin",
+        "mereen-torin",
+        "mereen-basin"
+      ],
+      "politicalBoundary": null
+    }
+  ],
+  "places": [
+    {
+      "id": "mereen-keipu",
+      "name": "Keipu",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1258,
+        "y": 130
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Keipu",
+        "sourceRow": 2,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "1",
+          "alignment": "N/C"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "-",
+          "Boticário": "5",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "4",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "4",
+          "Igreja": "4"
+        },
+        "politicalAssociation": "-",
+        "geography": "Pântano gelado",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 1181,
+          "y": 120,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-as-mohan",
+      "name": "As'Mohan",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1250,
+        "y": 554
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "AS'MOHAN",
+        "sourceRow": 3,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "5",
+          "variety": "3",
+          "size": "1",
+          "alignment": "N/O"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "1",
+          "Boticário": "5",
+          "Joalheria": "5",
+          "Bugigangas": "-",
+          "Artefatos": "5",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "5",
+          "Igreja": "5"
+        },
+        "politicalAssociation": "Belmont",
+        "geography": "Ilha rochosa alta",
+        "feature": "Torre dos magos",
+        "notes": "S.A.M. registra tecnologia mágica, torre de estudos e biblioteca em cavernas.",
+        "originalMapAnchor": {
+          "x": 1084,
+          "y": 442,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-baogum",
+      "name": "Baogum",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1106,
+        "y": 402
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Baogum",
+        "sourceRow": 4,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "3",
+          "size": "1",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "2",
+          "Ferraria": "1",
+          "Boticário": "2",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "1",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Duvivier",
+        "geography": "Estepes",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 1008,
+          "y": 315,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-azimar",
+      "name": "Azimar",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 746,
+        "y": 842
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Azimar",
+        "sourceRow": 5,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "1",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "1",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "1",
+          "Estábulo": "1",
+          "Escriba": "2",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Laplace",
+        "geography": "Caatinga",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 680,
+          "y": 811,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-bilierge",
+      "name": "Belierge",
+      "aliases": [
+        "Bilierge"
+      ],
+      "editorialRename": {
+        "id": "mereen-bilierge",
+        "oldName": "Bilierge",
+        "newName": "Belierge"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1042,
+        "y": 602
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Bilierge",
+        "sourceRow": 6,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "1",
+          "alignment": "N/N"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "3",
+          "Boticário": "-",
+          "Joalheria": "2",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Lestrange",
+        "geography": "Campo aberto",
+        "feature": "Mina de jóias",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 849,
+          "y": 550,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-grestin",
+      "name": "Gresta",
+      "aliases": [
+        "Grestin"
+      ],
+      "editorialRename": {
+        "id": "mereen-grestin",
+        "oldName": "Grestin",
+        "newName": "Gresta"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1010,
+        "y": 506
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Grestin",
+        "sourceRow": 7,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "2",
+          "variety": "1",
+          "size": "1",
+          "alignment": "N/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "1",
+          "Boticário": "1",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "3",
+          "Coliseu": "1",
+          "Estábulo": "2",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Lestrange",
+        "geography": "Campo aberto",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 924,
+          "y": 475,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-onteori",
+      "name": "Onteori",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1186,
+        "y": 618
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "reocupada",
+      "history": {
+        "historicalName": "Onteori",
+        "sourceRow": 8,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "2",
+          "variety": "2",
+          "size": "1",
+          "alignment": "N/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "-",
+          "Boticário": "-",
+          "Joalheria": "3",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Lestrange",
+        "geography": "Floresta temperada",
+        "feature": "Madereira",
+        "notes": "S.A.M. descreve as Ruínas de Onteori como posto mercantil com castelo e conexão marítima com As'Mohan. Não está estabelecido se o relato pertence ao mesmo período do mapa atual.",
+        "originalMapAnchor": {
+          "x": 1050,
+          "y": 517,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-ziore",
+      "name": "Ziore",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1098,
+        "y": 690
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Ziore",
+        "sourceRow": 9,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "3",
+          "variety": "3",
+          "size": "1",
+          "alignment": "N/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "3",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "2",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Lestrange",
+        "geography": "Campo aberto",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 954,
+          "y": 655,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-tokau",
+      "name": "Tokau",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 914,
+        "y": 834
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Tokau",
+        "sourceRow": 10,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "2",
+          "variety": "2",
+          "size": "1",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "-",
+          "Boticário": "3",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "1",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "2",
+          "Igreja": "2"
+        },
+        "politicalAssociation": "Rudá",
+        "geography": "Floresta tropical",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 883,
+          "y": 855,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-eudora",
+      "name": "Eudora",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1098,
+        "y": 130
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Eudora",
+        "sourceRow": 11,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "1",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "1",
+          "Boticário": "1",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "1",
+          "Coliseu": "-",
+          "Estábulo": "3",
+          "Escriba": "2",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Sayer",
+        "geography": "Tundra",
+        "feature": "Estábulo de animais do gelo",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 1033,
+          "y": 87,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-marrakati",
+      "name": "Marrakati",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 402,
+        "y": 770
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Marrakati",
+        "sourceRow": 12,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "3",
+          "variety": "1",
+          "size": "1",
+          "alignment": "O/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "4",
+          "Boticário": "-",
+          "Joalheria": "2",
+          "Bugigangas": "-",
+          "Artefatos": "1",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Trevisan",
+        "geography": "Árido",
+        "feature": "Mina",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 389,
+          "y": 754,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-lamorra",
+      "name": "Lamorra",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 482,
+        "y": 786
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Lamorra",
+        "sourceRow": 13,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "3",
+          "variety": "2",
+          "size": "1",
+          "alignment": "O/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "4",
+          "Boticário": "1",
+          "Joalheria": "1",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Valieri",
+        "geography": "Árido",
+        "feature": "Mina",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 494,
+          "y": 779,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-porti",
+      "name": "Portel",
+      "aliases": [
+        "Porti",
+        "PORTI"
+      ],
+      "editorialRename": {
+        "id": "mereen-porti",
+        "oldName": "Porti",
+        "newName": "Portel"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 994,
+        "y": 426
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "PORTI",
+        "sourceRow": 14,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "3",
+          "variety": "2",
+          "size": "2",
+          "alignment": "N/C"
+        },
+        "services": {
+          "Porto": "4",
+          "Ferraria": "2",
+          "Boticário": "1",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "-",
+          "Igreja": "1"
+        },
+        "politicalAssociation": "Duvivier",
+        "geography": "Estepes",
+        "feature": null,
+        "notes": "S.A.M. associa Porti ao cinturão industrial de Syndria, Kanta e Lasos.",
+        "originalMapAnchor": {
+          "x": 880,
+          "y": 418,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-aramoor",
+      "name": "Aramoor",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 730,
+        "y": 746
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Aramoor",
+        "sourceRow": 15,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "2",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "2",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "1",
+          "Estábulo": "2",
+          "Escriba": "1",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Laplace",
+        "geography": "Caatinga",
+        "feature": "Coiotes",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 650,
+          "y": 736,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-bristol",
+      "name": "Bristol",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 818,
+        "y": 722
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "BRISTOL",
+        "sourceRow": 16,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": true,
+        "metrics": {
+          "wealth": "3",
+          "variety": "5",
+          "size": "2",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "2",
+          "Boticário": "2",
+          "Joalheria": "-",
+          "Bugigangas": "1",
+          "Artefatos": "4",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "-",
+          "Igreja": "3"
+        },
+        "politicalAssociation": "Laplace",
+        "geography": "Cidade aberta floresta tropical contato",
+        "feature": null,
+        "notes": "S.A.M. lista Bristol entre as sete cidades-estado.",
+        "originalMapAnchor": {
+          "x": 730,
+          "y": 749,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-haran",
+      "name": "Haran",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 778,
+        "y": 650
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "reocupada",
+      "history": {
+        "historicalName": "Haran",
+        "sourceRow": 17,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "2",
+          "variety": "4",
+          "size": "2",
+          "alignment": "N/C"
+        },
+        "services": {
+          "Porto": "2",
+          "Ferraria": "-",
+          "Boticário": "3",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "3",
+          "Coliseu": "-",
+          "Estábulo": "2",
+          "Escriba": "2",
+          "Igreja": "1"
+        },
+        "politicalAssociation": "Laplace",
+        "geography": "Floresta tropical",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 670,
+          "y": 647,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-delphi",
+      "name": "Delphi",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1066,
+        "y": 546
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "reocupada",
+      "history": {
+        "historicalName": "DELPHI",
+        "sourceRow": 18,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": true,
+        "metrics": {
+          "wealth": "3",
+          "variety": "3",
+          "size": "2",
+          "alignment": "O/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "3",
+          "Boticário": "4",
+          "Joalheria": "-",
+          "Bugigangas": "2",
+          "Artefatos": "2",
+          "Coliseu": "-",
+          "Estábulo": "2",
+          "Escriba": "3",
+          "Igreja": "5"
+        },
+        "politicalAssociation": "Lestrange",
+        "geography": "Aglomerado de vilas em Campo aberto",
+        "feature": "Catedral universal",
+        "notes": "S.A.M. registra a Catedral Universal esculpida na montanha, acervo de culturas e Cidade Povo; notas antigas registram comércio e ofícios detalhados.",
+        "originalMapAnchor": {
+          "x": 949,
+          "y": 532,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-tuscam",
+      "name": "Tuscam",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 298,
+        "y": 658
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Tuscam",
+        "sourceRow": 19,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "2",
+          "variety": "2",
+          "size": "2",
+          "alignment": "M/O"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "2",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "2",
+          "Igreja": "2"
+        },
+        "politicalAssociation": "Rudá",
+        "geography": "Árido rochoso",
+        "feature": "Pilar místico",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 286,
+          "y": 662,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-iakare",
+      "name": "Iakaré",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "position": null,
+      "relativeLocation": "Cidade perdida dita submersa no oceano de Mereen; distinguir da ilha Ari-Ka-Uè e do povo Iakaré.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "historicalName": "IAKARÉ",
+        "sourceRow": 20,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "2",
+          "size": "2",
+          "alignment": "B/O"
+        },
+        "services": {
+          "Porto": "*",
+          "Ferraria": "1",
+          "Boticário": "5",
+          "Joalheria": "5",
+          "Bugigangas": "-",
+          "Artefatos": "3",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "5",
+          "Igreja": "5"
+        },
+        "politicalAssociation": "Rudá",
+        "geography": "Tropical",
+        "feature": "Atlantis",
+        "notes": "S.A.M. menciona civilização ancestral em bolha mágica no oceano; não confundir automaticamente com o povo Iakaré ou a ilha Ari-Ka-Uè.",
+        "originalMapAnchor": {
+          "x": 531,
+          "y": 394,
+          "anchor": "rotulo-marinho"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-elami",
+      "name": "Elami",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1002,
+        "y": 202
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Elami",
+        "sourceRow": 21,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "2",
+          "variety": "2",
+          "size": "2",
+          "alignment": "N/C"
+        },
+        "services": {
+          "Porto": "2",
+          "Ferraria": "2",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "1",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "2",
+          "Igreja": "1"
+        },
+        "politicalAssociation": "Sayer",
+        "geography": "Tundra",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 873,
+          "y": 157,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-torin",
+      "name": "Torin",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-tres-marias",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 226,
+        "y": 362
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "TORIN",
+        "sourceRow": 22,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "5",
+          "variety": "5",
+          "size": "2",
+          "alignment": "N/O"
+        },
+        "services": {
+          "Porto": "4",
+          "Ferraria": "-",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "5",
+          "Igreja": "5"
+        },
+        "politicalAssociation": "Três estrelas",
+        "geography": "Ilha rodeada por rochas",
+        "feature": "Todos os envolvimentos sociais",
+        "notes": "S.A.M. inclui Torin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
+        "originalMapAnchor": {
+          "x": 204,
+          "y": 267,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-basin",
+      "name": "Basin",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-tres-marias",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 402,
+        "y": 330
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "BASIN",
+        "sourceRow": 23,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "5",
+          "variety": "5",
+          "size": "2",
+          "alignment": "N/O"
+        },
+        "services": {
+          "Porto": "3",
+          "Ferraria": "-",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "5",
+          "Estábulo": "5",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Três estrelas",
+        "geography": "Ilha rodeada por rochas",
+        "feature": "Todos os treinamentos",
+        "notes": "S.A.M. inclui Basin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
+        "originalMapAnchor": {
+          "x": 529,
+          "y": 182,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-borsat",
+      "name": "Borsat",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 362,
+        "y": 882
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Borsat",
+        "sourceRow": 24,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "2",
+          "alignment": "M/O"
+        },
+        "services": {
+          "Porto": "2",
+          "Ferraria": "2",
+          "Boticário": "-",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "5",
+          "Escriba": "1",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Trevisan",
+        "geography": "Savana",
+        "feature": "Criadagem",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 346,
+          "y": 904,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-panshaw",
+      "name": "Pansar",
+      "aliases": [
+        "Panshaw"
+      ],
+      "editorialRename": {
+        "id": "mereen-panshaw",
+        "oldName": "Panshaw",
+        "newName": "Pansar"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1170,
+        "y": 506
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Panshaw",
+        "sourceRow": 25,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "3",
+          "alignment": "B/O"
+        },
+        "services": {
+          "Porto": "1",
+          "Ferraria": "1",
+          "Boticário": "1",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "1",
+          "Coliseu": "-",
+          "Estábulo": "1",
+          "Escriba": "1",
+          "Igreja": "1"
+        },
+        "politicalAssociation": "Belmont",
+        "geography": "Estepes",
+        "feature": "Anexo a Verona",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 1101,
+          "y": 392,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-kotor",
+      "name": "Kotor",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 458,
+        "y": 706
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "Kotor",
+        "sourceRow": 26,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "2",
+          "variety": "2",
+          "size": "3",
+          "alignment": "O/N"
+        },
+        "services": {
+          "Porto": "3",
+          "Ferraria": "2",
+          "Boticário": "2",
+          "Joalheria": "2",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "1",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Deville",
+        "geography": "Árido rochoso",
+        "feature": "Mina subterrânea",
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 443,
+          "y": 677,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-taipo",
+      "name": "Taipó",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-papatuk",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 258,
+        "y": 562
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Taipó",
+        "sourceRow": 27,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "3",
+          "size": "3",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "*",
+          "Ferraria": "3",
+          "Boticário": "4",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "2",
+          "Coliseu": "-",
+          "Estábulo": "2",
+          "Escriba": "3",
+          "Igreja": "2"
+        },
+        "politicalAssociation": "Rudá",
+        "geography": "Campos",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 277,
+          "y": 444,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-semona",
+      "name": "Semona",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1218,
+        "y": 242
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "abandonada",
+      "history": {
+        "historicalName": "Semona",
+        "sourceRow": 28,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "1",
+          "variety": "1",
+          "size": "3",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "-",
+          "Boticário": "2",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "3",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "2",
+          "Igreja": "1"
+        },
+        "politicalAssociation": "Sayer",
+        "geography": "Everglades",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 1158,
+          "y": 226,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-vermon",
+      "name": "Vermon",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 946,
+        "y": 106
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "VERMON",
+        "sourceRow": 29,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": true,
+        "metrics": {
+          "wealth": "4",
+          "variety": "3",
+          "size": "3",
+          "alignment": "N/O"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "2",
+          "Boticário": "4",
+          "Joalheria": "3",
+          "Bugigangas": "-",
+          "Artefatos": "3",
+          "Coliseu": "-",
+          "Estábulo": "1",
+          "Escriba": "5",
+          "Igreja": "3"
+        },
+        "politicalAssociation": "Sayer",
+        "geography": "Planalto tundra ponta de penhasco",
+        "feature": "Museu de estranhices",
+        "notes": "S.A.M. menciona centros de estudos secretos e lista Vermon entre as sete cidades-estado.",
+        "originalMapAnchor": {
+          "x": 793,
+          "y": 81,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-syndria",
+      "name": "Syndria",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1122,
+        "y": 330
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "SYNDRIA",
+        "sourceRow": 30,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": true,
+        "metrics": {
+          "wealth": "5",
+          "variety": "3",
+          "size": "3",
+          "alignment": "N/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "5",
+          "Boticário": "5",
+          "Joalheria": "3",
+          "Bugigangas": "5",
+          "Artefatos": "3",
+          "Coliseu": "-",
+          "Estábulo": "3",
+          "Escriba": "3",
+          "Igreja": "3"
+        },
+        "politicalAssociation": "Sinbad",
+        "geography": "Estepes gelados",
+        "feature": "Banco",
+        "notes": "S.A.M. descreve o polo industrial, inovação dos brica-braques, Sinbad Syndriani (mesma pessoa que Sinbad Saibó, por decisão autoral) e participação no cinturão da Montanha Vermelha.",
+        "originalMapAnchor": {
+          "x": 990,
+          "y": 192,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-kirin",
+      "name": "Kirin",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-tres-marias",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 354,
+        "y": 186
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "KIRIN",
+        "sourceRow": 31,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "5",
+          "variety": "5",
+          "size": "3",
+          "alignment": "N/O"
+        },
+        "services": {
+          "Porto": "5",
+          "Ferraria": "5",
+          "Boticário": "5",
+          "Joalheria": "5",
+          "Bugigangas": "3",
+          "Artefatos": "3",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "-",
+          "Igreja": "-"
+        },
+        "politicalAssociation": "Três estrelas",
+        "geography": "Ilha rodeada por rochas",
+        "feature": "Todas as manufaturas",
+        "notes": "S.A.M. inclui Kirin nas três ilhas mercantes politicamente neutras. Confederação das Três Estrelas confirmada pelo autor; Três Marias é denominação histórica.",
+        "originalMapAnchor": {
+          "x": 314,
+          "y": 122,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-elasim",
+      "name": "Elasim",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 442,
+        "y": 874
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "reocupada",
+      "history": {
+        "historicalName": "ELASIM",
+        "sourceRow": 32,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "4",
+          "variety": "3",
+          "size": "3",
+          "alignment": "O/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "4",
+          "Boticário": "2",
+          "Joalheria": "5",
+          "Bugigangas": "-",
+          "Artefatos": "-",
+          "Coliseu": "-",
+          "Estábulo": "4",
+          "Escriba": "3",
+          "Igreja": "1"
+        },
+        "politicalAssociation": "Trevisan",
+        "geography": "Savana",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 424,
+          "y": 870,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-parsir",
+      "name": "Parsir",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 314,
+        "y": 762
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "reocupada",
+      "history": {
+        "historicalName": "PARSIR",
+        "sourceRow": 33,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "4",
+          "variety": "3",
+          "size": "3",
+          "alignment": "O/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "2",
+          "Boticário": "-",
+          "Joalheria": "2",
+          "Bugigangas": "-",
+          "Artefatos": "3",
+          "Coliseu": "-",
+          "Estábulo": "-",
+          "Escriba": "4",
+          "Igreja": "3"
+        },
+        "politicalAssociation": "Trevisan",
+        "geography": "Árido rochoso",
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 292,
+          "y": 740,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-naseth",
+      "name": "Naseth",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 570,
+        "y": 802
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "NASETH",
+        "sourceRow": 34,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": true,
+        "metrics": {
+          "wealth": "5",
+          "variety": "5",
+          "size": "4",
+          "alignment": "O/N"
+        },
+        "services": {
+          "Porto": "-",
+          "Ferraria": "5",
+          "Boticário": "4",
+          "Joalheria": "4",
+          "Bugigangas": "2",
+          "Artefatos": "1",
+          "Coliseu": "4",
+          "Estábulo": "4",
+          "Escriba": "4",
+          "Igreja": "4"
+        },
+        "politicalAssociation": "Valieri",
+        "geography": "Savana",
+        "feature": "Banco",
+        "notes": "S.A.M. registra Exército do Deserto Vermelho, descontentamento com governo e centro financeiro.",
+        "originalMapAnchor": {
+          "x": 560,
+          "y": 778,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "kana",
+      "name": "Kana",
+      "aliases": [
+        "Kanta"
+      ],
+      "editorialRename": null,
+      "historicalRename": {
+        "from": "Kanta",
+        "to": "Kana",
+        "event": "Assassinato de Theodoro Magistrus",
+        "date": null
+      },
+      "regionId": "mereen-region-montanha-vermelha",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1250,
+        "y": 402
+      },
+      "relativeLocation": null,
+      "kind": "cidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "KANTA",
+        "sourceRow": 35,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "4",
+          "variety": "5",
+          "size": "5",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "2",
+          "Ferraria": "3",
+          "Boticário": "5",
+          "Joalheria": "2",
+          "Bugigangas": "3",
+          "Artefatos": "2",
+          "Coliseu": "-",
+          "Estábulo": "4",
+          "Escriba": "5",
+          "Igreja": "5"
+        },
+        "politicalAssociation": "Duvivier",
+        "geography": "Estepes rochosos",
+        "feature": null,
+        "notes": "No atlas recente, Kana é polo de imprensa, comunicação e comércio. A fonte S.A.M. associa Kanta à Escola de Verona e ao cinturão industrial de Syndria, Porti e Lasos; o autor confirmou a renomeação vinculada ao assassinato de Theodoro, o filho, conforme decisão autoral de 01/12/2026. Identidade com Theodoro Magistrus confirmada em ciclo 03; data e pai em aberto.",
+        "originalMapAnchor": {
+          "x": 1121,
+          "y": 326,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-lasos",
+      "name": "Lasos",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1026,
+        "y": 306
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "reocupada",
+      "history": {
+        "historicalName": "LASOS",
+        "sourceRow": 36,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": true,
+        "metrics": {
+          "wealth": "5",
+          "variety": "5",
+          "size": "5",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "5",
+          "Ferraria": "4",
+          "Boticário": "2",
+          "Joalheria": "-",
+          "Bugigangas": "1",
+          "Artefatos": "-",
+          "Coliseu": "5",
+          "Estábulo": "-",
+          "Escriba": "2",
+          "Igreja": "3"
+        },
+        "politicalAssociation": "Duvivier",
+        "geography": "Estepes",
+        "feature": "Farol",
+        "notes": "S.A.M. registra atividade pirata, disputas entre gangues e integração ao cinturão industrial.",
+        "originalMapAnchor": {
+          "x": 911,
+          "y": 261,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-papatuk",
+      "name": "Papatuk",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-papatuk",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 170,
+        "y": 514
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "ativa",
+      "history": {
+        "historicalName": "PAPATUK",
+        "sourceRow": 37,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": "4",
+          "variety": "5",
+          "size": "5",
+          "alignment": "B/C"
+        },
+        "services": {
+          "Porto": "*",
+          "Ferraria": "2",
+          "Boticário": "4",
+          "Joalheria": "-",
+          "Bugigangas": "-",
+          "Artefatos": "5",
+          "Coliseu": "-",
+          "Estábulo": "1",
+          "Escriba": "3",
+          "Igreja": "4"
+        },
+        "politicalAssociation": "Rudá",
+        "geography": "Amazônica",
+        "feature": "Grande árvore totem",
+        "notes": "S.A.M. registra incursões de Mereen contra os Papatuks. O autor confirmou que Papatuk é sociedade descendente dos Iakaré em Mereen. Povo e assentamento não são a mesma entidade.",
+        "originalMapAnchor": {
+          "x": 192,
+          "y": 489,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-pa-cima",
+      "name": "Vigia Alta",
+      "aliases": [
+        "Pa Cima",
+        "PA CIMA"
+      ],
+      "editorialRename": {
+        "id": "mereen-pa-cima",
+        "oldName": "Pa Cima",
+        "newName": "Vigia Alta"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1138,
+        "y": 458
+      },
+      "relativeLocation": null,
+      "kind": "posto",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "PA CIMA",
+        "sourceRow": 38,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": null,
+          "variety": null,
+          "size": null,
+          "alignment": null
+        },
+        "services": {
+          "Porto": null,
+          "Ferraria": null,
+          "Boticário": null,
+          "Joalheria": null,
+          "Bugigangas": null,
+          "Artefatos": null,
+          "Coliseu": null,
+          "Estábulo": null,
+          "Escriba": null,
+          "Igreja": null
+        },
+        "politicalAssociation": "Duvivier",
+        "geography": null,
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 998,
+          "y": 348,
+          "anchor": "associacao-a-confirmar"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-pa-baixo",
+      "name": "Porta Baixa",
+      "aliases": [
+        "Pa Baixo",
+        "PA BAIXO"
+      ],
+      "editorialRename": {
+        "id": "mereen-pa-baixo",
+        "oldName": "Pa Baixo",
+        "newName": "Porta Baixa"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1058,
+        "y": 426
+      },
+      "relativeLocation": null,
+      "kind": "posto",
+      "currentOccupation": "ruina",
+      "history": {
+        "historicalName": "PA BAIXO",
+        "sourceRow": 39,
+        "source": "https://docs.google.com/spreadsheets/d/1e7jgXzQQsQr74-N0vlpxzKWZSONt2kuffG4YSIbwQO0/edit#gid=80605478",
+        "cityStateBeforeTormenta": false,
+        "metrics": {
+          "wealth": null,
+          "variety": null,
+          "size": null,
+          "alignment": null
+        },
+        "services": {
+          "Porto": null,
+          "Ferraria": null,
+          "Boticário": null,
+          "Joalheria": null,
+          "Bugigangas": null,
+          "Artefatos": null,
+          "Coliseu": null,
+          "Estábulo": null,
+          "Escriba": null,
+          "Igreja": null
+        },
+        "politicalAssociation": "Duvivier",
+        "geography": null,
+        "feature": null,
+        "notes": null,
+        "originalMapAnchor": {
+          "x": 957,
+          "y": 438,
+          "anchor": "associacao-a-confirmar"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-khal-doren",
+      "name": "Khal Doren",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "position": null,
+      "relativeLocation": "Uma das sete cidades-estado pré-Tormenta; localização e ocupação atual abertas.",
+      "kind": "cidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "sam",
+        "notes": "S.A.M. lista Khal Doren entre sete cidades-estado do Corpus pré-Tormenta, conforme decisão autoral. Localização e continuidade atual indefinidas.",
+        "cityStateBeforeTormenta": true,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-marfel",
+      "name": "Marfél",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "position": null,
+      "relativeLocation": "Economia de artefatos e mundo místico; posição e estatuto urbano abertos.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "sam",
+        "notes": "S.A.M. descreve economia de artefatos e mundo místico; posição não definida.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-moth",
+      "name": "Vulcão de Moth",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 426,
+        "y": 818
+      },
+      "relativeLocation": null,
+      "kind": "formacao",
+      "currentOccupation": "referencia",
+      "history": {
+        "source": "points",
+        "notes": "Vulcão no sudoeste do mapa antigo e listado em Pontos de interesse.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": {
+          "x": 433,
+          "y": 770,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-floresta-de-pedra",
+      "name": "Floresta de Pedra",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "position": null,
+      "relativeLocation": "Vinculada a Tuscam, ao norte do deserto do vulcão Moth, próxima aos Papatuk; encontro e conflitos com povos do continente aberto. Extensão e posição precisa abertas.",
+      "kind": "formacao",
+      "currentOccupation": null,
+      "history": {
+        "source": "points",
+        "notes": "Notion lista como ponto de interesse; relação com Tuscam aparece em O Gênesi. Limites não estabelecidos.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-grande-rachadura",
+      "name": "Grande Rachadura",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "position": null,
+      "relativeLocation": "Ponto de interesse registrado; não igualar automaticamente à ruptura cosmológica do Sol.",
+      "kind": "formacao",
+      "currentOccupation": null,
+      "history": {
+        "source": "points",
+        "notes": "Listada em Pontos de interesse; não confundir automaticamente com a ruptura cosmológica.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-montanha-kanta",
+      "name": "Montanha de Kanta",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "position": null,
+      "relativeLocation": "Nome histórico registrado; relação com Montanha Vermelha e posição precisa em aberto.",
+      "kind": "formacao",
+      "currentOccupation": null,
+      "history": {
+        "source": "points",
+        "notes": "Listada em Pontos de interesse. Relação com a Montanha Vermelha a confirmar.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-cidade-das-tribos",
+      "name": "Confluência de Évora",
+      "aliases": [
+        "Cidade das Tribos"
+      ],
+      "editorialRename": {
+        "id": "mereen-cidade-das-tribos",
+        "oldName": "Cidade das Tribos",
+        "newName": "Confluência de Évora"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 874,
+        "y": 666
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "referencia",
+      "history": {
+        "source": "map",
+        "notes": "Rótulo no mapa anotado, estatuto e continuidade indefinidos.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": {
+          "x": 800,
+          "y": 696,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-travessa",
+      "name": "Travessa",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1050,
+        "y": 658
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "referencia",
+      "history": {
+        "source": "map",
+        "notes": "Rótulo no mapa anotado, função e estatuto indefinidos.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": {
+          "x": 913,
+          "y": 608,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-casa-velha-druida",
+      "name": "Ermida das Raízes",
+      "aliases": [
+        "Casa da velha druida"
+      ],
+      "editorialRename": {
+        "id": "mereen-casa-velha-druida",
+        "oldName": "Casa da velha druida",
+        "newName": "Ermida das Raízes"
+      },
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 954,
+        "y": 786
+      },
+      "relativeLocation": null,
+      "kind": "localidade",
+      "currentOccupation": "referencia",
+      "history": {
+        "source": "map",
+        "notes": "Rótulo no mapa anotado, ponto de interesse; não é cidade presumida.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": {
+          "x": 910,
+          "y": 778,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-evora",
+      "name": "Évora",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 802,
+        "y": 682
+      },
+      "relativeLocation": null,
+      "kind": "formacao",
+      "currentOccupation": "referencia",
+      "history": {
+        "source": "map",
+        "notes": "Rótulo de área arborizada no mapa antigo; natureza territorial exata em aberto.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": {
+          "x": 707,
+          "y": 699,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-comonare",
+      "name": "Comonare",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-evora",
+      "position": {
+        "mapId": "mereen_arikaue",
+        "x": 1002,
+        "y": 738
+      },
+      "relativeLocation": null,
+      "kind": "formacao",
+      "currentOccupation": "referencia",
+      "history": {
+        "source": "map",
+        "notes": "Rótulo de área arborizada no mapa antigo; grafia e natureza territorial a confirmar.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": {
+          "x": 1030,
+          "y": 638,
+          "anchor": "aproximacao-visual"
+        }
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    },
+    {
+      "id": "mereen-jardins-aran",
+      "name": "Jardins de Aran",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "position": null,
+      "relativeLocation": "Caverna cristalizada em mar profundo, bem ao sul de Parsir; antigo templo ou vila de avatar da água. Plano e coordenada exatos em aberto.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "sam",
+        "notes": "S.A.M. descreve ruínas de vila ou templo de um avatar da água em caverna cristalizada nos trópicos bem ao sul de Parsir, distante do continente, no mar profundo. Não habitada por humanos no relato; plano, data, ocupação atual e coordenadas exatas em aberto.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": [],
+        "operationalStructureIds": [],
+        "serviceCapacity": null,
+        "pricePressureByCategory": null
+      }
+    }
+  ],
+  "sources": {
+    "cartography": "src/data/mereenCartography.ts",
+    "regionReview": "src/data/mereenRegionalReview.ts",
+    "history": "src/data/mereenHistoricalData.ts",
+    "relativeLocations": "src/data/mereenCycle05.ts",
+    "renames": "src/data/mereenCycle04.ts",
+    "authorialConsolidation": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+  }
+}
