@@ -17,3 +17,12 @@ Data inicial: 09/12/2026. Escopo inicial: 50 entidades do cadastro V1, mais loca
 5. Atualizar checkpoint com lista de concluídos, pendentes e fontes. Só marcar término quando os critérios estiverem satisfeitos. Se automação estiver ativa, desativá-la ao terminar ou se bloqueio exigir intervenção do usuário; informar bloqueio claramente.
 
 Links: [Atlas DB](https://app.notion.com/p/77c1445a1a014fbda9322c85bc9b0eef); [Ciclo 07](https://app.notion.com/p/431da6a3ee2b81cca456c488650ea8b2); [Índice de localidades](https://app.notion.com/p/431da6a3ee2b81f8a130f9c2fb15a0a5).
+
+
+## Atualização de 09/12/2026 — lote 02 e Atlas plano
+
+- Lote 02: Taipó a Jardins de Aran, 25/25 dossiês escritos e leitura de retorno confirmada. Arquivo docs/atlas/mereen-wiki-batch-02.json. Total 50/50 fichas iniciais com primeira varredura. Não equivale a pesquisa exaustiva.
+- Automação Varredura de Mereen desativada a pedido do autor; executar próximas rodadas apenas mediante solicitação.
+- Atlas DB é catálogo plano: 78 páginas ativas, 57 vínculos de subitem migrados para relação Território e conferidos, zero subitens ativos. Quatro referências legadas apontavam a páginas já na lixeira, preservadas no backup. Nenhuma página apagada. Propriedades de subitem anteriores ocultas e deixadas vazias para os registros ativos. Cadastro V1 ganhou atlasType específico, sem alterar kind de compatibilidade. 18 classificações revisadas; 50 tipos conferidos sem divergência. Views atualizadas para Território e todas as formações.
+- Próxima rodada: inventariar e cadastrar entidades novas explicitamente documentadas (O Pôr do Sol, Burgo da Ferradura, Cidade da Rachadura, Pântano de Semona, Montanha Vermelha, Baía de Lasos, bacia entre Portel e Lasos, referência à tribo Coaline e pedra da cobra), confrontar homônimos e duplicatas. Investigar fontes ainda não examinadas e aprofundar as 50 fichas. Não presumir equivalências cartográficas, nem criar coordenadas inventadas.
+- Sem merge, mudanças na geometria ou valores econômicos. Registro de paridade atualizado em docs/atlas/notion-mereen-sync-manifest.json. O backup docs/atlas/notion-flat-migration-backup.json preserva a organização antiga.
