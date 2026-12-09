@@ -7,8 +7,8 @@
   },
   "registry": {
     "path": "src/data/mereenCanonicalRegister.v1.json",
-    "blobSha": "7e0fa7eae61f9cbdd6c526cd49c81270b248f9fd",
-    "revision": "282807267c8438c4f918d6292478d49080c544ea",
+    "blobSha": "f342c219aba94661e912c0e6c361b8e8f0e05b19",
+    "revision": "8b1a9d1042ce2447d16b42ceeef87cfafd44c43a",
     "branch": "atlas-consolidation-cycle-07"
   },
   "audit": {
@@ -20,7 +20,19 @@
     "urbanEconomies": 17,
     "checkedProperties": 2114,
     "mismatches": 0,
-    "scope": "Structured properties compared with registry, including IDs, names, coordinates, hierarchy, occupation, current tiers, five economic axes and historical codes. Full registry JSON also embedded in each new/updated region/place page."
+    "scope": "Structured properties compared with registry, including IDs, names, coordinates, hierarchy, occupation, current tiers, five economic axes and historical codes. Full registry JSON also embedded in each new/updated region/place page.",
+    "flatMigration": {
+      "date": "2026-12-09",
+      "activePages": 78,
+      "managedPages": 58,
+      "territoryRelationsPreserved": 57,
+      "activeSubitems": 0,
+      "relationMismatches": 0,
+      "placeTypeMismatches": 0,
+      "legacyTrashedReferences": 4,
+      "backup": "docs/atlas/notion-flat-migration-backup.json",
+      "note": "Previous audit of item principal was valid for old revision; Território now replaces it."
+    }
   },
   "pageByAtlasId": {
     "3": "https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415",
@@ -87,6 +99,7 @@
     "workflow": "Every Atlas data revision must be reconciled with Notion Atlas DB in the same development cycle; verify both directions before merge. Preserve page content and historical source data. No automatic synchronization is installed. A mismatch blocks claiming parity, not authorial editing.",
     "unknown": "Empty fields are unknown or not applicable, never 0. No automatic current service rating from historical codes.",
     "conflicts": "Authorial decisions and dates govern; preserve historical states separately, record editorial changes without fictional event.",
-    "future": "When introducing additional entity types/properties, extend schema and mapping, update the corresponding Notion pages and registry, then verify values."
+    "future": "When introducing additional entity types/properties, extend schema and mapping, update the corresponding Notion pages and registry, then verify values.",
+    "territory": "Notion relation Território mirrors geographic parentId/regionId (or continent for unassigned region). All entries at same database level; no new subitems. Type Atlas mirrors atlasType; kind stays compatibility field. Occupation separate."
   }
 }
