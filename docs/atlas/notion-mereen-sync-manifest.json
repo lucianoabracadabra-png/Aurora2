@@ -7,15 +7,15 @@
   },
   "registry": {
     "path": "src/data/mereenCanonicalRegister.v1.json",
-    "blobSha": "93cef6bea8325ca2d17a48534fcf3caa3055adfb",
-    "revision": "577fadd0e798f8803ae8e1c0cb410fb5587a7206",
+    "blobSha": "517b16f078539a55e10627ecd3f619733e601951",
+    "revision": "35444468b839af94cb4ca4af9cb5a37129d52ea0",
     "branch": "atlas-consolidation-cycle-07"
   },
   "audit": {
     "date": "2026-12-09",
-    "records": 89,
+    "records": 107,
     "regions": 7,
-    "places": 81,
+    "places": 99,
     "positioned": 43,
     "urbanEconomies": 17,
     "checkedProperties": 2114,
@@ -56,6 +56,12 @@
       "globalBatchFile": "docs/atlas/atlas-documentary-batch-04.json",
       "externalRegistry": "src/data/atlasDocumentaryExtensions.v1.json",
       "note": "25 total new entries (15 Mereen, 10 external), 275 checks including external; 12 addenda read back; old 16 in prior expansion retain their historical checks. Mereen-specific view now explicitly filters IDs. No change to geometry."
+    },
+    "batch06": {
+      "newMereen": 18,
+      "coordinateChanges": 0,
+      "source": "Lista de Personagens",
+      "date": "2026-12-09"
     }
   },
   "pageByAtlasId": {
@@ -147,7 +153,25 @@
     "mereen-delphi-livro-sujo": "https://app.notion.com/p/431da6a3ee2b81f2b661eadf588927d1",
     "mereen-castelo-mariann-naseth": "https://app.notion.com/p/431da6a3ee2b81e0b46df30a2184d6ee",
     "mereen-posto-xan-dorai-onteori": "https://app.notion.com/p/431da6a3ee2b816e9f5be1c5646e1514",
-    "mar-interior": "https://app.notion.com/p/431da6a3ee2b81c58953e38b0801ce08"
+    "mar-interior": "https://app.notion.com/p/431da6a3ee2b81c58953e38b0801ce08",
+    "mereen-syndria-kaze-no-kami": "https://app.notion.com/p/431da6a3ee2b8154a3b3c0aaeab3a275",
+    "mereen-syndria-beregue-edetes": "https://app.notion.com/p/431da6a3ee2b81cbaa73d176f9b02362",
+    "mereen-syndria-tic-tac": "https://app.notion.com/p/431da6a3ee2b81399552d7310e6cf679",
+    "mereen-syndria-del-rey": "https://app.notion.com/p/431da6a3ee2b81e58a05dde9f33a706b",
+    "mereen-syndria-armadura-pesada": "https://app.notion.com/p/431da6a3ee2b81a789d1e1d2b82fa41a",
+    "mereen-syndria-espeto-de-pau": "https://app.notion.com/p/431da6a3ee2b81228041f71ef2b69a4f",
+    "mereen-syndria-olho-de-vidro": "https://app.notion.com/p/431da6a3ee2b8100bcd8d72e367bc201",
+    "mereen-syndria-pe-chato": "https://app.notion.com/p/431da6a3ee2b8112b021fd0f94dbbeef",
+    "mereen-syndria-basilica": "https://app.notion.com/p/431da6a3ee2b81178d47e3936a21d8e6",
+    "mereen-lasos-catedral": "https://app.notion.com/p/431da6a3ee2b813ebeb7f81a9f3cdf44",
+    "mereen-lasos-calcao-furado": "https://app.notion.com/p/431da6a3ee2b815baeb7ffc3c7a9b35a",
+    "mereen-kana-mae-da-pinha": "https://app.notion.com/p/431da6a3ee2b81c3a781cfee5f4fdca9",
+    "mereen-kana-manopla-endurecida": "https://app.notion.com/p/431da6a3ee2b81d0bf1dcfe0d0ab0cf3",
+    "mereen-kana-ensopado-bob": "https://app.notion.com/p/431da6a3ee2b81c7b91be84e992765f7",
+    "mereen-parsir-papo-furado": "https://app.notion.com/p/431da6a3ee2b8165840ecd59ba950cb6",
+    "mereen-porti-mesa-redonda": "https://app.notion.com/p/431da6a3ee2b818096acf5818352ba3d",
+    "mereen-semona-botina-furada": "https://app.notion.com/p/431da6a3ee2b81169dd5c4b700eb4bbd",
+    "mereen-vermon-peixe-escamoso": "https://app.notion.com/p/431da6a3ee2b81328a97ccb0bdaadd62"
   },
   "syncProtocol": {
     "identity": "ID Atlas (stable); never match by name alone",
