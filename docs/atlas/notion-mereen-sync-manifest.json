@@ -7,8 +7,8 @@
   },
   "registry": {
     "path": "src/data/mereenCanonicalRegister.v1.json",
-    "blobSha": "ca7ad6d8ca83ad7ef35ff68b091b5eff4651461c",
-    "revision": "e2f4cd4863bb84d514a0cb04a1f044bd186ace79",
+    "blobSha": "5dfaa51ef31c583b85bf7d75213b7eaf2db9b088",
+    "revision": "af5222e6ec507c799a6220f7ed114773cc7f7091",
     "branch": "atlas-consolidation-cycle-07"
   },
   "audit": {
@@ -39,7 +39,10 @@
       "coordinateChanges": 0,
       "notionReadbacksConfirmed": 16,
       "structuredMismatches": 0,
-      "note": "Território for new entities follows territoryId, not only regionId. Historical audit counts apply to earlier 58."
+      "note": "Território for new entities follows territoryId, not only regionId. Historical audit counts apply to earlier 58.",
+      "addendaReadbacksConfirmed": 11,
+      "khalDorenRelativeLocationVerified": true,
+      "parityScope": "16 new entries: name/type/territory/region/relative location/absence of coordinates verified; 11 addenda: heading and Khal Doren relative location verified. Not byte-for-byte normalized content comparison."
     }
   },
   "pageByAtlasId": {
