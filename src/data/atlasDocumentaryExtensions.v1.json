@@ -282,6 +282,48 @@
         "https://app.notion.com/p/0292feb9c449408d9f028b25279d3727"
       ],
       "notionPage": "https://app.notion.com/p/431da6a3ee2b817ebfdefba5591e7d73"
+    },
+    {
+      "id": "atlas-dor-kazan",
+      "name": "Dor Kazan",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Referência cosmológica — templos dos caminhos",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Associado conjuntamente a Metaxo e Apeiron nos registros legados dos templos dos caminhos; pareamento individual indeterminado.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "As existências registra «Metaxo & Apeiron // Dor Kazan e Dur Antara», os templos dos caminhos e o grande rio do brilho das lágrimas. Coisas que aconteceram repete a associação. Nas ANOTAÇÕES de 18/07, Boa afirma ter origem em um dos filtros, Roaserê ou Roapirá, quando o Sol teria fechado Dor Kazan e Dur Antara. Relato de personagem, não prova de data ou estado atual. A cosmologia vigente distingue Metaxo (primeira ponte) e Apeiron (segunda ponte); a ordem da lista legada não basta para associar cada templo a uma ponte. Não identificar com Genki/Koukei ou portões do jardim sem decisão autoral.",
+      "sources": [
+        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede",
+        "https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a",
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81a4ab9be1a797883564"
+    },
+    {
+      "id": "atlas-dur-antara",
+      "name": "Dur Antara",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Referência cosmológica — templos dos caminhos",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Associado conjuntamente a Metaxo e Apeiron nos registros legados dos templos dos caminhos; pareamento individual indeterminado.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "As existências e Coisas que aconteceram registram Dor Kazan e Dur Antara em conjunto como templos dos caminhos, vinculados a Metaxo/Apeiron e ao grande rio do brilho das lágrimas. Coisas que aconteceram descreve a Guarda de Dur Antara como um exército mascarado que acompanha espíritos para não se perderem. ANOTAÇÕES de 18/07 atribui a Boa o relato de fechamento dos dois templos por Babsin, em filtro não identificado. Não converter esses registros legados em composição atual da guarda, cadeia de comando, sede física, fechamento datado ou pareamento individual com uma ponte. Não identificar com os guardiões Genki/Koukei.",
+      "sources": [
+        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede",
+        "https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a",
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8166b225d7c479089b2a"
     }
   ]
 }
