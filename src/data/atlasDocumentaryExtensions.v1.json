@@ -206,6 +206,45 @@
         "https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0"
       ],
       "notionPage": "https://app.notion.com/p/431da6a3ee2b813c9c4ee9ab5891b6d1"
+    },
+    {
+      "id": "atlas-ilha-mirha",
+      "name": "Ilha de Mirha",
+      "atlasType": "Ilha",
+      "plane": null,
+      "scope": "Jornada #0 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Plano e posição indeterminados; mencionada em registros da Jornada #0.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "PLOTS#Personagens associa a Uzu um pergaminho do fogo da ilha de Mirha e um espírito que se alimenta de sentimentos ruins. BUILD MATERIAL menciona «Mirha e a queda da ilha». São registros antigos de desenvolvimento e de campanha; não estabelecer data diegética, posição, plano, destruição física atual ou identidade com a cidade flutuante citada no recap. O título E05 — A queda de Mirha não contém corpo textual retornado. Não fundir com outras ilhas do Atlas.",
+      "sources": [
+        "https://app.notion.com/p/673933442c31428f898ccd7648a6c5b3",
+        "https://app.notion.com/p/212da6a3ee2b808f8b65ee8214692460",
+        "https://app.notion.com/p/e6b63d501aec43939373ab91cc47eb15"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81b19ea0db09df689870"
+    },
+    {
+      "id": "atlas-templo-mirha",
+      "name": "Templo de Mirha",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Jornada #0 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Referência a uma cidade flutuante no recap; posição e plano indeterminados.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "O recap da Jornada #0 relata ritual de M’Okta na cidade flutuante, associado ao templo de Mirha, e sua repetição ou adaptação posterior no deserto. E08 menciona o ritual para expurgar inimigos para o Vazio. Trata-se de referência narrativa a uma estrutura, não confirmação de localização atual, planta, funcionamento, religião organizada, domínio político ou mecânica de ritual. Relação territorial exata com a Ilha de Mirha não estabelecida; não igualar a outras cidades flutuantes ou errantes.",
+      "sources": [
+        "https://app.notion.com/p/1bb2231d3f3b42b280f6119e2bde2ccb",
+        "https://app.notion.com/p/3443a6003b364839b37dff873e69bb27"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b810cba3bedf155c260ba"
     }
   ]
 }
