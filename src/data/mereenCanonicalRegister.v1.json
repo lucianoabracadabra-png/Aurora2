@@ -8,7 +8,7 @@
     "period": "Era da Tormenta — reorganização regional"
   },
   "policy": {
-    "publicContent": "Exibe a geografia de referência, ocupação vigente e história documentada; null significa informação ainda não registrada, não uma hipótese nem valor zero.",
+    "publicContent": "Exibe geografia, situação dos assentamentos, categoria de marcador e história documentada; null significa ainda não registrado ou não aplicável, nunca valor zero. Ponto de interesse é categoria cartográfica, não ocupação.",
     "coordinates": "Coordenadas nativas do mapa regional existente; não latitude/longitude. Preserva 43 âncoras da base aprovada; sete posições antigas ainda não publicadas como coordenadas definitivas.",
     "history": "Códigos da planilha histórica não equivalem a tiers contemporâneos de 1–7. Renomeações editoriais não são eventos históricos.",
     "scopeLimits": "Cadastro de referência derivado, ainda não conectado à interface. Limites regionais geográficos não definem soberania; escala global/regional ainda sem transformação espacial homologada.",
@@ -337,7 +337,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-as-mohan",
@@ -411,7 +412,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-baogum",
@@ -473,7 +475,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-azimar",
@@ -535,7 +538,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-bilierge",
@@ -603,7 +607,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-grestin",
@@ -671,7 +676,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-onteori",
@@ -745,7 +751,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "reocupada"
     },
     {
       "id": "mereen-ziore",
@@ -807,7 +814,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-tokau",
@@ -869,7 +877,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-eudora",
@@ -931,7 +940,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-marrakati",
@@ -993,7 +1003,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-lamorra",
@@ -1055,7 +1066,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-porti",
@@ -1136,7 +1148,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-aramoor",
@@ -1198,7 +1211,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-bristol",
@@ -1272,7 +1286,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-haran",
@@ -1345,7 +1360,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "reocupada"
     },
     {
       "id": "mereen-delphi",
@@ -1419,7 +1435,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "reocupada"
     },
     {
       "id": "mereen-tuscam",
@@ -1481,7 +1498,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-iakare",
@@ -1539,7 +1557,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": null
     },
     {
       "id": "mereen-elami",
@@ -1601,7 +1620,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-torin",
@@ -1675,7 +1695,8 @@
           ]
         },
         "politicalAffiliation": "Confederação das Três Estrelas"
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-basin",
@@ -1749,7 +1770,8 @@
           ]
         },
         "politicalAffiliation": "Confederação das Três Estrelas"
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-borsat",
@@ -1811,7 +1833,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-panshaw",
@@ -1879,7 +1902,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-kotor",
@@ -1941,7 +1965,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-taipo",
@@ -2003,7 +2028,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-semona",
@@ -2065,7 +2091,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "abandonada"
     },
     {
       "id": "mereen-vermon",
@@ -2140,7 +2167,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-syndria",
@@ -2215,7 +2243,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-kirin",
@@ -2288,7 +2317,8 @@
           ]
         },
         "politicalAffiliation": "Confederação das Três Estrelas"
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-elasim",
@@ -2361,7 +2391,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "reocupada"
     },
     {
       "id": "mereen-parsir",
@@ -2434,7 +2465,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "reocupada"
     },
     {
       "id": "mereen-naseth",
@@ -2508,7 +2540,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "kana",
@@ -2590,7 +2623,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-lasos",
@@ -2664,7 +2698,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "reocupada"
     },
     {
       "id": "mereen-papatuk",
@@ -2738,7 +2773,8 @@
           ]
         },
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ativa"
     },
     {
       "id": "mereen-pa-cima",
@@ -2807,7 +2843,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-pa-baixo",
@@ -2876,7 +2913,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "ruina"
     },
     {
       "id": "mereen-khal-doren",
@@ -2907,7 +2945,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": null
     },
     {
       "id": "mereen-marfel",
@@ -2938,7 +2977,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": null
     },
     {
       "id": "mereen-moth",
@@ -2954,7 +2994,7 @@
       },
       "relativeLocation": null,
       "kind": "formacao",
-      "currentOccupation": "referencia",
+      "currentOccupation": null,
       "history": {
         "source": "points",
         "notes": "Vulcão no sudoeste do mapa antigo e listado em Pontos de interesse.",
@@ -2977,7 +3017,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "referencia"
     },
     {
       "id": "mereen-floresta-de-pedra",
@@ -3008,7 +3049,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": null
     },
     {
       "id": "mereen-grande-rachadura",
@@ -3039,7 +3081,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": null
     },
     {
       "id": "mereen-montanha-kanta",
@@ -3070,7 +3113,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": null
     },
     {
       "id": "mereen-cidade-das-tribos",
@@ -3092,7 +3136,7 @@
       },
       "relativeLocation": null,
       "kind": "localidade",
-      "currentOccupation": "referencia",
+      "currentOccupation": null,
       "history": {
         "source": "map",
         "notes": "Rótulo no mapa anotado, estatuto e continuidade indefinidos.",
@@ -3115,7 +3159,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "referencia"
     },
     {
       "id": "mereen-travessa",
@@ -3131,7 +3176,7 @@
       },
       "relativeLocation": null,
       "kind": "localidade",
-      "currentOccupation": "referencia",
+      "currentOccupation": null,
       "history": {
         "source": "map",
         "notes": "Rótulo no mapa anotado, função e estatuto indefinidos.",
@@ -3154,7 +3199,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "referencia"
     },
     {
       "id": "mereen-casa-velha-druida",
@@ -3176,7 +3222,7 @@
       },
       "relativeLocation": null,
       "kind": "localidade",
-      "currentOccupation": "referencia",
+      "currentOccupation": null,
       "history": {
         "source": "map",
         "notes": "Rótulo no mapa anotado, ponto de interesse; não é cidade presumida.",
@@ -3199,7 +3245,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "referencia"
     },
     {
       "id": "mereen-evora",
@@ -3215,7 +3262,7 @@
       },
       "relativeLocation": null,
       "kind": "formacao",
-      "currentOccupation": "referencia",
+      "currentOccupation": null,
       "history": {
         "source": "map",
         "notes": "Rótulo de área arborizada no mapa antigo; natureza territorial exata em aberto.",
@@ -3238,7 +3285,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "referencia"
     },
     {
       "id": "mereen-comonare",
@@ -3254,7 +3302,7 @@
       },
       "relativeLocation": null,
       "kind": "formacao",
-      "currentOccupation": "referencia",
+      "currentOccupation": null,
       "history": {
         "source": "map",
         "notes": "Rótulo de área arborizada no mapa antigo; grafia e natureza territorial a confirmar.",
@@ -3277,7 +3325,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": "referencia"
     },
     {
       "id": "mereen-jardins-aran",
@@ -3308,7 +3357,8 @@
         "defaultPricePressure": null,
         "economy": null,
         "politicalAffiliation": null
-      }
+      },
+      "mapCategory": null
     }
   ],
   "sources": {
