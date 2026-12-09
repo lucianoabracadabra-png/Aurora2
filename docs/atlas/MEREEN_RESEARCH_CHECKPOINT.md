@@ -127,3 +127,43 @@ A operação Magnum Opus — Consolidação Intelectual é contínua e não term
 ## Cobertura negativa e próximos focos
 
 Oito corpos Papatuk foram conferidos: Yandará Saraíba, Yara Raoni, El'Ok, Teçá Pitangui, Kauane Jaguaribe, Anahí Pará, Inaiê Suaçuna, Iberê Cairu. São referências à Lista de Personagens, sem novas biografias. El'Ok tem título Amarrador e observação bárbaro espiritual de correntes na fonte, já preservados. Não preencher lacunas com invenção nem presumir parentesco de sobrenome. As nove fichas de Syndria/Lasos lidas nesta rodada foram enriquecidas com links; detalhes visuais explicitamente propostos não são evidência de arquitetura. A taverna Caldeirão Furado consta em Cidade de Verona, identidade com Kana não estabelecida pela linha; não cadastrar separadamente sem conciliação. A basílica sem cidade dos demais sacerdotes não foi fundida com a de Syndria. Mão de Midas é organização, não edifício confirmado. Continuar nos corpos dos personagens, grupos e criaturas restantes, anexos e localidades legadas. As referências a 18 estruturas já estavam parcialmente nos dossiês urbanos; a novidade é sua individualização e integração relacional, não descoberta de 18 nomes inéditos. Nenhum preço, estoque, nível, situação atual ou geometria atribuído. Sem alteração de agenda, main ou runtime. A consolidação intelectual permanece contínua, mesmo após o Atlas.
+
+
+# Magnum Opus — Varredura 07 (manual)
+
+09/12/2026. Lote de 25 corpos do Populírio, confrontado com a Lista de Personagens (19/11/2026, fonte original) e cadastros atuais. Releitura de controle do relatório 04, índice, manifesto, extensões documentais e ficha de Basin/Portel. A chamada inicial de 26 ferramentas excedeu o limite; repetida em quatro lotes menores, 25 leituras individuais confirmadas.
+
+## Entregas verificadas
+
+- Portel: complemento sobre Tuomi Dupin (pesca, geografia marítima, treinamento de albatrozes, anotação antiga 800 km/dia versus 400 km/dia para outros; comparação não homologada como regra) e Janesse Seban (musicista de percussão). Não inferir rota, transporte postal, escola, atividade ou governo atuais. Cadastro V1 atualizado no commit d2d3ed7bdf4db73c575ea87411e952e88bcf487c; leitura de retorno confirmou conteúdo, 99 lugares e 43 âncoras. [Portel](https://app.notion.com/p/431da6a3ee2b8190a48fca8893d5277b), [Tuomi](https://app.notion.com/p/425da6a3ee2b81b1840ae0d99823bba0) e [Janesse](https://app.notion.com/p/425da6a3ee2b8132a26afd8fd9fa11da) atualizados, três leituras de retorno confirmadas.
+- Nenhuma nova identidade geográfica; nenhuma propriedade, geometria, valor econômico ou mecânico alterado. Não houve recenseamento total da DB nesta rodada; paridade verificada somente para o complemento de Portel.
+
+## Cobertura de corpos — 25 fichas
+
+- [Aruana Itagiba](https://app.notion.com/p/425da6a3ee2b818a9393e1a28bcf1486) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Porã Itaú](https://app.notion.com/p/425da6a3ee2b818c8e0fc4dc65638770) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Cauê Jatobá](https://app.notion.com/p/425da6a3ee2b818cbef0f4e8ab9ed37e) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Jaciara Porã](https://app.notion.com/p/425da6a3ee2b819ba0d6d154dcd646ca) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Janaina Anchieta](https://app.notion.com/p/425da6a3ee2b81a6a2a2ed1bfb9c8422) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Peri Araripe](https://app.notion.com/p/425da6a3ee2b81a9bb14f5d3f89b2cfb) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Caiuá Tabajara](https://app.notion.com/p/425da6a3ee2b81ac8432f665a9207106) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Iraê Tibiriçá](https://app.notion.com/p/425da6a3ee2b81ca8b62c10043799f0f) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Mayara Cairu](https://app.notion.com/p/425da6a3ee2b81ceb41ae7fea872f038) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Kauã Murici](https://app.notion.com/p/425da6a3ee2b81dbaa24f381c3a3db1d) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Raíra Macunaíma](https://app.notion.com/p/425da6a3ee2b81e38072c7ccbfa4f6a2) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Kaique Capiperibe](https://app.notion.com/p/425da6a3ee2b81f69805f98c92b8fd07) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Yacamim Iramaia](https://app.notion.com/p/425da6a3ee2b81fc98a0c89dc24dd1d5) — remissão à Lista, propriedade cidade Papatuk; sem biografia adicional.
+- [Clauss Bertrand](https://app.notion.com/p/425da6a3ee2b810b8cf1d7a1a83f1901) — remissão à Lista e descrição visual explicitamente proposta; não canonizar cenários.
+- [Nagius Walsh](https://app.notion.com/p/425da6a3ee2b81118ce0cc3100ad19f8) — remissão à Lista e descrição visual explicitamente proposta; não canonizar cenários.
+- [Scarlett Tuzumir](https://app.notion.com/p/425da6a3ee2b8119897fd2ebf6886ede) — remissão à Lista e descrição visual explicitamente proposta; não canonizar cenários.
+- [Mariane Barbossa](https://app.notion.com/p/425da6a3ee2b811bad06c62edd9c43df) — remissão à Lista e descrição visual explicitamente proposta; não canonizar cenários.
+- [Felicia Martinez](https://app.notion.com/p/425da6a3ee2b812c9230f7256baf49ce) — remissão à Lista, propriedades documentais; sem biografia adicional.
+- [Janesse Seban](https://app.notion.com/p/425da6a3ee2b8132a26afd8fd9fa11da) — remissão à Lista, propriedades documentais; sem biografia adicional.
+- [Matias Martin](https://app.notion.com/p/425da6a3ee2b813e9aa0d0b309a37694) — remissão à Lista, propriedades documentais; sem biografia adicional.
+- [Felipe Spinoza](https://app.notion.com/p/425da6a3ee2b8165971af58c9255067e) — remissão à Lista, propriedades documentais; sem biografia adicional.
+- [Rosetti Martinelli](https://app.notion.com/p/425da6a3ee2b8182af49c1c6bc164b65) — remissão à Lista, propriedades documentais; sem biografia adicional.
+- [Tomas Steiner](https://app.notion.com/p/425da6a3ee2b8196ba31e72979bb6ef1) — remissão à Lista, propriedades documentais; sem biografia adicional.
+- [Robert Morse](https://app.notion.com/p/425da6a3ee2b81a0ab0cf18161929573) — remissão à Lista, propriedades documentais; sem biografia adicional.
+- [Tuomi Dupin](https://app.notion.com/p/425da6a3ee2b81b1840ae0d99823bba0) — remissão à Lista, propriedades documentais; sem biografia adicional.
+
+Fonte primária: [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35). A ficha Basin já contém Felicia Martinez; dossiê de Portel já continha os vínculos básicos de Tuomi e Janesse. Clauss, Nagius, Scarlett e Mariane têm propostas visuais; não deduzir fortificação, salas de estudo, corredor ou salão de comando. Scarlett não fundida com Scarlet Lanfei. Títulos dos Seguidores do Rei não equivalem a soberania atual. Próxima rodada: fichas restantes, especialmente Ceban Moser, Costa Serra, Marcus Mayer, Leto Lumpert, Mariani Ricci e personagens de Kanta não listados em rodadas anteriores; investigar corpos do Bestiário e Grupos DB, fontes autorais, Drive e anexos; completar vínculos dos demais personagens sem repetir cobertura negativa. Não foram vasculhados novos anexos, Drive ou biblioteca nesta rodada. Manter consolidação contínua.
