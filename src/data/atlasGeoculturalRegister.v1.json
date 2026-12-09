@@ -3,7 +3,7 @@
   "date": "2026-12-09",
   "sourceSha": "de79a25f3ca4e8b2071367954582666cf36dac49",
   "sourcePath": "src/data/atlasMereenData.ts",
-  "status": "new-pages-created",
+  "status": "verified-with-legacy-reference-exception",
   "entries": [
     {
       "id": "1",
@@ -803,5 +803,40 @@
       "markdown": "## Atlas geocultural — conciliação documental (Varredura 05)\n\n**Identidade:** Zimun · código 10 · macrorregião geocultural · Corpus.\n\n### Geografia\nContinente austral de geleiras, cordilheiras nevadas e vales geotérmicos habitáveis no extremo sul do mundo conhecido.\n\n### Sociedade\nPequenos assentamentos austrais voltados à cooperação prática e preservação de memória dos exilados dos Planaltos de Amuth (7.2).\n\n### Vida cotidiana e saberes\nTécnicas avançadas de proteção contra o frio extremo, aproveitamento de vales geotérmicos e gestão rigorosa de recursos limitados.\n\nSaberes registrados: Proteção térmica austrais; Gestão rigorosa de recursos; Aproveitamento geotérmico.\n\n### Idiomas e circulação\nTronco: Ma'isha. Falares relacionados no registro: Bagi. 10 · Terras Amuthine; relação histórica com os Planaltos de Amuth em Bag’Batè (7.2).\n\nA Tradição Amuthina mantém trajetória própria e conservadora influenciada por Bagi, mas não é simples Bagi arcaico e permanece fora dos 24 dialetos.\n\n### Conciliação das fontes\nO verbete de 2024 registra a migração dos antigos Amuthine desde Bag’Batè rumo ao gelo. O registro atual associa a diáspora aos Planaltos de Amuth e distingue sua tradição linguística.\n\nMatrizes estéticas de desenvolvimento (não fatos diegéticos): Pequenos assentamentos austrais próximos a vales geotérmicos ligados à diáspora histórica dos Planaltos de Amuth..\n\n[Fonte geocultural no Git](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts). Nenhuma posição ou geometria modificada.\n\n---\n"
     }
   ],
-  "policy": "Atlas geocultural é camada distinta das sete regiões operacionais de Mereen e não corresponde necessariamente a Estados. Nenhuma geometria copiada ou modificada. Tipo Atlas usa tipos existentes (Ilha/Continente/Região), nível geocultural consta no registro e corpo."
+  "policy": "Atlas geocultural é camada distinta das sete regiões operacionais de Mereen e não corresponde necessariamente a Estados. Nenhuma geometria copiada ou modificada. Tipo Atlas usa tipos existentes (Ilha/Continente/Região), nível geocultural consta no registro e corpo.",
+  "audit": {
+    "notionRows": 132,
+    "managed": 122,
+    "legacy": 10,
+    "propertyComparisons": 231,
+    "mismatches": 1,
+    "created": 13,
+    "reconciled": 10,
+    "previouslyRegistered": 3,
+    "note": "Only exception: Ailaor retained two references to pages confirmed deleted. Mereen also retained two references to deleted pages. No active page is a subitem in the audited territory group. Three prior regions checked for identity/territory/plane/type and geometry absence, not geography text. Original page names preserved.",
+    "deletedReferenceArchive": [
+      {
+        "parent": "Ailaor",
+        "names": [
+          "aeyae",
+          "yeayhoe"
+        ],
+        "urls": [
+          "https://app.notion.com/p/ee83a15469ac41938f26b4036d32efa6",
+          "https://app.notion.com/p/fa90eb0d657f4444958f8249fc87a036"
+        ]
+      },
+      {
+        "parent": "Mereen",
+        "names": [
+          "Estrela do norte",
+          "Areias do sul"
+        ],
+        "urls": [
+          "https://app.notion.com/p/1f2be55471c642c38f562aa2b08736e5",
+          "https://app.notion.com/p/6f2cec6a44fd4a4bb2a063ceeaaa11c5"
+        ]
+      }
+    ]
+  }
 }
