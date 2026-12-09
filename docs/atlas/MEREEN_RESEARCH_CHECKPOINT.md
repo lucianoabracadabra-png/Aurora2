@@ -252,3 +252,56 @@ Grande Círculo: Ceban Moser (Parsir, exatas), Costa Serra (Naseth, céu e ocult
 ## Limites e continuidade
 
 Habitat genérico não equivale a distribuição territorial; plano não define localização. Mitos de formação não definem acidentes geográficos específicos. Nenhuma espécie presumida em Verona; quitinas no Recap não homologam receita ou efeito. Caelovis já examinada na 04, não relida nesta rodada. Nenhuma nova entidade, coordenada, regra, propriedade, main ou banco de produção alterados. Não houve nova leitura de Drive, biblioteca ou anexos; próximos lotes: demais corpos do Bestiário (especialmente entidades cosmológicas, guardiões e avatares), fontes de cronologia, grupos, anexos e Drive. Não repetir as 25 fichas sem evidência nova; investigar a identidade da caverna de Portel e dos lugares indeterminados antes de criar novos marcadores. Operação contínua.
+
+
+# Magnum Opus — Varredura 10 (manual)
+
+09/12/2026. Lote de 24 fichas do Bestiário (8/8/2/6), além de lote complementar de fontes cosmológicas e organizacionais, com releitura das decisões autorais de 01/12/2026 recuperadas em conversa. Verificação de checkpoint e cadastros antes de escrever; nenhuma alteração concorrente detectada no checkpoint. Imagens identificadas como blocos, não inspecionadas. Não contar releituras de controle como novas fichas inéditas.
+
+## Entregas verificadas
+
+- [Inventário do Bestiário](https://app.notion.com/p/425da6a3ee2b818380f5c6b4fc937c74): consolidação de três dimensões independentes (capacidade cumulativa, função do Spiritus, era), tabela de dez funções antigas e ressalvas. Prevalece Cosmogene e Linha do tempo GPT de 01/12: gerar Anima > usar Anima > gerar Fluxo > usar Fluxo; humanos comuns podem aprender Fluxo; Construtores, Guias, Devas e Vivãs sustentam Spiritus, não são tiers nem todo o povoamento. Não atribuir categoria individual pelo título, era ou domínio.
+- [Genki e Koukei](https://app.notion.com/p/adce7f7b625545d89e21e38ca068ebc1): versões Genki/Kouki e Zenki/Gouki, guardiões, construção de caminhos, joias e distinção entre entidades e planos. Correspondência forte, grafias e atribuição individual de portões abertas. [Kokedamas](https://app.notion.com/p/2c68252597a9460aa11be2e067481af7): transporte de energia registrado; compatível com Devas, não taxonomia confirmada.
+- [O golem](https://app.notion.com/p/425da6a3ee2b811a88b2dc58870b79f1), [O cão](https://app.notion.com/p/425da6a3ee2b81b7b709faee910655d0) e [O pescador](https://app.notion.com/p/425da6a3ee2b819dad23e4e1cab1b32e): vínculos recíprocos dos arautos, sem inventar organização, comando, identidade da bruxa ou níveis.
+- [Dançante de Arapiá](https://app.notion.com/p/414da6a3ee2b800fab23f2337980af56): relações existentes de Senhor das cascas, Senhora dos ares e Senhor das caças documentadas no corpo; sem sede, tamanho ou composição integral inferidos. Sete páginas substantivas atualizadas e relidas; correção gramatical adicional em Pescador também relida.
+
+## Cobertura de corpos — 24 fichas
+
+- [O golem](https://app.notion.com/p/425da6a3ee2b811a88b2dc58870b79f1) — arauto corpo; rascunho Força m..
+- [O cão](https://app.notion.com/p/425da6a3ee2b81b7b709faee910655d0) — arauto espírito; rascunho Força m..
+- [O pescador](https://app.notion.com/p/425da6a3ee2b819dad23e4e1cab1b32e) — arauto alma; rascunho Força m..
+- [A mãe](https://app.notion.com/p/425da6a3ee2b81eda539ebeb2ccc77aa) — cuida dos impedidos de passar; T Babsin legado.
+- [O pai](https://app.notion.com/p/425da6a3ee2b81a6a363ecaef57cc901) — cobrança e julgamento.
+- [Sensui](https://app.notion.com/p/425da6a3ee2b81768d82c86ba4997747) — sociedade, julgamento e portão.
+- [A jardineira](https://app.notion.com/p/425da6a3ee2b817898c5c6f2a213ad44) — terras, florestas e plantas.
+- [A criada](https://app.notion.com/p/425da6a3ee2b8196a3d9d34b62c51473) — humanos.
+- [A esposa, a anciã](https://app.notion.com/p/425da6a3ee2b815eb698cf1821f24ea6) — espíritos.
+- [A driada](https://app.notion.com/p/425da6a3ee2b81b3b70ddd9fb946615c) — animais.
+- [Genki e Koukei](https://app.notion.com/p/adce7f7b625545d89e21e38ca068ebc1) — guardiões, grafias e joias; cotejo com Cronologia.
+- [Babsin e Yaci](https://app.notion.com/p/8b2e9332239841c7b5921e50a7f608c1) — imagens e linha antiga Babsin, rascunho não homologado.
+- [As irmãs Xipófagas](https://app.notion.com/p/425da6a3ee2b8109b7e9ec67f0be4159) — duas almas entrelaçadas pelas tranças.
+- [O tempo que tudo destrói](https://app.notion.com/p/425da6a3ee2b814e93bff2888bfc50ca) — paralelo de Zi’Ana, identidade não estabelecida.
+- [O espaço à que tudo pertence](https://app.notion.com/p/425da6a3ee2b81d2ad89d9b64c2c4bfa) — paralelo de Kala’Mu, identidade não estabelecida.
+- [Taurotomo](https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0) — decisão 01/12 preservada; Gorila-Touro ainda aberto.
+- [Zi’Ana & Kala’Mu](https://app.notion.com/p/2417600098c04e7a8feadb0222aa52dd) — identidades vigentes 01/12 confirmadas.
+- [Doskon & Tsumi](https://app.notion.com/p/e3e62ac092f947009013fcbc4c901b15) — dupla confirmada, atribuição individual aberta.
+- [Kokedamas](https://app.notion.com/p/2c68252597a9460aa11be2e067481af7) — transporte de energia; Devas é candidato não homologado.
+- [Senhor das cascas](https://app.notion.com/p/0040b4d9836e4cf1b9fd213467c59fbe) — imagem, relação Organização, Genki e 2º templo.
+- [Senhora dos ares](https://app.notion.com/p/7df8df6784b34a16b586adec874e771e) — imagem, relação Organização, Genki e 2º templo.
+- [Senhor das caças](https://app.notion.com/p/ab9aac2821714aa98b0a5e2156754555) — imagens, relação Organização, Koukei e 3º templo.
+- [Os vazios](https://app.notion.com/p/425da6a3ee2b81e5bc76c87b63bf0ab6) — descrição S.A.M., sem nova localização.
+- [A sombra que em tudo está](https://app.notion.com/p/425da6a3ee2b81889c99eef900f7a6fe) — garça menor, não uma das Permanências; decisão 01/12 preservada.
+
+## Fontes complementares e controle
+
+- [Cronologia](https://app.notion.com/p/c85507d6b87944be8850c9a92ffea3d8)
+- [Cosmogene](https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0)
+- [Linha do tempo GPT](https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05)
+- [Linha do tempo](https://app.notion.com/p/1417e1da63254710bdbbe7a530e35091)
+- [Bestiário antigo](https://app.notion.com/p/f49bd0fcd3164e23a5796d81be466e33)
+- [Organizar](https://app.notion.com/p/89426ef5812b491c8d914ed6bfd8bc63)
+- [Criaturas — guardiões](https://app.notion.com/p/9d3083fa7c414001820463305fcb8953)
+- [Inventário do Bestiário](https://app.notion.com/p/425da6a3ee2b818380f5c6b4fc937c74)
+- [Dançante de Arapiá](https://app.notion.com/p/414da6a3ee2b800fab23f2337980af56)
+
+Nenhuma nova localização espacial comprovada; cadastro V1 e extensões não alterados, sem novo ID, geometria, propriedade, regra, banco de produção ou main. Não houve nova contagem integral do Atlas, nem inspeção visual, nova varredura Drive/biblioteca/anexos. O foco seguinte é aprofundar entidades e organizações restantes, particularmente Panteão, seres do Vazio, cosmologia dos planos e registros autorais/Drive; confrontar termos legados sem normalizar automaticamente. Continuar no Atlas e demais áreas. Não declarar conclusão integral.
