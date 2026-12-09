@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "status": "notion-created",
+  "status": "structured-readback-verified",
   "entries": [
     {
       "id": "mereen-syndria-kaze-no-kami",
@@ -322,5 +322,16 @@
       "notionPage": "https://app.notion.com/p/431da6a3ee2b81328a97ccb0bdaadd62"
     }
   ],
-  "sourcePolicy": "A Lista de Personagens é fonte primária dos vínculos locais. As descrições visuais são propostas e não sustentam fatos novos. Não atribuir operação atual."
+  "sourcePolicy": "A Lista de Personagens é fonte primária dos vínculos locais. As descrições visuais são propostas e não sustentam fatos novos. Não atribuir operação atual.",
+  "audit": {
+    "newEntries": 18,
+    "propertyComparisons": 180,
+    "mismatches": [],
+    "notionRows": 150,
+    "uniqueIds": 140,
+    "legacy": 10,
+    "cityIndexWrites": 7,
+    "characterBacklinkWrites": 9,
+    "note": "City indexes and nine character backlinks confirmed by update responses; their full content was not separately read back."
+  }
 }
