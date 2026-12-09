@@ -7,15 +7,15 @@
   },
   "registry": {
     "path": "src/data/mereenCanonicalRegister.v1.json",
-    "blobSha": "f342c219aba94661e912c0e6c361b8e8f0e05b19",
-    "revision": "8b1a9d1042ce2447d16b42ceeef87cfafd44c43a",
+    "blobSha": "ca7ad6d8ca83ad7ef35ff68b091b5eff4651461c",
+    "revision": "e2f4cd4863bb84d514a0cb04a1f044bd186ace79",
     "branch": "atlas-consolidation-cycle-07"
   },
   "audit": {
     "date": "2026-12-09",
-    "records": 58,
+    "records": 74,
     "regions": 7,
-    "places": 50,
+    "places": 66,
     "positioned": 43,
     "urbanEconomies": 17,
     "checkedProperties": 2114,
@@ -32,6 +32,14 @@
       "legacyTrashedReferences": 4,
       "backup": "docs/atlas/notion-flat-migration-backup.json",
       "note": "Previous audit of item principal was valid for old revision; Território now replaces it."
+    },
+    "documentationExpansion": {
+      "date": "2026-12-09",
+      "newEntries": 16,
+      "coordinateChanges": 0,
+      "notionReadbacksConfirmed": 16,
+      "structuredMismatches": 0,
+      "note": "Território for new entities follows territoryId, not only regionId. Historical audit counts apply to earlier 58."
     }
   },
   "pageByAtlasId": {
@@ -92,7 +100,23 @@
     "mereen-travessa": "https://app.notion.com/p/431da6a3ee2b810d8474ede7e24734a5",
     "mereen-tuscam": "https://app.notion.com/p/431da6a3ee2b8158b61dec8820c7d563",
     "mereen-vermon": "https://app.notion.com/p/431da6a3ee2b814d85b7c6a50bb0b891",
-    "mereen-ziore": "https://app.notion.com/p/431da6a3ee2b81189c01c7ea00de6736"
+    "mereen-ziore": "https://app.notion.com/p/431da6a3ee2b81189c01c7ea00de6736",
+    "mereen-bacia-portel-lasos": "https://app.notion.com/p/431da6a3ee2b81328978da24ffae18cf",
+    "mereen-biblioteca-as-mohan": "https://app.notion.com/p/431da6a3ee2b81478dffd6a861d9a82f",
+    "mereen-burgo-ferradura": "https://app.notion.com/p/431da6a3ee2b813b90d8ec0516ea0bf9",
+    "mereen-cambridge-naseth": "https://app.notion.com/p/431da6a3ee2b816889f8caa3a3b671e0",
+    "mereen-castelo-onteori": "https://app.notion.com/p/431da6a3ee2b8181b64ccad2c07e1759",
+    "mereen-catedral-universal-delphi": "https://app.notion.com/p/431da6a3ee2b8186849df72b3187e35d",
+    "mereen-escola-verona": "https://app.notion.com/p/431da6a3ee2b81218f69c9411e3adcb7",
+    "mereen-farol-lasos": "https://app.notion.com/p/431da6a3ee2b8181b1deebcce92ff658",
+    "mereen-ilha-as-mohan": "https://app.notion.com/p/431da6a3ee2b81cd9566d1fcbb5cfd4f",
+    "mereen-museu-estranhices": "https://app.notion.com/p/431da6a3ee2b8160b949d163b40ebba4",
+    "mereen-por-do-sol": "https://app.notion.com/p/431da6a3ee2b81eda5e9d3de08d438ad",
+    "mereen-oxford-delphi": "https://app.notion.com/p/431da6a3ee2b81ba916cedd9ea7a5819",
+    "mereen-palacio-resplandecente": "https://app.notion.com/p/431da6a3ee2b81e99af2fc59782ffdcc",
+    "mereen-pantano-semona": "https://app.notion.com/p/431da6a3ee2b81269f99c81629ade005",
+    "mereen-pedra-cobra": "https://app.notion.com/p/431da6a3ee2b813eb8c4d84709e9ca4a",
+    "mereen-torre-magos-as-mohan": "https://app.notion.com/p/431da6a3ee2b81dfa760fa80d5ab1cc6"
   },
   "syncProtocol": {
     "identity": "ID Atlas (stable); never match by name alone",
