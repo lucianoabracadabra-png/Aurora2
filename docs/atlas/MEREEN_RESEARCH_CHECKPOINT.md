@@ -409,3 +409,60 @@ Aprofundar As cartas (EHIM ERIM), contos elementais, artefatos, organizações r
 - [Os açoitadores ofuscados](https://app.notion.com/p/05145cc8ca83422bbd592bdafbd1781b)
 
 Próximo lote: 43 fichas restantes de Ehim Erim (priorizar J/Q/K, Flechas, 10 e fontes/pilares), cotejar planilha evolutiva no Drive, ampliar conjuntos de artefatos Marcas da Lua e Açoitadores Ofuscados, culturas e organizações. Investigar os nomes de personagens e artefatos em documentos independentes; retomar Atlas e fontes fora do Notion. Não declarar cobertura integral, nem transformar referências simbólicas em geografia. Operação contínua.
+
+
+# Magnum Opus — Varredura 13 (manual)
+
+09/12/2026. Lote principal de 25 cartas (8/8/9), complementar de três Flechas. Total 28 fichas nesta rodada; 53/68 acumuladas; 15 restantes. Nenhum corpo textual adicional retornado nas 28 antes das escritas. Busca e leitura de fontes independentes de Mirha, Lamir, atributos e campanha. Consulta pessoal às decisões autorais; não confirmou nomenclatura mental vigente nem resolução definitiva Presença/Resiliência. Conferência de Atlas DB por SQL exato de nomes/IDs antes de criar; nenhum resultado para Mirha ou flutuante.
+
+## Entregas verificadas
+
+- EHIM ERIM: 12 pares de figuras K/J/Q por elemento, atributo e marca Vazio, quatro Flechas (Sul/Água/Precisão, Norte/Fogo/Potência, Leste/Terra/Resistência, Oeste/Ar/Velocidade). Sem moralização da marca ou homologação de bônus, fórmulas e domínios. Estrutura das fichas: correspondência histórica dos quatro atributos físicos e mentais, divergência Presença/Resiliência anotada, não alterar ficha atual. Lamir da carta J♠ não fundida com personagem da biografia de Dahl Nasser. Mirha Q♣ vinculada à ficha Bestiário, Empatia/Fogo, domínio Anima preservado. Fontes narrativas associam armadura de Mirha a Agin e nota PLOTS associa pergaminho a Uzu, sem homologar item ou poder.
+- Novos registros independentes Atlas DB e extensões Git: [Ilha de Mirha](https://app.notion.com/p/431da6a3ee2b81b19ea0db09df689870) (atlas-ilha-mirha) e [Templo de Mirha](https://app.notion.com/p/431da6a3ee2b810cba3bedf155c260ba) (atlas-templo-mirha). Referências narrativas, sem plano, território, coordenadas, ocupação atual, relação exata ilha/templo ou identidade com cidade flutuante estabelecidos. E05 só título; preservar limite. Ambos lidos e sincronizados nas extensões, commit 455bbe5f6fefbf237988bdbd1fe1dcdda4212db7, 12 entradas (10+2). Cadastro Mereen não alterado. Cinco páginas existentes atualizadas e relidas, duas novas páginas verificadas.
+- Drive: [A linha do tempo evolucionária](https://docs.google.com/spreadsheets/d/10yDfBmSjoJd9IEeSW0CCtGKvo0s_af8StbChxtF3V2M/edit), metadados 3 abas, modificação 02/08/2023. Página1 A1:AA80 (40 linhas retornadas), avatares Ehim Erim linha 3, inversão Morte/Espaço e Vida/Tempo linhas 6–7 já superada. Página3 A1:Z70 (16 linhas), avatares primeiro brilho e brilho da lua, pilares sem brilho linhas 10–11. Página2 A1:CN45 marcas de ponto, sem texto substantivo, não interpretação visual. Leitura de faixas, não varredura integral; planilha não alterada.
+
+## Cobertura individual — 28 cartas
+
+- [A negociante](https://app.notion.com/p/313dcec944ce490ab89469919dc2f547)
+- [Mirha](https://app.notion.com/p/61ad97775f6f41379b9ed1af399308b7)
+- [O líder](https://app.notion.com/p/da37a24a959d4f6785ae23b178bb534b)
+- [O místico](https://app.notion.com/p/d77a6cb8af5944dfae650db3e71ec0c0)
+- [O amante](https://app.notion.com/p/041ce9ffb9fd4e82a2b5fe166c680926)
+- [O pajem](https://app.notion.com/p/d7bd85a4deb3481ba9d4f836a30bae0e)
+- [O mudo](https://app.notion.com/p/e609c0e4bf3248aa814ec57ce12c952f)
+- [O romântico](https://app.notion.com/p/266c3483dac34263a3cb180ffde13aac)
+- [O joalheiro](https://app.notion.com/p/b4a1676320034272958e4dbb884ade00)
+- [O guerreiro](https://app.notion.com/p/10189c8d308e4da5b54c035e60eef08a)
+- [O ferreiro](https://app.notion.com/p/2680d3fa13264af8a7d1ec105be2ff92)
+- [A assassina](https://app.notion.com/p/5fd96f44a987452f9825967bbb54bc83)
+- [O sapateiro](https://app.notion.com/p/b3adc5a2f438476ab75ab359c1255970)
+- [A escudeira](https://app.notion.com/p/50a50942b33e4cb78f6e78bad6ba8ea2)
+- [O preguiçoso](https://app.notion.com/p/878052b1970c4bb88816e428db48b1c7)
+- [O gordo](https://app.notion.com/p/2755476304ed43598be611cbd3b10e09)
+- [Lamir](https://app.notion.com/p/e2e1cca39382428083d35cce52bfc11c)
+- [O mago](https://app.notion.com/p/4375cc181afc46a4bf4ff35017105809)
+- [O enxadrista](https://app.notion.com/p/72184ea7724b4ebb8874c74cf3456238)
+- [O sábio](https://app.notion.com/p/78894881bbf14d1e823fd7d1d2daac2b)
+- [O cego](https://app.notion.com/p/6a2981cc1c2c46f4a7f71fe4b6a3b850)
+- [O louco](https://app.notion.com/p/36d2f4a4c60a45d9bafbc01dc58c5b20)
+- [O cansado](https://app.notion.com/p/ce383a182f86499798580ef3a480cca5)
+- [O infante](https://app.notion.com/p/ca0fa7a3ef534004b13540009229dd5b)
+- [Flecha sul](https://app.notion.com/p/7f15c783145449aba6b40772555a9cb9)
+- [Flecha norte](https://app.notion.com/p/10bb33576ccb4c23ba7ee5b801202d2a)
+- [Flecha leste](https://app.notion.com/p/215be026d86b40db8566dec902adf607)
+- [Flecha oeste](https://app.notion.com/p/3dba5fd4c1134cbdbf4efbb0ada24786)
+
+## Fontes complementares
+
+- [Mirha Bestiário](https://app.notion.com/p/5921c673e4834e33943b118d5aae2043)
+- [E05](https://app.notion.com/p/e6b63d501aec43939373ab91cc47eb15)
+- [Jornada #0](https://app.notion.com/p/0fb5c95dc71b4f4d91a0ec98e76b0f8e)
+- [Dahl Nasser](https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566)
+- [Estrutura das fichas](https://app.notion.com/p/28eda6a3ee2b80a3ac67fa045662cba5)
+- [Kana](https://app.notion.com/p/431da6a3ee2b8169b632ebf1df6add91)
+- [Todos os recaps bagunçados](https://app.notion.com/p/1bb2231d3f3b42b280f6119e2bde2ccb)
+- [PLOTS#Personagens](https://app.notion.com/p/673933442c31428f898ccd7648a6c5b3)
+- [E08](https://app.notion.com/p/3443a6003b364839b37dff873e69bb27)
+- [BUILD MATERIAL](https://app.notion.com/p/212da6a3ee2b808f8b65ee8214692460)
+
+Próximo lote: 15 cartas restantes; buscar fontes independentes sobre Mirha e cidade flutuante, Marcas da Lua, Açoitadores Ofuscados, documentos de campanha, catálogo e arquivo linguístico. Não repetir fichas sem evidência nova. Biblioteca e anexos não examinados nesta rodada, nenhuma geometria, regra, propriedade nova, produção ou main alterada. Operação contínua.
