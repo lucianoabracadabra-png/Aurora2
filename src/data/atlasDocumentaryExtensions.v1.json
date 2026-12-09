@@ -337,11 +337,13 @@
       "position": null,
       "geometry": null,
       "currentOccupation": null,
-      "notes": "ANOTAÇÕES registra pedras que refletem outras pedras e fala da Profeta Paciente/Constância sobre entrada, baralho como chaves e caminhos dos espíritos. O Sentien legado cão/garota conduz espíritos perdidos; nome Doskon & Tsumi reservado à dupla orangotango/preguiça. Jardim dos Cristais é epíteto de Yokatai, não comprovadamente o mesmo lugar. Sem portal funcional, coordenadas ou estado presente.",
+      "notes": "ANOTAÇÕES registra pedras que refletem outras pedras e fala da Profeta Paciente/Constância sobre entrada, baralho como chaves e caminhos dos espíritos. O Sentien legado cão/garota conduz espíritos perdidos; nome Doskon & Tsumi reservado à dupla orangotango/preguiça. Jardim dos Cristais é epíteto de Yokatai, não comprovadamente o mesmo lugar. Sem portal funcional, coordenadas ou estado presente. Complemento da varredura 17: diálogo de campanha de 01/08/2023 em Anotações aleatórias descreve o grande Jardim dos Cristais como deserto prateado/perolado, céu estrelado, montanhas e pilares de vidro que refletem realidades, luz de um ponto radiante com auroras, Anima e entidade gigante translúcida com Rukhs. Voh’Mun guia Lawny através de lâmina de vidro; Khorok é distinto do cão. Tempo percebido não equivale ao corporal. Forte correspondência documental Jardim de Vidro/Jardim dos Cristais, sem homologar alias, plano formal ou identidade de Yokatai.",
       "sources": [
         "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
         "https://app.notion.com/p/3c601e1f63da4f2b838e91eb038b0d37",
-        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede"
+        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede",
+        "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43",
+        "https://app.notion.com/p/431da6a3ee2b81669296fead4dad880d"
       ],
       "notionPage": "https://app.notion.com/p/431da6a3ee2b8185bcf8cf55fbe3ef02"
     },
@@ -357,12 +359,33 @@
       "position": null,
       "geometry": null,
       "currentOccupation": null,
-      "notes": "Zulubuiya procura biblioteca e dono da espada gigante da montanha após roubo de livro do céu do deserto e pequeninos Porãme; nota atribui ao homem da biblioteca captura de personagens e constelações na parede e diminuição de pessoas. Registro legado; não equiparar a Biblioteca do sonhar, dos Meister ou de As'Mohan. Sem sede, mecanismo, proprietário, plano ou estado atual.",
+      "notes": "Zulubuiya procura biblioteca e dono da espada gigante da montanha após roubo de livro do céu do deserto e pequeninos Porãme; nota atribui ao homem da biblioteca captura de personagens e constelações na parede e diminuição de pessoas. Registro legado; não equiparar a Biblioteca do sonhar, dos Meister ou de As'Mohan. Sem sede, mecanismo, proprietário, plano ou estado atual. Varredura 17: Zulubuiya, Boa e Porãme receberam fichas independentes no Bestiário. Biblioteca Universal documentada no Recap de 11/10/2022, sem identidade comprovada.",
       "sources": [
         "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
-        "https://app.notion.com/p/8bd7c854d72445628806a88dee4e5488"
+        "https://app.notion.com/p/8bd7c854d72445628806a88dee4e5488",
+        "https://app.notion.com/p/431da6a3ee2b810e8b0ed6ceac093fa7",
+        "https://app.notion.com/p/431da6a3ee2b8129ae50c98a63072cab"
       ],
       "notionPage": "https://app.notion.com/p/431da6a3ee2b81c688fae64a48248c6a"
+    },
+    {
+      "id": "atlas-biblioteca-universal",
+      "name": "Biblioteca Universal",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Campanha 2022 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Em cidade não identificada no trecho do Recap de 11/10/2022; localização atual indeterminada.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Recap, parágrafos 1039–1049, registra Uzu encontrando Meister e decidindo ir ao caminho da luz na Biblioteca Universal; Agin esteve na biblioteca com Meister. Castelo, hospital e prefeitura são citados, cidade não nomeada no trecho. Não equiparar à Biblioteca dos Meister, Biblioteca Movente, Biblioteca do sonhar, Biblioteca de As'Mohan ou Catedral Universal. Sem localização, estado contemporâneo ou administração comprovados.",
+      "sources": [
+        "https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit",
+        "https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8135aa86ed23dd3224e5"
     }
   ]
 }
