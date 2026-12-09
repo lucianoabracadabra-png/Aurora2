@@ -4790,6 +4790,739 @@
       },
       "mapCategory": null,
       "atlasType": "Mar"
+    },
+    {
+      "id": "mereen-syndria-kaze-no-kami",
+      "name": "Dojo Kaze no Kami",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b8124893bd738e7e6aa79"
+        ],
+        "notes": "Dojo de treino marcial. Yu Kanda, Lâmina relâmpago, é associado ao grupo e ao dojo; especialidade registrada em espadadas rápidas. Não confundir a organização com a estrutura física. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b8124893bd738e7e6aa79"
+      ]
+    },
+    {
+      "id": "mereen-syndria-beregue-edetes",
+      "name": "Artesanatos Beregue Edetes",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81fe8508edc7428e4fdd"
+        ],
+        "notes": "Estabelecimento de artesanato, ligado ao pintor Felipe Fernandes. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81fe8508edc7428e4fdd"
+      ]
+    },
+    {
+      "id": "mereen-syndria-tic-tac",
+      "name": "Bugigangas Tic Tac",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        ],
+        "notes": "Estabelecimento de bugigangas, vinculado a Mashid Van Dyke, descrito na lista como mecanóide humano. Não confundir a loja de Syndria com a instituição de bricabraques de Mashid em Onteori. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": []
+    },
+    {
+      "id": "mereen-syndria-del-rey",
+      "name": "Esotéricos Del Rey",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81a8a3a1fe408a35cd4e",
+          "https://app.notion.com/p/425da6a3ee2b811592f9f8681ae9456e"
+        ],
+        "notes": "Estabelecimento esotérico. Alana Astley está vinculada à loja, sem função especificada; Darlenne, Amiga dos espíritos, consta no mesmo local e é amiga de Yaranaika. Não inferir sociedade comercial ou propriedade. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81a8a3a1fe408a35cd4e",
+        "https://app.notion.com/p/425da6a3ee2b811592f9f8681ae9456e"
+      ]
+    },
+    {
+      "id": "mereen-syndria-armadura-pesada",
+      "name": "Forja Armadura Pesada",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        ],
+        "notes": "Forja associada ao ferreiro Abel. O nome não determina a oferta exclusiva de armaduras nem qualidade de fabricação. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": []
+    },
+    {
+      "id": "mereen-syndria-espeto-de-pau",
+      "name": "Forja Espeto de Pau",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81bc915ae66fbed1141e"
+        ],
+        "notes": "Forja associada ao ferreiro Joaquim Nabuco. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81bc915ae66fbed1141e"
+      ]
+    },
+    {
+      "id": "mereen-syndria-olho-de-vidro",
+      "name": "Joalheria Olho de Vidro",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81fd9b09f53f9a4a6cf4"
+        ],
+        "notes": "Joalheria associada ao mercador Manoel Macedo; não necessariamente proprietário. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81fd9b09f53f9a4a6cf4"
+      ]
+    },
+    {
+      "id": "mereen-syndria-pe-chato",
+      "name": "Taverna Pé Chato",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81ff8599f02ec97aaf72"
+        ],
+        "notes": "Taverna associada a Francisco Cortez, registrado como taverneiro, pintor e músico. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81ff8599f02ec97aaf72"
+      ]
+    },
+    {
+      "id": "mereen-syndria-basilica",
+      "name": "Basílica de Syndria",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-syndria",
+      "position": null,
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81f7818fdaa35ffb7129"
+        ],
+        "notes": "Estrutura citada como local de Jon Fournier, Meister do Grande Círculo especializado em antropologia. A lista também possui outros sacerdotes vinculados a uma basílica sem cidade especificada; não presumir que pertençam a esta. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81f7818fdaa35ffb7129"
+      ]
+    },
+    {
+      "id": "mereen-lasos-catedral",
+      "name": "Catedral de Lasos",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-lasos",
+      "position": null,
+      "relativeLocation": "Em Lasos, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+        ],
+        "notes": "Estrutura religiosa associada aos sacerdotes Serafim, Alfredo e Manoel, da Divina Santidade. Não confundir com Catedral Universal de Delphi, nem identificar Alfredo com o comandante de Onteori. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": []
+    },
+    {
+      "id": "mereen-lasos-calcao-furado",
+      "name": "Taverna Calção Furado",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-lasos",
+      "position": null,
+      "relativeLocation": "Em Lasos, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81ff9b3aefa0c0aa0406"
+        ],
+        "notes": "Taverna associada ao taverneiro James Furnum. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81ff9b3aefa0c0aa0406"
+      ]
+    },
+    {
+      "id": "mereen-kana-mae-da-pinha",
+      "name": "Esotéricos Mãe da Pinha",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "kana",
+      "position": null,
+      "relativeLocation": "Em Kana, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81bd8ba0f95eaa4960ce"
+        ],
+        "notes": "Estabelecimento esotérico associado ao mercador Bené Figueira, em Kanta (atual Kana). Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81bd8ba0f95eaa4960ce"
+      ]
+    },
+    {
+      "id": "mereen-kana-manopla-endurecida",
+      "name": "Forja Manopla Endurecida",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "kana",
+      "position": null,
+      "relativeLocation": "Em Kana, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81a0bb51fb17994dd52d"
+        ],
+        "notes": "Forja associada a Higor Fiorde, ferreiro, em Kanta (atual Kana). Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81a0bb51fb17994dd52d"
+      ]
+    },
+    {
+      "id": "mereen-kana-ensopado-bob",
+      "name": "Taverna Ensopado do Bob",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "kana",
+      "position": null,
+      "relativeLocation": "Em Kana, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81978903dd425ea3d053",
+          "https://app.notion.com/p/425da6a3ee2b8118821ce50ca268fc95"
+        ],
+        "notes": "Taverna associada a Bob e Linda Belcher e aos nomes Tina, Gene e Luise na mesma linha familiar, em Kanta (atual Kana). A referência visual externa não constitui biografia diegética. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81978903dd425ea3d053",
+        "https://app.notion.com/p/425da6a3ee2b8118821ce50ca268fc95"
+      ]
+    },
+    {
+      "id": "mereen-parsir-papo-furado",
+      "name": "Taverna Papo Furado",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "territoryId": "mereen-parsir",
+      "position": null,
+      "relativeLocation": "Em Parsir, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81e5a2a3c025c74ae310"
+        ],
+        "notes": "Taverna associada a Egbard Senno. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81e5a2a3c025c74ae310"
+      ]
+    },
+    {
+      "id": "mereen-porti-mesa-redonda",
+      "name": "Taverna Mesa Redonda",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-porti",
+      "position": null,
+      "relativeLocation": "Em Portel, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d"
+        ],
+        "notes": "Taverna associada a Fabian Maradur, em Porti (atual Portel); Joaquina consta na observação, sem papel especificado. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d"
+      ]
+    },
+    {
+      "id": "mereen-semona-botina-furada",
+      "name": "Taverna Botina Furada",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "territoryId": "mereen-semona",
+      "position": null,
+      "relativeLocation": "Em Semona, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b816aab3ee08cf4769357"
+        ],
+        "notes": "Taverna associada a Rafael Nensa. Semona está abandonada no cadastro atual, portanto não se presume funcionamento do estabelecimento. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b816aab3ee08cf4769357"
+      ]
+    },
+    {
+      "id": "mereen-vermon-peixe-escamoso",
+      "name": "Taverna Peixe Escamoso",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "territoryId": "mereen-vermon",
+      "position": null,
+      "relativeLocation": "Em Vermon, conforme Lista de Personagens histórica.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+          "https://app.notion.com/p/425da6a3ee2b81b4b6c7cbb78843b30e"
+        ],
+        "notes": "Taverna associada a Siri Gueijo. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura",
+      "documentedCharacterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81b4b6c7cbb78843b30e"
+      ]
     }
   ],
   "sources": {
