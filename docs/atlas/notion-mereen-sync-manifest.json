@@ -7,8 +7,8 @@
   },
   "registry": {
     "path": "src/data/mereenCanonicalRegister.v1.json",
-    "blobSha": "5cd91b9090f593f6a578ff00592a7881e356fc33",
-    "revision": "18b1d804e7dd844c1ce2258938ba4154a261a19a",
+    "blobSha": "93cef6bea8325ca2d17a48534fcf3caa3055adfb",
+    "revision": "577fadd0e798f8803ae8e1c0cb410fb5587a7206",
     "branch": "atlas-consolidation-cycle-07"
   },
   "audit": {
@@ -48,7 +48,8 @@
       "newMereen": 15,
       "scope": "Mereen only; global and Spiritus entries documented separately",
       "date": "2026-12-09",
-      "coordinateChanges": 0
+      "coordinateChanges": 0,
+      "addendaWritten": 12
     }
   },
   "pageByAtlasId": {
