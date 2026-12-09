@@ -324,6 +324,45 @@
         "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0"
       ],
       "notionPage": "https://app.notion.com/p/431da6a3ee2b8166b225d7c479089b2a"
+    },
+    {
+      "id": "atlas-jardim-vidro",
+      "name": "Jardim de Vidro",
+      "atlasType": "Ponto de interesse",
+      "plane": null,
+      "scope": "Jornada legada — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Referência de campanha de 27/06; plano, território e posição indeterminados.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "ANOTAÇÕES registra pedras que refletem outras pedras e fala da Profeta Paciente/Constância sobre entrada, baralho como chaves e caminhos dos espíritos. O Sentien legado cão/garota conduz espíritos perdidos; nome Doskon & Tsumi reservado à dupla orangotango/preguiça. Jardim dos Cristais é epíteto de Yokatai, não comprovadamente o mesmo lugar. Sem portal funcional, coordenadas ou estado presente.",
+      "sources": [
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/3c601e1f63da4f2b838e91eb038b0d37",
+        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8185bcf8cf55fbe3ef02"
+    },
+    {
+      "id": "atlas-biblioteca-movente",
+      "name": "Biblioteca Movente",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Jornada legada — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Referência de campanha nas notas de 18/07; mobilidade sugerida pelo nome, mecanismo e localização desconhecidos.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Zulubuiya procura biblioteca e dono da espada gigante da montanha após roubo de livro do céu do deserto e pequeninos Porãme; nota atribui ao homem da biblioteca captura de personagens e constelações na parede e diminuição de pessoas. Registro legado; não equiparar a Biblioteca do sonhar, dos Meister ou de As'Mohan. Sem sede, mecanismo, proprietário, plano ou estado atual.",
+      "sources": [
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/8bd7c854d72445628806a88dee4e5488"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c688fae64a48248c6a"
     }
   ]
 }
