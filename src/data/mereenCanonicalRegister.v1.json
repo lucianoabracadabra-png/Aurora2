@@ -12,7 +12,8 @@
     "coordinates": "Coordenadas nativas do mapa regional existente; não latitude/longitude. Preserva 43 âncoras da base aprovada; sete posições antigas ainda não publicadas como coordenadas definitivas.",
     "history": "Códigos da planilha histórica não equivalem a tiers contemporâneos de 1–7. Renomeações editoriais não são eventos históricos.",
     "scopeLimits": "Cadastro de referência derivado, ainda não conectado à interface. Limites regionais geográficos não definem soberania; escala global/regional ainda sem transformação espacial homologada.",
-    "economy": "Os cinco eixos regionais e urbanos, os tiers populacionais e de infraestrutura e funções dos 17 centros adotam em 09/12/2026 os valores já desenvolvidos no ciclo 06 como definição editorial corrente deste cadastro na branch. Não são contagens censitárias, nem foram individualmente homologados em conversas anteriores. Níveis históricos por serviço permanecem históricos. Nenhuma pressão de preço ou disponibilidade é inferida dos cinco eixos."
+    "economy": "Os cinco eixos regionais e urbanos, os tiers populacionais e de infraestrutura e funções dos 17 centros adotam em 09/12/2026 os valores já desenvolvidos no ciclo 06 como definição editorial corrente deste cadastro na branch. Não são contagens censitárias, nem foram individualmente homologados em conversas anteriores. Níveis históricos por serviço permanecem históricos. Nenhuma pressão de preço ou disponibilidade é inferida dos cinco eixos.",
+    "notionCatalog": "Todas as entradas geográficas são fichas de primeiro nível na Atlas DB; Território é relação geográfica independente, não subitem. atlasType é classificação editorial específica (tipo de entidade), kind mantém compatibilidade anterior. Ocupação não se confunde com tipo, excepto ruína de sítio cuja natureza original é indeterminada."
   },
   "map": {
     "id": "mereen_arikaue",
@@ -57,7 +58,8 @@
         "serviceCapacity": null,
         "defaultPricePressure": null,
         "pricePressureByCategory": null
-      }
+      },
+      "atlasType": "Região"
     },
     {
       "id": "mereen-region-montanha-vermelha",
@@ -94,7 +96,8 @@
         "serviceCapacity": null,
         "defaultPricePressure": null,
         "pricePressureByCategory": null
-      }
+      },
+      "atlasType": "Região"
     },
     {
       "id": "mereen-region-delphi",
@@ -132,7 +135,8 @@
         "serviceCapacity": null,
         "defaultPricePressure": null,
         "pricePressureByCategory": null
-      }
+      },
+      "atlasType": "Região"
     },
     {
       "id": "mereen-region-evora",
@@ -171,7 +175,8 @@
         "serviceCapacity": null,
         "defaultPricePressure": null,
         "pricePressureByCategory": null
-      }
+      },
+      "atlasType": "Região"
     },
     {
       "id": "mereen-region-moth",
@@ -210,7 +215,8 @@
         "serviceCapacity": null,
         "defaultPricePressure": null,
         "pricePressureByCategory": null
-      }
+      },
+      "atlasType": "Região"
     },
     {
       "id": "mereen-region-papatuk",
@@ -240,7 +246,8 @@
         "serviceCapacity": null,
         "defaultPricePressure": null,
         "pricePressureByCategory": null
-      }
+      },
+      "atlasType": "Região"
     },
     {
       "id": "mereen-region-tres-marias",
@@ -273,7 +280,8 @@
         "serviceCapacity": null,
         "defaultPricePressure": null,
         "pricePressureByCategory": null
-      }
+      },
+      "atlasType": "Região"
     }
   ],
   "places": [
@@ -338,7 +346,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-as-mohan",
@@ -413,7 +422,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-baogum",
@@ -476,7 +486,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-azimar",
@@ -539,7 +550,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-bilierge",
@@ -608,7 +620,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-grestin",
@@ -677,7 +690,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-onteori",
@@ -752,7 +766,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "reocupada"
+      "mapCategory": "reocupada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-ziore",
@@ -815,7 +830,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-tokau",
@@ -878,7 +894,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-eudora",
@@ -941,7 +958,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-marrakati",
@@ -1004,7 +1022,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-lamorra",
@@ -1067,7 +1086,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-porti",
@@ -1149,7 +1169,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-aramoor",
@@ -1212,7 +1233,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-bristol",
@@ -1287,7 +1309,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-haran",
@@ -1361,7 +1384,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "reocupada"
+      "mapCategory": "reocupada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-delphi",
@@ -1436,7 +1460,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "reocupada"
+      "mapCategory": "reocupada",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-tuscam",
@@ -1499,7 +1524,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-iakare",
@@ -1558,7 +1584,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": null
+      "mapCategory": null,
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-elami",
@@ -1621,7 +1648,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-torin",
@@ -1696,7 +1724,8 @@
         },
         "politicalAffiliation": "Confederação das Três Estrelas"
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-basin",
@@ -1771,7 +1800,8 @@
         },
         "politicalAffiliation": "Confederação das Três Estrelas"
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-borsat",
@@ -1834,7 +1864,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-panshaw",
@@ -1903,7 +1934,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-kotor",
@@ -1966,7 +1998,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-taipo",
@@ -2029,7 +2062,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-semona",
@@ -2092,7 +2126,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "abandonada"
+      "mapCategory": "abandonada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-vermon",
@@ -2168,7 +2203,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-syndria",
@@ -2244,7 +2280,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-kirin",
@@ -2318,7 +2355,8 @@
         },
         "politicalAffiliation": "Confederação das Três Estrelas"
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-elasim",
@@ -2392,7 +2430,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "reocupada"
+      "mapCategory": "reocupada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-parsir",
@@ -2466,7 +2505,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "reocupada"
+      "mapCategory": "reocupada",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-naseth",
@@ -2541,7 +2581,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "kana",
@@ -2624,7 +2665,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-lasos",
@@ -2699,7 +2741,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "reocupada"
+      "mapCategory": "reocupada",
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-papatuk",
@@ -2774,7 +2817,8 @@
         },
         "politicalAffiliation": null
       },
-      "mapCategory": "ativa"
+      "mapCategory": "ativa",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-pa-cima",
@@ -2844,7 +2888,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Posto"
     },
     {
       "id": "mereen-pa-baixo",
@@ -2914,7 +2959,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "ruina"
+      "mapCategory": "ruina",
+      "atlasType": "Posto"
     },
     {
       "id": "mereen-khal-doren",
@@ -2946,7 +2992,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": null
+      "mapCategory": null,
+      "atlasType": "Cidade"
     },
     {
       "id": "mereen-marfel",
@@ -2978,7 +3025,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": null
+      "mapCategory": null,
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-moth",
@@ -3018,7 +3066,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "referencia"
+      "mapCategory": "referencia",
+      "atlasType": "Vulcão"
     },
     {
       "id": "mereen-floresta-de-pedra",
@@ -3050,7 +3099,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": null
+      "mapCategory": null,
+      "atlasType": "Formação"
     },
     {
       "id": "mereen-grande-rachadura",
@@ -3082,7 +3132,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": null
+      "mapCategory": null,
+      "atlasType": "Rachadura"
     },
     {
       "id": "mereen-montanha-kanta",
@@ -3114,7 +3165,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": null
+      "mapCategory": null,
+      "atlasType": "Montanha"
     },
     {
       "id": "mereen-cidade-das-tribos",
@@ -3160,7 +3212,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "referencia"
+      "mapCategory": "referencia",
+      "atlasType": "Localidade"
     },
     {
       "id": "mereen-travessa",
@@ -3200,7 +3253,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "referencia"
+      "mapCategory": "referencia",
+      "atlasType": "Ponto de interesse"
     },
     {
       "id": "mereen-casa-velha-druida",
@@ -3246,7 +3300,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "referencia"
+      "mapCategory": "referencia",
+      "atlasType": "Estrutura"
     },
     {
       "id": "mereen-evora",
@@ -3286,7 +3341,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "referencia"
+      "mapCategory": "referencia",
+      "atlasType": "Floresta"
     },
     {
       "id": "mereen-comonare",
@@ -3326,7 +3382,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": "referencia"
+      "mapCategory": "referencia",
+      "atlasType": "Floresta"
     },
     {
       "id": "mereen-jardins-aran",
@@ -3358,7 +3415,8 @@
         "economy": null,
         "politicalAffiliation": null
       },
-      "mapCategory": null
+      "mapCategory": null,
+      "atlasType": "Ruína"
     }
   ],
   "sources": {
