@@ -519,3 +519,55 @@ Próximo lote: 15 cartas restantes; buscar fontes independentes sobre Mirha e ci
 - [Reino do anima primordial](https://app.notion.com/p/2a5483154e4149ce9a2690b2980da692)
 
 Próximo lote: aprofundar Bestiário restante, povos espirituais, ANOTAÇÕES de campanha por episódios, fontes do Drive e biblioteca direcionadas a cartografia, continuar revisão de organizações religiosas e artefatos. O inventário de cartas ativas está completo, não o conhecimento de Ehim Erim. Não repetir cartas sem evidência nova. DETALHES #P não retornou conteúdo acessível; uma consulta complementar em lote falhou por identificador inválido, sem efeito. Preservar fontes originais; sem geometria, regras, propriedades novas, produção ou main. Operação contínua.
+
+
+# Magnum Opus — Varredura 15 (manual)
+
+09/12/2026. Bestiário DB paginado: 142 registros ativos. Lote de 16 fichas abertas individualmente (8+8), além de fontes de campanha, cosmologia e controle em lotes separados. Atlas Galeria paginada: 154 ativos antes das novas fichas; nenhum nome/alias correspondente a Dor Kazan/Dur Antara ou Trono de Gelo. Busca dirigida em três documentos do Drive; não inspeção integral das fontes ou imagens. Verificação de checkpoint antes das escritas; nenhuma divergência de versão detectada.
+
+## Entregas verificadas
+
+- [As existências](https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede) e [Inventário do Bestiário](https://app.notion.com/p/425da6a3ee2b818380f5c6b4fc937c74): quadro de Koanã (espírito de Dahl, distinção Volokum), Volokum (passagem/proteção vs tentativa de trazer gigantes), Sakratanas/Sapuranas (versões divergentes), Fantani/Ayê-Taras/Zimerins (perda de forma), Nagari/Yokatai/Etmeni (patronos/portadores legados). Não inferir moral, classe, espécie, função vigente ou tier. Saoim Fantaanu não identificado com Fantani; Yukari sábios Iakaré no relato. Tamir legado distinto de Protas vigente; Yokatai não encaixado automaticamente nas seis existências/cinco realidades.
+- Novos registros [Dor Kazan](https://app.notion.com/p/431da6a3ee2b81a4ab9be1a797883564) (atlas-dor-kazan) e [Dur Antara](https://app.notion.com/p/431da6a3ee2b8166b225d7c479089b2a) (atlas-dur-antara), Estrutura, referências cosmológicas conjuntas a Metaxo/Apeiron. Não atribuir pareamento individual, plano, coordenadas, estado atual. Guarda de Dur Antara exército mascarado que acompanha espíritos, anotação legada; não criar organização independente sem exame complementar. Boa relata fechamento em Roaserê/Roapirá, filtro indeterminado. Sincronização extensões commit c2141efcbc81d2bc91311fa5a1d7e058068ad0b6; 16 entradas (14+2), duas páginas relidas.
+- [Vermon](https://app.notion.com/p/431da6a3ee2b814d85b7c6a50bb0b891) e [Nicolau Azimuth](https://app.notion.com/p/425da6a3ee2b8165848ed93cadecb391): Trono de Gelo de Vermon, Spix Caiman/Kuzdini Igki, vulcão, cometa do solstício e montanha de gelo (ANOTAÇÕES 18/07). Correspondência temática com rascunho Avatar, não identidade física, governo ou destruição comprovada. Sem novo ID territorial. Cadastro Mereen commit f3edb421aa1225b1000af9e8d1221a3de5a067f0.
+- Chwingas, Chikiwi, Etmenin e registro coletivo Mercadores receberam notas de conciliação; distinguir Etmeni de Etmenin, Chwinga de Chikiwi, guilda multiera da origem coletiva antiga. Não importar dons de outro sistema ou inferir era/espécie dos mercadores. Oito páginas existentes atualizadas e relidas.
+
+## Cobertura individual — 16 fichas Bestiário
+
+- [Chwingas](https://app.notion.com/p/425da6a3ee2b814484cdef55237510a7) — entrada nominal, Regalias e distinção Chikiwi.
+- [Rukh errante](https://app.notion.com/p/425da6a3ee2b8188a1b0d241af8fcb6c) — remissões ao S.A.M./Gênesi, sem nova localização.
+- [Dragões](https://app.notion.com/p/425da6a3ee2b81bf9b43fd2e46974f7d) — S.A.M., físico/espiritual, sem nova distribuição.
+- [Nicolau Azimuth](https://app.notion.com/p/425da6a3ee2b8165848ed93cadecb391) — Trono de Gelo, rascunho Avatar.
+- [Chikiwi](https://app.notion.com/p/71c92fe2c6204624b9f3348fab462bd8) — Vermon, texto de referência alterna chwinga.
+- [Boirá](https://app.notion.com/p/bd4fa5775e7c41adbc9ee4643641a980) — Koukei, Sábio do buraco, imagem; não Borai.
+- [Etmenin](https://app.notion.com/p/c5dff2277328440c8a19e3a05af4a822) — grafia interrogada, não Etmeni automaticamente.
+- [Mimi Gurumim](https://app.notion.com/p/391383e9f38f4c6e99226e0ad98551b6) — Amigurumi descrição equivalente, grafia aberta.
+- [Kaanhagá](https://app.notion.com/p/39dcd014b31d40fdb82c495e4877350e) — propriedades e imagem.
+- [Ammazrah](https://app.notion.com/p/64fc7dc5bc294aa5bbd9ff5e6aee5301) — propriedades e imagem.
+- [Shamash Rishon](https://app.notion.com/p/b8faa16228f4472daced23e2bc342585) — propriedades e imagem.
+- [Paanitu](https://app.notion.com/p/27c2d58ed8084b42ac811110bfffbd3f) — propriedades e imagens.
+- [Planeor](https://app.notion.com/p/2315cf30b28c4253a404f30a906ac8ff) — propriedades e imagem.
+- [Ataraxes](https://app.notion.com/p/2c4ceb0b6a694dfcae415912f44ca243) — propriedades e imagem.
+- [Espectros](https://app.notion.com/p/b5031a3175de4397ae4686378f410c8d) — propriedades e imagem; não Espectro do Vazio.
+- [Os Mercadores de Xan’Dorae (Distrinchar)](https://app.notion.com/p/1565b58183724f18af35af9939832b6b) — origem coletiva antiga, imagens; guilda multiera vigente.
+
+## Fontes complementares (leituras dirigidas)
+
+- [ANOTAÇÕES](https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a)
+- [As existências](https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede)
+- [Coisas que aconteceram](https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a)
+- [As lendas de criação](https://app.notion.com/p/243da6a3ee2b80988587db68a7d046b5)
+- [Serviço de Atendimento Mágico - Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)
+- [Viktor (resultado irrelevante, conceito AI2)](https://app.notion.com/p/425da6a3ee2b81c58bffd53bf0d82726)
+- [BUILD MATERIAL](https://app.notion.com/p/212da6a3ee2b808f8b65ee8214692460)
+- [Atlas](https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6)
+- [Mercadores de Xan’Dorai](https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0)
+- [Os grandes mercadores de Xan’Dorai](https://app.notion.com/p/60e0a3c1e8064ad7a0f2f70b86d29af6)
+- [Criaturas](https://app.notion.com/p/7da8ac677b8542bf9950ad2751a9451f)
+- [Cosmogene](https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0)
+- [Vermon](https://app.notion.com/p/431da6a3ee2b814d85b7c6a50bb0b891)
+- [Magnum Opus - Recap](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit): 1338 parágrafos retornados, busca dirigida, parágrafo 694, índices 71276–71478, 22/08/2022, menção Volokum e sala dos xamãs; não estabelecer localização.
+- [Magnum Opus - S.A.M.](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit): 679 parágrafos retornados, busca dirigida, nenhuma nova evidência útil para termos centrais.
+- [Cosmologia, Cosmogenia e Arquitetura Sistêmica](https://docs.google.com/document/d/1RvM2u5VpSvfeoV1DdHXGxtI_0h6truz_1fG2aVFFd5g/edit): 102 parágrafos retornados, busca dirigida sem correspondência útil aos termos pesquisados. Drive preservado.
+
+Próximo lote: explorar Guarda de Dur Antara, organizações religiosas e suas origens; fontes independentes de Jardim de Vidro/Cristais, Biblioteca Movente, Zulubuiya, Spix Caiman e Trono de Gelo; continuar Bestiário ainda não aberto (índice de cobertura baseado em links do checkpoint é conservador, não prova de leitura de corpos para todos os links). Não houve busca nova na biblioteca nem inspeção visual de anexos. Não alterar geometria, regras, propriedades, produção ou main. Operação contínua.
