@@ -466,3 +466,56 @@ Próximo lote: 43 fichas restantes de Ehim Erim (priorizar J/Q/K, Flechas, 10 e 
 - [BUILD MATERIAL](https://app.notion.com/p/212da6a3ee2b808f8b65ee8214692460)
 
 Próximo lote: 15 cartas restantes; buscar fontes independentes sobre Mirha e cidade flutuante, Marcas da Lua, Açoitadores Ofuscados, documentos de campanha, catálogo e arquivo linguístico. Não repetir fichas sem evidência nova. Biblioteca e anexos não examinados nesta rodada, nenhuma geometria, regra, propriedade nova, produção ou main alterada. Operação contínua.
+
+
+# Magnum Opus — Varredura 14 (manual)
+
+09/12/2026. 15 cartas restantes abertas (4+8+3), cobertura acumulada 68/68 registros ativos, divergência 72 da tradição permanece. Consulta rows inicialmente limitada pelo Notion; recuperação por view, busca e consulta posterior bem-sucedida após trabalho independente. Nenhum corpo textual adicional retornou nas 15. Consulta galeria Atlas 152 registros ativos antes das novas fichas, sem correspondência Borai/Borar/Ditenir; cartografia com ID 142. Busca biblioteca/conversa por quatro consultas retornou catálogos comuns e documento alheio, sem evidência útil no primeiro lote; não afirmar varredura integral da biblioteca. Nenhuma nova inspeção Drive ou anexos.
+
+## Entregas verificadas
+
+- EHIM ERIM: quadro das 15 cartas, 10 pilares superiores (estrela/lua/sol/cometa), 3 fontes inferiores (mar Anima, olho Patrono/Avatar, rio Espírito, montanha Corpo), 1 elementos; naipes inconsistentes entre ranks, não normalizar. 5 Senhor do Castelo e Três Irmãs, 4 Banqueta de Pedra: símbolos e proposta de leitura, não identidades, poderes ou regra homologada. Inventário ativo completo; não criar as quatro cartas da tradição.
+- Marcas da Lua: sete broches, pingente lua nova e lágrimas de constelações; Enian e Babsin e Yaci com vínculos documentais. Não identificar Yacy/Yaci/Lunasa, Uiara/Uyara, moedas lunares ou Choro das 1000 Gotas com artefatos sem prova. Rascunhos antigos divergem (Yacy = Ego vs Uyara = Ego); Cosmogene de 01/12 prevalece, identidade lunar aberta. Açoitadores Ofuscados, ofuscados, Arautos do Sol e Açoitadores de celestiais não são sinônimos demonstrados. Armazém e Inventário do Bestiário anotados. Sapuranas protetores de Yacy versus Volokum descritos em oposição aos Sakratanas e alvo de barreira planejada; não homologar taxonomia ou moral.
+- Novos verbetes [Borai](https://app.notion.com/p/431da6a3ee2b8136addefaf005b47110) (atlas-borai, Localidade) e [Mares de Ditenir](https://app.notion.com/p/431da6a3ee2b817ebfdefba5591e7d73) (atlas-mares-ditenir, Mar). Referências históricas/narrativas, sem plano, território, ocupação ou coordenadas. Borar variante não confirmada; Fagulha de anima vinculada aos mares sem atribuir plano Genki ao lugar. Sincronização commit f83200c31cd1789fad319a41057a0cb5bee32a29, 14 extensões (12+2). [Templo de Mirha](https://app.notion.com/p/431da6a3ee2b810cba3bedf155c260ba) recebeu nota de notícia de 31/07/2023 sobre cidade carregada pelos espíritos, abençoada pela patrona da luz do sol da justiça, sem nome de Mirha: possível correspondência, não confirmação da destruição do templo/ilha. Extensões Git commit f899b35dffe5cab98170268a258bfdb0db5614ac, releitura confirmada. Nove páginas existentes atualizadas e relidas, duas novas páginas verificadas. Cadastro Mereen inalterado.
+
+## Cobertura individual — 15 cartas
+
+- [10♠ A estrela](https://app.notion.com/p/ef44b8b8a752410d81469369081837d2)
+- [10♣ A lua](https://app.notion.com/p/98caee237f4945cea91a0bbf310cf713)
+- [10♥ O sol](https://app.notion.com/p/b7a3bdde257a4e2f8e3f0ddb8ad8e9fd)
+- [10♦ O cometa](https://app.notion.com/p/c1b4473d883949f7b25cb328c69dc250)
+- [5♠ O senhor do castelo](https://app.notion.com/p/eaef131b956340d69f2cdad5982fdf8e)
+- [5♣ As três irmãs](https://app.notion.com/p/35dd263d7be6417a86c215746a1a266b)
+- [4♥ A banqueta de pedra](https://app.notion.com/p/1fd21e9dd5d441a48133636e4db14457)
+- [3♠ O mar](https://app.notion.com/p/8d180a55fd8544cea35c2f14d078cd2b)
+- [3♣ O olho](https://app.notion.com/p/f89a5074c46f48dfb91eab38e52a0d0c)
+- [3♥ O rio](https://app.notion.com/p/d372080be4964e16994d5dccf8efda7c)
+- [3♦ A montanha](https://app.notion.com/p/99a180ce3d504ccf9f8339be41c61bfe)
+- [1♠ Água](https://app.notion.com/p/25863a0afae449c7bfde13c6409a97ae)
+- [1♣ Fogo](https://app.notion.com/p/5057d3bc94e94f7e8721d42c0dd8566d)
+- [1♥ Ar](https://app.notion.com/p/49b0f43c34d647d8bc97a35d2bcb140a)
+- [1♦ Terra](https://app.notion.com/p/5e48fb4da47f4a8a9a80e17f63827569)
+
+## Fontes complementares (leituras dirigidas de conteúdo)
+
+- [Marcas da Lua](https://app.notion.com/p/a70f07bd95fd4b398c4aa7b2ba4555d6)
+- [Açoitadores Ofuscados](https://app.notion.com/p/05145cc8ca83422bbd592bdafbd1781b)
+- [Enian](https://app.notion.com/p/425da6a3ee2b81b4a009ed36bbcf5796)
+- [CAMPANHA CONCERTAR](https://app.notion.com/p/571ecc29d80647bcbb9dca493081b5be)
+- [Bestiário antigo](https://app.notion.com/p/f49bd0fcd3164e23a5796d81be466e33)
+- [ANOTAÇÕES](https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a)
+- [Ideias OLD](https://app.notion.com/p/c3953c0f50954e61befb69742ac704be)
+- [Ideias](https://app.notion.com/p/3c83281f9ebd4570a6f16255930f0583)
+- [Babsin e Yaci](https://app.notion.com/p/8b2e9332239841c7b5921e50a7f608c1)
+- [Linha do tempo GPT](https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05)
+- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)
+- [F#PLOT](https://app.notion.com/p/3d5cacde3e3b4c16bcaf21c3beb37832)
+- [Coisas que aconteceram](https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a)
+- [Nomes](https://app.notion.com/p/15522fb1d4a2484fb85796f0c6a3b627)
+- [Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)
+- [Cosmogene](https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0)
+- [Cronologia](https://app.notion.com/p/c85507d6b87944be8850c9a92ffea3d8)
+- [Fagulha de anima](https://app.notion.com/p/0292feb9c449408d9f028b25279d3727)
+- [Reino do anima primordial](https://app.notion.com/p/2a5483154e4149ce9a2690b2980da692)
+
+Próximo lote: aprofundar Bestiário restante, povos espirituais, ANOTAÇÕES de campanha por episódios, fontes do Drive e biblioteca direcionadas a cartografia, continuar revisão de organizações religiosas e artefatos. O inventário de cartas ativas está completo, não o conhecimento de Ehim Erim. Não repetir cartas sem evidência nova. DETALHES #P não retornou conteúdo acessível; uma consulta complementar em lote falhou por identificador inválido, sem efeito. Preservar fontes originais; sem geometria, regras, propriedades novas, produção ou main. Operação contínua.
