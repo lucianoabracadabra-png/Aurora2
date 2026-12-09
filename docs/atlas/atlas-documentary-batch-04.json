@@ -1,7 +1,7 @@
 {
   "version": 1,
   "date": "2026-12-09",
-  "status": "prepared",
+  "status": "notion-created",
   "scope": "Mereen, Ma’isha e Nagaram; fichas documentais, não geometria",
   "entries": [
     {
@@ -17,7 +17,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstábulo de ovelhas; patronos Sr. Orcino e Miranda. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstábulo de ovelhas; patronos Sr. Orcino e Miranda. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8195ae68fa6df6ac5ac7"
     },
     {
       "id": "mereen-delphi-ferradura-prata",
@@ -32,7 +33,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstábulo de cavalos; patrono Sir Herrington. Não é o Burgo da Ferradura de Comonare. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstábulo de cavalos; patrono Sir Herrington. Não é o Burgo da Ferradura de Comonare. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81f79b54fbf41a4b91e3"
     },
     {
       "id": "mereen-delphi-mustang",
@@ -47,7 +49,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstábulo de cavalos de corrida; patrono Philips. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstábulo de cavalos de corrida; patrono Philips. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b817eb6a5dfac3de55a89"
     },
     {
       "id": "mereen-delphi-sacrificio-ferro",
@@ -62,7 +65,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nFerraria especializada em armas. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nFerraria especializada em armas. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b813b8abbf4719ebcd293"
     },
     {
       "id": "mereen-delphi-horizonte-metal",
@@ -77,7 +81,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nFerraria de ferramentas, serralheria e trabalhos gerais. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nFerraria de ferramentas, serralheria e trabalhos gerais. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8148977eeec3b94593ef"
     },
     {
       "id": "mereen-delphi-tear-bronze",
@@ -92,7 +97,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nFerraria nominalmente registrada, sem especialidade especificada. Não confundir com a organização Tear da campanha recente. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nFerraria nominalmente registrada, sem especialidade especificada. Não confundir com a organização Tear da campanha recente. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81b380cdfa003c935614"
     },
     {
       "id": "mereen-delphi-joalheiro-tacas",
@@ -107,7 +113,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nBoticário dedicado a líquidos; patrono Frederic Baguett. Apesar do nome, a classificação original é boticário. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nBoticário dedicado a líquidos; patrono Frederic Baguett. Apesar do nome, a classificação original é boticário. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81eb8a0ae3c4abcb7a65"
     },
     {
       "id": "mereen-delphi-herbal-enrijecido",
@@ -122,7 +129,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nBoticário dedicado ao herbalismo; patrono Viktor Hanz, descrito como ex-paramilitar. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nBoticário dedicado ao herbalismo; patrono Viktor Hanz, descrito como ex-paramilitar. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8155a7afd38aa2c7c451"
     },
     {
       "id": "mereen-delphi-presente-terra",
@@ -137,7 +145,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nBoticário relacionado a cerâmica e outras práticas alquímicas; patrona Kalliope Hooda. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nBoticário relacionado a cerâmica e outras práticas alquímicas; patrona Kalliope Hooda. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81f58a16feb88bbe0638"
     },
     {
       "id": "mereen-delphi-albergue-urso",
@@ -152,7 +161,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstabelecimento registrado no ramo de artefatos e descrito como parcialmente uma hospedaria (INN). A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstabelecimento registrado no ramo de artefatos e descrito como parcialmente uma hospedaria (INN). A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b818f9de5cdade8f4f3f9"
     },
     {
       "id": "mereen-delphi-potes-livros-penas",
@@ -167,7 +177,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstabelecimento nominal registrado na categoria escriba. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstabelecimento nominal registrado na categoria escriba. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81d8b680d4256f9a62fa"
     },
     {
       "id": "mereen-delphi-livro-sujo",
@@ -182,7 +193,8 @@
       "sources": [
         "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstabelecimento nominal registrado na categoria escriba. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Delphi, segundo inventário antigo.\n\nEstabelecimento nominal registrado na categoria escriba. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81f2b661eadf588927d1"
     },
     {
       "id": "mereen-castelo-mariann-naseth",
@@ -197,7 +209,8 @@
       "sources": [
         "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Naseth, segundo relato autoral de 14/09/2022.\n\nO mestre registra a destruição do castelo da família Mariann pelos personagens. Trata-se de acontecimento de campanha, não de data diegética. Estado atual do sítio, reconstrução e identidade com outros castelos ou fortalezas não estabelecidos.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Naseth, segundo relato autoral de 14/09/2022.\n\nO mestre registra a destruição do castelo da família Mariann pelos personagens. Trata-se de acontecimento de campanha, não de data diegética. Estado atual do sítio, reconstrução e identidade com outros castelos ou fortalezas não estabelecidos.\n\n## Fontes\n- [Registro documental](https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81e0b46df30a2184d6ee"
     },
     {
       "id": "mereen-posto-xan-dorai-onteori",
@@ -213,7 +226,8 @@
         "https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0",
         "https://app.notion.com/p/896e62efc7b84571bd566e257cd08894"
       ],
-      "markdown": "## Identidade e geografia\n\nPosto comercial registrado em Onteori.\n\nA definição de 28/11/2026 dos Mercadores de Xan’Dorai, aprovada pelo autor, confirma o posto comercial em Onteori, sem estabelecer sede central da guilda. A organização é extraplanar e itinerante; a presença local não indica soberania nem monopólio. G.C. Xan’Dorei é grafia histórica.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0)\n- [Registro documental](https://app.notion.com/p/896e62efc7b84571bd566e257cd08894)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nPosto comercial registrado em Onteori.\n\nA definição de 28/11/2026 dos Mercadores de Xan’Dorai, aprovada pelo autor, confirma o posto comercial em Onteori, sem estabelecer sede central da guilda. A organização é extraplanar e itinerante; a presença local não indica soberania nem monopólio. G.C. Xan’Dorei é grafia histórica.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0)\n- [Registro documental](https://app.notion.com/p/896e62efc7b84571bd566e257cd08894)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b816e9f5be1c5646e1514"
     },
     {
       "id": "mar-interior",
@@ -228,7 +242,8 @@
       "sources": [
         "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts"
       ],
-      "markdown": "## Identidade e geografia\n\nMar em torno do qual se articulam as costas e os portos de Mereen.\n\nJá consta com ID mar-interior no cadastro territorial do Git. Incorporado ao Notion sem gerar um novo nome ou geometria. Limites, profundidades, correntes, ilhas e portos associados ainda não homologados.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nMar em torno do qual se articulam as costas e os portos de Mereen.\n\nJá consta com ID mar-interior no cadastro territorial do Git. Incorporado ao Notion sem gerar um novo nome ou geometria. Limites, profundidades, correntes, ilhas e portos associados ainda não homologados.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c58953e38b0801ce08"
     },
     {
       "id": "7.1",
@@ -247,7 +262,8 @@
         "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit",
         "https://app.notion.com/p/f885966853754f7f8c3130bffe39a82c"
       ],
-      "markdown": "## Identidade e geografia\n\nNoroeste de Ma’isha; código atlas 7.1.\n\nRegião saheliana do cadastro geocultural: áreas de deserto, savana, oásis e circulação caravaneira. A biografia de Elias Iyanu registra a passagem do Circo Giramundo por Igbô e depois Ofoá, antes da chegada de Elias a Mereen. Não interpretar a sequência como traçado, escala ou travessia sem paradas. Referências culturais externas são matrizes estéticas, não geografia literal.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts)\n- [Registro documental](https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c)\n- [Registro documental](https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit)\n- [Registro documental](https://app.notion.com/p/f885966853754f7f8c3130bffe39a82c)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nNoroeste de Ma’isha; código atlas 7.1.\n\nRegião saheliana do cadastro geocultural: áreas de deserto, savana, oásis e circulação caravaneira. A biografia de Elias Iyanu registra a passagem do Circo Giramundo por Igbô e depois Ofoá, antes da chegada de Elias a Mereen. Não interpretar a sequência como traçado, escala ou travessia sem paradas. Referências culturais externas são matrizes estéticas, não geografia literal.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts)\n- [Registro documental](https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c)\n- [Registro documental](https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit)\n- [Registro documental](https://app.notion.com/p/f885966853754f7f8c3130bffe39a82c)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8181a125d6edc64c444b"
     },
     {
       "id": "7.3",
@@ -265,7 +281,8 @@
         "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c",
         "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit"
       ],
-      "markdown": "## Identidade e geografia\n\nCentro-sul de Ma’isha; código atlas 7.3.\n\nRegião de florestas, rios e ambientes de transição, segundo cadastro geocultural atual. Elias viajou com Circo Giramundo até Igbô e depois Ofoá, antes de chegar a Mereen. A biografia é evidência de circulação entre regiões, não prova de um Estado único ou de rota direta.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts)\n- [Registro documental](https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c)\n- [Registro documental](https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nCentro-sul de Ma’isha; código atlas 7.3.\n\nRegião de florestas, rios e ambientes de transição, segundo cadastro geocultural atual. Elias viajou com Circo Giramundo até Igbô e depois Ofoá, antes de chegar a Mereen. A biografia é evidência de circulação entre regiões, não prova de um Estado único ou de rota direta.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts)\n- [Registro documental](https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c)\n- [Registro documental](https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c9aea9d84a691323ec"
     },
     {
       "id": "7.2",
@@ -283,7 +300,8 @@
         "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts",
         "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c"
       ],
-      "markdown": "## Identidade e geografia\n\nNordeste de Ma’isha; vales, desertos e planaltos de Amuth; código atlas 7.2.\n\nJá registrado no Atlas geocultural e na página de Ma’isha. O código 7.2 contém Fendas de Men-Aj e Planaltos de Amuth. Não confundir Men-Aj do Corpus com Menaj do Spiritus apenas pela grafia.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts)\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts)\n- [Registro documental](https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nNordeste de Ma’isha; vales, desertos e planaltos de Amuth; código atlas 7.2.\n\nJá registrado no Atlas geocultural e na página de Ma’isha. O código 7.2 contém Fendas de Men-Aj e Planaltos de Amuth. Não confundir Men-Aj do Corpus com Menaj do Spiritus apenas pela grafia.\n\n## Fontes\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts)\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts)\n- [Registro documental](https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a"
     },
     {
       "id": "spiritus-deserto-cristal",
@@ -299,7 +317,8 @@
         "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f",
         "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298"
       ],
-      "markdown": "## Identidade e geografia\n\nEm Nagaram (Spiritus), na área de travessia dos sobreviventes até Passo do Estilhaço.\n\nAreia branca, montanhas cristalinas furta-cor, luz residual e tensão emocional. A Bruma arroxeada interfere na percepção e nas referências espaciais. A Bruma teve origem em acidente cataclísmico que pulverizou uma montanha de Anima; extração direta inviável nas condições observadas. Caminhantes de Anima filtram a Bruma como subproduto de sua existência. Não confundir o acidente com a origem do nome de Passo do Estilhaço. Extensão e localização absoluta não estabelecidas.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Nagaram (Spiritus), na área de travessia dos sobreviventes até Passo do Estilhaço.\n\nAreia branca, montanhas cristalinas furta-cor, luz residual e tensão emocional. A Bruma arroxeada interfere na percepção e nas referências espaciais. A Bruma teve origem em acidente cataclísmico que pulverizou uma montanha de Anima; extração direta inviável nas condições observadas. Caminhantes de Anima filtram a Bruma como subproduto de sua existência. Não confundir o acidente com a origem do nome de Passo do Estilhaço. Extensão e localização absoluta não estabelecidas.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81628f37c7d902cef3ea"
     },
     {
       "id": "spiritus-fendas-menaj",
@@ -316,7 +335,8 @@
         "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298",
         "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts"
       ],
-      "markdown": "## Identidade e geografia\n\nPróximas ao local da queda, segundo Hadrun, no contexto de Nagaram.\n\nA sessão de 01/12/2026 e sua canonização de 03/12 confirmam a grafia Menaj. A referência indica proximidade com a queda, sem extensão, direção ou coordenadas. O cadastro global possui Fendas de Men-Aj (Bag’Batè, Corpus); conservar identidades separadas por plano até existir confirmação autoral de correspondência.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298)\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nPróximas ao local da queda, segundo Hadrun, no contexto de Nagaram.\n\nA sessão de 01/12/2026 e sua canonização de 03/12 confirmam a grafia Menaj. A referência indica proximidade com a queda, sem extensão, direção ou coordenadas. O cadastro global possui Fendas de Men-Aj (Bag’Batè, Corpus); conservar identidades separadas por plano até existir confirmação autoral de correspondência.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298)\n- [Registro documental](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81cb9966c32eb1816026"
     },
     {
       "id": "spiritus-passo-estilhaco",
@@ -334,7 +354,8 @@
         "https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca"
       ],
       "occupation": "Ativa",
-      "markdown": "## Identidade e geografia\n\nEm Nagaram; alcançada por caravana a partir da região da queda no Deserto de Cristal.\n\nCidade baixa entre cristais e ruínas ancestrais, com ruas escavadas, pontes, madeira, artefatos domésticos e palácios dourados. Chove areia; cristais refletem luz à noite. Nome associado a fragmentos de Anima cristalizado de entidade produtora de Anima primordial. Hadrun percorre rota de sete dias e traz vinho de seiva e hidromel de açúcar do norte. Exército Vermelho presta serviços ocasionais ao S11; guarda local distinta, subordinada à Coroa. O endereço Rua Alde, 1357, foi recuperado de um político morto; não atribuir proprietário atual. Casa do Tear reconstruída pelos jogadores ao longo de três anos. Estado habitado documentado, sem censo ou geometria.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298)\n- [Registro documental](https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nEm Nagaram; alcançada por caravana a partir da região da queda no Deserto de Cristal.\n\nCidade baixa entre cristais e ruínas ancestrais, com ruas escavadas, pontes, madeira, artefatos domésticos e palácios dourados. Chove areia; cristais refletem luz à noite. Nome associado a fragmentos de Anima cristalizado de entidade produtora de Anima primordial. Hadrun percorre rota de sete dias e traz vinho de seiva e hidromel de açúcar do norte. Exército Vermelho presta serviços ocasionais ao S11; guarda local distinta, subordinada à Coroa. O endereço Rua Alde, 1357, foi recuperado de um político morto; não atribuir proprietário atual. Casa do Tear reconstruída pelos jogadores ao longo de três anos. Estado habitado documentado, sem censo ou geometria.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298)\n- [Registro documental](https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b816fbcc3f9d648d9f1c3"
     },
     {
       "id": "spiritus-grande-palacio-dourado",
@@ -349,7 +370,8 @@
       "sources": [
         "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
       ],
-      "markdown": "## Identidade e geografia\n\nCidade errante de Nagaram (Spiritus); posição não fixa.\n\nCidade constituída ao redor de um palácio extraordinariamente suntuoso e rico; viajantes buscam auxílio e formam sociedade no entorno. Citada por Hadrun, não visitada na sessão. Origem cultural de intermediário de fretes residente em Passo do Estilhaço; história de transporte de bagagens e reparo de vestes. Mecanismo de deslocamento não definido, sem atribuição de trajetória, coordenadas ou área.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa."
+      "markdown": "## Identidade e geografia\n\nCidade errante de Nagaram (Spiritus); posição não fixa.\n\nCidade constituída ao redor de um palácio extraordinariamente suntuoso e rico; viajantes buscam auxílio e formam sociedade no entorno. Citada por Hadrun, não visitada na sessão. Origem cultural de intermediário de fretes residente em Passo do Estilhaço; história de transporte de bagagens e reparo de vestes. Mecanismo de deslocamento não definido, sem atribuição de trajetória, coordenadas ou área.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída. A posição depende da futura cartografia, não de estimativa narrativa.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b819a96b4c54533a61af4"
     }
   ]
 }
