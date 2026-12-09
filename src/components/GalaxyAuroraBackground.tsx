@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import {useEffect,useRef} from 'react';
+import {canvasBudget,frameStep} from '../utils/renderBudget';
 
 interface StarPoint {
   x: number;
@@ -37,8 +38,10 @@ export const GalaxyAuroraBackground = () => {
     if (!ctx) return;
 
     let animationFrameId = 0;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width=Math.max(1,window.innerWidth),height=Math.max(1,window.innerHeight);
+    let scale=1;
+    const sizeCanvas=()=>{const b=canvasBudget(width,height);scale=b.scale;canvas.width=b.width;canvas.height=b.height;ctx.setTransform(scale,0,0,scale,0,0)};
+    sizeCanvas();
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let prefersReducedMotion = motionPreference.matches;
 
@@ -68,11 +71,10 @@ export const GalaxyAuroraBackground = () => {
     window.addEventListener('deviceorientation', handleOrientation, { passive: true });
 
     // Handle Resize
+    let resizeFrame=0;
     const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      initStars();
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame=requestAnimationFrame(()=>{width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);sizeCanvas();initStars();if(prefersReducedMotion&&!document.hidden)render(performance.now())});
     };
 
     window.addEventListener('resize', handleResize);
@@ -85,7 +87,7 @@ export const GalaxyAuroraBackground = () => {
       stars = [];
 
       // Layer 1: Deep Universe (Distant Micro Stars) - Count: ~180
-      const countL1 = Math.floor((width * height) / 7500);
+      const countL1 = Math.min(320,Math.floor((width * height) / 7500));
       for (let i = 0; i < countL1; i++) {
         const x = Math.random() * width;
         const y = Math.random() * height;
@@ -108,7 +110,7 @@ export const GalaxyAuroraBackground = () => {
       }
 
       // Layer 2: Mid-field Stardust & Galaxy Stars - Count: ~90
-      const countL2 = Math.floor((width * height) / 14000);
+      const countL2 = Math.min(160,Math.floor((width * height) / 14000));
       for (let i = 0; i < countL2; i++) {
         const x = Math.random() * width;
         const y = Math.random() * height;
@@ -131,7 +133,7 @@ export const GalaxyAuroraBackground = () => {
       }
 
       // Layer 3: Foreground Radiant Aurora Sparkles - Count: ~35
-      const countL3 = Math.floor((width * height) / 32000);
+      const countL3 = Math.min(70,Math.floor((width * height) / 32000));
       for (let i = 0; i < countL3; i++) {
         const x = Math.random() * width;
         const y = Math.random() * height;
@@ -187,8 +189,11 @@ export const GalaxyAuroraBackground = () => {
     // Time tracking for animation
     let time = 0;
 
-    const render = () => {
-      time += 0.012;
+    let lastFrame:number|null=null;
+    const render = (now:number) => {
+      if(document.hidden)return;
+      const step=frameStep(lastFrame,now);lastFrame=now;
+      time+=0.012*step;
 
       // Smooth mouse lerp for natural parallax dampening
       currentMouse.x += (targetMouse.x - currentMouse.x) * 0.04;
@@ -247,8 +252,8 @@ export const GalaxyAuroraBackground = () => {
         const star = stars[i];
 
         // Drift
-        star.baseX += star.vx;
-        star.baseY += star.vy;
+        star.baseX += star.vx*step;
+        star.baseY += star.vy*step;
 
         // Wrap around viewport edges
         if (star.baseX < -20) star.baseX = width + 20;
@@ -307,9 +312,9 @@ export const GalaxyAuroraBackground = () => {
       }
 
       if (shootingStar.active) {
-        shootingStar.x += Math.cos(shootingStar.angle) * shootingStar.speed;
-        shootingStar.y += Math.sin(shootingStar.angle) * shootingStar.speed;
-        shootingStar.opacity -= 0.016;
+        shootingStar.x += Math.cos(shootingStar.angle) * shootingStar.speed*step;
+        shootingStar.y += Math.sin(shootingStar.angle) * shootingStar.speed*step;
+        shootingStar.opacity -= 0.016*step;
 
         if (shootingStar.opacity <= 0 || shootingStar.x > width + 100 || shootingStar.y > height + 100) {
           shootingStar.active = false;
@@ -346,7 +351,7 @@ export const GalaxyAuroraBackground = () => {
     };
 
     const handleVisibilityChange = () => {
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(animationFrameId);lastFrame=null;
       if (!document.hidden) animationFrameId = requestAnimationFrame(render);
     };
     const handleMotionChange = (event:MediaQueryListEvent) => {
@@ -356,10 +361,10 @@ export const GalaxyAuroraBackground = () => {
     motionPreference.addEventListener('change',handleMotionChange);
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    render();
+    render(performance.now());
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(animationFrameId);cancelAnimationFrame(resizeFrame);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionPreference.removeEventListener('change',handleMotionChange);
       window.removeEventListener('mousemove', handleMouseMove);
@@ -369,7 +374,7 @@ export const GalaxyAuroraBackground = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
       {/* Dynamic Multi-Color Aurora Shifting Gradient Background */}
       <div 
         className="absolute inset-0 bg-[#02000c] transition-colors duration-1000"
@@ -386,14 +391,14 @@ export const GalaxyAuroraBackground = () => {
 
       {/* Animated Subtle Shifting Aurora Glow Waves */}
       <div 
-        className="absolute inset-0 opacity-40 mix-blend-screen animate-pulse pointer-events-none"
+        className="absolute inset-0 opacity-40 mix-blend-screen motion-safe:animate-pulse pointer-events-none"
         style={{
           animationDuration: '14s',
           background: 'radial-gradient(circle at 40% 30%, rgba(56, 189, 248, 0.12) 0%, transparent 60%)'
         }}
       />
       <div 
-        className="absolute inset-0 opacity-30 mix-blend-color-dodge animate-pulse pointer-events-none"
+        className="absolute inset-0 opacity-30 mix-blend-color-dodge motion-safe:animate-pulse pointer-events-none"
         style={{
           animationDuration: '18s',
           animationDelay: '4s',

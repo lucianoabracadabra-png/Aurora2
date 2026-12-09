@@ -84,9 +84,9 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
           className={`absolute top-1 right-1 p-1 rounded-md transition-all cursor-pointer z-20 ${
             hasModifier
               ? 'opacity-100 bg-amber-500/25 text-amber-300 border border-amber-500/40 shadow-[0_0_6px_rgba(245,158,11,0.3)]'
-              : 'opacity-0 group-hover/attr:opacity-90 hover:!opacity-100 bg-white/10 text-white/50 hover:text-amber-300 hover:bg-white/20'
+              : 'opacity-0 focus-visible:opacity-100 group-hover/attr:opacity-90 hover:!opacity-100 bg-white/10 text-white/50 hover:text-amber-300 hover:bg-white/20'
           }`}
-          title="Configurar Bônus e Vantagem/Desvantagem (Acesso Restrito ao GM)"
+          title="Configurar Bônus e Vantagem/Desvantagem (Acesso Restrito ao GM)" aria-label={`Configurar modificador de ${label}`}
         >
           <Wand2 size={11} />
         </button>
@@ -110,7 +110,7 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
               onChange(Math.max(0, value - 1));
             }}
             className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/10 hover:bg-white/20 text-white/70 flex items-center justify-center text-[10px] sm:text-xs transition-colors cursor-pointer shrink-0"
-            title="Diminuir"
+            title="Diminuir" aria-label={`Diminuir ${label}`}
           >
             -
           </button>
@@ -118,9 +118,7 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
 
         {/* Valor Base Centralizado */}
         {readonly ? (
-          <span className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center ${themeColors[theme].split(' ').slice(1).join(' ')}`}>
-            {value}
-          </span>
+          onRoll?<button type="button" aria-label={`Rolar ${label}`} onClick={e=>{e.stopPropagation();onRoll()}} className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${themeColors[theme].split(' ').slice(1).join(' ')}`}>{value}</button>:<span className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center ${themeColors[theme].split(' ').slice(1).join(' ')}`}>{value}</span>
         ) : (
           <span
             onClick={(e) => {
@@ -142,7 +140,7 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
               onChange(value + 1);
             }}
             className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/10 hover:bg-white/20 text-white/70 flex items-center justify-center text-[10px] sm:text-xs transition-colors cursor-pointer shrink-0"
-            title="Aumentar"
+            title="Aumentar" aria-label={`Aumentar ${label}`}
           >
             +
           </button>

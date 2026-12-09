@@ -75,3 +75,24 @@ npm run build
 
 ## Estabilização global — rodada 01
 `npm run audit:release`: divergências de manifesto/lockfile e políticas SQL públicas irrestritas, sem expor valores de credenciais. Resultado da leitura dos arquivos da branch: 0 divergências, 10 políticas públicas irrestritas, release bloqueado. 17 verificações isoladas/estáticas concluídas, incluindo pilha com objeto document simulado, restauração do overflow original, z-index, remoção fora de ordem e duplicação, confirmação remota e lazy loading. Teste de pilha adicionado à suíte. Não confundir com execução de npm test. git ls-remote falhou por DNS; sem build, lint, suíte completa ou navegador. Ver AUDITORIA_GLOBAL_AURORA2_01.md para matriz manual.
+
+## Rodada 02
+12 cenários reais da lógica de fila, executáveis com node --test tests/save-queue.test.mjs. Código recuperado e rodado em JavaScript com relógio simulado e assertions no ambiente do conector: 12/12 passaram; detectado timer residual em edição concorrente, corrigido. Automação GitHub Actions adicionada (queue, application, release-security); primeira execução observada queued. Segurança SQL candidata termina em rollback e não foi aplicada. Lint/build/browser não executados localmente por DNS. Ver ESTABILIZACAO_RODADA_02.md para riscos e matriz.
+
+CI run 47329996613: queue passou 12/12 no Node, security falhou como esperado (10 políticas), application bloqueado pelo Bun 1.3.5 e lockfile v2. Atualizado para Bun 1.4.4 (formato v2 introduzido em 1.4), sem modificar dependências. Novo teste de namespaces. Não declarar build verde sem resultado do novo run.
+
+
+## Rodada 02.2
+Run 47368827263 (b3a338b): 16/16 queue, 56/56 suíte total, lint/build, 26/26 PostgreSQL e 11/11 browser aprovados; security gate reprovado intencionalmente. Ver relatório ESTABILIZACAO_RODADA_02_2.md. Não houve acesso a dados reais.
+
+
+## Rodada 02.3
+Run 47380645530 (679600e): queue 18/18, suíte 65/65, lint/build aprovado, PostgreSQL 34/34, Chromium 12/12. Run PR 47380654446 também aprovou os quatro jobs técnicos. Security gate permanece vermelho. Relatório ESTABILIZACAO_RODADA_02_3.md.
+
+
+## Rodada 02.4
+Run 47399637375 (2e882c6): 18 queue, 79 suíte, 45 SQL, 17 Chromium; lint/build aprovados. Novos cenários dos motores, moeda, dados, transição de modal e navegação durante autosave de combate. Security gate falha intencionalmente. Relatório ESTABILIZACAO_RODADA_02_4.md.
+
+
+## Rodada 02.5
+Run 47876316655 (5f5ece8): 18 queue, 83 suíte, 45 SQL, 19 Chromium; lint/build aprovados. Novos cenários de catálogo e retorno de navegação, dados sintéticos. Security gate falha. Relatório ESTABILIZACAO_RODADA_02_5.md.

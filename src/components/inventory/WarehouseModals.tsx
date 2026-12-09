@@ -502,7 +502,7 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
                           <span className="text-sky-300/90 truncate">
                             {'quantity' in item && typeof item.quantity === 'number' && item.quantity > 1
                               ? `Qtd: ${item.quantity}`
-                              : item.description || item.extras || 'Suprimento / Utilidade'}
+                              : item.description || ('extras' in item && typeof item.extras === 'string' ? item.extras : '') || 'Suprimento / Utilidade'}
                           </span>
                         )}
                       </div>

@@ -318,6 +318,9 @@ export type CurrencyTransaction = {
   type: 'income' | 'expense';
   amount: number;
   coin: 'gold' | 'silver' | 'copper';
+  /** Optional audit fields; existing transaction history remains compatible. */
+  actualCopper?: number;
+  requestedCopper?: number;
   reason?: string;
   timestamp: number;
 };
@@ -466,6 +469,8 @@ export type CharacterData = {
   health: BodyHealth;
   inventory: Inventory;
   spiritus: SpiritusData;
+  /** Legacy numeric Spiritus snapshot; canonical field is spiritus. */
+  flowAndPatron?: Partial<SpiritusData>;
   focusConfig?: FocusConfig;
   expBudget?: ExpBudget;
   gmModifiers?: GmModifiersMap;

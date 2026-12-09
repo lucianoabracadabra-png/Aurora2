@@ -1,0 +1,348 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const base='http://127.0.0.1:4173';
+const path=base+'/tests/browser/index.html';
+const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ try{
+  const context=await browser.newContext({acceptDownloads:true,reducedMotion:'reduce'});
+  let revision='v1',remoteHp=0,fail=false,calls=0;
+  await context.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   if(url.origin!==base)return route.abort('blockedbyclient');
+   if(url.pathname==='/qa-write'){
+    calls++;const data=route.request().postDataJSON();
+    if(fail)return route.fulfill({json:{success:false}});
+    if(data.revision!==revision)return route.fulfill({json:{success:false,conflict:true}});
+    remoteHp=data.payload.hp;revision='v'+(Number(revision.slice(1))+1);
+    return route.fulfill({json:{success:true,revision}});
+   }
+   return route.continue();
+  });
+  await context.routeWebSocket('**/*',ws=>ws.close());
+  const a=await context.newPage(),b=await context.newPage();
+  const errors=[];for(const p of [a,b]){p.on('pageerror',e=>{errors.push(String(e));console.log('FIXTURE PAGE ERROR:',String(e))});p.on('response',res=>{if(res.status()>=400&&new URL(res.url()).origin===base)console.log('FIXTURE HTTP:',res.status(),new URL(res.url()).pathname)});p.on('console',m=>{if(m.type()==='error')console.log('FIXTURE CONSOLE:',m.text().slice(0,500))})}
+  await a.goto(path);await b.goto(path);await a.waitForFunction(()=>window.qa);await b.waitForFunction(()=>window.qa);
+  await check('two browser tabs: CAS preserves conflicting draft',async()=>{
+   assert.equal(await a.evaluate(()=>qa.stage(4,'v1')),true);
+   assert.equal(await b.evaluate(()=>qa.stage(9,'v1',true)),true);
+   assert.equal(await a.evaluate(()=>qa.list().length),2);
+   assert.equal(await a.evaluate(()=>qa.flush()),true);
+   assert.equal(await b.evaluate(()=>qa.flush()),false);
+   assert.equal(remoteHp,4);
+   assert.equal(await b.evaluate(()=>qa.list()[0].payload.hp),9);
+  });
+  await check('reload keeps draft, explicit restore does not rebase conflict',async()=>{
+   await b.reload();await b.waitForFunction(()=>window.qa);
+   assert.equal(await b.evaluate(()=>qa.active()),false);
+   assert.equal(await b.evaluate(()=>qa.restore().payload.hp),9);
+   assert.equal(await b.evaluate(()=>qa.flush()),false);
+   assert.equal(await b.evaluate(()=>qa.discard()),true);
+   assert.equal(await a.evaluate(()=>qa.list().length),0);
+  });
+  await check('network failure retains snapshot; explicit retry confirms',async()=>{
+   fail=true;assert.equal(await a.evaluate(()=>qa.stage(11,'v2')),true);
+   assert.equal(await a.evaluate(()=>qa.flush()),false);
+   assert.equal(await b.evaluate(()=>qa.list()[0].payload.hp),11);
+   fail=false;assert.equal(await a.evaluate(()=>qa.flush()),true);assert.equal(remoteHp,11);
+  });
+  await check('unknown revision never contacts writer',async()=>{
+   const before=calls;assert.equal(await a.evaluate(()=>qa.stage(13,null)),true);
+   assert.equal(await a.evaluate(()=>qa.flush()),false);assert.equal(calls,before);await a.evaluate(()=>qa.discard());
+  });
+  fs.mkdirSync('tests/browser/screenshots',{recursive:true});
+  for(const width of [360,390,768,1440])await check('Cosmic modal, recovery banner and nested focus at '+width+'px',async()=>{
+   await a.setViewportSize({width,height:width<768?800:900});
+   await a.getByRole('button',{name:'Abrir modal',exact:true}).click();
+   const modal=a.getByRole('dialog');await modal.waitFor();
+   await a.getByRole('button',{name:'Abrir confirmação'}).click();
+   const confirm=a.getByRole('alertdialog');await confirm.waitFor();
+   await a.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Cancelar');
+   for(let i=0;i<5;i++){await a.keyboard.press('Tab');assert.equal(await confirm.evaluate(el=>el.contains(document.activeElement)),true)}
+   assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   await a.screenshot({path:'tests/browser/screenshots/modal-'+width+'.png',fullPage:true});
+   await a.keyboard.press('Escape');await confirm.waitFor({state:'detached'});await modal.waitFor();
+   await a.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Abrir confirmação');
+   await a.keyboard.press('Escape');await modal.waitFor({state:'detached'});
+   await a.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Abrir modal');
+   assert.notEqual(await a.evaluate(()=>document.body.style.overflow),'hidden');
+   assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  });
+  await check('export button downloads synthetic draft JSON',async()=>{
+   const [download]=await Promise.all([a.waitForEvent('download'),a.getByRole('button',{name:'Exportar rascunho'}).click()]);
+   assert.equal(download.suggestedFilename(),'aurora-rascunho.json');
+   assert.deepEqual(JSON.parse(fs.readFileSync(await download.path(),'utf8')),{hp:4});
+  });
+  await check('shared modal exit retains layer until completion and restores focus',async()=>{
+   await a.emulateMedia({reducedMotion:'no-preference'});await a.getByRole('button',{name:'Abrir modal',exact:true}).click();const modal=a.getByRole('dialog');await modal.waitFor();await a.keyboard.press('Escape');await modal.locator('xpath=self::*[@data-presence="exiting"]').waitFor();await modal.waitFor({state:'detached'});await a.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Abrir modal');await a.emulateMedia({reducedMotion:'reduce'});
+  });
+  await a.setViewportSize({width:390,height:844});await a.getByRole('button',{name:'Ferramentas de teste'}).click();
+  await check('roll animation cancels on changed request or identity',async()=>{await a.emulateMedia({reducedMotion:'no-preference'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar solicitação'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.waitForTimeout(500);assert.equal(await a.getByTestId('animation-count').innerText(),'0');await a.emulateMedia({reducedMotion:'reduce'});await a.getByRole('button',{name:'Iniciar animação de teste'}).click();await a.waitForFunction(()=>document.querySelector('[data-testid=animation-count]')?.textContent==='1')});
+  await check('actual dice roller includes modifier and rejects oversized formula',async()=>{await a.getByRole('button',{name:'Rolar dano sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.getByText('Modificador fixo: +10',{exact:true}).waitFor();await dialog.getByText(/^(11|12)$/).first().waitFor();await a.screenshot({path:'tests/browser/screenshots/dice-390.png'});await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await a.getByRole('button',{name:'Rolar fórmula inválida'}).click();await dialog.getByRole('alert').waitFor();await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'})});
+  await check('actual inventory currency movement reflects actual debit',async()=>{await a.getByTestId('inventory-fixture').getByTitle('Movimentar Moedas (Incrementar / Decrementar)',{exact:true}).click();const dialog=a.getByRole('dialog',{name:'Movimentar Moedas'});await dialog.waitFor();await dialog.getByRole('button',{name:'Adicionar'}).click();await dialog.getByRole('spinbutton',{name:'Ouro',exact:true}).fill('2');await dialog.getByRole('button',{name:/Confirmar|Aplicar/}).click();await dialog.waitFor({state:'detached'});const cur=JSON.parse(await a.getByTestId('currency-state').innerText());assert.equal(cur.gold,0);assert.equal(cur.history[0].actualCopper,10000);assert.equal(cur.history[0].requestedCopper,20000);await a.screenshot({path:'tests/browser/screenshots/inventory-390.png'})});
+  await check('inventory catalog mobile records, table and preserved search',async()=>{
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();
+   const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
+   await creator.getByRole('button',{name:/Catálogo de Itens/i}).click();
+   const catalog=a.getByRole('dialog',{name:'Catálogo de Itens',exact:true});await catalog.waitFor();
+   const search=catalog.getByRole('textbox',{name:'Pesquisar no catálogo'});await search.fill('adaga');
+   await catalog.getByRole('button',{name:'Registros',exact:true}).click();
+   assert.equal(await catalog.getByRole('button',{name:'Registros',exact:true}).getAttribute('aria-pressed'),'true');
+   await catalog.locator('details summary').first().click();
+   await a.screenshot({path:'tests/browser/screenshots/catalog-records-390.png'});
+   assert.equal(await catalog.evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
+   await catalog.getByRole('button',{name:'Tabela',exact:true}).click();
+   await catalog.locator('table').waitFor();await a.keyboard.press('Escape');await catalog.waitFor({state:'detached'});
+   await creator.getByRole('button',{name:/Catálogo de Itens/i}).click();await catalog.waitFor();
+   assert.equal(await catalog.getByRole('textbox',{name:'Pesquisar no catálogo'}).inputValue(),'adaga');
+   assert.equal(await catalog.getByRole('button',{name:'Tabela',exact:true}).getAttribute('aria-pressed'),'true');
+   await a.keyboard.press('Escape');await catalog.waitFor({state:'detached'});await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
+  });
+  await check('inventory creation retains fields across tabs and persists only on submit',async()=>{
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
+   const name=creator.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...');await name.fill('Fixture item modular');
+   await creator.getByRole('tab',{name:'EXTRAS',exact:true}).click();await creator.getByPlaceholder('História, aparência ou anotações do item...').fill('Descrição de teste');
+   await creator.getByRole('tab',{name:'BASE',exact:true}).click();assert.equal(await name.inputValue(),'Fixture item modular');
+   await creator.getByRole('tab',{name:'EXTRAS',exact:true}).click();assert.equal(await creator.getByPlaceholder('História, aparência ou anotações do item...').inputValue(),'Descrição de teste');
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Fixture item modular'),false);
+   await creator.getByRole('button',{name:'Salvar Item',exact:true}).click();await creator.waitFor({state:'detached'});
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).find(x=>x.name==='Fixture item modular')?.description,'Descrição de teste');
+  });
+  await check('inventory creation draft survives unmount and stays isolated by account',async()=>{
+   if(await a.getByTestId('fixture-account').textContent()!=='alice')await a.getByRole('button',{name:'Trocar identidade'}).click();
+   assert.equal(await a.getByTestId('fixture-account').textContent(),'alice');
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const creator=a.getByRole('dialog',{name:'Criar item'});await creator.waitFor();
+   const name=creator.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...');await name.fill('Rascunho privado Alice');
+   await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
+   await a.getByRole('button',{name:'Trocar identidade'}).click();
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();await creator.waitFor();assert.notEqual(await name.inputValue(),'Rascunho privado Alice');
+   await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});await a.getByRole('button',{name:'Trocar identidade'}).click();
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();await creator.waitFor();assert.equal(await name.inputValue(),'Rascunho privado Alice');
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Rascunho privado Alice'),false);await a.keyboard.press('Escape');await creator.waitFor({state:'detached'});
+  });
+  await check('inventory form draft survives reload without creating an item',async()=>{
+   await a.reload();await a.waitForFunction(()=>window.qa);await a.getByRole('button',{name:'Ferramentas de teste',exact:true}).click();
+   assert.equal(await a.getByTestId('fixture-account').textContent(),'alice');
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const dialog=a.getByRole('dialog',{name:'Criar item'});await dialog.waitFor();
+   assert.equal(await dialog.getByPlaceholder('Ex: Espada Longa, Aljava Élfica, Luvas de Couro...').inputValue(),'Rascunho privado Alice');
+   assert.equal(JSON.parse(await a.getByTestId('inventory-state').innerText()).some(x=>x.name==='Rascunho privado Alice'),false);
+   await dialog.getByText('Rascunho recuperado desta ficha.',{exact:true}).waitFor();await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  await check('inventory form tabs support keyboard traversal and expose one tab panel',async()=>{
+   await a.getByRole('button',{name:'Novo Item',exact:true}).click();const dialog=a.getByRole('dialog',{name:'Criar item'});await dialog.waitFor();
+   const base=dialog.getByRole('tab',{name:'BASE',exact:true});await base.focus();await a.keyboard.press('ArrowRight');assert.equal(await dialog.getByRole('tab',{name:'STATS',exact:true}).getAttribute('aria-selected'),'true');
+   await a.keyboard.press('End');assert.equal(await dialog.getByRole('tab',{name:'EXTRAS',exact:true}).getAttribute('aria-selected'),'true');assert.equal(await dialog.getByRole('tabpanel').count(),1);
+   await a.keyboard.press('Home');assert.equal(await base.getAttribute('aria-selected'),'true');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  await check('ability draft survives reload and only commits when saved',async()=>{
+   await a.getByRole('button',{name:'Ferramentas de habilidade',exact:true}).click();
+   await a.getByTestId('ability-fixture').getByRole('button',{name:'Nova Habilidade',exact:true}).click();
+   const dialog=a.getByRole('dialog',{name:'Nova Habilidade Especial'});await dialog.waitFor();
+   await dialog.getByPlaceholder('Nome da habilidade').fill('Habilidade em rascunho');
+   await dialog.getByPlaceholder('Descreva regras, bônus, alcance, dano e testes...').fill('Regra de teste');
+   assert.equal(JSON.parse(await a.getByTestId('ability-state').textContent()).length,0);
+   await a.reload();await a.waitForFunction(()=>window.qa);await a.getByRole('button',{name:'Ferramentas de teste',exact:true}).click();
+   await a.getByRole('button',{name:'Ferramentas de habilidade',exact:true}).click();
+   await a.getByTestId('ability-fixture').getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
+   assert.equal(await dialog.getByPlaceholder('Nome da habilidade').inputValue(),'Habilidade em rascunho');
+   assert.equal(await dialog.getByPlaceholder('Descreva regras, bônus, alcance, dano e testes...').inputValue(),'Regra de teste');
+   await dialog.getByRole('button',{name:'Salvar',exact:true}).click();await dialog.waitFor({state:'detached'});
+   const abilities=JSON.parse(await a.getByTestId('ability-state').textContent());assert.equal(abilities.length,1);assert.equal(abilities[0].name,'Habilidade em rascunho');
+   await a.getByTestId('ability-fixture').getByRole('button',{name:'Nova Habilidade',exact:true}).click();await dialog.waitFor();
+   assert.equal(await dialog.getByPlaceholder('Nome da habilidade').inputValue(),'');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await a.getByRole('button',{name:'Ferramentas de habilidade',exact:true}).click();
+  });
+  await check('shared roll controls keep attribute and skill configurations independent',async()=>{
+   await a.getByRole('button',{name:'Rolar atributo sintético'}).click();const dialog=a.getByRole('dialog',{name:'Rolador de dados'});await dialog.waitFor();
+   await dialog.getByRole('button',{name:'Vantagem',exact:true}).click();assert.equal(await dialog.getByRole('button',{name:'Vantagem',exact:true}).getAttribute('aria-pressed'),'true');
+   await dialog.getByRole('button',{name:'+3',exact:true}).click();await dialog.getByRole('button',{name:'d6',exact:true}).click();await dialog.getByText('Pronto para rolar 2d6').waitFor();
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await a.getByRole('button',{name:'Rolar perícia sintética'}).click();await dialog.waitFor();await dialog.getByRole('button',{name:'Desvantagem',exact:true}).click();assert.equal(await dialog.getByRole('button',{name:'Desvantagem',exact:true}).getAttribute('aria-pressed'),'true');
+   await dialog.getByRole('button',{name:'ATRIBUTO',exact:true}).click();const picker=a.getByRole('dialog',{name:'Somar atributo'});await picker.waitFor();await picker.getByRole('button',{name:/Força/}).count().then(async count=>{if(count)await picker.getByRole('button',{name:/Força/}).first().click();else await picker.getByRole('button',{name:/FOR/}).first().click()});await picker.waitFor({state:'detached'});
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  await check('stale sheet mutation cannot cross account or return to prior scope',async()=>{
+    await a.getByRole('button',{name:'Reter edição antiga'}).click();await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');
+    await a.getByRole('button',{name:'Trocar identidade'}).click();await a.getByRole('button',{name:'Executar edição antiga'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'Guard fixture');await a.getByRole('button',{name:'Editar contexto atual'}).click();assert.equal(await a.getByTestId('guard-name').innerText(),'CURRENT');
+  });
+  await check('snapshot commits confirm actual React state and reject intervening edits',async()=>{
+   await a.getByRole('button',{name:'Capturar snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Aplicar snapshot IA',exact:true}).click();
+   await a.waitForFunction(()=>document.querySelector('[data-testid="snapshot-result"]')?.textContent==='confirmado');
+   assert.equal(await a.getByTestId('snapshot-name').textContent(),'IA');
+   await a.getByRole('button',{name:'Capturar snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Editar snapshot manualmente',exact:true}).click();
+   await a.getByRole('button',{name:'Aplicar snapshot IA',exact:true}).click();
+   await a.waitForFunction(()=>document.querySelector('[data-testid="snapshot-result"]')?.textContent==='rejeitado');
+   assert.equal(await a.getByTestId('snapshot-name').textContent(),'Manual');
+   await a.getByRole('button',{name:'Capturar snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Alternar permissão snapshot',exact:true}).click();
+   await a.getByRole('button',{name:'Aplicar snapshot IA',exact:true}).click();
+   assert.equal(await a.getByTestId('snapshot-name').textContent(),'Manual');
+  });
+  await check('atlas camera retains zoom across views and reopening',async()=>{
+    const launch=a.getByRole('button',{name:'Abrir Atlas sintético'});await launch.click();const dialog=a.getByRole('dialog',{name:'Atlas do Mundo Conhecido'});await dialog.waitFor();
+    const zoom=dialog.getByRole('slider',{name:'Zoom cartográfico'});await zoom.waitFor();assert.equal(await zoom.inputValue(),'1');
+    await dialog.getByRole('button',{name:'Ampliar zoom',exact:true}).click();await dialog.getByRole('button',{name:'Ampliar zoom',exact:true}).click();assert.equal(await zoom.inputValue(),'1.5');
+    const nav=dialog.getByRole('navigation',{name:'Perspectivas do Atlas'});await nav.getByRole('button',{name:'Explorar',exact:true}).click();await nav.getByRole('button',{name:'Mapa',exact:true}).click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');
+    await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await launch.click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  assert.deepEqual(errors,[]);console.log('Browser regression: 23 scenarios passed');
+  await context.close();
+  await actualApp(browser);
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
+async function actualApp(browser){
+ const appOrigin='http://127.0.0.1:4174';
+ const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
+ page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
+ const rows=new Map();let fail=false,readFail=false,battleReadFail=false,patches=0,confirmed=0;const deleteAttempts=[];
+ const battle={id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1};
+ const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
+ const json=(route,value,status=200)=>route.fulfill({status,headers:cors,json:value});
+ await context.route('**/*',async route=>{
+  const u=new URL(route.request().url()),method=route.request().method();
+  if(u.origin===base||u.origin===appOrigin){if(u.pathname.startsWith('/api/')&&['fetch','xhr'].includes(route.request().resourceType()))return json(route,{success:true,rolls:[],config:null});return route.continue()}
+  // Entire remote API is simulated. No real Supabase, external assets or sockets.
+  if(method==='OPTIONS')return route.fulfill({status:204,headers:cors,body:''});
+  if(u.pathname==='/rest/v1/characters'){
+   const user=u.searchParams.get('username')?.replace(/^eq\./,'');const row=rows.get(user);
+   if(method==='PATCH'){patches++;if(fail)return json(route,{message:'fixture failure'},503);
+    if(!row||u.searchParams.get('updated_at')!=='eq.'+row.updated_at)return json(route,[]);
+    const update=route.request().postDataJSON();Object.assign(row,update);confirmed++;return json(route,[{username:user,updated_at:row.updated_at}]);
+   }
+   if(method==='POST')return json(route,{code:'23505',message:'fixture duplicate'},409);
+   if(method==='DELETE'){deleteAttempts.push({user,revision:u.searchParams.get('updated_at')});return json(route,[])}
+   if(method==='GET'){if(readFail)return json(route,{code:'PGRST000',message:'fixture read failure'},503);if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
+   return json(route,{message:'fixture mutation denied'},403);
+  }
+  if(u.pathname==='/rest/v1/gamemaster'&&method==='GET')return json(route,{id:'gm',password:'fixture-gm-only'});
+  if(u.pathname==='/rest/v1/battle'){if(method==='GET'&&battleReadFail)return json(route,{message:'battle unavailable'},503);if(method==='PATCH'){if(u.searchParams.get('updated_at')!=='eq.'+battle.updated_at)return json(route,[]);Object.assign(battle,route.request().postDataJSON());return json(route,[{updated_at:battle.updated_at}])}return json(route,battle)}
+  return route.abort('blockedbyclient');
+ });
+ await context.routeWebSocket('**/*',ws=>ws.close());
+ try{
+  await page.goto(path);await page.waitForFunction(()=>window.qa);
+  const data=await page.evaluate(async()=>{const {createEmptyCharacterData}=await import('/src/initialState.ts');return createEmptyCharacterData('Fixture Alice','#a855f7')});
+  await page.addInitScript(({appOrigin,data})=>{
+   if(location.origin!==appOrigin||sessionStorage.getItem('fixture-initialized'))return;
+   localStorage.setItem('arcana_auth_session',JSON.stringify({role:'player',username:'alice',name:'Fixture Alice'}));
+   localStorage.setItem('arcana_campaign_characters',JSON.stringify([{id:'char-alice',username:'alice',name:'Fixture Alice',data,color:'#a855f7'}]));
+   localStorage.setItem('arcana_active_character_id','char-alice');sessionStorage.setItem('fixture-initialized','1');
+  },{appOrigin,data});
+  rows.set('alice',{username:'alice',name:'Fixture Alice',color:'#a855f7',character:data,updated_at:'2026-01-01T00:00:00.000Z'});
+  const initialRead=page.waitForResponse(res=>new URL(res.url()).pathname==='/rest/v1/characters'&&res.request().method()==='GET');
+  await page.goto(appOrigin+'/');await initialRead;
+  await page.locator('#identidade').waitFor({timeout:30000});
+  await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Fixture Alice'));
+  await check('real App: keyboard opens deferred dice and recovery center without mutation',async()=>{
+   const before=patches;
+   const roll=page.locator('#fisico').getByRole('button',{name:'Rolar Força',exact:true});
+   await roll.focus();await page.keyboard.press('Enter');
+   const dice=page.getByRole('dialog',{name:'Rolador de dados',exact:true});await dice.waitFor();await dice.getByText('Força',{exact:true}).first().waitFor();
+   await page.keyboard.press('Escape');await dice.waitFor({state:'detached'});
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Central de recuperação local',exact:true}).click();
+   const recovery=page.getByRole('dialog',{name:'Central de recuperação local',exact:true});await recovery.waitFor();await recovery.getByText('Nenhum rascunho local encontrado para esta ficha.',{exact:true}).waitFor();
+   await page.keyboard.press('Escape');await recovery.waitFor({state:'detached'});assert.equal(patches,before);
+  });
+  await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+  await page.getByTitle('Travada (clique para editar)').click();
+  const close=page.getByRole('button',{name:'Fechar menu',exact:true});if(await close.isVisible())await close.click();
+  const field=page.getByPlaceholder('Nome',{exact:true});await field.waitFor();
+  await check('real App: editing a sheet persists via revision guard',async()=>{
+   await field.fill('Fixture Alice editada');
+   await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')));
+   await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')),{},{timeout:10000});
+   assert.equal(rows.get('alice').character.identity.name,'Fixture Alice editada');
+   assert.ok(confirmed>=1);
+  });
+  await check('real App: failed edit survives reload, explicit restore confirms',async()=>{
+   fail=true;const before=patches;await field.fill('Fixture Alice recuperada');
+   await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')));
+   await page.getByRole('button',{name:'Restaurar / sincronizar'}).waitFor();
+   await page.waitForTimeout(1000);assert.ok(patches>before);assert.equal(rows.get('alice').character.identity.name,'Fixture Alice editada');
+   await page.reload();await page.getByRole('button',{name:'Restaurar / sincronizar'}).waitFor();
+   fail=false;await page.getByRole('button',{name:'Restaurar / sincronizar'}).click();
+   await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')),{},{timeout:10000});
+   assert.equal(rows.get('alice').character.identity.name,'Fixture Alice recuperada');
+   await page.screenshot({path:'tests/browser/screenshots/real-app-synthetic-390.png',fullPage:false});
+  });
+  await check('real App: explicit field reconciliation preserves remote field and local field',async()=>{
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+   await page.getByTitle('Travada (clique para editar)').click();
+   if(await close.isVisible())await close.click();
+   fail=true;const before=patches;await field.fill('Nome local reconciliado');
+   await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')));
+   await page.waitForTimeout(1000);assert.ok(patches>before);
+   const row=rows.get('alice');row.character.identity.origin='Origem remota preservada';row.updated_at=new Date(Date.parse(row.updated_at)+1000).toISOString();
+   fail=false;
+   await page.getByRole('button',{name:'Comparar versões'}).click();
+   const review=page.getByRole('dialog',{name:'Revisar divergências'});await review.waitFor();
+   const confirm=review.getByRole('button',{name:'Confirmar reconciliação'});
+   const name=review.locator('fieldset').filter({hasText:'data › identity › name'});await name.waitFor();
+   assert.equal(await confirm.isEnabled(),false);
+   await name.getByRole('radio',{name:/Usar local/}).check();
+   const origin=review.locator('fieldset').filter({hasText:'data › identity › origin'});await origin.getByRole('radio',{name:/Usar remoto/}).check();
+   for(const group of await review.locator('fieldset').all()){const selected=await group.locator('input:checked').count();if(!selected)await group.getByRole('radio',{name:/Usar remoto/}).check()}
+   await aScreenshot(page,'conflict-review-390.png');
+   await confirm.click();
+   await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('sheet:aurora_outbox_v1:')),{},{timeout:10000});
+   assert.equal(row.character.identity.name,'Nome local reconciliado');
+   assert.equal(row.character.identity.origin,'Origem remota preservada');
+  });
+  await check('real App: unavailable battle has no demo combatants and recovers',async()=>{
+   battleReadFail=true;
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+   await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();
+   await page.getByText('Combate não carregado',{exact:true}).waitFor();
+   assert.equal(await page.locator('#bt-timeline').count(),0);
+   assert.equal(await page.getByText('Assassino Sombrio',{exact:true}).count(),0);
+   battleReadFail=false;await page.getByRole('button',{name:'Tentar novamente',exact:true}).click();
+   await page.locator('#bt-timeline').waitFor();
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#identidade').waitFor();
+  });
+  await check('real App: battle entry persists after navigating away',async()=>{await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();await page.getByRole('button',{name:'Entrar',exact:true}).click();await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')));await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')),{},{timeout:10000});assert.equal(battle.data.entities[0].id,'player-alice');await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0);await page.screenshot({path:'tests/browser/screenshots/battle-390.png'})});
+  await check('real App: environment return restores sheet position',async()=>{
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#fisico').waitFor();
+   await page.locator('#fisico').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await page.waitForTimeout(250);
+   const before=await page.locator('#fisico').evaluate(el=>el.getBoundingClientRect().top);
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#fisico').waitFor();
+   await page.waitForFunction(before=>Math.abs(document.getElementById('fisico').getBoundingClientRect().top-before)<150,before,{timeout:10000});
+  });
+  await check('real App: cold GM preview loads actual campaign without default username',async()=>{
+   readFail=true;const before=patches;
+   await page.evaluate(()=>{localStorage.clear();localStorage.setItem('arcana_auth_session',JSON.stringify({role:'gamemaster',username:'gamemaster',name:'Fixture GM'}));localStorage.setItem('arcana_is_gm_view','true')});
+   await page.reload();await page.getByText('Ficha ainda não carregada',{exact:true}).waitFor();
+   assert.equal(await page.locator('#identidade').count(),0);assert.equal(patches,before);
+   readFail=false;await page.getByRole('button',{name:'Tentar novamente',exact:true}).first().click();
+   await page.locator('#identidade').waitFor();await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Nome local reconciliado'));
+   assert.equal(patches,before);
+  });
+  await check('real App: denied creation retains form and confirmed existing sheet',async()=>{
+   await page.getByTitle('Criar Novo Arquivo de Ficha no Servidor').click();
+   const fields=page.getByPlaceholder('Vazio',{exact:true});await fields.first().fill('Duplicada');await fields.nth(1).fill('alice');
+   await page.getByRole('button',{name:'Criar Personagem',exact:true}).click();
+   await page.getByText('Este login já está registrado. Nenhuma ficha foi substituída.',{exact:true}).waitFor();
+   assert.equal(await fields.first().inputValue(),'Duplicada');assert.equal(rows.get('alice').character.identity.name,'Nome local reconciliado');
+   const bob=structuredClone(rows.get('alice'));bob.username='bob';bob.name='Fixture Bob';bob.character.identity.name='Fixture Bob';rows.set('bob',bob);
+   await page.reload();await page.locator('#identidade').waitFor();
+  });
+  await check('real App: unconfirmed deletion preserves verified character',async()=>{
+   await page.getByTitle('Apagar ficha de @alice com a senha do GM').click();
+   await page.getByPlaceholder('Digite a senha do GM...').fill('fixture-gm-only');
+   await page.getByRole('button',{name:'Confirmar & Apagar',exact:true}).click();
+   await page.getByText(/Exclusão não confirmada/).waitFor();assert.ok(deleteAttempts.length>=1);assert.ok(deleteAttempts.every(x=>x.user==='alice'&&x.revision==='eq.'+rows.get('alice').updated_at));
+   assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice',{exact:true}).count(),1);
+  });
+  assert.deepEqual(errors,[]);
+  console.log('Actual App regression: 10 scenarios passed');
+ }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
+}
+
+
+async function aScreenshot(page,name){await page.screenshot({path:'tests/browser/screenshots/'+name,fullPage:false})}

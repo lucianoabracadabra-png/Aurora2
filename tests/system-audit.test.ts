@@ -312,7 +312,7 @@ test('5.1 modais pop-up usam Portal centralizado no meio da tela e zero overlays
   const btSrc = readWorkspaceFile('src/components/BattleTrackerEnvironment.tsx');
   const miniSrc = readWorkspaceFile('src/components/battle/MiniCharacterSheetModal.tsx');
   const initSrc = readWorkspaceFile('src/components/InitiativePromptModal.tsx');
-  const diceSrc = readWorkspaceFile('src/components/DiceRollerModal.tsx');
+  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/RollConfigControls.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
@@ -401,7 +401,7 @@ test('7.1 BottomNav exclui Armazém/Grimório, exibe tira [conta][edit][Sair] e 
 });
 
 test('7.2 DiceRollerModal mantém layout compacto na mesma linha de dificuldade sem verbosidade', () => {
-  const diceSrc = readWorkspaceFile('src/components/DiceRollerModal.tsx');
+  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/RollConfigControls.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
 
   assert.match(diceSrc, /grid-cols-6/);
   assert.match(diceSrc, /Dificuldade/);
@@ -440,17 +440,24 @@ test('7.3 Dice Growth (100 níveis) e catálogo Arsenal V2 integrados ao constru
 
 test('7.4 InventoryManager usa abas reais, categoria expansível, Local de Uso, DiceGrowthModal e touch gestures', () => {
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const createSrc=readWorkspaceFile('src/components/inventory/CreateItemFormBody.tsx');
+  const editSrc=readWorkspaceFile('src/components/inventory/EditItemFormBody.tsx');
+  const bagSrc=readWorkspaceFile('src/components/inventory/BagPanel.tsx');
+  const formsSrc=createSrc+'\n'+editSrc;
   const weaponEditorSrc = readWorkspaceFile('src/components/inventory/WeaponCombatEditor.tsx');
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
   assert.match(invSrc, /showCategoryPicker/);
-  assert.match(invSrc, /Local de Uso/);
-  assert.doesNotMatch(invSrc, /Local de Uso \/ Slots/);
-  assert.match(invSrc, /Padrão/);
-  assert.match(invSrc, /Todos/);
-  assert.match(invSrc, /onDoubleClick=/);
-  assert.match(invSrc, /onPointerDown=/);
-  assert.match(invSrc, /WeaponCombatEditor/);
+  assert.match(createSrc, /Local de Uso/);
+  assert.match(editSrc, /Local de Uso/);
+  assert.doesNotMatch(formsSrc, /Local de Uso \/ Slots/);
+  assert.match(formsSrc, /Padrão/);
+  assert.match(formsSrc, /Todos/);
+  assert.match(bagSrc, /onDoubleClick=/);
+  assert.match(bagSrc, /onPointerDown=/);
+  assert.match(formsSrc, /<WeaponCombatEditor/);
+  assert.match(invSrc, /<CreateItemFormBody/);
+  assert.match(invSrc, /<EditItemFormBody/);
   assert.match(invSrc, /DiceGrowthModal/);
 
   assert.match(weaponEditorSrc, /DamageTypeSwitch/);
@@ -513,6 +520,10 @@ test('8.1 CSV Materiais Extras (53 linhas) e catálogo integral Arsenal V2 (>= 3
 
 test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomValuesEditor e novo DiceGrowthModal em faixas', () => {
   const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const createSrc=readWorkspaceFile('src/components/inventory/CreateItemFormBody.tsx');
+  const editSrc=readWorkspaceFile('src/components/inventory/EditItemFormBody.tsx');
+  const formsSrc=createSrc+'\n'+editSrc;
+  const tabsSrc=readWorkspaceFile('src/components/inventory/ItemFormTabs.tsx');
   const itemsCatalogSrc = readWorkspaceFile('src/components/inventory/ItemsCatalogModal.tsx');
   const spreadsheetDataSrc = readWorkspaceFile('src/data/arsenalSpreadsheetData.ts');
   const weaponEditorSrc = readWorkspaceFile('src/components/inventory/WeaponCombatEditor.tsx');
@@ -520,20 +531,20 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
   const growthModalSrc = readWorkspaceFile('src/components/inventory/DiceGrowthModal.tsx');
 
   // Títulos limpos, abas BASE / STATS / PA / EXTRAS, Catálogo de Itens antes de Categoria (e fora da Mochila) e zero contagens
-  assert.match(invSrc, />Novo Item</);
-  assert.match(invSrc, />Editar Item</);
+  assert.match(readWorkspaceFile('src/components/inventory/ItemFormDialog.tsx'), /'Novo Item'/);
+  assert.match(readWorkspaceFile('src/components/inventory/ItemFormDialog.tsx'), /'Editar Item'/);
   assert.doesNotMatch(invSrc, />NOVO EQUIPAMENTO \/ ITEM</i);
-  assert.match(invSrc, /label:\s*'BASE'/);
-  assert.match(invSrc, /label:\s*'STATS'/);
-  assert.match(invSrc, /label:\s*'PA'/);
-  assert.match(invSrc, /label:\s*'EXTRAS'/);
-  assert.doesNotMatch(invSrc, /id="create-stage-1"\s+className="[^"]*border-white\/10/);
-  assert.doesNotMatch(invSrc, /id="edit-stage-1"\s+className="[^"]*border-white\/10/);
+  assert.match(tabsSrc, /label:\s*'BASE'/);
+  assert.match(tabsSrc, /label:\s*'STATS'/);
+  assert.match(tabsSrc, /label:\s*'PA'/);
+  assert.match(tabsSrc, /label:\s*'EXTRAS'/);
+  assert.doesNotMatch(createSrc, /id="create-stage-1"\s+className="[^"]*border-white\/10/);
+  assert.doesNotMatch(editSrc, /id="edit-stage-1"\s+className="[^"]*border-white\/10/);
   assert.match(invSrc, /isOpen=\{showCategoryPicker\}/);
   assert.match(invSrc, /isOpen=\{showItemsCatalog\}/);
   assert.doesNotMatch(invSrc, /Catálogo de Armas/);
-  const catalogBtnIdx = invSrc.indexOf('<span>Catálogo de Itens</span>');
-  const categoryLabelIdx = invSrc.indexOf('Categoria\n                          </label>');
+  const catalogBtnIdx = createSrc.indexOf('<span>Catálogo de Itens</span>');
+  const categoryLabelIdx = createSrc.indexOf('Categoria\n                          </label>');
   assert.ok(catalogBtnIdx > 0 && categoryLabelIdx > catalogBtnIdx, 'Catálogo de Itens deve aparecer antes de Categoria em Novo Item');
   assert.match(itemsCatalogSrc, /title="Catálogo de Itens"/);
   assert.match(itemsCatalogSrc, /<table\b/);
@@ -559,10 +570,10 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
     assert.ok(spreadsheetDataSrc.includes(`label: ${JSON.stringify(sheetLabel)}`), `Folha ${sheetLabel} deve existir na planilha`);
   }
   assert.doesNotMatch(invSrc, /TOTAL_ARSENAL_PRESET_COUNT/);
-  assert.match(invSrc, /ARSENAL_V2_MATERIALS_EXTRAS/);
-  assert.match(invSrc, /MATERIAL_GROUP_ORDER/);
-  assert.match(invSrc, /paCost/);
-  assert.match(invSrc, /aria-pressed=/);
+  assert.match(formsSrc, /ARSENAL_V2_MATERIALS_EXTRAS/);
+  assert.match(formsSrc, /MATERIAL_GROUP_ORDER/);
+  assert.match(formsSrc, /paCost/);
+  assert.match(formsSrc, /aria-pressed=/);
   assert.match(invSrc, /useModalLayer/);
 
   // Tipo de dano compacto (COR / PER / ESM + nome completo ao hover/click), seletor oculto e sem descrição verbosa em valores customizados
@@ -572,8 +583,8 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
   assert.match(weaponEditorSrc, /value:\s*'cor',\s*label:\s*'Cortante'/);
   assert.match(weaponEditorSrc, /value:\s*'per',\s*label:\s*'Perfurante'/);
   assert.match(weaponEditorSrc, /value:\s*'esm',\s*label:\s*'Esmagamento'/);
-  assert.match(invSrc, /<DamageTypeSwitch[\s\S]*showLabel/);
-  assert.match(invSrc, /editingItem\.category === 'accessory'[\s\S]*editingItem\.effect/);
+  assert.match(formsSrc, /<DamageTypeSwitch[\s\S]*showLabel/);
+  assert.match(editSrc, /editingItem\.category === 'accessory'[\s\S]*editingItem\.effect/);
   assert.doesNotMatch(customValsSrc, /Adicione atributos numéricos ou de estado extras/);
 
   // DiceGrowthModal redesenhado em faixas legíveis (1–20 ... 81–100) sem régua estreita
@@ -584,7 +595,7 @@ test('8.2 InventoryManager, ItemsCatalogModal, WeaponCombatEditor, ItemCustomVal
 });
 
 test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem por tags de fichas', () => {
-  const diceSrc = readWorkspaceFile('src/components/DiceRollerModal.tsx');
+  const diceSrc = ['DiceRollerModal.tsx','dice/AttributeRollConfig.tsx','dice/SkillRollConfig.tsx','dice/RollConfigControls.tsx','dice/AttributeRollResults.tsx','dice/SkillRollResults.tsx'].map(path=>readWorkspaceFile('src/components/'+path)).join('\n');
   const bucketSrc = readWorkspaceFile('src/components/RollBucketModal.tsx');
   const modalStackSrc = readWorkspaceFile('src/utils/modalStack.ts');
   const paTableSrc = readWorkspaceFile('src/components/inventory/PaQuickTableModal.tsx');
@@ -646,7 +657,7 @@ test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem po
 });
 
 test('8.4 Cabeçalho da Mochila em linha única e mapas detalhados de subdivisões no Atlas (ação explícita)', () => {
-  const invSrc = readWorkspaceFile('src/components/InventoryManager.tsx');
+  const invSrc = readWorkspaceFile('src/components/inventory/BagPanel.tsx');
   const atlasDataSrc = readWorkspaceFile('src/data/atlasMereenData.ts');
   const atlasModalSrc = readWorkspaceFile('src/components/atlas/AtlasModal.tsx');
 
@@ -790,3 +801,48 @@ test('Pressão de preços: todas as combinações 1–7 e fronteiras populaciona
 
 import {pushModalLayer,removeModalLayer,isTopModalLayer,getActiveModalLayerCount} from '../src/utils/modalStack';
 test('Estabilização: pilha de modais mantém prioridade e restaura estado',()=>{const a='audit-parent',b='audit-child';try{const first=pushModalLayer(a,80);const next=pushModalLayer(b,95);assert.ok(next>first);assert.equal(pushModalLayer(a,80),first);assert.equal(getActiveModalLayerCount(),2);assert.equal(isTopModalLayer(b),true);removeModalLayer(a);assert.equal(isTopModalLayer(b),true)}finally{removeModalLayer(a);removeModalLayer(b)}assert.equal(getActiveModalLayerCount(),0)});
+
+import {SHEET_AXIS_DEFINITIONS} from '../src/data/sheetAxisDefinitions';
+import {mergeRollEntries} from '../src/utils/rollBucketEntries';
+test('Sheet axes preserve canonical order, keys and custom categories',()=>{const axes=Object.values(SHEET_AXIS_DEFINITIONS);assert.deepEqual(axes.map(a=>a.id),['fisico','mental','social']);assert.deepEqual(axes.map(a=>a.index),[5,6,7]);assert.deepEqual(axes.map(a=>a.category),['treinamentos','ciencias','artes']);for(const a of axes){assert.equal(a.attr.length,4);assert.equal(a.skills.length,8);assert.equal(new Set(a.attr.map(x=>x[0])).size,4);assert.equal(new Set(a.skills.map(x=>x[0])).size,8)}});
+test('Roll snapshot merges newer events instead of dropping them',()=>{const make=(id:string,time:number)=>({id,createdAt:new Date(time).toISOString()} as import('../src/types').RollBucketEntry);const recent=make('recent',5000),old=make('old',1000);assert.deepEqual(mergeRollEntries([recent],[old,recent]).map(r=>r.id),['recent','old']);assert.equal(mergeRollEntries([],Array.from({length:100},(_,i)=>make(String(i),i))).length,80)});
+
+import {mergeSuggestedAbilityFields} from '../src/utils/abilitySuggestions';
+test('Ability suggestions preserve fields edited while a request is in flight',()=>{const original={name:'Old',cost:'',mechanic:'',description:''};const current={...original,name:'Manual',tags:['local']};const merged=mergeSuggestedAbilityFields(current,original,{name:'AI',cost:'2',mechanic:'Teste',description:'Lore'});assert.equal(merged.name,'Manual');assert.equal(merged.cost,'2');assert.deepEqual(merged.tags,['local']);assert.equal(current.cost,'');});
+
+import {applySheetSnapshot} from '../src/utils/snapshotCommit';
+test('Aurora full-sheet commit refuses a concurrent edit and undo refuses later changes',()=>{const base=createEmptyCharacterData('Original');const proposed=structuredClone(base);proposed.identity.name='AI';const concurrent=structuredClone(base);concurrent.identity.origin='Manual';assert.equal(applySheetSnapshot(concurrent,base,proposed),concurrent);assert.equal(applySheetSnapshot(base,base,proposed),proposed);const later=structuredClone(proposed);later.identity.origin='Manual depois';assert.equal(applySheetSnapshot(later,proposed,base),later);assert.equal(applySheetSnapshot(proposed,proposed,base),base)});
+
+import {createFormDraftJournal,FORM_DRAFT_PREFIX} from '../src/utils/formDraftJournal';
+test('Durable form journal isolates scopes and concurrent writers; discard never erases another draft',()=>{
+ const map=new Map<string,string>();const storage={get length(){return map.size},key:(i:number)=>[...map.keys()][i]??null,getItem:(k:string)=>map.get(k)??null,setItem:(k:string,v:string)=>{map.set(k,v)},removeItem:(k:string)=>{map.delete(k)}};
+ const scope=JSON.stringify(['alice','char-alice']),other=JSON.stringify(['bob','char-bob']);const valid=(v:unknown):v is string=>typeof v==='string';
+ const a=createFormDraftJournal(()=>storage,'a'),b=createFormDraftJournal(()=>storage,'b');
+ assert.equal(a.write(scope,'create','original'),true);assert.equal(b.read(scope,'create',valid),'original');assert.equal(b.read(other,'create',valid),null);
+ b.write(scope,'create','bob-tab');a.write(scope,'create','alice-tab');
+ assert.equal(a.status(scope,'create',valid).count,2);assert.equal(b.clear(scope,'create'),true);
+ assert.deepEqual(a.versions(scope,'create',valid).map(x=>x.value),['alice-tab']);
+ const reopened=createFormDraftJournal(()=>storage,'new');assert.equal(reopened.read(scope,'create',valid),'alice-tab');
+ assert.equal(reopened.clear(scope,'create'),true);assert.equal(map.size,0);
+});
+test('Form journal preserves volatile drafts and rejects malformed stored payload',()=>{
+ const map=new Map<string,string>();const storage={get length(){return map.size},key:(i:number)=>[...map.keys()][i]??null,getItem:(k:string)=>map.get(k)??null,setItem:()=>{throw Error('quota')},removeItem:(k:string)=>{map.delete(k)}};
+ const scope=JSON.stringify(['alice','char-alice']);const valid=(v:unknown):v is string=>typeof v==='string';const a=createFormDraftJournal(()=>storage,'a');
+ assert.equal(a.write(scope,'create','unsaved'),false);assert.equal(a.read(scope,'create',valid),'unsaved');assert.equal(a.status(scope,'create',valid).durable,false);
+ map.set(FORM_DRAFT_PREFIX+encodeURIComponent(JSON.stringify([JSON.parse(scope),'create']))+':broken','not json');
+ assert.equal(a.status(scope,'create',valid).unreadable,1);assert.equal(a.clear(scope,'create'),true);assert.equal(map.size,1);
+});
+
+import {abilityFingerprint,canEditAbility,validAbilityDraft,emptyAbilityFields} from '../src/utils/abilityDraft';
+test('Ability draft rejects stale and duplicate targets; validates local fields',()=>{const a={id:'a',name:'A',cost:'',mechanic:'',description:'',selected:true};const base=abilityFingerprint(a);assert.equal(canEditAbility([a],'a',base),true);assert.equal(canEditAbility([{...a,name:'Remote'}],'a',base),false);assert.equal(canEditAbility([a,a],'a',base),false);assert.equal(validAbilityDraft({id:'a',base,fields:emptyAbilityFields(),customTag:''}),true);assert.equal(validAbilityDraft({id:'a',base,fields:{name:'invalid'},customTag:''}),false)});
+
+test('Recovery center lists orphaned and malformed records only within the selected scope',()=>{const map=new Map<string,string>();const storage={get length(){return map.size},key:(i:number)=>[...map.keys()][i]??null,getItem:(k:string)=>map.get(k)??null,setItem:(k:string,v:string)=>{map.set(k,v)},removeItem:(k:string)=>{map.delete(k)}};const a=createFormDraftJournal(()=>storage,'writer'),scope=JSON.stringify(['alice','sheet']),other=JSON.stringify(['bob','sheet']);a.write(scope,'inventory:edit:deleted',{base:'x'});a.write(other,'ability:create',{name:'private'});map.set(FORM_DRAFT_PREFIX+encodeURIComponent(JSON.stringify([JSON.parse(scope),'ability:create']))+':broken','malformed');const records=a.listScope(scope);assert.equal(records.length,2);assert.ok(records.some(r=>r.slot==='inventory:edit:deleted'));assert.ok(records.some(r=>r.raw==='malformed'));assert.equal(a.listScope(other).length,1);assert.equal(a.listScope(undefined).length,0);assert.equal(a.hasVolatile(),false)});
+
+import {canvasBudget,frameStep} from '../src/utils/renderBudget';
+test('Decorative canvas caps backing pixels and frame time after stalls',()=>{const mobile=canvasBudget(390,844);assert.deepEqual(mobile,{width:390,height:844,scale:1});const wide=canvasBudget(7680,4320);assert.ok(wide.width*wide.height<=2073600);assert.ok(wide.scale<1);assert.equal(frameStep(null,0),1);assert.equal(frameStep(0,10000),3);assert.equal(frameStep(20,10),0)});
+
+import {createCoalescedTasks,isOlderRevision} from '../src/utils/coalescedTasks';
+test('Realtime invalidations coalesce and serialize a trailing read',async()=>{const calls:number[]=[];let release:()=>void=()=>{};let entered:()=>void=()=>{};const started=new Promise<void>(r=>entered=r);let trailing:()=>void=()=>{};const finished=new Promise<void>(r=>trailing=r);const task=createCoalescedTasks<string,number>(async(_key,value)=>{calls.push(value);if(value===2){entered();await new Promise<void>(r=>release=r)}if(value===4)trailing()},0);task.push('alice',1);task.push('alice',2);await started;task.push('alice',3);task.push('alice',4);assert.deepEqual(calls,[2]);release();await finished;task.close();assert.deepEqual(calls,[2,4]);assert.equal(isOlderRevision('2026-01-01T00:00:00Z','2026-01-01T00:00:01Z'),true);assert.equal(isOlderRevision('2026-01-01T00:00:01Z','2026-01-01T00:00:00Z'),false)});
+
+import {commitInventoryItem as commitCreationOnce} from '../src/utils/inventoryItemDraft';
+test('Creation identity prevents duplicate items when a durable form is replayed',()=>{const base=createEmptyCharacterData('Fixture').inventory;const item:import('../src/types').GeneralItem={id:'stable-id',name:'Test',category:'general',quantity:1,weight:100,equipped:false,location:'Mochila'};const first=commitCreationOnce(base,item,false);assert.equal(first.generalItems.length,1);assert.equal(commitCreationOnce(first,item,false),first);assert.equal(commitCreationOnce(first,{...item,name:'Conflict'},false),first)});

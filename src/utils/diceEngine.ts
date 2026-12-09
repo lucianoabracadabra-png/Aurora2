@@ -14,7 +14,7 @@ export interface DiceFormulaError {
   error: string;
 }
 
-export function rollDiceFormula(formulaRaw: string): DiceFormulaResult | DiceFormulaError {
+export function parseDiceFormula(formulaRaw:string): {ok:true;count:number;sides:number;modifier:number}|DiceFormulaError {
   const normFormula = String(formulaRaw || '').toLowerCase().replace(/\s+/g, '');
   const match = normFormula.match(/^(\d*)d(\d+)([+-]\d+)?$/);
 
@@ -29,17 +29,23 @@ export function rollDiceFormula(formulaRaw: string): DiceFormulaResult | DiceFor
   const sides = parseInt(match[2], 10);
   const modifier = match[3] ? parseInt(match[3], 10) : 0;
 
-  if (count < 1 || count > 50 || sides < 2 || sides > 1000) {
+  if (!Number.isSafeInteger(modifier) || count < 1 || count > 50 || sides < 2 || sides > 1000) {
     return {
       ok: false,
       error: 'Quantidade ou lados dos dados fora do limite permitido (1-50 dados, 2-1000 lados).',
     };
   }
 
+  return {ok:true,count,sides,modifier};
+}
+
+export function rollDiceFormula(formulaRaw:string,rng:()=>number=Math.random):DiceFormulaResult|DiceFormulaError{
+  const parsed=parseDiceFormula(formulaRaw);if(parsed.ok===false)return parsed;
+  const {count,sides,modifier}=parsed;
   const rolls: number[] = [];
   let sum = 0;
   for (let i = 0; i < count; i++) {
-    const val = Math.floor(Math.random() * sides) + 1;
+    const val = Math.floor(rng() * sides) + 1;
     rolls.push(val);
     sum += val;
   }

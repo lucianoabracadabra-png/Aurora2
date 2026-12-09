@@ -1,3 +1,4 @@
+import {useModalPresence} from '../../hooks/useModalPresence';
 import {useDialogFocus} from '../../utils/useDialogFocus';
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -93,8 +94,9 @@ export const Modal: React.FC<ModalProps> = ({
   const titleId = useId();
   const bodyRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const { zIndex, isTopLayer } = useModalLayer(isOpen, 80);
-  useDialogFocus(isOpen,dialogRef,isTopLayer);
+  const {present,exiting}=useModalPresence(isOpen);
+  const { zIndex, isTopLayer } = useModalLayer(present, 80);
+  useDialogFocus(present,dialogRef,isTopLayer);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -113,7 +115,7 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen, onClose, isTopLayer]);
 
-  if (!isOpen) return null;
+  if (!present) return null;
 
   const style = themeStyles[theme];
 
@@ -134,10 +136,13 @@ export const Modal: React.FC<ModalProps> = ({
       aria-label={title ? undefined : 'Janela de diálogo'}
       data-cosmic-theme={theme}
       className={`cosmic-overlay fixed inset-0 ${zIndexClass} flex ${placementClasses} justify-center px-3 sm:px-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200`}
+      data-presence={exiting?'exiting':'open'}
+      onClickCapture={e=>{if(exiting){e.preventDefault();e.stopPropagation()}}}
+      onKeyDownCapture={e=>{if(exiting&&e.key!=='Tab'){e.preventDefault();e.stopPropagation()}}}
       style={{ zIndex }}
       onClick={(e) => {
         e.stopPropagation();
-        if (e.target === e.currentTarget && isTopLayer()) {
+        if (isOpen && e.target === e.currentTarget && isTopLayer()) {
           onClose();
         }
       }}
@@ -156,7 +161,7 @@ export const Modal: React.FC<ModalProps> = ({
             )}
             <div className="min-w-0">
               {title && (
-                <h3 id={titleId} className="cosmic-dialog-title text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100 flex items-center gap-2 truncate">
+                <h3 id={titleId} className="cosmic-dialog-title text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-100 flex items-center gap-2 min-w-0">
                   {title}
                 </h3>
               )}
@@ -168,7 +173,7 @@ export const Modal: React.FC<ModalProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={()=>{if(isOpen)onClose()}}
             className="cosmic-close w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-1"
             title="Fechar (Esc)"
             aria-label="Fechar"

@@ -21,3 +21,6 @@ Critério de conclusão: lint, teste e build verdes; QA visual documentado em qu
 
 ## Rodada 01 — auditoria e implementação
 Ver relatório AUDITORIA_GLOBAL_AURORA2_01.md. Gate `npm run audit:release` separa riscos de implantação da compilação. O schema versionado tem 10 políticas públicas irrestritas e autenticação legada; NÃO implantar publicamente antes de resolver. Banco remoto não consultado nem alterado. PR #6 permanece draft.
+
+## Rodada 02 — nova branch stabilization-cycle-02
+A partir do merge 8c6185d, introdução de outbox por ator/entidade, CAS por updated_at, recuperação explícita, adaptação da ficha e combate, caminho de iniciativa/HP versionado, contrato de recuperação Cosmic, Atlas lazy e carregador modularizado. Preparação Auth/RLS exclusivamente em staging. CI adicionado, gate de segurança permanece vermelho enquanto schema legado público existir. Consultar ESTABILIZACAO_RODADA_02.md. Nenhum merge ou alteração de banco.

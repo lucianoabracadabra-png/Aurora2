@@ -117,9 +117,9 @@ export const DotRating: React.FC<DotRatingProps> = ({
           className={`absolute top-2 right-2 p-1 rounded-md transition-all cursor-pointer z-20 ${
             hasModifier
               ? 'opacity-100 bg-amber-500/25 text-amber-300 border border-amber-500/40 shadow-[0_0_6px_rgba(245,158,11,0.3)]'
-              : 'opacity-0 group-hover/skill:opacity-90 hover:!opacity-100 bg-white/10 text-white/50 hover:text-amber-300 hover:bg-white/20'
+              : 'opacity-0 focus-visible:opacity-100 group-hover/skill:opacity-90 hover:!opacity-100 bg-white/10 text-white/50 hover:text-amber-300 hover:bg-white/20'
           }`}
-          title="Configurar Bônus e Vantagem/Desvantagem (Acesso Restrito ao GM)"
+          title="Configurar Bônus e Vantagem/Desvantagem (Acesso Restrito ao GM)" aria-label={`Configurar modificador de ${label}`}
         >
           <Wand2 size={11} />
         </button>
@@ -128,9 +128,7 @@ export const DotRating: React.FC<DotRatingProps> = ({
       {/* Linha de Cabeçalho: Nome + Vantagem + Bônus à esquerda, Nível à direita */}
       <div className={`flex items-center justify-between gap-1.5 ${isGmView ? 'pr-4' : ''}`}>
         <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-visible">
-          <span className="text-white/70 text-[10px] tracking-widest uppercase font-medium group-hover/skill:text-white transition-colors select-none truncate">
-            {label}
-          </span>
+          {readonly&&onRoll?<button type="button" aria-label={`Rolar ${label}`} onClick={e=>{e.stopPropagation();onRoll()}} className="text-white/70 text-[10px] tracking-widest uppercase font-medium group-hover/skill:text-white transition-colors select-none truncate text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{label}</button>:<span className="text-white/70 text-[10px] tracking-widest uppercase font-medium group-hover/skill:text-white transition-colors select-none truncate">{label}</span>}
 
           {/* Badges Internas Separadas: Caixinha Setinha + Caixinha Bônus com mesma altura h-5 */}
           {condition === 'vantagem' && (
@@ -196,6 +194,8 @@ export const DotRating: React.FC<DotRatingProps> = ({
               key={i}
               type="button"
               disabled={readonly}
+              aria-label={`${label}: ${rating} pontos`}
+              aria-pressed={isActive}
               onClick={(e) => {
                 e.stopPropagation();
                 if (readonly) return;

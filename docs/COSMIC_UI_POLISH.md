@@ -26,3 +26,22 @@ This is a foundational pass, not a claim of complete visual parity. Existing spe
 
 ## Estabilização 01
 FeedbackState compartilhado, spinner/skeleton real, erro global recuperável; foco de teclado opt-in em Modal, ConfirmModal, AuthModal e Atlas; restauração de scroll da pilha, safe areas e drawer rolável. Estado inicial de seções não oculta conteúdo; canvas responde à mudança de reduced-motion e visibilidade. A saída animada permanece pendente: não atrasar desmontagem/limpeza da pilha sem QA. Conferência visual em navegador pendente.
+
+## Cosmic UI 2.0 — fundação incremental (rodada 02)
+SyncDraftBanner unifica estados recuperáveis, exportação e descarte explícito; loading de troca de ficha/combate e Atlas sob demanda. Títulos de modal quebram linha em vez de cortar. Formulários coarse pointer em 16px, ações de rascunho adaptáveis, status vivo na navegação, redução de animações de feedback, Atlas com grupo de camadas recolhível e foco SVG. Sem substituir cores/efeitos de gameplay. Revisão visual individual (incluindo inventário, rolagens, notas, descanso e animação de saída dos modais) ainda pendente; não é conclusão do redesign Cosmic UI 2.0.
+
+
+## Rodada 02.2
+Chromium aprovou modal/confirm/foco/overflow e recuperação em 360,390,768,1440; exportação e App compilado com API sintética. LazyAtlasModal centraliza entradas; chunk Atlas independente. Artefatos no run 47368827263. Revisão individual completa continua pendente.
+
+
+## Rodada 02.3
+SnapshotReview responsivo integrado à ficha; escolhas explícitas, campos de JSON longos e fallback/erro. Teste App compilado em 390px confirma reconciliação de campos de duas versões. Catálogo lazy com fallback Cosmic, reinicia filtros ao fechar. Ver relatório e artefatos do run 47380645530.
+
+
+## Rodada 02.4
+Saída compartilhada Modal/ConfirmModal 160ms com foco e reduced motion; rolador com foco e cancelamento; moeda com grid mobile e histórico efetivo. Browser valida os novos cenários e captura interfaces sintéticas. Portais especializados e redesign por ferramenta pendentes.
+
+
+## Rodada 02.5
+Painéis de equipamento, bolsa, timeline, fila, GM e dano extraídos. Catálogo com registros expansíveis, paginação e tabela; contexto de navegação, focus trap nos quatro portais de inventário, lazy/fallback compartilhado. Testes Chromium aprovados; não corresponde à revisão visual integral do Atlas ou de todas as ferramentas. Ver relatório ESTABILIZACAO_RODADA_02_5.md.

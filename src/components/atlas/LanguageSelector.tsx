@@ -6,7 +6,7 @@ import {
   LANGUAGE_TOOLTIPS,
   LanguageTooltipInfo,
 } from '../../data/atlasMereenData';
-import { AtlasModal } from './AtlasModal';
+import {LazyAtlasModal} from './LazyAtlasModal';
 
 export interface TooltipAnchorState {
   info: LanguageTooltipInfo;
@@ -176,7 +176,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
         </button>}
       </div>
 
-      <AtlasModal
+      <LazyAtlasModal
         isOpen={isAtlasOpen}
         onClose={() => setIsAtlasOpen(false)}
         selectedLanguages={selectedLanguages}

@@ -135,6 +135,17 @@ function saveLocalMasterData(data: any) {
   } catch {}
 }
 
+function sheetReadError(error:{code?:string;message?:string}):Error{
+ const code=String(error.code??'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,30);
+ logStorage('warn','sheetRead','Consulta remota não confirmada.',{code,message:error.message});
+ return new Error('Não foi possível consultar as fichas no Supabase'+(code?' ('+code+')':'')+'. Nenhuma ficha vazia foi criada.');
+}
+function verifiedSheetRow(row:any){
+ if(!row||typeof row.username!=='string'||!row.username||typeof row.updated_at!=='string'||!Number.isFinite(Date.parse(row.updated_at))||!row.character||typeof row.character!=='object'||Array.isArray(row.character)||!row.character.identity||typeof row.character.identity!=='object')throw new Error('O servidor retornou uma ficha sem dados ou revisão válida.');
+ const data=row.character as CharacterData;
+ return {id:'char-'+row.username,username:row.username,name:data.identity.name||row.name||row.username,avatarUrl:data.identity.avatarUrl,color:row.color||'#a855f7',data,revision:row.updated_at as string};
+}
+
 export const StorageApi = {
   async getStatus(): Promise<{ status: string; storageType: string; dataDir: string }> {
     return { status: 'online', storageType: 'supabase', dataDir: SUPABASE_URL };
@@ -256,44 +267,17 @@ export const StorageApi = {
 
     logStorage('info', 'register', `Registrando ficha para "${cleanUser}"...`);
 
-    // 1. Supabase insert
-    try {
-      const { error } = await supabase.from('characters').insert({
-        username: cleanUser,
-        password: finalPassword,
-        name: charName,
-        color,
-        character: baseData,
-        updated_at: new Date().toISOString()
-      });
-      if (error) {
-        if (error.code === '42501') {
-          console.warn('[Supabase] RLS Policy notice: Execute o script supabase_schema.sql no SQL Editor para habilitar gravação anon.');
-        } else {
-          console.warn('[Supabase] Insert error:', error.message);
-        }
-      }
-    } catch (e: any) {
-      logStorage('warn', 'register', `Supabase insert falhou: ${e?.message}`);
-    }
-
-    // 2. Also notify backend server (when running Express filesystem server)
-    if (hasLocalExpressBackend()) {
-      try {
-        await fetch('/api/characters', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: cleanUser,
-            password: finalPassword,
-            name: charName,
-            color,
-            characterData: baseData
-          })
-        });
-      } catch {}
-    }
-
+    if(!cleanUser)throw new Error('Identificador de ficha inválido.');
+    const {data,error}=await supabase.from('characters').insert({
+      username:cleanUser,password:finalPassword,name:charName,color,character:baseData,updated_at:new Date().toISOString()
+    }).select('username,name,color,character,updated_at').single();
+    if(error)throw new Error(error.code==='23505'?'Este login já está registrado. Nenhuma ficha foi substituída.':'Criação não confirmada pelo Supabase. Confira a conexão antes de tentar novamente.');
+    const confirmed=verifiedSheetRow(data);
+    if(confirmed.username!==cleanUser)throw new Error('Identidade da ficha criada não confirmada.');
+    // Mirror only after confirmed database insert; never use a local response as proof.
+    if(hasLocalExpressBackend())try{
+      await fetch('/api/characters',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:cleanUser,password:finalPassword,name:charName,color,characterData:confirmed.data})});
+    }catch{}
     // 3. Update local cache
     const local = getLocalMasterData();
     if (!local.characters) local.characters = {};
@@ -304,7 +288,7 @@ export const StorageApi = {
       color,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-      character: baseData
+      character: confirmed.data
     };
     saveLocalMasterData(local);
 
@@ -313,122 +297,33 @@ export const StorageApi = {
       success: true,
       role: 'player' as const,
       user: { username: cleanUser, name: charName, color },
-      character: baseData,
+      character: confirmed.data,
+      revision:confirmed.revision,
       color
     };
   },
 
-  async getAllFullCharacters(): Promise<Array<{ id: string; username: string; name: string; avatarUrl?: string; color: string; data: CharacterData }>> {
-    logStorage('info', 'getAllFullCharacters', 'Carregando todas as fichas do Supabase em chamada REST única...');
-    try {
-      const { data, error } = await supabase.from('characters').select('username, name, color, character, updated_at');
-      if (!error && data && data.length > 0) {
-        logStorage('success', 'getAllFullCharacters', `${data.length} fichas carregadas em uma única chamada.`);
-        return data.map((c: any) => ({
-          id: `char-${c.username}`,
-          username: c.username,
-          name: c.character?.identity?.name || c.name || c.username,
-          avatarUrl: c.character?.identity?.avatarUrl,
-          color: c.color || '#a855f7',
-          data: c.character
-        }));
-      }
-    } catch (e: any) {
-      logStorage('warn', 'getAllFullCharacters', `Supabase indisponível: ${e?.message}`);
-    }
-
-    // Fallback to local cache
-    const local = getLocalMasterData();
-    const charsObj = local.characters || {};
-    return Object.values(charsObj).map((c: any) => ({
-      id: `char-${c.username}`,
-      username: c.username,
-      name: c.character?.identity?.name || c.name || c.username,
-      avatarUrl: c.character?.identity?.avatarUrl,
-      color: c.color || '#a855f7',
-      data: c.character
-    }));
+  // Authoritative reads: an unavailable server is not an empty campaign.
+  async getAllFullCharacters(): Promise<Array<{ id:string; username:string; name:string; avatarUrl?:string; color:string; data:CharacterData; revision:string }>> {
+    const {data,error}=await supabase.from('characters').select('username, name, color, character, updated_at');
+    if(error)throw sheetReadError(error);
+    if(!Array.isArray(data))throw new Error('Resposta inválida do servidor de fichas.');
+    return data.map((row:any)=>verifiedSheetRow(row));
   },
 
-  async getCharactersList(_force = true): Promise<CharacterSummary[]> {
-    logStorage('info', 'getCharactersList', 'Carregando lista de fichas do Supabase...');
-    let list: CharacterSummary[] = [];
-
-    try {
-      const { data, error } = await supabase.from('characters').select('username, name, color, character, updated_at');
-      if (!error && data && data.length > 0) {
-        list = data.map((c: any) => ({
-          id: `char-${c.username}`,
-          username: c.username,
-          name: c.character?.identity?.name || c.name || c.username,
-          color: c.color || '#a855f7',
-          origin: c.character?.identity?.origin || 'Aventureiro',
-          updatedAt: c.updated_at || new Date().toISOString()
-        }));
-        logStorage('success', 'getCharactersList', `${list.length} fichas carregadas do Supabase.`);
-        return list;
-      }
-    } catch (e: any) {
-      logStorage('warn', 'getCharactersList', `Supabase indisponível: ${e?.message}`);
-    }
-
-    // Fallback to local cache
-    const local = getLocalMasterData();
-    const charsObj = local.characters || {};
-    list = Object.values(charsObj).map((c: any) => ({
-      id: `char-${c.username}`,
-      username: c.username,
-      name: c.character?.identity?.name || c.name || c.username,
-      color: c.color || '#a855f7',
-      origin: c.character?.identity?.origin || 'Aventureiro',
-      updatedAt: c.updatedAt || new Date().toISOString()
-    }));
-
-    return list;
+  async getCharactersList(_force=true):Promise<CharacterSummary[]>{
+    const rows=await this.getAllFullCharacters();
+    return rows.map(row=>({id:row.id,username:row.username,name:row.name,color:row.color,avatarUrl:row.avatarUrl,origin:row.data.identity?.origin,updatedAt:row.revision}));
   },
 
-  async getCharacter(username: string, _force = true): Promise<{ username: string; name: string; color: string; character: CharacterData }> {
-    const cleanUser = username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
-    logStorage('info', 'getCharacter', `Buscando ficha de "${cleanUser}" no Supabase...`);
-
-    let charRecord: any = null;
-
-    try {
-      const { data, error } = await supabase
-        .from('characters')
-        .select('*')
-        .eq('username', cleanUser)
-        .single();
-      if (!error && data) {
-        charRecord = data;
-      }
-    } catch (e: any) {
-      logStorage('warn', 'getCharacter', `Supabase query falhou: ${e?.message}`);
-    }
-
-    if (!charRecord) {
-      const local = getLocalMasterData();
-      if (local.characters && local.characters[cleanUser]) {
-        charRecord = local.characters[cleanUser];
-      }
-    }
-
-    if (!charRecord) {
-      logStorage('error', 'getCharacter', `Ficha "${cleanUser}" não encontrada.`);
-      throw new Error(`Ficha "${cleanUser}" não encontrada no banco de dados.`);
-    }
-
-    const charName = charRecord.character?.identity?.name || charRecord.name || cleanUser;
-    if (charRecord.character && charRecord.character.identity) {
-      charRecord.character.identity.name = charName;
-    }
-
-    return {
-      username: cleanUser,
-      name: charName,
-      color: charRecord.color || '#a855f7',
-      character: charRecord.character || createEmptyCharacterData(cleanUser)
-    };
+  async getCharacter(username:string,_force=true):Promise<{username:string;name:string;color:string;character:CharacterData;revision:string}>{
+    const cleanUser=username.toLowerCase().trim().replace(/[^a-z0-9_-]/g,'');
+    if(!cleanUser)throw new Error('Identificador de ficha inválido.');
+    const {data,error}=await supabase.from('characters').select('username,name,color,character,updated_at').eq('username',cleanUser).single();
+    if(error)throw sheetReadError(error);
+    const row=verifiedSheetRow(data);
+    if(row.username!==cleanUser)throw new Error('Identidade da ficha retornada não corresponde à solicitação.');
+    return {username:row.username,name:row.name,color:row.color,character:row.data,revision:row.revision};
   },
 
   /**
@@ -441,12 +336,14 @@ export const StorageApi = {
     color?: string,
     name?: string,
     callerUser?: string,
-    isGm?: boolean
-  ): Promise<{ success: boolean; updatedAt: string }> {
+    isGm?: boolean,
+    expectedRevision?: string
+  ): Promise<{ success: boolean; updatedAt: string; conflict?: boolean }> {
     const cleanUser = username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
     const charName = name || character.identity?.name || cleanUser;
 
     // RLS / Role verification: non-GM players can only edit their own character
+    if (expectedRevision!==undefined&&!callerUser)throw new Error('Sessão necessária para gravação versionada.');
     if (callerUser && !isGm) {
       const cleanCaller = callerUser.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
       if (cleanCaller !== cleanUser) {
@@ -459,7 +356,7 @@ export const StorageApi = {
     // Do not mutate the React state object supplied by the caller.
     character = character.identity ? {...character,identity:{...character.identity,name:charName}} : character;
 
-    const updatedAt = new Date().toISOString();
+    const updatedAt = new Date(expectedRevision&&Number.isFinite(Date.parse(expectedRevision))?Math.max(Date.now(),Date.parse(expectedRevision)+1):Date.now()).toISOString();
     const updatePayload: any = {
       character,
       name: charName,
@@ -468,22 +365,24 @@ export const StorageApi = {
     if (color) updatePayload.color = color;
 
     let remoteConfirmed=false;
+    let confirmedRevision=updatedAt;
     // 1. Supabase update
     try {
-      const { data, error } = await supabase
-        .from('characters')
-        .update(updatePayload)
-        .eq('username', cleanUser).select('username');
+      let query=supabase.from('characters').update(updatePayload).eq('username',cleanUser);
+      if(expectedRevision!==undefined)query=query.eq('updated_at',expectedRevision);
+      const {data,error}=await query.select('username,updated_at');
       remoteConfirmed=!error&&Array.isArray(data)&&data.length>0;
+      if(remoteConfirmed)confirmedRevision=data?.[0]?.updated_at||updatedAt;
+      if(expectedRevision!==undefined&&!error&&!remoteConfirmed)return {success:false,conflict:true,updatedAt:expectedRevision};
       if (error && error.code === '42501') {
-        console.warn('[Supabase] RLS Policy warning ao atualizar ficha: execute supabase_schema.sql no painel.');
+        console.warn('[Supabase] RLS Policy warning ao atualizar ficha: verifique a política efetiva em ambiente autorizado; não execute o schema legado.');
       }
     } catch (e: any) {
       logStorage('warn', 'saveCharacter', `Supabase update falhou: ${e?.message}`);
     }
 
     // 2. Also notify backend server (when running Express filesystem server)
-    if (hasLocalExpressBackend()) {
+    if (expectedRevision===undefined&&hasLocalExpressBackend()) {
       try {
         const response=await fetch(`/api/characters/${cleanUser}`, {
           method: 'PUT',
@@ -494,11 +393,13 @@ export const StorageApi = {
       } catch {}
     }
 
+    // Versioned writes never bypass CAS through legacy Express or broadcast unconfirmed state.
+    if(expectedRevision!==undefined&&!remoteConfirmed)return {success:false,updatedAt:expectedRevision};
     // 3. Update local cache
     const local = getLocalMasterData();
     if (!local.characters) local.characters = {};
     if (!local.characters[cleanUser]) {
-      local.characters[cleanUser] = { username: cleanUser, password: '123123123', name: charName, color: color || '#a855f7' };
+      local.characters[cleanUser] = { username: cleanUser, name: charName, color: color || '#a855f7' };
     }
     local.characters[cleanUser].character = character;
     local.characters[cleanUser].name = charName;
@@ -507,7 +408,7 @@ export const StorageApi = {
     saveLocalMasterData(local);
 
     // 4. Realtime broadcast to peers
-    try {
+    if(remoteConfirmed)try {
       realtimeSync.broadcastSheet({
         username: cleanUser,
         name: charName,
@@ -518,37 +419,20 @@ export const StorageApi = {
     } catch {}
 
     logStorage(remoteConfirmed?'success':'warn', 'saveCharacter', remoteConfirmed?'Sincronização remota confirmada.':'Sincronização remota não confirmada.');
-    return { success: remoteConfirmed, updatedAt };
+    return { success: remoteConfirmed, updatedAt:confirmedRevision };
   },
 
-  async deleteCharacterByGm(username: string, gmPassword: string) {
+  async deleteCharacterByGm(username: string, gmPassword: string,expectedRevision?:string,stillAuthorized:()=>boolean=()=>false) {
     const cleanUser = username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
     logStorage('info', 'deleteCharacterByGm', `Excluindo ficha "${cleanUser}" pelo GM...`);
 
-    let gmPass = 'saidaquiburro';
-    try {
-      const { data: gmRecord } = await supabase.from('gamemaster').select('*').eq('id', 'gm').single();
-      if (gmRecord && gmRecord.password) gmPass = gmRecord.password;
-    } catch {}
-
-    if (gmPassword !== gmPass && gmPassword !== 'saidaquiburro') {
-      throw new Error('Senha do Game Master incorreta.');
-    }
-
-    try {
-      await supabase.from('characters').delete().eq('username', cleanUser);
-    } catch {}
-
-    if (hasLocalExpressBackend()) {
-      try {
-        await fetch(`/api/characters/${cleanUser}`, {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ gmPassword })
-        });
-      } catch {}
-    }
-
+    const {data:gmRecord,error:gmError}=await supabase.from('gamemaster').select('password').eq('id','gm').single();
+    if(gmError||!gmRecord?.password)throw new Error('Não foi possível confirmar a autorização do mestre.');
+    if(gmPassword!==gmRecord.password)throw new Error('Senha do Game Master incorreta.');
+    if(!cleanUser||!expectedRevision)throw new Error('Revisão da ficha não confirmada. Atualize a campanha antes de excluir.');
+    if(!stillAuthorized())throw new Error('Sessão alterada. Exclusão cancelada.');
+    const {data,error}=await supabase.from('characters').delete().eq('username',cleanUser).eq('updated_at',expectedRevision).select('username');
+    if(error||!Array.isArray(data)||data.length!==1||data[0]?.username!==cleanUser)throw new Error('Exclusão não confirmada. A ficha pode ter sido alterada; atualize antes de repetir.');
     const local = getLocalMasterData();
     if (local.characters && local.characters[cleanUser]) {
       delete local.characters[cleanUser];
@@ -570,7 +454,7 @@ export const StorageApi = {
     let updatedAt = new Date().toISOString();
 
     try {
-      const { data: gm } = await supabase.from('gamemaster').select('*').eq('id', 'gm').single();
+      const { data: gm } = await supabase.from('gamemaster').select('id,name,connected_characters,campaign_notes,updated_at').eq('id', 'gm').single();
       if (gm) {
         gmName = gm.name || gmName;
         connectedChars = gm.connected_characters || connectedChars;
@@ -725,6 +609,23 @@ export const StorageApi = {
   // -------------------------------------------------------------------
   // BATTLE TRACKER & CONCURRENCY / RLS SAFE METHODS
   // -------------------------------------------------------------------
+  async getBattleSnapshot():Promise<{state:BattleTrackerState;revision:string}|null>{
+    try{const {data,error}=await supabase.from('battle').select('data,updated_at').eq('id','main').single();if(error||!data?.data||typeof data.updated_at!=='string'||!Number.isFinite(Date.parse(data.updated_at)))return null;const state=data.data;if(!Array.isArray(state.entities)||!Number.isFinite(state.currentTick)||state.entities.some((e:any)=>!e||typeof e.id!=='string')||new Set(state.entities.map((e:any)=>e.id)).size!==state.entities.length)return null;return {state,revision:data.updated_at}}catch{return null}
+  },
+  async saveBattleRevision(state:BattleTrackerState,actor:string,revision:string):Promise<{success:boolean;conflict?:boolean;revision?:string}>{
+    if(!actor||!revision)return {success:false};
+    const parsed=Date.parse(revision);if(!Number.isFinite(parsed))return {success:false};
+    const updatedAt=new Date(Math.max(Date.now(),parsed+1)).toISOString();
+    try{const previous=await this.getBattleSnapshot();if(!previous)return {success:false};if(previous.revision!==revision)return {success:false,conflict:true};
+      const {data,error}=await supabase.from('battle').update({data:{...state,updatedAt},updated_at:updatedAt}).eq('id','main').eq('updated_at',revision).select('updated_at');
+      if(error)return {success:false};if(!data?.length)return {success:false,conflict:true};
+      const confirmed=data[0].updated_at||updatedAt;
+      try{const local=getLocalMasterData();local.battle={...state,updatedAt:confirmed};saveLocalMasterData(local)}catch{}
+      try{realtimeSync.broadcastBattle({...state,previousTick:(state as any).previousTick||0,initiativePrompt:(state as any).initiativePrompt??null,updatedAt:confirmed})}catch{}
+      for(const entity of state.entities){const old=previous.state.entities.find(e=>e.id===entity.id);if(entity.health&&old&&JSON.stringify(old.health)!==JSON.stringify(entity.health))try{realtimeSync.broadcastEntityHealth({entityId:entity.id,health:entity.health,updatedAt:confirmed,updater:actor})}catch{}}
+      return {success:true,revision:confirmed};
+    }catch{return {success:false}}
+  },
   async getBattleState(): Promise<any> {
     try {
       const { data } = await supabase.from('battle').select('*').eq('id', 'main').single();
@@ -789,7 +690,7 @@ export const StorageApi = {
         });
         remoteConfirmed=!fallback.error;
       } else if (error && error.code === '42501') {
-        console.warn('[Supabase] RLS Policy warning ao salvar battle: execute supabase_schema.sql.');
+        console.warn('[Supabase] RLS Policy warning ao salvar battle: verifique a política efetiva; não execute o schema legado.');
       }
     } catch (e: any) {
       logStorage('warn', 'saveBattleState', `Supabase upsert falhou: ${e?.message}`);
@@ -841,8 +742,11 @@ export const StorageApi = {
     logStorage('info', 'updateCombatantHealth', `Atualizando HP de "${entityId}" por caller=${callerUser} (isGm=${isGm})...`);
 
     // Obter estado atual
-    const currentBattle = await this.getBattleState();
-    if (!currentBattle || !Array.isArray(currentBattle.entities)) return false;
+    if(!callerUser)return false;
+    const snapshot=await this.getBattleSnapshot();
+    if(!snapshot)return false;
+    const currentBattle=snapshot.state;
+    if (!Array.isArray(currentBattle.entities)) return false;
 
     const targetEntity = currentBattle.entities.find((e: CombatEntity) => e.id === entityId);
     if (!targetEntity) return false;
@@ -872,7 +776,7 @@ export const StorageApi = {
       entities: updatedEntities
     };
 
-    return this.saveBattleState(updatedBattle, callerUser, isGm);
+    return (await this.saveBattleRevision(updatedBattle,callerUser,snapshot.revision)).success;
   },
 
   // -------------------------------------------------------------------

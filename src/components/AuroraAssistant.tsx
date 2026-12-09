@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import {useRequestSlot} from '../hooks/useRequestSlot';
+import {useSheetSnapshotCommit} from '../hooks/useSheetSnapshotCommit';
 import { 
   Sparkles, 
   Send, 
@@ -37,6 +39,8 @@ interface ChatMessage {
 interface AuroraAssistantProps {
   characterData: CharacterData;
   onUpdateCharacterData: (updater: (prev: CharacterData) => CharacterData) => void;
+  preferenceScope?:string;
+  readonly?:boolean;
   accentColor?: string;
   isOpen?: boolean;
   onClose?: () => void;
@@ -88,6 +92,8 @@ export const GROQ_AVAILABLE_MODELS = [
 export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   characterData,
   onUpdateCharacterData,
+  preferenceScope,
+  readonly=false,
   accentColor = '#a855f7',
   isOpen: controlledIsOpen,
   onClose
@@ -159,21 +165,27 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
+  const busyRef=useRef(false);
+  const requestSlot=useRequestSlot(String(isOpen));
+  const commandRef=useRef<(text:string)=>void>(()=>{});
+  const commitSnapshot=useSheetSnapshotCommit(characterData,onUpdateCharacterData,isOpen&&!readonly);
+  const chatKey=preferenceScope?'aurora_chats_v3:'+preferenceScope:null;
+  useEffect(()=>{if(!isOpen){busyRef.current=false;setIsThinking(false)}},[isOpen]);
 
   // Undo stack
-  const [undoStack, setUndoStack] = useState<{ id: string; prevData: CharacterData; description: string }[]>([]);
+  const [undoStack, setUndoStack] = useState<{ id: string; prevData: CharacterData; afterData:CharacterData; description: string; provider:AuroraProvider }[]>([]);
 
   // CHATS ISOLADOS POR PROVEDOR (NLP / Gemini / Groq)
   const [messagesByProvider, setMessagesByProvider] = useState<Record<AuroraProvider, ChatMessage[]>>(() => {
     try {
-      const saved = localStorage.getItem('arcana_aurora_chats_v2');
+      const saved = chatKey?localStorage.getItem(chatKey):null;
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
           return {
-            nlp: Array.isArray(parsed.nlp) && parsed.nlp.length > 0 ? parsed.nlp : defaultWelcomeMessages.nlp,
-            gemini: Array.isArray(parsed.gemini) && parsed.gemini.length > 0 ? parsed.gemini : defaultWelcomeMessages.gemini,
-            groq: Array.isArray(parsed.groq) && parsed.groq.length > 0 ? parsed.groq : defaultWelcomeMessages.groq
+            nlp: Array.isArray(parsed.nlp) && parsed.nlp.length > 0 ? parsed.nlp.slice(-80).map((m:ChatMessage)=>({...m,toolResults:undefined,isUndoAvailable:false})) : defaultWelcomeMessages.nlp,
+            gemini: Array.isArray(parsed.gemini) && parsed.gemini.length > 0 ? parsed.gemini.slice(-80).map((m:ChatMessage)=>({...m,toolResults:undefined,isUndoAvailable:false})) : defaultWelcomeMessages.gemini,
+            groq: Array.isArray(parsed.groq) && parsed.groq.length > 0 ? parsed.groq.slice(-80).map((m:ChatMessage)=>({...m,toolResults:undefined,isUndoAvailable:false})) : defaultWelcomeMessages.groq
           };
         }
       }
@@ -198,9 +210,9 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   // Sync isolated chats to localStorage
   useEffect(() => {
     try {
-      localStorage.setItem('arcana_aurora_chats_v2', JSON.stringify(messagesByProvider));
+      if(chatKey){const safe=Object.fromEntries(Object.entries(messagesByProvider).map(([key,messages])=>[key,messages.slice(-80).map(({toolResults,...message})=>({...message,isUndoAvailable:false}))]));localStorage.setItem(chatKey,JSON.stringify(safe))}
     } catch {}
-  }, [messagesByProvider]);
+  }, [messagesByProvider,chatKey]);
 
   // Save keys when changed
   useEffect(() => {
@@ -217,6 +229,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
 
   // Setup Web Speech API if available
   useEffect(() => {
+    if(!isOpen)return;
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (SpeechRecognition) {
       setSpeechSupported(true);
@@ -229,7 +242,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         const transcript = event.results[0][0].transcript;
         if (transcript) {
           setInput(transcript);
-          handleExecuteCommand(transcript);
+          commandRef.current(transcript);
         }
         setIsListening(false);
       };
@@ -237,8 +250,9 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
       recognition.onerror = () => setIsListening(false);
       recognition.onend = () => setIsListening(false);
       recognitionRef.current = recognition;
+      return()=>{recognition.onresult=null;recognition.onerror=null;recognition.onend=null;try{recognition.abort()}catch{}if(recognitionRef.current===recognition)recognitionRef.current=null;setIsListening(false)};
     }
-  }, []);
+  }, [isOpen]);
 
   // Auto-scroll on new messages or tab change
   useEffect(() => {
@@ -250,14 +264,14 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   // Focus input when opened
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150);
+      const timer=setTimeout(() => inputRef.current?.focus(), 150);
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape' && !guideModalType) {
           handleClose();
         }
       };
       window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
+      return () => {clearTimeout(timer);window.removeEventListener('keydown', handleKeyDown)};
     }
   }, [isOpen, guideModalType]);
 
@@ -280,7 +294,9 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   // Main command executor supporting NLP / Gemini / Groq with isolated chats
   const handleExecuteCommand = async (commandText: string) => {
     const trimmed = commandText.trim();
-    if (!trimmed || isThinking) return;
+    if (!trimmed || busyRef.current || !isOpen) return;
+    const controller=requestSlot.begin();busyRef.current=true;setIsThinking(true);
+    const finish=()=>{if(requestSlot.isCurrent(controller)){busyRef.current=false;setIsThinking(false)}};
 
     const currentTab = provider;
     const userMsgId = `user-${Date.now()}`;
@@ -300,28 +316,27 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
 
     // --- MODE 1: NLP (OFFLINE & DETERMINISTIC) ---
     if (currentTab === 'nlp') {
-      const result = parseAndExecuteAurora(trimmed, characterData);
+      try{
+      const result = parseAndExecuteAurora(trimmed, structuredClone(characterData));
       const auroraMsgId = `aurora-${Date.now() + 1}`;
       let isUndoAvailable = false;
+      let responseText=result.message;
 
       if (result.success && result.updatedData && result.undoData) {
         const prevCopy = safeJsonParse(JSON.stringify(result.undoData), result.undoData);
         const nextCopy = safeJsonParse(JSON.stringify(result.updatedData), result.updatedData);
 
-        onUpdateCharacterData(() => nextCopy);
-
-        setUndoStack((prev) => [
-          { id: auroraMsgId, prevData: prevCopy, description: result.description || 'Alteração na ficha' },
-          ...prev
-        ]);
-        isUndoAvailable = true;
+        const applied=await commitSnapshot(prevCopy,nextCopy);
+        if(!requestSlot.isCurrent(controller))return;
+        if(applied){setUndoStack(prev=>[{id:auroraMsgId,prevData:prevCopy,afterData:nextCopy,description:result.description||'Alteração na ficha',provider:currentTab},...prev].slice(0,20));isUndoAvailable=true}
+        else responseText='Alteração não aplicada: a ficha mudou ou está em modo somente leitura. Refaça o comando.';
       }
 
       const auroraMsg: ChatMessage = {
         id: auroraMsgId,
         sender: 'aurora',
         provider: 'nlp',
-        text: result.message,
+        text: responseText,
         timestamp: Date.now() + 1,
         isUndoAvailable
       };
@@ -330,12 +345,11 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         ...prev,
         nlp: [...(prev.nlp || []), auroraMsg]
       }));
+      }catch(err){if(requestSlot.isCurrent(controller))setMessagesByProvider(prev=>({...prev,nlp:[...prev.nlp,{id:'error-'+Date.now(),sender:'aurora',text:err instanceof Error?err.message:'Comando não aplicado.',timestamp:Date.now(),error:true}]}))}finally{finish()}
       return;
     }
 
     // --- MODE 2 & 3: LLM WITH MULTI-TURN FUNCTION CALLING (GEMINI / GROQ) ---
-    setIsThinking(true);
-
     try {
       const activeKey = currentTab === 'gemini' ? geminiKey.trim() : groqKey.trim();
       const characterContext = buildMinimalCharacterContext(characterData);
@@ -364,7 +378,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
 
       for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
         const response = await fetch('/api/aurora/chat', {
-          method: 'POST',
+          signal:controller.signal,method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             provider: currentTab,
@@ -377,6 +391,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         });
 
         const responseText = await response.text();
+        if(!requestSlot.isCurrent(controller))return;
         try {
           resData = JSON.parse(responseText);
         } catch {
@@ -446,18 +461,22 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         });
       }
 
-      let isUndoAvailable = false;
+      if(!requestSlot.isCurrent(controller))return;
+      let isUndoAvailable = false,commitRejected=false;
       if (didModifySheet) {
-        onUpdateCharacterData(() => latestSheet);
+        const applied=await commitSnapshot(initialUndoSnapshot,latestSheet);
+        if(!requestSlot.isCurrent(controller))return;
+        if(!applied){commitRejected=true}else{
         setUndoStack((prev) => [
           {
             id: auroraMsgId,
             prevData: initialUndoSnapshot,
+            afterData:latestSheet,provider:currentTab,
             description: actionDescriptions.join('; ') || 'Alteração via LLM'
           },
           ...prev
-        ]);
-        isUndoAvailable = true;
+        ].slice(0,20));
+        isUndoAvailable = true;}
       }
 
       // Format response text with visible tool badges (avoid duplicate noise for silent reads/brains)
@@ -474,13 +493,14 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         finalText = 'Comando processado com sucesso na ficha.';
       }
 
+      if(commitRejected)finalText='Alteração não aplicada: a ficha foi modificada durante a resposta ou está em modo somente leitura. Refaça o comando com os dados atuais.';
       const auroraMsg: ChatMessage = {
         id: auroraMsgId,
         sender: 'aurora',
         provider: currentTab,
         text: finalText,
         timestamp: Date.now() + 1,
-        toolResults,
+        toolResults:commitRejected?undefined:toolResults.map(({success,message,category,description,diceRoll})=>({success,message,category,description,diceRoll})),
         isUndoAvailable
       };
 
@@ -489,6 +509,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         [currentTab]: [...(prev[currentTab] || []), auroraMsg]
       }));
     } catch (err: any) {
+      if(!requestSlot.isCurrent(controller))return;
       console.error('[Aurora Assistant Error]', err);
       const errorMsgId = `aurora-err-${Date.now()}`;
       const errorMsg: ChatMessage = {
@@ -504,35 +525,25 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         [currentTab]: [...(prev[currentTab] || []), errorMsg]
       }));
     } finally {
-      setIsThinking(false);
+      finish();
     }
   };
+  useLayoutEffect(()=>{commandRef.current=text=>{void handleExecuteCommand(text)}});
 
-  const handleUndo = (msgId?: string) => {
-    if (undoStack.length === 0) return;
-
-    const [lastUndo, ...remaining] = undoStack;
-    onUpdateCharacterData(() => lastUndo.prevData);
-    setUndoStack(remaining);
-
-    const undoMsg: ChatMessage = {
-      id: `undo-${Date.now()}`,
-      sender: 'aurora',
-      provider,
-      text: `↩️ **Alteração desfeita com sucesso**: revertido *"${lastUndo.description}"*.`,
-      timestamp: Date.now()
-    };
-
-    setMessagesByProvider((prev) => ({
-      ...prev,
-      [provider]: (prev[provider] || []).map((m) =>
-        m.id === (msgId || lastUndo.id) ? { ...m, isUndoAvailable: false } : m
-      ).concat(undoMsg)
-    }));
+  const handleUndo=async(msgId?:string)=>{
+    const last=undoStack[0];if(!last||busyRef.current||!isOpen||msgId&&msgId!==last.id)return;
+    const controller=requestSlot.begin();busyRef.current=true;setIsThinking(true);
+    try{
+      const applied=await commitSnapshot(last.afterData,last.prevData);
+      if(!requestSlot.isCurrent(controller))return;
+      if(applied)setUndoStack(prev=>prev.filter(item=>item.id!==last.id));
+      const message:ChatMessage={id:'undo-'+Date.now(),sender:'aurora',provider:last.provider,text:applied?'↩️ Alteração desfeita: '+last.description:'Não foi possível desfazer: a ficha mudou desde essa operação ou está em modo somente leitura. Nenhuma alteração foi sobrescrita.',timestamp:Date.now(),error:!applied};
+      setMessagesByProvider(prev=>({...prev,[last.provider]:[...prev[last.provider].map(m=>applied&&m.id===last.id?{...m,isUndoAvailable:false}:m),message]}));
+    }finally{if(requestSlot.isCurrent(controller)){busyRef.current=false;setIsThinking(false)}}
   };
 
-  // Limpa apenas o histórico da aba atualmente ativa
   const handleClearHistory = () => {
+    requestSlot.cancel();busyRef.current=false;setIsThinking(false);
     setMessagesByProvider((prev) => ({
       ...prev,
       [provider]: defaultWelcomeMessages[provider]
@@ -860,7 +871,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                     </div>
 
                     {/* Botão de desfazer contextual */}
-                    {!isUser && msg.isUndoAvailable && (
+                    {!isUser && msg.isUndoAvailable && undoStack[0]?.id===msg.id && (
                       <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
                         <span className="text-[9px] text-white/50 font-mono">
                           Ficha atualizada no servidor

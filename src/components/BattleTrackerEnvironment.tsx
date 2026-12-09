@@ -1,3 +1,11 @@
+import {timelineWindow} from '../utils/timelineWindow';
+import {BattleTimeline} from './battle/BattleTimeline';
+import {BattleTurnQueue} from './battle/BattleTurnQueue';
+import {BattleGmControls} from './battle/BattleGmControls';
+import {advanceBattleTick,nextBattleEntity,advanceCombatAction,undoCombatAction,patchCombatEntity,toggleCombatCondition,resetBattleTimeline,patchHealthTrack,ownsCombatEntity,type LocalBattleState} from '../utils/battleOperations';
+import {SyncDraftBanner} from './ui/SyncDraftBanner';
+import {FeedbackState} from './ui/FeedbackState';
+import {useBattleSync} from '../hooks/useBattleSync';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Swords,
@@ -31,7 +39,7 @@ import {
 } from '../types';
 import { HealthTracker } from './HealthTracker';
 import { StorageApi } from '../services/storageApi';
-import { realtimeSync } from '../services/realtimeSync';
+
 import { ConfirmModal } from './ui/ConfirmModal';
 import { Modal } from './ui/Modal';
 import { NumericInput } from './ui/NumericInput';
@@ -77,7 +85,7 @@ interface BattleTrackerEnvironmentProps {
   rollsCount?: number;
 }
 
-const STORAGE_KEY = 'arcana_battle_tracker_state';
+
 
 const TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   player: { label: 'Jogador', color: '#a855f7' },
@@ -90,103 +98,21 @@ const TYPE_CONFIG: Record<string, { label: string; color: string }> = {
   boss: { label: 'Chefe', color: '#f59e0b' },
 };
 
-interface LocalBattleState {
-  currentTick: number;
-  previousTick: number;
-  minTimespan: number;
-  entities: CombatEntity[];
-  initiativePrompt?: InitiativePrompt | null;
-}
 
-function normalizeEntity(e: any): CombatEntity {
-  const history = Array.isArray(e.history) ? e.history.slice(0, 2) : [];
-  let steps: CombatStep[] = [];
-  if (Array.isArray(e.steps) && e.steps.length > 0) {
-    steps = e.steps.slice(0, 2);
-  } else if (history.length > 0) {
-    steps = [{ fromTick: history[0], toTick: e.currentTick ?? 0 }];
-  }
-  return {
-    ...e,
-    history,
-    steps,
-    health: e.health || DEFAULT_BODY_HEALTH,
-    initiative: typeof e.initiative === 'number' ? e.initiative : undefined,
-    consecutiveDefenses: typeof e.consecutiveDefenses === 'number' ? e.consecutiveDefenses : 0,
-    conditions: Array.isArray(e.conditions) ? e.conditions : [],
-    notes: typeof e.notes === 'string' ? e.notes : '',
-  };
-}
 
 export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> = ({
   characterName = 'Personagem',
   characterAvatar,
-  isGmView = false,
+  isGmView:requestedGmView = false,
+  currentRole,
   activeCharacterData,
   onUpdateCharacterHealth,
   loggedUsername,
   onOpenRollBucket,
   rollsCount = 0,
 }) => {
-  const [state, setState] = useState<LocalBattleState>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.currentTick === 'number' && Array.isArray(parsed.entities)) {
-          return {
-            currentTick: parsed.currentTick,
-            previousTick:
-              typeof parsed.previousTick === 'number'
-                ? parsed.previousTick
-                : Math.max(0, parsed.currentTick - 1),
-            minTimespan: Math.max(15, parsed.minTimespan || 15),
-            entities: parsed.entities.map(normalizeEntity),
-            initiativePrompt: parsed.initiativePrompt ?? null,
-          };
-        }
-      } catch (err) {
-        console.error('Error loading battle tracker:', err);
-      }
-    }
-    return {
-      currentTick: 0,
-      previousTick: 0,
-      minTimespan: 15,
-      entities: [
-        {
-          id: 'player-default',
-          name: characterName || 'Personagem',
-          type: 'player',
-          color: '#a855f7',
-          currentTick: 0,
-          history: [],
-          steps: [],
-          hp: 20,
-          maxHp: 20,
-          defaultDelay: 3,
-          health: DEFAULT_BODY_HEALTH,
-          consecutiveDefenses: 0,
-          conditions: [],
-        },
-        {
-          id: 'enemy-sample',
-          name: 'Assassino Sombrio',
-          type: 'inimigo',
-          color: '#f43f5e',
-          currentTick: 2,
-          history: [0],
-          steps: [{ fromTick: 0, toTick: 2 }],
-          hp: 14,
-          maxHp: 14,
-          defaultDelay: 3,
-          health: DEFAULT_BODY_HEALTH,
-          consecutiveDefenses: 0,
-          conditions: [],
-        },
-      ],
-    };
-  });
+  const isGmView=requestedGmView&&currentRole==='gamemaster';
+  const {state,setState,peersCount,battleActor,readError,refreshBattle,battleSaveError,reportBattleError,battleNotice,ready,battleDraft,battleDrafts,battleDraftActive,retryBattle,discardBattle}=useBattleSync(characterName,loggedUsername,isGmView);
 
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(() => {
     return state.entities[0]?.id || null;
@@ -197,7 +123,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const [newEntityType, setNewEntityType] = useState<CombatEntityType>('inimigo');
   const [newEntityTick, setNewEntityTick] = useState(0);
   const [newEntityHp, setNewEntityHp] = useState<number | undefined>(15);
-  const [peersCount, setPeersCount] = useState<number>(0);
+
   const [initPromptNote, setInitPromptNote] = useState<string>('');
   const [dismissedInitRequestId, setDismissedInitRequestId] = useState<string | null>(null);
   const [forceOpenInitModal, setForceOpenInitModal] = useState<boolean>(false);
@@ -221,13 +147,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   const chartScrollContainerRef = useRef<HTMLDivElement>(null);
   const currentTickLineRef = useRef<HTMLDivElement>(null);
-  const lastSavedJsonRef = useRef<string>(JSON.stringify(state));
-  const isSyncingFromServerRef = useRef<boolean>(false);
-  const saveTimeoutRef = useRef<any>(null);
-  const [battleSaveError,setBattleSaveError]=useState(false);
-  const [retrySave,setRetrySave]=useState(0);
+
   const lastModifiedLocalTimeRef = useRef<number>(0);
-  const healthDebounceTimeoutRef = useRef<any>(null);
 
   const activeSkillKitHandle = useMemo(
     () => normalizeEntityHandle(loggedUsername || characterName) || 'default',
@@ -297,206 +218,11 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     }
   }, [equippedWeapons[0]?.id]);
 
-  const isEntityOwnedByLoggedUser = (entity: CombatEntity | null): boolean => {
-    if (!entity) return false;
-    if (isGmView) return true;
-    const activeUser = normalizeEntityHandle(loggedUsername || characterName);
-    const charNorm = normalizeEntityHandle(characterName);
-    const entityName = normalizeEntityHandle(entity.name);
-    const entityId = normalizeEntityHandle(entity.id);
+  const isEntityOwnedByLoggedUser=(entity:CombatEntity|null)=>ownsCombatEntity(entity,loggedUsername,isGmView);
+  // Names are not identity. Ambiguous legacy combatants require explicit GM mapping.
+  const playerEntity=useMemo(()=>state.entities.find(e=>ownsCombatEntity(e,loggedUsername,false))??null,[state.entities,loggedUsername]);
+  // Do not promote cached sheet HP into a server snapshot when the view opens.
 
-    const candidates = [activeUser, charNorm].filter(Boolean);
-    if (candidates.length === 0) return false;
-
-    return candidates.some(
-      (c) =>
-        entityName === c ||
-        entityId === `player${c}` ||
-        entityId === `player-${c}` ||
-        entityId === `char${c}` ||
-        entityId === `char-${c}`
-    );
-  };
-
-  // Match the current character / logged player entity in combat
-  const playerEntity = useMemo(() => {
-    const userNorm = normalizeEntityHandle(loggedUsername);
-    const charNorm = normalizeEntityHandle(characterName);
-    return (
-      state.entities.find((entity) => {
-        const eName = normalizeEntityHandle(entity.name);
-        const eId = normalizeEntityHandle(entity.id);
-        if (charNorm && (eName === charNorm || eId === `player-${charNorm}` || eId === `player${charNorm}`)) {
-          return true;
-        }
-        if (userNorm && (eName === userNorm || eId === `player-${userNorm}` || eId === `player${userNorm}`)) {
-          return true;
-        }
-        return false;
-      }) || null
-    );
-  }, [state.entities, loggedUsername, characterName]);
-
-  useEffect(() => {
-    if (!activeCharacterData?.health || !playerEntity) return;
-    if (Date.now() - lastModifiedLocalTimeRef.current < 1500) return;
-    const sheetHealthJson = JSON.stringify(activeCharacterData.health);
-    const entityHealthJson = JSON.stringify(playerEntity.health);
-    if (sheetHealthJson === entityHealthJson) return;
-
-    setState((prev) => ({
-      ...prev,
-      entities: prev.entities.map((e) =>
-        e.id === playerEntity.id ? { ...e, health: activeCharacterData.health } : e
-      ),
-    }));
-  }, [activeCharacterData?.health, playerEntity?.id]);
-
-  const mergeIncomingBattle = (remoteBattle: any) => {
-    if (!remoteBattle || !Array.isArray(remoteBattle.entities)) return;
-    const remoteJson = JSON.stringify(remoteBattle);
-    if (remoteJson === lastSavedJsonRef.current) return;
-
-    setState((prev) => {
-      const activeEditingEntityId =
-        healthModalTarget &&
-        healthModalTarget !== 'sheet' &&
-        Date.now() - lastModifiedLocalTimeRef.current < 2500
-          ? healthModalTarget
-          : null;
-
-      const mergedEntities = remoteBattle.entities.map((remoteEnt: any) => {
-        const normalized = normalizeEntity(remoteEnt);
-        if (activeEditingEntityId && remoteEnt.id === activeEditingEntityId) {
-          const localCurrent = prev.entities.find((e) => e.id === activeEditingEntityId);
-          if (localCurrent && localCurrent.health) {
-            return { ...normalized, health: localCurrent.health };
-          }
-        }
-        return normalized;
-      });
-
-      isSyncingFromServerRef.current = true;
-      lastSavedJsonRef.current = JSON.stringify({
-        ...remoteBattle,
-        entities: mergedEntities,
-      });
-
-      setTimeout(() => {
-        isSyncingFromServerRef.current = false;
-      }, 200);
-
-      return {
-        currentTick:
-          typeof remoteBattle.currentTick === 'number' ? remoteBattle.currentTick : prev.currentTick,
-        previousTick:
-          typeof remoteBattle.previousTick === 'number'
-            ? remoteBattle.previousTick
-            : prev.previousTick,
-        minTimespan: Math.max(15, remoteBattle.minTimespan || prev.minTimespan || 15),
-        entities: mergedEntities,
-        initiativePrompt:
-          remoteBattle.initiativePrompt !== undefined
-            ? remoteBattle.initiativePrompt
-            : prev.initiativePrompt ?? null,
-      };
-    });
-  };
-
-  useEffect(() => {
-    const unsubBattle = realtimeSync.onBattleUpdate((remoteBattle) => {
-      mergeIncomingBattle(remoteBattle);
-    });
-
-    const unsubPrompt = realtimeSync.onInitiativePrompt((prompt) => {
-      setState((prev) => ({
-        ...prev,
-        initiativePrompt: prompt,
-      }));
-      if (prompt) {
-        setDismissedInitRequestId(null);
-        setForceOpenInitModal(false);
-      }
-    });
-
-    const handleAuroraPrompt = (ev: Event) => {
-      const prompt = (ev as CustomEvent<InitiativePrompt>).detail;
-      if (prompt && prompt.requestId) {
-        setState((prev) => ({
-          ...prev,
-          initiativePrompt: prompt,
-        }));
-      }
-    };
-    window.addEventListener('aurora:request-initiative', handleAuroraPrompt);
-
-    const unsubHealth = realtimeSync.onEntityHealthUpdate((msg) => {
-      if (!msg || !msg.entityId || !msg.health) return;
-      if (healthModalTarget === msg.entityId && Date.now() - lastModifiedLocalTimeRef.current < 800) {
-        return;
-      }
-      setState((prev) => ({
-        ...prev,
-        entities: prev.entities.map((e) =>
-          e.id === msg.entityId ? { ...e, health: msg.health } : e
-        ),
-      }));
-    });
-
-    const unsubPeers = realtimeSync.onPeerCountChange((count) => {
-      setPeersCount(count);
-    });
-
-    return () => {
-      unsubBattle();
-      unsubPrompt();
-      window.removeEventListener('aurora:request-initiative', handleAuroraPrompt);
-      unsubHealth();
-      unsubPeers();
-    };
-  }, [healthModalTarget]);
-
-  const syncFromServer = async () => {
-    try {
-      const serverBattle = await StorageApi.getBattleState();
-      if (serverBattle && Array.isArray(serverBattle.entities)) {
-        mergeIncomingBattle(serverBattle);
-      }
-    } catch (e) {
-      console.warn('Battle sync warning:', e);
-    }
-  };
-
-  useEffect(() => {
-    syncFromServer();
-  }, []);
-
-  useEffect(() => {
-    try{localStorage.setItem(STORAGE_KEY, JSON.stringify(state));}catch{setBattleSaveError(true)}
-
-    if (isSyncingFromServerRef.current) return;
-
-    const currentJson = JSON.stringify(state);
-    if (currentJson === lastSavedJsonRef.current) return;
-
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    let active=true;
-    saveTimeoutRef.current = setTimeout(async () => {
-      try {
-        const saved=await StorageApi.saveBattleState(state, loggedUsername, isGmView);
-        if(!saved)throw new Error('Sincronização remota do combate não confirmada.');
-        if(active){lastSavedJsonRef.current = currentJson;setBattleSaveError(false)}
-      } catch (err) {
-        if(active)setBattleSaveError(true);
-        console.error('Failed to sync battle state to Supabase/server:', err);
-      }
-    }, 500);
-
-    return () => {
-      active=false;
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    };
-  }, [state, loggedUsername, isGmView,retrySave]);
 
   const scrollInternalTimelineToTick = (behavior: ScrollBehavior = 'smooth') => {
     const container = chartScrollContainerRef.current;
@@ -538,13 +264,10 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return Math.max(state.minTimespan, 15, maxFoundTick + 2);
   }, [state.currentTick, state.previousTick, state.minTimespan, state.entities]);
 
-  const ticksDescending = useMemo(() => {
-    const list: number[] = [];
-    for (let t = totalTimespanLength - 1; t >= 0; t--) {
-      list.push(t);
-    }
-    return list;
-  }, [totalTimespanLength]);
+  const [timelineFocus,setTimelineFocus]=useState<number|null>(null);
+  useEffect(()=>setTimelineFocus(null),[state.currentTick]);
+  const tickWindow=useMemo(()=>timelineWindow(totalTimespanLength,timelineFocus??state.currentTick),[totalTimespanLength,timelineFocus,state.currentTick]);
+  const ticksDescending=tickWindow.ticks;
 
   const sortedTurnQueue = useMemo(() => {
     return [...state.entities].sort((a, b) => {
@@ -571,128 +294,31 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return state.entities.find((e) => e.id === healthModalTarget) || null;
   }, [state.entities, healthModalTarget]);
 
-  const advanceCurrentTick = (amount: number = 1) => {
-    setState((prev) => ({
-      ...prev,
-      previousTick: prev.currentTick,
-      currentTick: prev.currentTick + amount,
-    }));
+  const canActOn=(entityId:string)=>Boolean(battleActor&&isEntityOwnedByLoggedUser(state.entities.find(e=>e.id===entityId)??null));
+  const advanceCurrentTick=(amount=1)=>{if(isGmView)setState(prev=>advanceBattleTick(prev,amount))};
+  const jumpToNextAction=()=>{
+    if(!isGmView)return;
+    const next=nextBattleEntity(state);
+    if(next)setSelectedEntityId(next.id);
+    setState(prev=>{const entity=nextBattleEntity(prev);return advanceBattleTick(prev,entity?entity.currentTick-prev.currentTick:1)});
   };
-
-  const jumpToNextAction = () => {
-    const futureEntities = state.entities
-      .filter((e) => e.currentTick > state.currentTick)
-      .sort((a, b) => {
-        if (a.currentTick !== b.currentTick) return a.currentTick - b.currentTick;
-        return (b.initiative ?? 0) - (a.initiative ?? 0);
-      });
-
-    if (futureEntities.length > 0) {
-      const nextEntity = futureEntities[0];
-      setSelectedEntityId(nextEntity.id);
-      setState((prev) => ({
-        ...prev,
-        previousTick: prev.currentTick,
-        currentTick: nextEntity.currentTick,
-      }));
-    } else {
-      advanceCurrentTick(1);
-    }
+  const advanceEntityAction=(entityId:string,delay:number,options?:{isDefense?:boolean;resetDefenseChain?:boolean})=>{
+    if(canActOn(entityId))setState(prev=>advanceCombatAction(prev,entityId,delay,options));
   };
-
-  const advanceEntityAction = (
-    entityId: string,
-    delay: number,
-    options?: { isDefense?: boolean; resetDefenseChain?: boolean }
-  ) => {
-    if (delay <= 0) return;
-
-    setState((prev) => {
-      const updatedEntities = prev.entities.map((entity) => {
-        if (entity.id !== entityId) return entity;
-
-        const oldTick = entity.currentTick;
-        const baseTick = Math.max(entity.currentTick, prev.currentTick);
-        const newTick = baseTick + delay;
-
-        const newStep: CombatStep = { fromTick: baseTick, toTick: newTick };
-        const existingSteps = entity.steps || [];
-        const updatedSteps = [newStep, ...existingSteps].slice(0, 2);
-        const newHistory = [oldTick, ...(entity.history || [])].slice(0, 2);
-
-        let nextConsecDef = entity.consecutiveDefenses ?? 0;
-        if (options?.isDefense) {
-          nextConsecDef += 1;
-        } else if (options?.resetDefenseChain) {
-          nextConsecDef = 0;
-        }
-
-        return {
-          ...entity,
-          currentTick: newTick,
-          history: newHistory,
-          steps: updatedSteps,
-          consecutiveDefenses: nextConsecDef,
-        };
-      });
-
-      return { ...prev, entities: updatedEntities };
-    });
-  };
-
-  const undoEntityStep = (entityId: string) => {
-    setState((prev) => {
-      const updatedEntities = prev.entities.map((entity) => {
-        if (entity.id !== entityId) return entity;
-        const steps = entity.steps || [];
-        if (steps.length === 0 && (!entity.history || entity.history.length === 0)) return entity;
-
-        const lastStep = steps[0];
-        const prevTick = lastStep
-          ? lastStep.fromTick
-          : entity.history?.[0] ?? entity.currentTick;
-        const remainingSteps = steps.slice(1);
-        const remainingHistory = (entity.history || []).slice(1);
-
-        return {
-          ...entity,
-          currentTick: prevTick,
-          history: remainingHistory,
-          steps: remainingSteps,
-        };
-      });
-      return { ...prev, entities: updatedEntities };
-    });
-  };
-
-  const updateEntityPatch = (entityId: string, patch: Partial<CombatEntity>) => {
-    setState((prev) => ({
-      ...prev,
-      entities: prev.entities.map((e) => (e.id === entityId ? { ...e, ...patch } : e)),
-    }));
-  };
-
-  const toggleConditionOnEntity = (entityId: string, conditionLabel: string) => {
-    setState((prev) => ({
-      ...prev,
-      entities: prev.entities.map((e) => {
-        if (e.id !== entityId) return e;
-        const current = Array.isArray(e.conditions) ? e.conditions : [];
-        const next = current.includes(conditionLabel)
-          ? current.filter((c) => c !== conditionLabel)
-          : [...current, conditionLabel];
-        return { ...e, conditions: next };
-      }),
-    }));
-  };
+  const undoEntityStep=(entityId:string)=>{if(canActOn(entityId))setState(prev=>undoCombatAction(prev,entityId))};
+  const updateEntityPatch=(entityId:string,patch:Partial<CombatEntity>)=>{if(canActOn(entityId))setState(prev=>patchCombatEntity(prev,entityId,patch))};
+  const toggleConditionOnEntity=(entityId:string,label:string)=>{if(canActOn(entityId))setState(prev=>toggleCombatCondition(prev,entityId,label))};
 
   const joinBattleAsPlayer = () => {
+    if(!battleActor||currentRole!=='player')return;
     if (playerEntity) {
       setSelectedEntityId(playerEntity.id);
       return;
     }
-    const handle = normalizeEntityHandle(loggedUsername || characterName) || 'default';
+    const handle = normalizeEntityHandle(loggedUsername);
+    if(!handle)return;
     const newId = `player-${handle}`;
+    if(state.entities.some(e=>e.id===newId)){reportBattleError();return}
     const spawned: CombatEntity = {
       id: newId,
       name: characterName || loggedUsername || 'Personagem',
@@ -718,16 +344,17 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const handleGmRequestInitiative = () => {
+    if(!isGmView)return;
     const prompt = createInitiativePrompt(loggedUsername || 'Mestre', initPromptNote);
     setState((prev) => ({
       ...prev,
       initiativePrompt: prompt,
     }));
-    realtimeSync.broadcastInitiativePrompt(prompt);
     setInitPromptNote('');
   };
 
   const handleGmRollNpcInitiatives = () => {
+    if(!isGmView)return;
     const rolledEntries: Array<{ entity: CombatEntity; roll: InitiativeRollResult }> = [];
     const completed = new Set(state.initiativePrompt?.completedEntityIds || []);
 
@@ -786,16 +413,19 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const handleGmCloseInitiativePrompt = () => {
+    if(!isGmView)return;
     setState((prev) => ({
       ...prev,
       initiativePrompt: null,
     }));
-    realtimeSync.broadcastInitiativePrompt(null);
   };
 
   const handleSubmitPlayerInitiative = (result: InitiativeRollResult) => {
-    const handle = normalizeEntityHandle(loggedUsername || characterName) || 'default';
+    if(!battleActor||currentRole!=='player'||!state.initiativePrompt)return;
+    const handle = normalizeEntityHandle(loggedUsername);if(!handle)return;
     const targetId = playerEntity?.id || `player-${handle}`;
+    if(state.initiativePrompt.completedEntityIds?.includes(targetId))return;
+    if(state.entities.some(e=>e.id===targetId&&!ownsCombatEntity(e,loggedUsername)))return;
 
     setState((prev) => {
       const exists = prev.entities.some((e) => e.id === targetId);
@@ -872,6 +502,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     basePrecision: number,
     skillOverride?: AttackSkillKey
   ) => {
+    if(!canActOn(targetEntity.id))return;
     const targetKey = skillOverride || attackSkillKey;
     const chosenSkill = skillCatalog.find((opt) => opt.key === targetKey) || {
       key: targetKey,
@@ -954,9 +585,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       if (!activeCharacterData && !isGmView) return;
       lastModifiedLocalTimeRef.current = Date.now();
       const baseHealth = activeCharacterData?.health || DEFAULT_BODY_HEALTH;
-      const updatedPart = [...baseHealth[part]];
-      updatedPart[index] = value;
-      const nextHealth: BodyHealth = { ...baseHealth, [part]: updatedPart };
+      const nextHealth=patchHealthTrack(baseHealth,part,index,value);
+      if(nextHealth===baseHealth)return;
       onUpdateCharacterHealth?.(nextHealth);
       return;
     }
@@ -971,9 +601,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     lastModifiedLocalTimeRef.current = Date.now();
 
     const baseTargetHealth = target.health || DEFAULT_BODY_HEALTH;
-    const updatedPart = [...baseTargetHealth[part]];
-    updatedPart[index] = value;
-    const updatedTargetHealth: BodyHealth = { ...baseTargetHealth, [part]: updatedPart };
+    const updatedTargetHealth=patchHealthTrack(baseTargetHealth,part,index,value);
+    if(updatedTargetHealth===baseTargetHealth)return;
 
     setState((prev) => ({
       ...prev,
@@ -986,49 +615,27 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       onUpdateCharacterHealth?.(updatedTargetHealth);
     }
 
-    if (healthDebounceTimeoutRef.current) {
-      clearTimeout(healthDebounceTimeoutRef.current);
-    }
-    healthDebounceTimeoutRef.current = setTimeout(() => {
-      realtimeSync.broadcastEntityHealth({
-        entityId: targetId,
-        health: updatedTargetHealth,
-        updatedAt: new Date().toISOString(),
-        updater: loggedUsername || 'player',
-      });
-    }, 500);
+    // Health broadcasts are emitted by the persistence service after confirmed CAS.
   };
 
   const stretchTimespan = (amount: number = 5) => {
+    if(!isGmView||!Number.isFinite(amount)||amount<=0)return;
     setState((prev) => ({
       ...prev,
       minTimespan: prev.minTimespan + amount,
     }));
   };
 
-  const performResetBattle = () => {
-    setState((prev) => ({
-      ...prev,
-      currentTick: 0,
-      previousTick: 0,
-      minTimespan: 15,
-      entities: prev.entities.map((e) => ({
-        ...e,
-        currentTick: 0,
-        history: [],
-        steps: [],
-        consecutiveDefenses: 0,
-      })),
-    }));
-  };
+  const performResetBattle=()=>{if(isGmView)setState(resetBattleTimeline)};
 
   const resetBattle = () => {
+    if(!isGmView)return;
     setConfirmDialog({ type: 'reset' });
   };
 
   const handleSaveEntity = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newEntityName.trim()) return;
+    if (!isGmView||!newEntityName.trim()) return;
 
     const config = TYPE_CONFIG[newEntityType] || TYPE_CONFIG.inimigo;
     const newEntity: CombatEntity = {
@@ -1058,6 +665,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const deleteEntity = (entityId: string) => {
+    if(!isGmView)return;
     setState((prev) => ({
       ...prev,
       entities: prev.entities.filter((e) => e.id !== entityId),
@@ -1068,6 +676,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const addQuickPreset = (type: CombatEntityType, name: string, hp: number) => {
+    if(!isGmView)return;
     const config = TYPE_CONFIG[type] || TYPE_CONFIG.inimigo;
     const newEntity: CombatEntity = {
       id: `entity-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
@@ -1092,7 +701,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   };
 
   const scrollToCurrentTick = () => {
-    scrollInternalTimelineToTick('smooth');
+    setTimelineFocus(null);
+    requestAnimationFrame(()=>scrollInternalTimelineToTick('smooth'));
   };
 
   const getStepForTick = (
@@ -1165,9 +775,11 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return state.entities.filter((e) => e.type === 'player' && done.has(e.id)).length;
   }, [state.entities, state.initiativePrompt]);
 
+  if(!ready)return <main className="max-w-lg mx-auto p-4">{readError?<FeedbackState kind="error" title="Combate não carregado" detail="O servidor não confirmou a revisão. Nenhum combatente fictício será exibido." onRetry={()=>void refreshBattle()}/>:<FeedbackState kind="loading" title="Verificando revisão do combate" skeleton/>}{battleDraft&&<SyncDraftBanner message="Rascunho local preservado. Exporte ou tente recuperar a conexão antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" blocked onRestore={retryBattle} onDiscard={discardBattle}/>}</main>;
+  if(battleDraft&&battleActor&&!battleDraftActive)return <main className="max-w-lg mx-auto p-4"><SyncDraftBanner message="Rascunho recuperável encontrado. Restaure ou exporte antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={discardBattle}/></main>;
   return (
     <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-28">
-      {battleSaveError&&<div role="alert" className="cosmic-sync-alert"><span>Não foi possível confirmar a gravação do combate. Não saia antes de verificar a sincronização.</span><button type="button" onClick={()=>{lastSavedJsonRef.current="";setRetrySave(n=>n+1)}}>Tentar salvar novamente</button></div>}
+      {(battleSaveError||battleDraft)&&<SyncDraftBanner message={battleNotice==='conflict'?'Conflito de revisão: alterações locais protegidas.':'Sincronização do combate não confirmada.'} payload={battleDraft?.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={battleDraft?discardBattle:undefined}/>} 
       {/* Slim Sticky Title Bar (Environment Title + Mini Ficha Trigger) */}
       <div className="sticky top-0 z-30 -mx-3 sm:-mx-5 px-3 sm:px-5 py-2 bg-[#02000c]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -1220,257 +832,9 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
         {/* LEFT COLUMN (Timeline + Turn Queue) */}
         <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
           {/* 1. TIMELINE */}
-          <div id="bt-timeline" className="scroll-mt-20 snap-start">
-            <BentoBox
-              title="Timeline de AP"
-              titleClassName="text-amber-400"
-              rightContent={
-                <button
-                  type="button"
-                  onClick={scrollToCurrentTick}
-                  className="min-h-[36px] px-2 text-xs font-mono font-semibold text-amber-400/85 hover:text-amber-300 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
-                >
-                  <Clock size={12} />
-                  <span>Focar #{state.currentTick.toString().padStart(2, '0')}</span>
-                </button>
-              }
-            >
-              <div className="bg-[#03010b]/85 border border-white/10 rounded-xl overflow-hidden flex flex-col relative shadow-inner">
-                {/* Synchronized Horizontal Scroll Container for Header + Tick Rows */}
-                <div className="overflow-x-auto custom-scrollbar">
-                  <div className="min-w-full w-max">
-                    {/* Compact 90° Vertical Entities Header (narrow columns, bottom-to-top reading) */}
-                    <div className="bg-black/80 border-b border-white/10 flex items-stretch sticky top-0 z-20 backdrop-blur-md h-24 sm:h-28">
-                      <div className="text-[10px] font-mono font-bold text-white/45 w-10 shrink-0 flex items-end justify-center pb-2 border-r border-white/10">
-                        AP
-                      </div>
-                      <div className="flex items-stretch gap-1 px-1.5 py-1.5">
-                        {state.entities.map((entity) => {
-                          const isSelected = selectedEntity?.id === entity.id;
-                          return (
-                            <button
-                              key={entity.id}
-                              type="button"
-                              onClick={() => setSelectedEntityId(entity.id)}
-                              title={`${entity.name} (#${entity.currentTick})`}
-                              className={`w-8 sm:w-9 shrink-0 flex flex-col items-center justify-between py-1 px-0.5 rounded-lg border transition-all cursor-pointer ${
-                                isSelected
-                                  ? 'bg-white/18 border-white/45 text-white shadow-sm'
-                                  : 'bg-white/[0.04] border-white/10 text-white/70 hover:text-white'
-                              }`}
-                            >
-                              <span className="text-[9px] font-mono tabular-nums text-amber-300 font-bold leading-none shrink-0">
-                                #{entity.currentTick}
-                              </span>
-                              <span className="flex-1 w-full flex items-center justify-center overflow-hidden py-0.5">
-                                <span className="[writing-mode:vertical-rl] rotate-180 whitespace-nowrap truncate max-h-[54px] sm:max-h-[66px] text-[10px] font-bold tracking-wide leading-none">
-                                  {entity.name}
-                                </span>
-                              </span>
-                              <span
-                                className="w-2 h-2 rounded-full shrink-0"
-                                style={{ backgroundColor: entity.color }}
-                              />
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Vertical Scrollable Tick Chart */}
-                    <div
-                      ref={chartScrollContainerRef}
-                      className="max-h-[340px] overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] scrollbar-thin scrollbar-thumb-white/20 flex flex-col relative select-none"
-                    >
-                      {ticksDescending.map((tick) => {
-                        const isCurrentTick = tick === state.currentTick;
-                        const isPast = tick < state.currentTick;
-
-                        return (
-                          <div
-                            key={tick}
-                            ref={isCurrentTick ? currentTickLineRef : undefined}
-                            className={`flex items-center h-7 min-h-[28px] max-h-[28px] border-b relative transition-colors ${
-                              isCurrentTick
-                                ? 'bg-amber-500/15 border-amber-400/60 shadow-[inset_0_0_12px_rgba(245,158,11,0.2)] z-10'
-                                : isPast
-                                ? 'border-white/[0.03] bg-white/[0.005]'
-                                : 'border-white/[0.06] hover:bg-white/[0.02]'
-                            }`}
-                          >
-                            <div
-                              className={`w-10 h-full flex items-center justify-center font-mono tabular-nums text-[9px] font-bold border-r shrink-0 ${
-                                isCurrentTick
-                                  ? 'bg-amber-500 text-black font-black border-amber-400'
-                                  : isPast
-                                  ? 'text-white/30 border-white/5'
-                                  : 'text-white/60 border-white/10'
-                              }`}
-                            >
-                              #{tick.toString().padStart(2, '0')}
-                            </div>
-
-                            {isCurrentTick && (
-                              <div className="absolute left-10 right-0 top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-amber-400/80 via-amber-300/60 to-transparent pointer-events-none z-0" />
-                            )}
-
-                            <div className="flex items-center gap-1 h-full relative z-10 px-1.5">
-                              {state.entities.map((entity) => {
-                                const isCurrent = entity.currentTick === tick;
-                                const trailInfo = !isCurrent ? getStepForTick(entity, tick) : null;
-                                const isSelected = selectedEntity?.id === entity.id;
-
-                                return (
-                                  <div
-                                    key={`${entity.id}-${tick}`}
-                                    className="w-8 sm:w-9 shrink-0 flex items-center justify-center h-full relative cursor-pointer"
-                                    onClick={() => setSelectedEntityId(entity.id)}
-                                  >
-                                    <div
-                                      className={`absolute top-0 bottom-0 pointer-events-none transition-all ${
-                                        trailInfo
-                                          ? 'w-1'
-                                          : isSelected
-                                          ? 'w-[1px] bg-white/20'
-                                          : 'w-[1px] bg-white/5'
-                                      }`}
-                                      style={
-                                        trailInfo
-                                          ? { backgroundColor: entity.color, opacity: trailInfo.opacity }
-                                          : undefined
-                                      }
-                                    />
-
-                                    {isCurrent && (
-                                      <div className="relative z-20 flex items-center justify-center">
-                                        <div
-                                          className={`w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-white text-[9px] font-black shadow-md transition-transform ${
-                                            isCurrentTick
-                                              ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-[#03010b]'
-                                              : ''
-                                          }`}
-                                          style={{
-                                            backgroundColor: entity.color,
-                                            boxShadow: `0 0 10px ${entity.color}`,
-                                          }}
-                                        >
-                                          {entity.name.slice(0, 1).toUpperCase()}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {trailInfo && (
-                                      <div className="relative z-10 flex items-center justify-center">
-                                        <div
-                                          className="w-2.5 h-2.5 rounded-full border border-white/40 shadow-sm flex items-center justify-center"
-                                          style={{
-                                            backgroundColor: entity.color,
-                                            opacity: trailInfo.opacity,
-                                          }}
-                                        />
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      <div className="h-3 shrink-0 bg-transparent pointer-events-none" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </BentoBox>
-          </div>
-
+          <BattleTimeline state={state} selectedEntity={selectedEntity} setSelectedEntityId={setSelectedEntityId} scrollToCurrentTick={scrollToCurrentTick} chartScrollContainerRef={chartScrollContainerRef} currentTickLineRef={currentTickLineRef} ticksDescending={ticksDescending} tickWindow={tickWindow} onShiftWindow={direction=>setTimelineFocus(Math.max(0,Math.min(tickWindow.total-1,(timelineFocus??state.currentTick)+direction*120)))} getStepForTick={getStepForTick}/>
           {/* 2. FILA NA LINHA DO TEMPO (Ordem Imediata de Ação) */}
-          <div id="bt-queue" className="scroll-mt-20 snap-start">
-            <BentoBox
-              title="Ordem na Linha do Tempo"
-              titleClassName="text-cyan-300"
-              rightContent={
-                <span className="text-[10px] font-mono text-white/45">
-                  Tick Ascendente · Desempate Iniciativa
-                </span>
-              }
-            >
-              <div className="flex flex-col gap-1.5">
-                {sortedTurnQueue.map((entity, idx) => {
-                  const deltaAp = Math.max(0, entity.currentTick - state.currentTick);
-                  const isNow = entity.currentTick <= state.currentTick;
-                  const isSelected = selectedEntity?.id === entity.id;
-                  const isOwned = isEntityOwnedByLoggedUser(entity);
-
-                  return (
-                    <button
-                      key={entity.id}
-                      type="button"
-                      onClick={() => setSelectedEntityId(entity.id)}
-                      className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-left transition-all cursor-pointer ${
-                        isNow
-                          ? 'bg-amber-500/12 border-amber-400/50 text-white'
-                          : isSelected
-                          ? 'bg-white/[0.06] border-white/30 text-white'
-                          : 'bg-white/[0.02] border-white/10 text-white/75 hover:border-white/25'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-mono tabular-nums text-[10px] font-bold text-white/45 w-5 shrink-0">
-                          {idx + 1}º
-                        </span>
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: entity.color }}
-                        />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-[11px] truncate">{entity.name}</span>
-                            {isOwned && !isGmView && (
-                              <span className="text-[9px] text-violet-300 font-semibold uppercase">
-                                · Você
-                              </span>
-                            )}
-                            {typeof entity.initiative === 'number' && (
-                              <span className="text-[9px] font-mono tabular-nums text-cyan-300/80">
-                                · Ini {entity.initiative}
-                              </span>
-                            )}
-                            {(entity.consecutiveDefenses ?? 0) > 0 && (
-                              <span className="text-[9px] font-mono tabular-nums text-rose-300/85">
-                                · +{entity.consecutiveDefenses} Def
-                              </span>
-                            )}
-                          </div>
-                          {((entity.conditions && entity.conditions.length > 0) || entity.notes) && (
-                            <div className="text-[10px] text-white/50 truncate mt-0.5">
-                              {[...(entity.conditions || []), entity.notes].filter(Boolean).join(' · ')}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
-                        <span className="text-[10px] text-white/45">
-                          #{entity.currentTick.toString().padStart(2, '0')}
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
-                            isNow
-                              ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
-                              : 'bg-black/40 border-white/10 text-white/65'
-                          }`}
-                        >
-                          {isNow ? 'AGORA' : `+${deltaAp} AP`}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </BentoBox>
-          </div>
+          <BattleTurnQueue sortedTurnQueue={sortedTurnQueue} currentTick={state.currentTick} selectedEntity={selectedEntity} setSelectedEntityId={setSelectedEntityId} isEntityOwnedByLoggedUser={isEntityOwnedByLoggedUser} isGmView={isGmView}/>
         </div>
 
         {/* RIGHT COLUMN (Resumo da Ficha + Resumo das Armas + Resumo dos Equipamentos + Combatentes + GM Controls) */}
@@ -1640,156 +1004,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
           {/* 5. CONTROLE DO MESTRE */}
           {isGmView && (
-            <div id="bt-gm" className="scroll-mt-20 snap-start">
-              <BentoBox
-                title="Controle do Mestre"
-                titleClassName="text-amber-400"
-                icon={<Crown size={13} className="text-amber-400" />}
-              >
-                <div className="flex flex-col gap-4 text-xs">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-[9px] uppercase font-bold text-white/40 tracking-wider">
-                      Avanço Temporal Global:
-                    </span>
-                    <div className="flex items-center gap-1 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => advanceCurrentTick(1)}
-                        className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer"
-                      >
-                        <Plus size={12} />
-                        <span>+1 Tick</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => advanceCurrentTick(3)}
-                        className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white text-[11px] font-semibold cursor-pointer border border-white/10"
-                      >
-                        +3 Ticks
-                      </button>
-                      <button
-                        type="button"
-                        onClick={jumpToNextAction}
-                        className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/30 text-cyan-200 text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer"
-                      >
-                        <FastForward size={12} />
-                        <span>Próxima Ação</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => stretchTimespan(5)}
-                        className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 text-[11px] border border-white/10 cursor-pointer"
-                      >
-                        +5 Slots
-                      </button>
-                      <button
-                        type="button"
-                        onClick={resetBattle}
-                        className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 cursor-pointer ml-auto transition-colors"
-                        title="Reiniciar Combate"
-                      >
-                        <RotateCcw size={13} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Quick Spawner */}
-                  <div className="flex flex-col gap-1.5 pt-1 border-t border-white/10">
-                    <span className="text-[9px] uppercase font-bold text-white/40 tracking-wider">
-                      Invocação Rápida (Aliado, Neutro, Inimigo):
-                    </span>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => addQuickPreset('aliado', 'Aliado', 12)}
-                        className="p-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-300 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <Shield size={11} />
-                        <span>Aliado</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addQuickPreset('neutro', 'Neutro', 10)}
-                        className="p-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 text-blue-300 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <User size={11} />
-                        <span>Neutro</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addQuickPreset('inimigo', 'Inimigo', 10)}
-                        className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-300 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <Skull size={11} />
-                        <span>Inimigo</span>
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setIsAddingEntity(true)}
-                      className="w-full min-h-[44px] py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white/80 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors mt-0.5"
-                    >
-                      <Plus size={13} />
-                      <span>Personalizado...</span>
-                    </button>
-                  </div>
-
-                  {/* GM Initiative Request Tool (1-Time Popup Call) */}
-                  <div className="flex flex-col gap-2 pt-3 border-t border-white/10">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5">
-                        <BellRing size={13} />
-                        <span>Chamada de Iniciativa (Única Vez)</span>
-                      </span>
-                      {state.initiativePrompt && (
-                        <span className="font-mono tabular-nums text-[11px] text-emerald-300">
-                          {completedPlayersCount}/{Math.max(1, playerEntitiesTotal)} rolaram
-                        </span>
-                      )}
-                    </div>
-
-                    <input
-                      type="text"
-                      value={initPromptNote}
-                      onChange={(e) => setInitPromptNote(e.target.value)}
-                      placeholder="Contexto opcional (ex: Emboscada na praça)"
-                      className="min-h-[40px] px-3 bg-black/45 border border-white/10 rounded-xl text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-cyan-400/50"
-                    />
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={handleGmRequestInitiative}
-                        className="min-h-[44px] px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                      >
-                        <Dices size={14} />
-                        <span>Solicitar Iniciativa</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleGmRollNpcInitiatives}
-                        className="min-h-[44px] px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
-                      >
-                        <Dices size={14} />
-                        <span>Rolar NPCs</span>
-                      </button>
-                    </div>
-
-                    {state.initiativePrompt && (
-                      <button
-                        type="button"
-                        onClick={handleGmCloseInitiativePrompt}
-                        className="min-h-[38px] px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white text-[11px] font-medium cursor-pointer transition-colors"
-                      >
-                        Encerrar Chamada Atual
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </BentoBox>
-            </div>
+            <BattleGmControls advanceCurrentTick={advanceCurrentTick} jumpToNextAction={jumpToNextAction} stretchTimespan={stretchTimespan} resetBattle={resetBattle} addQuickPreset={addQuickPreset} setIsAddingEntity={setIsAddingEntity} initiativePrompt={state.initiativePrompt} completedPlayersCount={completedPlayersCount} playerEntitiesTotal={playerEntitiesTotal} initPromptNote={initPromptNote} setInitPromptNote={setInitPromptNote} handleGmRequestInitiative={handleGmRequestInitiative} handleGmRollNpcInitiatives={handleGmRollNpcInitiatives} handleGmCloseInitiativePrompt={handleGmCloseInitiativePrompt}/>
           )}
         </div>
       </div>

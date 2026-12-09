@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build",
+    "build": "vite build --manifest && node scripts/measureBuild.mjs",
     "preview": "vite preview",
     "start": "tsx server.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/system-audit.test.ts",
+    "test": "tsx --test tests/system-audit.test.ts tests/save-queue.test.mjs tests/snapshot-diff.test.ts tests/session-policy.test.ts tests/domain-operations.test.ts tests/dice-roll-operations.test.ts tests/catalog-search.test.ts tests/navigation-timeline.test.ts",
     "check": "npm run lint && npm test && npm run build",
-    "audit:release": "node scripts/auditRelease.mjs"
+    "audit:release": "node scripts/auditRelease.mjs",
+    "test:queue": "node --test tests/save-queue.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.30.0",
@@ -31,13 +32,15 @@
     "vite": "^6.2.3"
   },
   "devDependencies": {
+    "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
-    "vite": "^6.2.3",
-    "@types/express": "^4.17.21"
+    "vite": "^6.2.3"
   }
 }

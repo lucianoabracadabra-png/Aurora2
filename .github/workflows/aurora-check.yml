@@ -1,0 +1,103 @@
+name: Aurora2 technical checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [stabilization-cycle-02]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aurora-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/save-queue.test.mjs
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build
+  release-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/auditRelease.mjs
+
+  staging-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: aurora_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aurora_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate RLS and transactional RPCs in disposable database
+        env:
+          CONTAINER_ID: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          psql_test() { docker exec -i "$CONTAINER_ID" psql -X -v ON_ERROR_STOP=1 -U postgres -d aurora_test; }
+          psql_test < tests/security/fixture.sql
+          if psql_test < docs/security/rls-cutover.STAGING.sql; then
+            echo "ERROR: cutover guard did not reject missing staging flag"; exit 1
+          fi
+          test "$(tail -n 1 docs/security/rls-cutover.STAGING.sql)" = "ROLLBACK;"
+          { echo "SET aurora.staging_cutover = 'approved-staging-only';"; sed '$s/^ROLLBACK;$/COMMIT;/' docs/security/rls-cutover.STAGING.sql; } | psql_test
+          psql_test < tests/security/assertions.sql
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - name: Install isolated browser runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/aurora-browser" --no-save --ignore-scripts playwright@1.52.0
+          "$RUNNER_TEMP/aurora-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser regression (synthetic fixtures, no external network)
+        run: |
+          set -euo pipefail
+          bun run build
+          DISABLE_HMR=true ./node_modules/.bin/vite --host 127.0.0.1 --port 4173 --strictPort > /tmp/aurora-browser-vite.log 2>&1 &
+          server=$!
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4174 --strictPort > /tmp/aurora-browser-preview.log 2>&1 &
+          preview=$!
+          trap 'kill "$server" "$preview" || true' EXIT
+          for attempt in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/tests/browser/index.html >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/tests/browser/index.html >/dev/null
+          curl -fsS http://127.0.0.1:4174/ >/dev/null
+          NODE_PATH="$RUNNER_TEMP/aurora-browser/node_modules" node tests/browser/regression.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cosmic-ui-synthetic-browser
+          path: tests/browser/screenshots/
+          if-no-files-found: ignore

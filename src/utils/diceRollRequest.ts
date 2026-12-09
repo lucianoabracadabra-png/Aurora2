@@ -1,0 +1,32 @@
+import type {ModifierCondition} from '../types';
+export type DiceRollRequest = 
+  | {
+      type: 'attribute';
+      name: string;
+      value: number;
+      theme: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
+      gmBonus?: number;
+      gmCondition?: ModifierCondition;
+      gmReason?: string;
+    }
+  | {
+      type: 'skill' | 'personality' | 'domain' | 'spiritus';
+      name: string;
+      dots: number;
+      theme: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
+      gmBonus?: number;
+      gmCondition?: ModifierCondition;
+      gmReason?: string;
+    }
+  | {
+      type: 'damage';
+      name: string;
+      actionName?: string;
+      formula: string;
+      damageType: string;
+      ap?: number;
+      precision?: number;
+      theme?: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
+    };
+
+export type RollModifier='normal'|'vantagem'|'desvantagem';
