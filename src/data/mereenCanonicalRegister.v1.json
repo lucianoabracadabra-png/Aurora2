@@ -775,6 +775,15 @@
           "sources": [
             "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
           ]
+        },
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "A definição autoral de 28/11/2026 dos Mercadores de Xan’Dorai confirma posto comercial em Onteori; sua sede central permanece desconhecida. Os Líer e demais mercadores possuem origens em planos e eras diferentes. As três leis do trato regulam relações e negociação, não administração pública. James Lopes de Onteori possui descrição visual explicitamente proposta, sem prova de nascimento ou moradia em Onteori. O posto comercial ganhou ficha própria, sem inferir Core, estoque ou preço.",
+          "sources": [
+            "https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0",
+            "https://app.notion.com/p/51bce561d4c846a3ae1814d858a02bd7",
+            "https://app.notion.com/p/431da6a3ee2b816e9f5be1c5646e1514"
+          ]
         }
       ]
     },
@@ -968,7 +977,17 @@
         "politicalAffiliation": null
       },
       "mapCategory": "ruina",
-      "atlasType": "Localidade"
+      "atlasType": "Localidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "A biografia de Elias Iyanu situa em Eudora o resgate de Sérgio, endividado em 100 peças de ouro com o agiota Mionzinho, e o recrutamento coercitivo posterior por mercenários do submundo para saquear um castelo nobre. O castelo não é localizado explicitamente em Eudora. É evidência biográfica de crédito informal, violência e recrutamento mercenário na cidade, não uma taxa de juros ou governança contemporânea. A versão nativa de março/2023 e as duas cópias DOCX de dezembro/2023 coincidem no conteúdo narrativo.",
+          "sources": [
+            "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit",
+            "https://docs.google.com/document/d/1sU9tZqJ-cDKyl4AsiAXdbGn4236X0byT/edit"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-marrakati",
@@ -1487,6 +1506,15 @@
           "sources": [
             "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
             "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        },
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "Do inventário ANOTAÇÕES OLD RPG, 12 estabelecimentos de identidade física suficientemente específica foram cadastrados como Estrutura, todos vinculados à localidade Delphi. Os cinco nomes restantes da lista de 17 — União do Astrolábio Universal, Guilda de Engenharia Experimental Kahazan, Herdeiros da Lua, O Ancião da Proteção e Os Águia Dourada — requerem separar organização, serviço e sede física. Não presumir que sejam cinco edifícios. A rede Os Águia Dourada tem função de informações e entregas; suas notas de QG e atributos de facção são formulário de desenvolvimento, não endereço.",
+          "sources": [
+            "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+            "https://app.notion.com/p/be940829b797443586a79ff7dfd57e8f",
+            "https://app.notion.com/p/2de0cea7329c4b6fb720cb7f46460781"
           ]
         }
       ]
@@ -2249,6 +2277,15 @@
           "sources": [
             "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
           ]
+        },
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "Bestiário: Boreon (tigre polar) é localizado em Vermon pela tabela original Criaturas e sua ficha conciliada em 27/11/2026. Chikiwi são descritos na propriedade de sua ficha como pequenos seres espectrais dos campos gelados de Vermon, bioma tundra. O corpo da ficha contém texto de referência a chwinga; não importar automaticamente mecânicas de outro sistema nem estabelecer distribuição exclusiva. Registro de fauna localizada, não censo ou probabilidade de encontro.",
+          "sources": [
+            "https://app.notion.com/p/7da8ac677b8542bf9950ad2751a9451f",
+            "https://app.notion.com/p/afd062291e7d4f68b300a1147b8720c4",
+            "https://app.notion.com/p/71c92fe2c6204624b9f3348fab462bd8"
+          ]
         }
       ]
     },
@@ -2335,6 +2372,16 @@
           "sources": [
             "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
           ]
+        },
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "Elias Iyanu chegou a Syndria aos 20 anos, respondeu a um contrato de trabalho braçal e trabalhou durante dois anos com Ramón, ferreiro que testava materiais exóticos. Evidência concreta da experimentação de materiais e contratação por ofício; não converter em escala de fabricação nem identificar Ramón com a ferraria Armadura Pesada. A Mão de Midas vincula Sinbad Saibó ('A grande rede') e Scarlett Tuzumir ('Rosa da sombra') à cidade. Presença de integrantes não demonstra domínio formal da guilda.",
+          "sources": [
+            "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit",
+            "https://docs.google.com/document/d/1sU9tZqJ-cDKyl4AsiAXdbGn4236X0byT/edit",
+            "https://app.notion.com/p/b72bdd6801964b399722986c4abe4f57",
+            "https://app.notion.com/p/425da6a3ee2b818d8a41de073ed1d2b6"
+          ]
         }
       ]
     },
@@ -2411,7 +2458,17 @@
         "politicalAffiliation": "Confederação das Três Estrelas"
       },
       "mapCategory": "ativa",
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "A página do Concílio das Estrelas confirma a conciliação autoral de 01/12/2026: Concílio da Lua e Concílio/Conselho da Estrela são versões históricas da mesma instituição, com funções de ingresso nas ilhas, regulação monetária e escritório no Palácio Resplandecente. Não confundir com a Confederação das Três Estrelas, que reúne Kirin, Torin e Basin.",
+          "sources": [
+            "https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e",
+            "https://app.notion.com/p/431da6a3ee2b81e99af2fc59782ffdcc"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-elasim",
@@ -2654,6 +2711,15 @@
           "sources": [
             "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
           ]
+        },
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "A biografia de Elias encerra com convite de Mike Johnson, bardo do Giramundo, para uma caravana rumo a Naseth, aos 23 anos. A jornada #1 registra o início da caravana até Naseth com Constância, Elias, Jany, Lawny e Dahl; sequência de viagem não é rota cartográfica nem prova de que todas as cenas subsequentes ocorreram em Mereen. O castelo Mariann possui ficha própria no Atlas, sem afirmar sua condição presente.",
+          "sources": [
+            "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit",
+            "https://app.notion.com/p/233da6a3ee2b80c08728c7621947428e",
+            "https://app.notion.com/p/431da6a3ee2b81e0b46df30a2184d6ee"
+          ]
         }
       ]
     },
@@ -2815,7 +2881,17 @@
         "politicalAffiliation": null
       },
       "mapCategory": "reocupada",
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "Divina Santidade registra Serafim, Alfredo e Manoel na Lista de Personagens; a lista os situa como sacerdotes ligados à catedral de Lasos. A organização religiosa não equivale à construção física nem ao governo da cidade. James Furnum e Leto Lumpert permanecem referências de hospitalidade e conhecimento marítimo histórico.",
+          "sources": [
+            "https://app.notion.com/p/425da6a3ee2b81c09255d6091e6cba00",
+            "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-papatuk",
@@ -2891,7 +2967,20 @@
         "politicalAffiliation": null
       },
       "mapCategory": "ativa",
-      "atlasType": "Localidade"
+      "atlasType": "Localidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "O Populírio identifica Sábios do Silêncio associados aos Kabakas e à preservação das histórias do mundo. A Grande Tribo registra Rudá, Bira e Yaranaika; Os Papatuk registra Ayô Arizandar, general. Garras da Sombra registra Taipó e Tupã, sem prova de equivalência com assentamentos homônimos. A jornada #1 preserva morte de Iaranaika, desespero de Rudá, filho na copa da mãe árvore, Jany e o bosque, invasão da ilha Papatuk e contra-ataque. Não identificar essa ilha, árvore ou bosque com a vila legada apenas pelo nome. Organizações, pessoas e locais são vínculos distintos.",
+          "sources": [
+            "https://app.notion.com/p/e16602f9b8494a22bfaefe68740abdd5",
+            "https://app.notion.com/p/425da6a3ee2b818483d4d94ec97286fc",
+            "https://app.notion.com/p/425da6a3ee2b8172b3dcc58544bd1ae9",
+            "https://app.notion.com/p/425da6a3ee2b818c8c90f130f7db4981",
+            "https://app.notion.com/p/233da6a3ee2b80c08728c7621947428e"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-pa-cima",
@@ -3157,6 +3246,16 @@
           "sources": [
             "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
           ]
+        },
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "A ficha Taurotomo, conciliada em 01/12/2026, confirma que o ser sustenta e movimenta a terra, como se os grandes vulcões do continente repousassem em suas costas. O Gênesi de 2021 cita Vulcão de Moth e Abertura de Massomê (Ayran); são exemplos históricos da tradição cosmogônica, não dois pontos de localização atual nem lista exaustiva. Organizações FONTE registra O Tremor da Areia como culto do sol, fogo e areia em torno do vulcão; Fogo Fátuo como culto de montanha considerada vulcão adormecido. Não identificar automaticamente esse segundo vulcão com Moth.",
+          "sources": [
+            "https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0",
+            "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703",
+            "https://app.notion.com/p/0fc93a3ccb6d46feb1ad2fcf599e5f9a",
+            "https://app.notion.com/p/431da6a3ee2b813c9c4ee9ab5891b6d1"
+          ]
         }
       ]
     },
@@ -3257,7 +3356,18 @@
         "politicalAffiliation": null
       },
       "mapCategory": null,
-      "atlasType": "Montanha"
+      "atlasType": "Montanha",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "A tabela Criaturas localiza explicitamente uma ovelha de ar na Montanha de Kanta. A ficha Caelovis preserva essa referência, sem confirmar que Caelovis, Nebulovis e Ovelhas da Névoa sejam a mesma entidade. Registrar o habitat histórico pelo nome da fonte; não inferir abundância, migração ou domesticabilidade.",
+          "sources": [
+            "https://app.notion.com/p/7da8ac677b8542bf9950ad2751a9451f",
+            "https://app.notion.com/p/a522b237278849e6adcfff0c49e9ddba",
+            "https://app.notion.com/p/425da6a3ee2b818380f5c6b4fc937c74"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-cidade-das-tribos",
@@ -3481,6 +3591,14 @@
           "notes": "A história de Agin registra que, após a morte dos pais aos três anos, ele e os avós se mudaram de uma ilha ao norte de Parsir para Commonare, onde viveu até os 17 anos, aprendendo sobre a natureza. A viagem posterior alcançou Vermon. A ilha é referência geográfica independente, sem nome na fonte; não identificá-la com as ilhas mercantes ou Ari-Ka-Uè. A rota é sequência biográfica, não traçado nem tempo de viagem.",
           "sources": [
             "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        },
+        {
+          "revision": "2026-12-09 · varredura 04",
+          "notes": "A ficha de Agin e PLOTS#Personagens confirmam criação pelos avós em Commonare, aprendizagem de ofícios de rancho e fazenda e ancestralidade Iakaré/Teryiaki. O documento de planos registra arcos futuros separadamente; não tomar busca dos pais e avós ou outros ganchos como eventos ocorridos. O vínculo de Agin com o rancho O Pôr do Sol não está demonstrado.",
+          "sources": [
+            "https://app.notion.com/p/425da6a3ee2b81ffb2a7cbd07187f43f",
+            "https://app.notion.com/p/673933442c31428f898ccd7648a6c5b3"
           ]
         }
       ]
