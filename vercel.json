@@ -2,6 +2,10 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/cosmic-lab-02",
+      "destination": "/cosmic-lab-02.html"
+    },
+    {
       "source": "/cosmic-lab",
       "destination": "/cosmic-lab.html"
     },

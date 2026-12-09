@@ -2,7 +2,7 @@ name: Cosmic UI laboratory
 on:
   pull_request:
     branches: [main]
-    paths: ['public/cosmic-lab.html','tests/browser/cosmic-lab.cjs','.github/workflows/cosmic-lab.yml','vercel.json']
+    paths: ['public/cosmic-lab*.html','tests/browser/cosmic-lab*.cjs','.github/workflows/cosmic-lab.yml','vercel.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,3 +25,4 @@ jobs:
           trap 'kill "$server" || true' EXIT
           for attempt in $(seq 1 20); do if curl -fsS http://127.0.0.1:4180/cosmic-lab.html >/dev/null; then break; fi; sleep 1; done
           NODE_PATH="$RUNNER_TEMP/cosmic-lab/node_modules" node tests/browser/cosmic-lab.cjs
+          NODE_PATH="$RUNNER_TEMP/cosmic-lab/node_modules" node tests/browser/cosmic-lab-02.cjs
