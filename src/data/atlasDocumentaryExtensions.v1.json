@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "date": "2026-12-09",
+  "scope": "Other territories and planes in the same flat Atlas DB; documentary register, not geometry or UI integration.",
+  "parentReferences": {
+    "7": {
+      "name": "Ma’isha",
+      "notionPage": "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c",
+      "source": "src/data/atlasMereenData.ts",
+      "note": "Existing legacy page; current macroregion code 7, no new page."
+    }
+  },
+  "entries": [
+    {
+      "id": "7.1",
+      "name": "Ofoá",
+      "atlasType": "Região",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7",
+      "regionId": null,
+      "relativeLocation": "Noroeste de Ma’isha; código atlas 7.1.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Região saheliana do cadastro geocultural: áreas de deserto, savana, oásis e circulação caravaneira. A biografia de Elias Iyanu registra a passagem do Circo Giramundo por Igbô e depois Ofoá, antes da chegada de Elias a Mereen. Não interpretar a sequência como traçado, escala ou travessia sem paradas. Referências culturais externas são matrizes estéticas, não geografia literal.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c",
+        "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit",
+        "https://app.notion.com/p/f885966853754f7f8c3130bffe39a82c"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8181a125d6edc64c444b"
+    },
+    {
+      "id": "7.3",
+      "name": "Igbô",
+      "atlasType": "Região",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7",
+      "regionId": null,
+      "relativeLocation": "Centro-sul de Ma’isha; código atlas 7.3.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Região de florestas, rios e ambientes de transição, segundo cadastro geocultural atual. Elias viajou com Circo Giramundo até Igbô e depois Ofoá, antes de chegar a Mereen. A biografia é evidência de circulação entre regiões, não prova de um Estado único ou de rota direta.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c",
+        "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c9aea9d84a691323ec"
+    },
+    {
+      "id": "7.2",
+      "name": "Bag’Batè",
+      "atlasType": "Região",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7",
+      "regionId": null,
+      "relativeLocation": "Nordeste de Ma’isha; vales, desertos e planaltos de Amuth; código atlas 7.2.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Já registrado no Atlas geocultural e na página de Ma’isha. O código 7.2 contém Fendas de Men-Aj e Planaltos de Amuth. Não confundir Men-Aj do Corpus com Menaj do Spiritus apenas pela grafia.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts",
+        "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a"
+    },
+    {
+      "id": "spiritus-deserto-cristal",
+      "name": "Deserto de Cristal",
+      "atlasType": "Formação",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Em Nagaram (Spiritus), na área de travessia dos sobreviventes até Passo do Estilhaço.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Areia branca, montanhas cristalinas furta-cor, luz residual e tensão emocional. A Bruma arroxeada interfere na percepção e nas referências espaciais. A Bruma teve origem em acidente cataclísmico que pulverizou uma montanha de Anima; extração direta inviável nas condições observadas. Caminhantes de Anima filtram a Bruma como subproduto de sua existência. Não confundir o acidente com a origem do nome de Passo do Estilhaço. Extensão e localização absoluta não estabelecidas.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f",
+        "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81628f37c7d902cef3ea"
+    },
+    {
+      "id": "spiritus-fendas-menaj",
+      "name": "Fendas de Menaj",
+      "atlasType": "Rachadura",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Próximas ao local da queda, segundo Hadrun, no contexto de Nagaram.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "A sessão de 01/12/2026 e sua canonização de 03/12 confirmam a grafia Menaj. A referência indica proximidade com a queda, sem extensão, direção ou coordenadas. O cadastro global possui Fendas de Men-Aj (Bag’Batè, Corpus); conservar identidades separadas por plano até existir confirmação autoral de correspondência.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f",
+        "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81cb9966c32eb1816026"
+    },
+    {
+      "id": "spiritus-passo-estilhaco",
+      "name": "Passo do Estilhaço",
+      "atlasType": "Cidade",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Em Nagaram; alcançada por caravana a partir da região da queda no Deserto de Cristal.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": "Ativa",
+      "notes": "Cidade baixa entre cristais e ruínas ancestrais, com ruas escavadas, pontes, madeira, artefatos domésticos e palácios dourados. Chove areia; cristais refletem luz à noite. Nome associado a fragmentos de Anima cristalizado de entidade produtora de Anima primordial. Hadrun percorre rota de sete dias e traz vinho de seiva e hidromel de açúcar do norte. Exército Vermelho presta serviços ocasionais ao S11; guarda local distinta, subordinada à Coroa. O endereço Rua Alde, 1357, foi recuperado de um político morto; não atribuir proprietário atual. Casa do Tear reconstruída pelos jogadores ao longo de três anos. Estado habitado documentado, sem censo ou geometria.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f",
+        "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298",
+        "https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b816fbcc3f9d648d9f1c3"
+    },
+    {
+      "id": "spiritus-grande-palacio-dourado",
+      "name": "Grande Palácio Dourado",
+      "atlasType": "Cidade",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Cidade errante de Nagaram (Spiritus); posição não fixa.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Cidade constituída ao redor de um palácio extraordinariamente suntuoso e rico; viajantes buscam auxílio e formam sociedade no entorno. Citada por Hadrun, não visitada na sessão. Origem cultural de intermediário de fretes residente em Passo do Estilhaço; história de transporte de bagagens e reparo de vestes. Mecanismo de deslocamento não definido, sem atribuição de trajetória, coordenadas ou área.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b819a96b4c54533a61af4"
+    },
+    {
+      "id": "men-aj",
+      "name": "Fendas de Men-Aj",
+      "atlasType": "Rachadura",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7.2",
+      "regionId": "7.2",
+      "relativeLocation": "Nos desertos de Bag’Batè, Ma’isha (código 7.2).",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Identidade e ID já existentes no cadastro territorial do Git. A formação do Corpus é documentada no contexto dos desertos e planaltos de Bag’Batè. A semelhança com Fendas de Menaj, citadas na campanha em Nagaram, não demonstra identidade física nem correspondência entre planos. Manter duas referências documentais com planos distintos; relação cosmológica ainda não estabelecida.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b815eacc6f9c27a86a3e0"
+    },
+    {
+      "id": "spiritus-casa-tear",
+      "name": "Casa do Tear — Passo do Estilhaço",
+      "atlasType": "Estrutura",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": "spiritus-passo-estilhaco",
+      "regionId": null,
+      "relativeLocation": "Em Passo do Estilhaço; Nagaram (Spiritus).",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": "Reocupada",
+      "notes": "Residência e sede da célula dos jogadores. Encontrada danificada no primeiro ano, recuperada ao longo de três anos: dormitórios, jardim, cozinha e despensa, laboratório, biblioteca e estrutura. Seis quartos fixos e quatro de visitantes ao fim do período. Térreo, primeiro andar, porão e jardim/pátio documentados. Adamastor e Odran contribuíram para a reconstrução; Adamastor saiu em missão sete dias antes da cena presente. A ficha de QG permanece fonte das instalações e regras, não duplicar números no Atlas. Organização Tear não equivale à casa física. Usar grafia Passo do Estilhaço conforme canonização posterior.",
+      "sources": [
+        "https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca",
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b815dad28f8269f85f0d6"
+    }
+  ]
+}
