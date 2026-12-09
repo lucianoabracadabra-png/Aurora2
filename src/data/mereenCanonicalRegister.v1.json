@@ -4116,6 +4116,562 @@
       },
       "mapCategory": null,
       "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-galopar",
+      "name": "Galopar",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Estábulo de ovelhas; patronos Sr. Orcino e Miranda. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-ferradura-prata",
+      "name": "Ferradura de Prata",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Estábulo de cavalos; patrono Sir Herrington. Não é o Burgo da Ferradura de Comonare. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-mustang",
+      "name": "Mustang",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Estábulo de cavalos de corrida; patrono Philips. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-sacrificio-ferro",
+      "name": "Sacrifício de Ferro",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Ferraria especializada em armas. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-horizonte-metal",
+      "name": "Horizonte de Metal",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Ferraria de ferramentas, serralheria e trabalhos gerais. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-tear-bronze",
+      "name": "Tear de Bronze",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Ferraria nominalmente registrada, sem especialidade especificada. Não confundir com a organização Tear da campanha recente. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-joalheiro-tacas",
+      "name": "O Joalheiro das Taças",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Boticário dedicado a líquidos; patrono Frederic Baguett. Apesar do nome, a classificação original é boticário. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-herbal-enrijecido",
+      "name": "Herbal Enrijecido",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Boticário dedicado ao herbalismo; patrono Viktor Hanz, descrito como ex-paramilitar. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-presente-terra",
+      "name": "O Presente da Terra",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Boticário relacionado a cerâmica e outras práticas alquímicas; patrona Kalliope Hooda. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-albergue-urso",
+      "name": "O Albergue do Urso",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Estabelecimento registrado no ramo de artefatos e descrito como parcialmente uma hospedaria (INN). A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-potes-livros-penas",
+      "name": "Potes, Livros e Penas",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Estabelecimento nominal registrado na categoria escriba. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-delphi-livro-sujo",
+      "name": "O Livro Sujo",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi, segundo inventário antigo.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Estabelecimento nominal registrado na categoria escriba. A anotação é um inventário histórico de lugares e patronos; existência operacional no presente e endereço não confirmados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-castelo-mariann-naseth",
+      "name": "Castelo da família Mariann",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "territoryId": "mereen-naseth",
+      "position": null,
+      "relativeLocation": "Em Naseth, segundo relato autoral de 14/09/2022.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view",
+        "sources": [
+          "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+        ],
+        "notes": "O mestre registra a destruição do castelo da família Mariann pelos personagens. Trata-se de acontecimento de campanha, não de data diegética. Estado atual do sítio, reconstrução e identidade com outros castelos ou fortalezas não estabelecidos.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-posto-xan-dorai-onteori",
+      "name": "Posto mercantil de Xan’Dorai em Onteori",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-onteori",
+      "position": null,
+      "relativeLocation": "Posto comercial registrado em Onteori.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0",
+        "sources": [
+          "https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0",
+          "https://app.notion.com/p/896e62efc7b84571bd566e257cd08894"
+        ],
+        "notes": "A definição de 28/11/2026 dos Mercadores de Xan’Dorai, aprovada pelo autor, confirma o posto comercial em Onteori, sem estabelecer sede central da guilda. A organização é extraplanar e itinerante; a presença local não indica soberania nem monopólio. G.C. Xan’Dorei é grafia histórica.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mar-interior",
+      "name": "Mar Interior",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "territoryId": "3",
+      "position": null,
+      "relativeLocation": "Mar em torno do qual se articulam as costas e os portos de Mereen.",
+      "kind": "mar",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts",
+        "sources": [
+          "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts"
+        ],
+        "notes": "Já consta com ID mar-interior no cadastro territorial do Git. Incorporado ao Notion sem gerar um novo nome ou geometria. Limites, profundidades, correntes, ilhas e portos associados ainda não homologados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null,
+        "plane": "Corpus"
+      },
+      "mapCategory": null,
+      "atlasType": "Mar"
     }
   ],
   "sources": {
