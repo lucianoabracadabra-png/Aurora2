@@ -11,7 +11,8 @@
     "publicContent": "Exibe a geografia de referência, ocupação vigente e história documentada; null significa informação ainda não registrada, não uma hipótese nem valor zero.",
     "coordinates": "Coordenadas nativas do mapa regional existente; não latitude/longitude. Preserva 43 âncoras da base aprovada; sete posições antigas ainda não publicadas como coordenadas definitivas.",
     "history": "Códigos da planilha histórica não equivalem a tiers contemporâneos de 1–7. Renomeações editoriais não são eventos históricos.",
-    "scopeLimits": "Cadastro de referência derivado, ainda não conectado à interface. Limites regionais geográficos de trabalho não definem soberania; escala global/regional ainda sem transformação espacial homologada."
+    "scopeLimits": "Cadastro de referência derivado, ainda não conectado à interface. Limites regionais geográficos não definem soberania; escala global/regional ainda sem transformação espacial homologada.",
+    "economy": "Os cinco eixos regionais e urbanos, os tiers populacionais e de infraestrutura e funções dos 17 centros adotam em 09/12/2026 os valores já desenvolvidos no ciclo 06 como definição editorial corrente deste cadastro na branch. Não são contagens censitárias, nem foram individualmente homologados em conversas anteriores. Níveis históricos por serviço permanecem históricos. Nenhuma pressão de preço ou disponibilidade é inferida dos cinco eixos."
   },
   "map": {
     "id": "mereen_arikaue",
@@ -36,7 +37,27 @@
         "mereen-semona",
         "mereen-keipu"
       ],
-      "politicalBoundary": null
+      "politicalBoundary": null,
+      "economy": {
+        "capacity": {
+          "production": 2,
+          "market": 3,
+          "connectivity": 2,
+          "resilience": 3,
+          "capital": 2
+        },
+        "exports": [
+          "construção",
+          "abastecimento de inverno"
+        ],
+        "imports": [
+          "alimentos",
+          "combustível"
+        ],
+        "serviceCapacity": null,
+        "defaultPricePressure": null,
+        "pricePressureByCategory": null
+      }
     },
     {
       "id": "mereen-region-montanha-vermelha",
@@ -52,7 +73,28 @@
         "mereen-pa-cima",
         "mereen-pa-baixo"
       ],
-      "politicalBoundary": null
+      "politicalBoundary": null,
+      "economy": {
+        "capacity": {
+          "production": 4,
+          "market": 4,
+          "connectivity": 4,
+          "resilience": 4,
+          "capital": 3
+        },
+        "exports": [
+          "metalurgia",
+          "manufaturas",
+          "impressos"
+        ],
+        "imports": [
+          "alimentos",
+          "madeira"
+        ],
+        "serviceCapacity": null,
+        "defaultPricePressure": null,
+        "pricePressureByCategory": null
+      }
     },
     {
       "id": "mereen-region-delphi",
@@ -69,7 +111,28 @@
         "mereen-ziore",
         "mereen-travessa"
       ],
-      "politicalBoundary": null
+      "politicalBoundary": null,
+      "economy": {
+        "capacity": {
+          "production": 3,
+          "market": 3,
+          "connectivity": 3,
+          "resilience": 2,
+          "capital": 2
+        },
+        "exports": [
+          "cultura escrita",
+          "serviços religiosos",
+          "esoterismo"
+        ],
+        "imports": [
+          "ferragens",
+          "alimentos"
+        ],
+        "serviceCapacity": null,
+        "defaultPricePressure": null,
+        "pricePressureByCategory": null
+      }
     },
     {
       "id": "mereen-region-evora",
@@ -87,7 +150,28 @@
         "mereen-evora",
         "mereen-comonare"
       ],
-      "politicalBoundary": null
+      "politicalBoundary": null,
+      "economy": {
+        "capacity": {
+          "production": 3,
+          "market": 3,
+          "connectivity": 2,
+          "resilience": 3,
+          "capital": 2
+        },
+        "exports": [
+          "madeira",
+          "ervas",
+          "manufaturas"
+        ],
+        "imports": [
+          "metal",
+          "sal"
+        ],
+        "serviceCapacity": null,
+        "defaultPricePressure": null,
+        "pricePressureByCategory": null
+      }
     },
     {
       "id": "mereen-region-moth",
@@ -105,7 +189,28 @@
         "mereen-tuscam",
         "mereen-moth"
       ],
-      "politicalBoundary": null
+      "politicalBoundary": null,
+      "economy": {
+        "capacity": {
+          "production": 2,
+          "market": 3,
+          "connectivity": 3,
+          "resilience": 2,
+          "capital": 2
+        },
+        "exports": [
+          "crédito",
+          "minérios recuperados",
+          "caravanas"
+        ],
+        "imports": [
+          "água",
+          "alimentos"
+        ],
+        "serviceCapacity": null,
+        "defaultPricePressure": null,
+        "pricePressureByCategory": null
+      }
     },
     {
       "id": "mereen-region-papatuk",
@@ -116,7 +221,26 @@
         "mereen-papatuk",
         "mereen-taipo"
       ],
-      "politicalBoundary": null
+      "politicalBoundary": null,
+      "economy": {
+        "capacity": {
+          "production": 3,
+          "market": 2,
+          "connectivity": 2,
+          "resilience": 3,
+          "capital": 2
+        },
+        "exports": [
+          "produtos vegetais",
+          "trocas comunitárias"
+        ],
+        "imports": [
+          "ferramentas"
+        ],
+        "serviceCapacity": null,
+        "defaultPricePressure": null,
+        "pricePressureByCategory": null
+      }
     },
     {
       "id": "mereen-region-tres-marias",
@@ -128,7 +252,28 @@
         "mereen-torin",
         "mereen-basin"
       ],
-      "politicalBoundary": null
+      "politicalBoundary": null,
+      "economy": {
+        "capacity": {
+          "production": 4,
+          "market": 4,
+          "connectivity": 5,
+          "resilience": 4,
+          "capital": 4
+        },
+        "exports": [
+          "manufaturas",
+          "negociação",
+          "treinamento"
+        ],
+        "imports": [
+          "matérias-primas",
+          "provisões"
+        ],
+        "serviceCapacity": null,
+        "defaultPricePressure": null,
+        "pricePressureByCategory": null
+      }
     }
   ],
   "places": [
@@ -184,10 +329,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -240,12 +389,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 2,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 2,
+            "market": 3,
+            "connectivity": 2,
+            "resilience": 3,
+            "capital": 2
+          },
+          "functions": [
+            "esoterismo",
+            "ensino mágico"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -300,10 +465,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -358,10 +527,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -422,10 +595,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -486,10 +663,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -542,12 +723,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 2,
+        "infrastructureTier": 2,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 2,
+            "market": 2,
+            "connectivity": 3,
+            "resilience": 2,
+            "capital": 2
+          },
+          "functions": [
+            "entreposto",
+            "extração florestal"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -602,10 +799,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -660,10 +861,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -718,10 +923,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -776,10 +985,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -834,10 +1047,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -897,12 +1114,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 3,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 3,
+            "market": 3,
+            "connectivity": 4,
+            "resilience": 3,
+            "capital": 3
+          },
+          "functions": [
+            "porto",
+            "logística"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -957,10 +1190,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1013,12 +1250,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 4,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 4,
+            "market": 4,
+            "connectivity": 3,
+            "resilience": 3,
+            "capital": 3
+          },
+          "functions": [
+            "manufaturas",
+            "intercâmbio florestal"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -1071,12 +1324,27 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 2,
+        "infrastructureTier": 2,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 2,
+            "market": 2,
+            "connectivity": 2,
+            "resilience": 2,
+            "capital": 2
+          },
+          "functions": [
+            "produtos florestais"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -1129,12 +1397,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 3,
+        "infrastructureTier": 3,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 2,
+            "market": 3,
+            "connectivity": 3,
+            "resilience": 3,
+            "capital": 3
+          },
+          "functions": [
+            "religião",
+            "cultura escrita"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -1189,10 +1473,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1203,7 +1491,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Cidade perdida dita submersa no oceano de Mereen; distinguir da ilha Ari-Ka-Uè e do povo Iakaré.",
+      "relativeLocation": "Cidade perdida registrada no oceano de Mereen.",
       "kind": "localidade",
       "currentOccupation": null,
       "history": {
@@ -1243,10 +1531,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1301,10 +1593,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1357,12 +1653,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 3,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 3,
+            "market": 4,
+            "connectivity": 4,
+            "resilience": 3,
+            "capital": 4
+          },
+          "functions": [
+            "negociação",
+            "sociabilidade"
+          ]
+        },
+        "politicalAffiliation": "Confederação das Três Estrelas"
       }
     },
     {
@@ -1415,12 +1727,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 3,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 3,
+            "market": 3,
+            "connectivity": 4,
+            "resilience": 4,
+            "capital": 3
+          },
+          "functions": [
+            "formação",
+            "treinamento"
+          ]
+        },
+        "politicalAffiliation": "Confederação das Três Estrelas"
       }
     },
     {
@@ -1475,10 +1803,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1539,10 +1871,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1597,10 +1933,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1655,10 +1995,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1713,10 +2057,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -1769,12 +2117,29 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 4,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 3,
+            "market": 3,
+            "connectivity": 3,
+            "resilience": 3,
+            "capital": 3
+          },
+          "functions": [
+            "polo de infraestrutura",
+            "acervos",
+            "comércio de inverno"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -1827,12 +2192,29 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 4,
+        "infrastructureTier": 5,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 4,
+            "market": 4,
+            "connectivity": 4,
+            "resilience": 4,
+            "capital": 4
+          },
+          "functions": [
+            "engenharia",
+            "manufaturas",
+            "crédito"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -1885,12 +2267,27 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 4,
+        "infrastructureTier": 5,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 4,
+            "market": 4,
+            "connectivity": 4,
+            "resilience": 4,
+            "capital": 4
+          },
+          "functions": [
+            "manufaturas"
+          ]
+        },
+        "politicalAffiliation": "Confederação das Três Estrelas"
       }
     },
     {
@@ -1943,12 +2340,27 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 2,
+        "infrastructureTier": 2,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 2,
+            "market": 2,
+            "connectivity": 3,
+            "resilience": 2,
+            "capital": 2
+          },
+          "functions": [
+            "circulação regional"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -2001,12 +2413,27 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 2,
+        "infrastructureTier": 2,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 2,
+            "market": 2,
+            "connectivity": 3,
+            "resilience": 2,
+            "capital": 2
+          },
+          "functions": [
+            "circulação regional"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -2059,12 +2486,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 4,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 3,
+            "market": 4,
+            "connectivity": 4,
+            "resilience": 3,
+            "capital": 4
+          },
+          "functions": [
+            "crédito",
+            "mercado"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -2124,12 +2567,29 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 5,
+        "infrastructureTier": 5,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 4,
+            "market": 5,
+            "connectivity": 4,
+            "resilience": 4,
+            "capital": 4
+          },
+          "functions": [
+            "impressos",
+            "formação",
+            "crédito"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -2182,12 +2642,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 4,
+        "infrastructureTier": 4,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 3,
+            "market": 4,
+            "connectivity": 4,
+            "resilience": 3,
+            "capital": 3
+          },
+          "functions": [
+            "porto",
+            "redistribuição"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -2240,12 +2716,28 @@
       },
       "current": {
         "population": null,
-        "populationTier": null,
-        "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "populationTier": 4,
+        "infrastructureTier": 3,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": {
+          "capacity": {
+            "production": 3,
+            "market": 3,
+            "connectivity": 2,
+            "resilience": 3,
+            "capital": 2
+          },
+          "functions": [
+            "assentamento ancestral",
+            "trocas comunitárias"
+          ]
+        },
+        "politicalAffiliation": null
       }
     },
     {
@@ -2307,10 +2799,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2372,10 +2868,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2386,7 +2886,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Uma das sete cidades-estado pré-Tormenta; localização e ocupação atual abertas.",
+      "relativeLocation": "Cidade-estado do Corpus anterior à Tormenta, em Mereen.",
       "kind": "cidade",
       "currentOccupation": null,
       "history": {
@@ -2399,10 +2899,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2413,7 +2917,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Economia de artefatos e mundo místico; posição e estatuto urbano abertos.",
+      "relativeLocation": "Localidade de Mereen associada historicamente ao comércio de artefatos.",
       "kind": "localidade",
       "currentOccupation": null,
       "history": {
@@ -2426,10 +2930,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2461,10 +2969,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2475,7 +2987,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Vinculada a Tuscam, ao norte do deserto do vulcão Moth, próxima aos Papatuk; encontro e conflitos com povos do continente aberto. Extensão e posição precisa abertas.",
+      "relativeLocation": "Ao norte do deserto do vulcão de Moth, associada a Tuscam e próxima dos Papatuk.",
       "kind": "formacao",
       "currentOccupation": null,
       "history": {
@@ -2488,10 +3000,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2502,7 +3018,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Ponto de interesse registrado; não igualar automaticamente à ruptura cosmológica do Sol.",
+      "relativeLocation": "Formação registrada em Mereen.",
       "kind": "formacao",
       "currentOccupation": null,
       "history": {
@@ -2515,10 +3031,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2529,7 +3049,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Nome histórico registrado; relação com Montanha Vermelha e posição precisa em aberto.",
+      "relativeLocation": "Formação montanhosa historicamente registrada em Mereen.",
       "kind": "formacao",
       "currentOccupation": null,
       "history": {
@@ -2542,10 +3062,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2583,10 +3107,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2618,10 +3146,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2659,10 +3191,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2694,10 +3230,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2729,10 +3269,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": "Corpus",
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     },
     {
@@ -2743,7 +3287,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Caverna cristalizada em mar profundo, bem ao sul de Parsir; antigo templo ou vila de avatar da água. Plano e coordenada exatos em aberto.",
+      "relativeLocation": "Caverna cristalizada em mar profundo, bem ao sul de Parsir; relato de antigo templo ou vila de avatar da água.",
       "kind": "localidade",
       "currentOccupation": null,
       "history": {
@@ -2756,10 +3300,14 @@
         "population": null,
         "populationTier": null,
         "infrastructureTier": null,
-        "politicalAuthorityIds": [],
-        "operationalStructureIds": [],
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
         "serviceCapacity": null,
-        "pricePressureByCategory": null
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
       }
     }
   ],
@@ -2769,6 +3317,9 @@
     "history": "src/data/mereenHistoricalData.ts",
     "relativeLocations": "src/data/mereenCycle05.ts",
     "renames": "src/data/mereenCycle04.ts",
-    "authorialConsolidation": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+    "authorialConsolidation": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce",
+    "economy": "src/data/mereenEconomy06.ts",
+    "functions": "src/data/mereenCycle06.ts",
+    "adoption": "Decisão editorial de desenvolvimento 09/12/2026: preservar perfis atuais do ciclo 06 em vez de criar novo sistema; alterações individuais posteriores serão revisão editorial, não evento diegético."
   }
 }
