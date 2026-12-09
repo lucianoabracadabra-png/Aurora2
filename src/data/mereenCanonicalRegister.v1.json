@@ -767,7 +767,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "reocupada",
-      "atlasType": "Localidade"
+      "atlasType": "Localidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "Em 14/09/2022 o mestre identifica Raddin como príncipe de Onteori; em 12/09/2022 menciona que restavam príncipes vivos, um deles perdido. Em 15/12/2022 menciona dois homens entendidos como mercadores disfarçados assassinados nas ruínas de Onteori. São registros históricos de campanha; não fixar datas diegéticas a partir do chat. O castelo citado ao sul de Panshaw na biografia de Agin não foi fundido com o castelo da localidade.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-ziore",
@@ -1170,7 +1179,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "ativa",
-      "atlasType": "Localidade"
+      "atlasType": "Localidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "Em 27/01/2022 (09h45–09h47), o mestre apresentou depoimento de um personagem sobre a destruição pelo fogo de sua vila próxima a Porti, descrita como parte da cidade, ausência de guardas e transferência de bens para a cidade alta. É testemunho intradiegético: registra a perspectiva do personagem e indícios de assentamento periférico e cidade alta; não prova todos os fatos narrados nem define o nome ou posição do bairro. Preservar como fonte social da desigualdade e da segurança urbana.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-aramoor",
@@ -1461,7 +1479,17 @@
         "politicalAffiliation": null
       },
       "mapCategory": "reocupada",
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "O arquivo ANOTAÇÕES OLD RPG contém inventário nominal: estábulos Galopar (ovelhas, Sr. Orcino e Miranda), Ferradura de Prata (cavalos, Sir Herrington), Mustang (corrida, Philips); ferrarias Sacrifício de Ferro (armas), Horizonte de Metal (ferramentas/serralheria), Tear de Bronze; boticários O Joalheiro das Taças (líquidos, Frederic Baguett), Herbal Enrijecido (herbalismo, Viktor Hanz), O Presente da Terra (cerâmica e alquimia, Kalliope Hooda); bugigangas União do Astrolábio Universal, Guilda de Engenharia Experimental Kahazan; artefatos Herdeiros da Lua, O Ancião da Proteção (Eclipse Lunar e Por do Sol), O Albergue do Urso; escribas Os Águia Dourada, Potes, Livros e Penas, O Livro Sujo; igreja/universidades/Catedral Universal. São nomes de inventário antigo, não confirmação de atividade contemporânea. O chat traz ainda depoimento de personagem sobre A Grande Loja Maçom, em Delphi, que estudava pedra negra combustível e minerais raros. Não atribuir a guilda a um edifício sem fonte. A referência de Ferradura de Prata não é o Burgo da Ferradura em Comonare.",
+          "sources": [
+            "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-tuscam",
@@ -1935,7 +1963,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "abandonada",
-      "atlasType": "Localidade"
+      "atlasType": "Localidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "O histórico de Agin na exportação de campanha registra um castelo ao sul de Panshaw, pertencente a Raddin, procurado antes da catástrofe iminente. Criaturas passaram a atacar o castelo logo após a chegada. Em 14/09/2022 o mestre identifica Raddin como príncipe de Onteori. Isso cria vínculo documental, mas não comprova que o castelo ao sul de Pansar seja o Castelo de Onteori registrado no S.A.M.; não duplicar ou fundir estruturas sem conciliar a sequência narrativa.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-kotor",
@@ -2204,7 +2241,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "ativa",
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "A conversa de 27/05/2022 menciona visita a um coureiro xadrista de Vermon, sem nome de estabelecimento. Em 14/04/2022 um jogador pergunta sobre usinas mencionadas por mercador; o mestre esclarece que a resposta sobre avanço tecnológico considera distância em avanço e é tendenciosa. Preservar a referência ao ofício; usinas ficam como relato de personagem, não infraestrutura comprovada.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-syndria",
@@ -2281,7 +2327,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "ativa",
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "Em 28/03/2022, às 19h47, o mestre descreveu Syndria como cidade fundada por um senhor feudal que se democratizou e se desburocratizou com o desenvolvimento econômico das ilhas do norte. É uma sequência histórica de formação e transformação política, não uma definição do regime vigente. Na conversa há também relato de personagem de impostos considerados excessivos em Syndria, sem valor de taxa verificável. Não converter a opinião em pressão econômica numérica.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-kirin",
@@ -2506,7 +2561,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "reocupada",
-      "atlasType": "Localidade"
+      "atlasType": "Localidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "A biografia de Agin descreve uma ilha ao norte de Parsir, de onde partiu com os avós para Commonare. A fonte não informa o nome, o tamanho ou a ocupação da ilha. Registrar a relação de direção em arquivo geográfico, sem desenhar uma ilha ou criar posição exata.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-naseth",
@@ -2582,7 +2646,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "ativa",
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "Em 14/09/2022, às 11h50, o mestre relembrou que os personagens foram a Naseth e destruíram o castelo da família Mariann. O relato estabelece existência histórica do castelo e evento de destruição; não prova a condição atual da ruína, reconstrução ou sua localização precisa. A relação entre o castelo e a fortaleza/labirinto mágico mencionados em outros relatos exige confronto.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "kana",
@@ -2970,7 +3043,7 @@
       "historicalRename": null,
       "regionId": null,
       "position": null,
-      "relativeLocation": "Cidade-estado do Corpus anterior à Tormenta, em Mereen.",
+      "relativeLocation": "Construída nas minas e nas laterais da Rachadura, conforme declaração autoral de 21/04/2022; coordenada e região não registradas.",
       "kind": "cidade",
       "currentOccupation": null,
       "history": {
@@ -2993,7 +3066,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": null,
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "Em 21/04/2022, às 11h34, o mestre corrigiu a lista de cidades-estado e explicou expressamente que Khal Doren é construída nas minas e nas laterais da Rachadura. Isso estabelece a sua relação espacial e uma característica arquitetônica decisiva. A lista das sete cidades-estado é pré-Tormenta por decisão autoral posterior. O estado atual da cidade não decorre automaticamente da fala de 2022. Não fixar ponto, região, nem identificar Khal Doren com a Cidade da Rachadura, sede das duas companhias postais, até comprovar a identidade. A posição candidata do ciclo 06 não constitui evidência.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-marfel",
@@ -3067,7 +3149,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "referencia",
-      "atlasType": "Vulcão"
+      "atlasType": "Vulcão",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "Em 29/07/2022, o mestre confirmou que o deserto se localiza a oeste de Naseth, ao redor do vulcão de Moth. Esta é uma restrição direcional documentada para o futuro mapa, não um contorno, nem prova de que todo o oeste seja deserto. Preservar a relação com a cartografia de Moth.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-floresta-de-pedra",
@@ -3383,7 +3474,16 @@
         "politicalAffiliation": null
       },
       "mapCategory": "referencia",
-      "atlasType": "Floresta"
+      "atlasType": "Floresta",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 03",
+          "notes": "A história de Agin registra que, após a morte dos pais aos três anos, ele e os avós se mudaram de uma ilha ao norte de Parsir para Commonare, onde viveu até os 17 anos, aprendendo sobre a natureza. A viagem posterior alcançou Vermon. A ilha é referência geográfica independente, sem nome na fonte; não identificá-la com as ilhas mercantes ou Ari-Ka-Uè. A rota é sequência biográfica, não traçado nem tempo de viagem.",
+          "sources": [
+            "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-jardins-aran",
