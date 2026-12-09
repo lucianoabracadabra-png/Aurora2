@@ -49,7 +49,13 @@
       "scope": "Mereen only; global and Spiritus entries documented separately",
       "date": "2026-12-09",
       "coordinateChanges": 0,
-      "addendaWritten": 12
+      "addendaWritten": 12,
+      "addendaReadbacks": 12,
+      "newMereenPropertyChecks": 165,
+      "propertyMismatches": 0,
+      "globalBatchFile": "docs/atlas/atlas-documentary-batch-04.json",
+      "externalRegistry": "src/data/atlasDocumentaryExtensions.v1.json",
+      "note": "25 total new entries (15 Mereen, 10 external), 275 checks including external; 12 addenda read back; old 16 in prior expansion retain their historical checks. Mereen-specific view now explicitly filters IDs. No change to geometry."
     }
   },
   "pageByAtlasId": {
