@@ -3904,7 +3904,18 @@
         "politicalAffiliation": null
       },
       "mapCategory": null,
-      "atlasType": "Estrutura"
+      "atlasType": "Estrutura",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-09 · varredura 08",
+          "notes": "A Lista de Personagens documenta 23 professores de Verona em Kanta (atual Kana), com 20 rótulos distintos na coluna Local; são referências históricas de ambientes ou setores, não contagem de cômodos ou edifícios. Anfiteatro: Gregori Platypus — Esportes; Anfiteatro: Doris Abasto — Combate físico (teoria e prática); Anfiteatro: Ariadne Ferlita — Combate mágico (teoria e prática); Ateliê: Antonio Alcabú — Artes plásticas; Auditório: Raimundo Masung — Música; Biblioteca: Teobaldo Castiglioni — História e literatura; Caverna funda: Zenodoros Salem — Rituais e ocultismo; Caverna rasa: Nassar Ferrant — Geografia e geologia; Cozinha: Ducia — disciplina não informada; Direção: Morgana Magistrus — disciplina não informada; Direção: Theodoro Magistrus — disciplina não informada; Enfermagem: Adelaide Tudor — Primeiros socorros; Galpão: Marcus Barnabus — Marcenaria e forja; Jardins: Ata-Kaan — Biologia; Laboratório inferior: Vincent St. Clair — Alquimia; Placa de avisos: Hisdon Batur — Sobrevivência; Quartel: Rafar Martinno — disciplina não informada; Sala 01: Valentin Zorita — Física e matemática; Sala 02: Latif Seline — Química; Sala 04: Levi Calder — Economia; Sala 05: Carmin Lheops — Teoria da magia; Subterrâneo 1 e 2: Antony Daeneru — Estudo de criaturas mágicas; Torre: Finn St. Clair — Runas, símbolos e divinação. O quadro de disciplinas não comprova atividade contemporânea, cargo diretivo específico, parentesco, planta, nível de perícia, Core, capacidade, oferta comercial ou existência/ausência da Sala 03. Não converter cenas visuais propostas em evidência física.",
+          "sources": [
+            "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+            "https://app.notion.com/p/431da6a3ee2b81218f69c9411e3adcb7",
+            "https://app.notion.com/p/431da6a3ee2b8169b632ebf1df6add91"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-farol-lasos",
