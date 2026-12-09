@@ -2,7 +2,7 @@
   "version": 1,
   "date": "2026-12-09",
   "batch": 2,
-  "status": "prepared",
+  "status": "written-and-readback-verified",
   "entries": [
     {
       "order": 26,
@@ -749,5 +749,11 @@
     "Bacia entre Portel e Lasos",
     "Tribo Coaline e pedra da cobra"
   ],
-  "policy": "Cadastros planos e relação Território; classificação específica quando sustentada. Não confundir rascunho narrativo com acontecimento. Sem invenção de números."
+  "policy": "Cadastros planos e relação Território; classificação específica quando sustentada. Não confundir rascunho narrativo com acontecimento. Sem invenção de números.",
+  "audit": {
+    "notionWritesConfirmed": 25,
+    "notionReadbacksConfirmed": 25,
+    "verification": "Heading present in all 25 pages; same Markdown used for Notion and Git, not byte comparison.",
+    "exhaustive": false
+  }
 }
