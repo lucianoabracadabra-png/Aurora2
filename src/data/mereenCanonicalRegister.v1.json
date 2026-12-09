@@ -9,11 +9,11 @@
   },
   "policy": {
     "publicContent": "Exibe geografia, situação dos assentamentos, categoria de marcador e história documentada; null significa ainda não registrado ou não aplicável, nunca valor zero. Ponto de interesse é categoria cartográfica, não ocupação.",
-    "coordinates": "Coordenadas nativas do mapa regional existente; não latitude/longitude. Preserva 43 âncoras da base aprovada; sete posições antigas ainda não publicadas como coordenadas definitivas.",
+    "coordinates": "Preserva as 43 âncoras existentes. As novas entidades documentais não recebem coordenadas até a etapa cartográfica; localização relativa não é ponto.",
     "history": "Códigos da planilha histórica não equivalem a tiers contemporâneos de 1–7. Renomeações editoriais não são eventos históricos.",
     "scopeLimits": "Cadastro de referência derivado, ainda não conectado à interface. Limites regionais geográficos não definem soberania; escala global/regional ainda sem transformação espacial homologada.",
     "economy": "Os cinco eixos regionais e urbanos, os tiers populacionais e de infraestrutura e funções dos 17 centros adotam em 09/12/2026 os valores já desenvolvidos no ciclo 06 como definição editorial corrente deste cadastro na branch. Não são contagens censitárias, nem foram individualmente homologados em conversas anteriores. Níveis históricos por serviço permanecem históricos. Nenhuma pressão de preço ou disponibilidade é inferida dos cinco eixos.",
-    "notionCatalog": "Todas as entradas geográficas são fichas de primeiro nível na Atlas DB; Território é relação geográfica independente, não subitem. atlasType é classificação editorial específica (tipo de entidade), kind mantém compatibilidade anterior. Ocupação não se confunde com tipo, excepto ruína de sítio cuja natureza original é indeterminada."
+    "notionCatalog": "Todas as entradas geográficas são fichas de primeiro nível na Atlas DB; Território é relação geográfica independente, não subitem. atlasType é classificação editorial específica (tipo de entidade), kind mantém compatibilidade anterior. Ocupação não se confunde com tipo, excepto ruína de sítio cuja natureza original é indeterminada. Estruturas e acidentes recuperados na varredura 03 possuem territoryId explícito, inclusive território local quando documentado; regionId permanece camada regional. Sem geometria inventada."
   },
   "map": {
     "id": "mereen_arikaue",
@@ -3417,6 +3417,605 @@
       },
       "mapCategory": null,
       "atlasType": "Ruína"
+    },
+    {
+      "id": "mereen-bacia-portel-lasos",
+      "name": "Bacia entre Portel e Lasos",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-region-montanha-vermelha",
+      "position": null,
+      "relativeLocation": "Entre Portel (Porti) e Lasos.",
+      "kind": "formacao",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço"
+        ],
+        "notes": "O Gênesi situa um Avatar da Água nessa bacia. O texto não estabelece se é uma bacia hidrográfica, marinha ou outra depressão; conservar o termo original. Não equiparar à baía de Lasos. Rios, drenagem, forma e limites não foram registrados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Formação"
+    },
+    {
+      "id": "mereen-biblioteca-as-mohan",
+      "name": "Biblioteca de As'Mohan",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-as-mohan",
+      "position": null,
+      "relativeLocation": "Sistema de cavernas em As'Mohan.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3\">Serviço"
+        ],
+        "notes": "Biblioteca com numerosas salas repletas de livros, citada entre as construções humanas mais antigas. Seu sistema cavernícola é um elemento de geografia subterrânea, mas sem planta ou acessos confirmados. Níveis de instalação e oferta atual não definidos.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-burgo-ferradura",
+      "name": "Burgo da Ferradura",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "territoryId": "3",
+      "position": null,
+      "relativeLocation": "Na estrada de Commanare (Comonare).",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Burgo mercante mencionado na biografia de Dahl Nasser. Um nobre Vondor passaria pelo burgo; Dahl atraiu sua atenção com uma joia de sal. A história documenta estandes comerciais e circulação de nobres. Não confundir com o rancho O Pôr do Sol ou o estábulo Ferradura de Prata de Delphi.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Localidade"
+    },
+    {
+      "id": "mereen-cambridge-naseth",
+      "name": "Cambridge de Naseth",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-moth",
+      "territoryId": "mereen-naseth",
+      "position": null,
+      "relativeLocation": "Em Naseth.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço"
+        ],
+        "notes": "Escola de grande renome identificada no Gênesi, em paralelo com Oxford de Delphi. Currículo, instalações e situação atual não registrados.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-castelo-onteori",
+      "name": "Castelo de Onteori",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-onteori",
+      "position": null,
+      "relativeLocation": "Em Onteori, elevado sobre um morro; fazendas no entorno segundo recap.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view",
+        "sources": [
+          "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+        ],
+        "notes": "Castelo reconstruído no contexto da reocupação de Onteori e do posto mercantil. Registro narrativo de 29/07/2022 descreve a bandeira da antiga cidade e o castelo afastado no alto do morro. A ficha original conserva seu inventário de comércio e administração. Não confundir com todos os domínios da Casa Onteori.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-catedral-universal-delphi",
+      "name": "Catedral Universal de Delphi",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi; esculpida diretamente na montanha de um antigo acampamento.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view",
+        "sources": [
+          "https://drive.google.com/file/d/17QFPe77DnDm3trOj8pKRpP1YUTBWe2uY/view"
+        ],
+        "notes": "Uma das estruturas humanas mais antigas; abriga vasta coleção de livros sobre culturas e povos. O S.A.M. associa seu entorno à origem da Cidade Povo, assentamento autossubsistente. O cadastro da cidade conserva sua relevância religiosa. Não equiparar automaticamente seu acervo à Biblioteca de Delphi mencionada em Sideseason.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-escola-verona",
+      "name": "Escola de Verona",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "kana",
+      "position": null,
+      "relativeLocation": "Em Kanta, atual Kana; Pansar consta como anexo histórico.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35\">Lista",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35\">Lista",
+          "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15\">Material",
+          "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço"
+        ],
+        "notes": "A lista de personagens registra a direção, anfiteatro, ateliê, auditório, biblioteca, cavernas, cozinha, enfermagem, galpão, jardins, laboratório inferior, quartel, salas de aula, subterrâneos e torre. O vínculo de Pansar com Verona é histórico. A renomeação da cidade não altera a identidade da escola. Não presumir atividade atual de cada instalação.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-farol-lasos",
+      "name": "Farol de Lasos",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-montanha-vermelha",
+      "territoryId": "mereen-lasos",
+      "position": null,
+      "relativeLocation": "Em Lasos.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view",
+        "sources": [
+          "https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view"
+        ],
+        "notes": "Farol identificado no registro histórico da cidade portuária. Sua função e condição contemporâneas não foram definidas. A anotação sobre Beckett recusar ser guardião do farol não confirma que o farol citado seja este.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-ilha-as-mohan",
+      "name": "Ilha de As'Mohan",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-region-delphi",
+      "position": null,
+      "relativeLocation": "Ilha rochosa elevada associada a As'Mohan, com acesso marítimo a Onteori.",
+      "kind": "formacao",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15\">Material",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15\">Material",
+          "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3\">Serviço",
+          "https://app.notion.com/p/428da6a3ee2b81108c16e9d5e23375d6\">Mereen"
+        ],
+        "notes": "A geografia original descreve As'Mohan como ilha rochosa alta. O assentamento e a massa de terra são objetos distintos; a geometria atual não individualiza a ilha, e a âncora de As'Mohan é de acesso costeiro. Nenhum ponto ou contorno atribuído.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Ilha"
+    },
+    {
+      "id": "mereen-museu-estranhices",
+      "name": "Museu de Estranhices",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-vermon",
+      "territoryId": "mereen-vermon",
+      "position": null,
+      "relativeLocation": "Em Vermon.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15\">Material",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15\">Material"
+        ],
+        "notes": "Patrimônio registrado na tabela histórica de Vermon. O conteúdo do acervo, instalações, operadores e situação atual não foram especificados. Não converter sua existência em capacidade de pesquisa contemporânea sem avaliação.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-por-do-sol",
+      "name": "O Pôr do Sol",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "territoryId": "3",
+      "position": null,
+      "relativeLocation": "Ao sul da floresta de Comonare.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço"
+        ],
+        "notes": "Rancho familiar com vila/fazenda comunitária, onde residem aqueles que plantam e beneficiam os produtos. A fonte caracteriza a organização produtiva; não registra extensão, população, produtos específicos ou ocupação atual. Não confundir com Burgo da Ferradura nem com o nome de estabelecimento esotérico nas anotações de Delphi.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Localidade"
+    },
+    {
+      "id": "mereen-oxford-delphi",
+      "name": "Oxford de Delphi",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-delphi",
+      "position": null,
+      "relativeLocation": "Em Delphi.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço"
+        ],
+        "notes": "Escola de grande renome identificada no Gênesi, em paralelo com Cambridge de Naseth. O nome é preservado conforme a fonte; não presumir disciplinas, natureza mágica ou vínculo administrativo com a Catedral Universal.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-palacio-resplandecente",
+      "name": "Palácio Resplandecente",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-tres-marias",
+      "territoryId": "mereen-kirin",
+      "position": null,
+      "relativeLocation": "Em Kirin.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3\">Serviço",
+          "https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e\">Concílio"
+        ],
+        "notes": "Banco controlador e escritório central do Conselho da Estrela, responsável também pela cunhagem de algumas moedas utilizadas em Mereen e auditorias de empresas e governos. A decisão autoral unifica historicamente os nomes Concílio da Lua e da Estrela. Não equivale à sede de toda a confederação política.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
+    },
+    {
+      "id": "mereen-pantano-semona",
+      "name": "Pântano de Semona",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "territoryId": "3",
+      "position": null,
+      "relativeLocation": "Acima (ao norte, na descrição do recap) de Kanta, atual Kana; associado a Semona.",
+      "kind": "formacao",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://drive.google.com/file/d/1jBQygCCEWNvpCm1c7yzQaRE-LYWzbV-q/view",
+        "sources": [
+          "https://drive.google.com/file/d/1jBQygCCEWNvpCm1c7yzQaRE-LYWzbV-q/view"
+        ],
+        "notes": "O recap registra John Malkovich vindo de Semona, descrita como grande pântano gelado, a caminho de Delphi. O cadastro histórico registra o assentamento Semona e usa Everglades como referência de geografia. Distinguir acidente natural de núcleo habitado. A área do pântano pode ultrapassar fronteiras regionais; não atribuir perímetro nem clima contemporâneo sem fonte.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Formação"
+    },
+    {
+      "id": "mereen-pedra-cobra",
+      "name": "Pedra da Cobra",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": null,
+      "territoryId": "3",
+      "position": null,
+      "relativeLocation": "Ao norte de um posto avançado não identificado no Gênesi.",
+      "kind": "formacao",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+          "https://app.notion.com/p/a72ba6607f05487fbd1d23b0af3c51e4\">Populírio</mention>"
+        ],
+        "notes": "Formação rochosa em forma de cobra gigante, em torno da qual vive a tribo Coaline. A tradição local atribui a petrificação a um guerreiro de olhos flamejantes. O Populírio registra outra formulação da lenda, com uma cobra que protegia ou atacava o vilarejo e foi petrificada por magia. As versões constituem tradição, não acontecimento histórico comprovado. Título descritivo de cadastro.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Formação"
+    },
+    {
+      "id": "mereen-torre-magos-as-mohan",
+      "name": "Torre dos Magos de As'Mohan",
+      "aliases": [],
+      "editorialRename": null,
+      "historicalRename": null,
+      "regionId": "mereen-region-delphi",
+      "territoryId": "mereen-as-mohan",
+      "position": null,
+      "relativeLocation": "Em As'Mohan.",
+      "kind": "localidade",
+      "currentOccupation": null,
+      "history": {
+        "source": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+        "sources": [
+          "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703\">Serviço",
+          "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15\">Material"
+        ],
+        "notes": "Torre de estudos gerais com salas secretas de magia; registrada explicitamente na tabela histórica. Não atribuir automaticamente sua administração aos Dra Veshin nem supor que biblioteca e torre sejam a mesma instalação.",
+        "cityStateBeforeTormenta": null,
+        "originalMapAnchor": null
+      },
+      "current": {
+        "population": null,
+        "populationTier": null,
+        "infrastructureTier": null,
+        "politicalAuthorityIds": null,
+        "operationalStructureIds": null,
+        "serviceCapacity": null,
+        "pricePressureByCategory": null,
+        "plane": null,
+        "defaultPricePressure": null,
+        "economy": null,
+        "politicalAffiliation": null
+      },
+      "mapCategory": null,
+      "atlasType": "Estrutura"
     }
   ],
   "sources": {
