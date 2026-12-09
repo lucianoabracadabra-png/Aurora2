@@ -305,3 +305,48 @@ Habitat genérico não equivale a distribuição territorial; plano não define 
 - [Dançante de Arapiá](https://app.notion.com/p/414da6a3ee2b800fab23f2337980af56)
 
 Nenhuma nova localização espacial comprovada; cadastro V1 e extensões não alterados, sem novo ID, geometria, propriedade, regra, banco de produção ou main. Não houve nova contagem integral do Atlas, nem inspeção visual, nova varredura Drive/biblioteca/anexos. O foco seguinte é aprofundar entidades e organizações restantes, particularmente Panteão, seres do Vazio, cosmologia dos planos e registros autorais/Drive; confrontar termos legados sem normalizar automaticamente. Continuar no Atlas e demais áreas. Não declarar conclusão integral.
+
+
+# Magnum Opus — Varredura 11 (manual)
+
+09/12/2026. Panteão e Bruxas: consulta de quatro bancos legados (0 Príncipes, 14 Sentien, 3 Ocos, 10 Bruxas; sem paginação pendente nas consultas). 25 fichas individuais no lote principal (8/8/9), mais três complementares (dois Ocos e Ira do Bestiário); 28 fichas no total, sem contar releituras de controle. As 27 linhas dos bancos foram abertas; 26 sem corpo textual retornado, Ego com decisão autoral; Ira do Bestiário tem rascunho textual. Não inferir ausência diegética de registros vazios. Fontes de controle: Panteão, Os contos, Cosmogene, Os rejeitados do anoitecer, EHIM ERIM, schemas dos bancos, Syndria, Inventário do Bestiário e cadastro V1/extensões. EHIM ERIM foi lido, seu banco As cartas teve apenas schema recuperado, não inventariado.
+
+## Entregas verificadas
+
+- [Panteão](https://app.notion.com/p/2bd88ffd34534e318f9647ca29ac8977): divergências das cinco realidades e homônimos. Gaitai psicológico e Gantan racional em registros de 2023 contrastam com Gaitai intelectual e Gantan psicológico na Cosmogene; Jenten/Tenjen e Tarkahum/Tarkan são variantes não homologadas. Sábios sem nome não são divindades cultuadas confirmadas. [Genki e Koukei](https://app.notion.com/p/adce7f7b625545d89e21e38ca068ebc1): Zenki entrada, Goukei saída, representações e associações antigas; sem fixar pareamento pré/pós-morte. [Doskon & Tsumi legado](https://app.notion.com/p/3c601e1f63da4f2b838e91eb038b0d37) e [Bestiário](https://app.notion.com/p/e3e62ac092f947009013fcbc4c901b15): homonímia cão/garota versus orangotango/preguiça; decisão de 01/12 prevalece; manter separadas.
+- [Os rejeitados do anoitecer](https://app.notion.com/p/1075b59bad594bd09359881851fb6de6): nove expurgos documentados, Ego/Coletivo distinto; não tratar como fraquezas mecânicas. [Ira legado](https://app.notion.com/p/84dbdc083b39480db274091a2f05d228), [Ira Bestiário](https://app.notion.com/p/425da6a3ee2b8181a48ac989f4a48cea) e [Syndria](https://app.notion.com/p/431da6a3ee2b810aab3cd9c9bfd5b44c): Coliseu Vermelho de Syndria (Local real), Pântano de sangue (Local imaginário), Paciência (Expurgo); outro rascunho descreve rio/cachoeira/quinto círculo. Tabela histórica Coliseu '-' não prova inexistência física. Candidato territorial, não novo ID ou portal confirmado. Cadastro V1 atualizado no commit f6bacba8a862608bc5a062b618e70ecdc198a259; releitura confirmou 99 lugares e 43 âncoras. Oito páginas substantivas relidas.
+
+## Cobertura individual — 28 fichas
+
+- [Zenki](https://app.notion.com/p/461122f82964489d9386b3465be799fe)
+- [Goukei](https://app.notion.com/p/11d47f7c56d44e96b15e214bf05fed55)
+- [Doskon & Tsumi (legado)](https://app.notion.com/p/3c601e1f63da4f2b838e91eb038b0d37)
+- [Sábio da cabeça](https://app.notion.com/p/1dd27c46eb694ed2a24747b2976ebda8)
+- [Sábio do jardim](https://app.notion.com/p/071acb7bc69446de8a603fda0a10a527)
+- [Sábio da biblioteca](https://app.notion.com/p/209874ec63784f2ba6bb7331c08f3b73)
+- [Sábio inexplicável](https://app.notion.com/p/5a5fb956e1194298b3cf73263a49b3bc)
+- [Sábio do cachimbo](https://app.notion.com/p/07847c7882ee48d4aae1629c30df3ffd)
+- [Ira (legado)](https://app.notion.com/p/84dbdc083b39480db274091a2f05d228)
+- [Ego](https://app.notion.com/p/ce15f5410bc84f6b978a7c00ec0f1640)
+- [Soberba](https://app.notion.com/p/9868481e7d2f4809bb34cd3d0db393f1)
+- [Avareza](https://app.notion.com/p/239dea72285b4c6b80930ec5b140744c)
+- [Inveja](https://app.notion.com/p/b940e43199654588a933f5547384dee0)
+- [Luxúria](https://app.notion.com/p/2e334a8b85094a46b1e30e7556a0c931)
+- [Gula](https://app.notion.com/p/d8298989ff314616aba2ac026499ac2b)
+- [Preguiça](https://app.notion.com/p/60e55b3a9479403788f55b5cc04bfe33)
+- [Heresia](https://app.notion.com/p/a69c411947934e63a1d9c323d0170d7c)
+- [Mentira](https://app.notion.com/p/67a54b0b9515477484935447135f83ad)
+- [Aranha da água](https://app.notion.com/p/12cd28e07017458bac8dcc6b196f2940)
+- [Tatu-bola-de-pedra](https://app.notion.com/p/5ee28fa509a94744b26b75169a1399f7)
+- [Sepente de fogo](https://app.notion.com/p/e8f015867e0d447c9c232cb7a97fe5a0)
+- [Ovelhas do céu](https://app.notion.com/p/a87885433925410292e9616417af6d31)
+- [Dratini/Wyrm](https://app.notion.com/p/7379c6406e474c70afbef7e10e81c112)
+- [Rebanho dos céus](https://app.notion.com/p/b973ceaf5d40411ca9e41e3c31154c49)
+- [Ocos sem nome 1](https://app.notion.com/p/61496554f5e54606b5240187ada00050)
+- [Ocos sem nome 2](https://app.notion.com/p/78c7806423f0479092ac0b728131150e)
+- [Ocos sem nome 3](https://app.notion.com/p/34a2c57a255e48209d22f56f9e3696da)
+- [Ira (Bestiário)](https://app.notion.com/p/425da6a3ee2b8181a48ac989f4a48cea)
+
+## Próximos focos e limites
+
+Aprofundar As cartas (EHIM ERIM), contos elementais, artefatos, organizações religiosas e demais fontes territoriais; esclarecer Coliseu Vermelho por fontes independentes antes de cadastrar. Não fundir Ovelhas do céu/Rebanho dos céus/Nebulovis/Caelovis; não presumir identidade de espécies por analogia. Nenhuma nova inspeção Drive, biblioteca ou imagens/anexos; não declarar cobertura de cultos e organizações religiosas completa. Sem alteração de geometria, propriedades, regras, banco de produção ou main. Operação contínua.
