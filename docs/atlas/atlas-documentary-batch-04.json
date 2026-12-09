@@ -410,6 +410,23 @@
       ],
       "markdown": "## Identidade e geografia\n\nEm Passo do Estilhaço; Nagaram (Spiritus).\n\nResidência e sede da célula dos jogadores. Encontrada danificada no primeiro ano, recuperada ao longo de três anos: dormitórios, jardim, cozinha e despensa, laboratório, biblioteca e estrutura. Seis quartos fixos e quatro de visitantes ao fim do período. Térreo, primeiro andar, porão e jardim/pátio documentados. Adamastor e Odran contribuíram para a reconstrução; Adamastor saiu em missão sete dias antes da cena presente. A ficha de QG permanece fonte das instalações e regras, não duplicar números no Atlas. Organização Tear não equivale à casa física. Usar grafia Passo do Estilhaço conforme canonização posterior.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca)\n- [Registro documental](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)\n\n## Estado cartográfico\n\nNenhuma coordenada ou geometria nova atribuída.",
       "notionPage": "https://app.notion.com/p/431da6a3ee2b815dad28f8269f85f0d6"
+    },
+    {
+      "id": "atlas-abertura-massome",
+      "name": "Abertura de Massomê",
+      "type": "Formação",
+      "scope": "Ayran — designação histórica",
+      "plane": null,
+      "regionId": null,
+      "territoryId": null,
+      "relative": "No continente chamado Ayran no Gênesi de 2021; identidade com a divisão territorial atual não estabelecida.",
+      "notes": "O Gênesi de 2021 a descreve, ao lado do Vulcão de Moth, como uma das maiores montanhas do mundo que repousam nas costas do paquiderme colossal. A conciliação autoral de 01/12/2026 identifica esse ser com Taurotomo e preserva Moth e Massomê como exemplos históricos, não uma lista exaustiva nem posição atual. Não classificar automaticamente como vulcão ativo, nem equiparar Ayran a um continente atual, nem cartografar a representação cosmogônica como anatomia física.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703",
+        "https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0"
+      ],
+      "markdown": "## Identidade e geografia\n\nNo continente chamado Ayran no Gênesi de 2021; identidade com a divisão territorial atual não estabelecida.\n\nO Gênesi de 2021 a descreve, ao lado do Vulcão de Moth, como uma das maiores montanhas do mundo que repousam nas costas do paquiderme colossal. A conciliação autoral de 01/12/2026 identifica esse ser com Taurotomo e preserva Moth e Massomê como exemplos históricos, não uma lista exaustiva nem posição atual. Não classificar automaticamente como vulcão ativo, nem equiparar Ayran a um continente atual, nem cartografar a representação cosmogônica como anatomia física.\n\n## Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Registro documental](https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0)\n\n## Estado cartográfico\n\nSem coordenadas, plano atual ou território atribuído.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b813c9c4ee9ab5891b6d1"
     }
   ]
 }
