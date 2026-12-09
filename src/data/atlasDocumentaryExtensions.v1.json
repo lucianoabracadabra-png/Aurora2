@@ -245,6 +245,42 @@
         "https://app.notion.com/p/3443a6003b364839b37dff873e69bb27"
       ],
       "notionPage": "https://app.notion.com/p/431da6a3ee2b810cba3bedf155c260ba"
+    },
+    {
+      "id": "atlas-borai",
+      "name": "Borai",
+      "atlasType": "Localidade",
+      "plane": null,
+      "scope": "Referência documental — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Território e plano indeterminados; referência de campanha no contexto dos caminhos dos espíritos.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "ANOTAÇÕES (30/08/2023, data de edição) registra Ibatim de Borai, Pocó & Peti, no relato da profeta paciente, e afirma que Volokum, Sakratanas e Sapuranas ainda vivem no Borai. A linha seguinte usa Borar e menciona Volokum protetores das redondezas adormecidos por um Yuune, levado a uma ilha. Não confirmar Borar como alias, nem identificar Borai como ilha, cidade ou plano específico. Relato de campanha e classificação de povos legada; não estabelecer população, ocupação atual ou coordenadas.",
+      "sources": [
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8136addefaf005b47110"
+    },
+    {
+      "id": "atlas-mares-ditenir",
+      "name": "Mares de Ditenir",
+      "atlasType": "Mar",
+      "plane": null,
+      "scope": "Referência documental — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Plano, extensão e posição indeterminados; referência histórica no Bestiário.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "A seção História de Fagulha de anima registra criaturas do primeiro templo que teriam ultrapassado a rachadura da vontade da lua através do reflexo das estrelas nas águas dos Mares de Ditenir. É uma referência textual a uma formação marítima e a uma travessia cosmogônica, não confirmação de coordenadas, rota navegável, ocorrência universal ou localização atual da espécie. A propriedade Plano da criatura indica Genki; não transferir automaticamente esse plano ao lugar. Identidade da rachadura e posição dos mares ainda abertas.",
+      "sources": [
+        "https://app.notion.com/p/0292feb9c449408d9f028b25279d3727"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b817ebfdefba5591e7d73"
     }
   ]
 }
