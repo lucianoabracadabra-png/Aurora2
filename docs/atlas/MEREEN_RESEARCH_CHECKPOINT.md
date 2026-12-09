@@ -350,3 +350,62 @@ Nenhuma nova localização espacial comprovada; cadastro V1 e extensões não al
 ## Próximos focos e limites
 
 Aprofundar As cartas (EHIM ERIM), contos elementais, artefatos, organizações religiosas e demais fontes territoriais; esclarecer Coliseu Vermelho por fontes independentes antes de cadastrar. Não fundir Ovelhas do céu/Rebanho dos céus/Nebulovis/Caelovis; não presumir identidade de espécies por analogia. Nenhuma nova inspeção Drive, biblioteca ou imagens/anexos; não declarar cobertura de cultos e organizações religiosas completa. Sem alteração de geometria, propriedades, regras, banco de produção ou main. Operação contínua.
+
+
+# Magnum Opus — Varredura 12 (manual)
+
+09/12/2026. As cartas: inventário de 68 registros ativos, sem paginação restante (4 de cada 1–10, 8 de cada J/Q/K, 4 #). Lenda do baralho menciona 72: diferença documental de 4, não inventar cartas faltantes. Lote de 25 fichas (8/8/9), sem corpo textual retornado antes das escritas; 43 ainda não abertas individualmente. Cotejo com os quatro contos, Regalias, Armazém e fontes de controle; 12 buscas pontuais de nomes e variantes. Nenhuma nova inspeção de Drive/biblioteca/anexos.
+
+## Entregas verificadas
+
+- EHIM ERIM, As regalias do brilho e Armazém: quadro cruzado das 12 cartas de rank 9/8/7, nomes, elementos, funções e limites. As 12 cartas receberam anotações e links da fonte original: Mug Rugah (Mug Ruith na carta), Udechire, Oiririn, Isqueapaella, Isibuko, Buku Buuga (Emer/Emerin, relação ambígua com Chwingas), Karu Oye (Tazmedie), Nyumba (labirinto da consciência selado no artefato), Kêz Aká, Maalu (grande touro de ouro), Chidra Patu, Kumbayisie. Não converter Efetivo em bônus, preço, posse, localização ou regra. Espelho 8♠ e 4♠ continuam separados; Uiara/Uyara não fundidos.
+- Kokedamas, Taurotomo e Doskon & Tsumi: relações iconográficas e documentais com 9♥, 6♣ (Terra/Serenidade) e 6♥ (Fogo/Coragem) respectivamente; não redefinir natureza, função, domínio ou autoria/posse. 18 páginas substantivas atualizadas e verificadas por releitura.
+- Não cadastrar As Nahom como As'Mohan, Luz do Vermin como Vermon, Baston como localidade identificada ou monção Iakaré como evento datado. Pavão não identifica automaticamente grande pássaro primordial. Cadastros territoriais preservados; não houve alteração de geometria, propriedades, regras, main ou produção.
+
+## Cobertura individual — 25 cartas
+
+- [Mug Ruith / Mug Rugah](https://app.notion.com/p/14323b39862044a698103c377e17f239)
+- [Brincos / Udechire](https://app.notion.com/p/dfd5c9ff6e89430799f32b9030340b55)
+- [Atabaque / Oiririn](https://app.notion.com/p/7510f62b0e7f441da78334cf22079183)
+- [Vestes / Isqueapaella](https://app.notion.com/p/123ecc4d4a72439195d007faafdf0a9c)
+- [Espelho 8♠ / Isibuko](https://app.notion.com/p/9dde2ba24b2248bea2e7b1655a8f670a)
+- [Livro / Buku Buuga](https://app.notion.com/p/9e240af9fb5c4e9eb9098e5f5e2a7875)
+- [Monóculo / Karu Oye](https://app.notion.com/p/8c4455c2d7864c70a62f6824761fd501)
+- [Monastério / Nyumba](https://app.notion.com/p/1fecf27fd21d4e59a8fb1e6026555f29)
+- [Luva / Kêz Aká](https://app.notion.com/p/e8d9430610cc401894ce8c8b83d64ac8)
+- [Aríete / Maalu](https://app.notion.com/p/ecaf54f44bbe42e2b78d266153f0d7f2)
+- [Botas / Chidra Patu](https://app.notion.com/p/05cb07ca89494599b27b4df067e5336c)
+- [Empanos / Kumbayisie](https://app.notion.com/p/d147de2db55c4b9aa090d0deeb208e28)
+- [Pavão](https://app.notion.com/p/2b187ab576b44baeb7b1e67d4ba6667b)
+- [Taurotomo](https://app.notion.com/p/adba31bb96ea4d14affbcbe5436ce7c5)
+- [Orangotango e preguiça](https://app.notion.com/p/5040f4a5b57a49c1917eaae8b6ea94cb)
+- [Luz do Vermin](https://app.notion.com/p/5f02b1d23504400fa84e727f9275fa0e)
+- [Chuva](https://app.notion.com/p/c2c07a3df8f945ce8e0f523d44e43254)
+- [Queimada](https://app.notion.com/p/3c6e706e9d334a9abc56fba692e1984e)
+- [Monção Iakaré](https://app.notion.com/p/c56bba5e0f434d9da63f2ab469494453)
+- [Tremor de Baston](https://app.notion.com/p/8e38247d93db49429659590af93628a9)
+- [Shuria](https://app.notion.com/p/663a0f00131e4258bfb66f300bad6080)
+- [Moradora da falha](https://app.notion.com/p/c15013d1626048f98c33571e8842e75c)
+- [Espelho 4♠](https://app.notion.com/p/07adff194f324c0fb29f5150fd617a34)
+- [Moedas da lua](https://app.notion.com/p/0b769e100c5e4974bd669a37880b6d29)
+- [Saco de Parnassim](https://app.notion.com/p/5edbc9db7caa471380aa803528bbdd88)
+
+## Fontes complementares e controle
+
+- [EHIM ERIM](https://app.notion.com/p/b576228e5fc5431fb44bd0f6bd453924)
+- [As cartas](https://app.notion.com/p/15de781c69d44e7f9b9741d6ae99cf5c)
+- [As regalias do brilho](https://app.notion.com/p/8a5c6e17a2164fe0bc047e0bb8239a5b)
+- [Os contos da água](https://app.notion.com/p/afc645593b8b4ba284b6725e2c84b765)
+- [Os contos da terra](https://app.notion.com/p/b4f2d5c4285f4593946d77074aef0bbb)
+- [Os contos do fogo](https://app.notion.com/p/11504a62160c478fb91bc41b88747379)
+- [Os contos do ar](https://app.notion.com/p/d8c97fe6393642c49efb44d813bcf6d3)
+- [As'Mohan](https://app.notion.com/p/431da6a3ee2b81d683d8deecf3deb522)
+- [Artefatos](https://app.notion.com/p/0faf660fccd84bf1a76a99ce682f57a6)
+- [Armazém](https://app.notion.com/p/d6ab1561386347caab52ec108dd20f4e)
+- [Kokedamas](https://app.notion.com/p/2c68252597a9460aa11be2e067481af7)
+- [Taurotomo](https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0)
+- [Doskon & Tsumi](https://app.notion.com/p/e3e62ac092f947009013fcbc4c901b15)
+- [As marcas da lua](https://app.notion.com/p/a70f07bd95fd4b398c4aa7b2ba4555d6)
+- [Os açoitadores ofuscados](https://app.notion.com/p/05145cc8ca83422bbd592bdafbd1781b)
+
+Próximo lote: 43 fichas restantes de Ehim Erim (priorizar J/Q/K, Flechas, 10 e fontes/pilares), cotejar planilha evolutiva no Drive, ampliar conjuntos de artefatos Marcas da Lua e Açoitadores Ofuscados, culturas e organizações. Investigar os nomes de personagens e artefatos em documentos independentes; retomar Atlas e fontes fora do Notion. Não declarar cobertura integral, nem transformar referências simbólicas em geografia. Operação contínua.
