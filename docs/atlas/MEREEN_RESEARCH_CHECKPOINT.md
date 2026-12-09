@@ -167,3 +167,46 @@ Oito corpos Papatuk foram conferidos: Yandará Saraíba, Yara Raoni, El'Ok, Teç
 - [Tuomi Dupin](https://app.notion.com/p/425da6a3ee2b81b1840ae0d99823bba0) — remissão à Lista, propriedades documentais; sem biografia adicional.
 
 Fonte primária: [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35). A ficha Basin já contém Felicia Martinez; dossiê de Portel já continha os vínculos básicos de Tuomi e Janesse. Clauss, Nagius, Scarlett e Mariane têm propostas visuais; não deduzir fortificação, salas de estudo, corredor ou salão de comando. Scarlett não fundida com Scarlet Lanfei. Títulos dos Seguidores do Rei não equivalem a soberania atual. Próxima rodada: fichas restantes, especialmente Ceban Moser, Costa Serra, Marcus Mayer, Leto Lumpert, Mariani Ricci e personagens de Kanta não listados em rodadas anteriores; investigar corpos do Bestiário e Grupos DB, fontes autorais, Drive e anexos; completar vínculos dos demais personagens sem repetir cobertura negativa. Não foram vasculhados novos anexos, Drive ou biblioteca nesta rodada. Manter consolidação contínua.
+
+
+# Magnum Opus — Varredura 08 (manual)
+
+09/12/2026. Lote principal de 25 fichas internas, em três grupos (8/8/9), e conferência complementar de Carmin Lheops em lote separado. Revisitadas Lista de Personagens, cadastro V1, manifesto e verbetes Escola de Verona/Kana. Sem alteração concorrente detectada nos hashes do checkpoint e cadastro antes da escrita.
+
+## Entregas verificadas
+
+- [Escola de Verona](https://app.notion.com/p/431da6a3ee2b81218f69c9411e3adcb7): quadro de 23 docentes e 20 rótulos distintos de ambientes/setores da Lista de Personagens, 22 links para fichas existentes; Ducia consta na Lista, ficha individual ainda não lida. Não inferir número físico de cômodos, funcionamento atual, Sala 03, parentesco, Core ou perícia. A escola já existia no Atlas; nenhum novo ID. Cadastro V1 atualizado em 9d5d6f88724b5acd10ab7b1a879a6ed2fbd85d9b; releitura confirmou 99 lugares e 43 âncoras.
+- [Kana](https://app.notion.com/p/431da6a3ee2b8169b632ebf1df6add91), [Antony Daeneru](https://app.notion.com/p/425da6a3ee2b81c49261c6a2daa01f08) e [Marcus Barnabus](https://app.notion.com/p/425da6a3ee2b81edbd8bf275d48d2a00) receberam links institucionais e limites de evidência. Quatro páginas substantivas e cadastro relidos. Não individualizar salas como entidades geográficas sem evidência de autonomia; ficha de estrutura poderá aproveitar o inventário histórico, não homologar valores.
+
+## Cobertura — 25 fichas + uma complementar
+
+- [Ceban Moser](https://app.notion.com/p/425da6a3ee2b81c5bc1fdfac6b630d1e) — remissão à Lista; sem biografia adicional.
+- [Costa Serra](https://app.notion.com/p/425da6a3ee2b81c68acbf6983c6b6cd5) — remissão à Lista; sem biografia adicional.
+- [Marcus Mayer](https://app.notion.com/p/425da6a3ee2b81d2a358e44562558208) — remissão à Lista; sem biografia adicional.
+- [Leto Lumpert](https://app.notion.com/p/425da6a3ee2b81e496f0d450ae6b4dc2) — remissão à Lista; sem biografia adicional.
+- [Mariani Ricci](https://app.notion.com/p/425da6a3ee2b81eeb83fe308301e9e71) — remissão à Lista; sem biografia adicional.
+- [Bruno Barbieri](https://app.notion.com/p/425da6a3ee2b81f79a2beef0de7f066f) — remissão à Lista; sem biografia adicional.
+- [Gregori Platypus](https://app.notion.com/p/425da6a3ee2b811aa838e97b7ffae267) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Vincent St. Clair](https://app.notion.com/p/425da6a3ee2b8127bf17e103b54b6b5a) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Adelaide Tudor](https://app.notion.com/p/425da6a3ee2b813087d6f6c323e5a84b) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Valentin Zorita](https://app.notion.com/p/425da6a3ee2b81369109d9a84549687f) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Finn St. Clair](https://app.notion.com/p/425da6a3ee2b813a96b8c53ce8b4d4e3) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Antonio Alcabú](https://app.notion.com/p/425da6a3ee2b8153b768c341027d3174) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Teobaldo Castiglioni](https://app.notion.com/p/425da6a3ee2b81769cc5d18263d46da7) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Hisdon Batur](https://app.notion.com/p/425da6a3ee2b817e867ce5b678983544) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Doris Abasto](https://app.notion.com/p/425da6a3ee2b817f8263c5e353f30fc3) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Rafar Martinno](https://app.notion.com/p/425da6a3ee2b8186a14be0e726029cb0) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Ata-Kaan](https://app.notion.com/p/425da6a3ee2b818e97bef41cd0dbdcba) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Latif Seline](https://app.notion.com/p/425da6a3ee2b81ae9bf9eb49eb7aaddf) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Ariadne Ferlita](https://app.notion.com/p/425da6a3ee2b81b083d8e406bc98c7b1) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Antony Daeneru](https://app.notion.com/p/425da6a3ee2b81c49261c6a2daa01f08) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Nassar Ferrant](https://app.notion.com/p/425da6a3ee2b81c69cbbf95952f3385e) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Levi Calder](https://app.notion.com/p/425da6a3ee2b81e1947ce81c25e392b6) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Marcus Barnabus](https://app.notion.com/p/425da6a3ee2b81edbd8bf275d48d2a00) — remissão e descrição visual proposta; disciplina/local confrontados com fonte primária.
+- [Raimundo Masung](https://app.notion.com/p/425da6a3ee2b818fbb0ef8ddff2b500e) — remissão e transcrição da Lista; sem biografia adicional.
+- [Zenodoros Salem](https://app.notion.com/p/425da6a3ee2b81a99a22f52c642278f9) — remissão e transcrição da Lista; sem biografia adicional.
+- [Carmin Lheops](https://app.notion.com/p/425da6a3ee2b81adb1ede69c156cadb5) — remissão e transcrição da Lista; sem biografia adicional.
+
+## Outras evidências e limites
+
+Grande Círculo: Ceban Moser (Parsir, exatas), Costa Serra (Naseth, céu e ocultismo), Marcus Mayer (Semona, biológicas), Leto Lumpert (Lasos, Gran Meister, água e biologia marítima), Mariani Ricci (Vermon, ocultismo e clima). Bruno Barbieri: conde dos Seguidores do Rei em Kanta; referência de equipamento/aparência não estabelece governo. Não criar instalações para esses vínculos nem promover títulos a cargos atuais. Ata-Kaan não tem origem em Tantumá comprovada; Finn e Vincent St. Clair não têm parentesco demonstrado. Os corpos de 17 docentes contêm descrições visuais explicitamente propostas, não novas evidências. Fonte primária: [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35). Próximo lote: Bestiário e grupos ainda não examinados, incluindo relação de disciplinas com fontes canônicas de magia/biologia, sem inferir espécies mantidas em Verona; Ducia e demais fichas não cobertas; Drive, anexos e biblioteca. Não houve nova varredura desses repositórios ou dos corpos do Bestiário nesta rodada. Nenhuma geometria, regra, banco de produção, main ou agenda alterada. Operação contínua.
