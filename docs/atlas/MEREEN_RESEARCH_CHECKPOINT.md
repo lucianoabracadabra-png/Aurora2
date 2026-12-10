@@ -818,3 +818,36 @@ Busca dirigida Library/conversa (Bota Brilhante/Malkovich, Xin Kuxai Sheng/Jaque
 - [Yaranaika](https://app.notion.com/p/32f30ccfde7f415c9be35e581738e99d)
 
 Não houve nova consulta Drive ou Library, nem leitura dos arquivos anexados/inspeção visual. Próxima rodada: alternar para geocultura global, por exemplo Abudonga/Dongi e Tobokata, cruzar nomes de territórios com Populírio, Bestiário, fontes independentes e material linguístico. Recuperar flora e materiais quando documentados. Manter candidatos estelares e religiosos como hipóteses até nova evidência. Operação exclusivamente manual e multibancos.
+
+
+# Magnum Opus — Varredura 23 (manual)
+
+10/12/2026. Checkpoints 22 coincidentes. Frente geocultura austral, linguística, cultura material e Populírio. Consultas SQL/rows bloqueadas pela cota compartilhada Notion, substituídas por visualizações paginadas, sem cursor restante: Grupos 193, Personagens 533, Bestiário 148, Atlas 161 registros antes das novas fichas. Busca de variantes de Abudonga/Albudonga, Dongi, Tobokata/Botokata/Tobata, Nairóbi e falares nos campos retornados: zero correspondências nos três primeiros bancos, cinco no Atlas. Não confundir busca de propriedades com leitura integral dos corpos. Lista de Personagens recuperou Masamoa — Os nairóbi; PLOTS#Personagens registra Os nairóbi (tribal), sem nomear Masamoa. Não criar organização ou inferir residência, etnia uniforme, idioma individual ou filiação. Ficha e região atualizadas.
+
+## Entregas verificadas
+
+- Três novos lugares com relações Território (não subitens): Porto Tobata (atlas-porto-tobata, Localidade, Corpus, território imediato Tobata 8.1; macro 8); Deserto Dongi (atlas-deserto-dongi, Formação, Corpus, Dongi Continental 9.1; macro 9); Dongi-Aba (atlas-dongi-aba, Localidade, Corpus, Abudonga 9, região não confirmada). Tipos Localidade/Formação editoriais; sem afirmar capital, porto construído, governo, posição, ocupação ou dados econômicos. [Extensões](https://github.com/lucianoabracadabra-png/Aurora2/commit/6d901e1aa3686d03806e97365a040ae02c8ed044), 24 entradas (21+3). Não promover entrepostos Katan, Elbar, Basu e Nairóbi a portos individuais nomeados.
+- Geocultura: notas em seis entradas (8,8.1,9,9.1,9.2,7.4) preservando campos estruturados e geometria, sincronizadas no [cadastro geocultural](https://github.com/lucianoabracadabra-png/Aurora2/commit/86599bcbe5c2409c8970d683a44c0eb82cdf2aa2). Botokata distinto de Tobokata; Tokamey, Bomatan, Akobo (contato, sem exemplos próprios de nome); Dongalin, Kahakaka, Ogoron. Exemplos onomásticos do JSON 23/11 tratados como referências de desenvolvimento, não pessoas, idioma construído ou prova de origem. Seis especialidades e produtos de Tobokata, cinco especialidades de Dongi Continental e cinco das Terras Setentrionais recuperados no documento 19/11; Armazém e Farmacopéia enriquecidos sem receitas, flora nominal, preços ou níveis inventados. Masamoa e Inventário Populírio atualizados. 13 páginas substantivas relidas (3 novas, 10 atualizadas), 4 fora da Atlas DB.
+
+## Páginas escritas e verificadas
+
+- [Porto Tobata](https://app.notion.com/p/432da6a3ee2b813d8613c6c32cf02883)
+- [Deserto Dongi](https://app.notion.com/p/432da6a3ee2b81b7a023d1c9195f4ba9)
+- [Dongi-Aba](https://app.notion.com/p/432da6a3ee2b8192991cd355bdc6a093)
+- [Tobokata](https://app.notion.com/p/b42e25a2e7b641258aef7946f56626b2)
+- [Tobata](https://app.notion.com/p/431da6a3ee2b8133853bd0e6f470d917)
+- [Abudonga](https://app.notion.com/p/c818ddb933504b3e83ec2bba496007cf)
+- [Dongi Continental](https://app.notion.com/p/431da6a3ee2b81a68b2cd31f6e3586cf)
+- [Terras Setentrionais](https://app.notion.com/p/431da6a3ee2b817a8f4be4cdc62ee7d3)
+- [Masamoa](https://app.notion.com/p/3acb6e10078446b9aa6b006644ac1ea2)
+- [Nairóbi](https://app.notion.com/p/431da6a3ee2b81a48cfef353b08b045d)
+- [Armazém](https://app.notion.com/p/d6ab1561386347caab52ec108dd20f4e)
+- [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab)
+- [Inventário do Populírio](https://app.notion.com/p/425da6a3ee2b81a0bea9dca9713f5fd0)
+
+## Fontes e controles
+
+- [Atlas](https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6), [Estrutura das fichas](https://app.notion.com/p/28eda6a3ee2b80a3ac67fa045662cba5), [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35), [PLOTS#Personagens](https://app.notion.com/p/673933442c31428f898ccd7648a6c5b3), [Ma'Isha](https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c), [Populírio](https://app.notion.com/p/414da6a3ee2b80eb8d43decbce837e77), [Conceitos de personagens](https://app.notion.com/p/429da6a3ee2b814393c2ef975eb655eb), [S.A.M. Drive](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit) busca dirigida sem correspondência aos termos. [atlasMereenData.ts](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts) leitura dirigida.
+- Biblioteca: Atlas_Geocultural_Mereen.docx (19/11/2026, library_file_id libfile_089002045d9081918e44a2fc92d93d32, seção 8 linhas 409–428, seção 9 contexto recuperado); atlas_geocultural_linguistico_mereen_v2.json (23/11/2026, library_file_id libfile_f7874358a8e081919fc37d17121cb7c8, Botokata/Dongalin; Tokamey 1296–1317, Bomatan 1348–1369, Akobo 1395–1416 e contexto Kahakaka/Ogoron). Fontes relacionadas de desenvolvimento, não testemunhos históricos independentes. Nenhuma inspeção visual.
+
+Próxima rodada: explorar Zimun e a diáspora Amuthine/Planaltos de Amuth e referências às geleiras, Rota Perdida e Fogo de Zimun; cruzar a Biblioteca e documentos autorais, com atenção a Grupos, Personagens e Bestiário. Não cadastrar lugares apenas por semelhança ou expandir geometrias. Manter alternância multibancos e retomar fichas individuais pendentes. Cadastro Mereen intacto; sem regras, produção, main ou automação.
