@@ -602,3 +602,40 @@ Próxima rodada: retomar inventário individual do Bestiário com controle de co
 
 
 Controle de retomada: cadastro Mereen blob de251bf42329ab77fb46cd227ff7e4e8807087cf; extensões blob f1165ed099dabf4cc2f1d090d2b5cd39a9e41b69, 19 entradas, 19 IDs únicos. A partir da Varredura 18, somente rodadas manuais conforme decisão autoral; conciliar ambos os checkpoints antes de cada intervenção. Não reativar automação.
+
+
+# Magnum Opus — Varredura 18 (manual)
+
+10/12/2026. Protocolo exclusivamente manual conforme decisão autoral. Checkpoints 16/17 recuperados do Notion e adicionados ao Git no commit 083cb0f29b62c04f9703415df3b68579116643dc; registros históricos transcritos sem reexecutar rodadas ou auditar integralmente suas escritas. 19 extensões existentes preservadas. Investigação de fronteira temática Iakaré/Ari-Ka-Uè/Papatuk, sem declarar início de ciclo cartográfico completo de Ari-Ka-Uè ou fechamento definitivo de Mereen. Leitura dirigida de 21 páginas Notion de pesquisa e três documentos Drive (lote de 24 fontes, além de controles técnicos).
+
+## Entregas verificadas
+
+- Ari-Ka-Uè, cidade perdida Iakaré e Papatuk: conciliação da transferência protetiva anterior à Tormenta com o relato de civilização ancestral perdida em bolha oceânica e a sociedade contemporânea isolada; não confirmar identidade, continuidade populacional ou local de transferência. Karai ndepokõi = Terra/Jardim no relato cosmogônico, não nova ilha. Língua Iakaré contemporânea independente da originária extinta. A ilha Iakaré legada tem três imagens, sem texto adicional retornado; não inspecionadas visualmente, não fundir. Iakaré culto: Gênesi §32, associação Água/Terra §39, tradição compartilhada §26, sem inferir panteão ou sede. Yaranaika/Iaranaika: ficha legada homônima compartilha descrição, mas morte no relato Jornada #1 não resolve identidade da vítima. Papatuk: visão de Voh’Mun, navio de lança alada (não identificação Armada Lança de Vento), incursões Exército Vermelho não necessariamente mesmo evento.
+- Seis páginas Notion atualizadas e relidas (Ari-Ka-Uè, Iakaré cidade, Papatuk, Iakaré culto, A ilha Iakaré, Yaranaika). Git geocultural (entrada 4) commit 2fb72a8b431be3bf5c3b7043c7e4b41efe7651d8; registro Mereen (dois adendos) commit 47f9efbbb1699241f27550c9a03873f2031e8bad. Nenhum novo ID, nenhuma mudança de ocupação, regras, geometria, produção ou main.
+- Drive: [Gênesi](https://docs.google.com/document/d/1c9CWRTX28gNMqVxAFxUut6k5WdYilJNv00ioN6eLYgQ/edit), 144 parágrafos retornados, termos relevantes §§26,32,39,142–143; [S.A.M.](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), 679 parágrafos, §§39,568,578,677–678; [Recap](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit), 1338 parágrafos, busca de Iakaré sem resultado, contexto 1000–1056, 1165–1177 sem nome da cidade da Biblioteca Universal; 102–115 consultados. Não leitura integral. Não houve nova busca na biblioteca nem inspeção de anexos. Recap menciona estadia dos Les Strange, mas não comprova cidade. Não atribuir localização à Biblioteca Universal.
+
+## Fontes Notion — 21 páginas
+
+- [Ari-Ka-Uè](https://app.notion.com/p/669ce5efdff1439fa3aa29cfc6dac6b5)
+- [Iakaré cidade](https://app.notion.com/p/431da6a3ee2b811c9a34c9f2c65d7ad0)
+- [Iakaré culto](https://app.notion.com/p/425da6a3ee2b811d98aec5a27d2c5123)
+- [Yaranaika](https://app.notion.com/p/32f30ccfde7f415c9be35e581738e99d)
+- [Yaranaika legado](https://app.notion.com/p/c3469583759344468d17a739ba9e75d5)
+- [Tupaguá](https://app.notion.com/p/431da6a3ee2b814886c2d14e3815dd66)
+- [A Grande Tribo](https://app.notion.com/p/425da6a3ee2b818483d4d94ec97286fc)
+- [Papatuk](https://app.notion.com/p/431da6a3ee2b8194a8fde910cb1282c2)
+- [A ilha Iakaré](https://app.notion.com/p/83e1e16b4542429b8674201c28e3dbd9)
+- [Cronologia](https://app.notion.com/p/c85507d6b87944be8850c9a92ffea3d8)
+- [Cosmogene](https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0)
+- [Protocolo permanente](https://app.notion.com/p/428da6a3ee2b81d19c51f181f9d67162)
+- [Tantumá](https://app.notion.com/p/c5ff70f6499c4e278b91315e68f41e52)
+- [Mereen — recuperação histórica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)
+- [Floresta de Pedra](https://app.notion.com/p/431da6a3ee2b81b9a551dff062333c0d)
+- [A jornada #1](https://app.notion.com/p/233da6a3ee2b80c08728c7621947428e)
+- [Linha do tempo GPT](https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05)
+- [Rudá](https://app.notion.com/p/c87e92da9f8c4bb6806aa54af13d31c0)
+- [Sábios do Silêncio](https://app.notion.com/p/e16602f9b8494a22bfaefe68740abdd5)
+- [Os Papatuk](https://app.notion.com/p/425da6a3ee2b8172b3dcc58544bd1ae9)
+- [Linha do tempo](https://app.notion.com/p/1417e1da63254710bdbbe7a530e35091)
+
+Próximo lote: investigar fontes independentes da cidade da Biblioteca Universal, contextos de Lestrange e Meister, retomar o Bestiário individual pendente e alternar arqueologia com pesquisa geocultural global. Manter fronteira de Ari-Ka-Uè como investigação documental até autorização para ciclo cartográfico completo. Não repetir fichas sem nova evidência. Protocolo de retomada: ler os dois checkpoints e verificar hashes antes das escritas. Consolidação manual contínua.
