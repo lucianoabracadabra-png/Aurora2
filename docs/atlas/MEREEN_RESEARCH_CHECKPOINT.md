@@ -722,3 +722,45 @@ Próxima rodada: investigar Farmacopéia, Vellum/Metamágicos e os bancos reais 
 - [S.A.M. Drive](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), 679 parágrafos retornados, §§589–596 e buscas de medicina. Não leitura integral. Catálogo DB collection://427da6a3-ee2b-8158-91c4-000b6044bf3d consulta dirigida nominal, Bestiário DB busca de sapo e vermes, Sessões DB consulta integral dos registros ativos (1). Não houve busca nova na biblioteca nem inspeção visual de anexos.
 
 Próxima rodada: iniciar Cosmogenese com referências canônicas (sem duplicar Cosmogene), recuperar nomes/descrições de flora, doenças e materiais de fontes independentes, auditar mais fichas do catálogo e Bestiário, retomar distribuição geocultural global. Explorar Sideseason #01 para personagens e artefatos, mantendo segredos em dossiês apropriados. Não forçar novos IDs nem resolver identidades por similaridade. Sem alterações de regras, banco de produção ou merge. Operação manual, multibancos, contínua.
+
+
+# Magnum Opus — Varredura 21 (manual)
+
+10/12/2026. Checkpoints 20 coincidentes antes das escritas. Frente Cosmogenese, Populírio, Armazém, Bestiário, acervo de sessões e Atlas. Cosmogenese retornou blank-page; estruturada como índice das fontes vigentes, sem substituir Cosmogene. Banco legado Sessões (collection://234da6a3-ee2b-8086-8428-000b4aec1146): 10 registros ativos, sem paginação; Pré #01/#02, EP#01–06, Teste de modelo, Sideseason #01. Quatro páginas de sessão abertas individualmente (Sideseason, EP01, EP02, EP03); leitura dirigida de EP03, não inventário integral dos corpos restantes. Datas são de mesa, não diegéticas.
+
+## Entregas verificadas
+
+- Cosmogenese: índice de seis existências, percepção, filtros, capacidades, vida/morte, ascensão e fontes vigentes. Conceitos: distinção entre cinco tipos e cinco formas de magia legados, sem homologar escolas ou mecânica. Florilégio, Materálio, Omnifiode, Colegiato, Bricabraque são nomes no Hino do Trato, não DBs existentes comprovados.
+- Criados dois NPCs, Xin Kuxai Sheng e Jaques, e organização Malkovich Enterprises (Tipo Organização provisório), após buscas e SQL nominal sem duplicatas. Malkovich e Sideseason atualizados com vínculos, dívida de essência espectral, lenço de família, caixas de pássaros que registram conversas; Armazém recebeu referências, sem IDs mecânicos. EP02 registra cristal que pisca em forma de espada e drone recuperado, sem afirmar inventário presente. Marian morto e medalhão são notícia/rumor; não igualar a Marian Martin; Olavo mago das estrelas não igualado a Olavo de Carvalho. Volocum da Sideseason, Volodum/Volocum cavaleiro e Volundu lobo de EP03, bem como os resumos internos divergentes, não fundidos com Volokum. Worg permanece relato de Malkovich. Inventário Bestiário atualizado, sem criar espécies ambíguas.
+- Novo [Bota Brilhante](https://app.notion.com/p/432da6a3ee2b817bb5adf54c250f77d2), atlas-bota-brilhante, Estrutura, estabelecimento citado em campanha, descrições divergentes boteco/refinado; não duplicar, atribuir território/plano ou coordenadas. Biblioteca de Delphi no mesmo episódio é pista, não localização expressa. Baixada não individualizada. Extensões Git commit a5d72da0ba968db2ce58257d2ea310d9b8fb3b80, 20 entradas (19+1). Nenhuma alteração do cadastro Mereen ou geocultural.
+- 10 páginas substantivas, 6 atualizadas e 4 criadas, relidas; 9 fora de Atlas DB. Sem alterar regras, segredos, geometria, produção ou merge.
+
+## Páginas escritas e verificadas
+
+- [Cosmogenese](https://app.notion.com/p/41dda6a3ee2b80559ad5d3f006496df4)
+- [Malkovich](https://app.notion.com/p/425da6a3ee2b81e59698da4ecc288a6c)
+- [Sideseason #01](https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4)
+- [Armazém](https://app.notion.com/p/d6ab1561386347caab52ec108dd20f4e)
+- [Conceitos](https://app.notion.com/p/cef9af9f796746649db50744cc9ad7a2)
+- [Inventário do Bestiário](https://app.notion.com/p/425da6a3ee2b818380f5c6b4fc937c74)
+- [Xin Kuxai Sheng](https://app.notion.com/p/432da6a3ee2b8168b3f6fd80560847fd)
+- [Jaques](https://app.notion.com/p/432da6a3ee2b81f88537d3deba2b1030)
+- [Malkovich Enterprises](https://app.notion.com/p/432da6a3ee2b8149b9ebc46424f08290)
+- [Bota Brilhante](https://app.notion.com/p/432da6a3ee2b817bb5adf54c250f77d2)
+
+## Fontes e controles complementares
+
+- [Cosmogene](https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0)
+- [Cronologia](https://app.notion.com/p/c85507d6b87944be8850c9a92ffea3d8)
+- [Panteão](https://app.notion.com/p/2bd88ffd34534e318f9647ca29ac8977)
+- [Ascenção](https://app.notion.com/p/47c09f0cedf34ef3a928efc99f19d42a)
+- [Trindade do Ser](https://app.notion.com/p/28fda6a3ee2b8087aea1c213043a4cf6)
+- [EP#01](https://app.notion.com/p/236da6a3ee2b80219433c468a5dd6298)
+- [EP#02](https://app.notion.com/p/236da6a3ee2b8011b46ae850276ed693)
+- [EP#03](https://app.notion.com/p/236da6a3ee2b805b8200f50cc494bceb)
+- [Marian Martin](https://app.notion.com/p/425da6a3ee2b813f984ffabb1e7c1016)
+- [Marian Martin (legado)](https://app.notion.com/p/711c13c86db8451784ee08f21b04f577)
+- [Olavo de Carvalho](https://app.notion.com/p/f671b88aacae43e696b253004cbfcd71)
+- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)
+
+Busca dirigida Library/conversa (Bota Brilhante/Malkovich, Xin Kuxai Sheng/Jaques, Volundu/Volocum) retornou referências de Arsenal sem confirmação útil; não inspeção integral. Nenhuma nova leitura Drive nem inspeção de anexos visuais. Próxima rodada: recuperar seis corpos restantes do banco de sessões legado, aprofundar artefatos e técnicas com evidência, seguir Bestiário e flora, e alternar geocultura global. Não repetir fontes sem necessidade. Operação exclusivamente manual e multibancos.
