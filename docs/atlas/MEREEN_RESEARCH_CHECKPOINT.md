@@ -764,3 +764,57 @@ Próxima rodada: iniciar Cosmogenese com referências canônicas (sem duplicar C
 - [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)
 
 Busca dirigida Library/conversa (Bota Brilhante/Malkovich, Xin Kuxai Sheng/Jaques, Volundu/Volocum) retornou referências de Arsenal sem confirmação útil; não inspeção integral. Nenhuma nova leitura Drive nem inspeção de anexos visuais. Próxima rodada: recuperar seis corpos restantes do banco de sessões legado, aprofundar artefatos e técnicas com evidência, seguir Bestiário e flora, e alternar geocultura global. Não repetir fontes sem necessidade. Operação exclusivamente manual e multibancos.
+
+
+# Magnum Opus — Varredura 22 (manual)
+
+10/12/2026. Checkpoints 21 coincidentes. Seis páginas restantes do banco legado de sessões abertas, total 10/10 páginas consultadas, não leitura integral de transcrições nem inspeção visual. EP06 sem corpo retornado; EP04 e EP05 breves. Teste de modelo, CHARGEN #2 e Gemini #2 são versões da mesma sessão. CHARGEN #2 inclui fala de mesa transcrita «A gente tá em The Dark. The Dark»; mais forte que grafia Deadark do resumo. Datas de mesa não diegéticas.
+
+## Entregas verificadas
+
+- Criados 5 personagens (Kion PJ, Janete, Claudinei, Abismonth, Abu NPCs) e O Pessoal em Grupos DB (Tipo Grupo provisório), após SQL nominal e busca de variantes. Janete e Claudinei têm detalhes de BUILD MATERIAL, distinguidos de eventos jogados. Abismonth emerge da espada negra em EP01; estrela espada do Guerreiro em BUILD MATERIAL; Zarek/guardião é proposta alternativa, não identidade comprovada. Abismonth (base) recebeu nota de estado. Não criar Zanin, Filipe ou Susurro do Vento com dados de planejamento sem corroboração; Filipe não fundido com Felipe Spinoza/Fernandes nem parentesco Rudá/Yaranaika homologado.
+- The Dark criado como referência Localidade (atlas-the-dark), nome documental apoiado por fala transcrita, Deadark variante. Lightspot, Citadela de Cristal, Labirinto de Cristal Negro e peitoral do Grande Guardião não individualizados como locais confirmados. Deserto de Cristal atual (Spiritus) não equiparado ao deserto de 2025. Sincronização Git extensões commits 62b6f1d60b3a59f2b208a9d16bdd8365941974be e 9e20871dd5f6b5e85dec4dfb931d82c5c12d2863. 21 entradas, 1 nova; nenhuma coordenada, plano, território, geometria atribuída. Cadastro Mereen e geocultural preservados.
+- Armazém: espada negra/de ébano, lâmina de prata, cristais que assumem forma, drones/cápsulas e peitoral, sem IDs jogáveis. Bestiário: criatura cristalina, gosma negra, Pagem, touro, objetos animados, Carlinhos e Abu, sem fusão com entidades existentes. Pré01 e Teste de modelo com índice de continuidade. 13 páginas substantivas (7 novas, 6 atualizadas), relidas; 11 fora de Atlas DB. Corrigida remissão de Abu ao Teste de modelo e relida. Sem regras, produção, main ou automação.
+
+## Sessões pendentes abertas (6)
+
+- [Pré #01](https://app.notion.com/p/236da6a3ee2b8004a1dadaa8816cf573)
+- [Pré #02](https://app.notion.com/p/236da6a3ee2b8038b04eee16413cdf9d)
+- [#EP04](https://app.notion.com/p/28ada6a3ee2b80089857e6032b3c2711)
+- [#EP05](https://app.notion.com/p/291da6a3ee2b8069ad84db429e2312e2)
+- [EP#06 (sem corpo retornado)](https://app.notion.com/p/29fda6a3ee2b803d8548c733b206dc20)
+- [Teste de modelo](https://app.notion.com/p/27bda6a3ee2b8085a8cef5781246c2c4)
+
+## Novas fichas (7)
+
+- [Kion](https://app.notion.com/p/432da6a3ee2b81aa80c2caafe0e6e548)
+- [Janete](https://app.notion.com/p/432da6a3ee2b810e92d4ffb8a31da93d)
+- [Claudinei](https://app.notion.com/p/432da6a3ee2b813c9c30cf0fa54314b3)
+- [Abismonth](https://app.notion.com/p/432da6a3ee2b810a8a6af8a21a9c0dab)
+- [Abu](https://app.notion.com/p/432da6a3ee2b81b99edad6a1b169d1a3)
+- [O Pessoal](https://app.notion.com/p/432da6a3ee2b8184a3bde9d4e21140c2)
+- [The Dark](https://app.notion.com/p/432da6a3ee2b81d3856eeb0423fc9ac9)
+
+## Páginas existentes enriquecidas (6)
+
+- [Abismonth (base)](https://app.notion.com/p/219da6a3ee2b80059734db4b7982bd9a)
+- [Pré #01](https://app.notion.com/p/236da6a3ee2b8004a1dadaa8816cf573)
+- [Teste de modelo](https://app.notion.com/p/27bda6a3ee2b8085a8cef5781246c2c4)
+- [Armazém](https://app.notion.com/p/d6ab1561386347caab52ec108dd20f4e)
+- [Inventário do Bestiário](https://app.notion.com/p/425da6a3ee2b818380f5c6b4fc937c74)
+- [Deserto de Cristal](https://app.notion.com/p/431da6a3ee2b81628f37c7d902cef3ea)
+
+## Fontes complementares (leituras dirigidas)
+
+- [BUILD MATERIAL](https://app.notion.com/p/212da6a3ee2b808f8b65ee8214692460)
+- [CHARGEN #2](https://app.notion.com/p/236da6a3ee2b819b92a0e7b2cb7cfa25)
+- [Gemini #2](https://app.notion.com/p/236da6a3ee2b81beacdeeb84207473b2)
+- [EP#01](https://app.notion.com/p/236da6a3ee2b80219433c468a5dd6298)
+- [Abudonga (falso positivo nominal)](https://app.notion.com/p/c818ddb933504b3e83ec2bba496007cf)
+- [Cantos da Lua (repertório de desenvolvimento)](https://app.notion.com/p/21ada6a3ee2b8090b724f27dee6b7b30)
+- [Felipe Spinoza](https://app.notion.com/p/425da6a3ee2b8165971af58c9255067e)
+- [Felipe Fernandes](https://app.notion.com/p/425da6a3ee2b81fe8508edc7428e4fdd)
+- [Rudá](https://app.notion.com/p/c87e92da9f8c4bb6806aa54af13d31c0)
+- [Yaranaika](https://app.notion.com/p/32f30ccfde7f415c9be35e581738e99d)
+
+Não houve nova consulta Drive ou Library, nem leitura dos arquivos anexados/inspeção visual. Próxima rodada: alternar para geocultura global, por exemplo Abudonga/Dongi e Tobokata, cruzar nomes de territórios com Populírio, Bestiário, fontes independentes e material linguístico. Recuperar flora e materiais quando documentados. Manter candidatos estelares e religiosos como hipóteses até nova evidência. Operação exclusivamente manual e multibancos.
