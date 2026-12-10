@@ -388,6 +388,24 @@
         "https://app.notion.com/p/431da6a3ee2b814684baee4f62dd54ec"
       ],
       "notionPage": "https://app.notion.com/p/431da6a3ee2b8135aa86ed23dd3224e5"
+    },
+    {
+      "id": "atlas-bota-brilhante",
+      "name": "Bota Brilhante",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Sideseason #01 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Contexto urbano da Sideseason #01, associado à Biblioteca de Delphi; localização histórica exata não confirmada.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Estabelecimento citado na Sideseason #01, ponto de encontro dos parceiros de Malkovich. O relato o descreve tanto como boteco inicial quanto como estabelecimento mais refinado, com madeira escura, iluminação de candelabros, música e especialidade denominada costela divina. Preservar a inconsistência de caracterização; não criar dois estabelecimentos pelo mesmo nome. A Baixada aparece como contraste urbano. A Biblioteca de Delphi é mencionada no mesmo episódio, mas não há localização expressa do bar. Não atribuir proprietário, coordenadas, território, plano, serviço atual, preço ou efeito mágico do prato. O relato de uma bênção é fala da garçonete, não regra.",
+      "sources": [
+        "https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b817bb5adf54c250f77d2"
     }
   ]
 }
