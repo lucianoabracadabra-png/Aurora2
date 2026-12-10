@@ -1658,7 +1658,20 @@
         "politicalAffiliation": null
       },
       "mapCategory": null,
-      "atlasType": "Cidade"
+      "atlasType": "Cidade",
+      "documentaryAddenda": [
+        {
+          "revision": "2026-12-10 · varredura 18",
+          "notes": "A decisão autoral de 01/12 estabelece Papatuk como sociedade descendente dos Iakaré em Mereen, distinta da ilha Ari-Ka-Uè e da cidade perdida. Cosmogene e Linha do tempo GPT registram transferência protetiva da primeira sociedade utilizadora de Anima, que habitava Iakaré ancestral, para o Spiritus durante um filtro anterior à Tormenta; o filtro e a identificação geográfica permanecem abertos. O Gênesi (§ 26) e S.A.M. (§ 568) descrevem civilização ancestral perdida há séculos em bolha mágica no centro do oceano de Mereen; o Gênesi (§ 142) diz que a cidade perdida está no fundo do oceano. Não igualar automaticamente esse desaparecimento, a transferência cosmológica e a atual sociedade isolada de Ari-Ka-Uè. Karai ndepokõi (chão das estrelas) nomeia a Terra/Jardim no relato cosmogônico, não uma ilha ou cidade confirmada. A língua Iakaré contemporânea é independente da extinta língua originária; não deduzir identidade linguística com Papatuk/Tupaguá. A ilha Iakaré legada tem apenas referências visuais no corpo retornado; sem identificação confirmada.",
+          "sources": [
+            "https://app.notion.com/p/669ce5efdff1439fa3aa29cfc6dac6b5",
+            "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0",
+            "https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05",
+            "https://docs.google.com/document/d/1c9CWRTX28gNMqVxAFxUut6k5WdYilJNv00ioN6eLYgQ/edit",
+            "https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit"
+          ]
+        }
+      ]
     },
     {
       "id": "mereen-elami",
@@ -3013,6 +3026,18 @@
             "https://app.notion.com/p/425da6a3ee2b8172b3dcc58544bd1ae9",
             "https://app.notion.com/p/425da6a3ee2b818c8c90f130f7db4981",
             "https://app.notion.com/p/233da6a3ee2b80c08728c7621947428e"
+          ]
+        },
+        {
+          "revision": "2026-12-10 · varredura 18",
+          "notes": "O diálogo de 01/08/2023 em Anotações aleatórias, já anotado no Notion na varredura 17, registra visão mostrada por Voh’Mun a Lawny de ataque a uma tribo Papatuk, navio de lança alada, Yaranaika e acompanhantes. Não identificar esse navio com a Armada do Lança de Vento, nem localizar o episódio no assentamento cadastrado. A jornada #1 cita morte de Iaranaika e desespero de Rudá; a ficha Yaranaika (Sopro da Vida) e a ficha legada homônima compartilham descrição, mas a grafia Iaranaika e a identidade da vítima ainda exigem conciliação. Não inferir sobrevivência atual. Gênesi §32 registra religião Iakaré entre Papatuk; §39 associação Água & Terra, não domínio obrigatório individual. S.A.M. §39 registra incursões e violência do Exército Vermelho, sem provar que sejam o mesmo ataque.",
+          "sources": [
+            "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43",
+            "https://app.notion.com/p/233da6a3ee2b80c08728c7621947428e",
+            "https://app.notion.com/p/32f30ccfde7f415c9be35e581738e99d",
+            "https://app.notion.com/p/c3469583759344468d17a739ba9e75d5",
+            "https://docs.google.com/document/d/1c9CWRTX28gNMqVxAFxUut6k5WdYilJNv00ioN6eLYgQ/edit",
+            "https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit"
           ]
         }
       ]
