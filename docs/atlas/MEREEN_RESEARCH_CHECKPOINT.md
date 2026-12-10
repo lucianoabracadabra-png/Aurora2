@@ -673,3 +673,52 @@ Próximo lote: investigar fontes independentes da cidade da Biblioteca Universal
 - [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35), 14 linhas Grande Círculo; [S.A.M. Notion](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3) e [Drive original](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), 679 parágrafos, leitura dirigida §§137–142 e 187–190; [Gênesi Drive](https://docs.google.com/document/d/1c9CWRTX28gNMqVxAFxUut6k5WdYilJNv00ioN6eLYgQ/edit), sem nova correspondência Meister/Lestrange na consulta; [Coisas que aconteceram](https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a), [PLOTS#Personagens](https://app.notion.com/p/673933442c31428f898ccd7648a6c5b3), [Akmeth](https://app.notion.com/p/dbee54ffb8354a989b6afcb01644ba49), [Jacquin](https://app.notion.com/p/b560f8adc4394095ba08103d5dae1366), [Artefatos legados](https://app.notion.com/p/0faf660fccd84bf1a76a99ce682f57a6), [Mereen — recuperação histórica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce), [Biblioteca Universal](https://app.notion.com/p/431da6a3ee2b8135aa86ed23dd3224e5), [Onteori](https://app.notion.com/p/896e62efc7b84571bd566e257cd08894), [Grimório](https://app.notion.com/p/e5b047b118ee4ebebe2da4320ec14bf3), [Famílias/Dinastias/Impérios](https://app.notion.com/p/dc05b055900b47f58ce7e3b84ebd28ea), [Material organizando](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15), [O Pôr do Sol](https://app.notion.com/p/431da6a3ee2b81eda5e9d3de08d438ad), [Populírio](https://app.notion.com/p/414da6a3ee2b80eb8d43decbce837e77), [Magnum Opus](https://app.notion.com/p/413da6a3ee2b80dc8246f73efbf49280), [Vellum](https://app.notion.com/p/422da6a3ee2b8088b035f941902fc485), [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab), [Cosmogenese](https://app.notion.com/p/41dda6a3ee2b80559ad5d3f006496df4). Leituras dirigidas em lotes; as últimas duas páginas não retornaram corpo textual utilizável, não declarar vazias; Vellum aponta Metamágicos. Sessões DB identificado no menu raiz; não inventariado.
 
 Próxima rodada: investigar Farmacopéia, Vellum/Metamágicos e os bancos reais de itens, habilidades e sessões, recuperar práticas de saúde, flora, remédios e materiais sem homologar mecânica sem evidência. Alternar com Bestiário individual e regiões ainda pouco trabalhadas. Lestrange, A borda, A torre e cidade da Biblioteca Universal permanecem pendentes. Sem nova inspeção visual ou biblioteca; sem alteração de geometria, regras, produção ou main. Operação manual contínua.
+
+
+# Magnum Opus — Varredura 20 (manual)
+
+10/12/2026. Frente Farmacopéia, Vellum, Bestiário, personagens, catálogo, sessões e Atlas. Checkpoints 19 conferidos antes das escritas. Fontes consultadas em lotes dirigidos. Farmacopéia e Cosmogenese retornaram explicitamente blank-page; a primeira recebeu núcleo documental; a segunda permanece pendente. Sessões DB consultada (1 registro, sem paginação: Sessão #01, 01/12/2026); não confundir com o acervo narrativo de campanhas antigas ou declarar todas as sessões inventariadas.
+
+## Entregas verificadas
+
+- Farmacopéia: nosologia ficcional (fibromialgia carne/planta, cálculo muscular carne/pedra, cristalização renal associada ao sapo de cristal, parasitismo de Ancivormes, corrosão do circuito mágico por Rukhs errantes); materiais (lasca de árvore pedra, lenço de Malkovich, essência espectral, vermes mágicos); instituições, ofícios, ferramentas e remissões ao catálogo. Não confundir fibromialgia real com nome ficcional, não inferir tratamentos, doses, regras ou eficácia. Armazém, Kamarin (fibrose-muscular distinta), Ancivorme, Poção de cura (conversão D&D pendente) e Sessão #01 atualizados; sem divulgar segredos do mestre na página de sessão.
+- Novo Sapo de cristal no Bestiário DB: busca dirigida por sapo/rã/árvore não encontrou duplicata nominal; Gênesi e S.A.M. §594 dão identidade e efeito ficcional, sem habitat, domínio, natureza ou estatísticas preenchidos. Não igualar Sapo flamejante. Vellum e Metamágicos: 100 ideias em seis famílias, auditoria de linguagem/compatibilidade, nenhuma habilidade homologada. Registro original preservado. Total 11 páginas substantivas (10 atualizadas, 1 nova), todas relidas; 9 fora da Atlas DB.
+- Biblioteca Universal: Recap §979 (13/09/2022) identifica Delphi na chegada ao hospital; §§1039–1049 e 1073–1074 (11/10/2022) retomam chegada, hospital, Meister, Biblioteca Universal e prefeitura. Delphi candidata forte histórica, não identificação expressa no trecho da biblioteca. Sideseason #01 nomeia Biblioteca de Delphi e Biblioteca Central (pagoda de sete andares); equivalência não comprovada. Nota em Notion e extensões Git, commit d257d573130857b2b8fdac4a1d398e892b23648f. Delphi: adendo de saúde e campanha em Notion e cadastro Mereen, commit b873977dfb44ca5bc939a66bf9104cb11a78582b. Nenhuma posição, território novo, geometria ou funcionamento atual atribuído.
+
+## Páginas substantivas escritas e relidas (11)
+
+- [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab)
+- [Metamágicos](https://app.notion.com/p/422da6a3ee2b804b88e7fdf23acad59d)
+- [Vellum](https://app.notion.com/p/422da6a3ee2b8088b035f941902fc485)
+- [Ancivorme](https://app.notion.com/p/425da6a3ee2b81b18ca5e1e0a4c7aa20)
+- [Kamarin](https://app.notion.com/p/425da6a3ee2b8130857cf53c4dfbddda)
+- [Armazém](https://app.notion.com/p/d6ab1561386347caab52ec108dd20f4e)
+- [Sessão #01](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298)
+- [Poção de cura (D&D)](https://app.notion.com/p/427da6a3ee2b812cad3ac82eb910772a)
+- [Sapo de cristal](https://app.notion.com/p/432da6a3ee2b8172ac0cfa54a0cb18a0)
+- [Biblioteca Universal](https://app.notion.com/p/431da6a3ee2b8135aa86ed23dd3224e5)
+- [Delphi](https://app.notion.com/p/431da6a3ee2b814684baee4f62dd54ec)
+
+## Fontes e controles complementares
+
+- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)
+- [Jornal de Mereen #2 / Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)
+- [Sideseason #01](https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4)
+- [Dossiê de canonização Sessão 01](https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f)
+- [Herbal Enrijecido](https://app.notion.com/p/431da6a3ee2b8155a7afd38aa2c7c451)
+- [As'Mohan](https://app.notion.com/p/431da6a3ee2b81d683d8deecf3deb522)
+- [Rukh errante](https://app.notion.com/p/425da6a3ee2b8188a1b0d241af8fcb6c)
+- [Sapo flamejante](https://app.notion.com/p/57c1f8e23c1242cd87c534ba08044a3d)
+- [Kit de herbalista](https://app.notion.com/p/427da6a3ee2b812baf9fdd61299edb26)
+- [Kit de alquimista](https://app.notion.com/p/427da6a3ee2b810181d3f71e82a79acf)
+- [Estojo de venenos](https://app.notion.com/p/427da6a3ee2b817f9af0cc9675868095)
+- [Fogo alquímico](https://app.notion.com/p/427da6a3ee2b81b79873edf0e87aaee3)
+- [Estrutura das fichas](https://app.notion.com/p/28eda6a3ee2b80a3ac67fa045662cba5)
+- [Sistema](https://app.notion.com/p/616b4dee46aa4ccfb0adb17dfc23ba1f)
+- [O Bruxo - Sistema](https://app.notion.com/p/288da6a3ee2b8032acffcd9def848cbe)
+- [Necromancia](https://app.notion.com/p/429da6a3ee2b81ccb140cd2cfd603337)
+- [Cosmogenese (página em branco)](https://app.notion.com/p/41dda6a3ee2b80559ad5d3f006496df4)
+- [Recap Drive](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit), 1338 parágrafos retornados, leitura dirigida de §§974–986,1038–1049,1067–1080 e buscas de medicina.
+- [S.A.M. Drive](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), 679 parágrafos retornados, §§589–596 e buscas de medicina. Não leitura integral. Catálogo DB collection://427da6a3-ee2b-8158-91c4-000b6044bf3d consulta dirigida nominal, Bestiário DB busca de sapo e vermes, Sessões DB consulta integral dos registros ativos (1). Não houve busca nova na biblioteca nem inspeção visual de anexos.
+
+Próxima rodada: iniciar Cosmogenese com referências canônicas (sem duplicar Cosmogene), recuperar nomes/descrições de flora, doenças e materiais de fontes independentes, auditar mais fichas do catálogo e Bestiário, retomar distribuição geocultural global. Explorar Sideseason #01 para personagens e artefatos, mantendo segredos em dossiês apropriados. Não forçar novos IDs nem resolver identidades por similaridade. Sem alterações de regras, banco de produção ou merge. Operação manual, multibancos, contínua.
