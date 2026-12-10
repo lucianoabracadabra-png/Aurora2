@@ -428,6 +428,66 @@
         "https://app.notion.com/p/236da6a3ee2b81beacdeeb84207473b2"
       ],
       "notionPage": "https://app.notion.com/p/432da6a3ee2b81d3856eeb0423fc9ac9"
+    },
+    {
+      "id": "atlas-porto-tobata",
+      "name": "Porto Tobata",
+      "atlasType": "Localidade",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "8",
+      "regionId": "8.1",
+      "relativeLocation": "Tobata (8.1), núcleo insular de Tobokata (8). Posição específica não definida.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Centro de navegação e porto livre ligado às ligas autônomas de navegadores de Tobata. O registro geocultural descreve o intercâmbio com Mei-Huon e Abudonga e a circulação de tripulações. Não é capital universal de Tobokata. Produtos regionais documentados (embarcações, cordames, fibras vegetais, pescado e bens de redistribuição) não constituem estoque específico do porto. A classificação Localidade distingue o núcleo portuário de um cais ou edifício individual; tamanho, população, autoridade, instalações e localização exata não foram definidos. Fontes complementares: Atlas_Geocultural_Mereen.docx (19/11/2026, seção 8–9) e atlas_geocultural_linguistico_mereen_v2.json (23/11/2026).",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/431da6a3ee2b8133853bd0e6f470d917"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b813d8613c6c32cf02883"
+    },
+    {
+      "id": "atlas-deserto-dongi",
+      "name": "Deserto Dongi",
+      "atlasType": "Formação",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "9",
+      "regionId": "9.1",
+      "relativeLocation": "Interior de Dongi Continental (9.1), Abudonga (9); limites não individualizados.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Formação árida que domina o interior austral de Abudonga. O repertório geocultural associa as comunidades da região a caminhos específicos, orientação em áreas áridas, recursos sazonais, trabalho em madeira e fibras, manejo ecológico e intercâmbio terrestre. Não atribuir todas essas práticas a cada povo, nem delimitar extensão, relevo detalhado, fauna, flora específica ou equivalência com outros desertos. Fontes complementares: Atlas_Geocultural_Mereen.docx (19/11/2026, seção 8–9) e atlas_geocultural_linguistico_mereen_v2.json (23/11/2026).",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/431da6a3ee2b81a68b2cd31f6e3586cf"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81b7a023d1c9195f4ba9"
+    },
+    {
+      "id": "atlas-dongi-aba",
+      "name": "Dongi-Aba",
+      "atlasType": "Localidade",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "9",
+      "regionId": null,
+      "relativeLocation": "Ponto de contato externo de Abudonga (9), mencionado no contexto de Dongi Continental. Região e posição específica não confirmadas.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Ponto reconhecido de contato entre Abudonga e navegadores externos. A fonte descreve intercâmbio marítimo com Tobokata através de recifes e mares rasos, mas não define a implantação urbana de Dongi-Aba, porto construído, capital, governo, mercado ou sede. Classificação editorial Localidade, com vínculo territorial apenas a Abudonga; não atribuir automaticamente região 9.1, coordenadas ou soberania. Fontes complementares: Atlas_Geocultural_Mereen.docx (19/11/2026, seção 8–9) e atlas_geocultural_linguistico_mereen_v2.json (23/11/2026).",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/c818ddb933504b3e83ec2bba496007cf"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b8192991cd355bdc6a093"
     }
   ]
 }
