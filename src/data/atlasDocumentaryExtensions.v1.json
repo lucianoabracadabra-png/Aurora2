@@ -406,6 +406,26 @@
         "https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4"
       ],
       "notionPage": "https://app.notion.com/p/432da6a3ee2b817bb5adf54c250f77d2"
+    },
+    {
+      "id": "atlas-the-dark",
+      "name": "The Dark",
+      "atlasType": "Localidade",
+      "plane": null,
+      "scope": "Campanha legada de 2025 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Ambiente subterrâneo acessado por alçapão sob o deserto de cristal nos relatos da campanha de 2025; relação com o Deserto de Cristal atual não estabelecida.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "A transcrição incorporada a CHARGEN #2 contém fala de mesa explícita «A gente tá em The Dark. The Dark», próxima da indicação de Lightspot. Teste de modelo chama o ambiente subterrâneo de Deadark; Gemini #2 e CHARGEN #2 usam The Dark. São versões da mesma sessão, não fontes independentes. Há areia, pouca luz, estruturas de metal, passagem por alçapão e tentativas de subir; relatos sobre o Grande Guardião e o peitoral aberto permanecem intradiegéticos e não definem natureza cosmológica.\n\nAdotar The Dark como nome documental prioritário nesta ficha, manter Deadark como variante de transcrição a verificar. Lightspot não cadastrado como local independente sem confirmação. Pré #01 e EP#01 registram construção metálica/porta no deserto; compatibilidade narrativa não prova que todo o complexo seja The Dark. Não identificar automaticamente com o Deserto de Cristal (Spiritus) da campanha atual, nem fixar plano, território, extensão, geometria ou ocupação.",
+      "sources": [
+        "https://app.notion.com/p/236da6a3ee2b819b92a0e7b2cb7cfa25",
+        "https://app.notion.com/p/27bda6a3ee2b8085a8cef5781246c2c4",
+        "https://app.notion.com/p/236da6a3ee2b81beacdeeb84207473b2"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81d3856eeb0423fc9ac9"
     }
   ]
 }
