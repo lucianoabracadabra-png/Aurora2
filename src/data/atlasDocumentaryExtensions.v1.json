@@ -585,6 +585,97 @@
       ],
       "notionPage": "https://app.notion.com/p/432da6a3ee2b81968155d94eebaf4add",
       "featureKind": "maritimeRoute"
+    },
+    {
+      "id": "kuzdine",
+      "name": "Montes Kuzdine",
+      "atlasType": "Montanha",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "2",
+      "regionId": null,
+      "relativeLocation": "Cordilheira de referência entre Kuzde e o conjunto oriental; Iseon a leste. Sem fronteira política ou geometria.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Cordilheira de referência entre Kuzde e o conjunto oriental; Iseon a leste. Sem fronteira política ou geometria.",
+      "sources": [
+        "https://app.notion.com/p/957066c0273a45e2bbc64b0cd3db9cfb",
+        "https://app.notion.com/p/431da6a3ee2b815abdabe6d3586dded3"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81a6bf54d505aebf54f4"
+    },
+    {
+      "id": "karak-iseon",
+      "name": "Karak-Iseon",
+      "atlasType": "Localidade",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "2",
+      "regionId": "2.2",
+      "relativeLocation": "Localidade citada nos contatos de Iseon, sem estatuto político, população ou função definida.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Localidade citada nos contatos de Iseon, sem estatuto político, população ou função definida.",
+      "sources": [
+        "https://app.notion.com/p/431da6a3ee2b815abdabe6d3586dded3"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81a0b34fcfb794da15c4"
+    },
+    {
+      "id": "corredor-verde",
+      "name": "Corredor Verde",
+      "atlasType": null,
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Eixo de circulação Iseon (2.2)–Ra’Kama (5.1), sem traçado documentado. Tipo Atlas vazio por falta de opção Rota.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Eixo de circulação Iseon (2.2)–Ra’Kama (5.1), sem traçado documentado. Tipo Atlas vazio por falta de opção Rota.",
+      "sources": [
+        "https://app.notion.com/p/431da6a3ee2b815abdabe6d3586dded3",
+        "https://app.notion.com/p/c57c75acb34c4971b235ef9b5729c5c1"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b810b9cdaf6b87b39f301",
+      "featureKind": "route"
+    },
+    {
+      "id": "volga-kuz",
+      "name": "Rio Volga-Kuz",
+      "atlasType": "Rio",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "2",
+      "regionId": "2.1",
+      "relativeLocation": "Rio nomeado em Orieth no contexto Voslank; curso, nascente, foz e navegabilidade indefinidos.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Rio nomeado em Orieth no contexto Voslank; curso, nascente, foz e navegabilidade indefinidos.",
+      "sources": [
+        "https://app.notion.com/p/431da6a3ee2b814da804dcf05601f227"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b812dbba2eef68cdc4613"
     }
   ]
 }
