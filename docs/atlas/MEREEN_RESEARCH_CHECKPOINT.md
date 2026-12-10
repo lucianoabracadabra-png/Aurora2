@@ -639,3 +639,37 @@ Controle de retomada: cadastro Mereen blob de251bf42329ab77fb46cd227ff7e4e880708
 - [Linha do tempo](https://app.notion.com/p/1417e1da63254710bdbbe7a530e35091)
 
 Próximo lote: investigar fontes independentes da cidade da Biblioteca Universal, contextos de Lestrange e Meister, retomar o Bestiário individual pendente e alternar arqueologia com pesquisa geocultural global. Manter fronteira de Ari-Ka-Uè como investigação documental até autorização para ciclo cartográfico completo. Não repetir fichas sem nova evidência. Protocolo de retomada: ler os dois checkpoints e verificar hashes antes das escritas. Consolidação manual contínua.
+
+
+# Magnum Opus — Varredura 19 (manual)
+
+10/12/2026. Diretriz autoral explicitada: não ficar ilhado no Atlas DB. Atlas é prioridade, não limite. Consolidar conhecimento em todos os bancos e páginas pertinentes do Magnum Opus, mesmo quando não houver qualquer vínculo geográfico. Alternar frentes (Populírio/Personagens/Grupos, Bestiário, artefatos/Armazém, Vellum/Metamágicos, Farmacopéia, Cosmogenese/Grimório, Sessões, sistema e catálogo); mapear as bases reais antes de escrever, não criar propriedades ou DBs indiscriminadamente. Pesquisa manual apenas. Não alterar Aurora2 por descobertas exclusivamente enciclopédicas, exceto checkpoint compartilhado.
+
+## Entregas verificadas
+
+- [O grande círculo](https://app.notion.com/p/425da6a3ee2b8157bf24c447c7de81c3): quadro completo dos 14 registros da Lista de Personagens, quatro Gran Meister (Terra/geologia, Fogo/forja, Água/biologia marítima, Ar/história) e dez Meister com especialidades e localidades. Todos os 14 registros individuais foram abertos, cotejados, anotados com vínculo institucional e relidos. Não inferir efetivo atual, hierarquia universal, perícias, domínios ou sede; A borda e A torre não identificadas.
+- [Os Meister](https://app.notion.com/p/431da6a3ee2b81f4ac86edc635a09fc8): S.A.M. §§138,142,188 documenta serviços de saúde distribuídos, posição social comparada ao clero, material didático e plano escolar reconhecido pelo Conselho da Estrela. Grande Círculo não fundido com sociedade Meister. [Concílio das Estrelas](https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e) enriquecido com reconhecimento educacional, preservada decisão autoral das variantes históricas. [Sociedade de Laos Theon](https://app.notion.com/p/432da6a3ee2b81b98148d5f0442a7bb1) criada em Grupos DB após SQL de nomes e pesquisa dirigida sem duplicata; guilda de médicos e enfermeiros, distinta dos Meister, S.A.M. §138. Tipo Organização provisório porque não existe opção Guilda. Sem sede, filiação, riqueza, estatísticas ou vigência contemporânea inferidas.
+- [Armazém](https://app.notion.com/p/d6ab1561386347caab52ec108dd20f4e): referência documental colares da sabedoria dos Meister (Coisas que aconteceram); não criar item jogável nem identificar com Colar das 800 preces. [Inventário do Populírio](https://app.notion.com/p/425da6a3ee2b81a0bea9dca9713f5fd0) atualizado. Total 19 páginas existentes substantivas e 1 nova verificadas, todas fora da Atlas DB. Nenhum cadastro territorial alterado, nenhum ID territorial novo; não localizar Biblioteca Universal a partir de título Meister ou Lestrange.
+
+## Cobertura individual — 14 personagens
+
+- [Mason Herzog](https://app.notion.com/p/425da6a3ee2b8199a9ced49dfece8526)
+- [Smith Connor](https://app.notion.com/p/425da6a3ee2b81c8a62dfa973a0b98ce)
+- [Leto Lumpert](https://app.notion.com/p/425da6a3ee2b81e496f0d450ae6b4dc2)
+- [Apolo Sena](https://app.notion.com/p/425da6a3ee2b81d9b8e8d35287a4d35f)
+- [Felicia Martinez](https://app.notion.com/p/425da6a3ee2b812c9230f7256baf49ce)
+- [Popa Vita](https://app.notion.com/p/425da6a3ee2b81c3bedae69dea95c998)
+- [Rosetti Martinelli](https://app.notion.com/p/425da6a3ee2b8182af49c1c6bc164b65)
+- [Nagius Walsh](https://app.notion.com/p/425da6a3ee2b81118ce0cc3100ad19f8)
+- [Costa Serra](https://app.notion.com/p/425da6a3ee2b81c68acbf6983c6b6cd5)
+- [Ceban Moser](https://app.notion.com/p/425da6a3ee2b81c5bc1fdfac6b630d1e)
+- [Tuomi Dupin](https://app.notion.com/p/425da6a3ee2b81b1840ae0d99823bba0)
+- [Marcus Mayer](https://app.notion.com/p/425da6a3ee2b81d2a358e44562558208)
+- [Jon Fournier](https://app.notion.com/p/425da6a3ee2b81f7818fdaa35ffb7129)
+- [Mariani Ricci](https://app.notion.com/p/425da6a3ee2b81eeb83fe308301e9e71)
+
+## Fontes e controles complementares
+
+- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35), 14 linhas Grande Círculo; [S.A.M. Notion](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3) e [Drive original](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), 679 parágrafos, leitura dirigida §§137–142 e 187–190; [Gênesi Drive](https://docs.google.com/document/d/1c9CWRTX28gNMqVxAFxUut6k5WdYilJNv00ioN6eLYgQ/edit), sem nova correspondência Meister/Lestrange na consulta; [Coisas que aconteceram](https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a), [PLOTS#Personagens](https://app.notion.com/p/673933442c31428f898ccd7648a6c5b3), [Akmeth](https://app.notion.com/p/dbee54ffb8354a989b6afcb01644ba49), [Jacquin](https://app.notion.com/p/b560f8adc4394095ba08103d5dae1366), [Artefatos legados](https://app.notion.com/p/0faf660fccd84bf1a76a99ce682f57a6), [Mereen — recuperação histórica](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce), [Biblioteca Universal](https://app.notion.com/p/431da6a3ee2b8135aa86ed23dd3224e5), [Onteori](https://app.notion.com/p/896e62efc7b84571bd566e257cd08894), [Grimório](https://app.notion.com/p/e5b047b118ee4ebebe2da4320ec14bf3), [Famílias/Dinastias/Impérios](https://app.notion.com/p/dc05b055900b47f58ce7e3b84ebd28ea), [Material organizando](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15), [O Pôr do Sol](https://app.notion.com/p/431da6a3ee2b81eda5e9d3de08d438ad), [Populírio](https://app.notion.com/p/414da6a3ee2b80eb8d43decbce837e77), [Magnum Opus](https://app.notion.com/p/413da6a3ee2b80dc8246f73efbf49280), [Vellum](https://app.notion.com/p/422da6a3ee2b8088b035f941902fc485), [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab), [Cosmogenese](https://app.notion.com/p/41dda6a3ee2b80559ad5d3f006496df4). Leituras dirigidas em lotes; as últimas duas páginas não retornaram corpo textual utilizável, não declarar vazias; Vellum aponta Metamágicos. Sessões DB identificado no menu raiz; não inventariado.
+
+Próxima rodada: investigar Farmacopéia, Vellum/Metamágicos e os bancos reais de itens, habilidades e sessões, recuperar práticas de saúde, flora, remédios e materiais sem homologar mecânica sem evidência. Alternar com Bestiário individual e regiões ainda pouco trabalhadas. Lestrange, A borda, A torre e cidade da Biblioteca Universal permanecem pendentes. Sem nova inspeção visual ou biblioteca; sem alteração de geometria, regras, produção ou main. Operação manual contínua.
