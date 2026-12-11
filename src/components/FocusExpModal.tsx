@@ -78,7 +78,7 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
   };
 
   const expBudget = characterData.expBudget || {
-    initial: 300,
+    initial: 1100,
     campaign: 0,
   };
 
