@@ -134,7 +134,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
   const expSummary = useMemo(() => {
     const breakdown = getDetailedSheetExpBreakdown(draft);
     const budgetTotal =
-      (draft.expBudget?.initial ?? 300) + (draft.expBudget?.campaign ?? 0);
+      (draft.expBudget?.initial ?? 1100) + (draft.expBudget?.campaign ?? 0);
     return {
       totalSpent: breakdown.totalSpent,
       budgetTotal,

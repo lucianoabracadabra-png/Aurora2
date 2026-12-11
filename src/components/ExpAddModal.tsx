@@ -35,7 +35,7 @@ export const ExpAddModal: React.FC<ExpAddModalProps> = ({
     }
   }, [isOpen]);
 
-  const currentInitial = expBudget?.initial ?? 300;
+  const currentInitial = expBudget?.initial ?? 1100;
   const currentCampaign = expBudget?.campaign ?? 0;
   const currentTotal = currentInitial + currentCampaign;
   const currentRemaining = currentTotal - totalSpent;

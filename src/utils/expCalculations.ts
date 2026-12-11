@@ -850,7 +850,7 @@ export function getSheetLevelUpStatus(data: CharacterData): SheetLevelUpStatus {
     social: normalizeFocusLevel(data.focusConfig?.social || 'SF'),
   };
 
-  const initialExp = data.expBudget?.initial ?? 300;
+  const initialExp = data.expBudget?.initial ?? 1100;
   const campaignExp = data.expBudget?.campaign ?? 0;
   const totalBudget = initialExp + campaignExp;
   const breakdown = getDetailedSheetExpBreakdown(data);

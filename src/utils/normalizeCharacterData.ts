@@ -235,7 +235,7 @@ export function normalizeCharacterData(parsed: any): CharacterData {
 
   if (!parsed.expBudget) {
     parsed.expBudget = {
-      initial: 300,
+      initial: 1100,
       campaign: 0
     };
   }

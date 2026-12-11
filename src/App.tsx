@@ -1481,7 +1481,7 @@ export default function App() {
       <ExpAddModal
         isOpen={isExpAddModalOpen}
         onClose={() => setIsExpAddModalOpen(false)}
-        expBudget={data.expBudget || { initial: 300, campaign: 0 }}
+        expBudget={data.expBudget || { initial: 1100, campaign: 0 }}
         totalSpent={levelUpStatus.totalSpent}
         readonly={!canEditActiveCharacter}
         onApplyBudget={(newBudget) => {

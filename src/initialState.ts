@@ -25,7 +25,7 @@ export const initialCharacterData: CharacterData = {
     social: 'SF',
   },
   expBudget: {
-    initial: 300,
+    initial: 1100,
     campaign: 0,
   },
   alignment: {
@@ -547,7 +547,7 @@ export const createEmptyCharacterData = (name: string = '', _color?: string): Ch
     social: 'SF',
   },
   expBudget: {
-    initial: 300,
+    initial: 1100,
     campaign: 0,
   },
   alignment: {
