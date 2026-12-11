@@ -765,3 +765,261 @@ export function calculateDerivedMechanics(data: CharacterData) {
     patrono: activePatrono,
   };
 }
+
+export type LevelUpTargetKind =
+  | 'attribute'
+  | 'skill'
+  | 'customSkill'
+  | 'domain'
+  | 'personality'
+  | 'spiritus';
+
+export interface LevelUpCandidate {
+  kind: LevelUpTargetKind;
+  key: string;
+  label: string;
+  group?: 'physical' | 'mental' | 'social';
+  customCategory?: 'treinamentos' | 'ciencias' | 'artes';
+  currentLevel: number;
+  nextLevel: number;
+  maxLevel: number;
+  focus: FocusLevel;
+  focusNote?: string;
+  cost: number;
+  canAfford: boolean;
+  atMax: boolean;
+}
+
+export interface SheetLevelUpStatus {
+  initialExp: number;
+  campaignExp: number;
+  totalBudget: number;
+  totalSpent: number;
+  remainingExp: number;
+  focusConfig: FocusConfig;
+  availableCount: number;
+  attributes: Record<'physical' | 'mental' | 'social', Record<string, LevelUpCandidate>>;
+  skills: Record<'physical' | 'mental' | 'social', Record<string, LevelUpCandidate>>;
+  customSkills: Record<'treinamentos' | 'ciencias' | 'artes', Record<string, LevelUpCandidate>>;
+  domains: Record<string, LevelUpCandidate>;
+  personality: Record<string, LevelUpCandidate>;
+  spiritus: Record<'fluxo' | 'patrono', LevelUpCandidate>;
+}
+
+function buildCandidate(params: {
+  kind: LevelUpTargetKind;
+  key: string;
+  label: string;
+  group?: 'physical' | 'mental' | 'social';
+  customCategory?: 'treinamentos' | 'ciencias' | 'artes';
+  currentLevel: number;
+  maxLevel: number;
+  focus: FocusLevel;
+  focusNote?: string;
+  costTable: number[];
+  remainingExp: number;
+}): LevelUpCandidate {
+  const safeLevel = Math.max(0, Math.floor(Number(params.currentLevel) || 0));
+  const atMax = safeLevel >= params.maxLevel;
+  const nextLevel = atMax ? params.maxLevel : safeLevel + 1;
+  const cost = atMax ? 0 : params.costTable[safeLevel] ?? 0;
+  const canAfford = !atMax && cost > 0 && params.remainingExp >= cost;
+
+  return {
+    kind: params.kind,
+    key: params.key,
+    label: params.label,
+    group: params.group,
+    customCategory: params.customCategory,
+    currentLevel: safeLevel,
+    nextLevel,
+    maxLevel: params.maxLevel,
+    focus: params.focus,
+    focusNote: params.focusNote,
+    cost,
+    canAfford,
+    atMax,
+  };
+}
+
+export function getSheetLevelUpStatus(data: CharacterData): SheetLevelUpStatus {
+  const focusConfig: FocusConfig = {
+    distribution: data.focusConfig?.distribution || 'padrao',
+    physical: normalizeFocusLevel(data.focusConfig?.physical || 'F1'),
+    mental: normalizeFocusLevel(data.focusConfig?.mental || 'F2'),
+    social: normalizeFocusLevel(data.focusConfig?.social || 'SF'),
+  };
+
+  const initialExp = data.expBudget?.initial ?? 300;
+  const campaignExp = data.expBudget?.campaign ?? 0;
+  const totalBudget = initialExp + campaignExp;
+  const breakdown = getDetailedSheetExpBreakdown(data);
+  const totalSpent = breakdown.totalSpent;
+  const remainingExp = totalBudget - totalSpent;
+
+  const attributes: SheetLevelUpStatus['attributes'] = {
+    physical: {},
+    mental: {},
+    social: {},
+  };
+  const skills: SheetLevelUpStatus['skills'] = {
+    physical: {},
+    mental: {},
+    social: {},
+  };
+  const customSkills: SheetLevelUpStatus['customSkills'] = {
+    treinamentos: {},
+    ciencias: {},
+    artes: {},
+  };
+
+  let availableCount = 0;
+
+  (['physical', 'mental', 'social'] as const).forEach((group) => {
+    const groupFocus = focusConfig[group];
+    const attrTable = ATRIBUTOS_COST_TABLE[groupFocus] || ATRIBUTOS_COST_TABLE.F2;
+    const skillTable = PERICIAS_COST_TABLE[groupFocus] || PERICIAS_COST_TABLE.F2;
+
+    Object.entries(data.attributes?.[group] || {}).forEach(([key, val]) => {
+      const candidate = buildCandidate({
+        kind: 'attribute',
+        key,
+        label: ATTRIBUTE_TRANSLATIONS[key] || key,
+        group,
+        currentLevel: val,
+        maxLevel: 15,
+        focus: groupFocus,
+        costTable: attrTable,
+        remainingExp,
+      });
+      attributes[group][key] = candidate;
+      if (candidate.canAfford) availableCount++;
+    });
+
+    Object.entries(data.skills?.[group] || {}).forEach(([key, val]) => {
+      const candidate = buildCandidate({
+        kind: 'skill',
+        key,
+        label: SKILL_TRANSLATIONS[key] || key,
+        group,
+        currentLevel: val,
+        maxLevel: 7,
+        focus: groupFocus,
+        costTable: skillTable,
+        remainingExp,
+      });
+      skills[group][key] = candidate;
+      if (candidate.canAfford) availableCount++;
+    });
+  });
+
+  const customMap: Array<{
+    cat: 'treinamentos' | 'ciencias' | 'artes';
+    group: 'physical' | 'mental' | 'social';
+  }> = [
+    { cat: 'treinamentos', group: 'physical' },
+    { cat: 'ciencias', group: 'mental' },
+    { cat: 'artes', group: 'social' },
+  ];
+
+  customMap.forEach(({ cat, group }) => {
+    const groupFocus = focusConfig[group];
+    const skillTable = PERICIAS_COST_TABLE[groupFocus] || PERICIAS_COST_TABLE.F2;
+    (data.customSkills?.[cat] || []).forEach((s) => {
+      const candidate = buildCandidate({
+        kind: 'customSkill',
+        key: s.id,
+        label: s.name,
+        group,
+        customCategory: cat,
+        currentLevel: s.value,
+        maxLevel: 7,
+        focus: groupFocus,
+        costTable: skillTable,
+        remainingExp,
+      });
+      customSkills[cat][s.id] = candidate;
+      if (candidate.canAfford) availableCount++;
+    });
+  });
+
+  const domains: SheetLevelUpStatus['domains'] = {};
+  Object.entries(data.domains || {}).forEach(([key, val]) => {
+    const candidate = buildCandidate({
+      kind: 'domain',
+      key,
+      label: DOMAIN_TRANSLATIONS[key] || key,
+      currentLevel: val,
+      maxLevel: 5,
+      focus: 'F1',
+      focusNote: 'Fixado em F1',
+      costTable: PERICIAS_COST_TABLE.F1,
+      remainingExp,
+    });
+    domains[key] = candidate;
+    if (candidate.canAfford) availableCount++;
+  });
+
+  const personality: SheetLevelUpStatus['personality'] = {};
+  Object.entries(data.personality || {}).forEach(([key, val]) => {
+    const candidate = buildCandidate({
+      kind: 'personality',
+      key,
+      label: PERSONALITY_TRANSLATIONS[key] || key,
+      currentLevel: val,
+      maxLevel: 5,
+      focus: 'F2',
+      focusNote: 'Fixado em F2',
+      costTable: PERICIAS_COST_TABLE.F2,
+      remainingExp,
+    });
+    personality[key] = candidate;
+    if (candidate.canAfford) availableCount++;
+  });
+
+  const fluxoCandidate = buildCandidate({
+    kind: 'spiritus',
+    key: 'fluxo',
+    label: 'Fluxo',
+    currentLevel: data.spiritus?.fluxo ?? 1,
+    maxLevel: 10,
+    focus: 'F1',
+    focusNote: 'Atributo Fixado em F1',
+    costTable: ATRIBUTOS_COST_TABLE.F1,
+    remainingExp,
+  });
+  if (fluxoCandidate.canAfford) availableCount++;
+
+  const patronoCandidate = buildCandidate({
+    kind: 'spiritus',
+    key: 'patrono',
+    label: 'Patrono',
+    currentLevel: data.spiritus?.patrono ?? 1,
+    maxLevel: 10,
+    focus: 'F1',
+    focusNote: 'Atributo Fixado em F1',
+    costTable: ATRIBUTOS_COST_TABLE.F1,
+    remainingExp,
+  });
+  if (patronoCandidate.canAfford) availableCount++;
+
+  return {
+    initialExp,
+    campaignExp,
+    totalBudget,
+    totalSpent,
+    remainingExp,
+    focusConfig,
+    availableCount,
+    attributes,
+    skills,
+    customSkills,
+    domains,
+    personality,
+    spiritus: {
+      fluxo: fluxoCandidate,
+      patrono: patronoCandidate,
+    },
+  };
+}
+

@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { DotRating } from './DotRating';
 import { CustomSkill, GmModifier } from '../types';
 import { ConfirmModal } from './ui/ConfirmModal';
+import type { LevelUpCandidate } from '../utils/expCalculations';
 
 export interface CustomSkillsSectionProps {
   title: string;
@@ -17,6 +18,10 @@ export interface CustomSkillsSectionProps {
   onConfigureGmModifier?: (name: string) => void;
   onViewModifierDetails?: (name: string, mod: GmModifier) => void;
   isGmView?: boolean;
+  levelUpMode?: boolean;
+  levelUpCandidates?: Record<string, LevelUpCandidate>;
+  onLevelUp?: (candidate: LevelUpCandidate) => void;
+  allowDirectStatEdit?: boolean;
 }
 
 export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
@@ -32,6 +37,10 @@ export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
   onConfigureGmModifier,
   onViewModifierDetails,
   isGmView,
+  levelUpMode = false,
+  levelUpCandidates,
+  onLevelUp,
+  allowDirectStatEdit = false,
 }) => {
   const [newSkill, setNewSkill] = useState('');
   const [confirmDeleteSkill, setConfirmDeleteSkill] = useState<CustomSkill | null>(null);
@@ -45,7 +54,9 @@ export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
     <div className="flex flex-col gap-4">
       <h3 className={`text-[10px] tracking-widest uppercase font-medium ${titleColors[theme]}`}>{title}</h3>
       <div className="grid grid-cols-2 gap-3">
-        {skills.map(s => (
+        {skills.map(s => {
+          const candidate = levelUpCandidates?.[s.id];
+          return (
           <div key={s.id} className="relative group">
             <DotRating 
               label={s.name} 
@@ -53,11 +64,16 @@ export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
               onChange={(v) => update(s.id, v)} 
               theme={theme} 
               readonly={readonly} 
-              onRoll={onRoll ? () => onRoll(s.name, s.value) : undefined}
+              onRoll={!levelUpMode && onRoll ? () => onRoll(s.name, s.value) : undefined}
               gmModifier={gmModifiers ? gmModifiers[s.name] : undefined}
               onConfigureGmModifier={onConfigureGmModifier ? () => onConfigureGmModifier(s.name) : undefined}
               onViewModifierDetails={onViewModifierDetails && gmModifiers?.[s.name] ? () => onViewModifierDetails(s.name, gmModifiers[s.name]) : undefined}
               isGmView={isGmView}
+              levelUpMode={levelUpMode}
+              canLevelUp={candidate?.canAfford}
+              levelUpCost={candidate?.cost}
+              onLevelUp={candidate && onLevelUp ? () => onLevelUp(candidate) : undefined}
+              allowDirectStatEdit={allowDirectStatEdit}
             />
             {!readonly && (
               <button 
@@ -75,7 +91,8 @@ export const CustomSkillsSection: React.FC<CustomSkillsSectionProps> = ({
               </button>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
       {!readonly && (
         <div className="flex gap-2 items-center">

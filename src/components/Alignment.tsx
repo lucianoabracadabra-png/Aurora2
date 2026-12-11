@@ -34,8 +34,10 @@ const TogglePair: React.FC<TogglePairProps> = ({
       <div 
         className={`flex flex-col items-center justify-center py-2 px-1 text-center select-none ${readonly ? 'cursor-default' : 'cursor-pointer hover:bg-white/[0.02]'}`}
         onClick={(e) => {
-          e.stopPropagation();
-          if (!readonly) onChange(isTopActive ? 100 : 0);
+          if (!readonly) {
+            e.stopPropagation();
+            onChange(isTopActive ? 100 : 0);
+          }
         }}
         title={`${axisName}: ${isTopActive ? topLabel : bottomLabel} (Clique para alternar)`}
       >
@@ -53,8 +55,10 @@ const TogglePair: React.FC<TogglePairProps> = ({
     <div 
       className={`flex flex-col items-center justify-center gap-2 py-3 sm:py-4 px-1 sm:px-2 text-center select-none ${readonly ? 'cursor-default' : 'cursor-pointer'} group transition-colors hover:bg-white/[0.02]`}
       onClick={(e) => {
-        e.stopPropagation();
-        if (!readonly) onChange(isTopActive ? 100 : 0);
+        if (!readonly) {
+          e.stopPropagation();
+          onChange(isTopActive ? 100 : 0);
+        }
       }}
       title={`Eixo ${axisName}: clique para alternar entre ${topLabel} e ${bottomLabel}`}
     >
@@ -90,7 +94,7 @@ export const Alignment: React.FC<Props> = ({ data, update, readonly = false, exp
 
   return (
     <div 
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => { if (!readonly) e.stopPropagation(); }}
       className={`grid grid-cols-3 border border-white/10 overflow-hidden bg-white/[0.01] ${expanded ? 'rounded-2xl' : 'rounded-xl'}`}
     >
       {alignmentAxes.map((axis, index) => {

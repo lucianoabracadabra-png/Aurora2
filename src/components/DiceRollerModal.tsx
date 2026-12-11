@@ -9,13 +9,20 @@ import {parseDiceFormula,rollDiceFormula} from '../utils/diceEngine';
 import {useDialogFocus} from '../utils/useDialogFocus';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown, SlidersHorizontal, ChevronRight } from 'lucide-react';
+import { X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown, SlidersHorizontal, ChevronRight, Sparkles } from 'lucide-react';
 import { Attributes, SpiritusData, FocusConfig, ModifierCondition, GmModifier } from '../types';
 import { StorageApi } from '../services/storageApi';
 import { useModalLayer } from '../utils/modalStack';
 
 import type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
 export type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
+
+export type ExtraManaPool = 'Vigor' | 'Foco' | 'Graça' | 'Alma';
+export type ExtraManaAdvantage = {
+  pool: ExtraManaPool;
+  category: string;
+  theme: 'rose' | 'cyan' | 'emerald' | 'amber';
+};
 
 type Props = {
   request: DiceRollRequest | null;
@@ -83,6 +90,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     theme: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
   };
   const [selectedAttribute, setSelectedAttribute] = useState<SelectedAttrInfo | null>(null);
+  const [manaAdvantage, setManaAdvantage] = useState<ExtraManaAdvantage | null>(null);
   const [showAttributePicker, setShowAttributePicker] = useState(false);
 
   const mainLayer = useModalLayer(Boolean(request), 65);
@@ -167,12 +175,14 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   };
 
   const activeFocusStyle = selectedAttribute ? focusColorStyles[selectedAttribute.theme] : null;
+  const manaAdvantageStyle = manaAdvantage ? focusColorStyles[manaAdvantage.theme] : null;
 
   // Initialize states when request changes (starts on Configuração stage; damage rolls immediately)
   useEffect(() => {
     if (!request) return;
     setRollError('');setDamageResults([]);setDamageModifier(0);
     setSelectedAttribute(null);
+    setManaAdvantage(null);
     setShowAttributePicker(false);
     setAttributeResult(null);
     setAttributeRolls([]);
@@ -324,6 +334,8 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   latestSelectedValueRef.current = currentSelectedValue;
   const latestSelectedAttrRef = useRef(selectedAttribute);
   latestSelectedAttrRef.current = selectedAttribute;
+  const latestManaAdvantageRef = useRef(manaAdvantage);
+  latestManaAdvantageRef.current = manaAdvantage;
   const latestRollerRef = useRef(rollerIdentity);
   latestRollerRef.current = rollerIdentity;
 
@@ -372,7 +384,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   const executeSkillRoll = (baseCount: number, modifier: RollModifier = rollModifier) => {
     if(!Number.isInteger(baseCount)||baseCount<1||baseCount>100){setRollError('Quantidade de dados inválida.');return}
     const initialDiceCount=baseCount+(modifier==='normal'?0:1);
-    const selectedAtStart=latestSelectedValueRef.current,attrAtStart=latestSelectedAttrRef.current,numericAtStart=latestNumericModRef.current,difficultyAtStart=latestDifficultyRef.current,rollerAtStart=getRollerMeta();
+    const selectedAtStart=latestSelectedValueRef.current,attrAtStart=latestSelectedAttrRef.current,manaAdvAtStart=latestManaAdvantageRef.current,numericAtStart=latestNumericModRef.current,difficultyAtStart=latestDifficultyRef.current,rollerAtStart=getRollerMeta();
     setRollError('');setIsRolling(true);setSkillResults([]);
     animation.run(15,()=>setSkillResults(Array.from({length:initialDiceCount},(_,i)=>({id:'slot-'+i,val:dieFace(10),isExplosion:false,chainIndex:0}))),()=>{
       const finalRolls=rollSkillDice(baseCount,modifier);setSkillResults(finalRolls);setIsRolling(false);setLandedAnimationKey(Date.now());
@@ -408,7 +420,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             targetValue: diffTarget,
             outcomeLabel,
             outcomeTone,
-            details: `Dif ${diffTarget}`,
+            details: manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
           });
         }
 
@@ -518,7 +530,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-white tracking-wide">Somar Atributo</h4>
-                    <p className="text-[11px] text-white/50">Selecione o atributo para somar a cada face rolada</p>
+                    <p className="text-[11px] text-white/50">Escolha o atributo ou clique em Vigor/Foco/Graça/Alma para gasto extra de mana</p>
                   </div>
                 </div>
                 <button
@@ -530,17 +542,38 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                 </button>
               </div>
 
+              {manaAdvantage && manaAdvantageStyle && (
+                <div className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] animate-in fade-in duration-150 ${manaAdvantageStyle.btnActive}`}>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Sparkles size={13} className={`shrink-0 ${manaAdvantageStyle.plusIcon}`} />
+                    <span className="font-bold truncate">
+                      Vantagem de Gasto Extra de Mana: {manaAdvantage.pool}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setManaAdvantage(null)}
+                    className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-black/30 hover:bg-black/50 cursor-pointer shrink-0"
+                  >
+                    Desativar
+                  </button>
+                </div>
+              )}
+
               {/* Pop-up Attributes Grid (Igual aos atributos da ficha por foco) */}
               <div className="flex flex-col gap-3">
                 {attributeGroups.map(group => {
                   const FocusIcon = group.icon;
+                  const isManaBoostActive = manaAdvantage?.pool === group.tag;
                   return (
                     <div 
                       key={group.category} 
-                      className={`p-3 rounded-2xl border bg-gradient-to-r ${group.containerStyle} flex flex-col gap-2 transition-all`}
+                      className={`p-3 rounded-2xl border bg-gradient-to-r ${group.containerStyle} flex flex-col gap-2 transition-all ${
+                        isManaBoostActive ? 'ring-1 ring-white/30' : ''
+                      }`}
                     >
-                      {/* Focus Header with Aesthetic Branding */}
-                      <div className="flex items-center justify-between px-0.5">
+                      {/* Focus Header with Aesthetic Branding & Interactive Extra Mana Button */}
+                      <div className="flex items-center justify-between gap-2 px-0.5">
                         <div className="flex items-center gap-2">
                           <div className={`w-5 h-5 rounded-lg border flex items-center justify-center ${group.badgeStyle}`}>
                             <FocusIcon size={12} />
@@ -554,9 +587,31 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                             </span>
                           )}
                         </div>
-                        <span className={`text-[9px] uppercase tracking-widest font-mono px-2 py-0.5 rounded-full border ${group.tagStyle}`}>
-                          {group.tag}
-                        </span>
+                        <button
+                          type="button"
+                          aria-pressed={isManaBoostActive}
+                          onClick={() => {
+                            setManaAdvantage(prev =>
+                              prev?.pool === group.tag
+                                ? null
+                                : {
+                                    pool: group.tag as ExtraManaPool,
+                                    category: group.category,
+                                    theme: group.theme,
+                                  }
+                            );
+                          }}
+                          className={`text-[9px] uppercase tracking-widest font-mono font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
+                            isManaBoostActive
+                              ? `${group.activeBorder} scale-[1.03]`
+                              : `${group.tagStyle} hover:brightness-125 hover:border-white/40`
+                          }`}
+                          title={isManaBoostActive ? `Desativar vantagem de gasto extra de mana (${group.tag})` : `Ativar vantagem de gasto extra de mana em ${group.tag}`}
+                        >
+                          <Zap size={10} className={isManaBoostActive ? 'fill-current' : ''} />
+                          <span>{group.tag}</span>
+                          {isManaBoostActive && <span className="text-[8px] opacity-90">• +Mana</span>}
+                        </button>
                       </div>
 
                       {/* Linha única com os 4 atributos do foco */}
@@ -602,16 +657,17 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
             {/* Pop-up Footer */}
             <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3 mt-4">
-              {selectedAttribute ? (
+              {selectedAttribute || manaAdvantage ? (
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedAttribute(null);
+                    setManaAdvantage(null);
                     setShowAttributePicker(false);
                   }}
                   className="text-xs text-rose-400 hover:text-rose-300 font-medium px-3 py-1.5 rounded-lg hover:bg-rose-500/10 transition-colors cursor-pointer"
                 >
-                  Remover Atributo
+                  Limpar Seleção
                 </button>
               ) : <div />}
 
@@ -620,7 +676,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                 onClick={() => setShowAttributePicker(false)}
                 className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold tracking-wider uppercase transition-colors cursor-pointer"
               >
-                Fechar
+                {selectedAttribute || manaAdvantage ? 'Aplicar' : 'Fechar'}
               </button>
             </div>
           </div>
@@ -709,10 +765,10 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             /* PERÍCIA ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-4">
               {rollStage === 'config' && (
-<SkillRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeSkillRoll(skillDiceCount)}} request={request} skillDiceCount={skillDiceCount} setSkillDiceCount={setSkillDiceCount} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)}/>
+<SkillRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeSkillRoll(skillDiceCount)}} request={request} skillDiceCount={skillDiceCount} setSkillDiceCount={setSkillDiceCount} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)}/>
               )}
 
-              {rollStage === 'roll' && <SkillRollResults skillDiceCount={skillDiceCount} rollModifier={rollModifier} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} skillResults={skillResults} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} skillThemeStyle={focusColorStyles[currentTheme] || focusColorStyles.violet} numericModifier={numericModifier} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} onClearModifiers={()=>{setSelectedAttribute(null);setNumericModifier(0)}} onConfigure={()=>setRollStage('config')} onRoll={()=>executeSkillRoll(skillDiceCount)}/>} 
+              {rollStage === 'roll' && <SkillRollResults skillDiceCount={skillDiceCount} rollModifier={rollModifier} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} skillResults={skillResults} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} skillThemeStyle={focusColorStyles[currentTheme] || focusColorStyles.violet} numericModifier={numericModifier} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} onClearModifiers={()=>{setSelectedAttribute(null);setManaAdvantage(null);setNumericModifier(0)}} onConfigure={()=>setRollStage('config')} onRoll={()=>executeSkillRoll(skillDiceCount)}/>} 
             </div>
           )}
         </div>

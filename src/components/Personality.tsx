@@ -1,6 +1,7 @@
 import React from 'react';
 import { Personality as PersonalityType, GmModifier } from '../types';
-import { Wand2, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { Wand2, ArrowUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import type { LevelUpCandidate } from '../utils/expCalculations';
 
 type Props = {
   data: PersonalityType;
@@ -11,6 +12,10 @@ type Props = {
   onConfigureGmModifier?: (name: string) => void;
   onViewModifierDetails?: (name: string, mod: GmModifier) => void;
   isGmView?: boolean;
+  levelUpMode?: boolean;
+  levelUpCandidates?: Record<string, LevelUpCandidate>;
+  onLevelUp?: (candidate: LevelUpCandidate) => void;
+  allowDirectStatEdit?: boolean;
 };
 
 const TRAITS: { key: keyof PersonalityType; label: string }[] = [
@@ -28,17 +33,26 @@ export const Personality: React.FC<Props> = ({
   onConfigureGmModifier,
   onViewModifierDetails,
   isGmView = false,
+  levelUpMode = false,
+  levelUpCandidates,
+  onLevelUp,
+  allowDirectStatEdit = false,
 }) => {
   const cycleValue = (current: number) => (current >= 5 ? 1 : current + 1);
 
+  const canDirectEdit = Boolean(!readonly && allowDirectStatEdit);
+
   return (
-    <div className="grid grid-cols-3 divide-x divide-white/10 bg-white/[0.01] rounded-2xl overflow-hidden border border-white/5">
+    <div className="grid grid-cols-3 divide-x divide-white/10 bg-white/[0.01] rounded-2xl overflow-visible border border-white/5">
       {TRAITS.map(t => {
         const val = data[t.key];
         const modifier = gmModifiers?.[t.label] || gmModifiers?.[t.key];
         const bonus = modifier?.bonus ?? 0;
         const condition = modifier?.condition ?? 'normal';
         const hasMod = bonus !== 0 || condition !== 'normal';
+
+        const levelCandidate = levelUpCandidates?.[t.key];
+        const isLevelUpReady = Boolean(levelUpMode && levelCandidate?.canAfford);
 
         const handleModifierClick = (e: React.MouseEvent) => {
           e.stopPropagation();
@@ -53,13 +67,44 @@ export const Personality: React.FC<Props> = ({
           <div
             key={t.key}
             onClick={() => {
-              if (readonly && onRoll) onRoll(t.label, val);
+              if (isLevelUpReady && levelCandidate && onLevelUp) {
+                onLevelUp(levelCandidate);
+                return;
+              }
+              if (!canDirectEdit && onRoll) onRoll(t.label, val);
             }}
-            title={readonly && onRoll ? `Clique para rolar teste de ${t.label} (${val}d10)` : undefined}
-            className={`relative flex flex-col items-center justify-center p-4 transition-all duration-200 group select-none ${
-              readonly && onRoll ? 'cursor-pointer hover:bg-violet-500/[0.06] active:scale-95' : ''
+            title={
+              levelUpMode
+                ? isLevelUpReady
+                  ? `Clique para evoluir ${t.label} (+1 nível por ${levelCandidate?.cost ?? 0} EXP)`
+                  : `${t.label}: Nível ${val}/5`
+                : !canDirectEdit && onRoll
+                ? `Clique para rolar teste de ${t.label} (${val}d10)`
+                : undefined
+            }
+            className={`relative first:rounded-l-2xl last:rounded-r-2xl flex flex-col items-center justify-center p-4 transition-all duration-200 group select-none ${
+              isLevelUpReady
+                ? 'border border-amber-400/65 bg-amber-950/20 animate-levelup-glow cursor-pointer hover:bg-amber-950/30 active:scale-95 z-10'
+                : !canDirectEdit && onRoll
+                ? 'cursor-pointer hover:bg-violet-500/[0.06] active:scale-95'
+                : ''
             }`}
           >
+            {/* Display de Level Up na parte superior da caixa */}
+            {isLevelUpReady && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (levelCandidate && onLevelUp) onLevelUp(levelCandidate);
+                }}
+                className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 w-5 h-5 flex items-center justify-center rounded-md border border-amber-400 bg-[#0b0816] text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.65)] hover:scale-110 active:scale-95 transition-all cursor-pointer shrink-0"
+                title={`Evoluir ${t.label} (${levelCandidate?.cost ?? 0} EXP)`}
+                aria-label={`Evoluir ${t.label}`}
+              >
+                <ArrowUp size={12} className="stroke-[2.75] text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]" />
+              </button>
+            )}
             {/* Varinha GM */}
             {isGmView && onConfigureGmModifier && (
               <button
@@ -81,7 +126,7 @@ export const Personality: React.FC<Props> = ({
 
             {/* Número Valor (Primeiro) */}
             <div className="flex items-center gap-2 mb-1">
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -97,20 +142,20 @@ export const Personality: React.FC<Props> = ({
 
               <span
                 onClick={(e) => {
-                  if (!readonly) {
+                  if (canDirectEdit) {
                     e.stopPropagation();
                     update(t.key, cycleValue(val));
                   }
                 }}
                 className={`text-4xl font-light font-mono tabular-nums text-white leading-none drop-shadow-[0_0_15px_rgba(255,255,255,0.5)] group-hover:text-violet-200 transition-colors ${
-                  !readonly ? 'cursor-pointer hover:scale-105' : ''
+                  canDirectEdit ? 'cursor-pointer hover:scale-105' : ''
                 }`}
-                title={!readonly ? 'Clique para alternar (1-5)' : undefined}
+                title={canDirectEdit ? 'Clique para alternar (1-5)' : undefined}
               >
                 {val}
               </span>
 
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -130,7 +175,7 @@ export const Personality: React.FC<Props> = ({
               {t.label}
             </span>
 
-            {/* Badges Internas Separadas: Caixinha Setinha + Caixinha Bônus com mesma altura h-5 */}
+            {/* Badges Internas Separadas: Caixinha Vantagem/Desvantagem + Caixinha Bônus com mesma altura h-5 */}
             {(condition !== 'normal' || bonus !== 0) && (
               <div className="flex items-center gap-1 select-none mt-0.5 shrink-0">
                 {condition === 'vantagem' && (

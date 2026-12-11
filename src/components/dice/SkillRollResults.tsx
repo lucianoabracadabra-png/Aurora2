@@ -1,38 +1,63 @@
 import React from 'react';
-import {Dices,Plus,Zap,RotateCcw,SlidersHorizontal} from 'lucide-react';
-import type {RollModifier} from '../DiceRollerModal';
+import {Dices,Plus,Zap,RotateCcw,SlidersHorizontal,X} from 'lucide-react';
+import type {RollModifier,ExtraManaAdvantage} from '../DiceRollerModal';
 import type {SkillDieRoll} from '../../utils/diceRollOperations';
 import type {RollTheme,FocusStyle} from './rollPresentationTypes';
-type Props={skillDiceCount:number;rollModifier:RollModifier;selectedAttribute:{name:string}|null;activeFocusStyle:FocusStyle|null;currentSelectedValue:number;skillResults:SkillDieRoll[];isRolling:boolean;landedAnimationKey:number;themeColors:RollTheme;skillThemeStyle:FocusStyle;numericModifier:number;difficultyTarget:number;setDifficultyTarget:React.Dispatch<React.SetStateAction<number>>;onPickAttribute:()=>void;onClearModifiers:()=>void;onConfigure:()=>void;onRoll:()=>void};
-export function SkillRollResults({skillDiceCount,rollModifier,selectedAttribute,activeFocusStyle,currentSelectedValue,skillResults,isRolling,landedAnimationKey,themeColors,skillThemeStyle,numericModifier,difficultyTarget,setDifficultyTarget,onPickAttribute,onClearModifiers,onConfigure,onRoll}:Props){
+type Props={skillDiceCount:number;rollModifier:RollModifier;selectedAttribute:{name:string}|null;activeFocusStyle:FocusStyle|null;currentSelectedValue:number;manaAdvantage:ExtraManaAdvantage|null;manaAdvantageStyle:FocusStyle|null;onClearManaAdvantage:()=>void;skillResults:SkillDieRoll[];isRolling:boolean;landedAnimationKey:number;themeColors:RollTheme;skillThemeStyle:FocusStyle;numericModifier:number;difficultyTarget:number;setDifficultyTarget:React.Dispatch<React.SetStateAction<number>>;onPickAttribute:()=>void;onClearModifiers:()=>void;onConfigure:()=>void;onRoll:()=>void};
+export function SkillRollResults({skillDiceCount,rollModifier,selectedAttribute,activeFocusStyle,currentSelectedValue,manaAdvantage,manaAdvantageStyle,onClearManaAdvantage,skillResults,isRolling,landedAnimationKey,themeColors,skillThemeStyle,numericModifier,difficultyTarget,setDifficultyTarget,onPickAttribute,onClearModifiers,onConfigure,onRoll}:Props){
 return (
 
                 <>
                   {/* Cabeçalho rápido do Resultado + + ATRIBUTO */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                        Resultado dos dados
-                      </span>
-                      <span className="text-[11px] font-mono text-white/60">
-                        Total a rolar: <strong className="text-white">{skillDiceCount + (rollModifier !== 'normal' ? 1 : 0)}d10</strong>
-                        {rollModifier !== 'normal' ? ` (${rollModifier === 'vantagem' ? 'Vantagem' : 'Desvantagem'})` : ''}
-                      </span>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col">
+                        <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+                          Resultado dos dados
+                        </span>
+                        <span className="text-[11px] font-mono text-white/60">
+                          Total a rolar: <strong className="text-white">{skillDiceCount + (rollModifier !== 'normal' ? 1 : 0)}d10</strong>
+                          {rollModifier !== 'normal' ? ` (${rollModifier === 'vantagem' ? 'Vantagem' : 'Desvantagem'})` : ''}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={onPickAttribute}
+                        className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
+                          selectedAttribute && activeFocusStyle
+                            ? activeFocusStyle.btnActive
+                            : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/80 hover:text-white hover:border-white/20'
+                        }`}
+                        title={selectedAttribute ? `Atributo: ${selectedAttribute.name} (+${currentSelectedValue}). Clique para trocar ou ativar gasto extra de mana` : 'Escolher um atributo ou ativar gasto extra de mana'}
+                      >
+                        <Plus size={13} className={selectedAttribute && activeFocusStyle ? activeFocusStyle.plusIcon : 'text-white/60'} />
+                        <span>{selectedAttribute ? `${selectedAttribute.name} (+${currentSelectedValue})` : 'ATRIBUTO'}</span>
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={onPickAttribute}
-                      className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-1.5 cursor-pointer ${
-                        selectedAttribute && activeFocusStyle
-                          ? activeFocusStyle.btnActive
-                          : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/80 hover:text-white hover:border-white/20'
-                      }`}
-                      title={selectedAttribute ? `Atributo: ${selectedAttribute.name} (+${currentSelectedValue}). Clique para trocar` : 'Escolher um atributo para somar às faces'}
-                    >
-                      <Plus size={13} className={selectedAttribute && activeFocusStyle ? activeFocusStyle.plusIcon : 'text-white/60'} />
-                      <span>{selectedAttribute ? `${selectedAttribute.name} (+${currentSelectedValue})` : 'ATRIBUTO'}</span>
-                    </button>
+                    {manaAdvantage && manaAdvantageStyle && (
+                      <div className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-[11px] ${manaAdvantageStyle.btnActive}`}>
+                        <button
+                          type="button"
+                          onClick={onPickAttribute}
+                          className="flex items-center gap-1.5 font-bold uppercase tracking-wider cursor-pointer min-w-0 truncate"
+                          title="Clique para alterar vantagem de gasto extra de mana"
+                        >
+                          <Zap size={12} className={`shrink-0 ${manaAdvantageStyle.plusIcon}`} />
+                          <span className="truncate">Gasto Extra de Mana: {manaAdvantage.pool}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onClearManaAdvantage}
+                          className="w-5 h-5 rounded-md bg-black/30 hover:bg-black/50 flex items-center justify-center shrink-0 cursor-pointer"
+                          title="Remover vantagem de gasto extra de mana"
+                          aria-label="Remover vantagem de mana"
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Rolled Dice Faces or Empty Waiting State */}
@@ -138,12 +163,12 @@ return (
                                 +
                               </button>
                             </div>
-                            {(selectedAttribute || numericModifier !== 0) && (
+                            {(selectedAttribute || numericModifier !== 0 || manaAdvantage) && (
                               <button
                                 type="button"
                                 onClick={onClearModifiers}
                                 className="text-[10px] text-white/40 hover:text-rose-300 transition-colors cursor-pointer px-1.5 py-0.5 rounded hover:bg-white/5"
-                                title="Remover soma e modificador"
+                                title="Remover soma, modificador e vantagem de mana"
                               >
                                 Limpar
                               </button>
@@ -183,7 +208,7 @@ return (
 
                         {/* Resumo de Sucessos Líquidos */}
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className={`px-2.5 py-0.5 rounded-lg border font-bold ${
                               netSuccesses >= 1
                                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
@@ -199,6 +224,12 @@ return (
                                     ? 'Erro Crítico (-1)'
                                     : `Falha Agravada (${netSuccesses})`}
                             </span>
+                            {manaAdvantage && manaAdvantageStyle && (
+                              <span className={`text-[10px] px-2 py-0.5 rounded-lg border font-bold inline-flex items-center gap-1 ${manaAdvantageStyle.btnActive}`}>
+                                <Zap size={10} />
+                                <span>Gasto Extra: {manaAdvantage.pool}</span>
+                              </span>
+                            )}
                             {baseOnes > 0 && (
                               <span className="text-[10px] text-rose-300/80">
                                 ({grossHits} acerto{grossHits === 1 ? '' : 's'} − {baseOnes} erro{baseOnes === 1 ? '' : 's'} base)

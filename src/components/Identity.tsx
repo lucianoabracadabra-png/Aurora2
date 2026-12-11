@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { lazy, Suspense, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Identity as IdentityType } from '../types';
 import {
@@ -14,14 +14,40 @@ import {
   Loader2,
   ShieldCheck,
   Crop,
+  Compass,
+  MapPin,
 } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 import { ImageCropModal } from './ui/ImageCropModal';
 import { LanguageSelector } from './atlas/LanguageSelector';
-import {LazyAtlasModal} from './atlas/LazyAtlasModal';
-import {Compass} from 'lucide-react';
-import {SectionVaultBar} from './ui/SectionVaultBar';
+const AtlasRegionPickerModal = lazy(() =>
+  import('./atlas/AtlasRegionPickerModal').then((m) => ({
+    default: m.AtlasRegionPickerModal,
+  }))
+);
+
+function quickResolveOriginZoneId(origin?: string, originZoneId?: string): string | undefined {
+  if (originZoneId && /^(10|[1-9])(?:\.[1-9])?$/.test(originZoneId.trim())) {
+    return originZoneId.trim();
+  }
+  const raw = (origin || '').trim();
+  if (!raw) return undefined;
+  const codeMatch = raw.match(/\b(10|[1-9])(?:\.([1-9]))?\b/);
+  if (codeMatch) return codeMatch[2] ? `${codeMatch[1]}.${codeMatch[2]}` : codeMatch[1];
+  const lower = raw.toLowerCase();
+  if (lower.includes('mereen')) return '3';
+  if (lower.includes('ailaor')) return '1';
+  if (lower.includes('kuzde')) return '2';
+  if (lower.includes('ari-ka-u') || lower.includes('arikau')) return '4';
+  if (lower.includes('kama') || lower.includes('mei-huon')) return '5';
+  if (lower.includes('tantum')) return '6';
+  if (lower.includes('ma’isha') || lower.includes("ma'isha")) return '7';
+  if (lower.includes('tobokata')) return '8';
+  if (lower.includes('abudonga')) return '9';
+  if (lower.includes('zimun')) return '10';
+  return undefined;
+}
 import {
   ACCEPTED_INPUT_ACCEPT,
   detectAnimatedOrVideoFile,
@@ -37,6 +63,8 @@ type Props = {
   data: IdentityType;
   update: (field: keyof IdentityType, value: string | string[]) => void;
   readonly?: boolean;
+  onOpenAtlas?: (zoneId?: string) => void;
+  showBackground?: boolean;
 };
 
 const InlineInput = ({ 
@@ -76,12 +104,141 @@ const InlineInput = ({
 
 
 
-export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, update, readonly = false, expanded = true }) => {
-  const [atlasOpen,setAtlasOpen]=useState(false);
-  const [atlasZone,setAtlasZone]=useState('3');
-  const openAtlas=(id:string)=>{setAtlasZone(id);setAtlasOpen(true)};
-  const [showLightbox, setShowLightbox] = useState(false);
+export const IdentityBackgroundSection: React.FC<{
+  data: IdentityType;
+  update: (field: keyof IdentityType, value: string | string[]) => void;
+  readonly?: boolean;
+  expanded?: boolean;
+}> = ({ data, update, readonly = false, expanded = true }) => {
   const [isBackgroundModalOpen, setIsBackgroundModalOpen] = useState(false);
+  const bgRaw = data.background || '';
+  const isLong = bgRaw.length > 180;
+  const previewText = isLong ? `${bgRaw.slice(0, 180).trim()}...` : bgRaw;
+
+  return (
+    <>
+      <div
+        className={`grid transition-all duration-500 ease-in-out ${
+          expanded ? 'grid-rows-[1fr] opacity-100 mt-4 pt-4 border-t border-white/5' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="overflow-hidden flex flex-col gap-2 w-full">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] tracking-widest text-violet-400/80 uppercase font-bold flex items-center gap-1.5 drop-shadow-[0_0_8px_rgba(167,139,250,0.3)]">
+              <ScrollText size={13} className="text-violet-400" />
+              Background & História
+            </span>
+          </div>
+
+          <div
+            onClick={() => setIsBackgroundModalOpen(true)}
+            className="text-slate-200 text-sm py-2.5 px-3.5 bg-white/[0.015] hover:bg-white/[0.035] border border-white/10 hover:border-violet-500/40 rounded-2xl cursor-pointer transition-all flex flex-col gap-1.5 group/bg select-none shadow-xs"
+            title="Clique para abrir a história em detalhes"
+          >
+            {previewText.trim() ? (
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-normal">
+                {previewText}
+              </p>
+            ) : (
+              <span className="text-white/30 italic text-xs py-1">
+                {readonly
+                  ? 'Nenhum background registrado para este personagem.'
+                  : 'Nenhum background registrado. Clique aqui para escrever a história do personagem...'}
+              </span>
+            )}
+
+            {isLong && (
+              <span className="text-[10px] uppercase font-bold tracking-wider text-violet-400 group-hover/bg:text-violet-300 transition-colors flex items-center gap-1 mt-0.5">
+                <span>Continuar lendo</span>
+                <span>→</span>
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {isBackgroundModalOpen && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsBackgroundModalOpen(false);
+          }}
+        >
+          <div
+            className="bg-[#070512] border border-violet-500/25 rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-violet-950/40 via-purple-900/10 to-transparent flex items-center justify-between relative shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 shadow-[0_0_15px_rgba(139,92,246,0.25)]">
+                  <BookOpen size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                    Background & História
+                  </h3>
+                  <span className="text-xs text-white/50 tracking-wide block font-medium">
+                    {data.name || 'Personagem'} {data.origin ? `• ${data.origin}` : ''}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsBackgroundModalOpen(false)}
+                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                title="Fechar"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-7 overflow-y-auto flex-1 custom-scrollbar flex flex-col">
+              {readonly ? (
+                <div className="text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-sans selection:bg-violet-500/30">
+                  {data.background?.trim() ? (
+                    data.background
+                  ) : (
+                    <span className="text-white/30 italic">Nenhum background registrado para este personagem.</span>
+                  )}
+                </div>
+              ) : (
+                <AutoGrowTextarea
+                  minRows={14}
+                  value={data.background || ''}
+                  onChange={(e) => update('background', e.target.value)}
+                  placeholder={`Era uma vez nas terras místicas...\n\nEscreva aqui a crônica, antecedentes, traumas, motivações, vínculos, juramentos e os segredos do seu personagem com liberdade para parágrafos longos...`}
+                  className="w-full min-h-[340px] sm:min-h-[420px] bg-transparent border-none outline-none text-slate-100 text-sm sm:text-base leading-relaxed placeholder:text-white/20 placeholder:italic font-sans whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                  autoFocus
+                />
+              )}
+            </div>
+
+            <div className="p-4 sm:p-5 border-t border-white/10 bg-black/40 flex items-center justify-between gap-3 shrink-0">
+              <span className="text-[11px] text-white/40 tracking-wide hidden sm:inline">
+                {readonly ? 'Ambiente de leitura de crônica.' : 'Edição em tempo real • Quebras de linha e parágrafos preservados.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsBackgroundModalOpen(false)}
+                className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(139,92,246,0.35)] cursor-pointer ml-auto"
+              >
+                {readonly ? 'Fechar' : 'Concluir Edição'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+    </>
+  );
+};
+
+export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, update, readonly = false, expanded = true, onOpenAtlas, showBackground = true }) => {
+  const [showLightbox, setShowLightbox] = useState(false);
+  const [isOriginPickerOpen, setIsOriginPickerOpen] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [avatarUrlInput, setAvatarUrlInput] = useState('');
   const [imgError, setImgError] = useState(false);
@@ -288,10 +445,12 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
 
         {/* Campos de Identidade com transição suave */}
         <div className="flex-1 min-w-0 w-full flex flex-col gap-2.5 transition-all duration-500 ease-in-out">
-          {/* Linha principal: Sempre visível (Nome e Arquétipo) */}
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Linha principal: Nome sempre visível; Arquétipo exibido apenas quando expandido */}
+          <div className={`w-full grid gap-3 ${expanded ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
             <InlineInput label="Nome" value={data.name} onChange={(v) => update('name', v)} readonly={readonly} placeholder="Nome" />
-            <InlineInput label="Arquétipo" value={data.archetype || ''} onChange={(v) => update('archetype', v)} readonly={readonly} placeholder="Arquétipo" />
+            {expanded && (
+              <InlineInput label="Arquétipo" value={data.archetype || ''} onChange={(v) => update('archetype', v)} readonly={readonly} placeholder="Arquétipo" />
+            )}
           </div>
 
           {/* Campos intermediários expansíveis: Altura, Peso, Cabelo, Olhos, Pele, Idade */}
@@ -317,147 +476,117 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
           <div className={`grid transition-all duration-500 ease-in-out ${
             expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
           }`}>
-            <div className="overflow-hidden w-full pt-1">
-              <InlineInput fullWidth label="Origem" value={data.origin} onChange={(v) => update('origin', v)} readonly={readonly} />
+            <div className="overflow-hidden w-full pt-1 flex flex-col gap-1 group">
+              <div className="flex items-center justify-between gap-2">
+                {!readonly ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsOriginPickerOpen(true);
+                    }}
+                    className="text-[10px] tracking-widest text-amber-300/80 hover:text-amber-200 uppercase font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    title="Clique para escolher uma região do Atlas"
+                  >
+                    <Compass size={11} className="text-amber-400" />
+                    <span>Origem (Escolher Região)</span>
+                  </button>
+                ) : (
+                  <span className="text-[10px] tracking-widest text-violet-400/60 uppercase font-medium">
+                    Origem
+                  </span>
+                )}
+              </div>
+
+              {(() => {
+                const resolvedZone = quickResolveOriginZoneId(data.origin, data.originZoneId);
+                return (
+                  <div className="flex items-center gap-2 border-b border-white/10 py-1">
+                    {data.origin ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (resolvedZone && onOpenAtlas) {
+                            onOpenAtlas(resolvedZone);
+                          } else if (!readonly) {
+                            setIsOriginPickerOpen(true);
+                          } else if (onOpenAtlas) {
+                            onOpenAtlas('3');
+                          }
+                        }}
+                        className="text-left text-slate-200 hover:text-amber-200 text-sm flex items-center gap-1.5 min-w-0 flex-1 transition-colors cursor-pointer"
+                        title={resolvedZone ? 'Abrir esta região no Atlas' : !readonly ? 'Escolher região de origem' : 'Abrir Atlas'}
+                      >
+                        <MapPin size={13} className="text-amber-400 shrink-0" />
+                        <span className="truncate">{data.origin}</span>
+                      </button>
+                    ) : readonly ? (
+                      <span className="text-white/30 italic text-sm">Vazio</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsOriginPickerOpen(true);
+                        }}
+                        className="text-left text-white/30 hover:text-amber-200/80 italic text-sm flex-1 py-0.5 cursor-pointer transition-colors"
+                      >
+                        Clique para escolher região de origem...
+                      </button>
+                    )}
+
+                    {!readonly && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsOriginPickerOpen(true);
+                        }}
+                        className="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 font-semibold shrink-0 cursor-pointer transition-colors"
+                      >
+                        {data.origin ? 'Trocar' : 'Escolher'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
           {/* Seletor de Idiomas: Sempre visível */}
           <div className="w-full">
-            <LanguageSelector selectedLanguages={data.languages || []} onChange={(v) => update('languages', v)} readonly={readonly} showAtlasShortcut={false} onOpenAtlas={openAtlas}/>
-            <SectionVaultBar icon={<Compass size={18}/>} title="Atlas do Mundo Conhecido" theme="amber" onClick={()=>setAtlasOpen(true)} withTopDivider={false}/>
-            <LazyAtlasModal isOpen={atlasOpen} onClose={()=>setAtlasOpen(false)} initialZoneId={atlasZone} selectedLanguages={data.languages||[]} readonly={readonly} onToggleLanguage={lang=>{if(!readonly){const current=data.languages||[];update('languages',current.includes(lang)?current.filter(x=>x!==lang):[...current,lang])}}}/>
+            <LanguageSelector selectedLanguages={data.languages || []} onChange={(v) => update('languages', v)} readonly={readonly} showAtlasShortcut={false} onOpenAtlas={(id) => onOpenAtlas?.(id)} />
           </div>
         </div>
       </div>
 
-      {/* Background / História do Personagem - Apenas no formato expandido (~180 caracteres e modal dedicado) */}
-      {(() => {
-        const bgRaw = data.background || '';
-        const isLong = bgRaw.length > 180;
-        const previewText = isLong ? `${bgRaw.slice(0, 180).trim()}...` : bgRaw;
+      {showBackground && (
+        <IdentityBackgroundSection
+          data={data}
+          update={update}
+          readonly={readonly}
+          expanded={expanded}
+        />
+      )}
 
-        return (
-          <div 
-            className={`grid transition-all duration-500 ease-in-out ${
-              expanded ? 'grid-rows-[1fr] opacity-100 mt-4 pt-4 border-t border-white/5' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-            }`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="overflow-hidden flex flex-col gap-2 w-full">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] tracking-widest text-violet-400/80 uppercase font-bold flex items-center gap-1.5 drop-shadow-[0_0_8px_rgba(167,139,250,0.3)]">
-                  <ScrollText size={13} className="text-violet-400" />
-                  Background & História
-                </span>
-              </div>
-
-              <div 
-                onClick={() => setIsBackgroundModalOpen(true)}
-                className="text-slate-200 text-sm py-2.5 px-3.5 bg-white/[0.015] hover:bg-white/[0.035] border border-white/10 hover:border-violet-500/40 rounded-2xl cursor-pointer transition-all flex flex-col gap-1.5 group/bg select-none shadow-xs"
-                title="Clique para abrir a história em detalhes"
-              >
-                {previewText.trim() ? (
-                  <p className="text-slate-300 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-normal">
-                    {previewText}
-                  </p>
-                ) : (
-                  <span className="text-white/30 italic text-xs py-1">
-                    {readonly 
-                      ? 'Nenhum background registrado para este personagem.' 
-                      : 'Nenhum background registrado. Clique aqui para escrever a história do personagem...'}
-                  </span>
-                )}
-
-                {isLong && (
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-violet-400 group-hover/bg:text-violet-300 transition-colors flex items-center gap-1 mt-0.5">
-                    <span>Continuar lendo</span>
-                    <span>→</span>
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* Modal Dedicado de Leitura e Edição Longa de Background */}
-      {isBackgroundModalOpen && typeof document !== 'undefined' && createPortal(
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsBackgroundModalOpen(false);
-          }}
-        >
-          <div 
-            className="bg-[#070512] border border-violet-500/25 rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-violet-950/40 via-purple-900/10 to-transparent flex items-center justify-between relative shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 shadow-[0_0_15px_rgba(139,92,246,0.25)]">
-                  <BookOpen size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base sm:text-lg text-white flex items-center gap-2">
-                    Background & História
-                  </h3>
-                  <span className="text-xs text-white/50 tracking-wide block font-medium">
-                    {data.name || 'Personagem'} {data.origin ? `• ${data.origin}` : ''}
-                  </span>
-                </div>
-              </div>
-
-              <button 
-                type="button"
-                onClick={() => setIsBackgroundModalOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Fechar"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Content Body: Ambiente de texto longo apropriado para historinhas */}
-            <div className="p-5 sm:p-7 overflow-y-auto flex-1 custom-scrollbar flex flex-col">
-              {readonly ? (
-                <div className="text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-sans selection:bg-violet-500/30">
-                  {data.background?.trim() ? (
-                    data.background
-                  ) : (
-                    <span className="text-white/30 italic">Nenhum background registrado para este personagem.</span>
-                  )}
-                </div>
-              ) : (
-                <AutoGrowTextarea
-                  minRows={14}
-                  value={data.background || ''}
-                  onChange={(e) => update('background', e.target.value)}
-                  placeholder={`Era uma vez nas terras místicas...\n\nEscreva aqui a crônica, antecedentes, traumas, motivações, vínculos, juramentos e os segredos do seu personagem com liberdade para parágrafos longos...`}
-                  className="w-full min-h-[340px] sm:min-h-[420px] bg-transparent border-none outline-none text-slate-100 text-sm sm:text-base leading-relaxed placeholder:text-white/20 placeholder:italic font-sans whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
-                  autoFocus
-                />
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="p-4 sm:p-5 border-t border-white/10 bg-black/40 flex items-center justify-between gap-3 shrink-0">
-              <span className="text-[11px] text-white/40 tracking-wide hidden sm:inline">
-                {readonly ? 'Ambiente de leitura de crônica.' : 'Edição em tempo real • Quebras de linha e parágrafos preservados.'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsBackgroundModalOpen(false)}
-                className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(139,92,246,0.35)] cursor-pointer ml-auto"
-              >
-                {readonly ? 'Fechar' : 'Concluir Edição'}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
+      {isOriginPickerOpen && (
+        <Suspense fallback={null}>
+          <AtlasRegionPickerModal
+            isOpen={isOriginPickerOpen}
+            onClose={() => setIsOriginPickerOpen(false)}
+            selectedZoneId={data.originZoneId}
+            currentOriginText={data.origin}
+            onSelectRegion={({ originText, originZoneId }) => {
+              update('origin', originText);
+              update('originZoneId', originZoneId);
+            }}
+            onOpenAtlasAt={(zoneId) => {
+              setIsOriginPickerOpen(false);
+              onOpenAtlas?.(zoneId);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Lightbox / Visualização em tela cheia do retrato */}

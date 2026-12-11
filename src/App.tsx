@@ -51,11 +51,12 @@ import {
   Scale,
   Theater,
   Eye,
+  ArrowUp,
 } from 'lucide-react';
 
 import { BentoBox } from './components/BentoBox';
 import { AnimatedSection } from './components/AnimatedSection';
-import { Identity } from './components/Identity';
+import { Identity, IdentityBackgroundSection } from './components/Identity';
 import { Alignment } from './components/Alignment';
 import { Personality } from './components/Personality';
 import { Domains } from './components/Domains';
@@ -90,6 +91,16 @@ import {
   getBtStopsByTab,
 } from './components/BottomNav';
 import { InitiativePromptModal } from './components/InitiativePromptModal';
+import { ChangeCharacterPasswordModal } from './components/ChangeCharacterPasswordModal';
+import { ExpAddModal } from './components/ExpAddModal';
+import { LevelUpConfirmModal } from './components/LevelUpConfirmModal';
+import { LazyAtlasModal } from './components/atlas/LazyAtlasModal';
+const CharacterCreationWizard = lazy(() =>
+  import('./components/creation/CharacterCreationWizard').then((m) => ({
+    default: m.CharacterCreationWizard,
+  }))
+);
+import { getSheetLevelUpStatus, type LevelUpCandidate } from './utils/expCalculations';
 import {
   smoothScrollToElement,
   triggerAnchorHighlight,
@@ -124,6 +135,7 @@ const BattleTrackerEnvironment=lazy(()=>import('./components/BattleTrackerEnviro
 
 export default function App() {
   const [isEditing, setIsEditing] = useState(false);
+  const isLevelUp = isEditing;
   const isEditingRef = useRef(isEditing);
   useEffect(() => {
     isEditingRef.current = isEditing;
@@ -135,6 +147,7 @@ export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'player' | 'gm' | 'register'>('player');
   const [characterToDelete, setCharacterToDelete] = useState<CampaignCharacter | null>(null);
+  const [characterToChangePassword, setCharacterToChangePassword] = useState<CampaignCharacter | null>(null);
   const [availableCharacters, setAvailableCharacters] = useState<CharacterSummary[]>([]);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
   const [syncStatus, setSyncStatus] = useState<'conectado' | 'carregando' | 'salvando' | 'atualizando' | 'erro'>('conectado');
@@ -222,6 +235,7 @@ export default function App() {
 
     const sequence=++requestSeq.current;
     setDiceRollRequest(null);
+    setIsEditing(false);
     const actor=actorRef.current;
     if(actor)persistence.flushActor(actor);
     setSwitching(true);setDraftNotice(null);setRosterLoading(false);setSheetReadError('');
@@ -363,12 +377,12 @@ export default function App() {
    setCampaignCharacters(prev=>prev.map(ch=>ch.id===activeCharacterId?{...ch,data:normalized,name:normalized.identity.name,color:result.color,avatarUrl:normalized.identity.avatarUrl}:ch));
    await persistence.flush(authSession.username,reviewDraft.entity);
   };
-  // Trava automaticamente o modo de edição se o usuário selecionar a ficha de outro jogador
+  // Trava automaticamente o modo de edição/levelUp se o usuário selecionar a ficha de outro jogador
   useEffect(() => {
     if (!canEditActiveCharacter && isEditing) {
       setIsEditing(false);
     }
-  }, [activeCharacterId, canEditActiveCharacter]);
+  }, [activeCharacterId, canEditActiveCharacter, isEditing]);
 
   // Durable per-character outbox: no timer cancellation on character switch.
   useLayoutEffect(()=>{
@@ -432,6 +446,23 @@ export default function App() {
     await loadCharactersFromFileSystem(false,sessionRef.current);
   };
 
+  const handleConfirmChangeCharacterPassword = async (
+    username: string,
+    gmPassword: string,
+    newPassword: string
+  ) => {
+    if (authSession?.role !== 'gamemaster' || !isGmView) {
+      throw new Error('Apenas o Game Master ativo pode alterar a senha de outras fichas.');
+    }
+    const res = await StorageApi.changePassword({
+      username,
+      gmPassword,
+      newPassword,
+      isGm: false,
+    });
+    return res.message;
+  };
+
   // Toggle GM View - prompts for password 'saidaquiburro' if not yet authenticated as GM
   const handleToggleGmView = () => {
     if (!isGmView) {
@@ -449,7 +480,8 @@ export default function App() {
   // Handle successful login from modal or initial screen
   const handleLoginSuccess = (
     newSession: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string },
-    characterData?: any
+    characterData?: any,
+    options?: { startCreationWizard?: boolean; revision?: string }
   ) => {
     revisions.current.clear();setIsEditing(false);setReviewDraft(null);
     sessionRef.current=newSession;gmViewRef.current=newSession.role==='gamemaster';actorRef.current=newSession.username;persistence.setActor(newSession.username);battlePersistence.setActor(newSession.username);
@@ -457,9 +489,60 @@ export default function App() {
 
     if (newSession.role === 'gamemaster') {
       setIsGmView(true);
-      const currentUsername = activeCharacterId.replace(/^char-/, '') || 'jose';
       requestSeq.current++;loadedCharacterIdRef.current='';setSwitching(false);
       void loadCharactersFromFileSystem(false,newSession);
+    } else if (options?.startCreationWizard && characterData) {
+      setIsGmView(false);
+      const cleanUser = newSession.username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+      const charId = `char-${cleanUser}`;
+      const normalizedSeed = normalizeCharacterData(structuredClone(characterData));
+      if (options.revision) {
+        revisions.current.set(cleanUser, options.revision);
+      }
+      requestSeq.current++;
+      loadedCharacterIdRef.current = charId;
+      lastSavedJsonRef.current = JSON.stringify(normalizedSeed);
+      isInitialMountRef.current = false;
+      setSwitching(false);
+      setRosterLoading(false);
+      setSheetReadError('');
+      setActiveCharacterId(charId);
+      setData(normalizedSeed);
+      writeLocal('arcana_active_character_id', charId);
+      setCampaignCharacters((prev) => {
+        const entry: CampaignCharacter = {
+          id: charId,
+          username: cleanUser,
+          name: normalizedSeed.identity?.name || newSession.name || cleanUser,
+          color: newSession.color || '#a855f7',
+          avatarUrl: normalizedSeed.identity?.avatarUrl,
+          data: normalizedSeed,
+        };
+        const exists = prev.some((c) => c.id === charId);
+        return exists ? prev.map((c) => (c.id === charId ? entry : c)) : [...prev, entry];
+      });
+      setAvailableCharacters((prev) => {
+        const exists = prev.some((c) => c.username === cleanUser);
+        const summary: CharacterSummary = {
+          id: charId,
+          username: cleanUser,
+          name: normalizedSeed.identity?.name || newSession.name || cleanUser,
+          color: newSession.color || '#a855f7',
+          avatarUrl: normalizedSeed.identity?.avatarUrl,
+        };
+        return exists ? prev : [...prev, summary];
+      });
+      setCreationWizardSeed(normalizedSeed);
+      setIsCreationWizardOpen(true);
+      if (!options.revision) {
+        void StorageApi.getCharacter(cleanUser, true)
+          .then((res) => {
+            if (res.revision && actorRef.current === newSession.username) {
+              revisions.current.set(cleanUser, res.revision);
+            }
+          })
+          .catch(() => {});
+      }
     } else {
       setIsGmView(false);
       void selectAndLoadCharacter(newSession.username, characterData);
@@ -470,7 +553,7 @@ export default function App() {
   const handleLogout = () => {
     if((persistence.hasVolatile()||battlePersistence.hasVolatile()||formDraftJournal.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
     requestSeq.current++;sessionRef.current=null;gmViewRef.current=false;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
-    revisions.current.clear();loadedCharacterIdRef.current='';setSheetReadError('');setRosterLoading(false);setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);writeLocal('arcana_auth_session',null);
+    revisions.current.clear();loadedCharacterIdRef.current='';setSheetReadError('');setRosterLoading(false);setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);setIsCreationWizardOpen(false);setCreationWizardSeed(null);writeLocal('arcana_auth_session',null);
     setAuthSession(null);
     setIsGmView(false);
     setIsAuthModalOpen(false);
@@ -517,8 +600,14 @@ export default function App() {
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
   const [isFormRecoveryOpen,setIsFormRecoveryOpen]=useState(false);
+  const [pendingLevelUp, setPendingLevelUp] = useState<LevelUpCandidate | null>(null);
+  const [isExpAddModalOpen, setIsExpAddModalOpen] = useState(false);
+  const [isAtlasOpen, setIsAtlasOpen] = useState(false);
+  const [atlasInitialZone, setAtlasInitialZone] = useState('3');
+  const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
+  const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUp(null);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const rollBucketSheets = useMemo(
@@ -678,6 +767,92 @@ export default function App() {
   const {handleApplyRest,handleSaveGmModifier,handleUpdateNotes,updateInventory,updateIdentity,updateAlignment,updatePersonality,updateAttributes,updateSkills,updateDomains,addAbility,updateAbility,removeAbility,toggleAbilitySelect,addTrait,updateTrait,removeTrait,addCustomSkill,updateCustomSkill,removeCustomSkill,updateSpiritusFluxo,updateSpiritusPatrono,updateSpiritusRachadura}=useMemo(()=>createSheetActions(applySheetMutation,authSession?.role==='gamemaster'&&isGmView),[applySheetMutation,authSession?.role,isGmView]);
   const manaRegenTotal=useMemo(()=>manaRegeneration(data),[data.personality,data.domains,data.spiritus]);
   const hpRegenTotal=useMemo(()=>healthRegeneration(data),[data.personality,data.attributes?.physical?.constitution,data.gmModifiers,data.spiritus]);
+  const levelUpStatus=useMemo(()=>getSheetLevelUpStatus(data),[data]);
+  const handleConfirmLevelUp=(candidate:LevelUpCandidate)=>{
+    if(!canEditActiveCharacter||!isEditing)return;
+    applySheetMutation(prev=>{
+      const freshStatus=getSheetLevelUpStatus(prev);
+      let freshCandidate:LevelUpCandidate|undefined;
+      if(candidate.kind==='attribute'&&candidate.group){
+        freshCandidate=freshStatus.attributes[candidate.group]?.[candidate.key];
+      }else if(candidate.kind==='skill'&&candidate.group){
+        freshCandidate=freshStatus.skills[candidate.group]?.[candidate.key];
+      }else if(candidate.kind==='customSkill'&&candidate.customCategory){
+        freshCandidate=freshStatus.customSkills[candidate.customCategory]?.[candidate.key];
+      }else if(candidate.kind==='domain'){
+        freshCandidate=freshStatus.domains[candidate.key];
+      }else if(candidate.kind==='personality'){
+        freshCandidate=freshStatus.personality[candidate.key];
+      }else if(candidate.kind==='spiritus'&&(candidate.key==='fluxo'||candidate.key==='patrono')){
+        freshCandidate=freshStatus.spiritus[candidate.key];
+      }
+      if(!freshCandidate||!freshCandidate.canAfford)return prev;
+      if(freshCandidate.kind==='attribute'&&freshCandidate.group){
+        return {
+          ...prev,
+          attributes:{
+            ...prev.attributes,
+            [freshCandidate.group]:{
+              ...prev.attributes[freshCandidate.group],
+              [freshCandidate.key]:freshCandidate.nextLevel,
+            },
+          },
+        };
+      }
+      if(freshCandidate.kind==='skill'&&freshCandidate.group){
+        return {
+          ...prev,
+          skills:{
+            ...prev.skills,
+            [freshCandidate.group]:{
+              ...prev.skills[freshCandidate.group],
+              [freshCandidate.key]:freshCandidate.nextLevel,
+            },
+          },
+        };
+      }
+      if(freshCandidate.kind==='customSkill'&&freshCandidate.customCategory){
+        const cat=freshCandidate.customCategory;
+        return {
+          ...prev,
+          customSkills:{
+            ...prev.customSkills,
+            [cat]:prev.customSkills[cat].map(item=>item.id===freshCandidate!.key?{...item,value:freshCandidate!.nextLevel}:item),
+          },
+        };
+      }
+      if(freshCandidate.kind==='domain'){
+        return {
+          ...prev,
+          domains:{
+            ...prev.domains,
+            [freshCandidate.key]:freshCandidate.nextLevel,
+          },
+        };
+      }
+      if(freshCandidate.kind==='personality'){
+        return {
+          ...prev,
+          personality:{
+            ...prev.personality,
+            [freshCandidate.key]:freshCandidate.nextLevel,
+          },
+        };
+      }
+      if(freshCandidate.kind==='spiritus'&&(freshCandidate.key==='fluxo'||freshCandidate.key==='patrono')){
+        const baseSpiritus=prev.spiritus||initialCharacterData.spiritus!;
+        return {
+          ...prev,
+          spiritus:{
+            ...baseSpiritus,
+            [freshCandidate.key]:freshCandidate.nextLevel,
+          },
+        };
+      }
+      return prev;
+    });
+    setPendingLevelUp(null);
+  };
   const rollAttribute=(name:string,value:number,theme:'rose'|'cyan'|'emerald'|'amber')=>{if(!isEditing)setDiceRollRequest(sheetAttributeRequest(data,name,value,theme))};
   const rollSkill=(name:string,dots:number,theme:'rose'|'cyan'|'emerald')=>{if(!isEditing)setDiceRollRequest(sheetSkillRequest(data,'skill',name,dots,theme))};
   const rollPersonality=(name:string,value:number)=>{if(!isEditing)setDiceRollRequest(sheetSkillRequest(data,'personality',name,value,'violet'))};
@@ -918,6 +1093,7 @@ export default function App() {
           }}
           onAddCharacter={handleAddCampaignCharacter}
           onRequestDeleteCharacter={(char) => setCharacterToDelete(char)}
+          onRequestChangePassword={(char) => setCharacterToChangePassword(char)}
           isEditing={isEditing}
           onToggleEdit={() => {if(canEditActiveCharacter)setIsEditing(v=>!v)}}
           isGmView={isGmView}
@@ -942,6 +1118,38 @@ export default function App() {
         /></Suspense>
       ) : (
         <main className="p-3 sm:p-5 max-w-lg mx-auto relative z-0 flex flex-col gap-6 pb-28">
+          {isEditing && (
+            <div className="sticky top-3 z-30 rounded-2xl bg-[#090616]/95 backdrop-blur-xl border border-amber-400/50 px-3.5 py-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.75),0_0_20px_rgba(245,158,11,0.18)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.3)]">
+                  <ArrowUp size={14} className="stroke-[2.75]" />
+                </span>
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-white/60 whitespace-nowrap">
+                    EXP Restante
+                  </span>
+                  <span
+                    className={`font-mono tabular-nums text-sm font-black ${
+                      levelUpStatus.remainingExp < 0 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'
+                    }`}
+                  >
+                    {levelUpStatus.remainingExp >= 0
+                      ? `+${levelUpStatus.remainingExp}`
+                      : levelUpStatus.remainingExp}{' '}
+                    EXP
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-white/80 hover:text-white cursor-pointer transition-colors shrink-0"
+              >
+                Encerrar
+              </button>
+            </div>
+          )}
+
           <AnimatedSection id="identidade" index={0}>
             <BentoBox 
               title="Identidade" 
@@ -955,7 +1163,7 @@ export default function App() {
                   target.closest('textarea') || 
                   target.closest('button') || 
                   target.closest('.language-selector-container') ||
-                  target.closest('.alignment-container') ||
+                  (isEditing && target.closest('.alignment-container')) ||
                   target.closest('.identity-image-container')
                 ) {
                   return;
@@ -980,19 +1188,44 @@ export default function App() {
                 </div>
               }
             >
-              <Identity data={data.identity} update={updateIdentity} readonly={!isEditing} expanded={isIdentityExpanded} />
+              <Identity
+                data={data.identity}
+                update={updateIdentity}
+                readonly={!isEditing}
+                expanded={isIdentityExpanded}
+                showBackground={false}
+                onOpenAtlas={(zoneId) => {
+                  setAtlasInitialZone(zoneId || '3');
+                  setIsAtlasOpen(true);
+                }}
+              />
               
               <div 
-                className={`grid transition-all duration-500 ease-in-out alignment-container ${
-                  isIdentityExpanded ? 'grid-rows-[1fr] opacity-100 mt-6 pt-6 border-t border-white/5' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                className={`transition-all duration-500 ease-in-out alignment-container ${
+                  isIdentityExpanded ? 'mt-6 pt-6 border-t border-white/5' : 'mt-3.5 pt-3.5 border-t border-white/5'
                 }`}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  if (isEditing) e.stopPropagation();
+                }}
               >
-                <div className="overflow-hidden">
-                  <h3 className="cosmic-section-b text-[10px] tracking-widest text-violet-300/90 uppercase font-medium mb-4">Alinhamento</h3>
-                  <Alignment data={data.alignment} update={updateAlignment} readonly={!isEditing} expanded={isIdentityExpanded} />
-                </div>
+                <h3
+                  className={`cosmic-section-b tracking-widest uppercase font-medium transition-all ${
+                    isIdentityExpanded
+                      ? 'text-[10px] text-violet-300/90 mb-4'
+                      : 'text-[9px] text-violet-300/60 mb-2'
+                  }`}
+                >
+                  Alinhamento
+                </h3>
+                <Alignment data={data.alignment} update={updateAlignment} readonly={!isEditing} expanded={isIdentityExpanded} />
               </div>
+
+              <IdentityBackgroundSection
+                data={data.identity}
+                update={updateIdentity}
+                readonly={!isEditing}
+                expanded={isIdentityExpanded}
+              />
             </BentoBox>
           </AnimatedSection>
 
@@ -1018,11 +1251,14 @@ export default function App() {
                 data={data.personality} 
                 update={updatePersonality} 
                 readonly={!isEditing} 
-                onRoll={rollPersonality}
+                onRoll={isLevelUp ? undefined : rollPersonality}
                 gmModifiers={data.gmModifiers}
                 onConfigureGmModifier={(name) => setGmModifierTarget({ name, type: 'Personalidade' })}
                 onViewModifierDetails={(name, mod) => setActiveViewerModifier({ name, type: 'Personalidade', modifier: mod })}
                 isGmView={isGmView}
+                levelUpMode={isLevelUp}
+                levelUpCandidates={levelUpStatus.personality}
+                onLevelUp={setPendingLevelUp}
               />
             </BentoBox>
           </AnimatedSection>
@@ -1041,11 +1277,14 @@ export default function App() {
                 data={data.domains} 
                 update={updateDomains} 
                 readonly={!isEditing} 
-                onRoll={rollDomain}
+                onRoll={isLevelUp ? undefined : rollDomain}
                 gmModifiers={data.gmModifiers}
                 onConfigureGmModifier={(name) => setGmModifierTarget({ name, type: 'Domínio' })}
                 onViewModifierDetails={(name, mod) => setActiveViewerModifier({ name, type: 'Domínio', modifier: mod })}
                 isGmView={isGmView}
+                levelUpMode={isLevelUp}
+                levelUpCandidates={levelUpStatus.domains}
+                onLevelUp={setPendingLevelUp}
               />
             </div>
           </AnimatedSection>
@@ -1058,18 +1297,22 @@ export default function App() {
               updatePatrono={updateSpiritusPatrono}
               updateRachadura={updateSpiritusRachadura}
               readonly={!isEditing}
-              onRollFluxo={rollFluxo}
-              onRollPatrono={rollPatrono}
+              onRollFluxo={isLevelUp ? undefined : rollFluxo}
+              onRollPatrono={isLevelUp ? undefined : rollPatrono}
               gmModifierFluxo={data.gmModifiers?.['Fluxo']}
               gmModifierPatrono={data.gmModifiers?.['Patrono']}
               onConfigureGmModifier={(name) => setGmModifierTarget({ name, type: 'Spiritus' })}
               onViewModifierDetails={(name, mod) => setActiveViewerModifier({ name, type: 'Spiritus', modifier: mod })}
               isGmView={isGmView}
+              levelUpMode={isLevelUp}
+              fluxoCandidate={levelUpStatus.spiritus.fluxo}
+              patronoCandidate={levelUpStatus.spiritus.patrono}
+              onLevelUp={setPendingLevelUp}
             />
           </AnimatedSection>
 
           {/* 6. Atributos & Perícias Físicos */}
-          <SheetFocusSections data={data} isEditing={isEditing} isGmView={isGmView} applySheetMutation={applySheetMutation} onOpenFocusModal={()=>setIsFocusExpModalOpen(true)} actions={{updateAttributes,updateSkills,addCustomSkill,updateCustomSkill,removeCustomSkill}} rollAttribute={rollAttribute} rollSkill={rollSkill} setGmModifierTarget={setGmModifierTarget} handleOpenModifierDetails={handleOpenModifierDetails} setActiveViewerModifier={setActiveViewerModifier}/>
+          <SheetFocusSections data={data} isEditing={isEditing} isLevelUp={isLevelUp} levelUpStatus={levelUpStatus} onRequestLevelUp={setPendingLevelUp} isGmView={isGmView} applySheetMutation={applySheetMutation} onOpenFocusModal={()=>setIsFocusExpModalOpen(true)} actions={{updateAttributes,updateSkills,addCustomSkill,updateCustomSkill,removeCustomSkill}} rollAttribute={rollAttribute} rollSkill={rollSkill} setGmModifierTarget={setGmModifierTarget} handleOpenModifierDetails={handleOpenModifierDetails} setActiveViewerModifier={setActiveViewerModifier}/>
 
           {/* 9. Natureza */}
           <AnimatedSection id="natureza" index={8}>
@@ -1219,14 +1462,85 @@ export default function App() {
           }));
         }}
         onUpdateExpBudget={(newBudget) => {
-          if(!canEditActiveCharacter||!isEditing)return;
+          if(!canEditActiveCharacter)return;
           applySheetMutation((prev) => ({
             ...prev,
             expBudget: newBudget
           }));
         }}
+        onOpenAddExp={() => setIsExpAddModalOpen(true)}
         readonly={!isEditing}
+        expReadonly={!canEditActiveCharacter}
+        isLevelUp={isEditing}
+        onToggleLevelUp={() => {
+          if (!canEditActiveCharacter) return;
+          setIsEditing((prev) => !prev);
+        }}
       /></DeferredDialog>
+
+      <ExpAddModal
+        isOpen={isExpAddModalOpen}
+        onClose={() => setIsExpAddModalOpen(false)}
+        expBudget={data.expBudget || { initial: 300, campaign: 0 }}
+        totalSpent={levelUpStatus.totalSpent}
+        readonly={!canEditActiveCharacter}
+        onApplyBudget={(newBudget) => {
+          if (!canEditActiveCharacter) return;
+          applySheetMutation((prev) => ({
+            ...prev,
+            expBudget: newBudget,
+          }));
+        }}
+      />
+
+      <LevelUpConfirmModal
+        candidate={pendingLevelUp}
+        remainingExp={levelUpStatus.remainingExp}
+        onClose={() => setPendingLevelUp(null)}
+        onConfirm={handleConfirmLevelUp}
+      />
+
+      {/* Atlas */}
+      <LazyAtlasModal
+        isOpen={isAtlasOpen}
+        onClose={() => setIsAtlasOpen(false)}
+        initialZoneId={atlasInitialZone}
+        selectedLanguages={data.identity.languages || []}
+        readonly={!isEditing}
+        onToggleLanguage={(lang) => {
+          if (!isEditing) return;
+          const current = data.identity.languages || [];
+          updateIdentity(
+            'languages',
+            current.includes(lang) ? current.filter((x) => x !== lang) : [...current, lang]
+          );
+        }}
+      />
+
+      {isCreationWizardOpen && creationWizardSeed && (
+        <Suspense fallback={null}>
+          <CharacterCreationWizard
+            isOpen={isCreationWizardOpen}
+            initialData={creationWizardSeed}
+            onSaveProgress={(draft) => {
+              const cleanDraft = normalizeCharacterData(structuredClone(draft));
+              setData(cleanDraft);
+            }}
+            onComplete={(finalData) => {
+              const cleanFinal = normalizeCharacterData(structuredClone(finalData));
+              setData(cleanFinal);
+              setIsCreationWizardOpen(false);
+              setCreationWizardSeed(null);
+            }}
+            onExitToSheet={(draft) => {
+              const cleanDraft = normalizeCharacterData(structuredClone(draft));
+              setData(cleanDraft);
+              setIsCreationWizardOpen(false);
+              setCreationWizardSeed(null);
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Autenticação & Troca de Conta / Ficha File-System */}
       <AuthModal
@@ -1246,6 +1560,15 @@ export default function App() {
         characterUsername={characterToDelete ? characterToDelete.id.replace(/^char-/, '') : ''}
         characterName={characterToDelete ? characterToDelete.name : ''}
         onConfirmDelete={handleConfirmDeleteCharacter}
+      />
+
+      {/* Alteração de Senha de Ficha pelo Game Master */}
+      <ChangeCharacterPasswordModal
+        isOpen={!!characterToChangePassword && isGmView}
+        onClose={() => setCharacterToChangePassword(null)}
+        characterUsername={characterToChangePassword ? characterToChangePassword.username || characterToChangePassword.id.replace(/^char-/, '') : ''}
+        characterName={characterToChangePassword ? characterToChangePassword.name : ''}
+        onConfirmChangePassword={handleConfirmChangeCharacterPassword}
       />
 
       {/* Aurora: Auxiliar Semi-Inteligente da Ficha (Zero Custos de IA / Regras Determinísticas) */}
@@ -1377,6 +1700,10 @@ export default function App() {
         onOpenRest={() => setIsRestModalOpen(true)}
         onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
         onOpenGuide={() => setIsGuideOpen(true)}
+        onOpenAtlas={() => {
+          setAtlasInitialZone('3');
+          setIsAtlasOpen(true);
+        }}
         isAuroraOpen={isAuroraOpen}
         onToggleAurora={() => setIsAuroraOpen(!isAuroraOpen)}
         isGmView={isGmView}

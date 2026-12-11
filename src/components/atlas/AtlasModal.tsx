@@ -328,7 +328,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog atlas-overlay"
       style={{ zIndex }}
-      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Atlas do Mundo Conhecido" data-cosmic-theme="amber"
+      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Atlas" data-cosmic-theme="amber"
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget && isTopLayer()) {
@@ -348,7 +348,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="cosmic-dialog-title font-bold text-sm sm:text-base text-white truncate">
-                Atlas do Mundo Conhecido
+                Atlas
               </h3>
               <p className="text-[11px] text-white/55 truncate">
                 Territórios, povos, cultura e circulação

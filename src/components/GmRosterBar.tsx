@@ -5,7 +5,8 @@ import {
   Trash2, 
   X,
   FileCode,
-  HardDrive
+  HardDrive,
+  Key
 } from 'lucide-react';
 import { CampaignCharacter } from '../types';
 
@@ -15,6 +16,7 @@ interface GmRosterBarProps {
   onSelectCharacter: (id: string) => void;
   onAddCharacter: (name: string, role?: string, color?: string, username?: string, password?: string) => Promise<void>;
   onRequestDeleteCharacter: (char: CampaignCharacter) => void;
+  onRequestChangePassword?: (char: CampaignCharacter) => void;
   isEditing: boolean;
   onToggleEdit: () => void;
   isGmView?: boolean;
@@ -35,6 +37,7 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
   onSelectCharacter,
   onAddCharacter,
   onRequestDeleteCharacter,
+  onRequestChangePassword,
   isEditing: _isEditing,
   isGmView = false,
 }) => {
@@ -183,17 +186,33 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
               </div>
             </div>
 
-            {/* Delete character button (Apenas visível para GM) */}
-            {isGmView && characters.length > 1 && (
-              <button
-                type="button"
-                onClick={() => onRequestDeleteCharacter(activeChar)}
-                className="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 flex items-center justify-center transition-colors cursor-pointer"
-                title={`Apagar ficha de @${activeChar.username || activeChar.id.replace(/^char-/, '')} com a senha do GM`}
-              >
-                <Trash2 size={14} />
-              </button>
-            )}
+            <div className="flex items-center gap-1.5">
+              {/* Change character password button (Apenas visível para GM) */}
+              {isGmView && onRequestChangePassword && (
+                <button
+                  type="button"
+                  onClick={() => onRequestChangePassword(activeChar)}
+                  className="w-8 h-8 rounded-xl bg-amber-500/10 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center justify-center transition-colors cursor-pointer"
+                  title={`Alterar senha da ficha de @${activeChar.username || activeChar.id.replace(/^char-/, '')} com a senha do GM`}
+                  aria-label={`Alterar senha de @${activeChar.username || activeChar.id.replace(/^char-/, '')}`}
+                >
+                  <Key size={14} />
+                </button>
+              )}
+
+              {/* Delete character button (Apenas visível para GM) */}
+              {isGmView && characters.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onRequestDeleteCharacter(activeChar)}
+                  className="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 flex items-center justify-center transition-colors cursor-pointer"
+                  title={`Apagar ficha de @${activeChar.username || activeChar.id.replace(/^char-/, '')} com a senha do GM`}
+                  aria-label={`Apagar ficha de @${activeChar.username || activeChar.id.replace(/^char-/, '')}`}
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

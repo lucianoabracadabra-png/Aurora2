@@ -10,6 +10,12 @@ import {
   processForgeAbility,
   processSuggestAbilityFields,
 } from './api/_auroraEngine.js';
+import {
+  processSuggestCreationTraits,
+  processSuggestCreationAbilities,
+  processSuggestCreationKits,
+  processGenerateCreationKitItems,
+} from './api/_creationEngine.js';
 
 dotenv.config();
 
@@ -462,25 +468,29 @@ async function startServer() {
 
   // 3.1 Change Password Endpoint (Player or GM)
   app.post('/api/auth/change-password', (req, res) => {
-    const { username, currentPassword, newPassword, isGm, gmPassword } = req.body;
+    const { username, currentPassword, newPassword, isGm, gmPassword } = req.body ?? {};
+    const trimmedNew = typeof newPassword === 'string' ? newPassword.trim() : '';
 
-    if (!newPassword || newPassword.trim().length < 3) {
+    if (!trimmedNew || trimmedNew.length < 3) {
       return res.status(400).json({ success: false, error: 'A nova senha deve ter pelo menos 3 caracteres.' });
     }
 
+    const cleanTarget = typeof username === 'string' ? sanitizeUsername(username) : '';
+
     // Changing GM password
-    if (isGm || username === 'gm' || username === 'gamemaster' || username === 'mestre') {
+    if (isGm || cleanTarget === 'gm' || cleanTarget === 'gamemaster' || cleanTarget === 'mestre') {
       try {
         if (!fs.existsSync(GM_FILE)) ensureGmFile();
         const gmData = JSON.parse(fs.readFileSync(GM_FILE, 'utf-8'));
 
-        if (currentPassword !== gmData.password) {
+        if (typeof currentPassword !== 'string' || currentPassword !== gmData.password) {
           return res.status(401).json({ success: false, error: 'Senha atual do Game Master incorreta.' });
         }
 
-        gmData.password = newPassword.trim();
+        gmData.password = trimmedNew;
         gmData.updatedAt = new Date().toISOString();
         fs.writeFileSync(GM_FILE, JSON.stringify(gmData, null, 2), 'utf-8');
+        void syncGmToSupabase(gmData);
         console.log('[Server] Game Master password updated successfully');
         return res.json({ success: true, message: 'Senha do Game Master atualizada com sucesso.' });
       } catch (err: any) {
@@ -489,12 +499,15 @@ async function startServer() {
     }
 
     // Changing Player character password
-    const safeUser = sanitizeUsername(username);
-    if (!safeUser) {
+    const safeUser = cleanTarget;
+    if (!safeUser || safeUser === 'gm' || safeUser === 'gamemaster' || safeUser === 'mestre') {
       return res.status(400).json({ success: false, error: 'Nome de usuário inválido.' });
     }
 
-    const filePath = path.join(CHARACTERS_DIR, `${safeUser}.json`);
+    const filePath = path.resolve(CHARACTERS_DIR, `${safeUser}.json`);
+    if (!filePath.startsWith(CHARACTERS_DIR + path.sep)) {
+      return res.status(400).json({ success: false, error: 'Caminho de usuário inválido.' });
+    }
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({ success: false, error: `Ficha "${safeUser}" não foi encontrada no servidor.` });
     }
@@ -504,24 +517,30 @@ async function startServer() {
 
       // Authorized if matching current character password OR valid GM password provided
       let authorized = false;
-      if (gmPassword) {
+      if (typeof gmPassword === 'string' && gmPassword.length > 0) {
         if (!fs.existsSync(GM_FILE)) ensureGmFile();
         const gmData = JSON.parse(fs.readFileSync(GM_FILE, 'utf-8'));
         if (gmPassword === gmData.password) {
           authorized = true;
         }
       }
-      if (!authorized && currentPassword && fileData.password === currentPassword) {
+      if (!authorized && typeof currentPassword === 'string' && currentPassword.length > 0 && fileData.password === currentPassword) {
         authorized = true;
       }
 
       if (!authorized) {
-        return res.status(401).json({ success: false, error: 'Senha atual incorreta. Acesso negado.' });
+        return res.status(401).json({
+          success: false,
+          error: gmPassword
+            ? 'Senha do Game Master incorreta. Acesso negado.'
+            : 'Senha atual incorreta. Acesso negado.',
+        });
       }
 
-      fileData.password = newPassword.trim();
+      fileData.password = trimmedNew;
       fileData.updatedAt = new Date().toISOString();
       fs.writeFileSync(filePath, JSON.stringify(fileData, null, 2), 'utf-8');
+      void syncCharacterToSupabase(fileData);
       console.log(`[Server] Password updated for character: ${safeUser}.json`);
 
       return res.json({
@@ -900,6 +919,27 @@ async function startServer() {
   // 13. Sugerir com IA nos campos da habilidade (Preenche campos faltantes da habilidade)
   app.post('/api/aurora/suggest-ability-fields', async (req, res) => {
     const result = await processSuggestAbilityFields(req.body);
+    return res.status(result.status).json(result.payload);
+  });
+
+  // 14. Wizard Nova Ficha — Sugestões de Traços, Habilidades Especiais, 5 Kits Comuns e Geração de Itens PA
+  app.post('/api/creation/suggest-traits', async (req, res) => {
+    const result = await processSuggestCreationTraits(req.body);
+    return res.status(result.status).json(result.payload);
+  });
+
+  app.post('/api/creation/suggest-abilities', async (req, res) => {
+    const result = await processSuggestCreationAbilities(req.body);
+    return res.status(result.status).json(result.payload);
+  });
+
+  app.post('/api/creation/suggest-kits', async (req, res) => {
+    const result = await processSuggestCreationKits(req.body);
+    return res.status(result.status).json(result.payload);
+  });
+
+  app.post('/api/creation/generate-kit-items', async (req, res) => {
+    const result = await processGenerateCreationKitItems(req.body);
     return res.status(result.status).json(result.payload);
   });
 

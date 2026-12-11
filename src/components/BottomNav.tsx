@@ -19,6 +19,7 @@ import {
   RefreshCw,
   LogOut,
   Dices,
+  Compass,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -251,6 +252,7 @@ export interface BottomNavProps {
   onOpenRest: () => void;
   onOpenFocusExp: () => void;
   onOpenGuide: () => void;
+  onOpenAtlas?: () => void;
   isAuroraOpen: boolean;
   onToggleAurora: () => void;
   isGmView: boolean;
@@ -464,6 +466,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenRest,
   onOpenFocusExp,
   onOpenGuide,
+  onOpenAtlas,
   isAuroraOpen,
   onToggleAurora,
   isGmView,
@@ -577,7 +580,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
               aria-label="Fechar menu"
             >
-              <X size={15} />
+              <X size={16} />
             </button>
           </div>
 
@@ -649,29 +652,33 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 type="button"
                 onClick={onToggleEdit}
                 disabled={!canEdit}
-                className={`min-h-[44px] px-2.5 rounded-2xl border flex items-center justify-center gap-1.5 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+                className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all shrink-0 ${
                   !canEdit
                     ? 'bg-amber-500/10 border-amber-400/25 text-amber-300/70 cursor-not-allowed'
                     : isEditing
-                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 cursor-pointer active:scale-[0.98]'
-                    : 'bg-white/[0.03] hover:bg-emerald-500/15 border-emerald-400/30 text-emerald-300 cursor-pointer active:scale-[0.98]'
+                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.28)] cursor-pointer active:scale-95'
+                    : 'bg-white/[0.03] hover:bg-emerald-500/15 border-emerald-400/35 text-emerald-300 cursor-pointer active:scale-95'
                 }`}
                 title={
                   !canEdit
                     ? `Ficha de @${activeCharUsername} protegida`
                     : isEditing
-                    ? 'Editando (clique para travar)'
-                    : 'Travada (clique para editar)'
+                    ? 'Editando & Level Up ativos (clique para travar)'
+                    : 'Editar ficha e evoluir'
+                }
+                aria-label={
+                  !canEdit
+                    ? `Ficha de @${activeCharUsername} protegida`
+                    : isEditing
+                    ? 'Encerrar edição'
+                    : 'Editar ficha'
                 }
               >
-                {!canEdit || isEditing ? (
-                  <Lock size={14} className="shrink-0" />
+                {!canEdit ? (
+                  <Lock size={16} className="shrink-0" />
                 ) : (
-                  <Pencil size={14} className="shrink-0" />
+                  <Pencil size={16} className="shrink-0" />
                 )}
-                <span>
-                  {!canEdit ? 'Protegida' : isEditing ? 'Editando' : 'Travada'}
-                </span>
               </button>
 
               <button
@@ -680,12 +687,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   setIsMainMenuOpen(false);
                   onLogout();
                 }}
-                className="min-h-[44px] px-2.5 rounded-2xl border bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap shrink-0"
+                className="w-11 h-11 rounded-full border bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/35 text-rose-300 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
                 title="Sair da conta"
                 aria-label="Sair da conta"
               >
-                <LogOut size={14} className="shrink-0" />
-                <span>Sair</span>
+                <LogOut size={16} className="shrink-0" />
               </button>
             </div>
 
@@ -712,63 +718,40 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </div>
 
           {/* Utility Modals */}
-          <div className="pt-2.5 border-t border-white/10 flex flex-col gap-1.5">
+          <div className="pt-2.5 border-t border-white/10 flex flex-col gap-2">
             <span className="text-[10px] uppercase tracking-widest font-semibold text-white/40 px-0.5">
               Ferramentas
             </span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="flex items-center justify-between gap-1.5">
+              {/* 1. Descanso */}
               <button
                 type="button"
                 onClick={() => {
                   setIsMainMenuOpen(false);
                   onOpenRest();
                 }}
-                className="min-h-[44px] px-3 rounded-2xl bg-cyan-500/12 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-200 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
+                title="Descanso"
+                aria-label="Descanso"
               >
-                <Moon size={14} className="text-cyan-300 shrink-0" />
-                <span>Descanso</span>
+                <Moon size={18} className="translate-x-[1px] -translate-y-[0.5px]" />
               </button>
 
+              {/* 2. EXP */}
               <button
                 type="button"
                 onClick={() => {
                   setIsMainMenuOpen(false);
                   onOpenFocusExp();
                 }}
-                className="min-h-[44px] px-3 rounded-2xl bg-violet-500/12 hover:bg-violet-500/20 border border-violet-500/30 text-violet-200 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
+                title="Focos & EXP"
+                aria-label="Focos e EXP"
               >
-                <Calculator size={14} className="text-violet-300 shrink-0" />
-                <span>Focos & EXP</span>
+                <Calculator size={18} />
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onOpenGuide();
-                }}
-                className="min-h-[44px] px-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/12 text-slate-200 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
-              >
-                <HelpCircle size={14} className="text-cyan-300 shrink-0" />
-                <span>Guia & Regras</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onToggleAurora();
-                }}
-                className={`min-h-[44px] px-3 rounded-2xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98] ${
-                  isAuroraOpen
-                    ? 'bg-cyan-500/25 border-cyan-400/60 text-cyan-100'
-                    : 'bg-fuchsia-500/12 hover:bg-fuchsia-500/20 border-fuchsia-500/30 text-fuchsia-200'
-                }`}
-              >
-                <Sparkles size={14} className="text-fuchsia-300 shrink-0" />
-                <span>Aurora IA</span>
-              </button>
-
+              {/* 3. Balde de Rolagem */}
               {onOpenRollBucket && (
                 <button
                   type="button"
@@ -776,19 +759,66 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     setIsMainMenuOpen(false);
                     onOpenRollBucket();
                   }}
-                  className="col-span-2 min-h-[44px] px-3 rounded-2xl bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors whitespace-nowrap active:scale-[0.98]"
+                  className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
+                  title="Balde de Rolagem"
+                  aria-label="Balde de Rolagem"
                 >
-                  <span className="flex items-center gap-2">
-                    <Dices size={14} className="text-amber-300 shrink-0" />
-                    <span>Balde de Rolagem</span>
-                  </span>
+                  <Dices size={18} />
                   {rollsCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/40 text-amber-200 font-mono text-[10px] font-bold tabular-nums">
-                      {rollsCount}
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-400 text-black font-extrabold font-mono tabular-nums text-[9px] flex items-center justify-center shadow-[0_0_8px_rgba(245,158,11,0.55)]">
+                      {rollsCount > 9 ? '9+' : rollsCount}
                     </span>
                   )}
                 </button>
               )}
+
+              {/* 4. Atlas */}
+              {onOpenAtlas && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMainMenuOpen(false);
+                    onOpenAtlas();
+                  }}
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/35 text-orange-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
+                  title="Atlas"
+                  aria-label="Atlas"
+                >
+                  <Compass size={18} />
+                </button>
+              )}
+
+              {/* 5. Guia */}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onOpenGuide();
+                }}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 text-cyan-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
+                title="Guia & Regras"
+                aria-label="Guia e Regras"
+              >
+                <HelpCircle size={18} />
+              </button>
+
+              {/* 6. Aurora */}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMainMenuOpen(false);
+                  onToggleAurora();
+                }}
+                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0 ${
+                  isAuroraOpen
+                    ? 'bg-cyan-500/25 border-cyan-400/60 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.35)]'
+                    : 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border-fuchsia-500/35 text-fuchsia-300'
+                }`}
+                title="Aurora"
+                aria-label="Aurora"
+              >
+                <Sparkles size={18} className="translate-x-[0.5px]" />
+              </button>
             </div>
           </div>
         </div>
@@ -856,7 +886,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               )}
               <ScrollText
                 size={18}
-                className={`${activeTab === 'stats' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
+                className={`translate-x-[0.5px] -translate-y-[0.5px] ${activeTab === 'stats' ? 'drop-shadow-[0_0_8px_currentColor]' : ''} transition-transform`}
               />
             </button>
 
@@ -997,7 +1027,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           className={`flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border relative ${
             isMainMenuOpen
               ? 'bg-violet-500/25 text-white border-violet-400/60 shadow-[0_0_14px_rgba(167,139,250,0.4)]'
-              : isGmView
+              : isEditing || isGmView
               ? 'text-amber-300 hover:bg-amber-500/15 border-amber-400/35'
               : 'text-slate-300 hover:text-white hover:bg-white/10 border-transparent'
           }`}
@@ -1005,7 +1035,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-label="Menu principal"
           aria-expanded={isMainMenuOpen}
         >
-          {isMainMenuOpen ? <X size={19} /> : <Menu size={19} />}
+          {isMainMenuOpen ? <X size={18} /> : <Menu size={18} />}
           {syncStatus === 'erro' && !isMainMenuOpen && (
             <span
               className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_#f43f5e]"

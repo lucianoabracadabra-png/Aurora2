@@ -1,6 +1,7 @@
 import React from 'react';
 import { Domains as DomainsType, GmModifier } from '../types';
-import { Droplets, Wind, Sparkles, Flame, Mountain, Wand2, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { Droplets, Wind, Sparkles, Flame, Mountain, Wand2, ArrowUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import type { LevelUpCandidate } from '../utils/expCalculations';
 
 type Props = {
   data: DomainsType;
@@ -11,6 +12,10 @@ type Props = {
   onConfigureGmModifier?: (name: string) => void;
   onViewModifierDetails?: (name: string, mod: GmModifier) => void;
   isGmView?: boolean;
+  levelUpMode?: boolean;
+  levelUpCandidates?: Record<string, LevelUpCandidate>;
+  onLevelUp?: (candidate: LevelUpCandidate) => void;
+  allowDirectStatEdit?: boolean;
 };
 
 interface ElementDomainConfig {
@@ -86,6 +91,10 @@ export const Domains: React.FC<Props> = ({
   onConfigureGmModifier,
   onViewModifierDetails,
   isGmView = false,
+  levelUpMode = false,
+  levelUpCandidates,
+  onLevelUp,
+  allowDirectStatEdit = false,
 }) => {
   return (
     <div className="grid grid-cols-5 gap-2 sm:gap-3.5 w-full">
@@ -99,6 +108,10 @@ export const Domains: React.FC<Props> = ({
         const condition = modifier?.condition ?? 'normal';
         const hasMod = bonus !== 0 || condition !== 'normal';
 
+        const levelCandidate = levelUpCandidates?.[elem.id];
+        const isLevelUpReady = Boolean(levelUpMode && levelCandidate?.canAfford);
+        const canDirectEdit = Boolean(!readonly && allowDirectStatEdit);
+
         const handleModifierClick = (e: React.MouseEvent) => {
           e.stopPropagation();
           if (isGmView && onConfigureGmModifier) {
@@ -109,8 +122,12 @@ export const Domains: React.FC<Props> = ({
         };
 
         const handleCardClick = () => {
-          if (readonly) {
-            if (onRoll) {
+          if (isLevelUpReady && levelCandidate && onLevelUp) {
+            onLevelUp(levelCandidate);
+            return;
+          }
+          if (!canDirectEdit) {
+            if (!levelUpMode && onRoll) {
               onRoll(elem.label, value, elem.theme);
             }
           } else {
@@ -123,12 +140,42 @@ export const Domains: React.FC<Props> = ({
             key={elem.id}
             data-glow-card="true"
             onClick={handleCardClick}
-            title={readonly ? (onRoll ? `Clique para rolar teste de Domínio: ${elem.label} (${value}d10)` : `${elem.label}: Nível ${value}`) : `Clique para alterar nível de ${elem.label} (${value}/5)`}
+            title={
+              levelUpMode
+                ? isLevelUpReady
+                  ? `Clique para evoluir ${elem.label} (+1 nível por ${levelCandidate?.cost ?? 0} EXP)`
+                  : `${elem.label}: Nível ${value}/5`
+                : !canDirectEdit
+                ? onRoll
+                  ? `Clique para rolar teste de Domínio: ${elem.label} (${value}d10)`
+                  : `${elem.label}: Nível ${value}`
+                : `Clique para alterar nível de ${elem.label} (${value}/5)`
+            }
             className={`relative group flex flex-col items-center justify-between p-2.5 sm:p-4 rounded-2xl border transition-all duration-300 select-none h-28 sm:h-36 shadow-[0_4px_24px_rgba(0,0,0,0.35)] ${
-              isActive
-                ? `${elem.borderClass} bg-[#050508]/60 backdrop-blur-xl hover:border-white/40 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]`
-                : 'border-white/10 bg-[#050508]/40 backdrop-blur-xl opacity-60 hover:opacity-90 hover:border-white/20'
-            } cursor-pointer active:scale-95 hover:bg-white/[0.04]`}>
+              isLevelUpReady
+                ? 'border-amber-400/65 bg-amber-950/20 backdrop-blur-xl opacity-100 cursor-pointer active:scale-95 hover:bg-amber-950/30 hover:border-amber-300 animate-levelup-glow'
+                : `${
+                    isActive
+                      ? `${elem.borderClass} bg-[#050508]/60 backdrop-blur-xl hover:border-white/40 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)]`
+                      : 'border-white/10 bg-[#050508]/40 backdrop-blur-xl opacity-60 hover:opacity-90 hover:border-white/20'
+                  } ${canDirectEdit || (!levelUpMode && onRoll) ? 'cursor-pointer active:scale-95 hover:bg-white/[0.04]' : 'cursor-default'}`
+            }`}>
+            {/* Display de Level Up na parte superior da caixa */}
+            {isLevelUpReady && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (levelCandidate && onLevelUp) onLevelUp(levelCandidate);
+                }}
+                className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center w-5 h-5 rounded-md bg-[#0b0816] border border-amber-400 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.65)] hover:scale-110 transition-transform shrink-0 cursor-pointer"
+                title={`Evoluir ${elem.label} (${levelCandidate?.cost ?? 0} EXP)`}
+                aria-label={`Evoluir ${elem.label}`}
+              >
+                <ArrowUp size={12} className="stroke-[2.75] text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]" />
+              </button>
+            )}
+
             {/* Background ambient element tint */}
             {isActive && (
               <div className={`absolute inset-0 rounded-2xl overflow-hidden ${elem.bgGlow} opacity-30 pointer-events-none`} />
@@ -167,7 +214,7 @@ export const Domains: React.FC<Props> = ({
 
             {/* Level value */}
             <div className="relative z-10 flex items-center justify-center gap-1 sm:gap-1.5 my-auto">
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -183,24 +230,24 @@ export const Domains: React.FC<Props> = ({
 
               <span
                 onClick={(e) => {
-                  if (!readonly) {
+                  if (canDirectEdit) {
                     e.stopPropagation();
                     update(elem.id, value >= 5 ? 0 : value + 1);
                   }
                 }}
                 className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none tracking-tight transition-all duration-300 ${
-                  !readonly ? 'cursor-pointer hover:scale-105' : ''
+                  canDirectEdit ? 'cursor-pointer hover:scale-105' : ''
                 } ${
                   isActive
                     ? 'text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.45)]'
                     : 'text-white/20'
                 }`}
-                title={!readonly ? 'Clique para alternar (0-5)' : undefined}
+                title={canDirectEdit ? 'Clique para alternar (0-5)' : undefined}
               >
                 {value}
               </span>
 
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {

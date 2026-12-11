@@ -536,39 +536,128 @@ export const StorageApi = {
     gmPassword?: string;
   }): Promise<{ success: boolean; message: string }> {
     const cleanUser = params.username.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
+    const trimmedNew = (params.newPassword || '').trim();
+    if (!trimmedNew || trimmedNew.length < 3) {
+      throw new Error('A nova senha deve ter pelo menos 3 caracteres.');
+    }
 
     if (params.isGm || cleanUser === 'gm' || cleanUser === 'gamemaster' || cleanUser === 'mestre') {
-      let currentGmPass = 'saidaquiburro';
+      let currentGmPass: string | null = null;
+      let gmFromSupabase = false;
       try {
-        const { data: gm } = await supabase.from('gamemaster').select('password').eq('id', 'gm').single();
-        if (gm && gm.password) currentGmPass = gm.password;
-      } catch {}
-
-      if (params.currentPassword !== currentGmPass && params.currentPassword !== 'saidaquiburro') {
-        throw new Error('Senha atual do Game Master incorreta.');
-      }
-
-      try {
-        await supabase.from('gamemaster').update({ password: params.newPassword.trim(), updated_at: new Date().toISOString() }).eq('id', 'gm');
+        const { data: gm, error: gmReadError } = await supabase
+          .from('gamemaster')
+          .select('password')
+          .eq('id', 'gm')
+          .single();
+        if (!gmReadError && gm?.password) {
+          currentGmPass = gm.password;
+          gmFromSupabase = true;
+        }
       } catch {}
 
       const local = getLocalMasterData();
+      if (!currentGmPass) {
+        currentGmPass = local.gamemaster?.password || 'saidaquiburro';
+      }
+
+      if (!params.currentPassword || params.currentPassword !== currentGmPass) {
+        throw new Error('Senha atual do Game Master incorreta.');
+      }
+
+      const updatedAt = new Date().toISOString();
+      let remoteErrorMessage: string | null = null;
+      try {
+        const { data: gmUpdated, error: gmUpdateError } = await supabase
+          .from('gamemaster')
+          .update({ password: trimmedNew, updated_at: updatedAt })
+          .eq('id', 'gm')
+          .select('id');
+        if (gmUpdateError) {
+          remoteErrorMessage = gmUpdateError.message;
+        } else if (gmFromSupabase && (!Array.isArray(gmUpdated) || gmUpdated.length !== 1)) {
+          remoteErrorMessage = 'Atualização do Game Master não confirmada pelo servidor.';
+        }
+      } catch (err: any) {
+        if (gmFromSupabase) remoteErrorMessage = err?.message || 'Erro de rede ao atualizar senha.';
+      }
+
+      if (gmFromSupabase && remoteErrorMessage) {
+        throw new Error(remoteErrorMessage);
+      }
+
+      if (hasLocalExpressBackend()) {
+        try {
+          const res = await fetch('/api/auth/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: 'gamemaster',
+              currentPassword: params.currentPassword,
+              newPassword: trimmedNew,
+              isGm: true,
+            }),
+          });
+          if (!gmFromSupabase && !res.ok) {
+            const json = await res.json().catch(() => null);
+            throw new Error(json?.error || 'Erro ao atualizar senha do Game Master.');
+          }
+        } catch (err: any) {
+          if (!gmFromSupabase) throw err;
+        }
+      }
+
       if (!local.gamemaster) local.gamemaster = {};
-      local.gamemaster.password = params.newPassword.trim();
+      local.gamemaster.password = trimmedNew;
+      local.gamemaster.updatedAt = updatedAt;
       saveLocalMasterData(local);
 
       return { success: true, message: 'Senha do Game Master atualizada com sucesso.' };
     }
 
+    if (!cleanUser) {
+      throw new Error('Nome de usuário inválido.');
+    }
+
     let charRecord: any = null;
+    let charFromSupabase = false;
     try {
-      const { data } = await supabase.from('characters').select('*').eq('username', cleanUser).single();
-      if (data) charRecord = data;
+      const { data, error } = await supabase
+        .from('characters')
+        .select('username,name,password')
+        .eq('username', cleanUser)
+        .single();
+      if (!error && data) {
+        charRecord = data;
+        charFromSupabase = true;
+      }
     } catch {}
 
     const local = getLocalMasterData();
     if (!charRecord && local.characters && local.characters[cleanUser]) {
       charRecord = local.characters[cleanUser];
+    }
+
+    if (!charRecord && hasLocalExpressBackend()) {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: cleanUser,
+          currentPassword: params.currentPassword,
+          gmPassword: params.gmPassword,
+          newPassword: trimmedNew,
+          isGm: false,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(json?.error || `Ficha "${cleanUser}" não encontrada.`);
+      }
+      return {
+        success: true,
+        message: json?.message || `Senha da ficha "@${cleanUser}" atualizada com sucesso.`,
+      };
     }
 
     if (!charRecord) {
@@ -577,12 +666,23 @@ export const StorageApi = {
 
     let authorized = false;
     if (params.gmPassword) {
-      let gmPass = 'saidaquiburro';
+      let gmPass: string | null = null;
       try {
-        const { data: gm } = await supabase.from('gamemaster').select('password').eq('id', 'gm').single();
-        if (gm && gm.password) gmPass = gm.password;
+        const { data: gm, error: gmReadError } = await supabase
+          .from('gamemaster')
+          .select('password')
+          .eq('id', 'gm')
+          .single();
+        if (!gmReadError && gm?.password) {
+          gmPass = gm.password;
+        }
       } catch {}
-      if (params.gmPassword === gmPass || params.gmPassword === 'saidaquiburro') {
+
+      if (!gmPass) {
+        gmPass = local.gamemaster?.password || 'saidaquiburro';
+      }
+
+      if (params.gmPassword === gmPass) {
         authorized = true;
       }
     }
@@ -591,19 +691,74 @@ export const StorageApi = {
     }
 
     if (!authorized) {
-      throw new Error('Senha atual incorreta. Acesso negado.');
+      throw new Error(
+        params.gmPassword
+          ? 'Senha do Game Master incorreta. Acesso negado.'
+          : 'Senha atual incorreta. Acesso negado.'
+      );
     }
 
+    const updatedAt = new Date().toISOString();
+    let charUpdateErrorMessage: string | null = null;
     try {
-      await supabase.from('characters').update({ password: params.newPassword.trim(), updated_at: new Date().toISOString() }).eq('username', cleanUser);
-    } catch {}
-
-    if (local.characters && local.characters[cleanUser]) {
-      local.characters[cleanUser].password = params.newPassword.trim();
-      saveLocalMasterData(local);
+      const { data: charUpdated, error: charUpdateError } = await supabase
+        .from('characters')
+        .update({ password: trimmedNew, updated_at: updatedAt })
+        .eq('username', cleanUser)
+        .select('username');
+      if (charUpdateError) {
+        charUpdateErrorMessage = charUpdateError.message;
+      } else if (charFromSupabase && (!Array.isArray(charUpdated) || charUpdated.length !== 1)) {
+        charUpdateErrorMessage = `Atualização da senha da ficha "${cleanUser}" não confirmada pelo servidor.`;
+      }
+    } catch (err: any) {
+      if (charFromSupabase) {
+        charUpdateErrorMessage = err?.message || 'Erro de rede ao atualizar senha da ficha.';
+      }
     }
 
-    return { success: true, message: `Senha da ficha "${cleanUser}" atualizada com sucesso.` };
+    if (charFromSupabase && charUpdateErrorMessage) {
+      throw new Error(charUpdateErrorMessage);
+    }
+
+    if (hasLocalExpressBackend()) {
+      try {
+        const res = await fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: cleanUser,
+            currentPassword: params.currentPassword,
+            gmPassword: params.gmPassword,
+            newPassword: trimmedNew,
+            isGm: false,
+          }),
+        });
+        if (!charFromSupabase && !res.ok) {
+          const json = await res.json().catch(() => null);
+          throw new Error(json?.error || 'Erro ao atualizar senha da ficha no servidor local.');
+        }
+      } catch (err: any) {
+        if (!charFromSupabase) throw err;
+      }
+    }
+
+    if (!local.characters) local.characters = {};
+    if (!local.characters[cleanUser]) {
+      local.characters[cleanUser] = {
+        username: cleanUser,
+        name: charRecord.name || cleanUser,
+      };
+    }
+    local.characters[cleanUser].password = trimmedNew;
+    local.characters[cleanUser].updatedAt = updatedAt;
+    saveLocalMasterData(local);
+
+    const displayName = charRecord.name || cleanUser;
+    return {
+      success: true,
+      message: `Senha da ficha "${displayName}" (@${cleanUser}) atualizada com sucesso.`,
+    };
   },
 
   // -------------------------------------------------------------------

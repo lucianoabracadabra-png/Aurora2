@@ -1,6 +1,6 @@
 import React from 'react';
 import { GmModifier } from '../types';
-import { Wand2, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { Wand2, ArrowUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 
 export interface AttributeInputProps {
   label: string;
@@ -13,6 +13,11 @@ export interface AttributeInputProps {
   onConfigureGmModifier?: () => void;
   onViewModifierDetails?: () => void;
   isGmView?: boolean;
+  levelUpMode?: boolean;
+  canLevelUp?: boolean;
+  levelUpCost?: number;
+  onLevelUp?: () => void;
+  allowDirectStatEdit?: boolean;
 }
 
 export const AttributeInput: React.FC<AttributeInputProps> = ({
@@ -26,6 +31,11 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
   onConfigureGmModifier,
   onViewModifierDetails,
   isGmView = false,
+  levelUpMode = false,
+  canLevelUp = false,
+  levelUpCost,
+  onLevelUp,
+  allowDirectStatEdit = false,
 }) => {
   const themeColors = {
     rose: 'border-rose-500/20 text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.3)]',
@@ -37,18 +47,24 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
   const bonus = gmModifier?.bonus ?? 0;
   const condition = gmModifier?.condition ?? 'normal';
   const hasModifier = bonus !== 0 || condition !== 'normal';
+  const isLevelUpReady = Boolean(levelUpMode && canLevelUp);
+  const canDirectEdit = Boolean(!readonly && allowDirectStatEdit);
 
-  // Classes de borda e efeito para Vantagem e Desvantagem (borda reduzida)
+  // Classes de borda e efeito para Level Up ou Vantagem/Desvantagem
   let conditionBorderClass = '';
-  if (condition === 'vantagem') {
+  if (isLevelUpReady) {
+    conditionBorderClass = 'border-amber-400/65 bg-amber-950/20 animate-levelup-glow';
+  } else if (condition === 'vantagem') {
     conditionBorderClass = 'ring-1 ring-emerald-400/80 border-emerald-400/60 shadow-[0_0_10px_rgba(52,211,153,0.25)] bg-emerald-950/20';
   } else if (condition === 'desvantagem') {
     conditionBorderClass = 'ring-1 ring-rose-400/80 border-rose-400/60 shadow-[0_0_10px_rgba(244,63,94,0.25)] bg-rose-950/20';
   }
 
-  const tooltipText = hasModifier
+  const tooltipText = isLevelUpReady
+    ? `Clique para evoluir ${label} (+1 nível por ${levelUpCost ?? 0} EXP)`
+    : hasModifier
     ? `${label} (Base: ${value}${bonus !== 0 ? `, Bônus GM: ${bonus > 0 ? `+${bonus}` : bonus} = Total ${value + bonus}` : ''}${condition !== 'normal' ? `, ${condition.toUpperCase()}` : ''})`
-    : readonly ? (onRoll ? `Clique para rolar teste de ${label} (${value})` : label) : label;
+    : !canDirectEdit ? (onRoll && !levelUpMode ? `Clique para rolar teste de ${label} (${value})` : label) : label;
 
   const handleModifierClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -62,17 +78,39 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
   return (
     <div
       onClick={() => {
-        if (readonly && onRoll) onRoll();
+        if (isLevelUpReady && onLevelUp) {
+          onLevelUp();
+        } else if (!canDirectEdit && !levelUpMode && onRoll) {
+          onRoll();
+        }
       }}
       title={tooltipText}
       className={`relative group/attr flex flex-col flex-1 items-center justify-center p-2 sm:p-2.5 rounded-xl border bg-white/[0.015] transition-all select-none ${
         conditionBorderClass || themeColors[theme].split(' ')[0]
       } ${
-        readonly && onRoll
+        isLevelUpReady
+          ? 'cursor-pointer hover:bg-amber-950/35 hover:border-amber-300 active:scale-[0.98]'
+          : !canDirectEdit && onRoll
           ? 'cursor-pointer hover:bg-white/[0.05] hover:border-white/20 active:scale-[0.98]'
           : ''
       }`}
     >
+      {/* Display de Level Up na parte superior da caixa */}
+      {isLevelUpReady && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onLevelUp?.();
+          }}
+          className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center w-5 h-5 rounded-md bg-[#0b0816] border border-amber-400 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.65)] hover:scale-110 transition-transform shrink-0 cursor-pointer"
+          title={`Evoluir ${label} (${levelUpCost ?? 0} EXP)`}
+          aria-label={`Evoluir ${label}`}
+        >
+          <ArrowUp size={12} className="stroke-[2.75] text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]" />
+        </button>
+      )}
+
       {/* Botão de Configuração do GM: EXCLUSIVO E RESTRITO AO GM (isGmView === true) */}
       {isGmView && onConfigureGmModifier && (
         <button
@@ -102,7 +140,7 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
 
       {/* Número do Atributo: PERFEITAMENTE CENTRALIZADO */}
       <div className="flex items-center justify-center gap-1 sm:gap-1.5 my-auto w-full">
-        {!readonly && (
+        {canDirectEdit && (
           <button
             type="button"
             onClick={(e) => {
@@ -117,8 +155,24 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
         )}
 
         {/* Valor Base Centralizado */}
-        {readonly ? (
-          onRoll?<button type="button" aria-label={`Rolar ${label}`} onClick={e=>{e.stopPropagation();onRoll()}} className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${themeColors[theme].split(' ').slice(1).join(' ')}`}>{value}</button>:<span className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center ${themeColors[theme].split(' ').slice(1).join(' ')}`}>{value}</span>
+        {!canDirectEdit ? (
+          isLevelUpReady && onLevelUp ? (
+            <button
+              type="button"
+              aria-label={`Evoluir ${label}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onLevelUp();
+              }}
+              className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center cursor-pointer hover:scale-105 transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${themeColors[theme].split(' ').slice(1).join(' ')}`}
+            >
+              {value}
+            </button>
+          ) : !levelUpMode && onRoll ? (
+            <button type="button" aria-label={`Rolar ${label}`} onClick={e=>{e.stopPropagation();onRoll()}} className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${themeColors[theme].split(' ').slice(1).join(' ')}`}>{value}</button>
+          ) : (
+            <span className={`text-2xl sm:text-3xl font-light font-mono tabular-nums leading-none text-center ${themeColors[theme].split(' ').slice(1).join(' ')}`}>{value}</span>
+          )
         ) : (
           <span
             onClick={(e) => {
@@ -132,7 +186,7 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
           </span>
         )}
 
-        {!readonly && (
+        {canDirectEdit && (
           <button
             type="button"
             onClick={(e) => {

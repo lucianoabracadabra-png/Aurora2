@@ -8,6 +8,7 @@ export function normalizeCharacterData(parsed: any): CharacterData {
   if (!parsed.identity) {
     parsed.identity = {
       name: 'Novo Personagem',
+      playerName: '',
       avatarUrl: '',
       archetype: '',
       height: '',
@@ -18,10 +19,13 @@ export function normalizeCharacterData(parsed: any): CharacterData {
       age: '',
       ideals: '',
       origin: '',
+      originZoneId: '',
       languages: [],
     };
   } else {
+    if (parsed.identity.playerName === undefined) parsed.identity.playerName = '';
     if (parsed.identity.archetype === undefined) parsed.identity.archetype = '';
+    if (parsed.identity.originZoneId === undefined) parsed.identity.originZoneId = '';
     if (parsed.identity.background === undefined) parsed.identity.background = '';
     if (!Array.isArray(parsed.identity.languages)) parsed.identity.languages = [];
   }

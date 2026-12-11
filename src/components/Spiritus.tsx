@@ -1,7 +1,8 @@
 import React from 'react';
 import { SpiritusData, GmModifier } from '../types';
 import { Card } from './ui/Card';
-import { Sparkles, Shield, Zap, Wand2, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { Sparkles, Wand2, ArrowUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import type { LevelUpCandidate } from '../utils/expCalculations';
 
 type Props = {
   data: SpiritusData;
@@ -16,6 +17,11 @@ type Props = {
   onConfigureGmModifier?: (name: string) => void;
   onViewModifierDetails?: (name: string, mod: GmModifier) => void;
   isGmView?: boolean;
+  levelUpMode?: boolean;
+  fluxoCandidate?: LevelUpCandidate;
+  patronoCandidate?: LevelUpCandidate;
+  onLevelUp?: (candidate: LevelUpCandidate) => void;
+  allowDirectStatEdit?: boolean;
 };
 
 export const Spiritus: React.FC<Props> = ({
@@ -31,12 +37,26 @@ export const Spiritus: React.FC<Props> = ({
   onConfigureGmModifier,
   onViewModifierDetails,
   isGmView = false,
+  levelUpMode = false,
+  fluxoCandidate,
+  patronoCandidate,
+  onLevelUp,
+  allowDirectStatEdit = false,
 }) => {
   const fluxoVal = Math.max(0, data?.fluxo ?? 2);
   const patronoVal = Math.max(0, data?.patrono ?? 3);
   const rachaduraBoxes = data?.rachadura ?? Array(10).fill(false);
 
-  const renderModifierControls = (name: 'Fluxo' | 'Patrono', modifier?: GmModifier) => {
+  const isFluxoLevelUpReady = Boolean(levelUpMode && fluxoCandidate?.canAfford);
+  const isPatronoLevelUpReady = Boolean(levelUpMode && patronoCandidate?.canAfford);
+  const canDirectEdit = Boolean(!readonly && allowDirectStatEdit);
+
+  const renderModifierControls = (
+    name: 'Fluxo' | 'Patrono',
+    modifier?: GmModifier,
+    levelCandidate?: LevelUpCandidate,
+    isLevelUpReady?: boolean
+  ) => {
     const bonus = modifier?.bonus ?? 0;
     const condition = modifier?.condition ?? 'normal';
     const hasMod = bonus !== 0 || condition !== 'normal';
@@ -52,6 +72,22 @@ export const Spiritus: React.FC<Props> = ({
 
     return (
       <>
+        {/* Display de Level Up na parte superior da caixa */}
+        {isLevelUpReady && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (levelCandidate && onLevelUp) onLevelUp(levelCandidate);
+            }}
+            className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-center w-5 h-5 rounded-md bg-[#0b0816] border border-amber-400 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.65)] hover:scale-110 transition-transform shrink-0 cursor-pointer"
+            title={`Evoluir ${name} (${levelCandidate?.cost ?? 0} EXP)`}
+            aria-label={`Evoluir ${name}`}
+          >
+            <ArrowUp size={12} className="stroke-[2.75] text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]" />
+          </button>
+        )}
+
         {/* Botão de Varinha exclusivo para GM */}
         {isGmView && onConfigureGmModifier && (
           <button
@@ -113,13 +149,17 @@ export const Spiritus: React.FC<Props> = ({
     );
   };
 
-  const fluxoBorderGlow = gmModifierFluxo?.condition === 'vantagem'
+  const fluxoBorderGlow = isFluxoLevelUpReady
+    ? 'border-amber-400/65 bg-amber-950/20 animate-levelup-glow'
+    : gmModifierFluxo?.condition === 'vantagem'
     ? 'ring-1 ring-emerald-400/80 border-emerald-400/60 bg-emerald-950/20 shadow-[0_0_10px_rgba(52,211,153,0.25)]'
     : gmModifierFluxo?.condition === 'desvantagem'
       ? 'ring-1 ring-rose-400/80 border-rose-400/60 bg-rose-950/20 shadow-[0_0_10px_rgba(244,63,94,0.25)]'
       : 'border-amber-500/30 hover:border-amber-400/50';
 
-  const patronoBorderGlow = gmModifierPatrono?.condition === 'vantagem'
+  const patronoBorderGlow = isPatronoLevelUpReady
+    ? 'border-amber-400/65 bg-amber-950/20 animate-levelup-glow'
+    : gmModifierPatrono?.condition === 'vantagem'
     ? 'ring-1 ring-emerald-400/80 border-emerald-400/60 bg-emerald-950/20 shadow-[0_0_10px_rgba(52,211,153,0.25)]'
     : gmModifierPatrono?.condition === 'desvantagem'
       ? 'ring-1 ring-rose-400/80 border-rose-400/60 bg-rose-950/20 shadow-[0_0_10px_rgba(244,63,94,0.25)]'
@@ -133,14 +173,30 @@ export const Spiritus: React.FC<Props> = ({
           {/* Fluxo */}
           <div
             onClick={() => {
-              if (readonly && onRollFluxo) onRollFluxo();
+              if (isFluxoLevelUpReady && fluxoCandidate && onLevelUp) {
+                onLevelUp(fluxoCandidate);
+                return;
+              }
+              if (!canDirectEdit && onRollFluxo) onRollFluxo();
             }}
-            title={readonly ? (onRollFluxo ? "Clique para rolar teste de Fluxo" : "Fluxo") : "Fluxo"}
+            title={
+              isFluxoLevelUpReady
+                ? `Clique para evoluir Fluxo (+1 nível por ${fluxoCandidate?.cost ?? 0} EXP)`
+                : !canDirectEdit
+                ? onRollFluxo
+                  ? 'Clique para rolar teste de Fluxo'
+                  : 'Fluxo'
+                : 'Fluxo'
+            }
             className={`relative group flex flex-col items-center justify-center p-4 rounded-2xl border bg-black/40 transition-all select-none shadow-inner ${fluxoBorderGlow} ${
-              readonly && onRollFluxo ? 'cursor-pointer hover:bg-white/[0.04] active:scale-[0.98]' : ''
+              isFluxoLevelUpReady
+                ? 'cursor-pointer hover:bg-amber-950/35 hover:border-amber-300 active:scale-[0.98]'
+                : !canDirectEdit && onRollFluxo
+                ? 'cursor-pointer hover:bg-white/[0.04] active:scale-[0.98]'
+                : ''
             }`}
           >
-            {renderModifierControls('Fluxo', gmModifierFluxo)}
+            {renderModifierControls('Fluxo', gmModifierFluxo, fluxoCandidate, isFluxoLevelUpReady)}
 
             <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-amber-500/10 blur-xl pointer-events-none" />
             <div className="flex items-center gap-1.5 mb-2 text-amber-400">
@@ -150,7 +206,7 @@ export const Spiritus: React.FC<Props> = ({
             </div>
 
             <div className="flex items-center justify-center gap-2">
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -168,7 +224,7 @@ export const Spiritus: React.FC<Props> = ({
                 {fluxoVal}
               </span>
 
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -187,14 +243,30 @@ export const Spiritus: React.FC<Props> = ({
           {/* Patrono */}
           <div
             onClick={() => {
-              if (readonly && onRollPatrono) onRollPatrono();
+              if (isPatronoLevelUpReady && patronoCandidate && onLevelUp) {
+                onLevelUp(patronoCandidate);
+                return;
+              }
+              if (!canDirectEdit && onRollPatrono) onRollPatrono();
             }}
-            title={readonly ? (onRollPatrono ? "Clique para rolar teste de Patrono" : "Patrono") : "Patrono"}
+            title={
+              isPatronoLevelUpReady
+                ? `Clique para evoluir Patrono (+1 nível por ${patronoCandidate?.cost ?? 0} EXP)`
+                : !canDirectEdit
+                ? onRollPatrono
+                  ? 'Clique para rolar teste de Patrono'
+                  : 'Patrono'
+                : 'Patrono'
+            }
             className={`relative group flex flex-col items-center justify-center p-4 rounded-2xl border bg-black/40 transition-all select-none shadow-inner ${patronoBorderGlow} ${
-              readonly && onRollPatrono ? 'cursor-pointer hover:bg-white/[0.04] active:scale-[0.98]' : ''
+              isPatronoLevelUpReady
+                ? 'cursor-pointer hover:bg-amber-950/35 hover:border-amber-300 active:scale-[0.98]'
+                : !canDirectEdit && onRollPatrono
+                ? 'cursor-pointer hover:bg-white/[0.04] active:scale-[0.98]'
+                : ''
             }`}
           >
-            {renderModifierControls('Patrono', gmModifierPatrono)}
+            {renderModifierControls('Patrono', gmModifierPatrono, patronoCandidate, isPatronoLevelUpReady)}
 
             <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-amber-500/10 blur-xl pointer-events-none" />
             <div className="flex items-center gap-1.5 mb-2 text-amber-400">
@@ -204,7 +276,7 @@ export const Spiritus: React.FC<Props> = ({
             </div>
 
             <div className="flex items-center justify-center gap-2">
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -222,7 +294,7 @@ export const Spiritus: React.FC<Props> = ({
                 {patronoVal}
               </span>
 
-              {!readonly && (
+              {canDirectEdit && (
                 <button
                   type="button"
                   onClick={(e) => {

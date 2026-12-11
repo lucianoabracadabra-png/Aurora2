@@ -14,14 +14,13 @@ import {
   Folder,
   FolderOpen,
   Search,
-  Plus,
-  Minus,
   Maximize2,
   Minimize2,
-  Info
+  ArrowUp
 } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
+import { ExpSummaryBar } from './ExpSummaryBar';
 import { CharacterData, FocusLevel, FocusDistributionType, FocusConfig } from '../types';
 import { 
   FOCUS_LABELS, 
@@ -37,8 +36,12 @@ interface FocusExpModalProps {
   onClose: () => void;
   characterData: CharacterData;
   onUpdateFocusConfig: (newConfig: FocusConfig) => void;
-  onUpdateExpBudget: (newBudget: { initial: number; campaign: number }) => void;
+  onUpdateExpBudget?: (newBudget: { initial: number; campaign: number }) => void;
+  onOpenAddExp?: () => void;
   readonly?: boolean;
+  expReadonly?: boolean;
+  isLevelUp?: boolean;
+  onToggleLevelUp?: () => void;
 }
 
 export const FocusExpModal: React.FC<FocusExpModalProps> = ({
@@ -46,9 +49,14 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
   onClose,
   characterData,
   onUpdateFocusConfig,
-  onUpdateExpBudget,
+  onUpdateExpBudget: _onUpdateExpBudget,
+  onOpenAddExp,
   readonly = false,
+  expReadonly,
+  isLevelUp = false,
+  onToggleLevelUp,
 }) => {
+  const canAddExp = !(expReadonly ?? readonly) && Boolean(onOpenAddExp);
   // Tab 1: Tree-View de EXP | Tab 2: Matriz de Custos & Focos
   const [activeTab, setActiveTab] = useState<'treeView' | 'costMatrix'>('treeView');
   
@@ -236,9 +244,25 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
               {remainingExp} EXP
             </strong>
           </div>
-          <Button theme="violet" size="sm" onClick={onClose}>
-            Concluir
-          </Button>
+          <div className="flex items-center gap-2">
+            {onToggleLevelUp && !(expReadonly ?? readonly) && (
+              <Button
+                variant="secondary"
+                theme="amber"
+                size="sm"
+                icon={<ArrowUp size={14} />}
+                onClick={() => {
+                  onClose();
+                  onToggleLevelUp();
+                }}
+              >
+                {isLevelUp ? 'Encerrar Edição' : 'Editar / Level Up'}
+              </Button>
+            )}
+            <Button theme="violet" size="sm" onClick={onClose}>
+              Concluir
+            </Button>
+          </div>
         </div>
       }
     >
@@ -278,87 +302,14 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
         {activeTab === 'treeView' && (
           <div className="flex flex-col flex-1 min-h-0 gap-3.5 animate-in fade-in duration-200">
             {/* Banner de Orçamento dos Bancos */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-black/40 border border-white/10 rounded-2xl p-3">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
-                  Banco Inicial (Criação)
-                </span>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono tabular-nums text-sm font-bold text-white">
-                    {expBudget.initial} EXP
-                  </span>
-                  {!readonly && (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => onUpdateExpBudget({ ...expBudget, initial: Math.max(0, expBudget.initial - 50) })}
-                        className="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white/80 hover:text-white flex items-center justify-center cursor-pointer text-xs font-bold transition-all"
-                        title="Diminuir 50 EXP"
-                      >
-                        -
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onUpdateExpBudget({ ...expBudget, initial: expBudget.initial + 50 })}
-                        className="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white/80 hover:text-white flex items-center justify-center cursor-pointer text-xs font-bold transition-all"
-                        title="Aumentar 50 EXP"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
-                  Banco de Campanha (Mestre)
-                </span>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono tabular-nums text-sm font-bold text-amber-300">
-                    +{expBudget.campaign} EXP
-                  </span>
-                  {!readonly && (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => onUpdateExpBudget({ ...expBudget, campaign: Math.max(0, expBudget.campaign - 10) })}
-                        className="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white/80 hover:text-white flex items-center justify-center cursor-pointer text-xs font-bold transition-all"
-                        title="Diminuir 10 EXP"
-                      >
-                        -
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onUpdateExpBudget({ ...expBudget, campaign: expBudget.campaign + 10 })}
-                        className="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white/80 hover:text-white flex items-center justify-center cursor-pointer text-xs font-bold transition-all"
-                        title="Aumentar 10 EXP"
-                      >
-                        +
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
-                  Total Gasto na Ficha
-                </span>
-                <span className="font-mono tabular-nums text-sm font-bold text-cyan-300">
-                  {treeBreakdown.totalSpent} EXP
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
-                  Saldo Restante
-                </span>
-                <span className={`font-mono tabular-nums text-sm font-extrabold ${remainingExp < 0 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'}`}>
-                  {remainingExp >= 0 ? `+${remainingExp}` : remainingExp} EXP
-                </span>
-              </div>
-            </div>
+            <ExpSummaryBar
+              initialExp={expBudget.initial}
+              campaignExp={expBudget.campaign}
+              totalSpent={treeBreakdown.totalSpent}
+              remainingExp={remainingExp}
+              canAddExp={canAddExp}
+              onOpenAddExp={() => onOpenAddExp?.()}
+            />
 
             {/* Barra de Ações & Filtro da Árvore */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">

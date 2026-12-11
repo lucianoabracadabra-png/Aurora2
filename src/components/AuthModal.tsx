@@ -1,7 +1,7 @@
 import {createPortal} from 'react-dom';
 import {useModalLayer} from '../utils/modalStack';
 import {useDialogFocus} from '../utils/useDialogFocus';
-import React, { useRef, useState } from 'react';
+import React, { lazy, Suspense, useRef, useState } from 'react';
 import { 
   User, 
   Crown, 
@@ -15,34 +15,30 @@ import {
   Loader2, 
   AlertCircle,
   ShieldCheck,
-  LogOut,
-  Flame,
-  Target,
-  Compass
+  LogOut
 } from 'lucide-react';
 import { StorageApi, CharacterSummary, AuthSession } from '../services/storageApi';
-import { createEmptyCharacterData } from '../initialState';
-import { FocusDistributionType, FocusConfig } from '../types';
+import type { RegisteredSheetResult } from './creation/NewSheetRegistrationModal';
+const NewSheetRegistrationModal = lazy(() =>
+  import('./creation/NewSheetRegistrationModal').then((m) => ({
+    default: m.NewSheetRegistrationModal,
+  }))
+);
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose?: () => void;
   availableCharacters: CharacterSummary[];
-  onLoginSuccess: (session: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string }, characterData?: any) => void;
+  onLoginSuccess: (
+    session: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string },
+    characterData?: any,
+    options?: { startCreationWizard?: boolean; revision?: string }
+  ) => void;
   defaultTab?: 'player' | 'gm' | 'register';
   isInitialScreen?: boolean;
   currentSession?: AuthSession | null;
   onLogout?: () => void;
 }
-
-const COLOR_PRESETS = [
-  { label: 'Violeta', value: '#a855f7' },
-  { label: 'Ciano', value: '#06b6d4' },
-  { label: 'Esmeralda', value: '#10b981' },
-  { label: 'Âmbar', value: '#f59e0b' },
-  { label: 'Rosa', value: '#f43f5e' },
-  { label: 'Índigo', value: '#6366f1' },
-];
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
@@ -54,7 +50,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   currentSession,
   onLogout,
 }) => {
-  const [tab, setTab] = useState<'player' | 'gm' | 'register'>(defaultTab);
+  const [tab, setTab] = useState<'player' | 'gm'>(defaultTab === 'gm' ? 'gm' : 'player');
+  const [isNewSheetModalOpen, setIsNewSheetModalOpen] = useState(defaultTab === 'register');
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [internalList, setInternalList] = useState<CharacterSummary[]>(availableCharacters);
   const dialogRef=useRef<HTMLDivElement>(null);
@@ -83,15 +80,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   // GM login state
   const [gmPassword, setGmPassword] = useState('');
 
-  // Register state
-  const [regUsername, setRegUsername] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regName, setRegName] = useState('');
-  const [regArchetype, setRegArchetype] = useState('');
-  const [regFocusDist, setRegFocusDist] = useState<FocusDistributionType>('padrao');
-  const [regFocusGroup, setRegFocusGroup] = useState<'physical' | 'mental' | 'social'>('physical');
-  const [regColor, setRegColor] = useState('#a855f7');
-
   // Change password state
   const [changeUser, setChangeUser] = useState(
     currentSession?.username && currentSession.username !== 'gamemaster' ? currentSession.username : ''
@@ -104,7 +92,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  React.useEffect(()=>{if(isOpen){setTab(defaultTab);setError(null)}else{setPlayerPassword('');setGmPassword('');setRegPassword('');setChangeOldPass('');setChangeNewPass('');setChangeConfirmPass('')}},[isOpen,defaultTab]);
+  React.useEffect(()=>{if(isOpen){setTab(defaultTab==='gm'?'gm':'player');setIsNewSheetModalOpen(defaultTab==='register');setError(null);setChangeSuccessMessage(null);setIsChangingPassword(false);if(currentSession){setChangeUser(currentSession.username);setChangeIsGm(currentSession.role==='gamemaster')}}else{setPlayerPassword('');setGmPassword('');setIsNewSheetModalOpen(false);setChangeOldPass('');setChangeNewPass('');setChangeConfirmPass('');setIsChangingPassword(false);setChangeSuccessMessage(null)}},[isOpen,defaultTab,currentSession?.username,currentSession?.role]);
 
   if (!isOpen) return null;
 
@@ -167,69 +155,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  // Handle Register
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanUser = regUsername.toLowerCase().trim().replace(/[^a-z0-9_-]/g, '');
-    if (!cleanUser || cleanUser.length < 2) {
-      setError('O login deve ter pelo menos 2 caracteres alfanuméricos.');
-      return;
-    }
-    if (!regPassword || regPassword.length < 3) {
-      setError('A senha deve ter pelo menos 3 dígitos.');
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError(null);
-      const cleanName = regName.trim() || cleanUser;
-      const emptyData = createEmptyCharacterData(cleanName, regColor);
-      emptyData.identity.archetype = regArchetype.trim();
-
-      // Configuração inicial dos Focos conforme as 3 opções
-      if (regFocusDist === 'padrao') {
-        if (regFocusGroup === 'physical') {
-          emptyData.focusConfig = { distribution: 'padrao', physical: 'F1', mental: 'F2', social: 'SF' };
-        } else if (regFocusGroup === 'mental') {
-          emptyData.focusConfig = { distribution: 'padrao', physical: 'F2', mental: 'F1', social: 'SF' };
-        } else {
-          emptyData.focusConfig = { distribution: 'padrao', physical: 'F2', mental: 'SF', social: 'F1' };
-        }
-      } else if (regFocusDist === 'especializada') {
-        if (regFocusGroup === 'physical') {
-          emptyData.focusConfig = { distribution: 'especializada', physical: 'FE', mental: 'SF', social: 'SF' };
-        } else if (regFocusGroup === 'mental') {
-          emptyData.focusConfig = { distribution: 'especializada', physical: 'SF', mental: 'FE', social: 'SF' };
-        } else {
-          emptyData.focusConfig = { distribution: 'especializada', physical: 'SF', mental: 'SF', social: 'FE' };
-        }
-      } else {
-        emptyData.focusConfig = { distribution: 'generalista', physical: 'F2', mental: 'F2', social: 'F2' };
-      }
-
-      const res = await StorageApi.register({
-        username: cleanUser,
-        password: regPassword,
-        name: cleanName,
-        color: regColor,
-        characterData: emptyData,
-      });
-      onLoginSuccess(
-        {
-          role: 'player',
-          username: res.user.username,
-          name: res.user.name,
-          color: res.color,
-        },
-        res.character || emptyData
-      );
-      if (onClose) onClose();
-    } catch (err: any) {
-      setError(err.message || 'Erro ao criar nova ficha.');
-    } finally {
-      setLoading(false);
-    }
+  const handleNewSheetComplete = (result: RegisteredSheetResult) => {
+    setIsNewSheetModalOpen(false);
+    onLoginSuccess(result.session, result.characterData, {
+      startCreationWizard: true,
+      revision: result.revision,
+    });
+    if (onClose) onClose();
   };
 
   // Preencher rápido com o login e senha padrão
@@ -245,33 +177,48 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setError(null);
     setChangeSuccessMessage(null);
 
-    if (!changeIsGm && !changeUser.trim()) {
+    const isTargetGm = changeIsGm || changeUser.trim() === 'gamemaster';
+
+    if (!isTargetGm && !changeUser.trim()) {
       setError('Por favor, informe ou selecione o usuário da ficha.');
       return;
     }
     if (!changeOldPass) {
-      setError('Por favor, informe a senha atual.');
+      setError(
+        currentSession?.role === 'gamemaster'
+          ? 'Por favor, informe a senha do Game Master.'
+          : 'Por favor, informe a senha atual.'
+      );
       return;
     }
-    if (!changeNewPass || changeNewPass.length < 3) {
-      setError('A nova senha deve ter pelo menos 3 dígitos.');
+    const trimmedNew = changeNewPass.trim();
+    if (!trimmedNew || trimmedNew.length < 3) {
+      setError('A nova senha deve ter pelo menos 3 caracteres.');
       return;
     }
-    if (changeNewPass !== changeConfirmPass) {
+    if (trimmedNew !== changeConfirmPass.trim()) {
       setError('A confirmação da nova senha não confere.');
       return;
     }
 
     try {
       setLoading(true);
-      const res = await StorageApi.changePassword({
-        username: changeIsGm ? 'gamemaster' : changeUser.trim(),
-        currentPassword: changeOldPass,
-        newPassword: changeNewPass,
-        isGm: changeIsGm,
-      });
+      const res =
+        currentSession?.role === 'gamemaster' && !isTargetGm
+          ? await StorageApi.changePassword({
+              username: changeUser.trim(),
+              gmPassword: changeOldPass,
+              newPassword: trimmedNew,
+              isGm: false,
+            })
+          : await StorageApi.changePassword({
+              username: isTargetGm ? 'gamemaster' : changeUser.trim(),
+              currentPassword: changeOldPass,
+              newPassword: trimmedNew,
+              isGm: isTargetGm,
+            });
       setChangeSuccessMessage(res.message || 'Senha alterada com sucesso!');
-      setChangeOldPass(changeNewPass);
+      setChangeOldPass('');
       setChangeNewPass('');
       setChangeConfirmPass('');
     } catch (err: any) {
@@ -359,7 +306,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Key size={14} className="text-cyan-400" />
-                  <span>Alterar Senha de {currentSession.name || currentSession.username}</span>
+                  <span>
+                    {changeIsGm || changeUser === 'gamemaster'
+                      ? `Alterar Senha de ${currentSession.name || currentSession.username}`
+                      : `Alterar Senha da Ficha @${changeUser}`}
+                  </span>
                 </span>
                 <button
                   type="button"
@@ -385,14 +336,54 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               <form onSubmit={handleChangePassword} className="flex flex-col gap-3">
+                {currentSession.role === 'gamemaster' && (
+                  <div>
+                    <label className="text-xs font-semibold text-white/80 block mb-1">
+                      Alvo da Alteração
+                    </label>
+                    <select
+                      value={changeIsGm ? 'gamemaster' : changeUser}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setError(null);
+                        setChangeSuccessMessage(null);
+                        if (val === 'gamemaster') {
+                          setChangeIsGm(true);
+                          setChangeUser('gamemaster');
+                        } else {
+                          setChangeIsGm(false);
+                          setChangeUser(val);
+                        }
+                      }}
+                      className="w-full px-3 py-2 bg-black/70 border border-white/15 focus:border-amber-400 rounded-xl text-white text-xs outline-none cursor-pointer"
+                    >
+                      <option value="gamemaster">Minha Conta (Game Master)</option>
+                      {internalList.map((char) => (
+                        <option key={char.username} value={char.username}>
+                          Ficha @{char.username}
+                          {char.name && char.name !== char.username ? ` — ${char.name}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label className="text-xs font-semibold text-white/80 block mb-1">
-                    {currentSession.role === 'gamemaster' ? 'Senha Atual do Mestre' : 'Senha Atual da Ficha'}
+                    {currentSession.role === 'gamemaster'
+                      ? changeIsGm || changeUser === 'gamemaster'
+                        ? 'Senha Atual do Mestre'
+                        : 'Senha do Game Master (Autorização)'
+                      : 'Senha Atual da Ficha'}
                   </label>
                   <input
                     type="password"
                     required
-                    placeholder="Sua senha atual"
+                    placeholder={
+                      currentSession.role === 'gamemaster'
+                        ? 'Senha do Game Master'
+                        : 'Sua senha atual'
+                    }
                     value={changeOldPass}
                     onChange={(e) => setChangeOldPass(e.target.value)}
                     className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-violet-400 rounded-xl text-white text-xs outline-none"
@@ -561,7 +552,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             />
           </div>
 
-          <div className="pt-1">
+          <div className="pt-1 flex flex-col gap-2">
             <button
               type="submit"
               disabled={loading}
@@ -570,6 +561,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             >
               {loading ? <Loader2 size={16} className="animate-spin" /> : <Lock size={15} />}
               <span>Entrar & Carregar Ficha</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setIsNewSheetModalOpen(true);
+              }}
+              className="w-full py-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 hover:border-cyan-400/60 text-cyan-200 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_20px_rgba(6,182,212,0.12)]"
+            >
+              <UserPlus size={15} className="text-cyan-300" />
+              <span>Nova ficha</span>
             </button>
           </div>
         </form>
@@ -618,242 +621,49 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </form>
       )}
 
-      {/* 3. REGISTER / NEW CHARACTER TAB (Sem campo de arquétipo) */}
-      {tab === 'register' && (
-        <form onSubmit={handleRegister} className="flex flex-col gap-3">
-          <div className="text-[11px] text-white/60 bg-white/[0.02] border border-white/5 rounded-xl p-2.5">
-            Cria uma nova ficha de personagem com persistência independente no sistema.
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-semibold text-white/80 block mb-1">
-                Login / Identificador
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Vazio"
-                value={regUsername}
-                onChange={(e) => setRegUsername(e.target.value)}
-                className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-cyan-400 rounded-xl text-white text-xs outline-none transition-colors font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-white/80 block mb-1">
-                Senha da Ficha
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="Digite a senha"
-                value={regPassword}
-                onChange={(e) => setRegPassword(e.target.value)}
-                className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-cyan-400 rounded-xl text-white text-xs outline-none transition-colors"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-semibold text-white/80 block mb-1">
-                Nome do Personagem
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Ex: Elias Iyanu"
-                value={regName}
-                onChange={(e) => setRegName(e.target.value)}
-                className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-cyan-400 rounded-xl text-white text-xs outline-none transition-colors"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-white/80 block mb-1">
-                Arquétipo <span className="text-white/40 text-[10px] font-normal">(Opcional)</span>
-              </label>
-              <input
-                type="text"
-                placeholder="Ex: Guardião, Caçador, Feiticeiro"
-                value={regArchetype}
-                onChange={(e) => setRegArchetype(e.target.value)}
-                className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-cyan-400 rounded-xl text-white text-xs outline-none transition-colors"
-              />
-            </div>
-          </div>
-
-          {/* Seleção dos 3 Tipos de Focos na Criação */}
-          <div className="flex flex-col gap-1.5 p-3 rounded-2xl bg-white/[0.02] border border-white/10">
-            <label className="text-xs font-bold text-white/90 uppercase tracking-wider block">
-              Distribuição de Focos dos Grupos
-            </label>
-            <span className="text-[10px] text-white/50 mb-1 leading-relaxed">
-              Define o custo em EXP para evoluir atributos e perícias (Físico, Mental, Social).
-            </span>
-
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                {
-                  id: 'padrao' as FocusDistributionType,
-                  title: 'O Natural (Aptidão Padrão)',
-                  pattern: '[ F1 + F2 + SF ]',
-                  desc: '1 Primário (baixo custo), 1 Secundário (médio) e 1 Sem Foco (alto).'
-                },
-                {
-                  id: 'especializada' as FocusDistributionType,
-                  title: 'O Especialista (Gênio Focado)',
-                  pattern: '[ FE + SF + SF ]',
-                  desc: '1 Foco Exclusivo (menor custo) e 2 Sem Foco (alto custo).'
-                },
-                {
-                  id: 'generalista' as FocusDistributionType,
-                  title: 'O Generalista ("Sem Foco" Específico)',
-                  pattern: '[ F2 + F2 + F2 ]',
-                  desc: 'Três Focos Secundários de custo médio equilibrado.'
-                }
-              ].map(opt => {
-                const isSelected = regFocusDist === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setRegFocusDist(opt.id)}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-0.5 ${
-                      isSelected
-                        ? 'bg-cyan-500/15 border-cyan-400/70 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.25)]'
-                        : 'bg-black/30 border-white/5 hover:border-white/15 text-white/60 hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-white">
-                        {opt.title}
-                      </span>
-                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white/10 text-cyan-300">
-                        {opt.pattern}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-white/55 leading-relaxed">
-                      {opt.desc}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Grupo com maior afinidade se padrão ou especializada */}
-            {regFocusDist !== 'generalista' && (
-              <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-white/70">
-                  {regFocusDist === 'padrao' ? 'Grupo Primário (F1):' : 'Grupo Exclusivo (FE):'}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {[
-                    { id: 'physical' as const, label: 'Físico' },
-                    { id: 'mental' as const, label: 'Mental' },
-                    { id: 'social' as const, label: 'Social' }
-                  ].map(g => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() => setRegFocusGroup(g.id)}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                        regFocusGroup === g.id
-                          ? 'bg-cyan-500/30 border-cyan-400 text-cyan-200'
-                          : 'bg-white/5 border-white/10 text-white/40 hover:text-white'
-                      }`}
-                    >
-                      {g.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Legenda do Peso dos Focos (aparece junto da seleção na criação da ficha) */}
-            <div className="mt-2.5 pt-2 border-t border-white/5 flex flex-col gap-1.5">
-              <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider">
-                Legenda do Peso dos Focos:
-              </span>
-              <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-                <div className="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-200 flex items-start gap-1.5">
-                  <Flame size={12} className="text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="text-amber-300">FE (Exclusivo):</strong> Menor custo de evolução.
-                  </div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 flex items-start gap-1.5">
-                  <Target size={12} className="text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="text-emerald-300">F1 (Primário):</strong> Custo baixo de evolução.
-                  </div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-200 flex items-start gap-1.5">
-                  <Compass size={12} className="text-cyan-400 shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="text-cyan-300">F2 (Secundário):</strong> Custo médio padrão.
-                  </div>
-                </div>
-                <div className="p-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-slate-300 flex items-start gap-1.5">
-                  <span className="text-[10px] font-mono font-bold text-white/40 shrink-0 mt-0.5 px-1 rounded bg-white/5">SF</span>
-                  <div>
-                    <strong className="text-white/80">SF (Sem Foco):</strong> Maior custo de evolução.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="text-xs font-semibold text-white/80 block mb-1">
-              Cor de Destaque
-            </label>
-            <div className="flex items-center gap-2">
-              {COLOR_PRESETS.map((p) => (
-                <button
-                  key={p.value}
-                  type="button"
-                  onClick={() => setRegColor(p.value)}
-                  className={`w-7 h-7 rounded-full transition-transform cursor-pointer ${
-                    regColor === p.value ? 'scale-125 ring-2 ring-white shadow-md' : 'opacity-70 hover:opacity-100'
-                  }`}
-                  style={{ backgroundColor: p.value }}
-                  title={p.label}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-1">
-            <button
-              type="submit"
-              disabled={loading}
-              aria-busy={loading || undefined}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-            >
-              {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={15} />}
-              <span>Criar Arquivo & Começar Ficha</span>
-            </button>
-          </div>
-        </form>
-      )}
       </>
     )}
   </div>
   );
 
   if (isInitialScreen) {
-    return cardContent;
+    return (
+      <>
+        {cardContent}
+        {isNewSheetModalOpen && (
+          <Suspense fallback={null}>
+            <NewSheetRegistrationModal
+              isOpen={isNewSheetModalOpen}
+              onClose={() => setIsNewSheetModalOpen(false)}
+              onRegistrationComplete={handleNewSheetComplete}
+            />
+          </Suspense>
+        )}
+      </>
+    );
   }
 
-  return typeof document === "undefined" ? null : createPortal(
-    <div
-      ref={dialogRef} tabIndex={-1} role="dialog"
-      aria-modal="true" aria-label="Autenticação e conta" style={{zIndex}}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
-      onClick={e=>{e.stopPropagation();if(e.target===e.currentTarget&&isTopLayer())onClose?.()}}
-    >
-      {cardContent}
-    </div>,document.body
+  return typeof document === "undefined" ? null : (
+    <>
+      {createPortal(
+        <div
+          ref={dialogRef} tabIndex={-1} role="dialog"
+          aria-modal="true" aria-label="Autenticação e conta" style={{zIndex}}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+          onClick={e=>{e.stopPropagation();if(e.target===e.currentTarget&&isTopLayer())onClose?.()}}
+        >
+          {cardContent}
+        </div>,document.body
+      )}
+      {isNewSheetModalOpen && (
+        <Suspense fallback={null}>
+          <NewSheetRegistrationModal
+            isOpen={isNewSheetModalOpen}
+            onClose={() => setIsNewSheetModalOpen(false)}
+            onRegistrationComplete={handleNewSheetComplete}
+          />
+        </Suspense>
+      )}
+    </>
   );
 };

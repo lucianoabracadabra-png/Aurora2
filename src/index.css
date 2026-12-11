@@ -182,10 +182,26 @@ section.anchor-arrival-highlight {
   will-change: transform;
 }
 
+@keyframes levelup-golden-pulse {
+  0%, 100% {
+    border-color: rgba(245, 158, 11, 0.52);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.16), inset 0 0 6px rgba(245, 158, 11, 0.06);
+  }
+  50% {
+    border-color: rgba(251, 191, 36, 0.82);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.34), inset 0 0 11px rgba(245, 158, 11, 0.14);
+  }
+}
+
+.animate-levelup-glow {
+  animation: levelup-golden-pulse 3.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-atlas-shimmer,
   .anchor-arrival-highlight,
-  .animate-shake-impact {
+  .animate-shake-impact,
+  .animate-levelup-glow {
     animation: none !important;
   }
 }

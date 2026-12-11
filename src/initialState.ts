@@ -525,6 +525,7 @@ export const initialCharacterData: CharacterData = {
 export const createEmptyCharacterData = (name: string = '', _color?: string): CharacterData => ({
   identity: {
     name: name,
+    playerName: '',
     avatarUrl: '',
     archetype: '',
     height: '',
@@ -535,6 +536,7 @@ export const createEmptyCharacterData = (name: string = '', _color?: string): Ch
     age: '',
     ideals: '',
     origin: '',
+    originZoneId: '',
     languages: [],
     background: '',
   },

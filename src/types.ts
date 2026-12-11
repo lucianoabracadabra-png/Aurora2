@@ -1,5 +1,6 @@
 export type Identity = {
   name: string;
+  playerName?: string;
   avatarUrl?: string;
   archetype?: string;
   height: string;
@@ -10,6 +11,7 @@ export type Identity = {
   age: string;
   ideals: string;
   origin: string;
+  originZoneId?: string;
   languages: string[];
   background?: string;
 };
