@@ -4,10 +4,12 @@ import {
   BookOpen,
   Check,
   Compass,
+  Eye,
   Flame,
-  MapPin,
+  Scale,
   Sparkles,
   Target,
+  Theater,
   User,
 } from 'lucide-react';
 import {
@@ -22,19 +24,16 @@ import {
   Personality as PersonalityType,
   Skills as SkillsType,
 } from '../../types';
+import { BentoBox } from '../BentoBox';
+import { Identity, IdentityBackgroundSection } from '../Identity';
 import { Alignment } from '../Alignment';
 import { Personality } from '../Personality';
 import { Domains } from '../Domains';
 import { Spiritus } from '../Spiritus';
+import { StatIntersectionBox } from '../StatIntersectionBox';
 import { AttributeInput } from '../AttributeInput';
 import { DotRating } from '../DotRating';
 import { CustomSkillsSection } from '../CustomSkillsSection';
-import { AutoGrowTextarea } from '../ui/AutoGrowTextarea';
-import { LanguageSelector } from '../atlas/LanguageSelector';
-import {
-  AtlasRegionPickerModal,
-  resolveOriginZoneId,
-} from '../atlas/AtlasRegionPickerModal';
 import { SHEET_AXIS_DEFINITIONS } from '../../data/sheetAxisDefinitions';
 import {
   FOCUS_LABELS,
@@ -58,8 +57,8 @@ export type IdentityMissingKey =
   | 'languages';
 
 const IDENTITY_FIELD_LABELS: Record<IdentityMissingKey, string> = {
-  name: 'Nome do Personagem',
-  playerName: 'Nome do Jogador',
+  name: 'Nome',
+  playerName: 'Jogador',
   archetype: 'Arquétipo',
   age: 'Idade',
   height: 'Altura',
@@ -67,8 +66,8 @@ const IDENTITY_FIELD_LABELS: Record<IdentityMissingKey, string> = {
   hair: 'Cabelo',
   eyes: 'Olhos',
   skin: 'Pele',
-  origin: 'Origem (Região do Atlas)',
-  languages: 'Idiomas (ao menos 1)',
+  origin: 'Origem (Atlas)',
+  languages: 'Idiomas (≥ 1)',
 };
 
 export function getMissingIdentityFields(identity: IdentityType): IdentityMissingKey[] {
@@ -76,12 +75,12 @@ export function getMissingIdentityFields(identity: IdentityType): IdentityMissin
   if (!identity.name?.trim()) missing.push('name');
   if (!identity.playerName?.trim()) missing.push('playerName');
   if (!identity.archetype?.trim()) missing.push('archetype');
-  if (!identity.age?.trim()) missing.push('age');
   if (!identity.height?.trim()) missing.push('height');
   if (!identity.weight?.trim()) missing.push('weight');
   if (!identity.hair?.trim()) missing.push('hair');
   if (!identity.eyes?.trim()) missing.push('eyes');
   if (!identity.skin?.trim()) missing.push('skin');
+  if (!identity.age?.trim()) missing.push('age');
   if (!identity.origin?.trim()) missing.push('origin');
   if (!Array.isArray(identity.languages) || identity.languages.length === 0) {
     missing.push('languages');
@@ -89,44 +88,8 @@ export function getMissingIdentityFields(identity: IdentityType): IdentityMissin
   return missing;
 }
 
-const WizardField: React.FC<{
-  label: string;
-  value: string;
-  onChange: (val: string) => void;
-  placeholder: string;
-  required?: boolean;
-  invalid?: boolean;
-  fullWidth?: boolean;
-}> = ({
-  label,
-  value,
-  onChange,
-  placeholder,
-  required = true,
-  invalid = false,
-  fullWidth = false,
-}) => (
-  <div className={`flex flex-col gap-1.5 ${fullWidth ? 'col-span-full' : ''}`}>
-    <label className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/80 flex items-center gap-1">
-      <span>{label}</span>
-      {required && <span className="text-amber-400">*</span>}
-    </label>
-    <input
-      type="text"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className={`w-full px-3.5 py-2.5 rounded-xl bg-black/50 border text-sm text-slate-100 placeholder:text-white/25 outline-none transition-colors ${
-        invalid
-          ? 'border-rose-400/75 focus:border-rose-400 bg-rose-950/15'
-          : 'border-white/12 focus:border-violet-400'
-      }`}
-    />
-  </div>
-);
-
 // ============================================================================
-// ETAPA 1 — IDENTIDADE DO PERSONAGEM
+// ETAPA 1 — IDENTIDADE (CARD REAL DA FICHA + MODAL EXTRA ANEXO DE VALIDAÇÃO)
 // ============================================================================
 export const WizardStepIdentity: React.FC<{
   identity: IdentityType;
@@ -134,225 +97,115 @@ export const WizardStepIdentity: React.FC<{
   onOpenAtlasAt: (zoneId: string) => void;
   showValidationErrors: boolean;
 }> = ({ identity, updateIdentity, onOpenAtlasAt, showValidationErrors }) => {
-  const [isRegionPickerOpen, setIsRegionPickerOpen] = useState(false);
-
   const missingFields = useMemo(() => getMissingIdentityFields(identity), [identity]);
-  const missingSet = useMemo(() => new Set(missingFields), [missingFields]);
-  const resolvedZoneId = useMemo(
-    () => resolveOriginZoneId(identity.origin, identity.originZoneId),
-    [identity.origin, identity.originZoneId]
-  );
+  const missingSet = useMemo(() => new Set<string>(missingFields), [missingFields]);
+
+  const checklistOrder: IdentityMissingKey[] = [
+    'name',
+    'playerName',
+    'archetype',
+    'height',
+    'weight',
+    'hair',
+    'eyes',
+    'skin',
+    'age',
+    'origin',
+    'languages',
+  ];
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="rounded-2xl border border-violet-500/20 bg-white/[0.02] p-4 flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 shrink-0">
-          <User size={18} />
-        </div>
-        <div className="text-xs text-white/75 leading-relaxed">
-          Defina todos os traços essenciais da identidade para prosseguir.{' '}
-          <span className="text-cyan-300 font-medium">Ideais</span> é opcional nesta etapa, e{' '}
-          <span className="text-violet-300 font-medium">Background &amp; História</span> aparecerá logo após o Alinhamento.
-        </div>
-      </div>
+    <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px] gap-5 items-start">
+      {/* Card Real da Ficha: Identidade */}
+      <BentoBox
+        title="Identidade"
+        titleClassName="text-violet-400"
+        icon={<User size={15} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />}
+      >
+        <Identity
+          data={identity}
+          update={updateIdentity}
+          readonly={false}
+          expanded={true}
+          showBackground={false}
+          showPlayerName={true}
+          missingFields={missingFields}
+          showValidationErrors={showValidationErrors}
+          optionalIdealsHint={true}
+          onOpenAtlas={(zoneId) => onOpenAtlasAt(zoneId || '3')}
+        />
+      </BentoBox>
 
-      {showValidationErrors && missingFields.length > 0 && (
-        <div className="rounded-2xl border border-rose-500/45 bg-rose-500/12 p-3.5 text-xs text-rose-200 flex items-start gap-2.5 animate-in fade-in">
-          <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-bold text-rose-100 mb-0.5">
-              Preencha os campos obrigatórios antes de avançar:
-            </p>
-            <p className="text-rose-200/85">
-              {missingFields.map((k) => IDENTITY_FIELD_LABELS[k]).join(', ')}
+      {/* Modal Extra Anexo: Requisitos de Identidade */}
+      <aside className="rounded-[2rem] bg-[#06040f]/95 border border-violet-500/30 shadow-[0_20px_55px_rgba(0,0,0,0.8),0_0_24px_rgba(167,139,250,0.12)] overflow-hidden lg:sticky lg:top-2">
+        <div className="px-5 py-4 border-b border-white/10 bg-white/[0.02] flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-400/35 flex items-center justify-center text-violet-300 shrink-0">
+            <Compass size={16} />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-violet-200">
+              Anexo · Identidade Obrigatória
+            </h3>
+            <p className="text-[11px] text-white/50 truncate">
+              {missingFields.length === 0
+                ? 'Tudo pronto para avançar!'
+                : `Faltam ${missingFields.length} campo(s) obrigatório(s)`}
             </p>
           </div>
         </div>
-      )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <WizardField
-          label="Nome do Personagem"
-          value={identity.name || ''}
-          onChange={(v) => updateIdentity('name', v)}
-          placeholder="Ex: Kaelen Vance"
-          invalid={showValidationErrors && missingSet.has('name')}
-        />
-        <WizardField
-          label="Nome do Jogador"
-          value={identity.playerName || ''}
-          onChange={(v) => updateIdentity('playerName', v)}
-          placeholder="Seu nome na campanha"
-          invalid={showValidationErrors && missingSet.has('playerName')}
-        />
-        <WizardField
-          label="Arquétipo"
-          value={identity.archetype || ''}
-          onChange={(v) => updateIdentity('archetype', v)}
-          placeholder="Ex: Batedor, Erudito, Guardião"
-          invalid={showValidationErrors && missingSet.has('archetype')}
-        />
+        <div className="p-4 flex flex-col gap-3.5 text-xs">
+          {showValidationErrors && missingFields.length > 0 && (
+            <div className="rounded-xl border border-rose-500/45 bg-rose-500/12 p-3 text-rose-200 flex items-start gap-2 animate-in fade-in">
+              <AlertCircle size={15} className="text-rose-400 shrink-0 mt-0.5" />
+              <span>Preencha todos os itens destacados na ficha antes de avançar.</span>
+            </div>
+          )}
 
-        <WizardField
-          label="Idade"
-          value={identity.age || ''}
-          onChange={(v) => updateIdentity('age', v)}
-          placeholder="Ex: 24 anos"
-          invalid={showValidationErrors && missingSet.has('age')}
-        />
-        <WizardField
-          label="Altura"
-          value={identity.height || ''}
-          onChange={(v) => updateIdentity('height', v)}
-          placeholder="Ex: 1,78m"
-          invalid={showValidationErrors && missingSet.has('height')}
-        />
-        <WizardField
-          label="Peso"
-          value={identity.weight || ''}
-          onChange={(v) => updateIdentity('weight', v)}
-          placeholder="Ex: 72kg"
-          invalid={showValidationErrors && missingSet.has('weight')}
-        />
-
-        <WizardField
-          label="Cabelo"
-          value={identity.hair || ''}
-          onChange={(v) => updateIdentity('hair', v)}
-          placeholder="Ex: Castanho longo"
-          invalid={showValidationErrors && missingSet.has('hair')}
-        />
-        <WizardField
-          label="Olhos"
-          value={identity.eyes || ''}
-          onChange={(v) => updateIdentity('eyes', v)}
-          placeholder="Ex: Âmbar"
-          invalid={showValidationErrors && missingSet.has('eyes')}
-        />
-        <WizardField
-          label="Pele"
-          value={identity.skin || ''}
-          onChange={(v) => updateIdentity('skin', v)}
-          placeholder="Ex: Oliva"
-          invalid={showValidationErrors && missingSet.has('skin')}
-        />
-
-        {/* Origem Interativa com Atlas */}
-        <div className="col-span-full flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <label className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/80 flex items-center gap-1">
-              <Compass size={13} className="text-amber-400" />
-              <span>Origem</span>
-              <span className="text-amber-400">*</span>
-            </label>
-            <button
-              type="button"
-              onClick={() => setIsRegionPickerOpen(true)}
-              className="text-xs font-semibold text-amber-300 hover:text-amber-200 px-3 py-1 rounded-lg bg-amber-500/12 hover:bg-amber-500/20 border border-amber-400/35 transition-colors cursor-pointer"
-            >
-              {identity.origin ? 'Trocar Região no Atlas' : 'Escolher Região do Atlas'}
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {identity.origin ? (
-              <button
-                type="button"
-                onClick={() => onOpenAtlasAt(resolvedZoneId || '3')}
-                className="flex-1 min-w-[220px] flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/18 text-left transition-all cursor-pointer group"
-                title="Clique para abrir o Atlas diretamente nesta região"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <MapPin size={15} className="text-amber-400 shrink-0" />
-                  <span className="text-sm font-semibold text-amber-100 truncate">
-                    {identity.origin}
+          <div className="grid grid-cols-2 gap-1.5">
+            {checklistOrder.map((key) => {
+              const isMissing = missingSet.has(key);
+              return (
+                <div
+                  key={key}
+                  className={`px-2.5 py-1.5 rounded-xl border text-[11px] flex items-center gap-1.5 transition-colors ${
+                    !isMissing
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                      : showValidationErrors
+                      ? 'bg-rose-500/12 border-rose-400/50 text-rose-200'
+                      : 'bg-white/[0.02] border-white/10 text-white/60'
+                  }`}
+                >
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${
+                      !isMissing ? 'bg-emerald-500/30 text-emerald-300' : 'bg-white/10 text-white/35'
+                    }`}
+                  >
+                    {!isMissing ? <Check size={9} /> : <span className="text-[9px]">•</span>}
                   </span>
-                </span>
-                <span className="text-[11px] font-semibold text-amber-300/90 group-hover:text-amber-200 shrink-0">
-                  Abrir Mapa →
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsRegionPickerOpen(true)}
-                className={`flex-1 min-w-[220px] flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                  showValidationErrors && missingSet.has('origin')
-                    ? 'border-rose-400/75 bg-rose-950/15 text-rose-200'
-                    : 'border-white/15 bg-black/50 hover:border-amber-400/50 text-white/45 hover:text-white/80'
-                }`}
-              >
-                <span className="text-sm italic">
-                  Clique aqui para escolher a região de origem no Atlas...
-                </span>
-                <Compass size={16} className="text-amber-400 shrink-0" />
-              </button>
-            )}
+                  <span className="truncate font-medium">{IDENTITY_FIELD_LABELS[key]}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="pt-2.5 border-t border-white/10 flex flex-col gap-1.5 text-[11px] text-white/60 leading-relaxed">
+            <p>
+              • Clique em <strong className="text-amber-300">Origem</strong> para selecionar uma região oficial do Atlas; clicar na região escolhida abre o mapa diretamente nela.
+            </p>
+            <p>
+              • <strong className="text-cyan-300">Ideais</strong> e retrato são opcionais;{' '}
+              <strong className="text-violet-300">Background &amp; História</strong> aparece logo após Alinhamento.
+            </p>
           </div>
         </div>
-
-        {/* Idiomas (mínimo 1) */}
-        <div
-          className={`col-span-full p-3.5 rounded-2xl border transition-colors ${
-            showValidationErrors && missingSet.has('languages')
-              ? 'border-rose-400/70 bg-rose-950/15'
-              : 'border-white/10 bg-black/30'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/80">
-              Idiomas Falados <span className="text-amber-400">*</span>
-            </span>
-            <span className="text-[11px] text-white/50">
-              Escolha ao menos 1 idioma da ficha
-            </span>
-          </div>
-          <LanguageSelector
-            selectedLanguages={identity.languages || []}
-            onChange={(langs) => updateIdentity('languages', langs)}
-            readonly={false}
-            showAtlasShortcut={true}
-            onOpenAtlas={onOpenAtlasAt}
-          />
-        </div>
-
-        {/* Ideais (Opcional) */}
-        <div className="col-span-full flex flex-col gap-1.5">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-violet-300/80 flex items-center gap-1.5">
-            <span>Ideais</span>
-            <span className="text-[10px] font-normal lowercase text-white/45">(opcional)</span>
-          </label>
-          <AutoGrowTextarea
-            value={identity.ideals || ''}
-            onChange={(e) => updateIdentity('ideals', e.target.value)}
-            placeholder="Princípios, ambições ou juramentos que movem o personagem..."
-            className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/12 focus:border-violet-400 text-sm text-slate-100 placeholder:text-white/25 outline-none min-h-[58px]"
-          />
-        </div>
-      </div>
-
-      <AtlasRegionPickerModal
-        isOpen={isRegionPickerOpen}
-        onClose={() => setIsRegionPickerOpen(false)}
-        selectedZoneId={identity.originZoneId}
-        currentOriginText={identity.origin}
-        onSelectRegion={({ originText, originZoneId, suggestedLanguages }) => {
-          updateIdentity('origin', originText);
-          updateIdentity('originZoneId', originZoneId);
-          if (suggestedLanguages && suggestedLanguages.length > 0) {
-            const current = Array.isArray(identity.languages) ? identity.languages : [];
-            const merged = Array.from(new Set([...current, ...suggestedLanguages.slice(0, 2)]));
-            updateIdentity('languages', merged);
-          }
-        }}
-        onOpenAtlasAt={(zoneId) => onOpenAtlasAt(zoneId)}
-      />
+      </aside>
     </div>
   );
 };
 
 // ============================================================================
-// ETAPA 2 — ALINHAMENTO + BACKGROUND & HISTÓRIA (EM SEGUIDA)
+// ETAPA 2 — ALINHAMENTO + BACKGROUND & HISTÓRIA (REUSANDO CARD REAL)
 // ============================================================================
 export const WizardStepAlignmentBackground: React.FC<{
   alignment: AlignmentType;
@@ -361,40 +214,40 @@ export const WizardStepAlignmentBackground: React.FC<{
   updateIdentity: (field: keyof IdentityType, value: string | string[]) => void;
 }> = ({ alignment, updateAlignment, identity, updateIdentity }) => {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-violet-300">
-            Alinhamento Moral &amp; Filosófico
-          </h3>
-          <span className="text-xs text-white/50">
-            Clique em cada eixo para alternar os polos
-          </span>
-        </div>
-        <Alignment data={alignment} update={updateAlignment} readonly={false} expanded={true} />
-      </div>
+    <div className="w-full max-w-2xl mx-auto">
+      <BentoBox
+        title="Alinhamento & História"
+        titleClassName="text-violet-400"
+        icon={<BookOpen size={15} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />}
+      >
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h3 className="text-[10px] tracking-widest uppercase font-medium text-violet-300/90">
+              Alinhamento (passe o mouse para ver o significado · clique para alternar)
+            </h3>
+          </div>
 
-      <div className="pt-5 border-t border-white/10 flex flex-col gap-2.5">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-bold uppercase tracking-widest text-violet-300 flex items-center gap-2">
-            <BookOpen size={14} className="text-violet-400" />
-            <span>Background &amp; História</span>
-          </label>
-          <span className="text-xs text-white/45">Opcional — alimenta as sugestões da IA</span>
+          <Alignment
+            data={alignment}
+            update={updateAlignment}
+            readonly={false}
+            expanded={true}
+          />
         </div>
-        <AutoGrowTextarea
-          value={identity.background || ''}
-          onChange={(e) => updateIdentity('background', e.target.value)}
-          placeholder="Escreva a trajetória, vínculos, traumas ou memórias marcantes do personagem..."
-          className="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/12 focus:border-violet-400 text-sm text-slate-100 placeholder:text-white/25 outline-none min-h-[150px] leading-relaxed"
+
+        <IdentityBackgroundSection
+          data={identity}
+          update={updateIdentity}
+          readonly={false}
+          expanded={true}
         />
-      </div>
+      </BentoBox>
     </div>
   );
 };
 
 // ============================================================================
-// ETAPAS 3, 4, 5 — PERSONALIDADE / DOMÍNIOS / SPIRITUS
+// ETAPAS 3, 4, 5 — PERSONALIDADE / DOMÍNIOS / SPIRITUS (CARDS REAIS)
 // ============================================================================
 export const WizardStepCoreStats: React.FC<{
   mode: 'personality' | 'domains' | 'spiritus';
@@ -413,63 +266,60 @@ export const WizardStepCoreStats: React.FC<{
   updateSpiritusPatrono,
   updateSpiritusRachadura,
 }) => {
-  return (
-    <div className="flex flex-col gap-5">
-      {mode === 'personality' && (
-        <>
-          <div className="rounded-2xl border border-violet-500/20 bg-white/[0.02] p-4 text-xs text-white/75 leading-relaxed">
-            Ajuste <strong className="text-white">Coragem</strong>,{' '}
-            <strong className="text-white">Convicção</strong> e{' '}
-            <strong className="text-white">Serenidade</strong> entre 1 e 5 usando os botões{' '}
-            <span className="font-mono text-violet-300">+ / -</span> ou clicando no número.
-          </div>
+  if (mode === 'personality') {
+    return (
+      <div className="w-full max-w-xl mx-auto">
+        <BentoBox
+          title="Personalidade"
+          titleClassName="text-violet-400"
+          icon={<Theater size={15} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />}
+        >
           <Personality
             data={data.personality}
             update={updatePersonality}
             readonly={false}
             allowDirectStatEdit={true}
           />
-        </>
-      )}
+        </BentoBox>
+      </div>
+    );
+  }
 
-      {mode === 'domains' && (
-        <>
-          <div className="rounded-2xl border border-fuchsia-500/20 bg-white/[0.02] p-4 text-xs text-white/75 leading-relaxed">
-            Distribua os níveis nos <strong className="text-fuchsia-300">Domínios Elementais</strong>{' '}
-            (0 a 5) com os controles <span className="font-mono text-fuchsia-300">+ / -</span>. Personagens não-conjuradores podem manter 0.
-          </div>
+  if (mode === 'domains') {
+    return (
+      <div className="w-full max-w-2xl mx-auto">
+        <BentoBox
+          title="Domínios Elementais"
+          titleClassName="text-fuchsia-400"
+          icon={<Eye size={15} className="text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.5)]" />}
+        >
           <Domains
             data={data.domains}
             update={updateDomains}
             readonly={false}
             allowDirectStatEdit={true}
           />
-        </>
-      )}
+        </BentoBox>
+      </div>
+    );
+  }
 
-      {mode === 'spiritus' && (
-        <>
-          <div className="rounded-2xl border border-amber-500/25 bg-white/[0.02] p-4 text-xs text-white/75 leading-relaxed">
-            Defina a ressonância espiritual do personagem em <strong className="text-amber-300">Fluxo</strong> e{' '}
-            <strong className="text-amber-300">Patrono</strong> usando{' '}
-            <span className="font-mono text-amber-300">+ / -</span>.
-          </div>
-          <Spiritus
-            data={data.spiritus || { fluxo: 1, patrono: 1, rachadura: Array(10).fill(false) }}
-            updateFluxo={(v) => updateSpiritusFluxo(Math.max(1, v))}
-            updatePatrono={(v) => updateSpiritusPatrono(Math.max(1, v))}
-            updateRachadura={updateSpiritusRachadura}
-            readonly={false}
-            allowDirectStatEdit={true}
-          />
-        </>
-      )}
+  return (
+    <div className="w-full max-w-xl mx-auto">
+      <Spiritus
+        data={data.spiritus || { fluxo: 1, patrono: 1, rachadura: Array(10).fill(false) }}
+        updateFluxo={(v) => updateSpiritusFluxo(Math.max(1, v))}
+        updatePatrono={(v) => updateSpiritusPatrono(Math.max(1, v))}
+        updateRachadura={updateSpiritusRachadura}
+        readonly={false}
+        allowDirectStatEdit={true}
+      />
     </div>
   );
 };
 
 // ============================================================================
-// ETAPA 6 — SELETOR DE ESTILO DE EIXOS (3 CARDS FLUTUANTES)
+// ETAPA 6 — SELETOR DE ESTILO DE EIXOS (3 CARDS FLUTUANTES + ANEXO DE EIXOS)
 // ============================================================================
 const AXIS_LIST: { id: 'physical' | 'mental' | 'social'; label: string }[] = [
   { id: 'physical', label: 'Físico' },
@@ -504,7 +354,6 @@ export const WizardStepFocusStyle: React.FC<{
       });
       return;
     }
-    // padrao: keep primary if F1/FE, secondary if F2
     const primary =
       AXIS_LIST.find((a) => focusConfig[a.id] === 'F1' || focusConfig[a.id] === 'FE')?.id ||
       'physical';
@@ -577,8 +426,8 @@ export const WizardStepFocusStyle: React.FC<{
   )?.id;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+    <div className="w-full max-w-4xl mx-auto flex flex-col gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {FOCUS_PRESETS.map((preset) => {
           const isSelected = activeDist === preset.id;
           const style = presetStyles[preset.id];
@@ -587,10 +436,10 @@ export const WizardStepFocusStyle: React.FC<{
               key={preset.id}
               type="button"
               onClick={() => applyDistributionPreset(preset.id)}
-              className={`relative flex flex-col justify-between gap-4 p-5 rounded-3xl border text-left transition-all duration-300 cursor-pointer backdrop-blur-xl ${
+              className={`relative flex flex-col justify-between gap-4 p-5 rounded-[2rem] border text-left transition-all duration-300 cursor-pointer backdrop-blur-xl ${
                 isSelected
                   ? `bg-gradient-to-b ${style.accent} -translate-y-1.5 ${style.ring}`
-                  : 'bg-[#0b0718]/75 border-white/10 hover:border-white/25 hover:-translate-y-1 shadow-[0_10px_30px_rgba(0,0,0,0.45)]'
+                  : 'bg-[#070412]/80 border-white/10 hover:border-white/25 hover:-translate-y-1 shadow-[0_12px_32px_rgba(0,0,0,0.55)]'
               }`}
             >
               <div className="flex flex-col gap-3">
@@ -628,21 +477,21 @@ export const WizardStepFocusStyle: React.FC<{
         })}
       </div>
 
-      {/* Distribuição por Eixo */}
-      <div className="rounded-2xl border border-white/10 bg-black/35 p-4 flex flex-col gap-3">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-white/85">
-            Atribuição nos Eixos (Físico, Mental, Social)
-          </span>
-          <span className="text-xs text-white/55">
+      {/* Modal/Card Anexo de Atribuição */}
+      <BentoBox
+        title="Distribuição nos 3 Eixos"
+        titleClassName="text-cyan-300"
+        icon={<Sparkles size={15} className="text-cyan-300" />}
+        rightContent={
+          <span className="text-[11px] text-white/55 hidden sm:inline">
             {activeDist === 'generalista'
-              ? 'Todos os eixos recebem Foco Secundário (F2)'
+              ? 'Todos os eixos em F2'
               : activeDist === 'especializada'
-              ? 'Escolha qual eixo recebe o Foco Exclusivo (FE)'
-              : 'Escolha o eixo Primário (F1) e o Secundário (F2)'}
+              ? 'Escolha o eixo FE'
+              : 'Escolha o eixo F1 e o F2'}
           </span>
-        </div>
-
+        }
+      >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {AXIS_LIST.map((axis) => {
             const level = normalizeFocusLevel(focusConfig[axis.id]);
@@ -694,28 +543,13 @@ export const WizardStepFocusStyle: React.FC<{
             );
           })}
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/8 text-[11px] text-white/65">
-          <div>
-            <strong className="text-amber-300">FE:</strong> Menor custo de EXP
-          </div>
-          <div>
-            <strong className="text-emerald-300">F1:</strong> Custo baixo
-          </div>
-          <div>
-            <strong className="text-cyan-300">F2:</strong> Custo equilibrado
-          </div>
-          <div>
-            <strong className="text-slate-300">SF:</strong> Maior custo
-          </div>
-        </div>
-      </div>
+      </BentoBox>
     </div>
   );
 };
 
 // ============================================================================
-// ETAPA 7 — OS 3 FOCOS (FÍSICO, MENTAL, SOCIAL) COM + / -
+// ETAPA 7 — OS 3 FOCOS (REUTILIZA StatIntersectionBox REAL + ANEXO DE FOCOS/EXP)
 // ============================================================================
 export const WizardStepThreeFocuses: React.FC<{
   data: CharacterData;
@@ -728,6 +562,7 @@ export const WizardStepThreeFocuses: React.FC<{
     value: number
   ) => void;
   removeCustomSkill: (category: keyof CharacterData['customSkills'], id: string) => void;
+  onUpdateManaSpent: (group: 'physical' | 'mental' | 'social', val: number) => void;
 }> = ({
   data,
   updateAttributes,
@@ -735,11 +570,11 @@ export const WizardStepThreeFocuses: React.FC<{
   addCustomSkill,
   updateCustomSkill,
   removeCustomSkill,
+  onUpdateManaSpent,
 }) => {
   const [activeAxis, setActiveAxis] = useState<'physical' | 'mental' | 'social'>('physical');
   const axisDef = SHEET_AXIS_DEFINITIONS[activeAxis];
-  const focusLevel: FocusLevel = normalizeFocusLevel(data.focusConfig?.[activeAxis] || 'F2');
-  const focusBadge = FOCUS_LABELS[focusLevel];
+  const theme = axisDef.theme;
 
   const axisExpMap = useMemo(() => {
     const out: Record<'physical' | 'mental' | 'social', number> = {
@@ -767,115 +602,132 @@ export const WizardStepThreeFocuses: React.FC<{
 
   const attributes = data.attributes[activeAxis] as Record<string, number>;
   const skills = data.skills[activeAxis] as Record<string, number>;
-  const theme = axisDef.theme;
+  const manaTotal = Object.values(attributes).reduce((a, b) => a + b, 0);
+
+  const classes = {
+    rose: { heading: 'text-rose-300/90', divider: 'via-rose-500/20' },
+    cyan: { heading: 'text-cyan-300/90', divider: 'via-cyan-500/20' },
+    emerald: { heading: 'text-emerald-300/90', divider: 'via-emerald-500/20' },
+  } as const;
+  const style = classes[theme];
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Abas dos 3 Focos */}
-      <div className="grid grid-cols-3 gap-2.5">
-        {(['physical', 'mental', 'social'] as const).map((grp) => {
-          const def = SHEET_AXIS_DEFINITIONS[grp];
-          const fLvl = normalizeFocusLevel(data.focusConfig?.[grp] || 'F2');
-          const badge = FOCUS_LABELS[fLvl];
-          const isActive = activeAxis === grp;
+    <div className="w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 items-start">
+      {/* Modal Extra Anexo: Seletor dos 3 Focos & EXP por Foco */}
+      <aside className="rounded-[2rem] bg-[#06040f]/95 border border-violet-500/30 shadow-[0_20px_55px_rgba(0,0,0,0.8)] overflow-hidden lg:sticky lg:top-2">
+        <div className="px-5 py-4 border-b border-white/10 bg-white/[0.02] flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-400/35 flex items-center justify-center text-violet-300 shrink-0">
+            <Scale size={16} />
+          </div>
+          <div>
+            <h3 className="text-[11px] font-bold uppercase tracking-widest text-violet-200">
+              Anexo · Os 3 Focos
+            </h3>
+            <p className="text-[11px] text-white/50">Alterne para distribuir + / -</p>
+          </div>
+        </div>
 
-          return (
-            <button
-              key={grp}
-              type="button"
-              onClick={() => setActiveAxis(grp)}
-              className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-1 ${
-                isActive
-                  ? 'bg-violet-500/18 border-violet-400/65 shadow-[0_0_24px_rgba(168,85,247,0.22)]'
-                  : 'bg-black/40 border-white/10 hover:border-white/25'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-extrabold text-white">{def.title}</span>
-                <span
-                  className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${badge.badgeBg}`}
-                >
-                  {badge.label}
+        <div className="p-3.5 flex flex-row lg:flex-col gap-2">
+          {(['physical', 'mental', 'social'] as const).map((grp) => {
+            const def = SHEET_AXIS_DEFINITIONS[grp];
+            const fLvl = normalizeFocusLevel(data.focusConfig?.[grp] || 'F2');
+            const badge = FOCUS_LABELS[fLvl];
+            const isActive = activeAxis === grp;
+
+            return (
+              <button
+                key={grp}
+                type="button"
+                onClick={() => setActiveAxis(grp)}
+                className={`flex-1 p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-1 ${
+                  isActive
+                    ? 'bg-violet-500/18 border-violet-400/65 shadow-[0_0_20px_rgba(168,85,247,0.22)]'
+                    : 'bg-black/40 border-white/10 hover:border-white/25'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs sm:text-sm font-extrabold text-white">{def.title}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${badge.badgeBg}`}
+                  >
+                    {badge.label}
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-white/60 tabular-nums">
+                  {axisExpMap[grp]} EXP
                 </span>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      {/* Card Real da Ficha: StatIntersectionBox (Atributos, Perícias & Custom) */}
+      <div className="min-w-0">
+        <StatIntersectionBox
+          title={axisDef.title}
+          theme={theme}
+          manaTotal={manaTotal}
+          manaSpent={data.manaSpent[activeAxis]}
+          onManaChange={(v) => onUpdateManaSpent(activeAxis, v)}
+          readonly={false}
+          focusLevel={data.focusConfig?.[activeAxis]}
+        >
+          <div className="flex flex-col gap-6" tabIndex={0}>
+            <div className="flex flex-col gap-3">
+              <h3 className={`cosmic-section-b text-[10px] tracking-widest ${style.heading} uppercase font-medium mb-1 text-left`}>
+                Atributos
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {axisDef.attr.map(([key, label]) => (
+                  <AttributeInput
+                    key={key}
+                    label={label}
+                    value={attributes[key] ?? 1}
+                    onChange={(v) => updateAttributes(activeAxis, key, v)}
+                    theme={theme}
+                    readonly={false}
+                    allowDirectStatEdit={true}
+                  />
+                ))}
               </div>
-              <span className="text-[11px] font-mono text-white/60 tabular-nums">
-                {axisExpMap[grp]} EXP neste foco
-              </span>
-            </button>
-          );
-        })}
-      </div>
+            </div>
 
-      {/* Painel do Foco Selecionado */}
-      <div className="rounded-3xl border border-white/10 bg-[#080514]/80 p-4 sm:p-5 flex flex-col gap-5">
-        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <Sparkles size={15} className="text-violet-300" />
-            <span className="text-sm font-bold text-white">
-              Foco {axisDef.title}
-            </span>
-            <span className={`px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${focusBadge.badgeBg}`}>
-              {focusBadge.label} · {focusBadge.name}
-            </span>
+            <div className={`h-px w-full bg-gradient-to-r from-transparent ${style.divider} to-transparent`} />
+
+            <div className="flex flex-col gap-4">
+              <h3 className={`cosmic-section-b text-[10px] tracking-widest ${style.heading} uppercase font-medium text-left`}>
+                Perícias
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {axisDef.skills.map(([key, label]) => (
+                  <DotRating
+                    key={key}
+                    label={label}
+                    value={skills[key] ?? 0}
+                    onChange={(v) => updateSkills(activeAxis, key, v)}
+                    theme={theme}
+                    readonly={false}
+                    allowDirectStatEdit={true}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className={`h-px bg-gradient-to-r from-transparent ${style.divider} to-transparent w-full`} />
+
+            <CustomSkillsSection
+              title={axisDef.customTitle}
+              skills={data.customSkills[axisDef.category]}
+              add={(name) => addCustomSkill(axisDef.category, name)}
+              update={(id, v) => updateCustomSkill(axisDef.category, id, v)}
+              remove={(id) => removeCustomSkill(axisDef.category, id)}
+              readonly={false}
+              allowDirectStatEdit={true}
+              theme={theme}
+            />
           </div>
-          <span className="text-xs text-white/55">
-            Use + / - para distribuir Atributos e clique nos pontos das Perícias
-          </span>
-        </div>
-
-        {/* Atributos */}
-        <div className="flex flex-col gap-2.5">
-          <h4 className="text-[11px] font-bold uppercase tracking-widest text-violet-300/90">
-            Atributos de {axisDef.title}
-          </h4>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {axisDef.attr.map(([key, label]) => (
-              <AttributeInput
-                key={key}
-                label={label}
-                value={attributes[key] ?? 1}
-                onChange={(v) => updateAttributes(activeAxis, key, v)}
-                theme={theme}
-                readonly={false}
-                allowDirectStatEdit={true}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Perícias */}
-        <div className="flex flex-col gap-3 pt-3 border-t border-white/8">
-          <h4 className="text-[11px] font-bold uppercase tracking-widest text-violet-300/90">
-            Perícias de {axisDef.title}
-          </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {axisDef.skills.map(([key, label]) => (
-              <DotRating
-                key={key}
-                label={label}
-                value={skills[key] ?? 0}
-                onChange={(v) => updateSkills(activeAxis, key, v)}
-                theme={theme}
-                readonly={false}
-                allowDirectStatEdit={true}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Perícias Customizadas */}
-        <div className="pt-3 border-t border-white/8">
-          <CustomSkillsSection
-            title={axisDef.customTitle}
-            skills={data.customSkills[axisDef.category]}
-            add={(name) => addCustomSkill(axisDef.category, name)}
-            update={(id, v) => updateCustomSkill(axisDef.category, id, v)}
-            remove={(id) => removeCustomSkill(axisDef.category, id)}
-            readonly={false}
-            allowDirectStatEdit={true}
-            theme={theme}
-          />
-        </div>
+        </StatIntersectionBox>
       </div>
     </div>
   );

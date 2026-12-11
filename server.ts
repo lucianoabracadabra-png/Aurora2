@@ -943,6 +943,14 @@ async function startServer() {
     return res.status(result.status).json(result.payload);
   });
 
+  // Garante que rotas /api/* desconhecidas retornem JSON 404 ao invés de cair no SPA HTML (HTTP 200)
+  app.use('/api', (req, res) => {
+    return res.status(404).json({
+      success: false,
+      error: `Endpoint de API não encontrado: ${req.method} ${req.originalUrl}`,
+    });
+  });
+
   // Mount Vite or serve static files
   if (process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve(__dirname, 'dist'))) {
     app.use(express.static(path.resolve(__dirname, 'dist')));

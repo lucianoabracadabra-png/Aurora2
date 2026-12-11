@@ -276,7 +276,28 @@ async function postCreationJson<T>(endpoint: string, payload: Record<string, any
       auroraApiKey: readAuroraGeminiKey(),
     }),
   });
-  const data = await res.json().catch(() => null);
+  const rawText = await res.text();
+  let data: any = null;
+  try {
+    data = rawText ? JSON.parse(rawText) : null;
+  } catch {
+    data = null;
+  }
+
+  if (!data) {
+    const looksLikeHtml =
+      rawText.trimStart().startsWith('<!') ||
+      rawText.trimStart().toLowerCase().startsWith('<html');
+    if (looksLikeHtml) {
+      throw new Error(
+        `A rota ${endpoint} retornou HTML em vez de JSON (HTTP ${res.status}). O servidor de API precisa estar ativo com as rotas de criação.`
+      );
+    }
+    throw new Error(
+      `Resposta inválida de ${endpoint} (HTTP ${res.status}): ${rawText.slice(0, 140) || 'corpo vazio'}`
+    );
+  }
+
   if (!res.ok || !data?.success) {
     throw new Error(
       data?.error || `Falha ao consultar ${endpoint} (HTTP ${res.status}).`

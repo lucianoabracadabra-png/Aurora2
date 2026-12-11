@@ -225,6 +225,16 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
     }));
   }, []);
 
+  const updateManaSpent = useCallback((group: 'physical' | 'mental' | 'social', val: number) => {
+    setDraft((prev) => ({
+      ...prev,
+      manaSpent: {
+        ...prev.manaSpent,
+        [group]: val,
+      },
+    }));
+  }, []);
+
   const addCustomSkill = useCallback((category: keyof CharacterData['customSkills'], name: string) => {
     const clean = name.trim();
     if (!clean) return;
@@ -404,30 +414,31 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
           aria-modal="true"
           aria-label="Assistente de Criação de Nova Ficha"
           style={{ zIndex }}
-          className="fixed inset-0 flex items-center justify-center p-2 sm:p-5 bg-[#02000c] overflow-hidden"
+          className="fixed inset-0 flex flex-col bg-[#02000c] overflow-hidden"
         >
           <GalaxyAuroraBackground />
-          <div className="fixed top-1/4 left-1/4 w-[28rem] h-[28rem] bg-violet-600/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="fixed top-1/4 left-1/4 w-[28rem] h-[28rem] bg-violet-600/12 rounded-full blur-3xl pointer-events-none" />
           <div className="fixed bottom-1/5 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
-          <div
-            className="relative z-10 w-full max-w-5xl max-h-[94vh] flex flex-col rounded-3xl bg-[#070314]/92 border border-violet-500/35 shadow-[0_0_80px_rgba(168,85,247,0.28)] backdrop-blur-xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header + EXP Restante + Step Ribbon */}
-            <div className="px-5 py-4 sm:px-7 sm:py-5 border-b border-white/10 bg-gradient-to-r from-violet-950/35 via-[#070314] to-cyan-950/20 flex flex-col gap-3.5 shrink-0">
-              <div className="flex items-start justify-between gap-3">
+          {/* Barra Superior Flutuante sobre o Céu Estrelado */}
+          <header className="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 shrink-0">
+            <div className="rounded-3xl bg-[#070415]/88 backdrop-blur-xl border border-violet-500/30 px-4 py-3 sm:px-6 sm:py-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.65)] flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-300/85">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-300/85">
                     Nova Ficha · Etapa {stepIndex + 1} de {WIZARD_STEPS.length}
                   </div>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate">
-                    {currentStep.title}
-                  </h2>
-                  <p className="text-xs text-white/55 truncate">{currentStep.subtitle}</p>
+                  <div className="flex items-baseline gap-2.5 min-w-0">
+                    <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">
+                      {currentStep.title}
+                    </h2>
+                    <span className="text-xs text-white/50 truncate hidden md:inline">
+                      — {currentStep.subtitle}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <div
                     className={`px-3 py-1.5 rounded-xl border text-xs font-mono font-bold tabular-nums ${remainingColor}`}
                     title={`Gasto atual: ${expSummary.totalSpent} EXP de ${expSummary.budgetTotal} EXP`}
@@ -438,7 +449,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                   <button
                     type="button"
                     onClick={() => onExitToSheet(draft)}
-                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white transition-colors cursor-pointer"
+                    className="p-2 rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 text-white/60 hover:text-white transition-colors cursor-pointer"
                     title="Salvar rascunho e abrir ficha"
                     aria-label="Salvar rascunho e abrir ficha"
                   >
@@ -447,8 +458,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                 </div>
               </div>
 
-              {/* Barra Sequencial de Etapas */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin">
                 {WIZARD_STEPS.map((st, idx) => {
                   const isActive = idx === stepIndex;
                   const isCompleted = idx < stepIndex;
@@ -460,7 +470,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                       type="button"
                       disabled={!canJump}
                       onClick={() => canJump && setStepIndex(idx)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                         isActive
                           ? 'bg-violet-500/25 border border-violet-400/60 text-white shadow-[0_0_12px_rgba(168,85,247,0.3)]'
                           : isCompleted
@@ -477,150 +487,156 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                 })}
               </div>
             </div>
+          </header>
 
-            {/* Conteúdo Rolável da Etapa */}
-            <div ref={scrollAreaRef} className="flex-1 overflow-y-auto p-5 sm:p-7">
-              {stepIndex === 0 && (
-                <WizardStepIdentity
-                  identity={draft.identity}
-                  updateIdentity={updateIdentity}
-                  onOpenAtlasAt={(zoneId) => {
-                    setAtlasZoneId(zoneId || '3');
-                    setIsAtlasOpen(true);
-                  }}
-                  showValidationErrors={showIdentityValidation}
-                />
-              )}
+          {/* Palco Central: Modais/Cards Reais da Ficha (+ Modal Extra Anexo quando aplicável) */}
+          <main
+            ref={scrollAreaRef}
+            className="relative z-10 flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-start"
+          >
+            {stepIndex === 0 && (
+              <WizardStepIdentity
+                identity={draft.identity}
+                updateIdentity={updateIdentity}
+                onOpenAtlasAt={(zoneId) => {
+                  setAtlasZoneId(zoneId || '3');
+                  setIsAtlasOpen(true);
+                }}
+                showValidationErrors={showIdentityValidation}
+              />
+            )}
 
-              {stepIndex === 1 && (
-                <WizardStepAlignmentBackground
-                  alignment={draft.alignment}
-                  updateAlignment={updateAlignment}
-                  identity={draft.identity}
-                  updateIdentity={updateIdentity}
-                />
-              )}
+            {stepIndex === 1 && (
+              <WizardStepAlignmentBackground
+                alignment={draft.alignment}
+                updateAlignment={updateAlignment}
+                identity={draft.identity}
+                updateIdentity={updateIdentity}
+              />
+            )}
 
-              {stepIndex === 2 && (
-                <WizardStepCoreStats
-                  mode="personality"
-                  data={draft}
-                  updatePersonality={updatePersonality}
-                  updateDomains={updateDomains}
-                  updateSpiritusFluxo={updateSpiritusFluxo}
-                  updateSpiritusPatrono={updateSpiritusPatrono}
-                  updateSpiritusRachadura={updateSpiritusRachadura}
-                />
-              )}
+            {stepIndex === 2 && (
+              <WizardStepCoreStats
+                mode="personality"
+                data={draft}
+                updatePersonality={updatePersonality}
+                updateDomains={updateDomains}
+                updateSpiritusFluxo={updateSpiritusFluxo}
+                updateSpiritusPatrono={updateSpiritusPatrono}
+                updateSpiritusRachadura={updateSpiritusRachadura}
+              />
+            )}
 
-              {stepIndex === 3 && (
-                <WizardStepCoreStats
-                  mode="domains"
-                  data={draft}
-                  updatePersonality={updatePersonality}
-                  updateDomains={updateDomains}
-                  updateSpiritusFluxo={updateSpiritusFluxo}
-                  updateSpiritusPatrono={updateSpiritusPatrono}
-                  updateSpiritusRachadura={updateSpiritusRachadura}
-                />
-              )}
+            {stepIndex === 3 && (
+              <WizardStepCoreStats
+                mode="domains"
+                data={draft}
+                updatePersonality={updatePersonality}
+                updateDomains={updateDomains}
+                updateSpiritusFluxo={updateSpiritusFluxo}
+                updateSpiritusPatrono={updateSpiritusPatrono}
+                updateSpiritusRachadura={updateSpiritusRachadura}
+              />
+            )}
 
-              {stepIndex === 4 && (
-                <WizardStepCoreStats
-                  mode="spiritus"
-                  data={draft}
-                  updatePersonality={updatePersonality}
-                  updateDomains={updateDomains}
-                  updateSpiritusFluxo={updateSpiritusFluxo}
-                  updateSpiritusPatrono={updateSpiritusPatrono}
-                  updateSpiritusRachadura={updateSpiritusRachadura}
-                />
-              )}
+            {stepIndex === 4 && (
+              <WizardStepCoreStats
+                mode="spiritus"
+                data={draft}
+                updatePersonality={updatePersonality}
+                updateDomains={updateDomains}
+                updateSpiritusFluxo={updateSpiritusFluxo}
+                updateSpiritusPatrono={updateSpiritusPatrono}
+                updateSpiritusRachadura={updateSpiritusRachadura}
+              />
+            )}
 
-              {stepIndex === 5 && (
-                <WizardStepFocusStyle
-                  focusConfig={draft.focusConfig!}
-                  onUpdateFocusConfig={updateFocusConfig}
-                />
-              )}
+            {stepIndex === 5 && (
+              <WizardStepFocusStyle
+                focusConfig={draft.focusConfig!}
+                onUpdateFocusConfig={updateFocusConfig}
+              />
+            )}
 
-              {stepIndex === 6 && (
-                <WizardStepThreeFocuses
-                  data={draft}
-                  updateAttributes={updateAttributes}
-                  updateSkills={updateSkills}
-                  addCustomSkill={addCustomSkill}
-                  updateCustomSkill={updateCustomSkill}
-                  removeCustomSkill={removeCustomSkill}
-                />
-              )}
+            {stepIndex === 6 && (
+              <WizardStepThreeFocuses
+                data={draft}
+                updateAttributes={updateAttributes}
+                updateSkills={updateSkills}
+                addCustomSkill={addCustomSkill}
+                updateCustomSkill={updateCustomSkill}
+                removeCustomSkill={removeCustomSkill}
+                onUpdateManaSpent={updateManaSpent}
+              />
+            )}
 
-              {stepIndex === 7 && (
-                <WizardStepTraitsAi
-                  data={draft}
-                  addTrait={addTrait}
-                  updateTrait={updateTrait}
-                  removeTrait={removeTrait}
-                  cachedReading={traitsReading}
-                  cachedSuggestions={suggestedTraits}
-                  onCacheResults={(reading, items) => {
-                    setTraitsReading(reading);
-                    setSuggestedTraits(items);
-                  }}
-                />
-              )}
+            {stepIndex === 7 && (
+              <WizardStepTraitsAi
+                data={draft}
+                addTrait={addTrait}
+                updateTrait={updateTrait}
+                removeTrait={removeTrait}
+                cachedReading={traitsReading}
+                cachedSuggestions={suggestedTraits}
+                onCacheResults={(reading, items) => {
+                  setTraitsReading(reading);
+                  setSuggestedTraits(items);
+                }}
+              />
+            )}
 
-              {stepIndex === 8 && (
-                <WizardStepAbilitiesAi
-                  data={draft}
-                  addAbility={addAbility}
-                  updateAbility={updateAbility}
-                  removeAbility={removeAbility}
-                  toggleAbilitySelect={toggleAbilitySelect}
-                  cachedReading={abilitiesReading}
-                  cachedSuggestions={suggestedAbilities}
-                  onCacheResults={(reading, items) => {
-                    setAbilitiesReading(reading);
-                    setSuggestedAbilities(items);
-                  }}
-                />
-              )}
+            {stepIndex === 8 && (
+              <WizardStepAbilitiesAi
+                data={draft}
+                addAbility={addAbility}
+                updateAbility={updateAbility}
+                removeAbility={removeAbility}
+                toggleAbilitySelect={toggleAbilitySelect}
+                cachedReading={abilitiesReading}
+                cachedSuggestions={suggestedAbilities}
+                onCacheResults={(reading, items) => {
+                  setAbilitiesReading(reading);
+                  setSuggestedAbilities(items);
+                }}
+              />
+            )}
 
-              {stepIndex === 9 && (
-                <WizardStepKitsFinal
-                  data={draft}
-                  cachedConcept={kitsConcept}
-                  cachedKits={suggestedKits}
-                  onCacheKits={(concept, kits) => {
-                    setKitsConcept(concept);
-                    setSuggestedKits(kits);
-                  }}
-                  selectedKitIds={selectedKitIds}
-                  onToggleKitId={handleToggleKitId}
-                  skipKits={skipKits}
-                  onSetSkipKits={setSkipKits}
-                  generationError={generationError}
-                  isGeneratingItems={isGeneratingItems}
-                />
-              )}
-            </div>
+            {stepIndex === 9 && (
+              <WizardStepKitsFinal
+                data={draft}
+                cachedConcept={kitsConcept}
+                cachedKits={suggestedKits}
+                onCacheKits={(concept, kits) => {
+                  setKitsConcept(concept);
+                  setSuggestedKits(kits);
+                }}
+                selectedKitIds={selectedKitIds}
+                onToggleKitId={handleToggleKitId}
+                skipKits={skipKits}
+                onSetSkipKits={setSkipKits}
+                generationError={generationError}
+                isGeneratingItems={isGeneratingItems}
+              />
+            )}
+          </main>
 
-            {/* Footer de Navegação */}
-            <div className="px-5 py-4 sm:px-7 border-t border-white/10 bg-[#060211]/95 flex items-center justify-between gap-3 shrink-0">
+          {/* Barra Inferior Flutuante de Navegação */}
+          <footer className="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-3 sm:pb-4 shrink-0">
+            <div className="rounded-3xl bg-[#070415]/90 backdrop-blur-xl border border-white/12 px-4 py-3 sm:px-6 flex items-center justify-between gap-3 shadow-[0_-10px_40px_rgba(0,0,0,0.6)]">
               <div className="flex items-center gap-2">
                 {stepIndex > 0 ? (
                   <button
                     type="button"
                     disabled={isGeneratingItems || isCompleting}
                     onClick={handleBack}
-                    className="px-4 py-2.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/12 text-white/80 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-white/6 hover:bg-white/12 border border-white/12 text-white/80 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <ArrowLeft size={14} />
                     <span>Voltar</span>
                   </button>
                 ) : (
                   <span className="text-xs text-white/45 hidden sm:inline">
-                    Preencha a identidade para liberar as próximas etapas
+                    Preencha a identidade diretamente no card da ficha para avançar
                   </span>
                 )}
               </div>
@@ -630,7 +646,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="px-4 py-2.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/15 text-white/80 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white/6 hover:bg-white/12 border border-white/15 text-white/80 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <SkipForward size={14} />
                     <span>Pular</span>
@@ -641,7 +657,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white text-xs font-bold shadow-lg shadow-violet-600/25 flex items-center gap-1.5 transition-all cursor-pointer"
+                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white text-xs font-bold shadow-lg shadow-violet-600/25 flex items-center gap-1.5 transition-all cursor-pointer"
                   >
                     <span>Avançar</span>
                     <ArrowRight size={14} />
@@ -655,7 +671,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                       (!skipKits && selectedKitIds.length === 0)
                     }
                     onClick={() => void handleFinishWizard()}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-black font-extrabold text-xs shadow-lg shadow-amber-500/25 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-black font-extrabold text-xs shadow-lg shadow-amber-500/25 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     {isGeneratingItems || isCompleting ? (
                       <Loader2 size={15} className="animate-spin" />
@@ -671,7 +687,7 @@ export const CharacterCreationWizard: React.FC<CharacterCreationWizardProps> = (
                 )}
               </div>
             </div>
-          </div>
+          </footer>
         </div>,
         document.body
       )}

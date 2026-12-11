@@ -65,6 +65,10 @@ type Props = {
   readonly?: boolean;
   onOpenAtlas?: (zoneId?: string) => void;
   showBackground?: boolean;
+  showPlayerName?: boolean;
+  missingFields?: string[];
+  showValidationErrors?: boolean;
+  optionalIdealsHint?: boolean;
 };
 
 const InlineInput = ({ 
@@ -73,7 +77,9 @@ const InlineInput = ({
   onChange, 
   fullWidth = false, 
   readonly = false,
-  placeholder = "Vazio"
+  placeholder = "Vazio",
+  invalid = false,
+  optionalHint = false,
 }: { 
   label: string; 
   value: string; 
@@ -81,10 +87,17 @@ const InlineInput = ({
   fullWidth?: boolean; 
   readonly?: boolean;
   placeholder?: string;
+  invalid?: boolean;
+  optionalHint?: boolean;
 }) => (
   <div className={`flex flex-col gap-1 ${fullWidth ? 'col-span-full' : ''} group`}>
-    <span className="text-[10px] tracking-widest text-violet-400/60 uppercase font-medium group-focus-within:text-violet-400 transition-all drop-shadow-[0_0_8px_rgba(167,139,250,0)] group-focus-within:drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]">
-      {label}
+    <span className={`text-[10px] tracking-widest uppercase font-medium transition-all flex items-center gap-1.5 ${
+      invalid
+        ? 'text-rose-300'
+        : 'text-violet-400/60 group-focus-within:text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0)] group-focus-within:drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]'
+    }`}>
+      <span>{label}</span>
+      {optionalHint && <span className="text-[9px] lowercase text-white/35 font-normal">(opcional)</span>}
     </span>
     {readonly ? (
       <div className="text-slate-200 text-sm py-1 border-b border-transparent min-w-0">
@@ -96,7 +109,11 @@ const InlineInput = ({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-transparent border-b border-white/10 focus:border-violet-400 outline-none text-slate-200 text-sm py-1 transition-all w-full focus:shadow-[0_1px_8px_-2px_rgba(167,139,250,0.5)] min-w-0 placeholder:text-white/25 placeholder:italic"
+        className={`bg-transparent border-b outline-none text-slate-200 text-sm py-1 transition-all w-full min-w-0 placeholder:text-white/25 placeholder:italic ${
+          invalid
+            ? 'border-rose-400/80 focus:border-rose-400 bg-rose-500/5 px-1.5 rounded-t'
+            : 'border-white/10 focus:border-violet-400 focus:shadow-[0_1px_8px_-2px_rgba(167,139,250,0.5)]'
+        }`}
       />
     )}
   </div>
@@ -160,7 +177,7 @@ export const IdentityBackgroundSection: React.FC<{
 
       {isBackgroundModalOpen && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
           onClick={(e) => {
             e.stopPropagation();
             setIsBackgroundModalOpen(false);
@@ -236,7 +253,20 @@ export const IdentityBackgroundSection: React.FC<{
   );
 };
 
-export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, update, readonly = false, expanded = true, onOpenAtlas, showBackground = true }) => {
+export const Identity: React.FC<Props & { expanded?: boolean }> = ({
+  data,
+  update,
+  readonly = false,
+  expanded = true,
+  onOpenAtlas,
+  showBackground = true,
+  showPlayerName = false,
+  missingFields,
+  showValidationErrors = false,
+  optionalIdealsHint = false,
+}) => {
+  const isInvalid = (key: string) =>
+    Boolean(showValidationErrors && missingFields?.includes(key));
   const [showLightbox, setShowLightbox] = useState(false);
   const [isOriginPickerOpen, setIsOriginPickerOpen] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
@@ -445,11 +475,14 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
 
         {/* Campos de Identidade com transição suave */}
         <div className="flex-1 min-w-0 w-full flex flex-col gap-2.5 transition-all duration-500 ease-in-out">
-          {/* Linha principal: Nome sempre visível; Arquétipo exibido apenas quando expandido */}
-          <div className={`w-full grid gap-3 ${expanded ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-            <InlineInput label="Nome" value={data.name} onChange={(v) => update('name', v)} readonly={readonly} placeholder="Nome" />
+          {/* Linha principal: Nome sempre visível; Jogador (criação) e Arquétipo exibidos quando expandido */}
+          <div className={`w-full grid gap-3 ${expanded ? (showPlayerName ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2') : 'grid-cols-1'}`}>
+            <InlineInput label="Nome" value={data.name} onChange={(v) => update('name', v)} readonly={readonly} placeholder="Nome" invalid={isInvalid('name')} />
+            {expanded && showPlayerName && (
+              <InlineInput label="Jogador" value={data.playerName || ''} onChange={(v) => update('playerName', v)} readonly={readonly} placeholder="Jogador" invalid={isInvalid('playerName')} />
+            )}
             {expanded && (
-              <InlineInput label="Arquétipo" value={data.archetype || ''} onChange={(v) => update('archetype', v)} readonly={readonly} placeholder="Arquétipo" />
+              <InlineInput label="Arquétipo" value={data.archetype || ''} onChange={(v) => update('archetype', v)} readonly={readonly} placeholder="Arquétipo" invalid={isInvalid('archetype')} />
             )}
           </div>
 
@@ -458,18 +491,18 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
             expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
           }`}>
             <div className="overflow-hidden grid grid-cols-2 gap-x-4 gap-y-3 pt-1">
-              <InlineInput label="Altura" value={data.height} onChange={(v) => update('height', v)} readonly={readonly} />
-              <InlineInput label="Peso" value={data.weight} onChange={(v) => update('weight', v)} readonly={readonly} />
-              <InlineInput label="Cabelo" value={data.hair} onChange={(v) => update('hair', v)} readonly={readonly} />
-              <InlineInput label="Olhos" value={data.eyes} onChange={(v) => update('eyes', v)} readonly={readonly} />
-              <InlineInput label="Pele" value={data.skin} onChange={(v) => update('skin', v)} readonly={readonly} />
-              <InlineInput label="Idade" value={data.age} onChange={(v) => update('age', v)} readonly={readonly} />
+              <InlineInput label="Altura" value={data.height} onChange={(v) => update('height', v)} readonly={readonly} invalid={isInvalid('height')} />
+              <InlineInput label="Peso" value={data.weight} onChange={(v) => update('weight', v)} readonly={readonly} invalid={isInvalid('weight')} />
+              <InlineInput label="Cabelo" value={data.hair} onChange={(v) => update('hair', v)} readonly={readonly} invalid={isInvalid('hair')} />
+              <InlineInput label="Olhos" value={data.eyes} onChange={(v) => update('eyes', v)} readonly={readonly} invalid={isInvalid('eyes')} />
+              <InlineInput label="Pele" value={data.skin} onChange={(v) => update('skin', v)} readonly={readonly} invalid={isInvalid('skin')} />
+              <InlineInput label="Idade" value={data.age} onChange={(v) => update('age', v)} readonly={readonly} invalid={isInvalid('age')} />
             </div>
           </div>
 
           {/* Ideais: Sempre visível */}
           <div className="w-full">
-            <InlineInput fullWidth label="Ideais" value={data.ideals} onChange={(v) => update('ideals', v)} readonly={readonly} />
+            <InlineInput fullWidth label="Ideais" value={data.ideals} onChange={(v) => update('ideals', v)} readonly={readonly} optionalHint={optionalIdealsHint} />
           </div>
 
           {/* Origem: Apenas no modo expandido */}
@@ -501,7 +534,9 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
               {(() => {
                 const resolvedZone = quickResolveOriginZoneId(data.origin, data.originZoneId);
                 return (
-                  <div className="flex items-center gap-2 border-b border-white/10 py-1">
+                  <div className={`flex items-center gap-2 border-b py-1 transition-colors ${
+                    isInvalid('origin') ? 'border-rose-400/80 bg-rose-500/5 px-1.5 rounded-t' : 'border-white/10'
+                  }`}>
                     {data.origin ? (
                       <button
                         type="button"
@@ -555,7 +590,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
           </div>
 
           {/* Seletor de Idiomas: Sempre visível */}
-          <div className="w-full">
+          <div className={`w-full rounded-xl transition-colors ${isInvalid('languages') ? 'ring-1 ring-rose-400/75 bg-rose-500/5 p-1' : ''}`}>
             <LanguageSelector selectedLanguages={data.languages || []} onChange={(v) => update('languages', v)} readonly={readonly} showAtlasShortcut={false} onOpenAtlas={(id) => onOpenAtlas?.(id)} />
           </div>
         </div>
@@ -577,9 +612,12 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
             onClose={() => setIsOriginPickerOpen(false)}
             selectedZoneId={data.originZoneId}
             currentOriginText={data.origin}
-            onSelectRegion={({ originText, originZoneId }) => {
+            onSelectRegion={({ originText, originZoneId, suggestedLanguages }) => {
               update('origin', originText);
               update('originZoneId', originZoneId);
+              if (suggestedLanguages && suggestedLanguages.length > 0 && (!data.languages || data.languages.length === 0)) {
+                update('languages', suggestedLanguages.slice(0, 2));
+              }
             }}
             onOpenAtlasAt={(zoneId) => {
               setIsOriginPickerOpen(false);
@@ -592,7 +630,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({ data, updat
       {/* Lightbox / Visualização em tela cheia do retrato */}
       {showLightbox && typeof document !== 'undefined' && createPortal(
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
           onClick={(e) => {
             e.stopPropagation();
             setShowLightbox(false);

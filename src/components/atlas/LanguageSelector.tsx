@@ -35,7 +35,7 @@ export const LanguageFloatingTooltip: React.FC<{ anchor: TooltipAnchorState | nu
         width: `${tooltipWidth}px`,
         transform: showBelow ? 'translateY(0)' : 'translateY(-100%)',
       }}
-      className="fixed z-[80] pointer-events-none rounded-2xl border border-violet-400/35 bg-[#090617]/96 backdrop-blur-xl p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.92)] text-left animate-in fade-in duration-100"
+      className="fixed z-[120] pointer-events-none rounded-2xl border border-violet-400/35 bg-[#090617]/96 backdrop-blur-xl p-3.5 shadow-[0_18px_48px_rgba(0,0,0,0.92)] text-left animate-in fade-in duration-100"
     >
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
         <div className="flex items-center gap-2 min-w-0">
@@ -189,7 +189,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 
       {isOpen && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md"
           onClick={(e) => {
             e.stopPropagation();
             setTooltipAnchor(null);

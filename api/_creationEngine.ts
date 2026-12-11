@@ -125,7 +125,25 @@ async function callGeminiStructuredJson(options: {
         },
       });
 
-      const parsed = JSON.parse(sanitizeJsonText(response.text || ''));
+      const rawText = sanitizeJsonText(response.text || '');
+      if (!rawText) {
+        lastError = `Modelo ${modelName} retornou resposta vazia.`;
+        continue;
+      }
+
+      let parsed: any;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (parseErr: any) {
+        lastError = `JSON inválido retornado por ${modelName}: ${parseErr?.message || 'erro de sintaxe'}`;
+        continue;
+      }
+
+      if (!parsed || typeof parsed !== 'object') {
+        lastError = `Estrutura JSON inesperada retornada por ${modelName}.`;
+        continue;
+      }
+
       return { ok: true, data: parsed, model: modelName };
     } catch (err: any) {
       const errStr = String(err?.message || err || '');

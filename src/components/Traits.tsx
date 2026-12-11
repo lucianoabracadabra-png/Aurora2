@@ -232,7 +232,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
       {/* ========================================================================= */}
       {selectedTrait && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
           onClick={handleCloseDetailModal}
         >
           <div
@@ -425,7 +425,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
       {/* ========================================================================= */}
       {isCreating && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
           onClick={() => setIsCreating(false)}
         >
           <div
