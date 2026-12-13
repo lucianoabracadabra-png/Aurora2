@@ -10,7 +10,7 @@ Fontes consultadas: [Linha do tempo GPT](https://app.notion.com/p/425da6a3ee2b81
 
 ## Consequência editorial
 
-Atualização de Linha do tempo GPT não confirmada; não contabilizar. Conferir a página antes de retentar.
+A [Linha do tempo GPT](https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05) foi relida: a decisão do Ciclo 06 aparece no lugar da pergunta antiga e as propriedades foram preservadas. A diferença de formatação do negrito impediu a primeira comparação literal.
 
 Próxima pista: Revisar as conversões legadas que usavam 1537 como presente.
 
