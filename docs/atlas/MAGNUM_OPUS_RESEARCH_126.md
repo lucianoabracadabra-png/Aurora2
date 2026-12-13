@@ -10,7 +10,7 @@ Fontes consultadas: [Aboo](https://app.notion.com/p/7327711b6dbc41a687af80b89e45
 
 ## Consequência editorial
 
-Atualização de Aboo não confirmada; não contabilizar. Conferir a página antes de retentar.
+[Aboo](https://app.notion.com/p/7327711b6dbc41a687af80b89e4575d6) atualizado e confirmado na releitura final. O Notion reformatou o link dentro do trecho em itálico, o que impediu a primeira comparação literal. Texto, referências e propriedades verificados.
 
 Próxima pista: Conferir apenas a ordem fina se ela mudar a leitura de outra cena.
 
