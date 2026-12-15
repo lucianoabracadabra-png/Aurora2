@@ -1612,6 +1612,16 @@ export default function App() {
         initialNoteId={modalInitialNoteId}
       /></DeferredDialog>
 
+      {/* Floating Pinned Notes Widget */}
+      <FloatingNotesWidget
+        notes={data.notes || []}
+        onOpenNoteModal={(noteId) => {
+          setModalInitialNoteId(noteId);
+          setIsNotesModalOpen(true);
+        }}
+        readonly={!canEditActiveCharacter}
+      />
+
       {/* Modal de Detalhes de Modificador (Visualização para Jogador e Mestre) */}
       <ModifierDetailsModal
         isOpen={!!activeViewerModifier}

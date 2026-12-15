@@ -86,7 +86,7 @@ export function createCreationWizardCharacterData(
       rachadura: Array(10).fill(false),
     },
     expBudget: {
-      initial: 300,
+      initial: 1100,
       campaign: 0,
     },
     focusConfig: {
