@@ -406,27 +406,28 @@ export const RestModal: React.FC<Props> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+      className="cosmic-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
+      data-cosmic-theme="cyan" role="dialog" aria-modal="true" aria-label="Acampamento & Descanso"
       onClick={onClose}
     >
       <div
-        className="bg-[#0b0816] border border-cyan-500/40 rounded-3xl max-w-2xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200"
+        className="cosmic-dialog-panel border max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header do Descanso */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-white/[0.02] shrink-0">
+        <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 text-cyan-400 font-bold text-sm">
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center">
               <Moon size={18} className="fill-cyan-400/20" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="uppercase tracking-wider">Acampamento & Descanso</span>
+              <div className="flex items-center flex-wrap gap-2 min-w-0">
+                <span className="cosmic-dialog-title text-slate-100">Acampamento & Descanso</span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                   {restLevel === 10 ? 'Descanso Pleno (100%)' : `Parcial (${restLevel}/10)`}
                 </span>
               </div>
-              <p className="text-[10px] text-white/50 font-normal">
+              <p className="cosmic-dialog-subtitle font-normal">
                 Regeneração de Mana & Recuperação de Ferimentos
               </p>
             </div>
@@ -435,14 +436,14 @@ export const RestModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={onClose}
-            className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors"
+            className="cosmic-close cursor-pointer" aria-label="Fechar"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Body com Scroll */}
-        <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex flex-col gap-5">
+        <div className="cosmic-dialog-body cosmic-dialog-body-standard flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col gap-5">
           {/* 1. SLIDER DE DESCANSO PARCIAL */}
           <div className="bg-black/50 border border-white/10 rounded-2xl p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
@@ -726,11 +727,11 @@ export const RestModal: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-white/10 bg-black/40 shrink-0">
+        <div className="cosmic-dialog-footer flex items-center justify-between shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer text-xs"
+            className="cosmic-dialog-action cosmic-action-neutral px-4 py-2 cursor-pointer"
           >
             Cancelar
           </button>
@@ -738,7 +739,7 @@ export const RestModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-black font-bold transition-all shadow-[0_0_15px_rgba(34,211,238,0.3)] cursor-pointer flex items-center gap-1.5 text-xs"
+            className="cosmic-dialog-action px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-black cursor-pointer"
           >
             <Check size={16} />
             <span>Confirmar Descanso</span>

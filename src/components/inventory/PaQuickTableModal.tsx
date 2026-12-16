@@ -41,7 +41,8 @@ export const PaQuickTableModal: React.FC<PaQuickTableModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="cosmic-overlay fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5"
+      data-cosmic-theme="amber"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -51,15 +52,15 @@ export const PaQuickTableModal: React.FC<PaQuickTableModalProps> = ({
       }}
     >
       <div
-        className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-2xl w-full max-h-[85vh] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200"
+        className="cosmic-dialog-panel border max-w-2xl w-full max-h-[85dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
+        <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-            <Hammer size={18} className="text-amber-400" />
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><Hammer size={18} /></div>
             <div className="flex items-center gap-2">
-              <span className="uppercase tracking-wider">Tabela de PA & Orçamentos de Criação</span>
+              <span className="cosmic-dialog-title text-slate-100">Tabela de PA & Orçamentos de Criação</span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono">
                 1★ a 9★
               </span>
@@ -68,14 +69,14 @@ export const PaQuickTableModal: React.FC<PaQuickTableModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer"
+            className="cosmic-close cursor-pointer" aria-label="Fechar"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex flex-col gap-4">
+        <div className="cosmic-dialog-body cosmic-dialog-body-standard flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col gap-4">
           <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3 text-amber-200 text-[11px] leading-relaxed">
             <strong>Sistema Bruxo V2.0 (Ponto Zero = 3★):</strong> O item <strong>3★ Comum</strong> vale{' '}
             <strong>0 PA</strong> e representa o arquétipo base da categoria. Qualidades inferiores (
@@ -177,7 +178,7 @@ export const PaQuickTableModal: React.FC<PaQuickTableModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-white/10 shrink-0 bg-black/40">
+        <div className="cosmic-dialog-footer flex items-center justify-between shrink-0">
           {onOpenCraftingGuide && (
             <button
               type="button"

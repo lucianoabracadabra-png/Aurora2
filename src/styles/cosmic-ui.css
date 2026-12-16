@@ -106,3 +106,42 @@
 .cosmic-overlay[data-presence=exiting]>.cosmic-dialog-panel{animation:cosmic-exit 160ms ease-in both}
 .cosmic-dialog-footer{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.cosmic-overlay[data-presence=exiting],.cosmic-overlay[data-presence=exiting]>.cosmic-dialog-panel{animation:none}}
+
+
+/* Modal polish — visual-only opt-in primitives. Dialog-specific layouts, colors,
+   scroll containers and gameplay feedback remain owned by each feature. */
+.cosmic-dialog-panel{font-family:var(--font-sans, 'Plus Jakarta Sans', sans-serif);font-size:var(--cosmic-body);color:var(--cosmic-ink)}
+.cosmic-dialog-body-standard{padding:14px}
+.cosmic-theme-icon{color:var(--cosmic-accent);background-color:rgba(var(--cosmic-rgb),.15);border-color:rgba(var(--cosmic-rgb),.30)}
+.cosmic-dialog-anchor{border-radius:var(--cosmic-radius-control);background-color:var(--cosmic-inset);border-color:var(--cosmic-border);color:var(--cosmic-muted);transition:background-color var(--cosmic-fast),border-color var(--cosmic-fast),color var(--cosmic-fast)}
+.cosmic-dialog-anchor:hover{border-color:rgba(var(--cosmic-rgb),.50);color:var(--cosmic-accent);background-color:rgba(var(--cosmic-rgb),.15)}
+.cosmic-dialog-title{min-width:0}
+.cosmic-dialog-meta{font-size:var(--cosmic-meta);line-height:1.4;color:var(--cosmic-muted)}
+.cosmic-dialog-label{font-size:var(--cosmic-meta);line-height:1.4;font-weight:600;color:var(--cosmic-muted)}
+.cosmic-dialog-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:var(--cosmic-radius-control);font-family:inherit;font-size:var(--cosmic-body);font-weight:600;line-height:1.35;letter-spacing:.015em;text-transform:none;transition:background-color var(--cosmic-fast),border-color var(--cosmic-fast),color var(--cosmic-fast),box-shadow var(--cosmic-fast),transform var(--cosmic-fast)}
+.cosmic-dialog-action:active:not(:disabled){transform:scale(.98)}
+.cosmic-dialog-action:disabled{opacity:.48;box-shadow:none}
+.cosmic-dialog-action.cosmic-action-accent{background-color:rgba(var(--cosmic-rgb),.15);border:1px solid rgba(var(--cosmic-rgb),.32);color:var(--cosmic-accent)}
+.cosmic-dialog-action.cosmic-action-accent:hover:not(:disabled){background-color:rgba(var(--cosmic-rgb),.24)}
+.cosmic-dialog-action.cosmic-action-neutral{background-color:var(--cosmic-control);border:1px solid var(--cosmic-border);color:var(--cosmic-ink)}
+.cosmic-dialog-action.cosmic-action-neutral:hover:not(:disabled){background-color:var(--cosmic-hover)}
+.cosmic-dialog-choice{border-radius:var(--cosmic-radius-control);font-family:inherit;font-size:12px;font-weight:600;line-height:1.35;min-height:36px;transition:background-color var(--cosmic-fast),border-color var(--cosmic-fast),color var(--cosmic-fast),box-shadow var(--cosmic-fast)}
+.cosmic-dialog-choice[aria-pressed=true],.cosmic-segmented [role=tab][aria-selected=true]{box-shadow:var(--cosmic-glow-active)}
+.cosmic-dialog-field{min-width:0;border-radius:var(--cosmic-radius-control);font-size:var(--cosmic-body);line-height:1.45;transition:border-color var(--cosmic-fast),background-color var(--cosmic-fast),box-shadow var(--cosmic-fast)}
+.cosmic-dialog-field:focus-visible{outline:2px solid var(--cosmic-focus);outline-offset:2px}
+.cosmic-dialog-prose{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.cosmic-dialog-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.cosmic-dialog-actions>*{min-width:0}
+@media(min-width:640px){.cosmic-dialog-body-standard{padding:24px}.cosmic-dialog-prose{font-size:15px}}
+@media(pointer:coarse){.cosmic-dialog-action,.cosmic-dialog-choice{min-height:var(--cosmic-touch)}.cosmic-dialog-field:is(input,textarea,select){font-size:16px}}
+@media(prefers-reduced-motion:reduce){.cosmic-dialog-action,.cosmic-dialog-choice,.cosmic-dialog-field,.cosmic-dialog-anchor{transition:none}.cosmic-dialog-action:active:not(:disabled){transform:none}}
+
+.cosmic-portrait-media{border-radius:var(--cosmic-radius-inset);border-color:rgba(var(--cosmic-rgb),.30);box-shadow:0 0 32px rgba(var(--cosmic-rgb),.20)}
+
+[data-cosmic-theme=slate]{--cosmic-accent:#cbd5e1;--cosmic-rgb:203,213,225}
+
+/* Identity actions take only a quiet accent tint, not a new semantic color. */
+.cosmic-button.cosmic-identity-primary[data-variant=primary]{background-color:color-mix(in srgb,var(--cosmic-accent) 30%,#6d28d9);color:#fff;box-shadow:var(--cosmic-glow-active)}
+.cosmic-dialog-title{overflow-wrap:anywhere;word-break:normal}
+.cosmic-close:disabled{opacity:.4;cursor:not-allowed}
+.cosmic-dialog-panel .cosmic-dialog-action{max-width:100%}

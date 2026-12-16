@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { Modal } from './ui/Modal';
+import { Button } from './ui/Button';
 import { X, Check, Trash2, ArrowUpRight, ArrowDownRight, Wand2, ShieldAlert } from 'lucide-react';
 import { GmModifier, ModifierCondition } from '../types';
 import { ConfirmModal } from './ui/ConfirmModal';
@@ -99,54 +100,62 @@ export const GmModifierModal: React.FC<Props> = ({
     onClose();
   };
 
-  return createPortal(
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
-      onClick={onClose}
-    >
-      <div 
-        className="bg-[#0b0816] border border-amber-500/40 rounded-3xl max-w-lg w-full shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200 ease-out"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Exclusivo do GM */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-white/[0.02]">
-          <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-            <div className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
-              <Wand2 size={16} />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="uppercase tracking-wider">Modificador do GM</span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-amber-300 font-mono font-bold">
-                  Restrito
-                </span>
-              </div>
-              <p className="text-[11px] font-mono text-white/50 font-normal">
-                {targetType === 'attribute' || targetType === 'atributo' ? 'Atributo:' : targetType === 'skill' || targetType === 'perícia' ? 'Perícia:' : targetType.charAt(0).toUpperCase() + targetType.slice(1) + ':'} <span className="text-amber-300 font-bold">{targetName}</span>
-              </p>
-            </div>
-          </div>
-          <button 
-            type="button" 
-            onClick={onClose} 
-            className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors" aria-label="Fechar"
-          >
-            <X size={18} />
-          </button>
-        </div>
+  return (
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        theme="amber"
+        maxWidth="lg"
+        title={<>Modificador do GM <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/30 text-amber-300 font-mono font-bold">Restrito</span></>}
+        subtitle={<>{targetType === 'attribute' || targetType === 'atributo' ? 'Atributo:' : targetType === 'skill' || targetType === 'perícia' ? 'Perícia:' : targetType.charAt(0).toUpperCase() + targetType.slice(1) + ':'} <span className="text-amber-300 font-bold">{targetName}</span></>}
+        icon={<Wand2 size={18} />}
+        footer={
+          <>
+          {currentModifier ? (
+            <Button
+              type="button"
+              onClick={() => setShowConfirmClear(true)}
+              theme="rose" variant="secondary" size="sm" icon={<Trash2 size={14} />}
+            >
+              Limpar
+            </Button>
+          ) : (
+            <div />
+          )}
 
-        {/* Body */}
-        <div className="p-5 flex flex-col gap-4 overflow-y-auto max-h-[75vh] custom-scrollbar">
+          <div className="cosmic-dialog-actions">
+            <Button
+              type="button"
+              onClick={onClose}
+              theme="amber" variant="ghost" size="sm"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              onClick={handleSave}
+              theme="amber" size="sm" icon={<Check size={16} />}
+            >
+              Aplicar
+            </Button>
+          </div>
+          </>
+        }
+      >
+                {/* Body */}
+        <div className="flex flex-col gap-4">
           {/* Seletor de Condição: Normal / Vantagem / Desvantagem */}
           <div className="flex flex-col gap-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-white/60">
+            <label className="cosmic-dialog-label uppercase tracking-wider">
               Condição no Teste
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setCondition('normal')}
-                className={`py-2 px-3 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
+                aria-pressed={condition === 'normal'}
+                className={`cosmic-dialog-choice py-2 px-1.5 sm:px-3 border flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
                   condition === 'normal'
                     ? 'bg-white/15 border-white/40 text-white shadow-[0_0_12px_rgba(255,255,255,0.15)]'
                     : 'bg-white/[0.03] border-white/10 text-white/40 hover:text-white/80'
@@ -159,7 +168,8 @@ export const GmModifierModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setCondition('vantagem')}
-                className={`py-2 px-3 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
+                aria-pressed={condition === 'vantagem'}
+                className={`cosmic-dialog-choice py-2 px-1.5 sm:px-3 border flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
                   condition === 'vantagem'
                     ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-[0_0_15px_rgba(52,211,153,0.35)] ring-1 ring-emerald-400/50'
                     : 'bg-white/[0.03] border-white/10 text-emerald-400/60 hover:text-emerald-300 hover:border-emerald-500/30'
@@ -175,7 +185,8 @@ export const GmModifierModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setCondition('desvantagem')}
-                className={`py-2 px-3 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
+                aria-pressed={condition === 'desvantagem'}
+                className={`cosmic-dialog-choice py-2 px-1.5 sm:px-3 border flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
                   condition === 'desvantagem'
                     ? 'bg-rose-500/25 border-rose-400 text-rose-200 shadow-[0_0_15px_rgba(244,63,94,0.35)] ring-1 ring-rose-400/50'
                     : 'bg-white/[0.03] border-white/10 text-rose-400/60 hover:text-rose-300 hover:border-rose-500/30'
@@ -208,16 +219,16 @@ export const GmModifierModal: React.FC<Props> = ({
                   placeholder={condition === 'vantagem' ? "Ex: Terreno elevado, Inimigo cego, Flanco favorável..." : "Ex: Perna ferida, Baixa visibilidade, Alvo em cobertura..."}
                   value={conditionReason}
                   onChange={(e) => setConditionReason(e.target.value)}
-                  className="bg-black/60 border border-white/15 rounded-lg p-2 text-white text-xs focus:outline-none focus:border-white/40"
+                  className="cosmic-dialog-field bg-black/60 border border-white/15 p-2 text-white focus:border-white/40"
                 />
               </div>
             )}
           </div>
 
           {/* Seletor de Bônus: Apenas controle de + e - */}
-          <div className="flex flex-col gap-2.5 bg-black/40 border border-white/10 rounded-2xl p-4">
+          <div className="cosmic-section-c flex flex-col gap-2.5 border p-4">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-white/60">
+              <label className="cosmic-dialog-label uppercase tracking-wider">
                 Bônus Base do GM (Soma no Teste)
               </label>
               <span className={`text-base font-mono font-bold px-3 py-0.5 rounded-lg border ${
@@ -283,7 +294,7 @@ export const GmModifierModal: React.FC<Props> = ({
                           placeholder={`Motivo do ${stepNumber} (ex: Bênção, Poção, Treino, Maldição...)`}
                           value={reasonText}
                           onChange={(e) => handleUpdateReasonLine(idx, e.target.value)}
-                          className="bg-transparent border-none text-slate-100 text-xs w-full focus:outline-none placeholder:text-white/20"
+                          className="cosmic-dialog-field bg-transparent border-none text-slate-100 w-full focus:outline-none placeholder:text-white/20"
                         />
                       </div>
                     );
@@ -293,41 +304,7 @@ export const GmModifierModal: React.FC<Props> = ({
             )}
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-white/10 bg-black/40">
-          {currentModifier ? (
-            <button
-              type="button"
-              onClick={() => setShowConfirmClear(true)}
-              className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold transition-all cursor-pointer flex items-center gap-1.5"
-            >
-              <Trash2 size={14} />
-              <span>Limpar</span>
-            </button>
-          ) : (
-            <div />
-          )}
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer flex items-center gap-1.5"
-            >
-              <Check size={16} />
-              <span>Aplicar</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      </Modal>
       <ConfirmModal
         isOpen={showConfirmClear}
         onClose={() => setShowConfirmClear(false)}
@@ -337,7 +314,6 @@ export const GmModifierModal: React.FC<Props> = ({
         message="Tem certeza que deseja remover o modificador e todas as justificativas aplicados a este campo?"
         confirmLabel="Limpar"
       />
-    </div>,
-    document.body
+    </>
   );
 };

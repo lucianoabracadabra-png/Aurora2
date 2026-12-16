@@ -1,3 +1,4 @@
+import { cosmicAccentStyle } from './Modal';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -23,6 +24,7 @@ type Props = {
   sourceUrl?: string | null;
   defaultAspect?: AspectPreset;
   theme?: 'violet' | 'amber';
+  accentColor?: string;
   title?: string;
   onCancel: () => void;
   onConfirmCropped: (croppedFile: File) => void;
@@ -83,6 +85,7 @@ export const ImageCropModal: React.FC<Props> = ({
   sourceUrl,
   defaultAspect = 'free',
   theme = 'violet',
+  accentColor,
   title = 'Cortar & Dimensionar Imagem',
   onCancel,
   onConfirmCropped,
@@ -468,8 +471,9 @@ export const ImageCropModal: React.FC<Props> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md animate-in fade-in duration-150 cosmic-overlay cosmic-legacy-dialog"
-      style={{ zIndex: modalLayer.zIndex }}
+      className="cosmic-overlay fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5"
+      data-cosmic-theme={theme}
+      style={{ zIndex: modalLayer.zIndex, ...cosmicAccentStyle(accentColor) }}
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget && !isExporting && modalLayer.isTopLayer()) {
@@ -478,20 +482,20 @@ export const ImageCropModal: React.FC<Props> = ({
       }}
     >
       <div
-        className={`bg-[#090714] border ${accentBorder} rounded-3xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.95)] text-xs animate-in zoom-in-95 duration-150`}
+        className="cosmic-dialog-panel border w-full max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="cosmic-dialog-header flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-white/[0.02] shrink-0">
+        <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div
-              className={`w-8 h-8 rounded-xl border ${accentBorder} bg-white/5 flex items-center justify-center ${accentText}`}
+              className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"
             >
               <Crop size={16} />
             </div>
             <div>
               <h3 className="cosmic-dialog-title text-sm font-bold text-white leading-tight">{title}</h3>
-              <p className="text-[11px] text-white/45">
+              <p className="cosmic-dialog-subtitle">
                 Arraste as bordas ou o centro para cortar e defina o tamanho final antes de salvar
               </p>
             </div>
@@ -507,7 +511,7 @@ export const ImageCropModal: React.FC<Props> = ({
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col gap-4">
+        <div className="cosmic-dialog-body cosmic-dialog-body-standard flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col gap-4">
           {isAnimatedWarning && (
             <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/35 text-amber-200 text-[11px] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -809,7 +813,7 @@ export const ImageCropModal: React.FC<Props> = ({
         </div>
 
         {/* Footer */}
-        <div className="cosmic-dialog-footer flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-white/10 bg-black/45 shrink-0">
+        <div className="cosmic-dialog-footer flex flex-wrap items-center justify-between shrink-0">
           <div>
             {file && onSkipCropOriginal && (
               <button

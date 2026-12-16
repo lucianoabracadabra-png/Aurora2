@@ -399,7 +399,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
         <div
           role="tablist"
           aria-label="Seções de gestão de campanha"
-          className="grid grid-cols-3 gap-1.5 p-1 bg-black/50 border border-white/10 rounded-2xl"
+          className="cosmic-segmented grid grid-cols-3 p-1 bg-black/50 border border-white/10"
         >
           <button
             type="button"
@@ -410,7 +410,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
               setError(null);
               setSuccessMsg(null);
             }}
-            className={`min-h-[40px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`cosmic-dialog-choice min-w-0 px-1.5 sm:px-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center cursor-pointer ${
               tab === 'campaigns'
                 ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.4)]'
                 : 'text-white/65 hover:text-white hover:bg-white/[0.04]'
@@ -429,7 +429,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
               setError(null);
               setSuccessMsg(null);
             }}
-            className={`min-h-[40px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`cosmic-dialog-choice min-w-0 px-1.5 sm:px-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center cursor-pointer ${
               tab === 'distribute'
                 ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.4)]'
                 : 'text-white/65 hover:text-white hover:bg-white/[0.04]'
@@ -448,7 +448,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
               setError(null);
               setSuccessMsg(null);
             }}
-            className={`min-h-[40px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`cosmic-dialog-choice min-w-0 px-1.5 sm:px-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center cursor-pointer ${
               tab === 'history'
                 ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.4)]'
                 : 'text-white/65 hover:text-white hover:bg-white/[0.04]'
@@ -541,7 +541,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                       placeholder="Ex: Crônicas de Mereen"
                       value={newCampName}
                       onChange={(e) => setNewCampName(e.target.value)}
-                      className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl text-white text-xs outline-none"
+                      className="cosmic-dialog-field w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 text-white"
                     />
                   </div>
                   <div>
@@ -553,7 +553,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                       placeholder="Ex: Arco II · Terra Nova"
                       value={newCampSubtitle}
                       onChange={(e) => setNewCampSubtitle(e.target.value)}
-                      className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl text-white text-xs outline-none"
+                      className="cosmic-dialog-field w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 text-white"
                     />
                   </div>
                 </div>
@@ -593,7 +593,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
 
             {/* Selected Campaign Details & Member Toggle */}
             {activeCampaign && (
-              <div className="rounded-2xl bg-black/40 border border-white/10 p-4 flex flex-col gap-4">
+              <div className="cosmic-section-c border p-4 flex flex-col gap-4">
                 <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/10">
                   <div>
                     <div className="flex items-center gap-2">
@@ -619,7 +619,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsEditingCampaign((v) => !v)}
-                      className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-white/80 font-semibold flex items-center gap-1.5 cursor-pointer"
+                      className="cosmic-dialog-action cosmic-action-neutral px-2.5 py-1.5 cursor-pointer"
                     >
                       <Pencil size={12} />
                       <span>Editar</span>
@@ -629,7 +629,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                         type="button"
                         onClick={() => handleDeleteCampaign(activeCampaign)}
                         disabled={busy}
-                        className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs text-rose-300 font-semibold flex items-center gap-1.5 cursor-pointer"
+                        className="cosmic-dialog-action px-2.5 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 cursor-pointer"
                       >
                         <Trash2 size={12} />
                         <span>Excluir</span>
@@ -650,14 +650,14 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                         value={editCampName}
                         onChange={(e) => setEditCampName(e.target.value)}
                         placeholder="Nome da campanha"
-                        className="px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl text-white text-xs outline-none"
+                        className="cosmic-dialog-field px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 text-white"
                       />
                       <input
                         type="text"
                         value={editCampSubtitle}
                         onChange={(e) => setEditCampSubtitle(e.target.value)}
                         placeholder="Subtítulo (opcional)"
-                        className="px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl text-white text-xs outline-none"
+                        className="cosmic-dialog-field px-3 py-2 bg-black/50 border border-white/15 focus:border-amber-400 text-white"
                       />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -843,7 +843,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
 
             {/* Target Picker */}
             {expScope === 'campaign' ? (
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex flex-col gap-2">
+              <div className="cosmic-section-c border p-3.5 flex flex-col gap-2">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-white/70">
                   Campanha Alvo
                 </label>
@@ -872,7 +872,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex flex-col gap-2">
+              <div className="cosmic-section-c border p-3.5 flex flex-col gap-2">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-white/70">
                   Selecionar Personagens ({expSelectedUsers.length})
                 </label>
@@ -916,7 +916,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
 
             {/* Bucket, Mode & Amount */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-2xl bg-black/40 border border-white/10 flex flex-col gap-2">
+              <div className="cosmic-section-c border p-3 flex flex-col gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-white/55">
                   Banco de EXP
                 </span>
@@ -946,7 +946,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-black/40 border border-white/10 flex flex-col gap-2">
+              <div className="cosmic-section-c border p-3 flex flex-col gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-white/55">
                   Operação
                 </span>
@@ -976,7 +976,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-black/40 border border-white/10 flex flex-col gap-2">
+              <div className="cosmic-section-c border p-3 flex flex-col gap-2">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-white/55">
                   Quantidade de EXP
                 </label>
@@ -1019,7 +1019,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                 placeholder="Ex: Sessão 08 — Confronto na Cidadela de Mereen"
                 value={expReason}
                 onChange={(e) => setExpReason(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl text-white text-xs outline-none"
+                className="cosmic-dialog-field w-full px-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-amber-400 text-white"
               />
             </div>
 
@@ -1109,7 +1109,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder="Buscar por personagem, campanha ou motivo..."
-                className="w-full pl-9 pr-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl text-white text-xs outline-none"
+                className="cosmic-dialog-field w-full pl-9 pr-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-amber-400 text-white"
               />
             </div>
 

@@ -17,7 +17,8 @@ import {
   Compass,
   MapPin,
 } from 'lucide-react';
-import { Modal } from './ui/Modal';
+import { Modal, cosmicAccentStyle } from './ui/Modal';
+import { Button } from './ui/Button';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 import { ImageCropModal } from './ui/ImageCropModal';
 import { LanguageSelector } from './atlas/LanguageSelector';
@@ -224,46 +225,28 @@ export const IdentityBackgroundSection: React.FC<{
         </div>
       </div>
 
-      {isBackgroundModalOpen && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsBackgroundModalOpen(false);
-          }}
-        >
-          <div
-            className="bg-[#070512] border border-violet-500/25 rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-violet-950/40 via-purple-900/10 to-transparent flex items-center justify-between relative shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300 shadow-[0_0_15px_rgba(139,92,246,0.25)]">
-                  <BookOpen size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base sm:text-lg text-white flex items-center gap-2">
-                    Background & História
-                  </h3>
-                  <span className="text-xs text-white/50 tracking-wide block font-medium">
-                    {data.name || 'Personagem'} {data.origin ? `• ${data.origin}` : ''}
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsBackgroundModalOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
-                title="Fechar"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="p-5 sm:p-7 overflow-y-auto flex-1 custom-scrollbar flex flex-col">
+      <Modal
+        isOpen={isBackgroundModalOpen}
+        onClose={() => setIsBackgroundModalOpen(false)}
+        title="Background & História"
+        subtitle={`${data.name || 'Personagem'}${data.origin ? ` • ${data.origin}` : ''}`}
+        icon={<BookOpen size={18} />}
+        theme="violet"
+        accentColor={accentColor}
+        maxWidth="3xl"
+        footer={
+          <>
+            <span className="cosmic-dialog-meta hidden sm:inline">
+              {readonly ? 'Ambiente de leitura de crônica.' : 'Edição em tempo real • Quebras de linha e parágrafos preservados.'}
+            </span>
+            <Button className="cosmic-identity-primary ml-auto" onClick={() => setIsBackgroundModalOpen(false)}>
+              {readonly ? 'Fechar' : 'Concluir Edição'}
+            </Button>
+          </>
+        }
+      >
               {readonly ? (
-                <div className="text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-sans selection:bg-violet-500/30">
+                <div className="text-slate-100 cosmic-dialog-prose whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-sans selection:bg-violet-500/30">
                   {data.background?.trim() ? (
                     data.background
                   ) : (
@@ -276,28 +259,12 @@ export const IdentityBackgroundSection: React.FC<{
                   value={data.background || ''}
                   onChange={(e) => update('background', e.target.value)}
                   placeholder={`Era uma vez nas terras místicas...\n\nEscreva aqui a crônica, antecedentes, traumas, motivações, vínculos, juramentos e os segredos do seu personagem com liberdade para parágrafos longos...`}
-                  className="w-full min-h-[340px] sm:min-h-[420px] bg-transparent border-none outline-none text-slate-100 text-sm sm:text-base leading-relaxed placeholder:text-white/20 placeholder:italic font-sans whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
+                  className="w-full min-h-[340px] sm:min-h-[420px] bg-transparent border-none outline-none text-slate-100 cosmic-dialog-prose placeholder:text-white/20 placeholder:italic font-sans whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
                   autoFocus
+                  data-dialog-initial-focus
                 />
               )}
-            </div>
-
-            <div className="p-4 sm:p-5 border-t border-white/10 bg-black/40 flex items-center justify-between gap-3 shrink-0">
-              <span className="text-[11px] text-white/40 tracking-wide hidden sm:inline">
-                {readonly ? 'Ambiente de leitura de crônica.' : 'Edição em tempo real • Quebras de linha e parágrafos preservados.'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsBackgroundModalOpen(false)}
-                className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(139,92,246,0.35)] cursor-pointer ml-auto"
-              >
-                {readonly ? 'Fechar' : 'Concluir Edição'}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      </Modal>
     </>
   );
 };
@@ -710,6 +677,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
       {isOriginPickerOpen && (
         <Suspense fallback={null}>
           <AtlasRegionPickerModal
+            accentColor={accentColor}
             isOpen={isOriginPickerOpen}
             onClose={() => setIsOriginPickerOpen(false)}
             selectedZoneId={data.originZoneId}
@@ -732,7 +700,9 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
       {/* Lightbox / Visualização em tela cheia do retrato */}
       {showLightbox && typeof document !== 'undefined' && createPortal(
         <div 
-          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          data-cosmic-theme="violet"
+          style={cosmicAccentStyle(accentColor)}
+          className="cosmic-overlay fixed inset-0 z-[75] flex items-center justify-center p-4"
           onClick={(e) => {
             e.stopPropagation();
             setShowLightbox(false);
@@ -745,14 +715,15 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
             <button
               id="close-portrait-lightbox"
               onClick={() => setShowLightbox(false)}
-              className="absolute -top-11 right-0 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="cosmic-close absolute -top-12 right-0 cursor-pointer"
+              aria-label="Fechar retrato"
               title="Fechar"
             >
               <X size={18} />
             </button>
 
             <div className="flex justify-center w-full">
-              <div className="relative inline-block max-w-full rounded-2xl overflow-hidden border border-violet-500/30 shadow-[0_0_50px_rgba(139,92,246,0.3)] bg-black">
+              <div className="cosmic-portrait-media relative inline-block max-w-full overflow-hidden border bg-black">
                 {isVideoPortrait ? (
                   <video
                     src={imageSrc}
@@ -802,33 +773,34 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
           if (!isUploadingPortrait) setIsAvatarModalOpen(false);
         }}
         title="Retrato do Personagem"
+        accentColor={accentColor}
         subtitle="Envie uma imagem (até 10 MB; maiores são comprimidas para < 1 MB) ou cole a URL"
         icon={<Camera size={18} />}
         theme="violet"
         maxWidth="md"
         footer={
-          <div className="flex items-center justify-between w-full gap-2">
-            <button
+          <div className="cosmic-dialog-actions justify-between w-full">
+            <Button
               type="button"
               disabled={isUploadingPortrait}
               onClick={() => {
                 update('avatarUrl', defaultPortrait);
                 setIsAvatarModalOpen(false);
               }}
-              className="px-3 py-2 text-xs font-semibold rounded-xl text-white/60 hover:text-white hover:bg-white/5 border border-white/10 transition-colors cursor-pointer disabled:opacity-40"
+              variant="outline" size="sm"
             >
               Usar Padrão
-            </button>
-            <div className="flex items-center gap-2">
-              <button
+            </Button>
+            <div className="cosmic-dialog-actions">
+              <Button
                 type="button"
                 disabled={isUploadingPortrait}
                 onClick={() => setIsAvatarModalOpen(false)}
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl text-white/60 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                variant="ghost" size="sm"
               >
                 Cancelar
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 disabled={isUploadingPortrait}
                 onClick={() => {
@@ -843,10 +815,10 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
                   }
                   setIsAvatarModalOpen(false);
                 }}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-[0_0_15px_rgba(167,139,250,0.3)] transition-all cursor-pointer disabled:opacity-40"
+                size="sm" className="cosmic-identity-primary"
               >
                 Salvar Foto
-              </button>
+              </Button>
             </div>
           </div>
         }
@@ -993,6 +965,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
         defaultAspect="9:16"
         theme="violet"
         title="Cortar & Dimensionar Retrato"
+        accentColor={accentColor}
         onCancel={() => {
           setPendingCropFile(null);
           setCropPreviewUrl(null);

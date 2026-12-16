@@ -500,7 +500,8 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   const modalContent = (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 cosmic-overlay"
+      data-cosmic-theme={currentTheme}
       ref={mainDialogRef} tabIndex={-1} role="dialog" aria-label="Rolador de dados" aria-modal="true"
       style={{ zIndex: mainLayer.zIndex }}
       onClick={(e) => {
@@ -509,7 +510,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
       }}
     >
       <div 
-        className={`bg-[#050508] border border-white/10 rounded-[2rem] w-full max-w-lg max-h-[90dvh] shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col relative transition-all duration-200 animate-in fade-in zoom-in-95 duration-200 ease-out ${
+        className={`cosmic-dialog-panel border w-full max-w-lg max-h-[90dvh] overflow-hidden flex flex-col relative transition-[min-height] duration-200 ${
           showAttributePicker ? 'min-h-[min(540px,85dvh)]' : ''
         }`}
         onClick={e => e.stopPropagation()}
@@ -536,7 +537,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                 <button
                   type="button"
                   onClick={() => setShowAttributePicker(false)}
-                  className="cosmic-close w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="cosmic-close cursor-pointer" aria-label="Fechar seleção de atributo"
                 >
                   <X size={15} />
                 </button>
@@ -683,13 +684,13 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         )}
 
         {/* Header */}
-        <div className={`px-5 py-3.5 border-b border-white/5 bg-gradient-to-r ${themeColors.bgGlow} to-transparent relative flex items-center justify-between shrink-0`}>
+        <div className={`cosmic-dialog-header bg-gradient-to-r ${themeColors.bgGlow} to-transparent relative flex items-center justify-between shrink-0`}>
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-xl border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center ${themeColors.glow}`}>
+            <div className={`cosmic-dialog-icon border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center`}>
               <Dices size={18} className={themeColors.text} />
             </div>
             <div>
-              <span className="text-[10px] tracking-widest uppercase font-semibold text-white/50 block">
+              <span className="cosmic-dialog-meta uppercase font-semibold block">
                 {request.type === 'attribute' 
                   ? 'Atributo' 
                   : request.type === 'personality' 
@@ -700,7 +701,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                         ? `Dano • ${request.actionName || 'Balanço'}`
                         : 'Perícia'}
               </span>
-              <h3 className={`cosmic-dialog-title font-bold text-base sm:text-lg text-white flex items-center gap-2 ${themeColors.text} drop-shadow-[0_0_8px_currentColor]`}>
+              <h3 className={`cosmic-dialog-title flex items-center gap-2 ${themeColors.text}`}>
                 {request.name}
               </h3>
             </div>
@@ -711,7 +712,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               e.stopPropagation();
               onClose();
             }}
-            className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="cosmic-close cursor-pointer" aria-label="Fechar"
           >
             <X size={18} />
           </button>
@@ -723,7 +724,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             <button
               type="button"
               onClick={() => setRollStage('config')}
-              className={`min-h-[34px] px-3 py-1 rounded-xl border font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`cosmic-dialog-choice px-3 py-1 border flex items-center gap-1.5 cursor-pointer ${
                 rollStage === 'config'
                   ? `${themeColors.bgGlow} ${themeColors.border} ${themeColors.text}`
                   : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white'
@@ -736,7 +737,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             <button
               type="button"
               onClick={() => setRollStage('roll')}
-              className={`min-h-[34px] px-3 py-1 rounded-xl border font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`cosmic-dialog-choice px-3 py-1 border flex items-center gap-1.5 cursor-pointer ${
                 rollStage === 'roll'
                   ? `${themeColors.bgGlow} ${themeColors.border} ${themeColors.text}`
                   : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white'
@@ -749,7 +750,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         )}
 
         {/* Content Body (sempre rolável no mobile/desktop) */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-5 flex flex-col gap-4">
+        <div className="cosmic-dialog-body flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-5 flex flex-col gap-4">
           {request.type === 'attribute' ? (
             /* ATRIBUTO ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-3.5">

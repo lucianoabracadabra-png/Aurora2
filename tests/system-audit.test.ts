@@ -965,3 +965,21 @@ test('Dynamic module loading retries transient chunk fetch failures and ChunkBou
 });
 
 
+
+
+test('Cosmic polish: identity and traits reuse Modal, custom tools opt in without discarding semantic colors', () => {
+  const identity=readWorkspaceFile('src/components/Identity.tsx');
+  const traits=readWorkspaceFile('src/components/Traits.tsx');
+  const modal=readWorkspaceFile('src/components/ui/Modal.tsx');
+  assert.match(identity, /<Modal[\s\S]*?title="Background & História"/);
+  assert.match(traits, /<Modal[\s\S]*?title="Detalhes do Traço"/);
+  assert.match(traits, /<Modal[\s\S]*?title="Adicionar Vantagem ou Desvantagem"/);
+  assert.doesNotMatch(traits, /createPortal\(/);
+  assert.match(modal, /cosmicAccentStyle\(accentColor\)/);
+  for (const path of ['NotesModal.tsx','RestModal.tsx','DiceRollerModal.tsx','inventory/ItemFormDialog.tsx','inventory/ItemImageConfigModal.tsx']) {
+    const src=readWorkspaceFile('src/components/'+path);
+    assert.match(src,/cosmic-dialog-panel/);
+    assert.match(src,/cosmic-overlay/);
+    assert.match(src,/cosmic-close/);
+  }
+});

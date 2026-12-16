@@ -1047,7 +1047,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
           }}
         >
           <div 
-            className="bg-[#0b0817] border-2 rounded-3xl p-5 sm:p-6 shadow-2xl max-w-md w-full animate-in zoom-in-95 duration-200 relative max-h-[90vh] overflow-y-auto"
+            className="cosmic-dialog-panel border-2 p-5 sm:p-6 max-w-md w-full relative max-h-[90dvh] overflow-y-auto"
             style={{
               borderColor: getItemRarity(selectedItem).color,
               boxShadow: getItemRarity(selectedItem).stars <= 2
@@ -1058,8 +1058,8 @@ const InventoryManagerInstance: React.FC<Props> = ({
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-xs uppercase tracking-wider">
-                <Info size={16} />
-                <span>Detalhes do Item</span>
+                <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><Info size={18} /></div>
+                <span className="cosmic-dialog-title text-slate-100">Detalhes do Item</span>
               </div>
               <button 
                 onClick={() => setSelectedItem(null)}
@@ -1143,13 +1143,13 @@ const InventoryManagerInstance: React.FC<Props> = ({
           }}
         >
           <div 
-            className="bg-[#0c0818] border border-amber-500/40 rounded-3xl max-w-xl w-full h-[86vh] max-h-[760px] min-h-[460px] flex flex-col overflow-hidden shadow-2xl text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
+            className="cosmic-dialog-panel border max-w-xl w-full h-[86dvh] max-h-[760px] flex flex-col overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
             <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0 bg-white/[0.02]">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                <ArrowRightLeft size={16} />
-                <span>
+                <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><ArrowRightLeft size={18} /></div>
+                <span className="cosmic-dialog-title text-slate-100">
                   Equipar no Espaço: {EQUIPMENT_SLOTS.find(s => s.id === slotPickerTarget)?.label}
                 </span>
               </div>

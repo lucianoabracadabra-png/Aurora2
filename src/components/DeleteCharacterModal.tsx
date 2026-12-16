@@ -46,17 +46,18 @@ export const DeleteCharacterModal: React.FC<DeleteCharacterModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+      className="cosmic-overlay fixed inset-0 z-50 flex items-center justify-center p-3"
+      data-cosmic-theme="rose"
       onClick={onClose}
     >
       <div
-        className="bg-[#0b0518] border border-rose-500/40 rounded-2xl max-w-md w-full p-6 shadow-[0_0_50px_rgba(244,63,94,0.3)] flex flex-col gap-4 animate-in zoom-in-95 duration-150"
+        className="cosmic-dialog-panel border max-w-md w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-start justify-between pb-3 border-b border-rose-500/20">
           <div className="flex items-center gap-3">
-            <div className="cosmic-dialog-icon w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center">
               <AlertTriangle size={20} />
             </div>
             <div>

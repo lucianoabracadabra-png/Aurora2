@@ -55,7 +55,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   return createPortal(
     <div
       data-cosmic-theme={isDanger ? "rose" : "amber"}
-      className="cosmic-overlay fixed inset-0 z-[95] flex items-center justify-center p-4 overflow-y-auto bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+      className="cosmic-overlay fixed inset-0 z-[95] flex items-center justify-center p-4 overflow-y-auto"
       data-presence={exiting?'exiting':'open'}
       onClickCapture={e=>{if(exiting){e.preventDefault();e.stopPropagation()}}}
       onKeyDownCapture={e=>{if(exiting&&e.key!=='Tab'){e.preventDefault();e.stopPropagation()}}}
@@ -70,26 +70,18 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId}
     >
       <div
-        className={`cosmic-dialog-panel w-full max-w-sm rounded-2xl bg-[#0b0716]/95 border p-5 shadow-[0_0_40px_rgba(0,0,0,0.9)] flex flex-col gap-4 animate-in zoom-in-95 duration-150 ${
-          isDanger
-            ? 'border-rose-500/40 shadow-[0_0_35px_rgba(244,63,94,0.2)]'
-            : 'border-amber-500/40 shadow-[0_0_35px_rgba(245,158,11,0.2)]'
-        }`}
+        className="cosmic-dialog-panel w-full max-w-sm border p-5 flex flex-col gap-4 overflow-y-auto max-h-[90dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
-              className={`cosmic-dialog-icon w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${
-                isDanger
-                  ? 'bg-rose-500/15 border-rose-500/35 text-rose-400'
-                  : 'bg-amber-500/15 border-amber-500/35 text-amber-400'
-              }`}
+              className="cosmic-dialog-icon cosmic-theme-icon flex items-center justify-center border shrink-0"
             >
               {isDanger ? <Trash2 size={18} /> : <AlertTriangle size={18} />}
             </div>
             <div>
-              <h3 id={titleId} className="cosmic-dialog-title text-sm font-bold text-slate-100 leading-tight">{title}</h3>
+              <h3 id={titleId} className="cosmic-dialog-title text-slate-100">{title}</h3>
               {itemName && (
                 <p className="cosmic-dialog-subtitle text-[11px] font-semibold text-white/70 mt-0.5 truncate max-w-[220px]">
                   {itemName}
@@ -101,7 +93,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             onClick={()=>{if(isOpen)onClose()}}
-            className="cosmic-close p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="cosmic-close cursor-pointer"
             aria-label="Fechar confirmação"
           >
             <X size={15} />
