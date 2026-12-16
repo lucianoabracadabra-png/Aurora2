@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 264
+
+16/12/2026 · 02h BRT · rodada agendada. Retomada: [263](MAGNUM_OPUS_RESEARCH_263.md). Mundus/Nexus — dois falares no mesmo circuito de diáspora.
+
+O [cadastro linguístico de Meemiri](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts#L1282-L1294) o situa no tronco Ma’isha e registra uso nos planaltos e portos de [Nairóbi](https://app.notion.com/p/431da6a3ee2b81a48cfef353b08b045d), em [Iluilu](https://app.notion.com/p/431da6a3ee2b81349b0efb1d561664cb) e nos entrepostos Nairóbi de Tobokata. A [entrada de Akobo](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts#L1440-L1452) inclui esses entrepostos no circuito de contato dos portos livres, com tradução informal, comércio, reparos e hospedagem. Akobo pertence ao tronco Botokata: a sobreposição é de uso, não parentesco entre falares, substituição de Tokamey/Bomatan ou bilinguismo individual obrigatório.
+
+A ficha de [Tobokata](https://app.notion.com/p/b42e25a2e7b641258aef7946f56626b2) distingue região e diásporas. A de [Porto Tobata](https://app.notion.com/p/432da6a3ee2b813d8613c6c32cf02883) dá ao porto papel de navegação, mas não localiza ali cada entreposto. A menção a “Os nairóbi” na [ficha de Masamoa](https://app.notion.com/p/3acb6e10078446b9aa6b006644ac1ea2) não basta para lhe atribuir nenhum dos falares. A classificação do cadastro é evidência documental, não observação de negociação individual nem validação em execução.
+
+Integrei a distinção e os vínculos em “Idiomas e circulação” da ficha de Nairóbi, mantendo a delimitação regional e o registro sobre Masamoa. Reli edição e propriedades. Não foram acrescidos entrepostos, rotas, estatutos, estoques ou idiomas a personagens, nem alterados código, agenda ou produção. Próximo passo: procurar descrição de um entreposto individual antes de atribuir-lhe posição ou uso exclusivo.
