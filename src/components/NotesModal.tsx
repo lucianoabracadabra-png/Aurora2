@@ -506,7 +506,7 @@ export const NotesModal: React.FC<Props> = ({
         <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><NotebookPen size={18} /></div>
-            <span className="cosmic-dialog-title text-slate-100 whitespace-nowrap">Anotações</span>
+            <span className="cosmic-dialog-title cosmic-dialog-title-nowrap text-slate-100">Anotações</span>
           </div>
 
           <div className="flex items-center gap-2">

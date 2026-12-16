@@ -145,3 +145,6 @@
 .cosmic-dialog-title{overflow-wrap:anywhere;word-break:normal}
 .cosmic-close:disabled{opacity:.4;cursor:not-allowed}
 .cosmic-dialog-panel .cosmic-dialog-action{max-width:100%}
+
+/* Single-word titles should never split in compact dialog headers. */
+.cosmic-dialog-title.cosmic-dialog-title-nowrap{white-space:nowrap}
