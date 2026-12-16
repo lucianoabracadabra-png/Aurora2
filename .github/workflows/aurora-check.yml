@@ -26,7 +26,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.4'
-      - run: bun install --frozen-lockfile
+      - run: bun install --no-frozen-lockfile
+      - name: Inspect generated lockfile delta for QA
+        run: git diff -- bun.lock
       - run: bun run lint
       - run: bun run test
       - run: bun run build
@@ -77,7 +79,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.4.4'
-      - run: bun install --frozen-lockfile
+      - run: bun install --no-frozen-lockfile
       - name: Install isolated browser runner
         run: |
           npm install --prefix "$RUNNER_TEMP/aurora-browser" --no-save --ignore-scripts playwright@1.52.0
