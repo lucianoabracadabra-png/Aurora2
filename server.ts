@@ -28,6 +28,7 @@ const CHARACTERS_DIR = path.resolve(DATA_DIR, 'characters');
 const GM_FILE = path.resolve(DATA_DIR, 'gamemaster.json');
 const BATTLE_FILE = path.resolve(DATA_DIR, 'battle_tracker.json');
 const ROLL_BUCKET_FILE = path.resolve(DATA_DIR, 'roll_bucket.json');
+const CAMPAIGNS_FILE = path.resolve(DATA_DIR, 'campaigns.json');
 
 // Ensure data directories exist
 if (!fs.existsSync(DATA_DIR)) {
@@ -777,6 +778,114 @@ async function startServer() {
       }
     } catch (err: any) {
       return res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  // 10b. Campaign Workspace Endpoints (grupos de personagem & histórico de EXP)
+  app.get('/api/campaigns', (_req, res) => {
+    try {
+      if (!fs.existsSync(CAMPAIGNS_FILE)) {
+        return res.json({ success: true, workspace: null });
+      }
+      const parsed = JSON.parse(fs.readFileSync(CAMPAIGNS_FILE, 'utf-8'));
+      return res.json({ success: true, workspace: parsed });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Erro ao carregar campanhas: ' + err.message });
+    }
+  });
+
+  app.put('/api/campaigns', (req, res) => {
+    try {
+      const workspace = req.body?.workspace;
+      if (!workspace || typeof workspace !== 'object') {
+        return res.status(400).json({ success: false, error: 'Dados de campanhas inválidos.' });
+      }
+      const payload = { ...workspace, updatedAt: new Date().toISOString() };
+      fs.writeFileSync(CAMPAIGNS_FILE, JSON.stringify(payload, null, 2), 'utf-8');
+      return res.json({ success: true, workspace: payload });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Erro ao salvar campanhas: ' + err.message });
+    }
+  });
+
+  // 10c. GM Rename Account (Nome & Login)
+  app.post('/api/gm/rename-account', (req, res) => {
+    try {
+      const { oldUsername, newUsername, newName, gmPassword } = req.body ?? {};
+      if (!fs.existsSync(GM_FILE)) ensureGmFile();
+      const gmData = JSON.parse(fs.readFileSync(GM_FILE, 'utf-8'));
+      if (!gmPassword || gmPassword !== gmData.password) {
+        return res.status(401).json({ success: false, error: 'Senha do Game Master incorreta.' });
+      }
+
+      const oldSafe = sanitizeUsername(oldUsername);
+      const newSafe = sanitizeUsername(newUsername);
+      const cleanName = typeof newName === 'string' ? newName.trim() : '';
+
+      if (!oldSafe || !newSafe || newSafe.length < 2 || !cleanName) {
+        return res.status(400).json({ success: false, error: 'Parâmetros inválidos para renomear conta.' });
+      }
+
+      const oldPath = path.resolve(CHARACTERS_DIR, `${oldSafe}.json`);
+      const newPath = path.resolve(CHARACTERS_DIR, `${newSafe}.json`);
+      if (!fs.existsSync(oldPath)) {
+        return res.status(404).json({ success: false, error: `Ficha "${oldSafe}" não encontrada.` });
+      }
+      if (newSafe !== oldSafe && fs.existsSync(newPath)) {
+        return res.status(409).json({ success: false, error: `O login "${newSafe}" já está em uso.` });
+      }
+
+      const charRecord = JSON.parse(fs.readFileSync(oldPath, 'utf-8'));
+      const updatedRecord = {
+        ...charRecord,
+        username: newSafe,
+        name: cleanName,
+        character: {
+          ...(charRecord.character || {}),
+          identity: {
+            ...(charRecord.character?.identity || {}),
+            name: cleanName,
+          },
+        },
+        updatedAt: new Date().toISOString(),
+      };
+
+      fs.writeFileSync(newPath, JSON.stringify(updatedRecord, null, 2), 'utf-8');
+      if (newSafe !== oldSafe && fs.existsSync(oldPath)) {
+        fs.unlinkSync(oldPath);
+      }
+
+      if (Array.isArray(gmData.connectedCharacters)) {
+        gmData.connectedCharacters = Array.from(
+          new Set(gmData.connectedCharacters.map((u: string) => (sanitizeUsername(u) === oldSafe ? newSafe : sanitizeUsername(u))).filter(Boolean))
+        );
+        gmData.updatedAt = new Date().toISOString();
+        fs.writeFileSync(GM_FILE, JSON.stringify(gmData, null, 2), 'utf-8');
+      }
+
+      if (fs.existsSync(CAMPAIGNS_FILE)) {
+        try {
+          const ws = JSON.parse(fs.readFileSync(CAMPAIGNS_FILE, 'utf-8'));
+          if (Array.isArray(ws?.campaigns)) {
+            ws.campaigns = ws.campaigns.map((c: any) => ({
+              ...c,
+              characterUsernames: Array.isArray(c.characterUsernames)
+                ? Array.from(new Set(c.characterUsernames.map((u: string) => (sanitizeUsername(u) === oldSafe ? newSafe : sanitizeUsername(u))).filter(Boolean)))
+                : [],
+            }));
+            fs.writeFileSync(CAMPAIGNS_FILE, JSON.stringify(ws, null, 2), 'utf-8');
+          }
+        } catch {}
+      }
+
+      return res.json({
+        success: true,
+        oldUsername: oldSafe,
+        newUsername: newSafe,
+        newName: cleanName,
+      });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: 'Erro ao renomear conta: ' + err.message });
     }
   });
 

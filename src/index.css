@@ -197,11 +197,84 @@ section.anchor-arrival-highlight {
   animation: levelup-golden-pulse 3.4s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   Space-Floating Zero-Gravity Card & Campaign Pill Animations
+   ========================================================================== */
+@keyframes space-float-card-a {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(2px, -9px, 0) rotate(0.45deg);
+  }
+}
+
+@keyframes space-float-card-b {
+  0%, 100% {
+    transform: translate3d(0px, -2px, 0) rotate(0.2deg);
+  }
+  50% {
+    transform: translate3d(-3px, -11px, 0) rotate(-0.5deg);
+  }
+}
+
+@keyframes space-float-card-c {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(-0.2deg);
+  }
+  50% {
+    transform: translate3d(3px, -7px, 0) rotate(0.35deg);
+  }
+}
+
+@keyframes space-float-pill {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0px, -4px, 0);
+  }
+}
+
+.animate-space-float-0 {
+  animation: space-float-card-a 6.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-space-float-1 {
+  animation: space-float-card-b 7.3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-space-float-2 {
+  animation: space-float-card-c 5.9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-space-float-pill {
+  animation: space-float-pill 5.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-space-float-0:hover,
+.animate-space-float-1:hover,
+.animate-space-float-2:hover,
+.animate-space-float-pill:hover,
+.animate-space-float-0:focus-within,
+.animate-space-float-1:focus-within,
+.animate-space-float-2:focus-within {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-atlas-shimmer,
   .anchor-arrival-highlight,
   .animate-shake-impact,
-  .animate-levelup-glow {
+  .animate-levelup-glow,
+  .animate-space-float-0,
+  .animate-space-float-1,
+  .animate-space-float-2,
+  .animate-space-float-pill {
     animation: none !important;
   }
 }

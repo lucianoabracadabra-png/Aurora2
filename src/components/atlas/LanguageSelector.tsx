@@ -78,6 +78,7 @@ export interface LanguageSelectorProps {
   readonly?: boolean;
   showAtlasShortcut?: boolean;
   onOpenAtlas?: (zoneId:string)=>void;
+  accentColor?: string;
 }
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
@@ -86,6 +87,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   readonly = false,
   showAtlasShortcut = true,
   onOpenAtlas,
+  accentColor,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isAtlasOpen, setIsAtlasOpen] = useState(false);
@@ -141,21 +143,39 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   return (
     <div className="w-full col-span-full mt-1">
       <div className="flex items-center gap-2">
-        <button
+          <button
           id="identity-languages-button"
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             setIsOpen(true);
           }}
-          className="language-selector-container flex-1 py-2 px-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-violet-500/10 hover:border-violet-500/30 text-white/80 hover:text-white transition-all flex items-center justify-between group cursor-pointer"
+          style={accentColor ? { borderColor: `${accentColor}30` } : undefined}
+          className="language-selector-container flex-1 py-2 px-3.5 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] text-white/80 hover:text-white transition-all flex items-center justify-between group cursor-pointer"
           title="Clique para abrir o painel de idiomas"
         >
           <div className="flex items-center gap-2">
-            <Globe2 size={14} className="text-violet-400 group-hover:scale-110 transition-transform" />
+            <Globe2
+              size={14}
+              style={accentColor ? { color: accentColor } : undefined}
+              className={`${accentColor ? '' : 'text-violet-400'} group-hover:scale-110 transition-transform`}
+            />
             <span className="text-xs font-semibold tracking-wide text-white/90">Idiomas</span>
           </div>
-          <span className="text-[11px] font-mono font-bold text-violet-300 bg-violet-500/15 px-2.5 py-0.5 rounded-full border border-violet-500/30 group-hover:border-violet-500/50">
+          <span
+            style={
+              accentColor
+                ? {
+                    color: accentColor,
+                    backgroundColor: `${accentColor}22`,
+                    borderColor: `${accentColor}50`,
+                  }
+                : undefined
+            }
+            className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+              accentColor ? '' : 'text-violet-300 bg-violet-500/15 border-violet-500/30 group-hover:border-violet-500/50'
+            }`}
+          >
             {selectedLanguages.length}
           </span>
         </button>

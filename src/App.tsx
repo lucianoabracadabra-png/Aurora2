@@ -20,7 +20,8 @@ import {getBattlePersistence} from './services/battlePersistence';
 import {SyncDraftBanner} from './components/ui/SyncDraftBanner';
 import {createSheetPersistence,type SyncNotice} from './services/sheetPersistence';
 import {FeedbackState} from './components/ui/FeedbackState';
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, lazy, Suspense } from 'react';
+import { lazyWithRetry } from './utils/lazyWithRetry';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, Suspense } from 'react';
 import { initialCharacterData, createEmptyCharacterData } from './initialState';
 import { normalizeCharacterData } from './utils/normalizeCharacterData';
 import {
@@ -41,6 +42,7 @@ import {
   CombatEntityType,
   InitiativePrompt,
   RollBucketEntry,
+  CampaignWorkspaceState,
 } from './types';
 import {
   User,
@@ -65,23 +67,59 @@ import { Abilities } from './components/Abilities';
 import { Traits } from './components/Traits';
 import { HealthTracker } from './components/HealthTracker';
 import type {DiceRollRequest} from './components/DiceRollerModal';
-const DiceRollerModal=lazy(()=>import('./components/DiceRollerModal').then(m=>({default:m.DiceRollerModal})));
+const DiceRollerModal = lazyWithRetry(
+  () => import('./components/DiceRollerModal').then((m) => ({ default: m.DiceRollerModal })),
+  '/src/components/DiceRollerModal.tsx',
+  'DiceRollerModal'
+);
 import { InventoryManager } from './components/InventoryManager';
 import { GalaxyAuroraBackground } from './components/GalaxyAuroraBackground';
-const UserGuideModal=lazy(()=>import('./components/UserGuideModal').then(m=>({default:m.UserGuideModal})));
-const FocusExpModal=lazy(()=>import('./components/FocusExpModal').then(m=>({default:m.FocusExpModal})));
+const UserGuideModal = lazyWithRetry(
+  () => import('./components/UserGuideModal').then((m) => ({ default: m.UserGuideModal })),
+  '/src/components/UserGuideModal.tsx',
+  'UserGuideModal'
+);
+const FocusExpModal = lazyWithRetry(
+  () => import('./components/FocusExpModal').then((m) => ({ default: m.FocusExpModal })),
+  '/src/components/FocusExpModal.tsx',
+  'FocusExpModal'
+);
 import { Spiritus } from './components/Spiritus';
 import { GmRosterBar } from './components/GmRosterBar';
 
-import { AuthModal } from './components/AuthModal';
-import { DeleteCharacterModal } from './components/DeleteCharacterModal';
-const AuroraAssistant=lazy(()=>import('./components/AuroraAssistant').then(m=>({default:m.AuroraAssistant})));
+const AuthModal = lazyWithRetry(
+  () => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })),
+  '/src/components/AuthModal.tsx',
+  'AuthModal'
+);
+const DeleteCharacterModal = lazyWithRetry(
+  () => import('./components/DeleteCharacterModal').then((m) => ({ default: m.DeleteCharacterModal })),
+  '/src/components/DeleteCharacterModal.tsx',
+  'DeleteCharacterModal'
+);
+const AuroraAssistant = lazyWithRetry(
+  () => import('./components/AuroraAssistant').then((m) => ({ default: m.AuroraAssistant })),
+  '/src/components/AuroraAssistant.tsx',
+  'AuroraAssistant'
+);
 import { GmModifierModal } from './components/GmModifierModal';
-const NotesModal=lazy(()=>import('./components/NotesModal').then(m=>({default:m.NotesModal})));
+const NotesModal = lazyWithRetry(
+  () => import('./components/NotesModal').then((m) => ({ default: m.NotesModal })),
+  '/src/components/NotesModal.tsx',
+  'NotesModal'
+);
 import { ModifierDetailsModal } from './components/ModifierDetailsModal';
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
-const RestModal=lazy(()=>import('./components/RestModal').then(m=>({default:m.RestModal})));
-const RollBucketModal=lazy(()=>import('./components/RollBucketModal').then(m=>({default:m.RollBucketModal})));
+const RestModal = lazyWithRetry(
+  () => import('./components/RestModal').then((m) => ({ default: m.RestModal })),
+  '/src/components/RestModal.tsx',
+  'RestModal'
+);
+const RollBucketModal = lazyWithRetry(
+  () => import('./components/RollBucketModal').then((m) => ({ default: m.RollBucketModal })),
+  '/src/components/RollBucketModal.tsx',
+  'RollBucketModal'
+);
 import {
   BottomNav,
   BottomNavSteps,
@@ -91,16 +129,61 @@ import {
   getBtStopsByTab,
 } from './components/BottomNav';
 import { InitiativePromptModal } from './components/InitiativePromptModal';
-import { ChangeCharacterPasswordModal } from './components/ChangeCharacterPasswordModal';
-import { ExpAddModal } from './components/ExpAddModal';
+const ChangeCharacterPasswordModal = lazyWithRetry(
+  () =>
+    import('./components/ChangeCharacterPasswordModal').then((m) => ({
+      default: m.ChangeCharacterPasswordModal,
+    })),
+  '/src/components/ChangeCharacterPasswordModal.tsx',
+  'ChangeCharacterPasswordModal'
+);
+const ExpAddModal = lazyWithRetry(
+  () => import('./components/ExpAddModal').then((m) => ({ default: m.ExpAddModal })),
+  '/src/components/ExpAddModal.tsx',
+  'ExpAddModal'
+);
 import { LevelUpConfirmModal } from './components/LevelUpConfirmModal';
 import { LazyAtlasModal } from './components/atlas/LazyAtlasModal';
-const CharacterCreationWizard = lazy(() =>
-  import('./components/creation/CharacterCreationWizard').then((m) => ({
-    default: m.CharacterCreationWizard,
-  }))
+const CampaignLoginScreen = lazyWithRetry(
+  () => import('./components/CampaignLoginScreen').then((m) => ({ default: m.CampaignLoginScreen })),
+  '/src/components/CampaignLoginScreen.tsx',
+  'CampaignLoginScreen'
+);
+import type { CampaignGmTab } from './components/CampaignGmModal';
+const CampaignGmModal = lazyWithRetry(
+  () => import('./components/CampaignGmModal').then((m) => ({ default: m.CampaignGmModal })),
+  '/src/components/CampaignGmModal.tsx',
+  'CampaignGmModal'
+);
+const RenameAccountModal = lazyWithRetry(
+  () => import('./components/RenameAccountModal').then((m) => ({ default: m.RenameAccountModal })),
+  '/src/components/RenameAccountModal.tsx',
+  'RenameAccountModal'
+);
+const CampaignPeerModal = lazyWithRetry(
+  () => import('./components/CampaignPeerModal').then((m) => ({ default: m.CampaignPeerModal })),
+  '/src/components/CampaignPeerModal.tsx',
+  'CampaignPeerModal'
+);
+import {
+  cleanCharacterHandle,
+  createDefaultCampaignWorkspace,
+  getCampaignPeersForCharacter,
+} from './utils/campaignWorkspace';
+const CharacterCreationWizard = lazyWithRetry(
+  () =>
+    import('./components/creation/CharacterCreationWizard').then((m) => ({
+      default: m.CharacterCreationWizard,
+    })),
+  '/src/components/creation/CharacterCreationWizard.tsx',
+  'CharacterCreationWizard'
 );
 import { getSheetLevelUpStatus, type LevelUpCandidate } from './utils/expCalculations';
+import {
+  countUnreadNotifications,
+  diffSheetNotifications,
+  mergeSheetNotifications,
+} from './utils/sheetNotifications';
 import {
   smoothScrollToElement,
   triggerAnchorHighlight,
@@ -131,7 +214,11 @@ const SHEET_MAJOR_BLOCKS = [
   'hab-especiais',
 ] as const;
 
-const BattleTrackerEnvironment=lazy(()=>import('./components/BattleTrackerEnvironment').then(m=>({default:m.BattleTrackerEnvironment})));
+const BattleTrackerEnvironment = lazyWithRetry(
+  () => import('./components/BattleTrackerEnvironment').then((m) => ({ default: m.BattleTrackerEnvironment })),
+  '/src/components/BattleTrackerEnvironment.tsx',
+  'BattleTrackerEnvironment'
+);
 
 export default function App() {
   const [isEditing, setIsEditing] = useState(false);
@@ -148,12 +235,20 @@ export default function App() {
   const [authModalTab, setAuthModalTab] = useState<'player' | 'gm' | 'register'>('player');
   const [characterToDelete, setCharacterToDelete] = useState<CampaignCharacter | null>(null);
   const [characterToChangePassword, setCharacterToChangePassword] = useState<CampaignCharacter | null>(null);
+  const [characterToRename, setCharacterToRename] = useState<CampaignCharacter | null>(null);
   const [availableCharacters, setAvailableCharacters] = useState<CharacterSummary[]>([]);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('saved');
   const [syncStatus, setSyncStatus] = useState<'conectado' | 'carregando' | 'salvando' | 'atualizando' | 'erro'>('conectado');
 
   // Never present bootstrap/demo characters as remote records.
   const [campaignCharacters,setCampaignCharacters]=useState<CampaignCharacter[]>([]);
+  const [campaignWorkspace, setCampaignWorkspace] = useState<CampaignWorkspaceState>(() =>
+    createDefaultCampaignWorkspace()
+  );
+  const [gmCampaignFilter, setGmCampaignFilter] = useState<string>('all');
+  const [isCampaignGmModalOpen, setIsCampaignGmModalOpen] = useState(false);
+  const [campaignGmInitialTab, setCampaignGmInitialTab] = useState<CampaignGmTab>('campaigns');
+  const [isPeerViewerOpen, setIsPeerViewerOpen] = useState(false);
   const [sheetReadError,setSheetReadError]=useState('');
   const [rosterLoading,setRosterLoading]=useState(true);
 
@@ -168,6 +263,8 @@ export default function App() {
 
   const activeChar = campaignCharacters.find((c) => c.id === activeCharacterId);
   const [data, setData] = useState<CharacterData>(() => activeChar?.data || initialCharacterData);
+  const latestDataRef = useRef<CharacterData>(data);
+  latestDataRef.current = data;
 
   const loadedCharacterIdRef = useRef<string>('');
   const lastSavedJsonRef = useRef<string>(JSON.stringify(data));
@@ -203,6 +300,8 @@ export default function App() {
       const fullCharacters=list.map(item=>({id:item.id,username:item.username,name:item.name,avatarUrl:item.avatarUrl,color:item.color,data:normalizeCharacterData(structuredClone(item.data))}));
       setCampaignCharacters(prev=>{const merged=fullCharacters.map(next=>hasDraft(next.username)?prev.find(p=>p.id===next.id)??next:next);return [...merged,...prev.filter(ch=>hasDraft(ch.username)&&!merged.some(n=>n.id===ch.id))]});
       setAvailableCharacters(fullCharacters.map(({id,username,name,avatarUrl,color})=>({id,username,name,avatarUrl,color})));
+      const knownHandles=fullCharacters.map(c=>c.username);
+      void StorageApi.getCampaignWorkspace(knownHandles).then(ws=>{if(valid())setCampaignWorkspace(ws)}).catch(()=>{});
       if(!session){setSyncStatus('conectado');return}
       const requested=session.role==='player'?'char-'+session.username:(loadedCharacterIdRef.current||activeCharacterId);
       const target=fullCharacters.find(c=>c.id===requested)??(session.role==='gamemaster'?fullCharacters[0]:undefined);
@@ -305,9 +404,30 @@ export default function App() {
       if(!valid())return;
       try{
         const res=await StorageApi.getCharacter(user,true);
-        if(!valid()||!res.revision||isOlderRevision(res.revision,revisions.current.get(user)))return;
+        const prevRev = revisions.current.get(user);
+        if(!valid()||!res.revision||isOlderRevision(res.revision,prevRev))return;
         if(loadedCharacterIdRef.current===`char-${user}`&&isEditingRef.current)return;
-        const fresh=normalizeCharacterData(res.character);
+        let fresh=normalizeCharacterData(res.character);
+        if (
+          loadedCharacterIdRef.current === `char-${user}` &&
+          sessionRef.current?.role === 'player' &&
+          !gmViewRef.current &&
+          prevRev &&
+          res.revision !== prevRev
+        ) {
+          const prevSheet = latestDataRef.current;
+          const prevNotifIds = new Set((prevSheet.notifications || []).map((n) => n.id));
+          const hasRemoteNotif = (fresh.notifications || []).some((n) => !prevNotifIds.has(n.id));
+          if (!hasRemoteNotif) {
+            const detected = diffSheetNotifications(prevSheet, fresh, 'Interação Externa');
+            if (detected.length > 0) {
+              fresh = {
+                ...fresh,
+                notifications: mergeSheetNotifications(fresh.notifications, detected),
+              };
+            }
+          }
+        }
         revisions.current.set(user,res.revision);
         const item={id:`char-${user}`,username:user,name:res.name,color:res.color,avatarUrl:fresh.identity?.avatarUrl,data:fresh};
         setCampaignCharacters(prev=>prev.some(x=>x.id===item.id)?prev.map(x=>x.id===item.id?item:x):[...prev,item]);
@@ -340,13 +460,67 @@ export default function App() {
     });
 
     const unsubDelete = realtimeSync.onDeleteSheet(() => {
-      if(actorRef.current)void loadCharactersFromFileSystem(true,sessionRef.current);
+      void loadCharactersFromFileSystem(true,sessionRef.current);
     });
+
+    const unsubWorkspace = realtimeSync.onCampaignWorkspaceUpdate((ws) => {
+      if (listening) {
+        setCampaignWorkspace(ws);
+      }
+    });
+
+    const unsubRename = realtimeSync.onAccountRenamed((msg) => {
+      if (!listening || !msg) return;
+      const oldHandle = cleanCharacterHandle(msg.oldUsername);
+      const newHandle = cleanCharacterHandle(msg.newUsername);
+      if (!oldHandle || !newHandle) return;
+      revisions.current.delete(oldHandle);
+
+      const curSession = sessionRef.current;
+      if (curSession && curSession.role === 'player' && cleanCharacterHandle(curSession.username) === oldHandle) {
+        const updatedSession = {
+          ...curSession,
+          username: newHandle,
+          name: msg.newName || curSession.name,
+        };
+        sessionRef.current = updatedSession;
+        actorRef.current = newHandle;
+        persistence.setActor(newHandle);
+        battlePersistence.setActor(newHandle);
+        setAuthSession(updatedSession);
+        writeLocal('arcana_auth_session', JSON.stringify(updatedSession));
+        void selectAndLoadCharacter(newHandle);
+      } else if (loadedCharacterIdRef.current === `char-${oldHandle}`) {
+        void selectAndLoadCharacter(newHandle);
+      }
+      void loadCharactersFromFileSystem(true, sessionRef.current);
+    });
+
+    const handleExternalNotificationsSaved = (ev: Event) => {
+      if (!listening) return;
+      const detail = (ev as CustomEvent<{ username?: string; notifications?: any[] }>).detail;
+      const targetUser = cleanCharacterHandle(detail?.username);
+      if (!targetUser || !Array.isArray(detail?.notifications)) return;
+      if (loadedCharacterIdRef.current !== `char-${targetUser}` || hasDraft(targetUser)) return;
+      const next = {
+        ...latestDataRef.current,
+        notifications: detail.notifications,
+      };
+      lastSavedJsonRef.current = JSON.stringify(next);
+      setData(next);
+      setCampaignCharacters((prev) =>
+        prev.map((ch) => (ch.id === `char-${targetUser}` ? { ...ch, data: next } : ch))
+      );
+    };
+    window.addEventListener('aurora:external-notifications-saved', handleExternalNotificationsSaved as EventListener);
 
     return () => {
       listening=false;sheetReads.close();unsubSheet();
       unsubHealth();
       unsubDelete();
+      unsubWorkspace();
+      unsubRename();
+      window.removeEventListener('aurora:external-notifications-saved', handleExternalNotificationsSaved as EventListener);
       realtimeSync.cleanup();
     };
   }, []);
@@ -461,6 +635,68 @@ export default function App() {
       isGm: false,
     });
     return res.message;
+  };
+
+  const handleConfirmRenameCharacter = async (params: {
+    oldUsername: string;
+    newUsername: string;
+    newName: string;
+    gmPassword: string;
+  }) => {
+    if (authSession?.role !== 'gamemaster' || !isGmView) {
+      throw new Error('Apenas o Game Master ativo pode renomear contas.');
+    }
+    const oldHandle = cleanCharacterHandle(params.oldUsername);
+    const res = await StorageApi.renameCharacterAccount(params);
+    revisions.current.delete(oldHandle);
+    if (loadedCharacterIdRef.current === `char-${oldHandle}`) {
+      loadedCharacterIdRef.current = '';
+      await selectAndLoadCharacter(res.newUsername);
+    }
+    await loadCharactersFromFileSystem(true, sessionRef.current);
+    return res.message;
+  };
+
+  const handleSaveCampaignWorkspace = async (nextWorkspace: CampaignWorkspaceState) => {
+    const saved = await StorageApi.saveCampaignWorkspace(nextWorkspace);
+    setCampaignWorkspace(saved);
+  };
+
+  const handleDistributeExpByGm = async (params: {
+    scope: 'campaign' | 'character';
+    campaignId?: string;
+    campaignName?: string;
+    targetUsernames: string[];
+    bucket: 'campaign' | 'initial';
+    mode: 'delta' | 'set';
+    amount: number;
+    reason: string;
+  }) => {
+    const res = await StorageApi.distributeExpByGm({
+      ...params,
+      grantedBy: authSession?.name || authSession?.username || 'Game Master',
+    });
+    setCampaignWorkspace(res.workspace);
+    await loadCharactersFromFileSystem(true, sessionRef.current);
+    const activeHandle = cleanCharacterHandle(loadedCharacterIdRef.current.replace(/^char-/, ''));
+    if (activeHandle && params.targetUsernames.some((u) => cleanCharacterHandle(u) === activeHandle)) {
+      await selectAndLoadCharacter(activeHandle);
+    }
+  };
+
+  const handleRevertExpEntry = async (entryId: string) => {
+    const ws = await StorageApi.revertExpDistribution(entryId);
+    setCampaignWorkspace(ws);
+    await loadCharactersFromFileSystem(true, sessionRef.current);
+    const activeHandle = cleanCharacterHandle(loadedCharacterIdRef.current.replace(/^char-/, ''));
+    if (activeHandle) {
+      await selectAndLoadCharacter(activeHandle);
+    }
+  };
+
+  const handleDeleteExpEntry = async (entryId: string) => {
+    const ws = await StorageApi.deleteExpHistoryEntry(entryId);
+    setCampaignWorkspace(ws);
   };
 
   // Toggle GM View - prompts for password 'saidaquiburro' if not yet authenticated as GM
@@ -607,8 +843,23 @@ export default function App() {
   const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUp(null);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUp(null);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
+
+  const partyViewerInfo = useMemo(() => {
+    if (isGmView) {
+      const others = campaignCharacters.filter((c) => c.id !== activeCharacterId);
+      return {
+        sharedCampaigns: campaignWorkspace.campaigns,
+        peers: others.length > 0 ? others : campaignCharacters,
+      };
+    }
+    return getCampaignPeersForCharacter(
+      authSession?.username,
+      campaignCharacters,
+      campaignWorkspace.campaigns
+    );
+  }, [isGmView, authSession?.username, activeCharacterId, campaignCharacters, campaignWorkspace.campaigns]);
 
   const rollBucketSheets = useMemo(
     () => [
@@ -764,7 +1015,8 @@ export default function App() {
   };
 
   const applySheetMutation=useGuardedSheetMutation(authSession?.username??null,activeCharacterId,canEditActiveCharacter,actorRef,loadedCharacterIdRef,setData,`${authSession?.role??''}:${isGmView}`);
-  const {handleApplyRest,handleSaveGmModifier,handleUpdateNotes,updateInventory,updateIdentity,updateAlignment,updatePersonality,updateAttributes,updateSkills,updateDomains,addAbility,updateAbility,removeAbility,toggleAbilitySelect,addTrait,updateTrait,removeTrait,addCustomSkill,updateCustomSkill,removeCustomSkill,updateSpiritusFluxo,updateSpiritusPatrono,updateSpiritusRachadura}=useMemo(()=>createSheetActions(applySheetMutation,authSession?.role==='gamemaster'&&isGmView),[applySheetMutation,authSession?.role,isGmView]);
+  const {handleApplyRest,handleSaveGmModifier,handleUpdateNotes,handleUpdateNotifications,updateInventory,updateIdentity,updateAlignment,updatePersonality,updateAttributes,updateSkills,updateDomains,addAbility,updateAbility,removeAbility,toggleAbilitySelect,addTrait,updateTrait,removeTrait,addCustomSkill,updateCustomSkill,removeCustomSkill,updateSpiritusFluxo,updateSpiritusPatrono,updateSpiritusRachadura}=useMemo(()=>createSheetActions(applySheetMutation,authSession?.role==='gamemaster'&&isGmView),[applySheetMutation,authSession?.role,isGmView]);
+  const unreadNotificationsCount = useMemo(() => countUnreadNotifications(data.notifications), [data.notifications]);
   const manaRegenTotal=useMemo(()=>manaRegeneration(data),[data.personality,data.domains,data.spiritus]);
   const hpRegenTotal=useMemo(()=>healthRegeneration(data),[data.personality,data.attributes?.physical?.constitution,data.gmModifiers,data.spiritus]);
   const levelUpStatus=useMemo(()=>getSheetLevelUpStatus(data),[data]);
@@ -1043,37 +1295,14 @@ export default function App() {
 
   if (!authSession) {
     return (
-      <div className="min-h-screen bg-[#02000c] text-slate-100 flex flex-col justify-center items-center p-4 relative overflow-hidden font-sans select-none">
-        <GalaxyAuroraBackground />
-
-        {/* Ambient Glows */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 left-1/3 w-80 h-80 bg-cyan-600/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Brand Aurora Header */}
-        <div className="relative z-10 flex flex-col items-center mb-6 text-center animate-in fade-in duration-300">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/30 to-fuchsia-600/15 border border-violet-400/40 flex items-center justify-center text-violet-300 shadow-[0_0_25px_rgba(167,139,250,0.4)] mb-3">
-            <Sparkles size={26} className="text-violet-300 drop-shadow-[0_0_10px_#a855f7]" />
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-200 via-white to-cyan-200 tracking-wider drop-shadow-sm uppercase">
-            Aurora
-          </h1>
-          <p className="text-xs sm:text-sm text-violet-300/70 font-medium mt-1">
-            Sistema Arcana & Gestão de Fichas
-          </p>
-        </div>
-
-        {/* Central Auth Interface (Autenticação & Persistência) */}
-        <div className="relative z-10 w-full max-w-md animate-in zoom-in-95 duration-200">
-          <AuthModal
-            isOpen={true}
-            isInitialScreen={true}
-            availableCharacters={availableCharacters}
-            onLoginSuccess={handleLoginSuccess}
-            defaultTab={authModalTab}
-          />
-        </div>
-      </div>
+      <Suspense fallback={<div className="min-h-screen bg-[#02000c]" />}>
+        <CampaignLoginScreen
+          characters={campaignCharacters}
+          campaigns={campaignWorkspace.campaigns}
+          isLoading={rosterLoading}
+          onLoginSuccess={handleLoginSuccess}
+        />
+      </Suspense>
     );
   }
 
@@ -1094,6 +1323,14 @@ export default function App() {
           onAddCharacter={handleAddCampaignCharacter}
           onRequestDeleteCharacter={(char) => setCharacterToDelete(char)}
           onRequestChangePassword={(char) => setCharacterToChangePassword(char)}
+          onRequestRenameCharacter={(char) => setCharacterToRename(char)}
+          campaigns={campaignWorkspace.campaigns}
+          selectedCampaignFilter={gmCampaignFilter}
+          onSelectCampaignFilter={setGmCampaignFilter}
+          onOpenCampaignManager={(initialTab = 'campaigns') => {
+            setCampaignGmInitialTab(initialTab);
+            setIsCampaignGmModalOpen(true);
+          }}
           isEditing={isEditing}
           onToggleEdit={() => {if(canEditActiveCharacter)setIsEditing(v=>!v)}}
           isGmView={isGmView}
@@ -1151,82 +1388,111 @@ export default function App() {
           )}
 
           <AnimatedSection id="identidade" index={0}>
-            <BentoBox 
-              title="Identidade" 
-              titleClassName="text-violet-400"
-              icon={<User size={15} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />}
-              className="cursor-pointer group"
-              onClick={(e) => {
-                const target = e.target as HTMLElement;
-                if (
-                  target.closest('input') || 
-                  target.closest('textarea') || 
-                  target.closest('button') || 
-                  target.closest('.language-selector-container') ||
-                  (isEditing && target.closest('.alignment-container')) ||
-                  target.closest('.identity-image-container')
-                ) {
-                  return;
-                }
-                setIsIdentityExpanded(!isIdentityExpanded);
-              }}
-              rightContent={
-                <div className="flex gap-1 transition-all duration-300">
-                  {isIdentityExpanded ? (
-                    <>
-                      <div className="w-1 h-1 rounded-full bg-violet-400 shadow-[0_0_8px_currentColor]" />
-                      <div className="w-1 h-1 rounded-full bg-violet-400 opacity-60" />
-                      <div className="w-1 h-1 rounded-full bg-violet-400 opacity-30" />
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-1 h-1 rounded-full bg-violet-400 opacity-30 group-hover:bg-violet-400 group-hover:opacity-50 transition-all duration-300" />
-                      <div className="w-1 h-1 rounded-full bg-violet-400 opacity-30 group-hover:bg-violet-400 group-hover:opacity-50 transition-all duration-300" />
-                      <div className="w-1 h-1 rounded-full bg-violet-400 opacity-30 group-hover:bg-violet-400 group-hover:opacity-50 transition-all duration-300" />
-                    </>
-                  )}
-                </div>
-              }
-            >
-              <Identity
-                data={data.identity}
-                update={updateIdentity}
-                readonly={!isEditing}
-                expanded={isIdentityExpanded}
-                showBackground={false}
-                onOpenAtlas={(zoneId) => {
-                  setAtlasInitialZone(zoneId || '3');
-                  setIsAtlasOpen(true);
-                }}
-              />
-              
-              <div 
-                className={`transition-all duration-500 ease-in-out alignment-container ${
-                  isIdentityExpanded ? 'mt-6 pt-6 border-t border-white/5' : 'mt-3.5 pt-3.5 border-t border-white/5'
-                }`}
-                onClick={(e) => {
-                  if (isEditing) e.stopPropagation();
-                }}
-              >
-                <h3
-                  className={`cosmic-section-b tracking-widest uppercase font-medium transition-all ${
-                    isIdentityExpanded
-                      ? 'text-[10px] text-violet-300/90 mb-4'
-                      : 'text-[9px] text-violet-300/60 mb-2'
-                  }`}
+            {(() => {
+              const characterAccent = activeChar?.color || '#a855f7';
+              return (
+                <BentoBox
+                  title="Identidade"
+                  accentColor={characterAccent}
+                  icon={<User size={15} />}
+                  className="cursor-pointer group"
+                  onClick={(e) => {
+                    const target = e.target as HTMLElement;
+                    if (
+                      target.closest('input') ||
+                      target.closest('textarea') ||
+                      target.closest('button') ||
+                      target.closest('.language-selector-container') ||
+                      (isEditing && target.closest('.alignment-container')) ||
+                      target.closest('.identity-image-container')
+                    ) {
+                      return;
+                    }
+                    setIsIdentityExpanded(!isIdentityExpanded);
+                  }}
+                  rightContent={
+                    <div className="flex gap-1 transition-all duration-300">
+                      {isIdentityExpanded ? (
+                        <>
+                          <div
+                            className="w-1 h-1 rounded-full"
+                            style={{
+                              backgroundColor: characterAccent,
+                              boxShadow: `0 0 8px ${characterAccent}`,
+                            }}
+                          />
+                          <div
+                            className="w-1 h-1 rounded-full opacity-60"
+                            style={{ backgroundColor: characterAccent }}
+                          />
+                          <div
+                            className="w-1 h-1 rounded-full opacity-30"
+                            style={{ backgroundColor: characterAccent }}
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <div
+                            className="w-1 h-1 rounded-full opacity-30 group-hover:opacity-55 transition-all duration-300"
+                            style={{ backgroundColor: characterAccent }}
+                          />
+                          <div
+                            className="w-1 h-1 rounded-full opacity-30 group-hover:opacity-55 transition-all duration-300"
+                            style={{ backgroundColor: characterAccent }}
+                          />
+                          <div
+                            className="w-1 h-1 rounded-full opacity-30 group-hover:opacity-55 transition-all duration-300"
+                            style={{ backgroundColor: characterAccent }}
+                          />
+                        </>
+                      )}
+                    </div>
+                  }
                 >
-                  Alinhamento
-                </h3>
-                <Alignment data={data.alignment} update={updateAlignment} readonly={!isEditing} expanded={isIdentityExpanded} />
-              </div>
+                  <Identity
+                    data={data.identity}
+                    update={updateIdentity}
+                    readonly={!isEditing}
+                    expanded={isIdentityExpanded}
+                    showBackground={false}
+                    accentColor={characterAccent}
+                    onOpenAtlas={(zoneId) => {
+                      setAtlasInitialZone(zoneId || '3');
+                      setIsAtlasOpen(true);
+                    }}
+                  />
 
-              <IdentityBackgroundSection
-                data={data.identity}
-                update={updateIdentity}
-                readonly={!isEditing}
-                expanded={isIdentityExpanded}
-              />
-            </BentoBox>
+                  <div
+                    className={`transition-all duration-500 ease-in-out alignment-container ${
+                      isIdentityExpanded ? 'mt-6 pt-6 border-t border-white/5' : 'mt-3.5 pt-3.5 border-t border-white/5'
+                    }`}
+                    onClick={(e) => {
+                      if (isEditing) e.stopPropagation();
+                    }}
+                  >
+                    <h3
+                      style={{
+                        color: isIdentityExpanded ? `${characterAccent}ee` : `${characterAccent}99`,
+                      }}
+                      className={`cosmic-section-b tracking-widest uppercase font-medium transition-all ${
+                        isIdentityExpanded ? 'text-[10px] mb-4' : 'text-[9px] mb-2'
+                      }`}
+                    >
+                      Alinhamento
+                    </h3>
+                    <Alignment data={data.alignment} update={updateAlignment} readonly={!isEditing} expanded={isIdentityExpanded} />
+                  </div>
+
+                  <IdentityBackgroundSection
+                    data={data.identity}
+                    update={updateIdentity}
+                    readonly={!isEditing}
+                    expanded={isIdentityExpanded}
+                    accentColor={characterAccent}
+                  />
+                </BentoBox>
+              );
+            })()}
           </AnimatedSection>
 
           {/* 2. Vantagens & Desvantagens */}
@@ -1478,20 +1744,24 @@ export default function App() {
         }}
       /></DeferredDialog>
 
-      <ExpAddModal
-        isOpen={isExpAddModalOpen}
-        onClose={() => setIsExpAddModalOpen(false)}
-        expBudget={data.expBudget || { initial: 1100, campaign: 0 }}
-        totalSpent={levelUpStatus.totalSpent}
-        readonly={!canEditActiveCharacter}
-        onApplyBudget={(newBudget) => {
-          if (!canEditActiveCharacter) return;
-          applySheetMutation((prev) => ({
-            ...prev,
-            expBudget: newBudget,
-          }));
-        }}
-      />
+      {isExpAddModalOpen && (
+        <Suspense fallback={null}>
+          <ExpAddModal
+            isOpen={true}
+            onClose={() => setIsExpAddModalOpen(false)}
+            expBudget={data.expBudget || { initial: 1100, campaign: 0 }}
+            totalSpent={levelUpStatus.totalSpent}
+            readonly={!canEditActiveCharacter}
+            onApplyBudget={(newBudget) => {
+              if (!canEditActiveCharacter) return;
+              applySheetMutation((prev) => ({
+                ...prev,
+                expBudget: newBudget,
+              }));
+            }}
+          />
+        </Suspense>
+      )}
 
       <LevelUpConfirmModal
         candidate={pendingLevelUp}
@@ -1543,33 +1813,90 @@ export default function App() {
       )}
 
       {/* Autenticação & Troca de Conta / Ficha File-System */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        availableCharacters={availableCharacters}
-        onLoginSuccess={handleLoginSuccess}
-        defaultTab={authModalTab}
-        currentSession={authSession}
-        onLogout={handleLogout}
-      />
+      {isAuthModalOpen && (
+        <Suspense fallback={null}>
+          <AuthModal
+            isOpen={true}
+            onClose={() => setIsAuthModalOpen(false)}
+            availableCharacters={availableCharacters}
+            onLoginSuccess={handleLoginSuccess}
+            defaultTab={authModalTab}
+            currentSession={authSession}
+            onLogout={handleLogout}
+          />
+        </Suspense>
+      )}
 
       {/* Confirmação de Exclusão de Ficha pelo Game Master */}
-      <DeleteCharacterModal
-        isOpen={!!characterToDelete}
-        onClose={() => setCharacterToDelete(null)}
-        characterUsername={characterToDelete ? characterToDelete.id.replace(/^char-/, '') : ''}
-        characterName={characterToDelete ? characterToDelete.name : ''}
-        onConfirmDelete={handleConfirmDeleteCharacter}
-      />
+      {!!characterToDelete && (
+        <Suspense fallback={null}>
+          <DeleteCharacterModal
+            isOpen={true}
+            onClose={() => setCharacterToDelete(null)}
+            characterUsername={characterToDelete.id.replace(/^char-/, '')}
+            characterName={characterToDelete.name}
+            onConfirmDelete={handleConfirmDeleteCharacter}
+          />
+        </Suspense>
+      )}
 
       {/* Alteração de Senha de Ficha pelo Game Master */}
-      <ChangeCharacterPasswordModal
-        isOpen={!!characterToChangePassword && isGmView}
-        onClose={() => setCharacterToChangePassword(null)}
-        characterUsername={characterToChangePassword ? characterToChangePassword.username || characterToChangePassword.id.replace(/^char-/, '') : ''}
-        characterName={characterToChangePassword ? characterToChangePassword.name : ''}
-        onConfirmChangePassword={handleConfirmChangeCharacterPassword}
-      />
+      {!!characterToChangePassword && isGmView && (
+        <Suspense fallback={null}>
+          <ChangeCharacterPasswordModal
+            isOpen={true}
+            onClose={() => setCharacterToChangePassword(null)}
+            characterUsername={characterToChangePassword.username || characterToChangePassword.id.replace(/^char-/, '')}
+            characterName={characterToChangePassword.name}
+            onConfirmChangePassword={handleConfirmChangeCharacterPassword}
+          />
+        </Suspense>
+      )}
+
+      {/* Renomear Conta & Login pelo Game Master */}
+      {!!characterToRename && isGmView && (
+        <Suspense fallback={null}>
+          <RenameAccountModal
+            isOpen={true}
+            onClose={() => setCharacterToRename(null)}
+            characterUsername={characterToRename.username || characterToRename.id.replace(/^char-/, '')}
+            characterName={characterToRename.data?.identity?.name || characterToRename.name}
+            onConfirmRename={handleConfirmRenameCharacter}
+          />
+        </Suspense>
+      )}
+
+      {/* Gerenciador de Campanhas & Distribuição de EXP (GM) */}
+      {isCampaignGmModalOpen && isGmView && (
+        <Suspense fallback={null}>
+          <CampaignGmModal
+            isOpen={true}
+            onClose={() => setIsCampaignGmModalOpen(false)}
+            initialTab={campaignGmInitialTab}
+            workspace={campaignWorkspace}
+            characters={campaignCharacters}
+            onSaveWorkspace={handleSaveCampaignWorkspace}
+            onDistributeExp={handleDistributeExpByGm}
+            onRevertExpEntry={handleRevertExpEntry}
+            onDeleteExpEntry={handleDeleteExpEntry}
+            onRequestRenameCharacter={(char) => setCharacterToRename(char)}
+          />
+        </Suspense>
+      )}
+
+      {/* Visualizador Reduzido de Companheiros da Campanha */}
+      {isPeerViewerOpen && (
+        <Suspense fallback={null}>
+          <CampaignPeerModal
+            isOpen={true}
+            onClose={() => setIsPeerViewerOpen(false)}
+            peers={partyViewerInfo.peers}
+            sharedCampaigns={partyViewerInfo.sharedCampaigns}
+            allCampaigns={campaignWorkspace.campaigns}
+            isGmView={isGmView}
+          />
+        </Suspense>
+      )}
 
       {/* Aurora: Auxiliar Semi-Inteligente da Ficha (Zero Custos de IA / Regras Determinísticas) */}
       <DeferredDialog key={JSON.stringify(['isAuroraOpen',authSession?.username,activeCharacterId])} open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
@@ -1606,6 +1933,9 @@ export default function App() {
         }}
         notes={data.notes || []}
         onUpdateNotes={handleUpdateNotes}
+        notifications={data.notifications || []}
+        onUpdateNotifications={handleUpdateNotifications}
+        accentColor={activeChar?.color}
         readonly={!canEditActiveCharacter}
         pinnedOnScreenNoteId={pinnedOnScreenNoteId}
         onTogglePinOnScreen={handleTogglePinOnScreen}
@@ -1686,7 +2016,7 @@ export default function App() {
         onSelectTab={handleSelectBottomTab}
         onSelectBtTab={handleSelectBtTab}
         activeToast={navToast}
-        notesCount={data.notes?.length || 0}
+        notesCount={(data.notes?.length || 0) + unreadNotificationsCount}
         onOpenNotes={() => setIsNotesModalOpen(true)}
         syncStatus={syncStatus}
         onRefreshSync={() => {if(actorRef.current)persistence.flushActor(actorRef.current);if(!currentDraft)void loadCharactersFromFileSystem(false)}}
@@ -1714,6 +2044,8 @@ export default function App() {
           setAtlasInitialZone('3');
           setIsAtlasOpen(true);
         }}
+        onOpenPartyViewer={() => setIsPeerViewerOpen(true)}
+        partyCount={partyViewerInfo.peers.length}
         isAuroraOpen={isAuroraOpen}
         onToggleAurora={() => setIsAuroraOpen(!isAuroraOpen)}
         isGmView={isGmView}

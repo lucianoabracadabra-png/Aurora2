@@ -20,6 +20,7 @@ import {
   LogOut,
   Dices,
   Compass,
+  Users,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -253,6 +254,8 @@ export interface BottomNavProps {
   onOpenFocusExp: () => void;
   onOpenGuide: () => void;
   onOpenAtlas?: () => void;
+  onOpenPartyViewer?: () => void;
+  partyCount?: number;
   isAuroraOpen: boolean;
   onToggleAurora: () => void;
   isGmView: boolean;
@@ -467,6 +470,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenFocusExp,
   onOpenGuide,
   onOpenAtlas,
+  onOpenPartyViewer,
+  partyCount = 0,
   isAuroraOpen,
   onToggleAurora,
   isGmView,
@@ -624,9 +629,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             </button>
           </div>
 
-          {/* Account, Edit Lock & Logout (single clean row) + GM View ONLY when GM login */}
+          {/* Account, Party Viewer ("cabecinhas"), Edit Lock & Logout (single clean row) + GM View ONLY when GM login */}
           <div className="flex flex-col gap-1.5">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-1.5 items-stretch">
+            <div
+              className={`grid gap-1.5 items-stretch ${
+                onOpenPartyViewer
+                  ? 'grid-cols-[minmax(0,1fr)_auto_auto_auto]'
+                  : 'grid-cols-[minmax(0,1fr)_auto_auto]'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => {
@@ -647,6 +658,26 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 )}
                 <span className="truncate">{accountLabel}</span>
               </button>
+
+              {onOpenPartyViewer && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMainMenuOpen(false);
+                    onOpenPartyViewer();
+                  }}
+                  className="w-11 h-11 rounded-full border bg-violet-500/12 hover:bg-violet-500/22 border-violet-400/35 text-violet-200 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0 relative"
+                  title="Companheiros de Campanha (Modo Reduzido)"
+                  aria-label="Companheiros de Campanha"
+                >
+                  <Users size={16} className="shrink-0" />
+                  {partyCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-violet-500 border border-[#070415] text-[9px] font-mono font-black text-white flex items-center justify-center shadow-sm">
+                      {partyCount}
+                    </span>
+                  )}
+                </button>
+              )}
 
               <button
                 type="button"

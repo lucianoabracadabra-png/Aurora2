@@ -13,7 +13,7 @@ import {DeferredDialog,DeferredContent} from './ui/DeferredDialog';
 import {EquipmentPanel} from './inventory/EquipmentPanel';
 import {CurrencyPanel} from './inventory/CurrencyPanel';
 import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement} from '../utils/inventoryOperations';
-import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   Sword, 
@@ -128,9 +128,10 @@ import { ItemImageConfigModal } from './inventory/ItemImageConfigModal';
 import { DiceGrowthModal } from './inventory/DiceGrowthModal';
 import { DamageTypeSwitch, WeaponCombatEditor } from './inventory/WeaponCombatEditor';
 import {FeedbackState} from './ui/FeedbackState';
-const CreateItemFormBody=lazy(()=>import('./inventory/CreateItemFormBody').then(m=>({default:m.CreateItemFormBody})));
-const EditItemFormBody=lazy(()=>import('./inventory/EditItemFormBody').then(m=>({default:m.EditItemFormBody})));
-const ItemsCatalogModal=lazy(()=>import('./inventory/ItemsCatalogModal').then(m=>({default:m.ItemsCatalogModal})));
+import {lazyWithRetry} from '../utils/lazyWithRetry';
+const CreateItemFormBody=lazyWithRetry(()=>import('./inventory/CreateItemFormBody').then(m=>({default:m.CreateItemFormBody})),'/src/components/inventory/CreateItemFormBody.tsx','CreateItemFormBody');
+const EditItemFormBody=lazyWithRetry(()=>import('./inventory/EditItemFormBody').then(m=>({default:m.EditItemFormBody})),'/src/components/inventory/EditItemFormBody.tsx','EditItemFormBody');
+const ItemsCatalogModal=lazyWithRetry(()=>import('./inventory/ItemsCatalogModal').then(m=>({default:m.ItemsCatalogModal})),'/src/components/inventory/ItemsCatalogModal.tsx','ItemsCatalogModal');
 
 
 

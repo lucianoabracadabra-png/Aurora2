@@ -13,9 +13,14 @@ export const BentoBox = forwardRef<HTMLDivElement, BentoBoxProps>(({
   index = 0,
   delay,
   className = '',
+  accentColor,
   ...props
 }, ref) => {
   const shouldReduceMotion = useReducedMotion();
+
+  const hoverSheenStyle: React.CSSProperties | undefined = accentColor
+    ? { background: `linear-gradient(90deg, transparent, ${accentColor}30, transparent)` }
+    : undefined;
 
   // If standalone animateOnScroll is enabled
   if (animateOnScroll && !shouldReduceMotion) {
@@ -35,8 +40,13 @@ export const BentoBox = forwardRef<HTMLDivElement, BentoBoxProps>(({
         className="relative group/bento transition-colors duration-150"
       >
         {/* Subtle magical ambient sheen on hover */}
-        <div className="absolute -inset-[1px] rounded-[2.05rem] bg-gradient-to-r from-violet-500/0 via-violet-400/15 to-cyan-400/0 opacity-0 group-hover/bento:opacity-100 transition-opacity duration-200 blur-sm pointer-events-none" />
-        <Card className={className} {...props} />
+        <div
+          style={hoverSheenStyle}
+          className={`absolute -inset-[1px] rounded-[2.05rem] opacity-0 group-hover/bento:opacity-100 transition-opacity duration-200 blur-sm pointer-events-none ${
+            accentColor ? '' : 'bg-gradient-to-r from-violet-500/0 via-violet-400/15 to-cyan-400/0'
+          }`}
+        />
+        <Card className={className} accentColor={accentColor} {...props} />
       </motion.div>
     );
   }
@@ -47,8 +57,13 @@ export const BentoBox = forwardRef<HTMLDivElement, BentoBoxProps>(({
       className="relative group/bento transition-colors duration-150"
     >
       {/* Subtle magical ambient sheen on hover */}
-      <div className="absolute -inset-[1px] rounded-[2.05rem] bg-gradient-to-r from-violet-500/0 via-violet-400/15 to-cyan-400/0 opacity-0 group-hover/bento:opacity-100 transition-opacity duration-200 blur-sm pointer-events-none" />
-      <Card className={className} {...props} />
+      <div
+        style={hoverSheenStyle}
+        className={`absolute -inset-[1px] rounded-[2.05rem] opacity-0 group-hover/bento:opacity-100 transition-opacity duration-200 blur-sm pointer-events-none ${
+          accentColor ? '' : 'bg-gradient-to-r from-violet-500/0 via-violet-400/15 to-cyan-400/0'
+        }`}
+      />
+      <Card className={className} accentColor={accentColor} {...props} />
     </div>
   );
 });

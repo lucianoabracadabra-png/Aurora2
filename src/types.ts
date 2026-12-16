@@ -456,6 +456,24 @@ export type CharacterNote = {
   updatedAt: number;
 };
 
+export type SheetNotificationCategory =
+  | 'exp'
+  | 'attributes'
+  | 'traits'
+  | 'gold'
+  | 'items';
+
+export interface SheetNotification {
+  id: string;
+  category: SheetNotificationCategory;
+  title: string;
+  message: string;
+  detail?: string;
+  actor?: string;
+  createdAt: number;
+  read?: boolean;
+}
+
 export type CharacterData = {
   identity: Identity;
   alignment: Alignment;
@@ -477,6 +495,7 @@ export type CharacterData = {
   expBudget?: ExpBudget;
   gmModifiers?: GmModifiersMap;
   notes?: CharacterNote[];
+  notifications?: SheetNotification[];
 };
 
 export interface RollBucketEntry {
@@ -499,3 +518,45 @@ export interface RollBucketEntry {
   outcomeTone?: 'emerald' | 'rose' | 'amber' | 'slate' | 'cyan' | 'violet';
   details?: string;
 }
+
+export interface Campaign {
+  id: string;
+  name: string;
+  subtitle?: string;
+  color?: string;
+  isMain?: boolean;
+  characterUsernames: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExpDistributionTargetEntry {
+  username: string;
+  name: string;
+  previousBudget: ExpBudget;
+  newBudget: ExpBudget;
+  delta: number;
+}
+
+export interface ExpDistributionEntry {
+  id: string;
+  timestamp: string;
+  scope: 'campaign' | 'character';
+  campaignId?: string;
+  campaignName?: string;
+  bucket: 'campaign' | 'initial';
+  mode: 'delta' | 'set';
+  amount: number;
+  reason: string;
+  grantedBy: string;
+  targets: ExpDistributionTargetEntry[];
+  reverted?: boolean;
+  revertedAt?: string;
+}
+
+export interface CampaignWorkspaceState {
+  campaigns: Campaign[];
+  expHistory: ExpDistributionEntry[];
+  updatedAt: string;
+}
+

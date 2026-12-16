@@ -846,3 +846,122 @@ test('Realtime invalidations coalesce and serialize a trailing read',async()=>{c
 
 import {commitInventoryItem as commitCreationOnce} from '../src/utils/inventoryItemDraft';
 test('Creation identity prevents duplicate items when a durable form is replayed',()=>{const base=createEmptyCharacterData('Fixture').inventory;const item:import('../src/types').GeneralItem={id:'stable-id',name:'Test',category:'general',quantity:1,weight:100,equipped:false,location:'Mochila'};const first=commitCreationOnce(base,item,false);assert.equal(first.generalItems.length,1);assert.equal(commitCreationOnce(first,item,false),first);assert.equal(commitCreationOnce(first,{...item,name:'Conflict'},false),first)});
+
+import {
+  diffSheetNotifications,
+  countUnreadNotifications,
+  markNotificationRead,
+  markAllNotificationsRead,
+  removeNotification,
+  clearNotifications,
+  mergeSheetNotifications,
+} from '../src/utils/sheetNotifications';
+
+test('Notificações externas: detecta EXP, atributos, vantagens/desvantagens, ouro e itens sem disparar para alterações próprias', () => {
+  const prev = normalizeCharacterData(createEmptyCharacterData('Kaelen', '#a855f7'));
+  const next = normalizeCharacterData(structuredClone(prev));
+
+  // 1. EXP recebida
+  next.expBudget = { initial: 1100, campaign: 150 };
+  // 2. Atributos / Perícias / Modificador numérico do Mestre
+  next.attributes.physical.strength = (prev.attributes.physical.strength || 0) + 1;
+  next.skills.physical.melee = (prev.skills.physical.melee || 0) + 1;
+  next.gmModifiers = {
+    Destreza: { bonus: 2, condition: 'vantagem', reason: 'Bênção', conditionReason: 'Foco Solar' },
+  };
+  // 3. Vantagem / Desvantagem
+  next.traits = [
+    ...prev.traits,
+    { id: 't_adv_1', name: 'Visão Noturna', type: 'advantage', description: 'Enxerga no escuro', value: 2 },
+  ];
+  // 4. Alteração no ouro
+  next.inventory.currency = {
+    gold: 25,
+    silver: 10,
+    copper: 0,
+    gems: '1 Rubi',
+    history: [
+      { id: 'tx1', type: 'income', amount: 25, coin: 'gold', reason: 'Tesouro da masmorra', timestamp: Date.now() },
+    ],
+  };
+  // 5. Alteração nos itens
+  next.inventory.generalItems = [
+    {
+      id: 'item_pot',
+      name: 'Poção de Cura',
+      category: 'general',
+      quantity: 2,
+      weight: 200,
+      equipped: false,
+      location: 'Mochila',
+    },
+  ];
+
+  const notifications = diffSheetNotifications(prev, next, 'Game Master');
+  const categories = notifications.map((n) => n.category);
+  assert.deepEqual(categories, ['exp', 'attributes', 'traits', 'gold', 'items']);
+  assert.match(notifications[0].title, /EXP recebida/);
+  assert.match(notifications[1].message, /Força|Armas Brancas|Destreza/);
+  assert.match(notifications[2].message, /Visão Noturna/);
+  assert.match(notifications[2].message, /Vantagem aplicada em Destreza/);
+  assert.match(notifications[3].detail || '', /Tesouro da masmorra/);
+  assert.match(notifications[4].message, /Poção de Cura/);
+
+  // Operações de leitura, remoção e limpeza
+  assert.equal(countUnreadNotifications(notifications), 5);
+  const oneRead = markNotificationRead(notifications, notifications[0].id);
+  assert.equal(countUnreadNotifications(oneRead), 4);
+  const allRead = markAllNotificationsRead(oneRead);
+  assert.equal(countUnreadNotifications(allRead), 0);
+  const removed = removeNotification(allRead, notifications[0].id);
+  assert.equal(removed.length, 4);
+  assert.deepEqual(clearNotifications(), []);
+
+  // Merge deduplica por id e ordena do mais recente ao mais antigo
+  const merged = mergeSheetNotifications(notifications, [notifications[0]]);
+  assert.equal(merged.length, 5);
+
+  // Garantia estrutural: edição do próprio jogador (sheetActions e isGm=false) não gera notificações
+  const storageSrc = readWorkspaceFile('src/services/storageApi.ts');
+  const actionsSrc = readWorkspaceFile('src/utils/sheetActions.ts');
+  const notesSrc = readWorkspaceFile('src/components/NotesModal.tsx');
+  const notifModalSrc = readWorkspaceFile('src/components/modals/NotificationHistoryModal.tsx');
+
+  assert.match(storageSrc, /if\s*\(isGm\)\s*\{[\s\S]*diffSheetNotifications/);
+  assert.doesNotMatch(actionsSrc, /diffSheetNotifications/);
+  assert.match(notesSrc, /NotificationHistoryModal/);
+  assert.match(notesSrc, /Notificações da Ficha/);
+  assert.match(notifModalSrc, /export const NotificationHistoryModal/);
+  assert.match(notifModalSrc, /<Modal/);
+});
+
+test('Dynamic module loading retries transient chunk fetch failures and ChunkBoundary supports recovery', async () => {
+  const { loadModuleWithRetry } = await import('../src/utils/lazyWithRetry.js');
+  let attempts = 0;
+  const FakeComponent = () => null;
+  const result = await loadModuleWithRetry(
+    async () => {
+      attempts += 1;
+      if (attempts < 3) {
+        throw new TypeError(
+          'Failed to fetch dynamically imported module: https://example.test/src/components/AuroraAssistant.tsx'
+        );
+      }
+      return { default: FakeComponent };
+    },
+    undefined,
+    undefined,
+    [1, 1]
+  );
+
+  assert.equal(attempts, 3);
+  assert.equal(result.default, FakeComponent);
+
+  const appSrc = readWorkspaceFile('src/App.tsx');
+  const deferredSrc = readWorkspaceFile('src/components/ui/DeferredDialog.tsx');
+  assert.match(appSrc, /const AuroraAssistant = lazyWithRetry/);
+  assert.match(deferredSrc, /componentDidUpdate/);
+  assert.match(deferredSrc, /onRetry=/);
+});
+
+

@@ -1,5 +1,5 @@
 import {abilityFingerprint,currentAbility} from './abilityDraft';
-import type {CharacterData,Identity as IdentityType,Alignment as AlignmentType,Personality as PersonalityType,Attributes as AttributesType,Skills as SkillsType,Domains as DomainsType,Ability,Trait,Inventory,GmModifier,CharacterNote,BodyHealth} from '../types';
+import type {CharacterData,Identity as IdentityType,Alignment as AlignmentType,Personality as PersonalityType,Attributes as AttributesType,Skills as SkillsType,Domains as DomainsType,Ability,Trait,Inventory,GmModifier,CharacterNote,BodyHealth,SheetNotification} from '../types';
 import {initialCharacterData} from '../initialState';
 /** All interactive sheet edits are dispatched through the scoped mutation boundary. */
 export function createSheetActions(apply:(updater:(prev:CharacterData)=>CharacterData)=>void,allowGmModifier:boolean){
@@ -34,6 +34,13 @@ export function createSheetActions(apply:(updater:(prev:CharacterData)=>Characte
     apply((prev) => ({
       ...prev,
       notes,
+    }));
+  };
+
+  const handleUpdateNotifications = (notifications: SheetNotification[]) => {
+    apply((prev) => ({
+      ...prev,
+      notifications,
     }));
   };
 
@@ -188,5 +195,5 @@ export function createSheetActions(apply:(updater:(prev:CharacterData)=>Characte
     });
   };
 
-return {handleApplyRest,handleSaveGmModifier,handleUpdateNotes,updateInventory,updateIdentity,updateAlignment,updatePersonality,updateAttributes,updateSkills,updateDomains,addAbility,updateAbility,removeAbility,toggleAbilitySelect,addTrait,updateTrait,removeTrait,addCustomSkill,updateCustomSkill,removeCustomSkill,updateSpiritusFluxo,updateSpiritusPatrono,updateSpiritusRachadura};
+return {handleApplyRest,handleSaveGmModifier,handleUpdateNotes,handleUpdateNotifications,updateInventory,updateIdentity,updateAlignment,updatePersonality,updateAttributes,updateSkills,updateDomains,addAbility,updateAbility,removeAbility,toggleAbilitySelect,addTrait,updateTrait,removeTrait,addCustomSkill,updateCustomSkill,removeCustomSkill,updateSpiritusFluxo,updateSpiritusPatrono,updateSpiritusRachadura};
 }

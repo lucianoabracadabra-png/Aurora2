@@ -1,7 +1,7 @@
 import {createPortal} from 'react-dom';
 import {useModalLayer} from '../utils/modalStack';
 import {useDialogFocus} from '../utils/useDialogFocus';
-import React, { lazy, Suspense, useRef, useState } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import { 
   User, 
   Crown, 
@@ -19,10 +19,14 @@ import {
 } from 'lucide-react';
 import { StorageApi, CharacterSummary, AuthSession } from '../services/storageApi';
 import type { RegisteredSheetResult } from './creation/NewSheetRegistrationModal';
-const NewSheetRegistrationModal = lazy(() =>
-  import('./creation/NewSheetRegistrationModal').then((m) => ({
-    default: m.NewSheetRegistrationModal,
-  }))
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+const NewSheetRegistrationModal = lazyWithRetry(
+  () =>
+    import('./creation/NewSheetRegistrationModal').then((m) => ({
+      default: m.NewSheetRegistrationModal,
+    })),
+  '/src/components/creation/NewSheetRegistrationModal.tsx',
+  'NewSheetRegistrationModal'
 );
 
 interface AuthModalProps {

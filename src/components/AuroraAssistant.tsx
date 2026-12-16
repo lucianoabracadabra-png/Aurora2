@@ -1021,3 +1021,6 @@ function renderFormattedText(text: string) {
     );
   });
 }
+
+export default AuroraAssistant;
+

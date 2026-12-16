@@ -6,6 +6,7 @@ export interface CardProps {
   children: React.ReactNode;
   className?: string;
   titleClassName?: string;
+  accentColor?: string;
   onHeaderClick?: () => void;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
   rightContent?: React.ReactNode;
@@ -19,6 +20,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({
   children,
   className = '',
   titleClassName = 'text-violet-400',
+  accentColor,
   onHeaderClick,
   onClick,
   rightContent,
@@ -37,14 +39,29 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({
     none: 'p-0'
   }[padding];
 
+  const cardStyle: React.CSSProperties | undefined = accentColor
+    ? {
+        borderColor: `${accentColor}40`,
+        boxShadow: `0 8px 32px rgba(0,0,0,0.35), 0 0 24px ${accentColor}16`,
+      }
+    : undefined;
+
   return (
     <div
       ref={ref}
       onClick={onClick}
+      style={cardStyle}
       className={`cosmic-section-a ${variant === 'glass' ? 'cosmic-glass' : ''} rounded-[2rem] flex flex-col overflow-hidden relative transition-all duration-300 ${variantStyles} ${className}`}
     >
       {/* Subtle Specular Top Highlight Overlay */}
-      <div className="cosmic-section-sheen absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
+      <div
+        className="cosmic-section-sheen absolute inset-x-0 top-0 h-px pointer-events-none"
+        style={{
+          background: accentColor
+            ? `linear-gradient(90deg, transparent, ${accentColor}88, transparent)`
+            : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+        }}
+      />
       <div className="cosmic-section-sheen absolute inset-0 bg-gradient-to-b from-white/[0.03] to-transparent opacity-60 pointer-events-none" />
 
       {(title || icon) && (
@@ -55,9 +72,19 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({
           onClick={onHeaderClick}
         >
           <div className="flex items-center gap-3">
-            {icon && <span className={titleClassName}>{icon}</span>}
+            {icon && (
+              <span
+                className={accentColor ? '' : titleClassName}
+                style={accentColor ? { color: accentColor, filter: `drop-shadow(0 0 8px ${accentColor}77)` } : undefined}
+              >
+                {icon}
+              </span>
+            )}
             {title && (
-              <h2 className={`cosmic-section-title text-[10px] font-bold tracking-[0.3em] uppercase ${titleClassName} drop-shadow-[0_0_8px_currentColor]`}>
+              <h2
+                className={`cosmic-section-title text-[10px] font-bold tracking-[0.3em] uppercase ${accentColor ? '' : titleClassName} drop-shadow-[0_0_8px_currentColor]`}
+                style={accentColor ? { color: accentColor } : undefined}
+              >
                 {title}
               </h2>
             )}
@@ -66,7 +93,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({
           {rightContent ? (
             rightContent
           ) : (
-            <div className={`flex gap-1.5 items-center ${titleClassName}`}>
+            <div
+              className={`flex gap-1.5 items-center ${accentColor ? '' : titleClassName}`}
+              style={accentColor ? { color: accentColor } : undefined}
+            >
               <div className="w-1.5 h-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" />
               <div className="w-1.5 h-1.5 rounded-full bg-current opacity-60" />
               <div className="w-1.5 h-1.5 rounded-full bg-current opacity-30" />

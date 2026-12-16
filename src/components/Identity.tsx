@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useRef } from 'react';
+import React, { Suspense, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Identity as IdentityType } from '../types';
 import {
@@ -21,10 +21,14 @@ import { Modal } from './ui/Modal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 import { ImageCropModal } from './ui/ImageCropModal';
 import { LanguageSelector } from './atlas/LanguageSelector';
-const AtlasRegionPickerModal = lazy(() =>
-  import('./atlas/AtlasRegionPickerModal').then((m) => ({
-    default: m.AtlasRegionPickerModal,
-  }))
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+const AtlasRegionPickerModal = lazyWithRetry(
+  () =>
+    import('./atlas/AtlasRegionPickerModal').then((m) => ({
+      default: m.AtlasRegionPickerModal,
+    })),
+  '/src/components/atlas/AtlasRegionPickerModal.tsx',
+  'AtlasRegionPickerModal'
 );
 
 function quickResolveOriginZoneId(origin?: string, originZoneId?: string): string | undefined {
@@ -69,6 +73,7 @@ type Props = {
   missingFields?: string[];
   showValidationErrors?: boolean;
   optionalIdealsHint?: boolean;
+  accentColor?: string;
 };
 
 const InlineInput = ({ 
@@ -80,6 +85,7 @@ const InlineInput = ({
   placeholder = "Vazio",
   invalid = false,
   optionalHint = false,
+  accentColor,
 }: { 
   label: string; 
   value: string; 
@@ -89,35 +95,66 @@ const InlineInput = ({
   placeholder?: string;
   invalid?: boolean;
   optionalHint?: boolean;
-}) => (
-  <div className={`flex flex-col gap-1 ${fullWidth ? 'col-span-full' : ''} group`}>
-    <span className={`text-[10px] tracking-widest uppercase font-medium transition-all flex items-center gap-1.5 ${
-      invalid
-        ? 'text-rose-300'
-        : 'text-violet-400/60 group-focus-within:text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0)] group-focus-within:drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]'
-    }`}>
-      <span>{label}</span>
-      {optionalHint && <span className="text-[9px] lowercase text-white/35 font-normal">(opcional)</span>}
-    </span>
-    {readonly ? (
-      <div className="text-slate-200 text-sm py-1 border-b border-transparent min-w-0">
-        {value || <span className="text-white/30 italic">{placeholder}</span>}
-      </div>
-    ) : (
-      <input
-        type="text"
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        className={`bg-transparent border-b outline-none text-slate-200 text-sm py-1 transition-all w-full min-w-0 placeholder:text-white/25 placeholder:italic ${
+  accentColor?: string;
+}) => {
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <div className={`flex flex-col gap-1 ${fullWidth ? 'col-span-full' : ''} group`}>
+      <span
+        style={
+          !invalid && accentColor
+            ? {
+                color: focused ? accentColor : `${accentColor}bb`,
+                filter: focused ? `drop-shadow(0 0 8px ${accentColor}77)` : undefined,
+              }
+            : undefined
+        }
+        className={`text-[10px] tracking-widest uppercase font-medium transition-all flex items-center gap-1.5 ${
           invalid
-            ? 'border-rose-400/80 focus:border-rose-400 bg-rose-500/5 px-1.5 rounded-t'
-            : 'border-white/10 focus:border-violet-400 focus:shadow-[0_1px_8px_-2px_rgba(167,139,250,0.5)]'
+            ? 'text-rose-300'
+            : accentColor
+            ? ''
+            : 'text-violet-400/60 group-focus-within:text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0)] group-focus-within:drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]'
         }`}
-      />
-    )}
-  </div>
-);
+      >
+        <span>{label}</span>
+        {optionalHint && <span className="text-[9px] lowercase text-white/35 font-normal">(opcional)</span>}
+      </span>
+      {readonly ? (
+        <div className="text-slate-200 text-sm py-1 border-b border-transparent min-w-0">
+          {value || <span className="text-white/30 italic">{placeholder}</span>}
+        </div>
+      ) : (
+        <input
+          type="text"
+          value={value}
+          placeholder={placeholder}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(e) => onChange(e.target.value)}
+          style={
+            !invalid && accentColor && focused
+              ? {
+                  borderColor: accentColor,
+                  boxShadow: `0 1px 10px -2px ${accentColor}88`,
+                }
+              : !invalid && accentColor
+              ? { borderColor: `${accentColor}30` }
+              : undefined
+          }
+          className={`bg-transparent border-b outline-none text-slate-200 text-sm py-1 transition-all w-full min-w-0 placeholder:text-white/25 placeholder:italic ${
+            invalid
+              ? 'border-rose-400/80 focus:border-rose-400 bg-rose-500/5 px-1.5 rounded-t'
+              : accentColor
+              ? ''
+              : 'border-white/10 focus:border-violet-400 focus:shadow-[0_1px_8px_-2px_rgba(167,139,250,0.5)]'
+          }`}
+        />
+      )}
+    </div>
+  );
+};
 
 
 
@@ -126,7 +163,8 @@ export const IdentityBackgroundSection: React.FC<{
   update: (field: keyof IdentityType, value: string | string[]) => void;
   readonly?: boolean;
   expanded?: boolean;
-}> = ({ data, update, readonly = false, expanded = true }) => {
+  accentColor?: string;
+}> = ({ data, update, readonly = false, expanded = true, accentColor }) => {
   const [isBackgroundModalOpen, setIsBackgroundModalOpen] = useState(false);
   const bgRaw = data.background || '';
   const isLong = bgRaw.length > 180;
@@ -142,15 +180,21 @@ export const IdentityBackgroundSection: React.FC<{
       >
         <div className="overflow-hidden flex flex-col gap-2 w-full">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] tracking-widest text-violet-400/80 uppercase font-bold flex items-center gap-1.5 drop-shadow-[0_0_8px_rgba(167,139,250,0.3)]">
-              <ScrollText size={13} className="text-violet-400" />
+            <span
+              style={accentColor ? { color: accentColor, filter: `drop-shadow(0 0 8px ${accentColor}44)` } : undefined}
+              className={`text-[10px] tracking-widest uppercase font-bold flex items-center gap-1.5 ${
+                accentColor ? '' : 'text-violet-400/80 drop-shadow-[0_0_8px_rgba(167,139,250,0.3)]'
+              }`}
+            >
+              <ScrollText size={13} style={accentColor ? { color: accentColor } : undefined} className={accentColor ? '' : 'text-violet-400'} />
               Background & História
             </span>
           </div>
 
           <div
             onClick={() => setIsBackgroundModalOpen(true)}
-            className="text-slate-200 text-sm py-2.5 px-3.5 bg-white/[0.015] hover:bg-white/[0.035] border border-white/10 hover:border-violet-500/40 rounded-2xl cursor-pointer transition-all flex flex-col gap-1.5 group/bg select-none shadow-xs"
+            style={accentColor ? { borderColor: `${accentColor}2e` } : undefined}
+            className="text-slate-200 text-sm py-2.5 px-3.5 bg-white/[0.015] hover:bg-white/[0.035] border border-white/10 rounded-2xl cursor-pointer transition-all flex flex-col gap-1.5 group/bg select-none shadow-xs"
             title="Clique para abrir a história em detalhes"
           >
             {previewText.trim() ? (
@@ -166,7 +210,12 @@ export const IdentityBackgroundSection: React.FC<{
             )}
 
             {isLong && (
-              <span className="text-[10px] uppercase font-bold tracking-wider text-violet-400 group-hover/bg:text-violet-300 transition-colors flex items-center gap-1 mt-0.5">
+              <span
+                style={accentColor ? { color: accentColor } : undefined}
+                className={`text-[10px] uppercase font-bold tracking-wider transition-colors flex items-center gap-1 mt-0.5 ${
+                  accentColor ? '' : 'text-violet-400 group-hover/bg:text-violet-300'
+                }`}
+              >
                 <span>Continuar lendo</span>
                 <span>→</span>
               </span>
@@ -264,6 +313,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
   missingFields,
   showValidationErrors = false,
   optionalIdealsHint = false,
+  accentColor,
 }) => {
   const isInvalid = (key: string) =>
     Boolean(showValidationErrors && missingFields?.includes(key));
@@ -342,6 +392,14 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
         <div className="identity-image-container flex flex-col items-center shrink-0">
           <div 
             id="character-portrait-card"
+            style={
+              accentColor
+                ? {
+                    borderColor: `${accentColor}55`,
+                    boxShadow: `0 12px 32px rgba(0,0,0,0.7), 0 0 22px ${accentColor}28`,
+                  }
+                : undefined
+            }
             className={`relative aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0b0714] shadow-[0_12px_32px_rgba(0,0,0,0.7)] group/portrait cursor-pointer select-none transition-[width,border-color,box-shadow] duration-300 ease-out hover:border-violet-400/40 hover:shadow-[0_12px_32px_rgba(139,92,246,0.25)] ${
               expanded 
                 ? 'w-36 sm:w-40 md:w-44' 
@@ -407,7 +465,12 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
             {/* Nome do personagem no rodapé do retrato (apenas expandido) */}
             {expanded && (
               <div className="absolute bottom-2.5 inset-x-2 text-center pointer-events-none transition-opacity duration-300">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-violet-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] truncate block">
+                <span
+                  style={accentColor ? { color: accentColor } : undefined}
+                  className={`text-[10px] uppercase font-bold tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] truncate block ${
+                    accentColor ? '' : 'text-violet-200'
+                  }`}
+                >
                   {data.name || 'Personagem'}
                 </span>
               </div>
@@ -423,7 +486,16 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
                   setIsAvatarModalOpen(true);
                 }}
               >
-                <div className="p-2.5 rounded-full bg-violet-500/90 text-white shadow-[0_0_15px_rgba(139,92,246,0.6)]">
+                <div
+                  style={
+                    accentColor
+                      ? { backgroundColor: accentColor, boxShadow: `0 0 18px ${accentColor}99` }
+                      : undefined
+                  }
+                  className={`p-2.5 rounded-full text-white ${
+                    accentColor ? '' : 'bg-violet-500/90 shadow-[0_0_15px_rgba(139,92,246,0.6)]'
+                  }`}
+                >
                   <Camera size={18} />
                 </div>
                 <span className="text-[10px] text-white font-semibold uppercase tracking-wider text-center">
@@ -477,12 +549,12 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
         <div className="flex-1 min-w-0 w-full flex flex-col gap-2.5 transition-all duration-500 ease-in-out">
           {/* Linha principal: Nome sempre visível; Jogador (criação) e Arquétipo exibidos quando expandido */}
           <div className={`w-full grid gap-3 ${expanded ? (showPlayerName ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2') : 'grid-cols-1'}`}>
-            <InlineInput label="Nome" value={data.name} onChange={(v) => update('name', v)} readonly={readonly} placeholder="Nome" invalid={isInvalid('name')} />
+            <InlineInput label="Nome" value={data.name} onChange={(v) => update('name', v)} readonly={readonly} placeholder="Nome" invalid={isInvalid('name')} accentColor={accentColor} />
             {expanded && showPlayerName && (
-              <InlineInput label="Jogador" value={data.playerName || ''} onChange={(v) => update('playerName', v)} readonly={readonly} placeholder="Jogador" invalid={isInvalid('playerName')} />
+              <InlineInput label="Jogador" value={data.playerName || ''} onChange={(v) => update('playerName', v)} readonly={readonly} placeholder="Jogador" invalid={isInvalid('playerName')} accentColor={accentColor} />
             )}
             {expanded && (
-              <InlineInput label="Arquétipo" value={data.archetype || ''} onChange={(v) => update('archetype', v)} readonly={readonly} placeholder="Arquétipo" invalid={isInvalid('archetype')} />
+              <InlineInput label="Arquétipo" value={data.archetype || ''} onChange={(v) => update('archetype', v)} readonly={readonly} placeholder="Arquétipo" invalid={isInvalid('archetype')} accentColor={accentColor} />
             )}
           </div>
 
@@ -491,18 +563,18 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
             expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
           }`}>
             <div className="overflow-hidden grid grid-cols-2 gap-x-4 gap-y-3 pt-1">
-              <InlineInput label="Altura" value={data.height} onChange={(v) => update('height', v)} readonly={readonly} invalid={isInvalid('height')} />
-              <InlineInput label="Peso" value={data.weight} onChange={(v) => update('weight', v)} readonly={readonly} invalid={isInvalid('weight')} />
-              <InlineInput label="Cabelo" value={data.hair} onChange={(v) => update('hair', v)} readonly={readonly} invalid={isInvalid('hair')} />
-              <InlineInput label="Olhos" value={data.eyes} onChange={(v) => update('eyes', v)} readonly={readonly} invalid={isInvalid('eyes')} />
-              <InlineInput label="Pele" value={data.skin} onChange={(v) => update('skin', v)} readonly={readonly} invalid={isInvalid('skin')} />
-              <InlineInput label="Idade" value={data.age} onChange={(v) => update('age', v)} readonly={readonly} invalid={isInvalid('age')} />
+              <InlineInput label="Altura" value={data.height} onChange={(v) => update('height', v)} readonly={readonly} invalid={isInvalid('height')} accentColor={accentColor} />
+              <InlineInput label="Peso" value={data.weight} onChange={(v) => update('weight', v)} readonly={readonly} invalid={isInvalid('weight')} accentColor={accentColor} />
+              <InlineInput label="Cabelo" value={data.hair} onChange={(v) => update('hair', v)} readonly={readonly} invalid={isInvalid('hair')} accentColor={accentColor} />
+              <InlineInput label="Olhos" value={data.eyes} onChange={(v) => update('eyes', v)} readonly={readonly} invalid={isInvalid('eyes')} accentColor={accentColor} />
+              <InlineInput label="Pele" value={data.skin} onChange={(v) => update('skin', v)} readonly={readonly} invalid={isInvalid('skin')} accentColor={accentColor} />
+              <InlineInput label="Idade" value={data.age} onChange={(v) => update('age', v)} readonly={readonly} invalid={isInvalid('age')} accentColor={accentColor} />
             </div>
           </div>
 
           {/* Ideais: Sempre visível */}
           <div className="w-full">
-            <InlineInput fullWidth label="Ideais" value={data.ideals} onChange={(v) => update('ideals', v)} readonly={readonly} optionalHint={optionalIdealsHint} />
+            <InlineInput fullWidth label="Ideais" value={data.ideals} onChange={(v) => update('ideals', v)} readonly={readonly} optionalHint={optionalIdealsHint} accentColor={accentColor} />
           </div>
 
           {/* Origem: Apenas no modo expandido */}
@@ -518,14 +590,22 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
                       e.stopPropagation();
                       setIsOriginPickerOpen(true);
                     }}
-                    className="text-[10px] tracking-widest text-amber-300/80 hover:text-amber-200 uppercase font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                    style={accentColor ? { color: `${accentColor}dd` } : undefined}
+                    className={`text-[10px] tracking-widest uppercase font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
+                      accentColor ? '' : 'text-amber-300/80 hover:text-amber-200'
+                    }`}
                     title="Clique para escolher uma região do Atlas"
                   >
-                    <Compass size={11} className="text-amber-400" />
+                    <Compass size={11} style={accentColor ? { color: accentColor } : undefined} className={accentColor ? '' : 'text-amber-400'} />
                     <span>Origem (Escolher Região)</span>
                   </button>
                 ) : (
-                  <span className="text-[10px] tracking-widest text-violet-400/60 uppercase font-medium">
+                  <span
+                    style={accentColor ? { color: `${accentColor}bb` } : undefined}
+                    className={`text-[10px] tracking-widest uppercase font-medium ${
+                      accentColor ? '' : 'text-violet-400/60'
+                    }`}
+                  >
                     Origem
                   </span>
                 )}
@@ -534,9 +614,12 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
               {(() => {
                 const resolvedZone = quickResolveOriginZoneId(data.origin, data.originZoneId);
                 return (
-                  <div className={`flex items-center gap-2 border-b py-1 transition-colors ${
-                    isInvalid('origin') ? 'border-rose-400/80 bg-rose-500/5 px-1.5 rounded-t' : 'border-white/10'
-                  }`}>
+                  <div
+                    style={!isInvalid('origin') && accentColor ? { borderColor: `${accentColor}30` } : undefined}
+                    className={`flex items-center gap-2 border-b py-1 transition-colors ${
+                      isInvalid('origin') ? 'border-rose-400/80 bg-rose-500/5 px-1.5 rounded-t' : 'border-white/10'
+                    }`}
+                  >
                     {data.origin ? (
                       <button
                         type="button"
@@ -550,10 +633,10 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
                             onOpenAtlas('3');
                           }
                         }}
-                        className="text-left text-slate-200 hover:text-amber-200 text-sm flex items-center gap-1.5 min-w-0 flex-1 transition-colors cursor-pointer"
+                        className="text-left text-slate-200 hover:text-white text-sm flex items-center gap-1.5 min-w-0 flex-1 transition-colors cursor-pointer"
                         title={resolvedZone ? 'Abrir esta região no Atlas' : !readonly ? 'Escolher região de origem' : 'Abrir Atlas'}
                       >
-                        <MapPin size={13} className="text-amber-400 shrink-0" />
+                        <MapPin size={13} style={accentColor ? { color: accentColor } : undefined} className={`${accentColor ? '' : 'text-amber-400'} shrink-0`} />
                         <span className="truncate">{data.origin}</span>
                       </button>
                     ) : readonly ? (
@@ -565,7 +648,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
                           e.stopPropagation();
                           setIsOriginPickerOpen(true);
                         }}
-                        className="text-left text-white/30 hover:text-amber-200/80 italic text-sm flex-1 py-0.5 cursor-pointer transition-colors"
+                        className="text-left text-white/30 hover:text-white/75 italic text-sm flex-1 py-0.5 cursor-pointer transition-colors"
                       >
                         Clique para escolher região de origem...
                       </button>
@@ -578,7 +661,18 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
                           e.stopPropagation();
                           setIsOriginPickerOpen(true);
                         }}
-                        className="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 font-semibold shrink-0 cursor-pointer transition-colors"
+                        style={
+                          accentColor
+                            ? {
+                                backgroundColor: `${accentColor}22`,
+                                borderColor: `${accentColor}55`,
+                                color: accentColor,
+                              }
+                            : undefined
+                        }
+                        className={`text-[10px] px-2 py-0.5 rounded-lg border font-semibold shrink-0 cursor-pointer transition-colors ${
+                          accentColor ? '' : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/35 text-amber-200'
+                        }`}
                       >
                         {data.origin ? 'Trocar' : 'Escolher'}
                       </button>
@@ -591,7 +685,14 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
 
           {/* Seletor de Idiomas: Sempre visível */}
           <div className={`w-full rounded-xl transition-colors ${isInvalid('languages') ? 'ring-1 ring-rose-400/75 bg-rose-500/5 p-1' : ''}`}>
-            <LanguageSelector selectedLanguages={data.languages || []} onChange={(v) => update('languages', v)} readonly={readonly} showAtlasShortcut={false} onOpenAtlas={(id) => onOpenAtlas?.(id)} />
+            <LanguageSelector
+              selectedLanguages={data.languages || []}
+              onChange={(v) => update('languages', v)}
+              readonly={readonly}
+              showAtlasShortcut={false}
+              onOpenAtlas={(id) => onOpenAtlas?.(id)}
+              accentColor={accentColor}
+            />
           </div>
         </div>
       </div>
@@ -602,6 +703,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
           update={update}
           readonly={readonly}
           expanded={expanded}
+          accentColor={accentColor}
         />
       )}
 

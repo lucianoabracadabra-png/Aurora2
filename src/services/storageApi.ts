@@ -1,7 +1,29 @@
 import { createClient } from '@supabase/supabase-js';
-import { CharacterData, CombatEntity, BattleTrackerState, BodyHealth, DamageType, RollBucketEntry } from '../types';
+import {
+  CharacterData,
+  CombatEntity,
+  BattleTrackerState,
+  BodyHealth,
+  RollBucketEntry,
+  CampaignWorkspaceState,
+  ExpBudget,
+  ExpDistributionEntry,
+  ExpDistributionTargetEntry,
+} from '../types';
 import { createEmptyCharacterData } from '../initialState';
 import { realtimeSync } from './realtimeSync';
+import {
+  cleanCharacterHandle,
+  createDefaultCampaignWorkspace,
+  normalizeCampaignWorkspace,
+  parseCampaignNotesEnvelope,
+  serializeCampaignNotesEnvelope,
+} from '../utils/campaignWorkspace';
+import {
+  createSheetNotification,
+  diffSheetNotifications,
+  mergeSheetNotifications,
+} from '../utils/sheetNotifications';
 
 export const SUPABASE_URL = 'https://urofgdfhpvjcnwmdjvsp.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_fhOfzCrFNg8QW3ehyXEDCg_Qk-_bgDQ';
@@ -135,6 +157,26 @@ function saveLocalMasterData(data: any) {
   } catch {}
 }
 
+const remoteBaselineCache = new Map<string, CharacterData>();
+
+function setRemoteBaseline(username: string, data: CharacterData | undefined | null) {
+  const cleanUser = cleanCharacterHandle(username);
+  if (!cleanUser || !data || typeof data !== 'object') return;
+  try {
+    remoteBaselineCache.set(cleanUser, structuredClone(data));
+  } catch {}
+}
+
+function getRemoteBaseline(username: string): CharacterData | null {
+  const cleanUser = cleanCharacterHandle(username);
+  if (!cleanUser) return null;
+  const cached = remoteBaselineCache.get(cleanUser);
+  if (cached) return cached;
+  const local = getLocalMasterData();
+  const localChar = local?.characters?.[cleanUser]?.character;
+  return localChar && typeof localChar === 'object' ? localChar : null;
+}
+
 function sheetReadError(error:{code?:string;message?:string}):Error{
  const code=String(error.code??'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,30);
  logStorage('warn','sheetRead','Consulta remota não confirmada.',{code,message:error.message});
@@ -143,6 +185,7 @@ function sheetReadError(error:{code?:string;message?:string}):Error{
 function verifiedSheetRow(row:any){
  if(!row||typeof row.username!=='string'||!row.username||typeof row.updated_at!=='string'||!Number.isFinite(Date.parse(row.updated_at))||!row.character||typeof row.character!=='object'||Array.isArray(row.character)||!row.character.identity||typeof row.character.identity!=='object')throw new Error('O servidor retornou uma ficha sem dados ou revisão válida.');
  const data=row.character as CharacterData;
+ setRemoteBaseline(row.username, data);
  return {id:'char-'+row.username,username:row.username,name:data.identity.name||row.name||row.username,avatarUrl:data.identity.avatarUrl,color:row.color||'#a855f7',data,revision:row.updated_at as string};
 }
 
@@ -356,6 +399,26 @@ export const StorageApi = {
     // Do not mutate the React state object supplied by the caller.
     character = character.identity ? {...character,identity:{...character.identity,name:charName}} : character;
 
+    // External-only notifications: only generated when modified by GM/external actor, never by the player themselves.
+    let generatedExternalNotifications = false;
+    if (isGm) {
+      const baseline = getRemoteBaseline(cleanUser);
+      if (baseline) {
+        const baselineNotifIds = new Set((baseline.notifications || []).map((n) => n.id));
+        const callerAddedNewNotif = (character.notifications || []).some((n) => n?.id && !baselineNotifIds.has(n.id));
+        if (!callerAddedNewNotif) {
+          const detected = diffSheetNotifications(baseline, character, 'Game Master');
+          if (detected.length > 0) {
+            generatedExternalNotifications = true;
+            character = {
+              ...character,
+              notifications: mergeSheetNotifications(character.notifications, detected),
+            };
+          }
+        }
+      }
+    }
+
     const updatedAt = new Date(expectedRevision&&Number.isFinite(Date.parse(expectedRevision))?Math.max(Date.now(),Date.parse(expectedRevision)+1):Date.now()).toISOString();
     const updatePayload: any = {
       character,
@@ -406,6 +469,17 @@ export const StorageApi = {
     if (color) local.characters[cleanUser].color = color;
     local.characters[cleanUser].updatedAt = updatedAt;
     saveLocalMasterData(local);
+    setRemoteBaseline(cleanUser, character);
+
+    if (generatedExternalNotifications && typeof window !== 'undefined') {
+      try {
+        window.dispatchEvent(
+          new CustomEvent('aurora:external-notifications-saved', {
+            detail: { username: cleanUser, notifications: character.notifications || [] },
+          })
+        );
+      } catch {}
+    }
 
     // 4. Realtime broadcast to peers
     if(remoteConfirmed)try {
@@ -438,6 +512,28 @@ export const StorageApi = {
       delete local.characters[cleanUser];
       saveLocalMasterData(local);
     }
+
+    // Remove deleted character from campaigns workspace
+    try {
+      const ws = await this.getCampaignWorkspace();
+      let changed = false;
+      const nextCampaigns = ws.campaigns.map((camp) => {
+        if (!camp.characterUsernames.includes(cleanUser)) return camp;
+        changed = true;
+        return {
+          ...camp,
+          characterUsernames: camp.characterUsernames.filter((u) => u !== cleanUser),
+          updatedAt: new Date().toISOString(),
+        };
+      });
+      if (changed) {
+        await this.saveCampaignWorkspace({
+          ...ws,
+          campaigns: nextCampaigns,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+    } catch {}
 
     try {
       realtimeSync.broadcastDeleteSheet(cleanUser);
@@ -1071,5 +1167,564 @@ export const StorageApi = {
         });
       } catch {}
     }
+  },
+
+  // -------------------------------------------------------------------
+  // CAMPANHAS, RENOMEAR CONTA & DISTRIBUIÇÃO DE EXP
+  // -------------------------------------------------------------------
+  async getCampaignWorkspace(knownUsernames: string[] = []): Promise<CampaignWorkspaceState> {
+    const cacheKey = 'arcana_campaign_workspace_v1';
+    const readCache = (): CampaignWorkspaceState | null => {
+      if (typeof window === 'undefined') return null;
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (!raw) return null;
+        return normalizeCampaignWorkspace(JSON.parse(raw), knownUsernames);
+      } catch {
+        return null;
+      }
+    };
+
+    const writeCache = (ws: CampaignWorkspaceState) => {
+      if (typeof window === 'undefined') return;
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(ws));
+      } catch {}
+    };
+
+    try {
+      const { data: gm, error } = await supabase
+        .from('gamemaster')
+        .select('connected_characters,campaign_notes,updated_at')
+        .eq('id', 'gm')
+        .single();
+
+      if (!error && gm) {
+        const seedHandles =
+          knownUsernames.length > 0
+            ? knownUsernames
+            : Array.isArray(gm.connected_characters)
+            ? gm.connected_characters
+            : [];
+        const parsed = parseCampaignNotesEnvelope(gm.campaign_notes, seedHandles);
+        if (parsed.hasStoredWorkspace) {
+          writeCache(parsed.workspace);
+          return parsed.workspace;
+        }
+        // Check Express backend or local cache before creating bootstrap
+        if (hasLocalExpressBackend()) {
+          try {
+            const res = await fetch('/api/campaigns');
+            if (res.ok) {
+              const json = await res.json();
+              if (json?.success && json.workspace) {
+                const ws = normalizeCampaignWorkspace(json.workspace, seedHandles);
+                writeCache(ws);
+                return ws;
+              }
+            }
+          } catch {}
+        }
+        const cached = readCache();
+        if (cached) return cached;
+        const bootstrapped = createDefaultCampaignWorkspace(seedHandles);
+        writeCache(bootstrapped);
+        return bootstrapped;
+      }
+    } catch {}
+
+    if (hasLocalExpressBackend()) {
+      try {
+        const res = await fetch('/api/campaigns');
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json.workspace) {
+            const ws = normalizeCampaignWorkspace(json.workspace, knownUsernames);
+            writeCache(ws);
+            return ws;
+          }
+        }
+      } catch {}
+    }
+
+    const cached = readCache();
+    if (cached) return cached;
+    return createDefaultCampaignWorkspace(knownUsernames);
+  },
+
+  async saveCampaignWorkspace(workspace: CampaignWorkspaceState): Promise<CampaignWorkspaceState> {
+    const normalized = normalizeCampaignWorkspace({
+      ...workspace,
+      updatedAt: new Date().toISOString(),
+    });
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('arcana_campaign_workspace_v1', JSON.stringify(normalized));
+      } catch {}
+    }
+
+    let notesText = 'Campanha Principal Arcana';
+    try {
+      const { data: gm } = await supabase
+        .from('gamemaster')
+        .select('campaign_notes')
+        .eq('id', 'gm')
+        .single();
+      if (gm && typeof gm.campaign_notes === 'string') {
+        notesText = parseCampaignNotesEnvelope(gm.campaign_notes).notesText;
+      }
+    } catch {}
+
+    const envelope = serializeCampaignNotesEnvelope(notesText, normalized);
+
+    try {
+      await supabase
+        .from('gamemaster')
+        .update({
+          campaign_notes: envelope,
+          updated_at: normalized.updatedAt,
+        })
+        .eq('id', 'gm');
+    } catch (e: any) {
+      logStorage('warn', 'saveCampaignWorkspace', `Falha ao salvar campanhas no Supabase: ${e?.message}`);
+    }
+
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch('/api/campaigns', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ workspace: normalized }),
+        });
+      } catch {}
+    }
+
+    const local = getLocalMasterData();
+    if (!local.gamemaster) local.gamemaster = {};
+    local.gamemaster.campaignNotes = envelope;
+    saveLocalMasterData(local);
+
+    try {
+      realtimeSync.broadcastCampaignWorkspace(normalized);
+    } catch {}
+
+    return normalized;
+  },
+
+  async renameCharacterAccount(params: {
+    oldUsername: string;
+    newUsername: string;
+    newName: string;
+    gmPassword: string;
+  }): Promise<{ success: boolean; oldUsername: string; newUsername: string; newName: string; message: string }> {
+    const oldUser = cleanCharacterHandle(params.oldUsername);
+    const newUser = cleanCharacterHandle(params.newUsername);
+    const cleanName = (params.newName || '').trim();
+
+    if (!oldUser) throw new Error('Login atual inválido.');
+    if (!newUser || newUser.length < 2) {
+      throw new Error('O novo login deve ter pelo menos 2 caracteres alfanuméricos.');
+    }
+    if (['gm', 'gamemaster', 'mestre'].includes(newUser)) {
+      throw new Error('Este identificador é reservado ao Game Master.');
+    }
+    if (!cleanName) {
+      throw new Error('Informe o novo nome do personagem.');
+    }
+
+    // 1. Verify GM authorization
+    const isValidGm = await this.verifyGmPassword(params.gmPassword);
+    if (!isValidGm) {
+      throw new Error('Senha do Game Master incorreta. Acesso negado.');
+    }
+
+    // 2. Read current record from Supabase (fallback local)
+    let charRow: any = null;
+    try {
+      const { data, error } = await supabase
+        .from('characters')
+        .select('username,name,color,character,password,updated_at')
+        .eq('username', oldUser)
+        .single();
+      if (!error && data) charRow = data;
+    } catch {}
+
+    const local = getLocalMasterData();
+    if (!charRow && local.characters?.[oldUser]) {
+      charRow = local.characters[oldUser];
+    }
+
+    if (!charRow) {
+      throw new Error(`Ficha "@${oldUser}" não encontrada.`);
+    }
+
+    const updatedCharacter: CharacterData = {
+      ...(charRow.character || createEmptyCharacterData(cleanName, charRow.color || '#a855f7')),
+      identity: {
+        ...(charRow.character?.identity || createEmptyCharacterData(cleanName).identity),
+        name: cleanName,
+      },
+    };
+    const updatedAt = new Date().toISOString();
+    const color = charRow.color || '#a855f7';
+    const password = charRow.password || '123123123';
+
+    if (newUser !== oldUser) {
+      // Check collision
+      const { data: existingTarget } = await supabase
+        .from('characters')
+        .select('username')
+        .eq('username', newUser)
+        .maybeSingle();
+      if (existingTarget?.username) {
+        throw new Error(`Já existe outra ficha usando o login "@${newUser}".`);
+      }
+
+      const { error: insertErr } = await supabase.from('characters').insert({
+        username: newUser,
+        name: cleanName,
+        color,
+        character: updatedCharacter,
+        password,
+        updated_at: updatedAt,
+      });
+      if (insertErr) {
+        throw new Error(
+          insertErr.code === '23505'
+            ? `O login "@${newUser}" já está em uso.`
+            : `Não foi possível criar o novo registro "@${newUser}" no servidor.`
+        );
+      }
+
+      const { error: deleteErr } = await supabase.from('characters').delete().eq('username', oldUser);
+      if (deleteErr) {
+        logStorage('warn', 'renameCharacterAccount', `Aviso ao remover linha antiga "${oldUser}": ${deleteErr.message}`);
+      }
+    } else {
+      const { error: updateErr } = await supabase
+        .from('characters')
+        .update({
+          name: cleanName,
+          character: updatedCharacter,
+          updated_at: updatedAt,
+        })
+        .eq('username', oldUser);
+      if (updateErr) {
+        throw new Error('Não foi possível atualizar o nome da ficha no servidor.');
+      }
+    }
+
+    // 3. Mirror to local Express if present
+    if (hasLocalExpressBackend()) {
+      try {
+        await fetch('/api/gm/rename-account', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            oldUsername: oldUser,
+            newUsername: newUser,
+            newName: cleanName,
+            gmPassword: params.gmPassword,
+          }),
+        });
+      } catch {}
+    }
+
+    // 4. Update local cache
+    if (!local.characters) local.characters = {};
+    if (newUser !== oldUser) {
+      delete local.characters[oldUser];
+    }
+    local.characters[newUser] = {
+      username: newUser,
+      password,
+      name: cleanName,
+      color,
+      character: updatedCharacter,
+      updatedAt,
+    };
+    saveLocalMasterData(local);
+
+    // 5. Update GM connected_characters & campaigns workspace
+    try {
+      const gm = await this.getGmData();
+      const nextConnected = Array.from(
+        new Set(
+          (gm.connectedCharacters || []).map((u) => (cleanCharacterHandle(u) === oldUser ? newUser : cleanCharacterHandle(u))).filter(Boolean)
+        )
+      );
+      if (!nextConnected.includes(newUser)) nextConnected.push(newUser);
+      await supabase
+        .from('gamemaster')
+        .update({ connected_characters: nextConnected, updated_at: updatedAt })
+        .eq('id', 'gm');
+    } catch {}
+
+    try {
+      const ws = await this.getCampaignWorkspace();
+      const nextCampaigns = ws.campaigns.map((camp) => ({
+        ...camp,
+        characterUsernames: Array.from(
+          new Set(
+            camp.characterUsernames.map((u) =>
+              cleanCharacterHandle(u) === oldUser ? newUser : cleanCharacterHandle(u)
+            )
+          )
+        ),
+        updatedAt,
+      }));
+      await this.saveCampaignWorkspace({
+        ...ws,
+        campaigns: nextCampaigns,
+        updatedAt,
+      });
+    } catch {}
+
+    // 6. Update Battle Tracker entity id/name if present
+    try {
+      const snap = await this.getBattleSnapshot();
+      if (snap) {
+        const oldEntityId = `player-${oldUser}`;
+        const newEntityId = `player-${newUser}`;
+        let battleChanged = false;
+        const nextEntities = snap.state.entities.map((ent) => {
+          if (ent.id === oldEntityId) {
+            battleChanged = true;
+            return { ...ent, id: newEntityId, name: cleanName };
+          }
+          return ent;
+        });
+        if (battleChanged) {
+          await this.saveBattleRevision({ ...snap.state, entities: nextEntities }, 'gamemaster', snap.revision);
+        }
+      }
+    } catch {}
+
+    // 7. Broadcast realtime changes
+    try {
+      if (newUser !== oldUser) {
+        realtimeSync.broadcastDeleteSheet(oldUser);
+      }
+      realtimeSync.broadcastSheet({
+        username: newUser,
+        name: cleanName,
+        color,
+        character: updatedCharacter,
+        updatedAt,
+      });
+      realtimeSync.broadcastAccountRenamed({
+        oldUsername: oldUser,
+        newUsername: newUser,
+        newName: cleanName,
+      });
+    } catch {}
+
+    return {
+      success: true,
+      oldUsername: oldUser,
+      newUsername: newUser,
+      newName: cleanName,
+      message:
+        newUser !== oldUser
+          ? `Conta atualizada para ${cleanName} (@${newUser}).`
+          : `Nome da conta atualizado para ${cleanName}.`,
+    };
+  },
+
+  async distributeExpByGm(params: {
+    scope: 'campaign' | 'character';
+    campaignId?: string;
+    campaignName?: string;
+    targetUsernames: string[];
+    bucket: 'campaign' | 'initial';
+    mode: 'delta' | 'set';
+    amount: number;
+    reason: string;
+    grantedBy?: string;
+  }): Promise<{ entry: ExpDistributionEntry; workspace: CampaignWorkspaceState }> {
+    const uniqueTargets = Array.from(
+      new Set(params.targetUsernames.map(cleanCharacterHandle).filter(Boolean))
+    );
+    if (uniqueTargets.length === 0) {
+      throw new Error('Selecione ao menos um personagem para distribuir EXP.');
+    }
+
+    const numericAmount = Math.round(Number(params.amount));
+    if (!Number.isFinite(numericAmount)) {
+      throw new Error('Informe um valor numérico válido de EXP.');
+    }
+    if (params.mode === 'delta' && numericAmount === 0) {
+      throw new Error('Informe um valor de EXP diferente de zero.');
+    }
+
+    const targetLogs: ExpDistributionTargetEntry[] = [];
+
+    for (const username of uniqueTargets) {
+      const remote = await this.getCharacter(username, true);
+      const prevBudget: ExpBudget = {
+        initial: Number.isFinite(Number(remote.character?.expBudget?.initial))
+          ? Number(remote.character.expBudget!.initial)
+          : 1100,
+        campaign: Number.isFinite(Number(remote.character?.expBudget?.campaign))
+          ? Number(remote.character.expBudget!.campaign)
+          : 0,
+      };
+
+      const nextBucketVal =
+        params.mode === 'delta'
+          ? Math.max(0, prevBudget[params.bucket] + numericAmount)
+          : Math.max(0, numericAmount);
+
+      const newBudget: ExpBudget = {
+        ...prevBudget,
+        [params.bucket]: nextBucketVal,
+      };
+
+      const delta = newBudget[params.bucket] - prevBudget[params.bucket];
+      const bucketLabel = params.bucket === 'campaign' ? 'Campanha' : 'Inicial';
+      const actorName = params.grantedBy?.trim() || 'Game Master';
+      const expNotification = createSheetNotification({
+        category: 'exp',
+        title:
+          delta >= 0
+            ? `EXP recebida (+${delta} EXP)`
+            : `EXP ajustada (${delta} EXP)`,
+        message: `${bucketLabel}: ${prevBudget[params.bucket]} → ${newBudget[params.bucket]} (${delta >= 0 ? `+${delta}` : delta} EXP)`,
+        detail: params.reason?.trim() ? `Motivo: ${params.reason.trim()}` : undefined,
+        actor: actorName,
+      });
+
+      const nextChar: CharacterData = {
+        ...remote.character,
+        expBudget: newBudget,
+        notifications: mergeSheetNotifications(remote.character?.notifications, [expNotification]),
+      };
+
+      const saveRes = await this.saveCharacter(
+        username,
+        nextChar,
+        remote.color,
+        remote.name,
+        'gamemaster',
+        true,
+        remote.revision
+      );
+      if (!saveRes.success) {
+        throw new Error(
+          saveRes.conflict
+            ? `Conflito de edição na ficha "${remote.name}" (@${username}). Tente novamente.`
+            : `Não foi possível salvar EXP para "${remote.name}" (@${username}).`
+        );
+      }
+
+      targetLogs.push({
+        username,
+        name: remote.name || remote.character?.identity?.name || username,
+        previousBudget: prevBudget,
+        newBudget,
+        delta,
+      });
+    }
+
+    const workspace = await this.getCampaignWorkspace();
+    const entry: ExpDistributionEntry = {
+      id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      timestamp: new Date().toISOString(),
+      scope: params.scope,
+      campaignId: params.campaignId,
+      campaignName: params.campaignName,
+      bucket: params.bucket,
+      mode: params.mode,
+      amount: numericAmount,
+      reason: params.reason.trim() || 'Distribuição do Mestre',
+      grantedBy: params.grantedBy || 'Game Master',
+      targets: targetLogs,
+      reverted: false,
+    };
+
+    const nextWorkspace = await this.saveCampaignWorkspace({
+      ...workspace,
+      expHistory: [entry, ...(workspace.expHistory || [])].slice(0, 200),
+      updatedAt: new Date().toISOString(),
+    });
+
+    return { entry, workspace: nextWorkspace };
+  },
+
+  async revertExpDistribution(entryId: string): Promise<CampaignWorkspaceState> {
+    const workspace = await this.getCampaignWorkspace();
+    const entry = workspace.expHistory.find((e) => e.id === entryId);
+    if (!entry) {
+      throw new Error('Registro de distribuição não encontrado.');
+    }
+    if (entry.reverted) {
+      throw new Error('Este lançamento já foi revertido.');
+    }
+
+    for (const target of entry.targets) {
+      try {
+        const remote = await this.getCharacter(target.username, true);
+        const currentBudget: ExpBudget = {
+          initial: Number.isFinite(Number(remote.character?.expBudget?.initial))
+            ? Number(remote.character.expBudget!.initial)
+            : 1100,
+          campaign: Number.isFinite(Number(remote.character?.expBudget?.campaign))
+            ? Number(remote.character.expBudget!.campaign)
+            : 0,
+        };
+        const revertedVal = Math.max(0, currentBudget[entry.bucket] - target.delta);
+        const nextBudget: ExpBudget = {
+          ...currentBudget,
+          [entry.bucket]: revertedVal,
+        };
+        const actualDelta = revertedVal - currentBudget[entry.bucket];
+        const bucketLabel = entry.bucket === 'campaign' ? 'Campanha' : 'Inicial';
+        const revertNotification = createSheetNotification({
+          category: 'exp',
+          title: `Distribuição de EXP revertida (${actualDelta >= 0 ? `+${actualDelta}` : actualDelta} EXP)`,
+          message: `${bucketLabel}: ${currentBudget[entry.bucket]} → ${revertedVal}`,
+          detail: entry.reason ? `Lançamento revertido: ${entry.reason}` : undefined,
+          actor: entry.grantedBy || 'Game Master',
+        });
+        const nextChar: CharacterData = {
+          ...remote.character,
+          expBudget: nextBudget,
+          notifications: mergeSheetNotifications(remote.character?.notifications, [revertNotification]),
+        };
+        await this.saveCharacter(
+          target.username,
+          nextChar,
+          remote.color,
+          remote.name,
+          'gamemaster',
+          true,
+          remote.revision
+        );
+      } catch (err) {
+        logStorage('warn', 'revertExpDistribution', `Não foi possível reverter EXP de ${target.username}`, err);
+      }
+    }
+
+    const now = new Date().toISOString();
+    const nextHistory = workspace.expHistory.map((item) =>
+      item.id === entryId ? { ...item, reverted: true, revertedAt: now } : item
+    );
+
+    return this.saveCampaignWorkspace({
+      ...workspace,
+      expHistory: nextHistory,
+      updatedAt: now,
+    });
+  },
+
+  async deleteExpHistoryEntry(entryId: string): Promise<CampaignWorkspaceState> {
+    const workspace = await this.getCampaignWorkspace();
+    const nextHistory = workspace.expHistory.filter((item) => item.id !== entryId);
+    return this.saveCampaignWorkspace({
+      ...workspace,
+      expHistory: nextHistory,
+      updatedAt: new Date().toISOString(),
+    });
   }
 };

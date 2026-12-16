@@ -248,5 +248,24 @@ export function normalizeCharacterData(parsed: any): CharacterData {
     parsed.notes = [];
   }
 
+  const validNotifCategories = new Set(['exp', 'attributes', 'traits', 'gold', 'items']);
+  if (!Array.isArray(parsed.notifications)) {
+    parsed.notifications = [];
+  } else {
+    parsed.notifications = parsed.notifications
+      .filter((n: any) => n && typeof n === 'object' && validNotifCategories.has(n.category))
+      .map((n: any, idx: number) => ({
+        id: typeof n.id === 'string' && n.id.trim() ? n.id.trim() : `notif_${idx}_${Number(n.createdAt) || Date.now()}`,
+        category: n.category,
+        title: typeof n.title === 'string' ? n.title : 'Atualização Externa',
+        message: typeof n.message === 'string' ? n.message : '',
+        detail: typeof n.detail === 'string' && n.detail.trim() ? n.detail : undefined,
+        actor: typeof n.actor === 'string' && n.actor.trim() ? n.actor : 'Game Master',
+        createdAt: Number.isFinite(Number(n.createdAt)) ? Number(n.createdAt) : Date.now(),
+        read: Boolean(n.read),
+      }))
+      .slice(0, 120);
+  }
+
   return parsed;
 }

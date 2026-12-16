@@ -1,0 +1,616 @@
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import {
+  Sparkles,
+  Crown,
+  UserPlus,
+  Lock,
+  Loader2,
+  AlertCircle,
+  ShieldCheck,
+  Orbit,
+  Users,
+  FolderOpen,
+} from 'lucide-react';
+import { Campaign, CampaignCharacter } from '../types';
+import { GalaxyAuroraBackground } from './GalaxyAuroraBackground';
+import { Modal } from './ui/Modal';
+import { Button } from './ui/Button';
+import { StorageApi } from '../services/storageApi';
+import { getSheetLevelUpStatus } from '../utils/expCalculations';
+import {
+  getCharactersForCampaign,
+  getMainCampaign,
+  getUnassignedCharacters,
+} from '../utils/campaignWorkspace';
+import { isWebmMedia, sanitizeAvatarUrl } from '../utils/imageUpload';
+import type { RegisteredSheetResult } from './creation/NewSheetRegistrationModal';
+
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+const NewSheetRegistrationModal = lazyWithRetry(
+  () =>
+    import('./creation/NewSheetRegistrationModal').then((m) => ({
+      default: m.NewSheetRegistrationModal,
+    })),
+  '/src/components/creation/NewSheetRegistrationModal.tsx',
+  'NewSheetRegistrationModal'
+);
+
+const DEFAULT_PORTRAIT = '/assets/images/character_portrait_1789770891084.jpg';
+
+interface CampaignLoginScreenProps {
+  characters: CampaignCharacter[];
+  campaigns: Campaign[];
+  isLoading: boolean;
+  onLoginSuccess: (
+    session: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string },
+    characterData?: any,
+    options?: { startCreationWizard?: boolean; revision?: string }
+  ) => void;
+}
+
+const CharacterPortraitThumb: React.FC<{
+  avatarUrl?: string;
+  name: string;
+  color: string;
+}> = ({ avatarUrl, name, color }) => {
+  const [imgError, setImgError] = useState(false);
+  const sanitized = avatarUrl ? sanitizeAvatarUrl(avatarUrl) : null;
+  const src = !imgError && sanitized ? sanitized : DEFAULT_PORTRAIT;
+  const isVideo = isWebmMedia(src);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [src]);
+
+  return (
+    <>
+      <div
+        className="absolute inset-0 opacity-35 pointer-events-none"
+        style={{
+          background: `radial-gradient(circle at 50% 25%, ${color}44, transparent 70%)`,
+        }}
+      />
+      {isVideo ? (
+        <video
+          src={src}
+          autoPlay
+          loop
+          muted
+          playsInline
+          onError={() => setImgError(true)}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105"
+        />
+      ) : (
+        <img
+          src={src}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#030209]/95 via-[#030209]/35 to-black/20 pointer-events-none" />
+    </>
+  );
+};
+
+const safeGetTotalExp = (charData: any): number => {
+  try {
+    if (charData && typeof charData === 'object') {
+      const expStatus = getSheetLevelUpStatus(charData);
+      if (Number.isFinite(expStatus.totalBudget)) {
+        return expStatus.totalBudget;
+      }
+    }
+  } catch {}
+  const initial = Number(charData?.expBudget?.initial);
+  const campaign = Number(charData?.expBudget?.campaign);
+  return (Number.isFinite(initial) ? initial : 1100) + (Number.isFinite(campaign) ? campaign : 0);
+};
+
+export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
+  characters,
+  campaigns,
+  isLoading,
+  onLoginSuccess,
+}) => {
+  const safeCharacters = useMemo(() => (Array.isArray(characters) ? characters : []), [characters]);
+  const safeCampaigns = useMemo(() => (Array.isArray(campaigns) ? campaigns : []), [campaigns]);
+  const mainCampaign = useMemo(() => getMainCampaign(safeCampaigns), [safeCampaigns]);
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string>(
+    () => mainCampaign?.id || 'main'
+  );
+
+  // Keep selectedCampaignId valid and ensure main campaign is pre-selected initially
+  useEffect(() => {
+    if (selectedCampaignId === '__unassigned__') return;
+    if (!safeCampaigns.some((c) => c.id === selectedCampaignId)) {
+      if (mainCampaign) {
+        setSelectedCampaignId(mainCampaign.id);
+      }
+    }
+  }, [safeCampaigns, mainCampaign, selectedCampaignId]);
+
+  const unassignedCharacters = useMemo(
+    () => getUnassignedCharacters(safeCharacters, safeCampaigns),
+    [safeCharacters, safeCampaigns]
+  );
+
+  const visibleCharacters = useMemo(
+    () => getCharactersForCampaign(selectedCampaignId, safeCharacters, safeCampaigns),
+    [selectedCampaignId, safeCharacters, safeCampaigns]
+  );
+
+  const activeCampaign = useMemo(
+    () => safeCampaigns.find((c) => c.id === selectedCampaignId) || null,
+    [safeCampaigns, selectedCampaignId]
+  );
+
+  // Modals state
+  const [selectedChar, setSelectedChar] = useState<CampaignCharacter | null>(null);
+  const [charPassword, setCharPassword] = useState('');
+  const [charError, setCharError] = useState<string | null>(null);
+  const [charSubmitting, setCharSubmitting] = useState(false);
+
+  const [isGmModalOpen, setIsGmModalOpen] = useState(false);
+  const [gmPassword, setGmPassword] = useState('');
+  const [gmError, setGmError] = useState<string | null>(null);
+  const [gmSubmitting, setGmSubmitting] = useState(false);
+
+  const [isNewSheetModalOpen, setIsNewSheetModalOpen] = useState(false);
+
+  const openCharacterPrompt = (char: CampaignCharacter) => {
+    setSelectedChar(char);
+    setCharPassword('');
+    setCharError(null);
+  };
+
+  const handleCharacterLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedChar || charSubmitting) return;
+    if (!charPassword) {
+      setCharError('Informe a senha desta ficha.');
+      return;
+    }
+    const handle = selectedChar.username || selectedChar.id.replace(/^char-/, '');
+    try {
+      setCharSubmitting(true);
+      setCharError(null);
+      const res = await StorageApi.login(handle, charPassword, false);
+      setSelectedChar(null);
+      onLoginSuccess(
+        {
+          role: 'player',
+          username: res.user.username,
+          name: res.user.name,
+          color: res.color,
+        },
+        res.character
+      );
+    } catch (err: any) {
+      setCharError(err?.message || 'Senha incorreta para esta ficha.');
+    } finally {
+      setCharSubmitting(false);
+    }
+  };
+
+  const handleGmLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (gmSubmitting) return;
+    if (!gmPassword) {
+      setGmError('Informe a senha do Game Master.');
+      return;
+    }
+    try {
+      setGmSubmitting(true);
+      setGmError(null);
+      const res = await StorageApi.loginGm(gmPassword);
+      setIsGmModalOpen(false);
+      onLoginSuccess({
+        role: 'gamemaster',
+        username: 'gamemaster',
+        name: res.user.name || 'Game Master',
+        color: '#f59e0b',
+      });
+    } catch (err: any) {
+      setGmError(err?.message || 'Senha do Game Master incorreta.');
+    } finally {
+      setGmSubmitting(false);
+    }
+  };
+
+  const handleNewSheetComplete = (result: RegisteredSheetResult) => {
+    setIsNewSheetModalOpen(false);
+    onLoginSuccess(result.session, result.characterData, {
+      startCreationWizard: true,
+      revision: result.revision,
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#02000c] text-slate-100 flex flex-col relative overflow-x-clip font-sans select-none">
+      <GalaxyAuroraBackground />
+
+      {/* Ambient Space Nebulae */}
+      <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[520px] h-[520px] bg-violet-600/12 rounded-full blur-[110px] pointer-events-none" />
+      <div className="fixed bottom-[-12%] right-[12%] w-[420px] h-[420px] bg-cyan-500/10 rounded-full blur-[110px] pointer-events-none" />
+      <div className="fixed top-[42%] left-[6%] w-[320px] h-[320px] bg-fuchsia-600/8 rounded-full blur-[100px] pointer-events-none" />
+
+      {/* Main Constellation Workspace */}
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-14 flex flex-col items-center">
+        {/* Title & Subtitle — Logo icon opens GM login */}
+        <div className="flex flex-col items-center text-center mb-8 sm:mb-10 animate-in fade-in duration-300">
+          <button
+            type="button"
+            onClick={() => {
+              setGmError(null);
+              setGmPassword('');
+              setIsGmModalOpen(true);
+            }}
+            aria-label="Aurora"
+            className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/30 to-fuchsia-600/15 border border-violet-400/40 hover:border-violet-300/75 flex items-center justify-center text-violet-300 shadow-[0_0_28px_rgba(167,139,250,0.4)] hover:shadow-[0_0_34px_rgba(167,139,250,0.6)] mb-3 animate-space-float-0 cursor-pointer transition-all hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-violet-400"
+          >
+            <Sparkles size={26} className="text-violet-200 drop-shadow-[0_0_10px_#a855f7]" />
+          </button>
+          <h1 className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-200 via-white to-cyan-200 tracking-[0.18em] uppercase drop-shadow-[0_4px_24px_rgba(167,139,250,0.35)]">
+            Aurora
+          </h1>
+          <p className="text-sm sm:text-base text-violet-200/80 font-semibold tracking-wider mt-1.5">
+            Magnum Opus - O bruxo
+          </p>
+        </div>
+
+        {/* Floating Campaigns Selector Bar */}
+        <section
+          aria-label="Campanhas ativas"
+          className="w-full max-w-4xl flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-8 sm:mb-10"
+        >
+          {safeCampaigns.map((camp, idx) => {
+            const isSelected = selectedCampaignId === camp.id;
+            const accent = camp.color || '#a855f7';
+            const memberCount = getCharactersForCampaign(camp.id, safeCharacters, safeCampaigns).length;
+            return (
+              <button
+                key={camp.id}
+                type="button"
+                onClick={() => setSelectedCampaignId(camp.id)}
+                aria-pressed={isSelected}
+                style={{
+                  animationDelay: `-${((idx * 1.4) % 5.4).toFixed(2)}s`,
+                  borderColor: isSelected ? `${accent}aa` : 'rgba(255,255,255,0.12)',
+                  boxShadow: isSelected
+                    ? `0 12px 32px rgba(0,0,0,0.55), 0 0 24px ${accent}38`
+                    : '0 10px 26px rgba(0,0,0,0.45)',
+                }}
+                className={`animate-space-float-pill group relative min-h-[46px] px-4 py-2.5 rounded-2xl backdrop-blur-xl border transition-all duration-300 flex items-center gap-2.5 cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#0e0824]/90 text-white scale-[1.03]'
+                    : 'bg-[#06040f]/75 text-white/75 hover:text-white hover:bg-[#0b071c]/85'
+                }`}
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-300 group-hover:scale-125"
+                  style={{
+                    backgroundColor: accent,
+                    boxShadow: isSelected ? `0 0 10px ${accent}` : 'none',
+                  }}
+                />
+                <div className="flex flex-col items-start text-left min-w-0">
+                  <span className="text-xs sm:text-sm font-bold tracking-wide leading-tight flex items-center gap-1.5">
+                    <Orbit size={13} style={{ color: accent }} className="shrink-0" />
+                    <span className="truncate max-w-[200px] sm:max-w-xs">{camp.name}</span>
+                  </span>
+                  {camp.subtitle && (
+                    <span className="text-[10px] text-white/45 leading-tight mt-0.5">
+                      {camp.subtitle}
+                    </span>
+                  )}
+                </div>
+                <span
+                  className={`ml-1 px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold tabular-nums border ${
+                    isSelected
+                      ? 'bg-white/12 border-white/20 text-white'
+                      : 'bg-white/[0.04] border-white/10 text-white/55'
+                  }`}
+                >
+                  {memberCount}
+                </span>
+              </button>
+            );
+          })}
+
+          {/* Sem Campanha button */}
+          <button
+            type="button"
+            onClick={() => setSelectedCampaignId('__unassigned__')}
+            aria-pressed={selectedCampaignId === '__unassigned__'}
+            style={{
+              animationDelay: `-${((safeCampaigns.length * 1.4) % 5.4).toFixed(2)}s`,
+            }}
+            className={`animate-space-float-pill min-h-[46px] px-4 py-2.5 rounded-2xl backdrop-blur-xl border transition-all duration-300 flex items-center gap-2 cursor-pointer ${
+              selectedCampaignId === '__unassigned__'
+                ? 'bg-[#0d0a1a]/92 border-slate-300/60 text-white shadow-[0_12px_32px_rgba(0,0,0,0.6),0_0_20px_rgba(148,163,184,0.22)] scale-[1.03]'
+                : 'bg-[#06040f]/70 border-white/12 text-white/65 hover:text-white hover:border-white/25 shadow-[0_10px_26px_rgba(0,0,0,0.45)]'
+            }`}
+          >
+            <FolderOpen size={14} className="text-slate-300 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold tracking-wide">Sem campanha</span>
+            <span className="ml-0.5 px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold tabular-nums bg-white/[0.05] border border-white/10 text-white/65">
+              {unassignedCharacters.length}
+            </span>
+          </button>
+        </section>
+
+        {/* Active Campaign Divider Caption */}
+        <div className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.22em] text-white/50 font-semibold mb-6">
+          <Users size={13} className="text-violet-300/80" />
+          <span>
+            {selectedCampaignId === '__unassigned__'
+              ? 'Personagens Sem Campanha'
+              : activeCampaign?.name || 'Campanha'}
+          </span>
+        </div>
+
+        {/* Floating Character Cards Constellation */}
+        {isLoading && safeCharacters.length === 0 ? (
+          <div className="flex flex-wrap justify-center gap-5 sm:gap-6 w-full max-w-5xl">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className="w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/60 border border-white/10 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-wrap justify-center gap-5 sm:gap-6 w-full max-w-5xl">
+            {visibleCharacters.map((char, idx) => {
+              const displayName = char.data?.identity?.name || char.name || 'Personagem';
+              const accent = char.color || '#a855f7';
+              const totalExp = safeGetTotalExp(char.data);
+              const floatClass = `animate-space-float-${idx % 3}`;
+              const delaySeconds = ((idx * 1.37) % 6).toFixed(2);
+
+              return (
+                <button
+                  key={char.id}
+                  type="button"
+                  onClick={() => openCharacterPrompt(char)}
+                  style={{
+                    animationDelay: `-${delaySeconds}s`,
+                    borderColor: `${accent}70`,
+                    boxShadow: `0 18px 46px rgba(0,0,0,0.78), 0 0 24px ${accent}2e`,
+                  }}
+                  className={`${floatClass} group/card relative w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-white`}
+                >
+                  {/* Full-Bleed Embedded Portrait */}
+                  <CharacterPortraitThumb
+                    avatarUrl={char.avatarUrl || char.data?.identity?.avatarUrl}
+                    name={displayName}
+                    color={accent}
+                  />
+
+                  {/* Specular top highlight & character-colored glow aura */}
+                  <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none z-10" />
+                  <div
+                    className="absolute inset-0 rounded-[1.75rem] opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none z-10"
+                    style={{
+                      boxShadow: `inset 0 0 0 1.5px ${accent}d9, inset 0 0 28px ${accent}38`,
+                    }}
+                  />
+
+                  {/* Text Overlaid on Image Bottom: Name & Plain EXP */}
+                  <div className="relative z-10 w-full px-3.5 pb-4 pt-8 flex flex-col items-center gap-0.5">
+                    <span className="w-full text-sm sm:text-[15px] font-bold text-white truncate tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                      {displayName}
+                    </span>
+                    <span className="text-[11px] font-mono tabular-nums text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+                      {totalExp.toLocaleString('pt-BR')} EXP
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+
+            {/* Empty Character Card -> + Novo personagem */}
+            <button
+              type="button"
+              onClick={() => setIsNewSheetModalOpen(true)}
+              style={{
+                animationDelay: `-${((visibleCharacters.length * 1.37) % 6).toFixed(2)}s`,
+              }}
+              className={`animate-space-float-${visibleCharacters.length % 3} group/new relative w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/55 hover:bg-[#0b071b]/80 backdrop-blur-xl border-2 border-dashed border-white/20 hover:border-white/45 overflow-hidden flex flex-col items-center justify-center p-4 text-center transition-all duration-300 cursor-pointer shadow-[0_18px_46px_rgba(0,0,0,0.65)] hover:shadow-[0_22px_52px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-white`}
+            >
+              <div className="w-16 h-16 rounded-full border border-dashed border-white/25 group-hover/new:border-white/50 bg-white/[0.03] group-hover/new:bg-white/[0.07] flex items-center justify-center text-white/60 group-hover/new:text-white transition-all duration-300 group-hover/new:scale-105 mb-3">
+                <UserPlus size={24} />
+              </div>
+              <span className="text-xs sm:text-sm font-bold text-white/80 group-hover/new:text-white tracking-wide">
+                + Novo personagem
+              </span>
+              <span className="text-[10px] text-white/40 mt-1">
+                Criar ficha em branco
+              </span>
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* Character Card Password Modal (No username shown on landing) */}
+      <Modal
+        isOpen={Boolean(selectedChar)}
+        onClose={() => {
+          if (!charSubmitting) setSelectedChar(null);
+        }}
+        theme="violet"
+        maxWidth="sm"
+        icon={<Lock size={18} />}
+        title={selectedChar ? selectedChar.data?.identity?.name || selectedChar.name : 'Entrar'}
+        subtitle="Digite a senha da ficha para acessar"
+      >
+        {selectedChar && (
+          <form onSubmit={handleCharacterLogin} className="flex flex-col gap-4">
+            <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+              <div className="w-14 h-16 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-black">
+                {isWebmMedia(selectedChar.avatarUrl || '') ? (
+                  <video
+                    src={sanitizeAvatarUrl(selectedChar.avatarUrl || '') || DEFAULT_PORTRAIT}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={sanitizeAvatarUrl(selectedChar.avatarUrl || '') || DEFAULT_PORTRAIT}
+                    alt={selectedChar.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-white truncate">
+                  {selectedChar.data?.identity?.name || selectedChar.name}
+                </div>
+                {selectedChar.data?.identity?.origin && (
+                  <div className="text-[11px] text-white/55 truncate mt-0.5">
+                    {selectedChar.data.identity.origin}
+                  </div>
+                )}
+                <div className="text-[11px] font-mono font-bold text-violet-300 mt-1 tabular-nums">
+                  {safeGetTotalExp(selectedChar.data).toLocaleString('pt-BR')} EXP
+                </div>
+              </div>
+            </div>
+
+            {charError && (
+              <div className="p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/45 text-xs text-rose-200 flex items-center gap-2">
+                <AlertCircle size={15} className="text-rose-400 shrink-0" />
+                <span>{charError}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold text-white/80 mb-1.5">
+                Senha da Ficha
+              </label>
+              <input
+                type="password"
+                required
+                autoFocus
+                placeholder="Digite sua senha..."
+                value={charPassword}
+                onChange={(e) => setCharPassword(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-black/55 border border-white/15 focus:border-violet-400 rounded-xl text-white text-sm outline-none transition-colors"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={charSubmitting}
+                onClick={() => setSelectedChar(null)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                theme="violet"
+                size="sm"
+                disabled={charSubmitting}
+                icon={
+                  charSubmitting ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Lock size={14} />
+                  )
+                }
+              >
+                {charSubmitting ? 'Entrando...' : 'Abrir Ficha'}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* GM Login Modal */}
+      <Modal
+        isOpen={isGmModalOpen}
+        onClose={() => {
+          if (!gmSubmitting) setIsGmModalOpen(false);
+        }}
+        theme="amber"
+        maxWidth="sm"
+        icon={<Crown size={18} />}
+        title="Acesso do Mestre"
+        subtitle="Gerencie campanhas, fichas e distribuição de EXP"
+      >
+        <form onSubmit={handleGmLogin} className="flex flex-col gap-3.5">
+          {gmError && (
+            <div className="p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/45 text-xs text-rose-200 flex items-center gap-2">
+              <AlertCircle size={15} className="text-rose-400 shrink-0" />
+              <span>{gmError}</span>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-white/80 mb-1.5">
+              Senha do Game Master
+            </label>
+            <input
+              type="password"
+              required
+              autoFocus
+              placeholder="Digite a senha do Mestre..."
+              value={gmPassword}
+              onChange={(e) => setGmPassword(e.target.value)}
+              className="w-full px-3.5 py-2.5 bg-black/55 border border-amber-400/35 focus:border-amber-400 rounded-xl text-white text-sm outline-none transition-colors"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={gmSubmitting}
+              onClick={() => setIsGmModalOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              theme="amber"
+              size="sm"
+              disabled={gmSubmitting}
+              icon={
+                gmSubmitting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <ShieldCheck size={14} />
+                )
+              }
+            >
+              {gmSubmitting ? 'Verificando...' : 'Entrar como Mestre'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {isNewSheetModalOpen && (
+        <Suspense fallback={null}>
+          <NewSheetRegistrationModal
+            isOpen={isNewSheetModalOpen}
+            onClose={() => setIsNewSheetModalOpen(false)}
+            onRegistrationComplete={handleNewSheetComplete}
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+};

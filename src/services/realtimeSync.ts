@@ -1,5 +1,6 @@
-import { CharacterData, BodyHealth, InitiativePrompt, RollBucketEntry } from '../types';
+import { CharacterData, BodyHealth, InitiativePrompt, RollBucketEntry, CampaignWorkspaceState } from '../types';
 import { supabase } from './storageApi';
+import { parseCampaignNotesEnvelope } from '../utils/campaignWorkspace';
 
 export interface SheetSyncMessage {
   username: string;
@@ -11,6 +12,12 @@ export interface SheetSyncMessage {
 
 export interface DeleteSheetSyncMessage {
   username: string;
+}
+
+export interface AccountRenamedSyncMessage {
+  oldUsername: string;
+  newUsername: string;
+  newName: string;
 }
 
 export interface BattleSyncMessage {
@@ -37,6 +44,8 @@ type PeerCountListener = (count: number) => void;
 type InitiativePromptListener = (prompt: InitiativePrompt | null) => void;
 type RollAddedListener = (entry: RollBucketEntry) => void;
 type RollConfigListener = (visibleSheetKeys: string[] | null) => void;
+type CampaignWorkspaceListener = (workspace: CampaignWorkspaceState) => void;
+type AccountRenamedListener = (msg: AccountRenamedSyncMessage) => void;
 
 class RealtimeSyncService {
   private isInitialized = false;
@@ -54,6 +63,8 @@ class RealtimeSyncService {
   private initiativePromptListeners = new Set<InitiativePromptListener>();
   private rollAddedListeners = new Set<RollAddedListener>();
   private rollConfigListeners = new Set<RollConfigListener>();
+  private campaignWorkspaceListeners = new Set<CampaignWorkspaceListener>();
+  private accountRenamedListeners = new Set<AccountRenamedListener>();
 
   // Local BroadcastChannel for instant multi-tab sync on same machine
   private localChannel: BroadcastChannel | null = null;
@@ -81,6 +92,10 @@ class RealtimeSyncService {
           if (data) this.rollAddedListeners.forEach((fn) => fn(data));
         } else if (type === 'ROLL_CONFIG') {
           this.rollConfigListeners.forEach((fn) => fn(data ?? null));
+        } else if (type === 'CAMPAIGN_WORKSPACE') {
+          if (data) this.campaignWorkspaceListeners.forEach((fn) => fn(data));
+        } else if (type === 'ACCOUNT_RENAMED') {
+          if (data) this.accountRenamedListeners.forEach((fn) => fn(data));
         }
       };
     } catch {}
@@ -117,6 +132,16 @@ class RealtimeSyncService {
         .on('broadcast', { event: 'roll_config_update' }, ({ payload }: any) => {
           this.rollConfigListeners.forEach((fn) => fn(payload?.visibleSheetKeys ?? null));
         })
+        .on('broadcast', { event: 'campaign_workspace_update' }, ({ payload }: any) => {
+          if (payload?.workspace) {
+            this.campaignWorkspaceListeners.forEach((fn) => fn(payload.workspace));
+          }
+        })
+        .on('broadcast', { event: 'account_renamed' }, ({ payload }: any) => {
+          if (payload) {
+            this.accountRenamedListeners.forEach((fn) => fn(payload));
+          }
+        })
         .on('presence', { event: 'sync' }, () => {
           try {
             const state = this.supabaseChannel?.presenceState?.() || {};
@@ -142,6 +167,15 @@ class RealtimeSyncService {
                 updatedAt: c.updated_at,
               })
             );
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'gamemaster' }, (payload: any) => {
+          const notes = payload?.new?.campaign_notes;
+          if (typeof notes === 'string') {
+            const parsed = parseCampaignNotesEnvelope(notes, payload?.new?.connected_characters || []);
+            if (parsed.hasStoredWorkspace) {
+              this.campaignWorkspaceListeners.forEach((fn) => fn(parsed.workspace));
+            }
           }
         })
         .subscribe(async (status: string) => {
@@ -270,6 +304,38 @@ class RealtimeSyncService {
     } catch {}
   }
 
+  broadcastCampaignWorkspace(workspace: CampaignWorkspaceState) {
+    try {
+      this.localChannel?.postMessage({ type: 'CAMPAIGN_WORKSPACE', data: workspace });
+    } catch {}
+
+    try {
+      if (this.supabaseChannel) {
+        this.supabaseChannel.send({
+          type: 'broadcast',
+          event: 'campaign_workspace_update',
+          payload: { workspace },
+        });
+      }
+    } catch {}
+  }
+
+  broadcastAccountRenamed(msg: AccountRenamedSyncMessage) {
+    try {
+      this.localChannel?.postMessage({ type: 'ACCOUNT_RENAMED', data: msg });
+    } catch {}
+
+    try {
+      if (this.supabaseChannel) {
+        this.supabaseChannel.send({
+          type: 'broadcast',
+          event: 'account_renamed',
+          payload: msg,
+        });
+      }
+    } catch {}
+  }
+
   onBattleUpdate(fn: BattleListener): () => void {
     this.battleListeners.add(fn);
     return () => this.battleListeners.delete(fn);
@@ -304,6 +370,16 @@ class RealtimeSyncService {
   onRollConfigUpdate(fn: RollConfigListener): () => void {
     this.rollConfigListeners.add(fn);
     return () => this.rollConfigListeners.delete(fn);
+  }
+
+  onCampaignWorkspaceUpdate(fn: CampaignWorkspaceListener): () => void {
+    this.campaignWorkspaceListeners.add(fn);
+    return () => this.campaignWorkspaceListeners.delete(fn);
+  }
+
+  onAccountRenamed(fn: AccountRenamedListener): () => void {
+    this.accountRenamedListeners.add(fn);
+    return () => this.accountRenamedListeners.delete(fn);
   }
 
   onPeerCountChange(fn: PeerCountListener): () => void {
@@ -344,6 +420,8 @@ class RealtimeSyncService {
     this.initiativePromptListeners.clear();
     this.rollAddedListeners.clear();
     this.rollConfigListeners.clear();
+    this.campaignWorkspaceListeners.clear();
+    this.accountRenamedListeners.clear();
     this.peerCountListeners.clear();
     this.isInitialized = false;
   }
