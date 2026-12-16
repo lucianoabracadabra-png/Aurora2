@@ -1,0 +1,8 @@
+# Magnum Opus — Varredura 279
+
+16/12/2026 · 17h BRT. Retomada: [278](MAGNUM_OPUS_RESEARCH_278.md). Mechanica / Nexus: ação, perfil de equipamento, modificação e efeito posterior.
+
+- [Estrutura das fichas](https://app.notion.com/p/28eda6a3ee2b80a3ac67fa045662cba5) define Arremesso como perícia de lançar objetos. A separação de lançador e projétil consta como aprovada em [Munições, Armas à Distância e Arremesso](https://app.notion.com/p/427da6a3ee2b81d38f26e133ca4851a7); a fórmula de propulsão e os perfis individuais permanecem sujeitos a calibração.
+- O traço [Arremessável](https://app.notion.com/p/427da6a3ee2b8195a86bc0fa312b975d) indica perfil de distância próprio. A [Lança](https://app.notion.com/p/427da6a3ee2b8124b839f90217d22fa6) mostra a coexistência do traço com os perfis corpo a corpo, sem que um perfil substitua o outro. O extra [Arremesso](https://app.notion.com/p/427da6a3ee2b81fe8027d16161b67c93) descreve adicionar perfil de distância, com custo de PA em aberto. [Retorno](https://app.notion.com/p/427da6a3ee2b81d4b969db3c9d103a65) trata da recuperação do item após o lançamento; não está embutido no traço e não fixa intervalo ou custo de Fluxo.
+- [As regalias do brilho](https://app.notion.com/p/8a5c6e17a2164fe0bc047e0bb8239a5b), carta 7♠, associa [Kêz Aká, a luva de Oniramir](https://app.notion.com/p/e8d9430610cc401894ce8c8b83d64ac8), a Ar e arremesso de longa distância. A associação histórica não é instrução de uso, ficha V2, concessão de Retorno ou definição de alcance.
+- Integrei as distinções nas seções existentes de Arremesso e da luva; reli conteúdo, propriedades e menções. Nenhuma fórmula, alcance, PA, AP, código, produção ou agenda modificados. Retomar com resolução autoral do teste ou perfil autoral específico da luva.
