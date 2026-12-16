@@ -506,7 +506,7 @@ export const NotesModal: React.FC<Props> = ({
         <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><NotebookPen size={18} /></div>
-            <span className="cosmic-dialog-title text-slate-100">Anotações</span>
+            <span className="cosmic-dialog-title text-slate-100 whitespace-nowrap">Anotações</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -514,10 +514,13 @@ export const NotesModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleCreateNewNote}
-                className="cosmic-dialog-action cosmic-action-accent px-3 py-1.5 cursor-pointer"
+                className="cosmic-dialog-action cosmic-action-accent px-2.5 sm:px-3 py-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                aria-label="Nova Nota"
+                title="Nova Nota"
               >
-                <Plus size={15} className="stroke-[2.5]" />
-                <span>Nova Nota</span>
+                <Plus size={15} className="stroke-[2.5] shrink-0" />
+                <span className="min-[390px]:hidden">Nova</span>
+                <span className="hidden min-[390px]:inline">Nova Nota</span>
               </button>
             )}
             <button 

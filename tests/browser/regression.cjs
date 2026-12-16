@@ -107,6 +107,8 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await fixture.getByRole('button',{name:'Abrir anotações sintéticas'}).click();
    dialog=a.getByRole('dialog',{name:'Anotações',exact:true});
    await checkShell(dialog,'notes','#06b6d4');
+   assert.equal(await dialog.locator('.cosmic-dialog-title').first().evaluate(el=>getComputedStyle(el).whiteSpace),'nowrap');
+   await dialog.getByRole('button',{name:'Nova Nota',exact:true}).waitFor();
    await dialog.getByText('Notificações da Ficha',{exact:true}).click();
    const history=a.getByRole('dialog',{name:'Notificações da Ficha',exact:true});
    await history.waitFor();
