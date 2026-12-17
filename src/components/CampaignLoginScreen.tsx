@@ -95,7 +95,6 @@ const CharacterPortraitThumb: React.FC<{
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#030209]/95 via-[#030209]/35 to-black/20 pointer-events-none" />
     </>
   );
 };
@@ -581,7 +580,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                         data-carousel-new-character
                         onClick={()=>{carousel.interact();setIsNewSheetModalOpen(true)}}
                         style={{animationDelay:'0s'}}
-                        className="animate-space-float-0 aurora-login-carousel-card group/new relative aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/55 hover:bg-[#0b071b]/80 backdrop-blur-xl border-2 border-dashed border-white/20 hover:border-white/45 overflow-hidden flex flex-col items-center justify-center p-4 text-center cursor-pointer shadow-[0_18px_46px_rgba(0,0,0,0.65)] hover:shadow-[0_22px_52px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-white"
+                        className="animate-space-float-0 aurora-login-carousel-card group/new relative aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/55 hover:bg-[#0b071b]/80 backdrop-blur-xl border-2 border-dashed border-white/20 hover:border-white/45 overflow-hidden flex flex-col items-center justify-center p-4 text-center cursor-pointer shadow-[0_0_20px_rgba(167,139,250,0.10)] hover:shadow-[0_0_24px_rgba(167,139,250,0.20)] focus-visible:outline-2 focus-visible:outline-white"
                       >
                         <div className="w-16 h-16 rounded-full border border-dashed border-white/25 group-hover/new:border-white/50 bg-white/[0.03] group-hover/new:bg-white/[0.07] flex items-center justify-center text-white/60 group-hover/new:text-white transition-all duration-300 group-hover/new:scale-105 mb-3">
                           <UserPlus size={24} />
@@ -607,7 +606,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                             style={{
                               animationDelay:`-${delaySeconds}s`,
                               borderColor:`${accent}70`,
-                              boxShadow:`0 18px 46px rgba(0,0,0,0.78), 0 0 24px ${accent}2e`,
+                              boxShadow:`0 0 24px ${accent}2e`,
                             }}
                             className={`${floatClass} aurora-login-carousel-card group/card relative aspect-[3/4] rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-white`}
                           >

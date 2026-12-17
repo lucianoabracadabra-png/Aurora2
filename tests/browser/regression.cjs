@@ -299,6 +299,20 @@ async function loginMotion(browser){
      assert.equal(await page.getByRole('button',{name:'Personagem anterior'}).count(),0);
      assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
    });
+   await check('login portraits are unobscured by dark full-card overlays or edge masks at '+width+'px',async()=>{
+     assert.equal(await viewport.evaluate(el=>getComputedStyle(el).maskImage),'none');
+     const fullCover=await card.locator('img,video').evaluate(media=>{
+       const bounds=media.getBoundingClientRect(),siblings=Array.from(media.parentElement.children);
+       return siblings.slice(siblings.indexOf(media)+1).some(el=>{
+         const style=getComputedStyle(el),r=el.getBoundingClientRect();
+         return r.width>=bounds.width*.85&&r.height>=bounds.height*.85&&
+           (style.backgroundImage!=='none'||(style.backgroundColor!=='rgba(0, 0, 0, 0)'&&style.backgroundColor!=='transparent'));
+       });
+     });
+     assert.equal(fullCover,false,'no dark layer covering the portrait');
+     assert.doesNotMatch(await card.evaluate(el=>getComputedStyle(el).boxShadow),/rgba?\(0,\s*0,\s*0(?:,|\))/,'no black shadow projected over nearby cards');
+     assert.notEqual(await card.locator('span').first().evaluate(el=>getComputedStyle(el).filter),'none','name retains text shadow for readability');
+   });
    if(width===390){
     await check('mobile parallax: permission, real canvas movement and neutral recalibration',async()=>{
      assert.equal(await page.evaluate(()=>window.__permissionCalls),0);
