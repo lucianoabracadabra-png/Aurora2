@@ -996,7 +996,7 @@ test('device parallax calibrates, clamps, filters noise and rotates with the scr
 });
 
 
-import { wrapCarouselOffset, LOGIN_CAROUSEL_IDLE_MS, LOGIN_CAROUSEL_SPEED } from '../src/hooks/useLoginCarousel';
+import { wrapCarouselOffset, getCarouselCopyCount, LOGIN_CAROUSEL_IDLE_MS, LOGIN_CAROUSEL_SPEED } from '../src/hooks/useLoginCarousel';
 test('login carousel wraps a full cycle without changing the visible sequence', () => {
   assert.equal(LOGIN_CAROUSEL_IDLE_MS, 1000);
   assert.equal(LOGIN_CAROUSEL_SPEED, 22);
@@ -1005,4 +1005,18 @@ test('login carousel wraps a full cycle without changing the visible sequence', 
   assert.equal(wrapCarouselOffset(99, 200), 299);
   assert.equal(wrapCarouselOffset(-501, 200), 299);
   assert.equal(wrapCarouselOffset(100, 0), 0);
+});
+
+
+test('full-width login carousel repeats enough cycles even on wide monitors with short rosters', () => {
+  assert.equal(getCarouselCopyCount(390, 546), 3);
+  assert.equal(getCarouselCopyCount(1440, 642), 5);
+  assert.equal(getCarouselCopyCount(1920, 428), 7);
+  assert.equal(getCarouselCopyCount(0, 0), 3);
+  for (const width of [360, 768, 1440, 1920, 2560, 3840]) {
+    for (const cycle of [364, 428, 642, 1284]) {
+      const copies = getCarouselCopyCount(width, cycle);
+      assert.ok(copies*cycle-width >= cycle*1.5);
+    }
+  }
 });

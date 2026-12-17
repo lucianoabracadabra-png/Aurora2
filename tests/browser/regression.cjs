@@ -299,6 +299,24 @@ async function loginMotion(browser){
      assert.equal(await page.getByRole('button',{name:'Personagem anterior'}).count(),0);
      assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
    });
+   const assertFullWidth=async()=>{
+     const geometry=await viewport.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:el.clientWidth,documentWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}});
+     assert.ok(Math.abs(geometry.left)<1&&Math.abs(geometry.right-geometry.documentWidth)<1,'carousel occupies the full screen, without internal gutters: '+JSON.stringify(geometry));
+     assert.equal(geometry.scrollWidth,geometry.documentWidth,'page itself does not scroll horizontally');
+   };
+   const assertRepeatCoverage=async()=>{
+     await page.waitForFunction(()=>{
+       const el=document.querySelector('[data-login-carousel]'),group=el?.querySelector('[data-carousel-loop-copy="1"]');
+       if(!el||!group)return false;
+       const cycle=group.getBoundingClientRect().width;
+       return el.querySelectorAll('[data-carousel-loop-copy]').length===Math.max(3,Math.ceil(el.clientWidth/cycle)+2)&&el.scrollWidth-el.clientWidth>=cycle*1.5;
+     },null,{timeout:3000});
+   };
+   await check('carousel uses all available width and repeated cycles fill the viewport at '+width+'px',async()=>{
+     await assertFullWidth();await assertRepeatCoverage();
+     const header=await page.getByRole('region',{name:'Campanhas ativas'}).boundingBox();
+     assert.ok(header.x>0&&header.x+header.width<width,'campaign navigation retains outer padding');
+   });
    await check('login portraits are unobscured by dark full-card overlays or edge masks at '+width+'px',async()=>{
      assert.equal(await viewport.evaluate(el=>getComputedStyle(el).maskImage),'none');
      const fullCover=await card.locator('img,video').evaluate(media=>{
@@ -340,11 +358,22 @@ async function loginMotion(browser){
    }
    await check('circular carousel: first creation card, one-second pause, wrap and manual interaction at '+width+'px',async()=>{
      await page.getByRole('button',{name:/Campanha alternativa/}).click({force:true});
-     assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),3);
-     assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),3);
+     await assertRepeatCoverage();await assertFullWidth();
+     const alternativeCount=await viewport.locator('[data-carousel-loop-copy]').count();
+     assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),alternativeCount);
+     if(width===1440){
+       // Resize live: a two-card campaign must cover a viewport wider than
+       // the original three copies, without resizing the cards.
+       const originalCardWidth=await viewport.locator('[data-carousel-loop-copy="1"] [data-carousel-character="char-orion"]').evaluate(el=>el.getBoundingClientRect().width);
+       await page.setViewportSize({width:1920,height:900});await assertRepeatCoverage();await assertFullWidth();
+       assert.ok(await viewport.locator('[data-carousel-loop-copy]').count()>alternativeCount,'wide viewport receives more repeat cycles');
+       assert.equal(await viewport.locator('[data-carousel-loop-copy="1"] [data-carousel-character="char-orion"]').evaluate(el=>el.getBoundingClientRect().width),originalCardWidth);
+       await page.setViewportSize({width,height:900});await assertRepeatCoverage();await assertFullWidth();
+     }
      assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
      await page.getByRole('button',{name:/Sem campanha/}).click({force:true});
      assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),1);
+     await assertFullWidth();
      assert.equal(await viewport.locator('[data-carousel-character]').count(),0);
      assert.equal(await viewport.locator('[data-carousel-new-character]').count(),1);
      await viewport.locator('[data-carousel-new-character]').click({force:true});
@@ -354,11 +383,12 @@ async function loginMotion(browser){
      await createDialog.waitFor({state:'detached'});
      await page.getByRole('button',{name:/Campanha sintética/}).click({force:true});
      await viewport.waitFor();
+     await assertRepeatCoverage();await assertFullWidth();
      const cycle=await viewport.locator('[data-carousel-loop-copy="1"]').evaluate(el=>el.getBoundingClientRect().width);
-     assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),3);
+     const copyCount=await viewport.locator('[data-carousel-loop-copy]').count();
      assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),0);
      assert.equal(await page.getByRole('button',{name:/Novo personagem/}).count(),1);
-     assert.equal(await viewport.locator('[data-carousel-new-character]').count(),3);
+     assert.equal(await viewport.locator('[data-carousel-new-character]').count(),copyCount);
      const firstCards=await viewport.locator('[data-carousel-loop-copy]').evaluateAll(groups=>groups.every(group=>group.firstElementChild.hasAttribute('data-carousel-new-character')));
      assert.equal(firstCards,true,'creation is the first card of each repeating cycle');
      const offset=()=>viewport.evaluate(el=>el.scrollLeft);

@@ -1,9 +1,9 @@
-import {useCallback,useLayoutEffect,useRef} from 'react';
+import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 
 export const LOGIN_CAROUSEL_IDLE_MS = 1000;
 export const LOGIN_CAROUSEL_SPEED = 22;
 
-/** Keep the viewport inside the middle of three identical, contiguous cycles.
+/** Keep the viewport within an identical, contiguous pair of cycle positions.
  * Rebasing by a whole cycle leaves every visible pixel in the same position. */
 export function wrapCarouselOffset(offset:number, cycle:number){
   if(!Number.isFinite(offset)||!Number.isFinite(cycle)||cycle<=0)return 0;
@@ -12,7 +12,15 @@ export function wrapCarouselOffset(offset:number, cycle:number){
   return start+((offset-start)%cycle+cycle)%cycle;
 }
 
+/** Allow the full viewport to fit after the upper wrap boundary (1.5 cycles).
+ * Two guard cycles also cover fractional widths and keep the seam invisible. */
+export function getCarouselCopyCount(viewportWidth:number,cycleWidth:number){
+  if(!Number.isFinite(viewportWidth)||!Number.isFinite(cycleWidth)||viewportWidth<=0||cycleWidth<=0)return 3;
+  return Math.max(3,Math.ceil(viewportWidth/cycleWidth)+2);
+}
+
 export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolean){
+  const [copyCount,setCopyCount]=useState(3);
   const viewportRef=useRef<HTMLDivElement>(null);
   const cycleRef=useRef<HTMLDivElement>(null);
   const lastActivityRef=useRef(-Infinity);
@@ -30,9 +38,10 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
 
   useLayoutEffect(()=>{
     const viewport=viewportRef.current,group=cycleRef.current;
-    if(!enabled||!viewport||!group)return;
+    const track=group?.parentElement;
+    if(!enabled||!viewport||!group||!track)return;
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let cycle=0,position=0,lastWritten=0;
+    let cycle=0,position=0,lastWritten=0,ready=false;
     let lastFrame=performance.now(),frame=0;
     let pointer:number|null=null,lastX=0,startX=0,dragging=false,suppressClick=false;
     let heldPointer:number|null=null;
@@ -43,7 +52,7 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
     };
 
     const write=(offset:number)=>{
-      if(!cycle)return;
+      if(!ready||!cycle)return;
       position=wrapCarouselOffset(offset,cycle);
       viewport.scrollLeft=position;
       // Keep the fractional position for smooth subpixel accumulation; native
@@ -55,7 +64,12 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
       if(!next||!Number.isFinite(next))return;
       const cards=group.children.length;
       if(!cards)return;
-      if(Math.abs(next-cycle)<.25&&cycle)return;
+      const needed=getCarouselCopyCount(viewport.clientWidth,next);
+      // A wide monitor (or a tiny roster) needs more than three copies. Wait
+      // for React to commit enough identical cycles before writing scrollLeft.
+      ready=track.children.length>=needed;
+      setCopyCount(previous=>previous===needed?previous:needed);
+      if(!ready)return;
       const old=cycle;
       cycle=next;
       const gap=parseFloat(getComputedStyle(group).columnGap)||0;
@@ -65,6 +79,7 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
     // Native touch/trackpad scroll stays native. Only the repeat seam is
     // rebased. Keyboard focus in the canonical cycle is never teleported.
     const onScroll=()=>{
+      if(!ready)return;
       const current=viewport.scrollLeft;
       if(Math.abs(current-lastWritten)<.5)return;
       touchActivity();
@@ -119,14 +134,14 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
       lastFrame=now;
       if(blockedRef.current||document.hidden||heldPointer!==null){
         lastActivityRef.current=now;
-      }else if(!motion.matches&&now-lastActivityRef.current>=LOGIN_CAROUSEL_IDLE_MS&&!keyboardFocused()){
+      }else if(ready&&!motion.matches&&now-lastActivityRef.current>=LOGIN_CAROUSEL_IDLE_MS&&!keyboardFocused()){
         write(position+LOGIN_CAROUSEL_SPEED*elapsed/1000);
       }
       frame=requestAnimationFrame(tick);
     };
 
     measure();
-    const resize=new ResizeObserver(measure);resize.observe(group);resize.observe(viewport);
+    const resize=new ResizeObserver(measure);resize.observe(group);resize.observe(viewport);resize.observe(track);
     viewport.addEventListener('scroll',onScroll,{passive:true});
     viewport.addEventListener('pointerdown',onPointerDown,{passive:true});
     viewport.addEventListener('pointermove',onPointerMove);
@@ -160,5 +175,5 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
     };
   },[enabled,rosterKey,interact]);
 
-  return {viewportRef,cycleRef,interact};
+  return {viewportRef,cycleRef,interact,copyCount};
 }
