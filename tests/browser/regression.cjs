@@ -364,10 +364,10 @@ async function loginMotion(browser){
      if(width===1440){
        // Resize live: a two-card campaign must cover a viewport wider than
        // the original three copies, without resizing the cards.
-       const originalCardWidth=await viewport.locator('[data-carousel-loop-copy="1"] [data-carousel-character="char-orion"]').evaluate(el=>el.getBoundingClientRect().width);
+       const originalCardWidth=await viewport.locator('[data-carousel-loop-copy="1"] [data-carousel-character="char-orion"]').evaluate(el=>getComputedStyle(el).width);
        await page.setViewportSize({width:1920,height:900});await assertRepeatCoverage();await assertFullWidth();
        assert.ok(await viewport.locator('[data-carousel-loop-copy]').count()>alternativeCount,'wide viewport receives more repeat cycles');
-       assert.equal(await viewport.locator('[data-carousel-loop-copy="1"] [data-carousel-character="char-orion"]').evaluate(el=>el.getBoundingClientRect().width),originalCardWidth);
+       assert.equal(await viewport.locator('[data-carousel-loop-copy="1"] [data-carousel-character="char-orion"]').evaluate(el=>getComputedStyle(el).width),originalCardWidth);
        await page.setViewportSize({width,height:900});await assertRepeatCoverage();await assertFullWidth();
      }
      assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
