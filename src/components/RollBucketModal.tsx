@@ -295,7 +295,7 @@ export const RollBucketModal: React.FC<RollBucketModalProps> = ({
                 {history.allowedSheets.map(sheet => <option key={sheet.key} value={sheet.key}>{sheet.label}</option>)}
               </select>
               <select className={`${field} flex-1`} aria-label="Filtrar tipo de teste" value={kindFilter} onChange={e => setKindFilter(e.target.value as typeof kindFilter)}>
-                <option value="">Qualquer teste</option>
+                <option value="">Tipo</option>
                 {Object.entries(KIND_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
               {canConfigure && <button type="button" title="Visibilidade da mesa" aria-label="Visibilidade da mesa" aria-expanded={showGmConfig} onClick={() => setShowGmConfig(v => !v)}
