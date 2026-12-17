@@ -181,6 +181,7 @@ const CharacterSelectionAnimation: React.FC<{
             if (event.target === event.currentTarget && event.animationName === 'aurora-login-travel') onComplete();
           }}
         >
+          <div className="aurora-login-selection-spin-aura" />
           <div className="aurora-login-selection-halo" />
           <div className="aurora-login-selection-spin">
             <div className="aurora-login-selection-face aurora-login-selection-front group/card rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center"
@@ -240,6 +241,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
 
   // Modals state
   const [selectedChar, setSelectedChar] = useState<CampaignCharacter | null>(null);
+  const [isCharacterPromptOpen, setIsCharacterPromptOpen] = useState(false);
   const [charPassword, setCharPassword] = useState('');
   const [charError, setCharError] = useState<string | null>(null);
   const [charSubmitting, setCharSubmitting] = useState(false);
@@ -253,9 +255,12 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
   const [selection, setSelection] = useState<CharacterSelection | null>(null);
   const selectionRef = useRef<CharacterSelection | null>(null);
   const sourceCardRef = useRef<HTMLButtonElement | null>(null);
+  const pendingLoginRef = useRef<{ session: Parameters<CampaignLoginScreenProps['onLoginSuccess']>[0]; characterData: any } | null>(null);
+  const submittingRef = useRef(false);
 
   const openCharacterPrompt = useCallback((char: CampaignCharacter) => {
     setSelectedChar(char);
+    setIsCharacterPromptOpen(true);
     setCharPassword('');
     setCharError(null);
   }, []);
@@ -267,24 +272,42 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
     });
   }, []);
 
-  const finishSelection = useCallback((cancelled = false) => {
-    const current = selectionRef.current;
-    if (!current) return;
+  const finishSelection = useCallback(() => {
+    const login = pendingLoginRef.current;
+    if (!login) return;
+    // Consume the validated result once, even if the timer and animation end race.
+    pendingLoginRef.current = null;
     selectionRef.current = null;
     setSelection(null);
-    if (cancelled) restoreCardFocus();
-    else openCharacterPrompt(current.char);
-  }, [openCharacterPrompt, restoreCardFocus]);
+    onLoginSuccess(login.session, login.characterData);
+  }, [onLoginSuccess]);
 
   const beginCharacterSelection = (char: CampaignCharacter, button: HTMLButtonElement) => {
-    if (selectionRef.current || selectedChar || isGmModalOpen || isNewSheetModalOpen) return;
+    if (pendingLoginRef.current || selectionRef.current || selectedChar || isGmModalOpen || isNewSheetModalOpen) return;
     sourceCardRef.current = button;
-    // A reduced-motion preference must not delay keyboard or password access.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      openCharacterPrompt(char);
+    openCharacterPrompt(char);
+  };
+
+  const handleCharacterPromptExited = () => {
+    const char = selectedChar;
+    if (!char) return;
+    const button = sourceCardRef.current;
+    setSelectedChar(null);
+    if (!pendingLoginRef.current) {
+      restoreCardFocus();
+      return;
+    }
+    // The sheet is already authenticated; nothing must prevent access if the
+    // motion preference changes or the original card no longer exists.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !button?.isConnected) {
+      finishSelection();
       return;
     }
     const rect = button.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      finishSelection();
+      return;
+    }
     const next = {char, origin: {
       x: rect.left + rect.width / 2 - window.innerWidth / 2,
       y: rect.top + rect.height / 2 - window.innerHeight / 2,
@@ -304,7 +327,8 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        finishSelection(true);
+        // Escape skips the visual transition after a successful sign-in.
+        finishSelection();
       }
     };
     // animationend owns the exact five-second timeline; this is only a safety net
@@ -320,36 +344,41 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
   }, [selection, finishSelection]);
 
   const closeCharacterPrompt = () => {
-    if (charSubmitting) return;
-    setSelectedChar(null);
-    restoreCardFocus();
+    if (charSubmitting || submittingRef.current || pendingLoginRef.current) return;
+    setCharPassword('');
+    setIsCharacterPromptOpen(false);
   };
 
   const handleCharacterLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedChar || charSubmitting) return;
+    if (!selectedChar || !isCharacterPromptOpen || charSubmitting || submittingRef.current || pendingLoginRef.current) return;
     if (!charPassword) {
       setCharError('Informe a senha desta ficha.');
       return;
     }
     const handle = selectedChar.username || selectedChar.id.replace(/^char-/, '');
     try {
+      submittingRef.current = true;
       setCharSubmitting(true);
       setCharError(null);
       const res = await StorageApi.login(handle, charPassword, false);
-      setSelectedChar(null);
-      onLoginSuccess(
-        {
+      pendingLoginRef.current = {
+        session: {
           role: 'player',
           username: res.user.username,
           name: res.user.name,
           color: res.color,
         },
-        res.character
-      );
+        characterData: res.character,
+      };
+      setCharPassword('');
+      // Preserve the prompt contents during its normal exit; the reveal starts
+      // only after the shared Modal reports that its layer is gone.
+      setIsCharacterPromptOpen(false);
     } catch (err: any) {
       setCharError(err?.message || 'Senha incorreta para esta ficha.');
     } finally {
+      submittingRef.current = false;
       setCharSubmitting(false);
     }
   };
@@ -577,8 +606,9 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
 
       {/* Character Card Password Modal (No username shown on landing) */}
       <Modal
-        isOpen={Boolean(selectedChar)}
+        isOpen={isCharacterPromptOpen}
         onClose={closeCharacterPrompt}
+        onExited={handleCharacterPromptExited}
         theme="violet"
         accentColor={selectedChar?.color}
         maxWidth="sm"

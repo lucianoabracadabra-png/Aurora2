@@ -14,6 +14,8 @@ export interface ModalAnchor {
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Optional lifecycle callback once the retained exit layer is removed. */
+  onExited?: () => void;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   icon?: React.ReactNode;
@@ -54,6 +56,7 @@ const widthClasses = {
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
+  onExited,
   title,
   subtitle,
   icon,
@@ -74,6 +77,12 @@ export const Modal: React.FC<ModalProps> = ({
   const {present,exiting}=useModalPresence(isOpen);
   const { zIndex, isTopLayer } = useModalLayer(present, 80);
   useDialogFocus(present,dialogRef,isTopLayer);
+  const wasPresent = useRef(present);
+  useEffect(() => {
+    const exited = wasPresent.current && !present;
+    wasPresent.current = present;
+    if (exited) onExited?.();
+  }, [present, onExited]);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -106,6 +106,8 @@ function LoginMotionFixture(){
   {id:'char-lumen',username:'lumen',name:'Lumen',color:'#06b6d4',data:createEmptyCharacterData('Lumen')},
  ];
  const campaigns=[{id:'motion-fixture',name:'Campanha sintética',isMain:true,color:'#a78bfa',characterUsernames:['aster','lumen'],createdAt:'2026-12-17',updatedAt:'2026-12-17'}];
- return <CampaignLoginScreen characters={characters} campaigns={campaigns} isLoading={false} onLoginSuccess={()=>{}}/>;
+ const [login,setLogin]=useState<string|null>(null);
+ if(login)return <main data-testid="login-success">Ficha aberta: {login}</main>;
+ return <CampaignLoginScreen characters={characters} campaigns={campaigns} isLoading={false} onLoginSuccess={session=>setLogin(session.username)}/>;
 }
 createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('login-motion')?<LoginMotionFixture/>:<Fixture/>);

@@ -262,7 +262,18 @@ async function loginMotion(browser){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900},hasTouch:width===390,isMobile:width===390,reducedMotion:'no-preference'});
   const errors=[];
   try{
-   await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort('blockedbyclient'));
+   let authReads=0;
+   const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+   await context.route('**/*',async route=>{
+     const u=new URL(route.request().url()),method=route.request().method();
+     if(u.origin===base)return route.continue();
+     if(method==='OPTIONS')return route.fulfill({status:204,headers:cors,body:''});
+     if(u.pathname==='/rest/v1/characters'&&method==='GET'&&u.searchParams.get('username')==='eq.aster'){
+       authReads++;
+       return route.fulfill({status:200,headers:cors,json:{username:'aster',name:'Aster',color:'#a78bfa',password:'fixture-aster-only',character:{identity:{name:'Aster'}}}});
+     }
+     return route.abort('blockedbyclient');
+   });
    await context.routeWebSocket('**/*',ws=>ws.close());
    const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
    // Sample the actual foreground-star drawing coordinates (no production debug API).
@@ -302,62 +313,78 @@ async function loginMotion(browser){
       await page.waitForFunction(x=>window.__qaHalo&&window.__qaHalo.x<x-16,initial,{timeout:3000});
     });
    }
-   await check('login card reveal: 5s timeline and 3s spin at '+width+'px',async()=>{
-    await card.focus();const origin=await card.boundingBox();
-    const clicked=await page.evaluate(()=>performance.now());
-    await card.click();
-    const stage=page.locator('[data-login-selection-stage]'),travel=stage.locator('.aurora-login-selection-travel'),spin=stage.locator('.aurora-login-selection-spin');
-    const dialog=page.getByRole('dialog',{name:'Aster',exact:true});
-    await stage.waitFor();
-    assert.equal(await travel.evaluate(el=>getComputedStyle(el).animationDuration),'5s');
-    assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDuration),'3s');
-    assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDelay),'1.3s');
-    assert.equal(await dialog.count(),0);
-    const first=await travel.boundingBox();
-    assert.ok(Math.abs(first.x+first.width/2-origin.x-origin.width/2)<16&&Math.abs(first.y+first.height/2-origin.y-origin.height/2)<16,'visual twin starts at the clicked card');
-    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('[data-login-character="char-lumen"]')).opacity)<.05);
-    await page.waitForFunction(()=>{
-     const el=document.querySelector('.aurora-login-selection-travel');if(!el)return false;
-     const r=el.getBoundingClientRect();return Math.abs(r.x+r.width/2-innerWidth/2)<5&&Math.abs(r.y+r.height/2-innerHeight/2)<5;
-    });
-    assert.equal(await dialog.count(),0);
-    assert.ok(origin.width>0);
-    await page.screenshot({path:'tests/browser/screenshots/login-center-'+width+'.png'});
-    await page.waitForFunction(()=>{
-      const el=document.querySelector('.aurora-login-selection-spin');return el&&el.getAnimations().some(a=>a.currentTime>2850&&a.currentTime<3800);
-    });
-    await page.screenshot({path:'tests/browser/screenshots/login-spin-'+width+'.png'});
-    await page.waitForFunction(()=>{
-      const el=document.querySelector('.aurora-login-selection-shine');return el&&Number(getComputedStyle(el).opacity)>.24;
-    });
-    await page.screenshot({path:'tests/browser/screenshots/login-glow-'+width+'.png'});
-    await dialog.waitFor({timeout:7000});
-    const elapsed=await page.evaluate(t=>performance.now()-t,clicked);
-    assert.ok(elapsed>=4850&&elapsed<6800,'reveal completed in '+elapsed+'ms');
-    await stage.waitFor({state:'detached'});
-    assert.equal(await other.evaluate(el=>getComputedStyle(el).visibility),'hidden');
-    await page.waitForFunction(()=>document.activeElement?.getAttribute('type')==='password');
-    await page.screenshot({path:'tests/browser/screenshots/login-password-'+width+'.png'});
-    await dialog.getByRole('button',{name:'Cancelar'}).click();await dialog.waitFor({state:'detached'});
-    await page.waitForFunction(()=>document.activeElement?.getAttribute('data-login-character')==='char-aster');
+   const stage=page.locator('[data-login-selection-stage]');
+   const dialog=page.getByRole('dialog',{name:'Aster',exact:true});
+   const success=page.getByTestId('login-success');
+   const submitPassword=async(password)=>{
+     await dialog.getByPlaceholder('Digite sua senha...').fill(password);
+     await dialog.getByRole('button',{name:'Abrir Ficha'}).click();
+   };
+   const openPrompt=async()=>{
+     await card.focus();await card.click();await dialog.waitFor({timeout:1500});
+     assert.equal(await stage.count(),0);
+   };
+   await check('password prompt first; wrong password and cancel do not animate at '+width+'px',async()=>{
+     const before=authReads;await openPrompt();
+     assert.equal(authReads,before);
+     assert.equal(await other.evaluate(el=>getComputedStyle(el).visibility),'visible');
+     await page.waitForFunction(()=>document.activeElement?.getAttribute('type')==='password');
+     await page.screenshot({path:'tests/browser/screenshots/login-password-'+width+'.png'});
+     await submitPassword('fixture-wrong-password');
+     await dialog.getByText('Senha incorreta para esta ficha.',{exact:true}).waitFor();
+     assert.equal(authReads,before+1);assert.equal(await stage.count(),0);assert.equal(await success.count(),0);
+     await dialog.getByRole('button',{name:'Cancelar'}).click();await dialog.waitFor({state:'detached'});
+     await page.waitForFunction(()=>document.activeElement?.getAttribute('data-login-character')==='char-aster');
+     assert.equal(await stage.count(),0);
    });
-   await check('login reveal cancels cleanly and reduced motion skips the delay at '+width+'px',async()=>{
-    await card.focus();await card.click();
-    const stage=page.locator('[data-login-selection-stage]');await stage.waitFor();
-    await page.keyboard.press('Escape');await stage.waitFor({state:'detached'});
-    await page.waitForFunction(()=>document.activeElement?.getAttribute('data-login-character')==='char-aster');
-    assert.equal(await page.getByRole('dialog').count(),0);
-    await page.emulateMedia({reducedMotion:'reduce'});await card.click();
-    const dialog=page.getByRole('dialog',{name:'Aster',exact:true});await dialog.waitFor({timeout:1500});
-    assert.equal(await stage.count(),0);
-    await dialog.getByRole('button',{name:'Cancelar'}).click();await dialog.waitFor({state:'detached'});
-    if(width===390){
-      await page.waitForTimeout(100);
-      const before=await page.evaluate(()=>window.__qaHalo.x);
-      await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:80,gamma:40})));
-      await page.waitForTimeout(200);
-      assert.equal(await page.evaluate(()=>window.__qaHalo.x),before);
-    }
+   await check('valid login: 5s timeline, five eased turns and fading aura at '+width+'px',async()=>{
+     await openPrompt();const origin=await card.boundingBox(),before=authReads;
+     await submitPassword('fixture-aster-only');
+     await stage.waitFor({timeout:5000});assert.equal(authReads,before+1);
+     const travel=stage.locator('.aurora-login-selection-travel'),spin=stage.locator('.aurora-login-selection-spin');
+     const started=await travel.evaluate(el=>performance.now()-Number(el.getAnimations()[0].currentTime));
+     assert.equal(await dialog.count(),0);assert.equal(await success.count(),0);
+     assert.equal(await travel.evaluate(el=>getComputedStyle(el).animationDuration),'5s');
+     assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDuration),'3s');
+     assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDelay),'1.3s');
+     const frames=await spin.evaluate(el=>el.getAnimations()[0].effect.getKeyframes());
+     assert.match(frames.at(-1).transform,/1800deg/);
+     assert.match(await spin.evaluate(el=>getComputedStyle(el).animationTimingFunction),/cubic-bezier/);
+     const first=await travel.boundingBox();
+     assert.ok(Math.abs(first.x+first.width/2-origin.x-origin.width/2)<16&&Math.abs(first.y+first.height/2-origin.y-origin.height/2)<16,'visual twin starts at the clicked card');
+     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('[data-login-character="char-lumen"]')).opacity)<.05);
+     await page.waitForFunction(()=>{
+       const el=document.querySelector('.aurora-login-selection-travel');if(!el)return false;
+       const r=el.getBoundingClientRect();return Math.abs(r.x+r.width/2-innerWidth/2)<5&&Math.abs(r.y+r.height/2-innerHeight/2)<5;
+     });
+     assert.equal(await success.count(),0);
+     await page.screenshot({path:'tests/browser/screenshots/login-center-'+width+'.png'});
+     await page.waitForFunction(()=>{const el=document.querySelector('.aurora-login-selection-spin-aura');return el&&Number(getComputedStyle(el).opacity)>.24});
+     const auraFrames=await stage.locator('.aurora-login-selection-spin-aura').evaluate(el=>el.getAnimations()[0].effect.getKeyframes());
+     assert.equal(Number(auraFrames[0].opacity),0);assert.equal(Number(auraFrames.at(-1).opacity),0);
+     await page.screenshot({path:'tests/browser/screenshots/login-spin-'+width+'.png'});
+     await page.waitForFunction(()=>{
+       const el=document.querySelector('.aurora-login-selection-shine');return el&&Number(getComputedStyle(el).opacity)>.24;
+     });
+     await page.screenshot({path:'tests/browser/screenshots/login-glow-'+width+'.png'});
+     await success.waitFor({timeout:7000});
+     const elapsed=await page.evaluate(t=>performance.now()-t,started);
+     assert.ok(elapsed>=4850&&elapsed<6800,'reveal completed in '+elapsed+'ms');
+     await stage.waitFor({state:'detached'});assert.equal(await success.innerText(),'Ficha aberta: aster');
+   });
+   await check('authenticated reveal can be skipped; reduced motion opens the sheet directly at '+width+'px',async()=>{
+     await page.reload();await openPrompt();await submitPassword('fixture-aster-only');
+     await stage.waitFor();await page.keyboard.press('Escape');
+     await success.waitFor({timeout:1500});assert.equal(await stage.count(),0);
+     await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await openPrompt();
+     if(width===390){
+       await page.waitForFunction(()=>window.__qaHalo);
+       const before=await page.evaluate(()=>window.__qaHalo.x);
+       await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:80,gamma:40})));
+       await page.waitForTimeout(200);
+       assert.equal(await page.evaluate(()=>window.__qaHalo.x),before);
+     }
+     await submitPassword('fixture-aster-only');await success.waitFor({timeout:1500});assert.equal(await stage.count(),0);
    });
    assert.deepEqual(errors,[]);
   }finally{await context.close()}
