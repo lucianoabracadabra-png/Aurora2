@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef} from 'react';
 import { projectDeviceTilt, parallaxBlend, type TiltSample } from '../utils/parallaxInput';
 import {canvasBudget,frameStep} from '../utils/renderBudget';
 
@@ -34,6 +34,7 @@ type OrientationConstructor = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<'granted' | 'denied'>;
 };
 let orientationPermission: MotionPermission = 'unknown';
+let orientationRequestPending = false;
 
 function getOrientationConstructor(): OrientationConstructor | undefined {
   return typeof window !== 'undefined' ? window.DeviceOrientationEvent as OrientationConstructor | undefined : undefined;
@@ -42,44 +43,41 @@ function getScreenAngle() {
   return window.screen.orientation?.angle ?? (window as Window & {orientation?: number}).orientation ?? 0;
 }
 
-export const GalaxyAuroraBackground = ({showMotionControl = false}: {showMotionControl?: boolean} = {}) => {
+export const GalaxyAuroraBackground = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [needsPermission, setNeedsPermission] = useState(false);
-  const [requestingPermission, setRequestingPermission] = useState(false);
 
+  // On most mobile browsers the sensor already works as soon as it is mounted.
+  // Safari requires a native permission prompt inside a user-activation event.
+  // Request it on the first ordinary interaction, without a dedicated UI control.
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const touch = window.matchMedia('(pointer: coarse)');
-    const update = () => setNeedsPermission(
-      !media.matches && (touch.matches || navigator.maxTouchPoints > 0) &&
-      typeof getOrientationConstructor()?.requestPermission === 'function' &&
-      orientationPermission === 'unknown'
-    );
-    update();
-    media.addEventListener('change', update);
-    touch.addEventListener('change', update);
+    const requestOrientation = (event: Event) => {
+      if (!event.isTrusted || media.matches || !(touch.matches || navigator.maxTouchPoints > 0)) return;
+      if (orientationPermission !== 'unknown' || orientationRequestPending) return;
+      const ctor = getOrientationConstructor();
+      if (!ctor?.requestPermission) return;
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
+      orientationRequestPending = true;
+      // Invoke synchronously, before the activation token expires.
+      try {
+        void ctor.requestPermission().then(result => {
+          orientationPermission = result;
+        }).catch(() => {
+          // A rejected request must never interfere with other UI or parallax.
+          orientationPermission = 'denied';
+        }).finally(() => {orientationRequestPending = false});
+      } catch {
+        orientationPermission = 'denied';
+        orientationRequestPending = false;
+      }
+    };
+    const events = ['touchend', 'pointerup', 'click', 'keydown'] as const;
+    for (const event of events) document.addEventListener(event, requestOrientation, {capture: true, passive: true});
     return () => {
-      media.removeEventListener('change', update);
-      touch.removeEventListener('change', update);
+      for (const event of events) document.removeEventListener(event, requestOrientation, true);
     };
   }, []);
-
-  const requestOrientation = async () => {
-    const ctor = getOrientationConstructor();
-    if (!ctor?.requestPermission || requestingPermission) return;
-    setRequestingPermission(true);
-    try {
-      // Safari's native permission must be requested synchronously from a real tap.
-      orientationPermission = await ctor.requestPermission();
-      setNeedsPermission(false);
-    } catch {
-      // A blocked/unsupported sensor must never block login or desktop parallax.
-      orientationPermission = 'denied';
-      setNeedsPermission(false);
-    } finally {
-      setRequestingPermission(false);
-    }
-  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -458,7 +456,6 @@ export const GalaxyAuroraBackground = ({showMotionControl = false}: {showMotionC
   }, []);
 
   return (
-    <>
     <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
       {/* Dynamic Multi-Color Aurora Shifting Gradient Background */}
       <div 
@@ -498,13 +495,5 @@ export const GalaxyAuroraBackground = ({showMotionControl = false}: {showMotionC
         className="absolute inset-0 w-full h-full pointer-events-none"
       />
     </div>
-    {showMotionControl && needsPermission && (
-      <button type="button" onClick={requestOrientation} disabled={requestingPermission}
-        className="cosmic-dialog-action fixed z-20 px-3 bg-[#0b0816]/85 border border-violet-400/25 text-violet-200/80 backdrop-blur-md hover:border-violet-300/60 cursor-pointer text-xs"
-        style={{bottom: "max(12px, env(safe-area-inset-bottom))", right: "max(12px, env(safe-area-inset-right))"}}
-        aria-label="Ativar movimento do fundo"
-      >{requestingPermission ? "Ativando..." : "Ativar movimento do fundo"}</button>
-    )}
-    </>
   );
 };
