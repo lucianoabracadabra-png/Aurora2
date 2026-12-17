@@ -9,10 +9,9 @@
   overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:auto;
   overscroll-behavior-inline:contain;touch-action:pan-x pan-y;
   padding-block:14px 29px;cursor:grab;
-  mask-image:linear-gradient(to right,transparent,#000 11px,#000 calc(100% - 11px),transparent);
 }
 .aurora-login-carousel-viewport::-webkit-scrollbar{display:none}
-.aurora-login-carousel-viewport[data-loop=false]{overflow:visible;cursor:default;mask-image:none}
+.aurora-login-carousel-viewport[data-loop=false]{overflow:visible;cursor:default}
 .aurora-login-carousel-viewport[data-loop=false] .aurora-login-carousel-track{justify-content:center;width:100%}
 .aurora-login-carousel-viewport[data-loop=false] .aurora-login-carousel-cycle{padding-inline:0}
 .aurora-login-carousel-viewport[data-dragging=true],.aurora-login-carousel-viewport[data-dragging=true] button{cursor:grabbing}
@@ -23,7 +22,7 @@
 .aurora-login-carousel-viewport:hover .aurora-login-carousel-card,.aurora-login-carousel-viewport:focus-within .aurora-login-carousel-card,.aurora-login-cards[data-selection=prompt] .aurora-login-carousel-card{animation-play-state:paused}
 .aurora-login-cards[data-selection=animating] .aurora-login-carousel-card{opacity:0;animation-play-state:paused;pointer-events:none}
 .aurora-login-cards[data-selection=animating] .aurora-login-carousel-card[data-login-selected=true]{visibility:hidden;opacity:0}
-@media(min-width:640px){.aurora-login-cards{--carousel-card-width:190px;--carousel-gap:24px}.aurora-login-carousel-viewport{mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent)}.aurora-login-carousel-viewport[data-loop=false]{mask-image:none}}
+@media(min-width:640px){.aurora-login-cards{--carousel-card-width:190px;--carousel-gap:24px}}
 .aurora-login-selection-stage{
   position:fixed;inset:0;z-index:70;display:grid;place-items:center;
   touch-action:none;overscroll-behavior:contain;perspective:1100px;
