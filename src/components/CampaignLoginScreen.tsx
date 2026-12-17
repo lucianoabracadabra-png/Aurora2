@@ -12,9 +12,12 @@ import {
   Orbit,
   Users,
   FolderOpen,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Campaign, CampaignCharacter } from '../types';
 import { GalaxyAuroraBackground } from './GalaxyAuroraBackground';
+import { useLoginCarousel } from '../hooks/useLoginCarousel';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 import { StorageApi } from '../services/storageApi';
@@ -257,6 +260,8 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
   const sourceCardRef = useRef<HTMLButtonElement | null>(null);
   const pendingLoginRef = useRef<{ session: Parameters<CampaignLoginScreenProps['onLoginSuccess']>[0]; characterData: any } | null>(null);
   const submittingRef = useRef(false);
+  const carouselBlocked = Boolean(selection || selectedChar || isGmModalOpen || isNewSheetModalOpen);
+  const carousel = useLoginCarousel(visibleCharacters.length > 1, JSON.stringify([selectedCampaignId, ...visibleCharacters.map(char => char.id)]), carouselBlocked);
 
   const openCharacterPrompt = useCallback((char: CampaignCharacter) => {
     setSelectedChar(char);
@@ -268,7 +273,11 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
   const restoreCardFocus = useCallback(() => {
     const button = sourceCardRef.current;
     requestAnimationFrame(() => {
-      if (button?.isConnected) button.focus({preventScroll: true});
+      if (!button?.isConnected) return;
+      // Repeated visual copies are not keyboard stops. Keep the exact clicked
+      // node for the reveal, but restore focus to the canonical card or region.
+      if (button.hasAttribute('data-login-character')) button.focus({preventScroll: true});
+      else button.closest<HTMLElement>('[data-login-carousel]')?.focus({preventScroll: true});
     });
   }, []);
 
@@ -284,6 +293,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
 
   const beginCharacterSelection = (char: CampaignCharacter, button: HTMLButtonElement) => {
     if (pendingLoginRef.current || selectionRef.current || selectedChar || isGmModalOpen || isNewSheetModalOpen) return;
+    carousel.interact();
     sourceCardRef.current = button;
     openCharacterPrompt(char);
   };
@@ -540,64 +550,87 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
           </span>
         </div>
 
-        {/* Floating Character Cards Constellation */}
+        {/* Floating Character Cards Constellation — one continuous circular strip. */}
         {isLoading && safeCharacters.length === 0 ? (
-          <div className="flex flex-wrap justify-center gap-5 sm:gap-6 w-full max-w-5xl">
+          <div className="flex flex-nowrap justify-center gap-5 sm:gap-6 w-full max-w-5xl overflow-hidden">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/60 border border-white/10 animate-pulse"
+                className="shrink-0 w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/60 border border-white/10 motion-safe:animate-pulse"
               />
             ))}
           </div>
         ) : (
-          <div className="aurora-login-cards flex flex-wrap justify-center gap-5 sm:gap-6 w-full max-w-5xl"
-            data-login-cards data-selection={selection ? 'animating' : selectedChar ? 'prompt' : 'idle'}>
-            {visibleCharacters.map((char, idx) => {
-              const displayName = char.data?.identity?.name || char.name || 'Personagem';
-              const accent = char.color || '#a855f7';
-              const totalExp = safeGetTotalExp(char.data);
-              const floatClass = `animate-space-float-${idx % 3}`;
-              const delaySeconds = ((idx * 1.37) % 6).toFixed(2);
-
-              return (
-                <button
-                  key={char.id}
-                  type="button"
-                  onClick={(event) => beginCharacterSelection(char, event.currentTarget)}
-                  data-login-character={char.id}
-                  data-login-selected={selection?.char.id === char.id ? 'true' : undefined}
-                  style={{
-                    animationDelay: `-${delaySeconds}s`,
-                    borderColor: `${accent}70`,
-                    boxShadow: `0 18px 46px rgba(0,0,0,0.78), 0 0 24px ${accent}2e`,
-                  }}
-                  className={`${floatClass} group/card relative w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-white`}
-                >
-                  <CharacterCardContents char={char} displayName={displayName} accent={accent} totalExp={totalExp} />
-                </button>
-              );
-            })}
-
-            {/* Empty Character Card -> + Novo personagem */}
-            <button
-              type="button"
-              onClick={() => setIsNewSheetModalOpen(true)}
-              style={{
-                animationDelay: `-${((visibleCharacters.length * 1.37) % 6).toFixed(2)}s`,
-              }}
-              className={`animate-space-float-${visibleCharacters.length % 3} group/new relative w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/55 hover:bg-[#0b071b]/80 backdrop-blur-xl border-2 border-dashed border-white/20 hover:border-white/45 overflow-hidden flex flex-col items-center justify-center p-4 text-center transition-all duration-300 cursor-pointer shadow-[0_18px_46px_rgba(0,0,0,0.65)] hover:shadow-[0_22px_52px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-white`}
-            >
-              <div className="w-16 h-16 rounded-full border border-dashed border-white/25 group-hover/new:border-white/50 bg-white/[0.03] group-hover/new:bg-white/[0.07] flex items-center justify-center text-white/60 group-hover/new:text-white transition-all duration-300 group-hover/new:scale-105 mb-3">
-                <UserPlus size={24} />
+          <div className="aurora-login-cards flex flex-col items-center w-full max-w-5xl"
+            data-login-cards data-selection={selection ? 'animating' : selectedChar ? 'prompt' : 'idle'}
+            style={{'--carousel-count': Math.max(1,visibleCharacters.length)} as React.CSSProperties}>
+            {visibleCharacters.length > 0 ? (
+              <div ref={carousel.viewportRef}
+                className="aurora-login-carousel-viewport"
+                data-login-carousel data-loop={visibleCharacters.length>1?'true':'false'}
+                role="region" aria-label="Carrossel de personagens da campanha"
+                tabIndex={-1}>
+                <div className="aurora-login-carousel-track">
+                  {(visibleCharacters.length>1?[0,1,2]:[1]).map(copy=>(
+                    <div key={`${selectedCampaignId}-${copy}`}
+                      ref={copy===1?carousel.cycleRef:undefined}
+                      className="aurora-login-carousel-cycle"
+                      data-carousel-loop-copy={copy}
+                      aria-hidden={copy!==1?true:undefined}>
+                      {visibleCharacters.map((char,idx)=>{
+                        const displayName = char.data?.identity?.name || char.name || 'Personagem';
+                        const accent = char.color || '#a855f7';
+                        const totalExp = safeGetTotalExp(char.data);
+                        const floatClass = `animate-space-float-${idx % 3}`;
+                        const delaySeconds = ((idx * 1.37) % 6).toFixed(2);
+                        return (
+                          <button
+                            key={char.id}
+                            type="button"
+                            tabIndex={copy!==1?-1:undefined}
+                            onClick={(event)=>beginCharacterSelection(char,event.currentTarget)}
+                            data-login-character={copy===1?char.id:undefined}
+                            data-carousel-character={char.id}
+                            data-login-selected={selection?.char.id===char.id?'true':undefined}
+                            style={{
+                              animationDelay:`-${delaySeconds}s`,
+                              borderColor:`${accent}70`,
+                              boxShadow:`0 18px 46px rgba(0,0,0,0.78), 0 0 24px ${accent}2e`,
+                            }}
+                            className={`${floatClass} aurora-login-carousel-card group/card relative aspect-[3/4] rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-white`}
+                          >
+                            <CharacterCardContents char={char} displayName={displayName} accent={accent} totalExp={totalExp} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
-              <span className="text-xs sm:text-sm font-bold text-white/80 group-hover/new:text-white tracking-wide">
-                + Novo personagem
-              </span>
-              <span className="text-[10px] text-white/40 mt-1">
-                Criar ficha em branco
-              </span>
-            </button>
+            ) : (
+              <div className="aurora-login-carousel-empty text-sm text-white/55 py-8">Nenhum personagem nesta campanha.</div>
+            )}
+            <div className="aurora-login-carousel-controls flex items-center justify-center gap-2.5 sm:gap-3">
+              {visibleCharacters.length>1&&(
+                <button type="button" className="cosmic-dialog-action aurora-login-carousel-arrow cursor-pointer"
+                  aria-label="Personagem anterior" onClick={()=>carousel.step(-1)} disabled={carouselBlocked}>
+                  <ChevronLeft size={20} />
+                </button>
+              )}
+              <button type="button"
+                onClick={()=>{carousel.interact();setIsNewSheetModalOpen(true)}}
+                className="cosmic-dialog-action aurora-login-new-card gap-2 px-4 py-2.5 cursor-pointer"
+              >
+                <UserPlus size={18} className="shrink-0" />
+                <span className="text-xs sm:text-sm font-semibold">Novo personagem</span>
+              </button>
+              {visibleCharacters.length>1&&(
+                <button type="button" className="cosmic-dialog-action aurora-login-carousel-arrow cursor-pointer"
+                  aria-label="Próximo personagem" onClick={()=>carousel.step(1)} disabled={carouselBlocked}>
+                  <ChevronRight size={20} />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </main>
