@@ -1,35 +1,17 @@
-import React, { useState, useMemo } from 'react';
-import { 
-  Compass, 
-  Sparkles, 
-  Calculator, 
-  Table, 
-  CheckCircle2, 
-  Layers, 
-  Coins, 
-  Flame, 
-  Target,
-  ChevronRight,
-  ChevronDown,
-  Folder,
-  FolderOpen,
-  Search,
-  Maximize2,
-  Minimize2,
-  ArrowUp
-} from 'lucide-react';
+import React, { useId, useMemo, useState } from 'react';
+import { ArrowUp, Calculator, ChevronDown, Plus, Search } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
-import { ExpSummaryBar } from './ExpSummaryBar';
-import { CharacterData, FocusLevel, FocusDistributionType, FocusConfig } from '../types';
-import { 
-  FOCUS_LABELS, 
-  FOCUS_PRESETS, 
-  ATRIBUTOS_COST_TABLE, 
+import type { CharacterData, FocusLevel, FocusDistributionType, FocusConfig } from '../types';
+import {
+  FOCUS_LABELS,
+  FOCUS_PRESETS,
+  ATRIBUTOS_COST_TABLE,
   PERICIAS_COST_TABLE,
   getDetailedSheetExpBreakdown,
-  normalizeFocusLevel
+  getSheetLevelUpStatus,
 } from '../utils/expCalculations';
+import { getExpPointGroups, normalizeExpSearch, type ExpPointCategory } from '../utils/expPresentation';
 
 interface FocusExpModalProps {
   isOpen: boolean;
@@ -44,920 +26,337 @@ interface FocusExpModalProps {
   onToggleLevelUp?: () => void;
 }
 
+const TABS = [
+  { id: 'summary', label: 'Resumo' },
+  { id: 'points', label: 'Pontos' },
+  { id: 'costs', label: 'Custos' },
+] as const;
+type Tab = typeof TABS[number]['id'];
+const FOCUSES: FocusLevel[] = ['FE', 'F1', 'F2', 'SF'];
+const AXES = [
+  { id: 'physical', label: 'Físico' },
+  { id: 'mental', label: 'Mental' },
+  { id: 'social', label: 'Social' },
+] as const;
+const COST_OPTIONS = [
+  { id: 'attributes', label: 'Atributos', max: 15 },
+  { id: 'skills', label: 'Perícias', max: 7 },
+  { id: 'domains', label: 'Domínios', max: 5, focus: 'F1' },
+  { id: 'personality', label: 'Personalidade', max: 5, focus: 'F2' },
+  { id: 'spiritus', label: 'Spiritus', max: 10, focus: 'F1' },
+] as const;
+type CostKind = typeof COST_OPTIONS[number]['id'];
+
+const surface = 'rounded-2xl border border-white/10 bg-black/25';
+const selectClass = 'cosmic-field w-full min-w-0 border border-white/15 bg-[#161321] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-400';
+const fmt = (value: number) => value.toLocaleString('pt-BR');
+
+const FocusBadge = ({ focus }: { focus: FocusLevel }) => (
+  <span title={FOCUS_LABELS[focus].name} className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[11px] font-semibold font-mono ${FOCUS_LABELS[focus].badgeBg}`}>
+    {focus}
+  </span>
+);
+
+const BudgetStat = ({ label, value, color = 'text-white' }: { label: string; value: number; color?: string }) => (
+  <div className="min-w-0 flex flex-col gap-1">
+    <span className="text-xs text-white/65">{label}</span>
+    <strong className={`text-lg font-semibold font-mono tabular-nums break-words ${color}`}>{fmt(value)}</strong>
+  </div>
+);
+
 export const FocusExpModal: React.FC<FocusExpModalProps> = ({
   isOpen,
   onClose,
   characterData,
   onUpdateFocusConfig,
-  onUpdateExpBudget: _onUpdateExpBudget,
   onOpenAddExp,
   readonly = false,
   expReadonly,
   isLevelUp = false,
   onToggleLevelUp,
 }) => {
-  const canAddExp = !(expReadonly ?? readonly) && Boolean(onOpenAddExp);
-  // Tab 1: Tree-View de EXP | Tab 2: Matriz de Custos & Focos
-  const [activeTab, setActiveTab] = useState<'treeView' | 'costMatrix'>('treeView');
-  
-  // Modo de visualização da árvore: Por Categoria (Atributos, Perícias, Fixos) ou Por Eixo
-  const [treeGrouping, setTreeGrouping] = useState<'byCategory' | 'byAxis'>('byCategory');
+  const [tab, setTab] = useState<Tab>('summary');
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<'all' | ExpPointCategory>('all');
+  const [costKind, setCostKind] = useState<CostKind>('attributes');
+  const tabId = useId();
+  const status = useMemo(() => getSheetLevelUpStatus(characterData), [characterData]);
+  const breakdown = useMemo(() => getDetailedSheetExpBreakdown(characterData), [characterData]);
+  const groups = useMemo(() => getExpPointGroups(breakdown, status), [breakdown, status]);
+  const currentFocus = status.focusConfig;
+  const canEditExp = !(expReadonly ?? readonly);
+  const canAddExp = canEditExp && Boolean(onOpenAddExp);
+  const canLevelUp = canEditExp && Boolean(onToggleLevelUp);
+  const search = normalizeExpSearch(query);
+  const visibleGroups = groups
+    .filter(group => search || category === 'all' || group.category === category)
+    .map(group => ({
+      ...group,
+      items: group.items.filter(item => !search ||
+        normalizeExpSearch(`${group.title} ${item.name} ${item.focus} ${item.ruleNote || ''}`).includes(search)),
+    }))
+    .filter(group => group.items.length > 0);
+  const selectedCost = COST_OPTIONS.find(option => option.id === costKind)!;
+  const costTable = costKind === 'attributes' || costKind === 'spiritus'
+    ? ATRIBUTOS_COST_TABLE : PERICIAS_COST_TABLE;
+  const fixedFocus = 'focus' in selectedCost ? selectedCost.focus : undefined;
 
-  // Controle de colapso do Tree-View
-  const [collapsedNodes, setCollapsedNodes] = useState<Record<string, boolean>>({});
-  const [treeSearch, setTreeSearch] = useState('');
-
-  // Tabela selecionada na Matriz de Custos (Atributos, Perícias, Domínios, Personalidade, Spiritus)
-  const [costTableTab, setCostTableTab] = useState<'atributos' | 'pericias' | 'dominios' | 'personalidade' | 'spiritus'>('atributos');
-
-  const currentFocus: FocusConfig = {
-    distribution: characterData.focusConfig?.distribution || 'padrao',
-    physical: normalizeFocusLevel(characterData.focusConfig?.physical || 'F1'),
-    mental: normalizeFocusLevel(characterData.focusConfig?.mental || 'F2'),
-    social: normalizeFocusLevel(characterData.focusConfig?.social || 'SF'),
-  };
-
-  const expBudget = characterData.expBudget || {
-    initial: 1100,
-    campaign: 0,
-  };
-
-  // Árvore hierárquica detalhada de EXP
-  const treeBreakdown = useMemo(() => {
-    return getDetailedSheetExpBreakdown(characterData);
-  }, [characterData]);
-
-  const activeSections = useMemo(() => {
-    return treeGrouping === 'byCategory' 
-      ? treeBreakdown.sectionsByCategory 
-      : treeBreakdown.sectionsByAxis;
-  }, [treeGrouping, treeBreakdown]);
-
-  const totalBudget = (expBudget.initial || 0) + (expBudget.campaign || 0);
-  const remainingExp = totalBudget - treeBreakdown.totalSpent;
-
-  const toggleNode = (nodeId: string) => {
-    setCollapsedNodes(prev => ({
-      ...prev,
-      [nodeId]: !prev[nodeId]
-    }));
-  };
-
-  const expandAll = () => {
-    setCollapsedNodes({});
-  };
-
-  const collapseAll = () => {
-    const next: Record<string, boolean> = {};
-    activeSections.forEach(sec => {
-      next[sec.id] = true;
-      sec.subgroups.forEach(sub => {
-        next[sub.id] = true;
-      });
-    });
-    setCollapsedNodes(next);
-  };
-
-  // Handler para trocar distribuição pré-definida
-  const handleSelectPreset = (dist: FocusDistributionType) => {
+  const handleSelectPreset = (distribution: FocusDistributionType) => {
     if (readonly) return;
-    if (dist === 'padrao') {
-      onUpdateFocusConfig({
-        distribution: 'padrao',
-        physical: 'F1',
-        mental: 'F2',
-        social: 'SF',
-      });
-    } else if (dist === 'especializada') {
-      onUpdateFocusConfig({
-        distribution: 'especializada',
-        physical: 'FE',
-        mental: 'SF',
-        social: 'SF',
-      });
-    } else if (dist === 'generalista') {
-      onUpdateFocusConfig({
-        distribution: 'generalista',
-        physical: 'F2',
-        mental: 'F2',
-        social: 'F2',
-      });
-    }
+    const preset = FOCUS_PRESETS.find(option => option.id === distribution);
+    if (preset) onUpdateFocusConfig({ distribution, ...preset.validConfigurations[0] });
   };
 
-  // Handler para alterar foco de um grupo específico mantendo regras de validação
-  const handleChangeGroupFocus = (group: 'physical' | 'mental' | 'social', newFocus: FocusLevel) => {
-    if (readonly) return;
+  const handleChangeGroupFocus = (group: typeof AXES[number]['id'], focus: FocusLevel) => {
+    if (readonly || currentFocus[group] === focus) return;
     const current = { ...currentFocus };
-
     if (current.distribution === 'padrao') {
-      // Padrão exige exatamente F1, F2 e SF distribuídos entre os 3 grupos
       const allowed: FocusLevel[] = ['F1', 'F2', 'SF'];
-      if (!allowed.includes(newFocus)) return;
-
-      const otherGroups = (['physical', 'mental', 'social'] as const).filter(g => g !== group);
-      const remainingPicks = allowed.filter(f => f !== newFocus);
-
-      current[group] = newFocus;
-      current[otherGroups[0]] = remainingPicks[0];
-      current[otherGroups[1]] = remainingPicks[1];
-    } else if (current.distribution === 'especializada') {
-      // Especializada exige 1 FE e 2 SF
-      if (newFocus === 'FE') {
-        current.physical = 'SF';
-        current.mental = 'SF';
-        current.social = 'SF';
-        current[group] = 'FE';
-      }
-    } else if (current.distribution === 'generalista') {
-      // Generalista exige todos F2
-      current.physical = 'F2';
-      current.mental = 'F2';
-      current.social = 'F2';
+      if (!allowed.includes(focus)) return;
+      const others = AXES.map(axis => axis.id).filter(axis => axis !== group);
+      const remaining = allowed.filter(value => value !== focus);
+      current[group] = focus;
+      current[others[0]] = remaining[0];
+      current[others[1]] = remaining[1];
+    } else if (current.distribution === 'especializada' && focus === 'FE') {
+      current.physical = current.mental = current.social = 'SF';
+      current[group] = 'FE';
+    } else {
+      return;
     }
-
     onUpdateFocusConfig(current);
-  };
-
-  // Helper de badge para cada Foco (com ícones para FE, F1, F2 e limpo sem ícone para SF)
-  const renderFocusBadge = (focus: FocusLevel, size: 'sm' | 'md' = 'sm') => {
-    if (focus === 'FE') {
-      return (
-        <span className={`inline-flex items-center gap-1 font-mono font-bold rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.25)] ${
-          size === 'sm' ? 'text-[9px] px-2 py-0.5' : 'text-[11px] px-2.5 py-1'
-        }`}>
-          <Flame size={size === 'sm' ? 10 : 12} className="text-amber-400 stroke-[2.5]" />
-          <span>FE</span>
-        </span>
-      );
-    }
-    if (focus === 'F1') {
-      return (
-        <span className={`inline-flex items-center gap-1 font-mono font-bold rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.25)] ${
-          size === 'sm' ? 'text-[9px] px-2 py-0.5' : 'text-[11px] px-2.5 py-1'
-        }`}>
-          <Target size={size === 'sm' ? 10 : 12} className="text-emerald-400 stroke-[2.5]" />
-          <span>F1</span>
-        </span>
-      );
-    }
-    if (focus === 'F2') {
-      return (
-        <span className={`inline-flex items-center gap-1 font-mono font-bold rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 shadow-[0_0_8px_rgba(6,182,212,0.25)] ${
-          size === 'sm' ? 'text-[9px] px-2 py-0.5' : 'text-[11px] px-2.5 py-1'
-        }`}>
-          <Compass size={size === 'sm' ? 10 : 12} className="text-cyan-400 stroke-[2.5]" />
-          <span>F2</span>
-        </span>
-      );
-    }
-    if (focus === 'SF') {
-      return (
-        <span className={`inline-flex items-center font-mono font-bold rounded-full bg-white/5 border border-white/20 text-white/70 ${
-          size === 'sm' ? 'text-[9px] px-2 py-0.5' : 'text-[11px] px-2.5 py-1'
-        }`}>
-          <span>SF</span>
-        </span>
-      );
-    }
-    return null;
   };
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Calculadora de EXP & Matriz de Focos"
-      subtitle="Auditoria hierárquica em Tree-View, matrizes de custo oficiais e alocação de aptidão"
+      onExited={() => { setTab('summary'); setQuery(''); setCategory('all'); }}
+      title="Experiência"
       icon={<Calculator size={20} />}
       theme="violet"
-      maxWidth="4xl"
-      className="h-[92vh] max-h-[920px] flex flex-col"
-      footer={
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-white/40">Total de EXP Gasto:</span>
-            <strong className="text-cyan-300 font-mono tabular-nums text-sm">{treeBreakdown.totalSpent} EXP</strong>
-            <span className="text-white/20">|</span>
-            <span className="text-white/40">Saldo Restante:</span>
-            <strong className={`font-mono tabular-nums text-sm ${remainingExp < 0 ? 'text-rose-400 font-extrabold' : 'text-emerald-400'}`}>
-              {remainingExp} EXP
-            </strong>
-          </div>
-          <div className="flex items-center gap-2">
-            {onToggleLevelUp && !(expReadonly ?? readonly) && (
-              <Button
-                variant="secondary"
-                theme="amber"
-                size="sm"
-                icon={<ArrowUp size={14} />}
-                onClick={() => {
-                  onClose();
-                  onToggleLevelUp();
-                }}
-              >
-                {isLevelUp ? 'Encerrar Edição' : 'Editar / Level Up'}
-              </Button>
-            )}
-            <Button theme="violet" size="sm" onClick={onClose}>
-              Concluir
-            </Button>
-          </div>
-        </div>
-      }
+      maxWidth="2xl"
+      bodyClassName="flex flex-col !overflow-hidden"
+      footer={canLevelUp ? (
+        <Button
+          variant="secondary"
+          theme="amber"
+          icon={<ArrowUp size={16} />}
+          className="w-full"
+          onClick={() => { onClose(); onToggleLevelUp?.(); }}
+        >
+          {isLevelUp ? 'Encerrar edição' : 'Level Up'}
+        </Button>
+      ) : undefined}
     >
-      <div className="flex flex-col gap-3 min-h-[500px]">
-        {/* Toggle das Duas Telas Principais */}
-        <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-black/50 border border-white/10">
+      <div role="tablist" aria-label="Experiência" className="cosmic-segmented grid grid-cols-3 p-1 border border-white/10 bg-black/35 mb-4 shrink-0">
+        {TABS.map((item, index) => (
           <button
+            key={item.id}
             type="button"
-            onClick={() => setActiveTab('treeView')}
-            className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'treeView'
-                ? 'bg-violet-600 text-white shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-                : 'text-white/60 hover:text-white hover:bg-white/5'
-            }`}
+            id={`${tabId}-${item.id}`}
+            role="tab"
+            aria-selected={tab === item.id}
+            aria-controls={`${tabId}-panel`}
+            tabIndex={tab === item.id ? 0 : -1}
+            onClick={() => setTab(item.id)}
+            onKeyDown={event => {
+              const next = event.key === 'ArrowRight' ? (index + 1) % TABS.length
+                : event.key === 'ArrowLeft' ? (index + TABS.length - 1) % TABS.length
+                : event.key === 'Home' ? 0 : event.key === 'End' ? TABS.length - 1 : -1;
+              if (next < 0) return;
+              event.preventDefault();
+              setTab(TABS[next].id);
+              document.getElementById(`${tabId}-${TABS[next].id}`)?.focus();
+            }}
+            className={`min-w-0 px-1 py-2 text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-violet-300 ${tab === item.id ? 'bg-violet-600 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}
           >
-            <Layers size={15} />
-            <span>1. Tree-View de EXP & Seções</span>
+            {item.label}
           </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('costMatrix')}
-            className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
-              activeTab === 'costMatrix'
-                ? 'bg-fuchsia-600 text-white shadow-[0_0_15px_rgba(232,121,249,0.4)]'
-                : 'text-white/60 hover:text-white hover:bg-white/5'
-            }`}
-          >
-            <Table size={15} />
-            <span>2. Matriz de Custos & Legenda de Focos</span>
-          </button>
-        </div>
-
-        {/* ========================================================================= */}
-        {/* TELA 1: TREE-VIEW DE EXP POR SEÇÕES                                       */}
-        {/* ========================================================================= */}
-        {activeTab === 'treeView' && (
-          <div className="flex flex-col flex-1 min-h-0 gap-3.5 animate-in fade-in duration-200">
-            {/* Banner de Orçamento dos Bancos */}
-            <ExpSummaryBar
-              initialExp={expBudget.initial}
-              campaignExp={expBudget.campaign}
-              totalSpent={treeBreakdown.totalSpent}
-              remainingExp={remainingExp}
-              canAddExp={canAddExp}
-              onOpenAddExp={() => onOpenAddExp?.()}
-            />
-
-            {/* Barra de Ações & Filtro da Árvore */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <div className="relative flex-1">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
-                  <input
-                    type="text"
-                    placeholder="Filtrar por atributo, perícia ou termo..."
-                    value={treeSearch}
-                    onChange={(e) => setTreeSearch(e.target.value)}
-                    className="w-full bg-black/50 border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-violet-500/50 transition-colors"
-                  />
+        ))}
+      </div>
+      <div
+        key={tab}
+        id={`${tabId}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${tabId}-${tab}`}
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain custom-scrollbar"
+      >
+        {tab === 'summary' && (
+          <div className="flex flex-col gap-3">
+            <section className={`${surface} p-3 sm:p-5`} aria-label="Saldo de experiência">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+                <div className="min-w-0">
+                  <div className="text-sm text-white/70">EXP restante</div>
+                  <strong className={`mt-1 block font-mono tabular-nums text-3xl font-bold break-words ${status.remainingExp < 0 ? 'text-rose-400' : 'text-emerald-300'}`}>
+                    {fmt(status.remainingExp)} <span className="text-sm font-medium">EXP</span>
+                  </strong>
                 </div>
-
-                <div className="flex items-center rounded-xl bg-black/50 border border-white/10 p-0.5 text-[11px] shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setTreeGrouping('byCategory')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer font-medium ${
-                      treeGrouping === 'byCategory'
-                        ? 'bg-violet-600 text-white font-bold shadow-xs'
-                        : 'text-white/60 hover:text-white'
-                    }`}
-                    title="Agrupar por Atributos, Perícias e Especial & Fixos"
-                  >
-                    Por Categoria
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTreeGrouping('byAxis')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer font-medium ${
-                      treeGrouping === 'byAxis'
-                        ? 'bg-violet-600 text-white font-bold shadow-xs'
-                        : 'text-white/60 hover:text-white'
-                    }`}
-                    title="Agrupar por Eixo Físico, Mental e Social"
-                  >
-                    Por Eixo
-                  </button>
-                </div>
+                {canAddExp && (
+                  <Button theme="amber" variant="secondary" size="sm" icon={<Plus size={15} />} aria-label="Adicionar EXP" onClick={onOpenAddExp}>
+                    EXP
+                  </Button>
+                )}
               </div>
-
-              <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
-                <button
-                  type="button"
-                  onClick={expandAll}
-                  className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white text-[11px] font-medium flex items-center gap-1 cursor-pointer transition-all"
-                  title="Expandir todos os ramos"
-                >
-                  <Maximize2 size={12} />
-                  <span>Expandir</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={collapseAll}
-                  className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white text-[11px] font-medium flex items-center gap-1 cursor-pointer transition-all"
-                  title="Recolher todos os ramos"
-                >
-                  <Minimize2 size={12} />
-                  <span>Recolher</span>
-                </button>
+              <div className="grid grid-cols-3 gap-x-3 pt-3">
+                <BudgetStat label="Criação" value={status.initialExp} />
+                <BudgetStat label="Campanha" value={status.campaignExp} color="text-amber-300" />
+                <BudgetStat label="Investido" value={status.totalSpent} color="text-cyan-300" />
               </div>
-            </div>
-
-            {/* Tree-View Hierárquico Interativo */}
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1 flex flex-col gap-2.5 custom-scrollbar">
-              {activeSections.map((section) => {
-                const isSectionCollapsed = !!collapsedNodes[section.id];
-                const sectionPercent = treeBreakdown.totalSpent > 0 
-                  ? Math.round((section.totalExp / treeBreakdown.totalSpent) * 100) 
-                  : 0;
-
-                // Filtro de busca
-                const filteredSubgroups = section.subgroups.map(sub => ({
-                  ...sub,
-                  items: sub.items.filter(it => 
-                    !treeSearch || 
-                    it.name.toLowerCase().includes(treeSearch.toLowerCase()) ||
-                    section.title.toLowerCase().includes(treeSearch.toLowerCase()) ||
-                    sub.title.toLowerCase().includes(treeSearch.toLowerCase())
-                  )
-                })).filter(sub => sub.items.length > 0);
-
-                if (treeSearch && filteredSubgroups.length === 0) return null;
-
-                const themeColors = {
-                  rose: 'border-rose-500/30 bg-rose-950/20 text-rose-300',
-                  cyan: 'border-cyan-500/30 bg-cyan-950/20 text-cyan-300',
-                  emerald: 'border-emerald-500/30 bg-emerald-950/20 text-emerald-300',
-                  amber: 'border-amber-500/30 bg-amber-950/20 text-amber-300',
-                  violet: 'border-violet-500/30 bg-violet-950/20 text-violet-300',
-                };
-
-                return (
-                  <div 
-                    key={section.id}
-                    className="border border-white/10 rounded-2xl bg-black/40 overflow-hidden shadow-xs"
-                  >
-                    {/* Cabeçalho da Seção (Nível 1 da Árvore) */}
-                    <div 
-                      onClick={() => toggleNode(section.id)}
-                      className="p-3 flex items-center justify-between gap-2 bg-white/[0.02] hover:bg-white/[0.05] cursor-pointer select-none transition-colors border-b border-white/5"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <button type="button" className="text-white/40 hover:text-white p-0.5">
-                          {isSectionCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
-                        </button>
-                        <FolderOpen size={16} className={themeColors[section.theme].split(' ')[2]} />
-                        <span className="font-bold text-xs text-white uppercase tracking-wider truncate">
-                          {section.title}
-                        </span>
-                        {section.focus && renderFocusBadge(section.focus)}
-                        <span className="text-[10px] text-white/40 font-mono hidden sm:inline">
-                          ({section.itemCount} itens)
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[10px] text-white/40 font-mono hidden sm:inline">
-                          ({sectionPercent}% do total)
-                        </span>
-                        <span className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-cyan-300">
-                          {section.totalExp} EXP
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Conteúdo Expansível da Seção */}
-                    {!isSectionCollapsed && (
-                      <div className="p-2 sm:p-3 flex flex-col gap-2.5">
-                        {filteredSubgroups.map((subgroup) => {
-                          const isSubCollapsed = !!collapsedNodes[subgroup.id];
-                          const subThemeClass = subgroup.theme 
-                            ? themeColors[subgroup.theme].split(' ')[2] 
-                            : 'text-white/40';
-
-                          return (
-                            <div 
-                              key={subgroup.id}
-                              className="border border-white/5 rounded-xl bg-black/30 overflow-hidden pl-2"
-                            >
-                              {/* Cabeçalho do Subgrupo (Nível 2 da Árvore) */}
-                              <div
-                                onClick={() => toggleNode(subgroup.id)}
-                                className="py-2 px-2.5 flex items-center justify-between gap-2 hover:bg-white/[0.03] cursor-pointer select-none transition-colors"
-                              >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <button type="button" className="text-white/30 hover:text-white p-0.5">
-                                    {isSubCollapsed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
-                                  </button>
-                                  <Folder size={14} className={subThemeClass} />
-                                  <span className="text-[11px] font-semibold text-white/90 truncate">
-                                    {subgroup.title}
-                                  </span>
-                                  {subgroup.focus && renderFocusBadge(subgroup.focus)}
-                                  <span className="text-[10px] text-white/30 font-mono">
-                                    ({subgroup.items.length})
-                                  </span>
-                                </div>
-                                <span className="font-mono text-[11px] font-bold text-white/70 shrink-0">
-                                  {subgroup.totalExp} EXP
-                                </span>
-                              </div>
-
-                              {/* Folhas do Subgrupo (Nível 3 da Árvore - Itens individuais) */}
-                              {!isSubCollapsed && (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2 pt-1 border-t border-white/5 bg-black/20">
-                                  {subgroup.items.map((item) => (
-                                    <div
-                                      key={item.id}
-                                      className="p-1.5 px-2.5 rounded-lg bg-white/[0.02] border border-white/5 hover:border-white/15 flex items-center justify-between gap-2 transition-all"
-                                    >
-                                      <div className="flex items-center gap-1.5 min-w-0">
-                                        <div className="w-1.5 h-1.5 rounded-full bg-white/20 shrink-0" />
-                                        <span className="text-xs text-white/90 truncate font-medium">
-                                          {item.name}
-                                        </span>
-                                      </div>
-
-                                      <div className="flex items-center gap-1.5 shrink-0 font-mono">
-                                        <span className="text-[10px] text-white/40">
-                                          LVL {item.level}
-                                        </span>
-                                        <span className="text-white/20">➔</span>
-                                        <span className="text-[10px] font-bold text-cyan-300 px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/20">
-                                          {item.cost} EXP
-                                        </span>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* TELA 2: MATRIZ DE CUSTOS & LEGENDA DE PESOS DOS FOCOS                     */}
-        {/* ========================================================================= */}
-        {activeTab === 'costMatrix' && (
-          <div className="flex flex-col flex-1 min-h-0 gap-4 animate-in fade-in duration-200 overflow-y-auto pr-1 custom-scrollbar">
-            {/* 1. SELEÇÃO DAS 3 OPÇÕES DE MATRIZ DE FOCOS */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-bold text-white/90 uppercase tracking-wider">
-                  Matriz de Aptidão dos Focos (3 Opções Oficiais)
-                </label>
-                <span className="text-[10px] text-white/50 font-mono">
-                  {readonly ? 'Modo de visualização' : 'Clique para alterar a distribuição'}
-                </span>
+            </section>
+            <section className={`${surface} p-3 sm:p-5 flex flex-col gap-3`} aria-label="Focos do personagem">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="font-semibold text-sm">Focos</h4>
+                <span className="text-xs text-white/60">{FOCUS_PRESETS.find(preset => preset.id === currentFocus.distribution)?.title}</span>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                {FOCUS_PRESETS.map((preset) => {
-                  const isSelected = currentFocus.distribution === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      disabled={readonly}
-                      onClick={() => handleSelectPreset(preset.id)}
-                      className={`text-left p-3 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
-                        isSelected
-                          ? 'bg-violet-950/40 border-violet-400/80 shadow-[0_0_20px_rgba(168,85,247,0.3)] ring-1 ring-violet-400/50'
-                          : 'bg-black/40 border-white/10 hover:border-white/25 hover:bg-white/[0.02]'
-                      } ${readonly ? 'cursor-default' : ''}`}
-                    >
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="font-bold text-xs text-white">
-                            {preset.title}
-                          </h4>
-                          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/10 text-cyan-300">
-                            {preset.pattern}
-                          </span>
-                        </div>
-                        <p className="text-[10px] text-violet-300 font-medium">
-                          {preset.subtitle}
-                        </p>
-                        <p className="text-[11px] text-white/60 leading-relaxed mt-1">
-                          {preset.description}
-                        </p>
-                      </div>
-
-                      {isSelected && (
-                        <div className="mt-2 flex items-center gap-1 text-[10px] text-violet-300 font-bold uppercase tracking-wider">
-                          <CheckCircle2 size={12} className="text-violet-400" />
-                          <span>Selecionado</span>
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 2. LEGENDA DO PESO DOS FOCOS (aparece só junto da seleção de opções de focos) */}
-            <div className="p-3.5 rounded-2xl bg-black/60 border border-white/10 flex flex-col gap-2">
-              <span className="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles size={13} className="text-amber-400" />
-                <span>Legenda do Peso dos Focos (Tabela de Custos):</span>
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
-                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 text-amber-300 font-bold text-xs">
-                    <Flame size={13} className="text-amber-400" />
-                    <span>FE (Foco Exclusivo)</span>
-                  </div>
-                  <p className="text-[10px] text-white/70 leading-relaxed">
-                    {FOCUS_LABELS.FE.desc}
-                  </p>
-                </div>
-
-                <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 text-emerald-300 font-bold text-xs">
-                    <Target size={13} className="text-emerald-400" />
-                    <span>F1 (Foco Primário)</span>
-                  </div>
-                  <p className="text-[10px] text-white/70 leading-relaxed">
-                    {FOCUS_LABELS.F1.desc}
-                  </p>
-                </div>
-
-                <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 text-cyan-300 font-bold text-xs">
-                    <Compass size={13} className="text-cyan-400" />
-                    <span>F2 (Foco Secundário)</span>
-                  </div>
-                  <p className="text-[10px] text-white/70 leading-relaxed">
-                    {FOCUS_LABELS.F2.desc}
-                  </p>
-                </div>
-
-                <div className="p-2 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1">
-                  <div className="flex items-center gap-1.5 text-slate-300 font-bold text-xs">
-                    <span className="text-[10px] font-mono px-1 rounded bg-white/10 text-white/70">SF</span>
-                    <span>SF (Sem Foco)</span>
-                  </div>
-                  <p className="text-[10px] text-white/60 leading-relaxed">
-                    {FOCUS_LABELS.SF.desc}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* 3. ALOCAÇÃO DE FOCOS POR EIXO */}
-            <div className="bg-black/40 border border-white/10 rounded-2xl p-3.5 flex flex-col gap-2.5">
-              <span className="text-xs font-bold text-white/90 uppercase tracking-wider">
-                Alocação nos 3 Eixos (Físico, Mental, Social)
-              </span>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {[
-                  { key: 'physical' as const, label: 'Eixo Físico', current: currentFocus.physical, theme: 'rose' },
-                  { key: 'mental' as const, label: 'Eixo Mental', current: currentFocus.mental, theme: 'cyan' },
-                  { key: 'social' as const, label: 'Eixo Social', current: currentFocus.social, theme: 'emerald' },
-                ].map(group => (
-                  <div 
-                    key={group.key}
-                    className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex flex-col gap-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs text-white">
-                        {group.label}
-                      </span>
-                      {renderFocusBadge(group.current, 'md')}
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-1">
-                      {(['FE', 'F1', 'F2', 'SF'] as FocusLevel[]).map(f => {
-                        const isSelected = group.current === f;
-                        return (
-                          <button
-                            key={f}
-                            type="button"
-                            disabled={readonly}
-                            onClick={() => handleChangeGroupFocus(group.key, f)}
-                            className={`py-1 rounded-lg font-mono text-[10px] font-bold border transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                              isSelected
-                                ? f === 'FE'
-                                  ? 'bg-amber-500/30 border-amber-400 text-amber-200'
-                                  : f === 'F1'
-                                  ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200'
-                                  : f === 'F2'
-                                  ? 'bg-cyan-500/30 border-cyan-400 text-cyan-200'
-                                  : 'bg-white/15 border-white/30 text-white'
-                                : 'bg-white/5 border-white/5 text-white/40 hover:text-white hover:bg-white/10'
-                            } ${readonly ? 'cursor-default opacity-80' : ''}`}
-                            title={`Definir foco ${f} para ${group.label}`}
-                          >
-                            {f === 'FE' && <Flame size={10} className="text-amber-400" />}
-                            {f === 'F1' && <Target size={10} className="text-emerald-400" />}
-                            {f === 'F2' && <Compass size={10} className="text-cyan-400" />}
-                            <span>{f}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+              <div className="grid grid-cols-3 divide-x divide-white/10 text-center">
+                {AXES.map(axis => (
+                  <div key={axis.id} className="flex flex-col items-center gap-1.5 min-w-0">
+                    <span className="text-xs text-white/70">{axis.label}</span>
+                    <FocusBadge focus={currentFocus[axis.id]} />
                   </div>
                 ))}
               </div>
-            </div>
-
-            {/* 4. TABELAS DE CUSTO OFICIAIS (LOOK-UP TABLES) */}
-            <div className="border border-white/10 rounded-2xl bg-black/40 overflow-hidden">
-              <div className="p-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
-                <div className="flex items-center gap-2">
-                  <Table size={15} className="text-violet-400" />
-                  <span className="font-bold text-xs text-white uppercase tracking-wider">
-                    Matriz Oficial de Custo de EXP
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => setCostTableTab('atributos')}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                      costTableTab === 'atributos'
-                        ? 'bg-violet-600 border-violet-400 text-white shadow-sm'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:text-white'
-                    }`}
-                  >
-                    Atributos (1-15)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCostTableTab('pericias')}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                      costTableTab === 'pericias'
-                        ? 'bg-fuchsia-600 border-fuchsia-400 text-white shadow-sm'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:text-white'
-                    }`}
-                  >
-                    Perícias (1-7)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCostTableTab('dominios')}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                      costTableTab === 'dominios'
-                        ? 'bg-amber-600 border-amber-400 text-white shadow-sm'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:text-white'
-                    }`}
-                  >
-                    Domínios (1-7)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCostTableTab('personalidade')}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                      costTableTab === 'personalidade'
-                        ? 'bg-cyan-600 border-cyan-400 text-white shadow-sm'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:text-white'
-                    }`}
-                  >
-                    Personalidade (1-5)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCostTableTab('spiritus')}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
-                      costTableTab === 'spiritus'
-                        ? 'bg-emerald-600 border-emerald-400 text-white shadow-sm'
-                        : 'bg-white/5 border-white/10 text-white/50 hover:text-white'
-                    }`}
-                  >
-                    Spiritus (Fluxo/Patrono)
-                  </button>
-                </div>
+              {!readonly && (
+                <details className="border-t border-white/10 pt-3 group">
+                  <summary className="flex items-center justify-between cursor-pointer text-sm text-violet-300 list-none [&::-webkit-details-marker]:hidden">
+                    Configurar focos <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="mt-3 flex flex-col gap-3">
+                    <label className="flex flex-col gap-1.5 text-xs text-white/70">
+                      Distribuição
+                      <select aria-label="Distribuição" className={selectClass} value={currentFocus.distribution} onChange={event => handleSelectPreset(event.target.value as FocusDistributionType)}>
+                        {FOCUS_PRESETS.map(preset => <option key={preset.id} value={preset.id}>{preset.title}</option>)}
+                      </select>
+                    </label>
+                    {currentFocus.distribution === 'padrao' && (
+                      <div className="grid grid-cols-3 gap-2">
+                        {AXES.map(axis => (
+                          <label key={axis.id} className="flex flex-col gap-1.5 text-xs text-white/70">
+                            {axis.label}
+                            <select className={`${selectClass} !px-2`} value={currentFocus[axis.id]} onChange={event => handleChangeGroupFocus(axis.id, event.target.value as FocusLevel)}>
+                              {(['F1', 'F2', 'SF'] as const).map(focus => <option key={focus} value={focus}>{focus}</option>)}
+                            </select>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    {currentFocus.distribution === 'especializada' && (
+                      <label className="flex flex-col gap-1.5 text-xs text-white/70">
+                        Eixo exclusivo
+                        <select className={selectClass} value={AXES.find(axis => currentFocus[axis.id] === 'FE')?.id ?? ''} onChange={event => handleChangeGroupFocus(event.target.value as typeof AXES[number]['id'], 'FE')}>
+                          {AXES.map(axis => <option key={axis.id} value={axis.id}>{axis.label}</option>)}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                </details>
+              )}
+            </section>
+          </div>
+        )}
+        {tab === 'points' && (
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none" />
+                <input
+                  type="search"
+                  aria-label="Buscar ponto"
+                  placeholder="Buscar atributo, perícia..."
+                  value={query}
+                  onChange={event => { setQuery(event.target.value); setCategory('all'); }}
+                  className="cosmic-field w-full min-w-0 border border-white/15 bg-black/30 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-violet-400"
+                />
               </div>
-
-              <div className="overflow-x-auto max-h-56 p-2 custom-scrollbar">
-                {costTableTab === 'atributos' && (
-                  <table className="w-full text-center text-xs font-mono">
-                    <thead>
-                      <tr className="border-b border-white/10 text-[10px] text-white/60">
-                        <th className="py-2 px-3 text-left">Nível</th>
-                        <th className="py-2 px-3 text-amber-300">
-                          <div className="flex items-center justify-center gap-1">
-                            <Flame size={11} className="text-amber-400" />
-                            <span>FE (Exclusivo)</span>
-                          </div>
-                        </th>
-                        <th className="py-2 px-3 text-emerald-300">
-                          <div className="flex items-center justify-center gap-1">
-                            <Target size={11} className="text-emerald-400" />
-                            <span>F1 (Primário)</span>
-                          </div>
-                        </th>
-                        <th className="py-2 px-3 text-cyan-300">
-                          <div className="flex items-center justify-center gap-1">
-                            <Compass size={11} className="text-cyan-400" />
-                            <span>F2 (Secundário)</span>
-                          </div>
-                        </th>
-                        <th className="py-2 px-3 text-slate-300">SF (Sem Foco)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {Array.from({ length: 15 }, (_, i) => i + 1).map((lvl) => (
-                        <tr key={lvl} className="hover:bg-white/[0.03] transition-colors">
-                          <td className="py-1.5 px-3 text-left font-bold text-white/80">
-                            Nível {lvl}
-                          </td>
-                          <td className="py-1.5 px-3 text-amber-300/90 font-medium bg-amber-500/[0.02]">
-                            {ATRIBUTOS_COST_TABLE.FE[lvl - 1]} EXP
-                          </td>
-                          <td className="py-1.5 px-3 text-emerald-300/90 font-medium bg-emerald-500/[0.02]">
-                            {ATRIBUTOS_COST_TABLE.F1[lvl - 1]} EXP
-                          </td>
-                          <td className="py-1.5 px-3 text-cyan-300/90 font-medium bg-cyan-500/[0.02]">
-                            {ATRIBUTOS_COST_TABLE.F2[lvl - 1]} EXP
-                          </td>
-                          <td className="py-1.5 px-3 text-slate-300/80 font-medium bg-white/[0.01]">
-                            {ATRIBUTOS_COST_TABLE.SF[lvl - 1]} EXP
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-
-                {costTableTab === 'pericias' && (
-                  <table className="w-full text-center text-xs font-mono">
-                    <thead>
-                      <tr className="border-b border-white/10 text-[10px] text-white/60">
-                        <th className="py-2 px-3 text-left">Nível</th>
-                        <th className="py-2 px-3 text-amber-300">
-                          <div className="flex items-center justify-center gap-1">
-                            <Flame size={11} className="text-amber-400" />
-                            <span>FE (Exclusivo)</span>
-                          </div>
-                        </th>
-                        <th className="py-2 px-3 text-emerald-300">
-                          <div className="flex items-center justify-center gap-1">
-                            <Target size={11} className="text-emerald-400" />
-                            <span>F1 (Primário)</span>
-                          </div>
-                        </th>
-                        <th className="py-2 px-3 text-cyan-300">
-                          <div className="flex items-center justify-center gap-1">
-                            <Compass size={11} className="text-cyan-400" />
-                            <span>F2 (Secundário)</span>
-                          </div>
-                        </th>
-                        <th className="py-2 px-3 text-slate-300">SF (Sem Foco)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {Array.from({ length: 7 }, (_, i) => i + 1).map((lvl) => (
-                        <tr key={lvl} className="hover:bg-white/[0.03] transition-colors">
-                          <td className="py-1.5 px-3 text-left font-bold text-white/80">
-                            Nível {lvl}
-                          </td>
-                          <td className="py-1.5 px-3 text-amber-300/90 font-medium bg-amber-500/[0.02]">
-                            {PERICIAS_COST_TABLE.FE[lvl - 1]} EXP
-                          </td>
-                          <td className="py-1.5 px-3 text-emerald-300/90 font-medium bg-emerald-500/[0.02]">
-                            {PERICIAS_COST_TABLE.F1[lvl - 1]} EXP
-                          </td>
-                          <td className="py-1.5 px-3 text-cyan-300/90 font-medium bg-cyan-500/[0.02]">
-                            {PERICIAS_COST_TABLE.F2[lvl - 1]} EXP
-                          </td>
-                          <td className="py-1.5 px-3 text-slate-300/80 font-medium bg-white/[0.01]">
-                            {PERICIAS_COST_TABLE.SF[lvl - 1]} EXP
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-
-                {costTableTab === 'dominios' && (
-                  <table className="w-full text-center text-xs font-mono">
-                    <thead>
-                      <tr className="border-b border-white/10 text-[10px] text-white/60">
-                        <th className="py-2 px-3 text-left">Nível de Domínio</th>
-                        <th className="py-2 px-3 text-amber-300">Regra de Custo</th>
-                        <th className="py-2 px-3 text-emerald-300">Custo do Nível</th>
-                        <th className="py-2 px-3 text-cyan-300">Custo Acumulado</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {Array.from({ length: 7 }, (_, i) => i + 1).map((lvl) => {
-                        const levelCost = PERICIAS_COST_TABLE.F1[lvl - 1];
-                        const accumCost = PERICIAS_COST_TABLE.F1.slice(0, lvl).reduce((a, b) => a + b, 0);
-                        return (
-                          <tr key={lvl} className="hover:bg-white/[0.03] transition-colors">
-                            <td className="py-1.5 px-3 text-left font-bold text-white/80">
-                              Domínio LVL {lvl}
-                            </td>
-                            <td className="py-1.5 px-3 text-white/50 text-[11px]">
-                              Tabela de Perícias em Foco Primário (F1)
-                            </td>
-                            <td className="py-1.5 px-3 text-emerald-300 font-bold">
-                              {levelCost} EXP
-                            </td>
-                            <td className="py-1.5 px-3 text-cyan-300 font-bold">
-                              {accumCost} EXP
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                )}
-
-                {costTableTab === 'personalidade' && (
-                  <table className="w-full text-center text-xs font-mono">
-                    <thead>
-                      <tr className="border-b border-white/10 text-[10px] text-white/60">
-                        <th className="py-2 px-3 text-left">Nível de Traço</th>
-                        <th className="py-2 px-3 text-cyan-300">Regra de Custo</th>
-                        <th className="py-2 px-3 text-emerald-300">Custo do Nível</th>
-                        <th className="py-2 px-3 text-cyan-300">Custo Acumulado</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {Array.from({ length: 5 }, (_, i) => i + 1).map((lvl) => {
-                        const levelCost = PERICIAS_COST_TABLE.F2[lvl - 1];
-                        const accumCost = PERICIAS_COST_TABLE.F2.slice(0, lvl).reduce((a, b) => a + b, 0);
-                        return (
-                          <tr key={lvl} className="hover:bg-white/[0.03] transition-colors">
-                            <td className="py-1.5 px-3 text-left font-bold text-white/80">
-                              Personalidade LVL {lvl}
-                            </td>
-                            <td className="py-1.5 px-3 text-white/50 text-[11px]">
-                              Tabela de Perícias em Foco Secundário (F2)
-                            </td>
-                            <td className="py-1.5 px-3 text-emerald-300 font-bold">
-                              {levelCost} EXP
-                            </td>
-                            <td className="py-1.5 px-3 text-cyan-300 font-bold">
-                              {accumCost} EXP
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                )}
-
-                {costTableTab === 'spiritus' && (
-                  <table className="w-full text-center text-xs font-mono">
-                    <thead>
-                      <tr className="border-b border-white/10 text-[10px] text-white/60">
-                        <th className="py-2 px-3 text-left">Nível de Spiritus</th>
-                        <th className="py-2 px-3 text-emerald-300">Regra de Custo</th>
-                        <th className="py-2 px-3 text-emerald-300">Custo do Nível</th>
-                        <th className="py-2 px-3 text-cyan-300">Custo Acumulado</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {Array.from({ length: 10 }, (_, i) => i + 1).map((lvl) => {
-                        const levelCost = ATRIBUTOS_COST_TABLE.F1[lvl - 1];
-                        const accumCost = ATRIBUTOS_COST_TABLE.F1.slice(0, lvl).reduce((a, b) => a + b, 0);
-                        return (
-                          <tr key={lvl} className="hover:bg-white/[0.03] transition-colors">
-                            <td className="py-1.5 px-3 text-left font-bold text-white/80">
-                              Fluxo / Patrono LVL {lvl}
-                            </td>
-                            <td className="py-1.5 px-3 text-white/50 text-[11px]">
-                              Tabela de Atributos em Foco Primário (F1)
-                            </td>
-                            <td className="py-1.5 px-3 text-emerald-300 font-bold">
-                              {levelCost} EXP
-                            </td>
-                            <td className="py-1.5 px-3 text-cyan-300 font-bold">
-                              {accumCost} EXP
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                )}
-              </div>
+              <select aria-label="Categoria de pontos" className={`${selectClass} sm:w-auto`} value={search ? 'all' : category} onChange={event => { setQuery(''); setCategory(event.target.value as typeof category); }}>
+                <option value="all">Todos os pontos</option>
+                <option value="attributes">Atributos</option>
+                <option value="skills">Perícias</option>
+                <option value="fixed">Outros</option>
+              </select>
             </div>
+            <p className="text-xs text-white/60">Valores em EXP · Verde: cabe no saldo</p>
+            <div className={`${surface} overflow-hidden`}>
+              <table className="w-full table-fixed text-sm">
+                <colgroup><col className="w-[43%]" /><col className="w-[12%]" /><col className="w-[22%]" /><col className="w-[23%]" /></colgroup>
+                <thead className="text-[11px] sm:text-xs text-white/60 bg-white/[0.035]">
+                  <tr>
+                    <th scope="col" className="text-left font-medium px-2.5 py-2.5">Ponto</th>
+                    <th scope="col" className="text-center font-medium py-2.5">Nv.</th>
+                    <th scope="col" className="text-right font-medium px-1 py-2.5">Investido</th>
+                    <th scope="col" className="text-right font-medium px-2.5 py-2.5">+1 nível</th>
+                  </tr>
+                </thead>
+                {visibleGroups.map(group => (
+                  <tbody key={group.id} className="border-t border-white/10">
+                    <tr className="bg-white/[0.035]">
+                      <th scope="rowgroup" colSpan={4} className="py-2 px-2.5 text-left font-semibold text-xs text-white/75">
+                        <span className="flex items-center gap-2 flex-wrap">
+                          {group.title} {group.focus && <FocusBadge focus={group.focus} />}
+                        </span>
+                      </th>
+                    </tr>
+                    {group.items.map(item => (
+                      <tr key={item.id} className="border-t border-white/5">
+                        <th scope="row" className="px-2.5 py-2.5 text-left font-normal text-white/90 break-words">{item.name}</th>
+                        <td className="text-center tabular-nums text-white/65 font-mono">{item.level}</td>
+                        <td className="px-1 text-right tabular-nums font-mono text-cyan-300">{fmt(item.cost)}</td>
+                        <td className={`px-2.5 text-right font-mono tabular-nums ${item.candidate?.canAfford ? 'text-emerald-300' : 'text-white/65'}`}>
+                          {item.candidate?.atMax ? <span className="text-[11px]" title="Nível máximo">Máx.</span>
+                            : item.candidate ? fmt(item.candidate.cost) : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+              {visibleGroups.length === 0 && <p className="p-4 text-center text-sm text-white/60">Nenhum ponto encontrado.</p>}
+            </div>
+          </div>
+        )}
+        {tab === 'costs' && (
+          <div className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1.5 text-xs text-white/65">
+              Categoria
+              <select aria-label="Categoria de custos" className={selectClass} value={costKind} onChange={event => setCostKind(event.target.value as CostKind)}>
+                {COST_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+              </select>
+            </label>
+            <div className={`${surface} overflow-hidden`}>
+              <div className="px-3 py-2.5 border-b border-white/10 text-xs text-white/65">
+                Custo por nível (EXP){fixedFocus && <> · <FocusBadge focus={fixedFocus} /> {FOCUS_LABELS[fixedFocus].name}</>}
+              </div>
+              <table className="w-full table-fixed text-center text-sm tabular-nums font-mono">
+                <thead className="bg-white/[0.035] text-xs">
+                  <tr>
+                    <th scope="col" className="py-2.5 font-medium text-white/60">Nível</th>
+                    {fixedFocus ? <>
+                      <th scope="col" className="py-2.5 font-medium text-white/70">Ponto</th>
+                      <th scope="col" className="py-2.5 font-medium text-white/70">Acumulado</th>
+                    </> : FOCUSES.map(focus => (
+                      <th key={focus} scope="col" className="py-2"><FocusBadge focus={focus} /></th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {Array.from({ length: selectedCost.max }, (_, index) => (
+                    <tr key={index} className="hover:bg-white/[0.035]">
+                      <th scope="row" className="py-2 font-medium text-white/70">{index + 1}</th>
+                      {fixedFocus ? <>
+                        <td className={FOCUS_LABELS[fixedFocus].color}>{costTable[fixedFocus][index]}</td>
+                        <td className="text-cyan-300">{costTable[fixedFocus].slice(0, index + 1).reduce((sum, cost) => sum + cost, 0)}</td>
+                      </> : FOCUSES.map(focus => <td key={focus} className={FOCUS_LABELS[focus].color}>{costTable[focus][index]}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!fixedFocus && (
+              <div className="grid grid-cols-2 gap-x-2 gap-y-2 text-xs text-white/65">
+                {FOCUSES.map(focus => <div key={focus} className="flex items-center gap-1.5"><FocusBadge focus={focus} />{FOCUS_LABELS[focus].name}</div>)}
+              </div>
+            )}
           </div>
         )}
       </div>
