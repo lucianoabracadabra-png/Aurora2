@@ -313,6 +313,65 @@ async function loginMotion(browser){
       await page.waitForFunction(x=>window.__qaHalo&&window.__qaHalo.x<x-16,initial,{timeout:3000});
     });
    }
+   const viewport=page.locator('[data-login-carousel]');
+   await check('circular campaign carousel: delay, wrap, repeated portrait selection and controls at '+width+'px',async()=>{
+     await page.getByRole('button',{name:/Campanha alternativa/}).click({force:true});
+     assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),1);
+     assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),1);
+     assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
+     await page.getByRole('button',{name:/Sem campanha/}).click({force:true});
+     assert.equal(await viewport.count(),0);
+     await page.getByText('Nenhum personagem nesta campanha.').waitFor();
+     await page.getByRole('button',{name:/Campanha sintética/}).click({force:true});
+     await viewport.waitFor();
+     const cycle=await viewport.locator('[data-carousel-loop-copy="1"]').evaluate(el=>el.getBoundingClientRect().width);
+     assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),3);
+     assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),0);
+     assert.equal(await page.getByRole('button',{name:'Novo personagem'}).count(),1);
+     const offset=()=>viewport.evaluate(el=>el.scrollLeft);
+     const distance=(a,b)=>((b-a)%cycle+cycle)%cycle;
+     await viewport.evaluate((el,c)=>{el.scrollLeft=c*1.5-8;el.dispatchEvent(new WheelEvent('wheel'));},cycle);
+     await page.waitForTimeout(100);
+     const start=await offset();
+     await page.waitForTimeout(2200);
+     assert.ok(Math.abs(await offset()-start)<2,'carousel must remain still before three seconds');
+     await page.waitForFunction(c=>document.querySelector('[data-login-carousel]').scrollLeft<c*.75,cycle,{timeout:3500});
+     const after=await offset();
+     assert.ok(distance(start,after)<50,'wrap preserves the visible sequence');
+     const clone=viewport.locator('[data-carousel-loop-copy="0"] [data-carousel-character="char-lumen"]');
+     await clone.click({force:true});
+     const cloneDialog=page.getByRole('dialog',{name:'Lumen',exact:true});
+     await cloneDialog.waitFor();
+     const paused=await offset();
+     await page.waitForTimeout(3200);
+     assert.equal(await offset(),paused,'the carousel stays still while the password prompt is open');
+     await cloneDialog.getByRole('button',{name:'Cancelar'}).click();
+     await cloneDialog.waitFor({state:'detached'});
+     const beforeArrow=await offset();
+     await page.getByRole('button',{name:'Próximo personagem'}).click();
+     await page.waitForTimeout(480);
+     assert.ok(Math.abs(distance(beforeArrow,await offset())-cycle/2)<10,'arrow advances by a single character');
+     const box=await viewport.boundingBox();
+     const beforeDrag=await offset();
+     const x=box.x+box.width*.72,y=box.y+box.height*.54;
+     if(width===390){
+       const cdp=await context.newCDPSession(page);
+       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+       for(let i=1;i<=6;i++){
+         await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-i*15,y}]});
+         await page.waitForTimeout(50);
+       }
+       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+       await cdp.detach();
+     }else{
+       await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-90,y,{steps:8});await page.mouse.up();
+     }
+     await page.waitForTimeout(300);
+     const moved=distance(beforeDrag,await offset());
+     assert.ok(Math.min(moved,cycle-moved)>20,'manual drag/swipe moves the carousel');
+     assert.equal(await page.getByRole('dialog').count(),0,'drag must not open a password prompt');
+     await page.screenshot({path:'tests/browser/screenshots/login-carousel-'+width+'.png'});
+   });
    const stage=page.locator('[data-login-selection-stage]');
    const dialog=page.getByRole('dialog',{name:'Aster',exact:true});
    const success=page.getByTestId('login-success');
@@ -376,7 +435,10 @@ async function loginMotion(browser){
      await page.reload();await openPrompt();await submitPassword('fixture-aster-only');
      await stage.waitFor();await page.keyboard.press('Escape');
      await success.waitFor({timeout:1500});assert.equal(await stage.count(),0);
-     await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await openPrompt();
+     await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await viewport.waitFor();
+     const reducedOffset=await viewport.evaluate(el=>el.scrollLeft);await page.waitForTimeout(3200);
+     assert.equal(await viewport.evaluate(el=>el.scrollLeft),reducedOffset,'reduced motion disables automatic scrolling');
+     await openPrompt();
      if(width===390){
        await page.waitForFunction(()=>window.__qaHalo);
        const before=await page.evaluate(()=>window.__qaHalo.x);

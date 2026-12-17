@@ -994,3 +994,15 @@ test('device parallax calibrates, clamps, filters noise and rotates with the scr
  assert.deepEqual(projectDeviceTilt({beta:-179,gamma:7},{beta:179,gamma:7},0),{x:0,y:0.5/30.5});
  assert.ok(Math.abs(parallaxBlend(parallaxBlend(0,1,.5),1,.5)-parallaxBlend(0,1,1))<1e-12);
 });
+
+
+import { wrapCarouselOffset, LOGIN_CAROUSEL_IDLE_MS, LOGIN_CAROUSEL_SPEED } from '../src/hooks/useLoginCarousel';
+test('login carousel wraps a full cycle without changing the visible sequence', () => {
+  assert.equal(LOGIN_CAROUSEL_IDLE_MS, 3000);
+  assert.equal(LOGIN_CAROUSEL_SPEED, 22);
+  assert.equal(wrapCarouselOffset(299, 200), 299);
+  assert.equal(wrapCarouselOffset(300, 200), 100);
+  assert.equal(wrapCarouselOffset(99, 200), 299);
+  assert.equal(wrapCarouselOffset(-501, 200), 299);
+  assert.equal(wrapCarouselOffset(100, 0), 0);
+});
