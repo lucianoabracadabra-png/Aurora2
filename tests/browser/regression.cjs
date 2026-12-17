@@ -289,11 +289,22 @@ async function loginMotion(browser){
    await page.goto(fixturePath);
    const card=page.locator('[data-login-character="char-aster"]'),other=page.locator('[data-login-character="char-lumen"]');
    await card.waitFor();await page.waitForFunction(()=>window.__qaHalo);
+   const viewport=page.locator('[data-login-carousel]');
+   await check('carousel starts moving immediately, without a user interaction at '+width+'px',async()=>{
+     const initial=await viewport.evaluate(el=>el.scrollLeft);
+     await page.waitForTimeout(440);
+     const next=await viewport.evaluate(el=>el.scrollLeft);
+     assert.ok(next-initial>3,'initial movement must not wait for the idle timer');
+     assert.equal(await page.getByRole('button',{name:'Ativar movimento do fundo'}).count(),0);
+     assert.equal(await page.getByRole('button',{name:'Personagem anterior'}).count(),0);
+     assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
+   });
    if(width===390){
     await check('mobile parallax: permission, real canvas movement and neutral recalibration',async()=>{
-     const permission=page.getByRole('button',{name:'Ativar movimento do fundo'});
-     await permission.waitFor();assert.equal(await page.evaluate(()=>window.__permissionCalls),0);
-     await permission.tap();await permission.waitFor({state:'detached'});
+     assert.equal(await page.evaluate(()=>window.__permissionCalls),0);
+     await page.touchscreen.tap(6,6);
+     await page.waitForFunction(()=>window.__permissionCalls===1);
+     await page.touchscreen.tap(6,6);
      assert.equal(await page.evaluate(()=>window.__permissionCalls),1);
      assert.equal(await page.evaluate(()=>window.__permissionGesture),true);
      await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:30,gamma:5})));
@@ -313,29 +324,37 @@ async function loginMotion(browser){
       await page.waitForFunction(x=>window.__qaHalo&&window.__qaHalo.x<x-16,initial,{timeout:3000});
     });
    }
-   const viewport=page.locator('[data-login-carousel]');
-   await check('circular campaign carousel: delay, wrap, repeated portrait selection and controls at '+width+'px',async()=>{
+   await check('circular carousel: first creation card, one-second pause, wrap and manual interaction at '+width+'px',async()=>{
      await page.getByRole('button',{name:/Campanha alternativa/}).click({force:true});
-     assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),1);
-     assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),1);
+     assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),3);
+     assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),3);
      assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
      await page.getByRole('button',{name:/Sem campanha/}).click({force:true});
-     assert.equal(await viewport.count(),0);
-     await page.getByText('Nenhum personagem nesta campanha.').waitFor();
+     assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),1);
+     assert.equal(await viewport.locator('[data-carousel-character]').count(),0);
+     assert.equal(await viewport.locator('[data-carousel-new-character]').count(),1);
+     await viewport.locator('[data-carousel-new-character]').click({force:true});
+     const createDialog=page.getByRole('dialog',{name:'Criar Nova Ficha'});
+     await createDialog.waitFor();
+     await createDialog.getByRole('button',{name:'Cancelar',exact:true}).first().click();
+     await createDialog.waitFor({state:'detached'});
      await page.getByRole('button',{name:/Campanha sintética/}).click({force:true});
      await viewport.waitFor();
      const cycle=await viewport.locator('[data-carousel-loop-copy="1"]').evaluate(el=>el.getBoundingClientRect().width);
      assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),3);
      assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),0);
-     assert.equal(await page.getByRole('button',{name:'Novo personagem'}).count(),1);
+     assert.equal(await page.getByRole('button',{name:/Novo personagem/}).count(),1);
+     assert.equal(await viewport.locator('[data-carousel-new-character]').count(),3);
+     const firstCards=await viewport.locator('[data-carousel-loop-copy]').evaluateAll(groups=>groups.every(group=>group.firstElementChild.hasAttribute('data-carousel-new-character')));
+     assert.equal(firstCards,true,'creation is the first card of each repeating cycle');
      const offset=()=>viewport.evaluate(el=>el.scrollLeft);
      const distance=(a,b)=>((b-a)%cycle+cycle)%cycle;
      await viewport.evaluate((el,c)=>{el.scrollLeft=c*1.5-8;el.dispatchEvent(new WheelEvent('wheel'));},cycle);
      await page.waitForTimeout(100);
      const start=await offset();
-     await page.waitForTimeout(2200);
-     assert.ok(Math.abs(await offset()-start)<2,'carousel must remain still before three seconds');
-     await page.waitForFunction(c=>document.querySelector('[data-login-carousel]').scrollLeft<c*.75,cycle,{timeout:3500});
+     await page.waitForTimeout(500);
+     assert.ok(Math.abs(await offset()-start)<2,'carousel must remain still for one second after interaction');
+     await page.waitForFunction(c=>document.querySelector('[data-login-carousel]').scrollLeft<c*.75,cycle,{timeout:2000});
      const after=await offset();
      assert.ok(distance(start,after)<50,'wrap preserves the visible sequence');
      const clone=viewport.locator('[data-carousel-loop-copy="0"] [data-carousel-character="char-lumen"]');
@@ -343,14 +362,13 @@ async function loginMotion(browser){
      const cloneDialog=page.getByRole('dialog',{name:'Lumen',exact:true});
      await cloneDialog.waitFor();
      const paused=await offset();
-     await page.waitForTimeout(3200);
+     await page.waitForTimeout(1400);
      assert.equal(await offset(),paused,'the carousel stays still while the password prompt is open');
      await cloneDialog.getByRole('button',{name:'Cancelar'}).click();
      await cloneDialog.waitFor({state:'detached'});
-     const beforeArrow=await offset();
-     await page.getByRole('button',{name:'Próximo personagem'}).click();
-     await page.waitForTimeout(480);
-     assert.ok(Math.abs(distance(beforeArrow,await offset())-cycle/2)<10,'arrow advances by a single character');
+     const afterClose=await offset();
+     await page.waitForTimeout(350);
+     assert.ok(Math.abs(await offset()-afterClose)<2,'closing password prompt restarts idle period');
      const box=await viewport.boundingBox();
      const beforeDrag=await offset();
      const x=box.x+box.width*.72,y=box.y+box.height*.54;
@@ -436,7 +454,7 @@ async function loginMotion(browser){
      await stage.waitFor();await page.keyboard.press('Escape');
      await success.waitFor({timeout:1500});assert.equal(await stage.count(),0);
      await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await viewport.waitFor();
-     const reducedOffset=await viewport.evaluate(el=>el.scrollLeft);await page.waitForTimeout(3200);
+     const reducedOffset=await viewport.evaluate(el=>el.scrollLeft);await page.waitForTimeout(1300);
      assert.equal(await viewport.evaluate(el=>el.scrollLeft),reducedOffset,'reduced motion disables automatic scrolling');
      await openPrompt();
      if(width===390){

@@ -1,6 +1,6 @@
 import {useCallback,useLayoutEffect,useRef} from 'react';
 
-export const LOGIN_CAROUSEL_IDLE_MS = 3000;
+export const LOGIN_CAROUSEL_IDLE_MS = 1000;
 export const LOGIN_CAROUSEL_SPEED = 22;
 
 /** Keep the viewport inside the middle of three identical, contiguous cycles.
@@ -12,31 +12,31 @@ export function wrapCarouselOffset(offset:number, cycle:number){
   return start+((offset-start)%cycle+cycle)%cycle;
 }
 
-type Runtime={step:(direction:-1|1)=>void;interact:()=>void};
-
 export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolean){
   const viewportRef=useRef<HTMLDivElement>(null);
   const cycleRef=useRef<HTMLDivElement>(null);
-  const runtimeRef=useRef<Runtime|null>(null);
+  const lastActivityRef=useRef(-Infinity);
+  const wasBlockedRef=useRef(blocked);
   const blockedRef=useRef(blocked);
   blockedRef.current=blocked;
 
-  const step=useCallback((direction:-1|1)=>runtimeRef.current?.step(direction),[]);
-  const interact=useCallback(()=>runtimeRef.current?.interact(),[]);
+  const interact=useCallback(()=>{lastActivityRef.current=performance.now()},[]);
 
   // Restart the full idle delay when closing a password/GM/creation prompt.
-  useLayoutEffect(()=>{interact()},[blocked,interact]);
+  useLayoutEffect(()=>{
+    if(blocked||wasBlockedRef.current)interact();
+    wasBlockedRef.current=blocked;
+  },[blocked,interact]);
 
   useLayoutEffect(()=>{
     const viewport=viewportRef.current,group=cycleRef.current;
     if(!enabled||!viewport||!group)return;
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let cycle=0,stride=0,position=0,lastWritten=0;
-    let lastActivity=performance.now(),lastFrame=lastActivity,frame=0;
+    let cycle=0,position=0,lastWritten=0;
+    let lastFrame=performance.now(),frame=0;
     let pointer:number|null=null,lastX=0,startX=0,dragging=false,suppressClick=false;
     let heldPointer:number|null=null;
-    let manual:{from:number;distance:number;start:number}|null=null;
-    const touchActivity=()=>{lastActivity=performance.now();manual=null};
+    const touchActivity=interact;
     const keyboardFocused=()=>{
       const active=document.activeElement;
       return active instanceof HTMLElement&&viewport.contains(active)&&active.matches(':focus-visible');
@@ -57,10 +57,9 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
       if(!cards)return;
       if(Math.abs(next-cycle)<.25&&cycle)return;
       const old=cycle;
-      cycle=next;stride=cycle/cards;
+      cycle=next;
       const gap=parseFloat(getComputedStyle(group).columnGap)||0;
       write(old?position*cycle/old:cycle-gap/2);
-      manual=null;lastActivity=performance.now();
     };
 
     // Native touch/trackpad scroll stays native. Only the repeat seam is
@@ -68,7 +67,7 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
     const onScroll=()=>{
       const current=viewport.scrollLeft;
       if(Math.abs(current-lastWritten)<.5)return;
-      lastActivity=performance.now();manual=null;
+      touchActivity();
       position=current;lastWritten=current;
       if(!blockedRef.current&&!keyboardFocused()&&cycle){
         const wrapped=wrapCarouselOffset(current,cycle);
@@ -114,33 +113,19 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
     const onVisibility=()=>{touchActivity();lastFrame=performance.now()};
     const onBlur=()=>{heldPointer=null;pointer=null;dragging=false;delete viewport.dataset.dragging;touchActivity()};
     const onMotionChange=()=>{touchActivity()};
-    const runtime:Runtime={
-      interact:touchActivity,
-      step(direction){
-        if(blockedRef.current||!cycle)return;
-        touchActivity();
-        if(motion.matches)write(position+direction*stride);
-        else manual={from:position,distance:direction*stride,start:performance.now()};
-      },
-    };
 
     const tick=(now:number)=>{
       const elapsed=Math.min(64,Math.max(0,now-lastFrame));
       lastFrame=now;
       if(blockedRef.current||document.hidden||heldPointer!==null){
-        manual=null;lastActivity=now;
-      }else if(manual){
-        const t=Math.min(1,(now-manual.start)/360);
-        const ease=1-Math.pow(1-t,3);
-        write(manual.from+manual.distance*ease);
-        if(t===1){manual=null;lastActivity=now}
-      }else if(!motion.matches&&now-lastActivity>=LOGIN_CAROUSEL_IDLE_MS&&!keyboardFocused()){
+        lastActivityRef.current=now;
+      }else if(!motion.matches&&now-lastActivityRef.current>=LOGIN_CAROUSEL_IDLE_MS&&!keyboardFocused()){
         write(position+LOGIN_CAROUSEL_SPEED*elapsed/1000);
       }
       frame=requestAnimationFrame(tick);
     };
 
-    runtimeRef.current=runtime;measure();
+    measure();
     const resize=new ResizeObserver(measure);resize.observe(group);resize.observe(viewport);
     viewport.addEventListener('scroll',onScroll,{passive:true});
     viewport.addEventListener('pointerdown',onPointerDown,{passive:true});
@@ -157,7 +142,7 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
     motion.addEventListener('change',onMotionChange);
     frame=requestAnimationFrame(tick);
     return ()=>{
-      cancelAnimationFrame(frame);resize.disconnect();runtimeRef.current=null;
+      cancelAnimationFrame(frame);resize.disconnect();
       viewport.removeEventListener('scroll',onScroll);
       viewport.removeEventListener('pointerdown',onPointerDown);
       viewport.removeEventListener('pointermove',onPointerMove);
@@ -173,7 +158,7 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
       motion.removeEventListener('change',onMotionChange);
       delete viewport.dataset.dragging;
     };
-  },[enabled,rosterKey]);
+  },[enabled,rosterKey,interact]);
 
-  return {viewportRef,cycleRef,step,interact};
+  return {viewportRef,cycleRef,interact};
 }
