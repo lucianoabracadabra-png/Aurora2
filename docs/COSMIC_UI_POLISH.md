@@ -45,3 +45,21 @@ Saída compartilhada Modal/ConfirmModal 160ms com foco e reduced motion; rolador
 
 ## Rodada 02.5
 Painéis de equipamento, bolsa, timeline, fila, GM e dano extraídos. Catálogo com registros expansíveis, paginação e tabela; contexto de navegação, focus trap nos quatro portais de inventário, lazy/fallback compartilhado. Testes Chromium aprovados; não corresponde à revisão visual integral do Atlas ou de todas as ferramentas. Ver relatório ESTABILIZACAO_RODADA_02_5.md.
+
+
+## Modal Polish — 16/12/2026 (base main 91394d92)
+
+Escopo: convergência estética, sem laboratório, redesign, layout novo, mudanças na engine, persistência ou regras. O contrato de superfície, ícone, título, fechamento, controls e transições passa a ser fonte de verdade; os conteúdos e cores semânticas permanecem.
+
+- Background/História, detalhes/criação de traços e modais de modificadores usam o Modal compartilhado. O fluxo de formulário, edição em tempo real e confirmação de exclusão permanecem.
+- Identidade: accentColor explicitamente levado às raízes dos portais de história, retrato, seleção de origem e recorte; somente a estrutura visual recebe o destaque, os controles especializados mantêm seus códigos de cor.
+- Notas: lista e editor preservam portais, navegação, metadata, cores de nota e ações; notificações usam a mesma moldura e acento pessoal.
+- Campanhas/companheiros: classes compartilhadas de seleção, campos e superfícies internas; tabs responsivas; os cartões e conteúdo da ficha reduzida não foram redesenhados.
+- Descanso, dado, recorte, moedas, armazém, configuração de imagem, PA, inspeção/equipar e formulários de item: opt-in de classes, preservando pilha existente, formulários, controles especializados e efeitos semânticos, incluindo raridade.
+- ConfirmModal permanece compacto, com tom perigo/aviso e foco de cancelamento. Redução de movimento preservada.
+- QA: fixture sintética em 360/390/768/1440 para história, traços, modificadores, lista/editor de notas, campanhas e companheiros; valida geometria, superfície, raio e fechamento, além de capturas e navegação. Não usar fichas reais em testes. A execução depende do CI de PR; não assumir aprovação antes dos resultados.
+
+
+## Login — 17/12/2026
+- Seleção de personagem: desaparecimento da constelação (0–0,5s), deslocamento do card real capturado por posição/tamanho (0,5–1,3s), giro 3D no eixo vertical (1,3–4,3s) e brilho/saída (4,3–5s), **depois** da validação da senha e da saída do modal. Cinco voltas em 3s com entrada/saída gradual da velocidade e aura; só entrega o resultado autenticado à ficha ao terminar. Senha incorreta e cancelamento não disparam a animação; Escape após autenticação pula o efeito e abre a ficha; reduced motion abre a ficha sem atraso. Mestre e criação de ficha preservados.
+- Parallax: calibração pelo primeiro sensor válido, rotação de eixos por orientação da tela, zona morta, suavização independente da taxa de quadros, limites de intensidade por camada e reset ao trocar orientação/visibilidade. Mouse desktop preservado; navegador com permissão explícita oferece ação discreta no login; se negada, ausente ou reduced motion, o login continua funcional. Testes sintéticos do canvas e do fluxo em Chromium; validação em dispositivo físico continua necessária.

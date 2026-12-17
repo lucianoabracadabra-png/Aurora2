@@ -1,5 +1,6 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
+import { Modal } from './ui/Modal';
+import { Button } from './ui/Button';
 import { X, ArrowUpRight, ArrowDownRight, Wand2, ShieldAlert, Sparkles, CheckCircle2 } from 'lucide-react';
 import { GmModifier } from '../types';
 
@@ -29,57 +30,44 @@ export const ModifierDetailsModal: React.FC<Props> = ({
   const conditionReason = modifier?.conditionReason || modifier?.reason || '';
   const reasons = modifier?.reasons || [];
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-150 cosmic-overlay cosmic-legacy-dialog"
-      onClick={onClose}
-    >
-      <div
-        className="bg-[#0b0816] border border-white/15 rounded-3xl max-w-md w-full shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-white/[0.02]">
-          <div className="flex items-center gap-2.5">
-            <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-              condition === 'vantagem'
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                : condition === 'desvantagem'
-                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                  : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-            }`}>
-              {condition === 'vantagem' ? (
-                <ArrowUpRight size={16} className="stroke-[3]" />
-              ) : condition === 'desvantagem' ? (
-                <ArrowDownRight size={16} className="stroke-[3]" />
-              ) : (
-                <Sparkles size={15} />
-              )}
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold text-slate-100 uppercase tracking-wider">{targetName}</span>
-                {targetType && (
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/60 font-mono">
-                    {targetType}
-                  </span>
-                )}
-              </div>
-              <p className="text-[10px] text-white/50">Efeitos e Modificadores do Mestre</p>
-            </div>
-          </div>
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      theme={condition === 'vantagem' ? 'emerald' : condition === 'desvantagem' ? 'rose' : 'amber'}
+      maxWidth="md"
+      title={<>{targetName}{targetType && <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/60 font-mono">{targetType}</span>}</>}
+      subtitle="Efeitos e Modificadores do Mestre"
+      icon={condition === 'vantagem' ? <ArrowUpRight size={18} /> : condition === 'desvantagem' ? <ArrowDownRight size={18} /> : <Sparkles size={18} />}
+      footer={
+        <>
+          {isGmView && onOpenGmEditor ? (
+            <Button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenGmEditor();
+              }}
+              theme="amber" variant="secondary" size="sm" icon={<Wand2 size={13} />}
+            >
+              Editar como Mestre
+            </Button>
+          ) : (
+            <div />
+          )}
 
-          <button
+          <Button
             type="button"
             onClick={onClose}
-            className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors" aria-label="Fechar"
+            variant="secondary" size="sm"
           >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="p-5 flex flex-col gap-4 overflow-y-auto max-h-[70vh] custom-scrollbar">
+            Fechar
+          </Button>
+        </>
+      }
+    >
+                {/* Body */}
+        <div className="flex flex-col gap-4">
           {/* Condição de Teste (Vantagem ou Desvantagem) */}
           {condition !== 'normal' ? (
             <div className={`p-3.5 rounded-2xl border flex flex-col gap-2 ${
@@ -176,35 +164,6 @@ export const ModifierDetailsModal: React.FC<Props> = ({
             )}
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between p-4 border-t border-white/10 bg-black/40">
-          {isGmView && onOpenGmEditor ? (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenGmEditor();
-              }}
-              className="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold transition-all cursor-pointer flex items-center gap-1.5 text-xs"
-            >
-              <Wand2 size={13} />
-              <span>Editar como Mestre</span>
-            </button>
-          ) : (
-            <div />
-          )}
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer transition-all text-xs"
-          >
-            Fechar
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body
+    </Modal>
   );
 };

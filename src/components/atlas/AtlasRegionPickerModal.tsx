@@ -16,6 +16,7 @@ interface AtlasRegionPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
   selectedZoneId?: string;
+  accentColor?: string;
   currentOriginText?: string;
   onSelectRegion: (payload: {
     originText: string;
@@ -45,6 +46,7 @@ export const AtlasRegionPickerModal: React.FC<AtlasRegionPickerModalProps> = ({
   isOpen,
   onClose,
   selectedZoneId,
+  accentColor,
   currentOriginText,
   onSelectRegion,
   onOpenAtlasAt,
@@ -109,10 +111,11 @@ export const AtlasRegionPickerModal: React.FC<AtlasRegionPickerModalProps> = ({
       subtitle="Selecione um território oficial do Atlas de Mereen & Conjuntos"
       icon={<Compass size={20} />}
       theme="amber"
+      accentColor={accentColor}
       maxWidth="3xl"
       className="max-h-[90vh]"
       footer={
-        <div className="flex items-center justify-between gap-2 w-full">
+        <div className="cosmic-dialog-actions justify-between w-full">
           <div className="text-xs text-white/55 truncate">
             {activeTerritory ? (
               <span className="flex items-center gap-1.5">

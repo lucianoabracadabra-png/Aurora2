@@ -259,7 +259,8 @@ export const CampaignPeerModal: React.FC<CampaignPeerModalProps> = ({
                   key={peer.id}
                   type="button"
                   onClick={() => setSelectedPeerId(peer.id)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-2xl border transition-all cursor-pointer shrink-0 text-left ${
+                  aria-pressed={isSelected}
+                  className={`cosmic-dialog-choice flex items-center gap-2.5 px-3 py-2 border cursor-pointer shrink-0 text-left ${
                     isSelected
                       ? 'bg-violet-500/18 border-violet-400/55 shadow-[0_0_16px_rgba(139,92,246,0.28)]'
                       : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.07] hover:border-white/20'
@@ -290,7 +291,7 @@ export const CampaignPeerModal: React.FC<CampaignPeerModalProps> = ({
           {selectedPeer && peerExpStatus && (
             <div className="flex flex-col gap-5">
               {/* Peer Campaigns & EXP Ribbon */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-black/35 border border-white/10">
+              <div className="cosmic-section-c flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[10px] uppercase tracking-wider font-bold text-white/45 mr-1">
                     Campanhas:
@@ -557,7 +558,7 @@ export const CampaignPeerModal: React.FC<CampaignPeerModalProps> = ({
                       return (
                         <div
                           key={key}
-                          className="rounded-2xl bg-black/40 border border-white/10 p-3 flex flex-col gap-2"
+                          className="cosmic-section-c border p-3 flex flex-col gap-2"
                         >
                           <div className="flex items-center justify-between text-[11px]">
                             <span className="font-bold text-white/80">{label}</span>

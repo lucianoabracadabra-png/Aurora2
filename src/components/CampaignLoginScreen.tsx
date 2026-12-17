@@ -1,4 +1,6 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import '../styles/login-motion.css';
 import {
   Sparkles,
   Crown,
@@ -111,6 +113,94 @@ const safeGetTotalExp = (charData: any): number => {
   return (Number.isFinite(initial) ? initial : 1100) + (Number.isFinite(campaign) ? campaign : 0);
 };
 
+const LOGIN_REVEAL_MS = 5000;
+
+interface CharacterSelection {
+  char: CampaignCharacter;
+  origin: { x: number; y: number; width: number; height: number };
+}
+
+const CharacterCardContents: React.FC<{
+  char: CampaignCharacter;
+  displayName: string;
+  accent: string;
+  totalExp: number;
+}> = ({char, displayName, accent, totalExp}) => (
+  <>
+    {/* Full-Bleed Embedded Portrait */}
+    <CharacterPortraitThumb
+      avatarUrl={char.avatarUrl || char.data?.identity?.avatarUrl}
+      name={displayName}
+      color={accent}
+    />
+
+    {/* Specular top highlight & character-colored glow aura */}
+    <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none z-10" />
+    <div
+      className="absolute inset-0 rounded-[1.75rem] opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none z-10"
+      style={{
+        boxShadow: `inset 0 0 0 1.5px ${accent}d9, inset 0 0 28px ${accent}38`,
+      }}
+    />
+
+    {/* Text Overlaid on Image Bottom: Name & Plain EXP */}
+    <div className="relative z-10 w-full px-3.5 pb-4 pt-8 flex flex-col items-center gap-0.5">
+      <span className="w-full text-sm sm:text-[15px] font-bold text-white truncate tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+        {displayName}
+      </span>
+      <span className="text-[11px] font-mono tabular-nums text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+        {totalExp.toLocaleString('pt-BR')} EXP
+      </span>
+    </div>
+  </>
+);
+
+// A visual twin of the original card; all login and data handling stays in the screen.
+const CharacterSelectionAnimation: React.FC<{
+  selection: CharacterSelection;
+  onComplete: () => void;
+}> = ({selection, onComplete}) => {
+  const {char, origin} = selection;
+  const displayName = char.data?.identity?.name || char.name || 'Personagem';
+  const accent = /^#[0-9a-f]{6}$/i.test(char.color || '') ? char.color! : '#a855f7';
+  const style = {
+    '--login-card-width': `${origin.width}px`,
+    '--login-card-height': `${origin.height}px`,
+    '--login-origin-x': `${origin.x}px`,
+    '--login-origin-y': `${origin.y}px`,
+    '--login-card-accent': accent,
+    '--login-reveal-duration': `${LOGIN_REVEAL_MS}ms`,
+  } as React.CSSProperties;
+
+  return createPortal(
+    <>
+      <div className="aurora-login-selection-stage" style={style} aria-hidden="true" data-login-selection-stage>
+        <div
+          className="aurora-login-selection-travel"
+          onAnimationEnd={event => {
+            if (event.target === event.currentTarget && event.animationName === 'aurora-login-travel') onComplete();
+          }}
+        >
+          <div className="aurora-login-selection-spin-aura" />
+          <div className="aurora-login-selection-halo" />
+          <div className="aurora-login-selection-spin">
+            <div className="aurora-login-selection-face aurora-login-selection-front group/card rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center"
+              style={{borderColor: `${accent}70`, boxShadow: `0 18px 46px rgba(0,0,0,0.78), 0 0 24px ${accent}2e`}}>
+              <CharacterCardContents char={char} displayName={displayName} accent={accent} totalExp={safeGetTotalExp(char.data)} />
+            </div>
+            <div className="aurora-login-selection-face aurora-login-selection-back">
+              <div className="aurora-login-selection-sigil"><Orbit size={52} strokeWidth={1.15} /><Sparkles size={19} strokeWidth={1.5} /></div>
+            </div>
+          </div>
+          <div className="aurora-login-selection-shine" />
+        </div>
+      </div>
+      <span className="sr-only" role="status">Preparando acesso à ficha de {displayName}</span>
+    </>,
+    document.body
+  );
+};
+
 export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
   characters,
   campaigns,
@@ -151,6 +241,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
 
   // Modals state
   const [selectedChar, setSelectedChar] = useState<CampaignCharacter | null>(null);
+  const [isCharacterPromptOpen, setIsCharacterPromptOpen] = useState(false);
   const [charPassword, setCharPassword] = useState('');
   const [charError, setCharError] = useState<string | null>(null);
   const [charSubmitting, setCharSubmitting] = useState(false);
@@ -161,38 +252,133 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
   const [gmSubmitting, setGmSubmitting] = useState(false);
 
   const [isNewSheetModalOpen, setIsNewSheetModalOpen] = useState(false);
+  const [selection, setSelection] = useState<CharacterSelection | null>(null);
+  const selectionRef = useRef<CharacterSelection | null>(null);
+  const sourceCardRef = useRef<HTMLButtonElement | null>(null);
+  const pendingLoginRef = useRef<{ session: Parameters<CampaignLoginScreenProps['onLoginSuccess']>[0]; characterData: any } | null>(null);
+  const submittingRef = useRef(false);
 
-  const openCharacterPrompt = (char: CampaignCharacter) => {
+  const openCharacterPrompt = useCallback((char: CampaignCharacter) => {
     setSelectedChar(char);
+    setIsCharacterPromptOpen(true);
     setCharPassword('');
     setCharError(null);
+  }, []);
+
+  const restoreCardFocus = useCallback(() => {
+    const button = sourceCardRef.current;
+    requestAnimationFrame(() => {
+      if (button?.isConnected) button.focus({preventScroll: true});
+    });
+  }, []);
+
+  const finishSelection = useCallback(() => {
+    const login = pendingLoginRef.current;
+    if (!login) return;
+    // Consume the validated result once, even if the timer and animation end race.
+    pendingLoginRef.current = null;
+    selectionRef.current = null;
+    setSelection(null);
+    onLoginSuccess(login.session, login.characterData);
+  }, [onLoginSuccess]);
+
+  const beginCharacterSelection = (char: CampaignCharacter, button: HTMLButtonElement) => {
+    if (pendingLoginRef.current || selectionRef.current || selectedChar || isGmModalOpen || isNewSheetModalOpen) return;
+    sourceCardRef.current = button;
+    openCharacterPrompt(char);
+  };
+
+  const handleCharacterPromptExited = () => {
+    const char = selectedChar;
+    if (!char) return;
+    const button = sourceCardRef.current;
+    setSelectedChar(null);
+    if (!pendingLoginRef.current) {
+      restoreCardFocus();
+      return;
+    }
+    // The sheet is already authenticated; nothing must prevent access if the
+    // motion preference changes or the original card no longer exists.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !button?.isConnected) {
+      finishSelection();
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      finishSelection();
+      return;
+    }
+    const next = {char, origin: {
+      x: rect.left + rect.width / 2 - window.innerWidth / 2,
+      y: rect.top + rect.height / 2 - window.innerHeight / 2,
+      width: rect.width,
+      height: rect.height,
+    }};
+    selectionRef.current = next;
+    setSelection(next);
+  };
+
+  useEffect(() => {
+    if (!selection) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) finishSelection();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        // Escape skips the visual transition after a successful sign-in.
+        finishSelection();
+      }
+    };
+    // animationend owns the exact five-second timeline; this is only a safety net
+    // for a suspended tab or an interrupted CSS animation.
+    const fallback = window.setTimeout(() => finishSelection(), LOGIN_REVEAL_MS + 100);
+    motion.addEventListener('change', onMotionChange);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(fallback);
+      motion.removeEventListener('change', onMotionChange);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [selection, finishSelection]);
+
+  const closeCharacterPrompt = () => {
+    if (charSubmitting || submittingRef.current || pendingLoginRef.current) return;
+    setCharPassword('');
+    setIsCharacterPromptOpen(false);
   };
 
   const handleCharacterLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedChar || charSubmitting) return;
+    if (!selectedChar || !isCharacterPromptOpen || charSubmitting || submittingRef.current || pendingLoginRef.current) return;
     if (!charPassword) {
       setCharError('Informe a senha desta ficha.');
       return;
     }
     const handle = selectedChar.username || selectedChar.id.replace(/^char-/, '');
     try {
+      submittingRef.current = true;
       setCharSubmitting(true);
       setCharError(null);
       const res = await StorageApi.login(handle, charPassword, false);
-      setSelectedChar(null);
-      onLoginSuccess(
-        {
+      pendingLoginRef.current = {
+        session: {
           role: 'player',
           username: res.user.username,
           name: res.user.name,
           color: res.color,
         },
-        res.character
-      );
+        characterData: res.character,
+      };
+      setCharPassword('');
+      // Preserve the prompt contents during its normal exit; the reveal starts
+      // only after the shared Modal reports that its layer is gone.
+      setIsCharacterPromptOpen(false);
     } catch (err: any) {
       setCharError(err?.message || 'Senha incorreta para esta ficha.');
     } finally {
+      submittingRef.current = false;
       setCharSubmitting(false);
     }
   };
@@ -232,7 +418,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[#02000c] text-slate-100 flex flex-col relative overflow-x-clip font-sans select-none">
-      <GalaxyAuroraBackground />
+      <GalaxyAuroraBackground showMotionControl={!selection && !selectedChar && !isGmModalOpen && !isNewSheetModalOpen} />
 
       {/* Ambient Space Nebulae */}
       <div className="fixed top-[-10%] left-1/2 -translate-x-1/2 w-[520px] h-[520px] bg-violet-600/12 rounded-full blur-[110px] pointer-events-none" />
@@ -240,7 +426,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
       <div className="fixed top-[42%] left-[6%] w-[320px] h-[320px] bg-fuchsia-600/8 rounded-full blur-[100px] pointer-events-none" />
 
       {/* Main Constellation Workspace */}
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-14 flex flex-col items-center">
+      <main inert={Boolean(selection || selectedChar)} data-login-phase={selection ? "animating" : selectedChar ? "prompt" : "idle"} className="aurora-login-main relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-14 flex flex-col items-center">
         {/* Title & Subtitle — Logo icon opens GM login */}
         <div className="flex flex-col items-center text-center mb-8 sm:mb-10 animate-in fade-in duration-300">
           <button
@@ -365,7 +551,8 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
             ))}
           </div>
         ) : (
-          <div className="flex flex-wrap justify-center gap-5 sm:gap-6 w-full max-w-5xl">
+          <div className="aurora-login-cards flex flex-wrap justify-center gap-5 sm:gap-6 w-full max-w-5xl"
+            data-login-cards data-selection={selection ? 'animating' : selectedChar ? 'prompt' : 'idle'}>
             {visibleCharacters.map((char, idx) => {
               const displayName = char.data?.identity?.name || char.name || 'Personagem';
               const accent = char.color || '#a855f7';
@@ -377,7 +564,9 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                 <button
                   key={char.id}
                   type="button"
-                  onClick={() => openCharacterPrompt(char)}
+                  onClick={(event) => beginCharacterSelection(char, event.currentTarget)}
+                  data-login-character={char.id}
+                  data-login-selected={selection?.char.id === char.id ? 'true' : undefined}
                   style={{
                     animationDelay: `-${delaySeconds}s`,
                     borderColor: `${accent}70`,
@@ -385,31 +574,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                   }}
                   className={`${floatClass} group/card relative w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-white`}
                 >
-                  {/* Full-Bleed Embedded Portrait */}
-                  <CharacterPortraitThumb
-                    avatarUrl={char.avatarUrl || char.data?.identity?.avatarUrl}
-                    name={displayName}
-                    color={accent}
-                  />
-
-                  {/* Specular top highlight & character-colored glow aura */}
-                  <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none z-10" />
-                  <div
-                    className="absolute inset-0 rounded-[1.75rem] opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none z-10"
-                    style={{
-                      boxShadow: `inset 0 0 0 1.5px ${accent}d9, inset 0 0 28px ${accent}38`,
-                    }}
-                  />
-
-                  {/* Text Overlaid on Image Bottom: Name & Plain EXP */}
-                  <div className="relative z-10 w-full px-3.5 pb-4 pt-8 flex flex-col items-center gap-0.5">
-                    <span className="w-full text-sm sm:text-[15px] font-bold text-white truncate tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                      {displayName}
-                    </span>
-                    <span className="text-[11px] font-mono tabular-nums text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
-                      {totalExp.toLocaleString('pt-BR')} EXP
-                    </span>
-                  </div>
+                  <CharacterCardContents char={char} displayName={displayName} accent={accent} totalExp={totalExp} />
                 </button>
               );
             })}
@@ -437,13 +602,15 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
         )}
       </main>
 
+      {selection && <CharacterSelectionAnimation selection={selection} onComplete={() => finishSelection()} />}
+
       {/* Character Card Password Modal (No username shown on landing) */}
       <Modal
-        isOpen={Boolean(selectedChar)}
-        onClose={() => {
-          if (!charSubmitting) setSelectedChar(null);
-        }}
+        isOpen={isCharacterPromptOpen}
+        onClose={closeCharacterPrompt}
+        onExited={handleCharacterPromptExited}
         theme="violet"
+        accentColor={selectedChar?.color}
         maxWidth="sm"
         icon={<Lock size={18} />}
         title={selectedChar ? selectedChar.data?.identity?.name || selectedChar.name : 'Entrar'}
@@ -501,6 +668,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                 type="password"
                 required
                 autoFocus
+                data-dialog-initial-focus
                 placeholder="Digite sua senha..."
                 value={charPassword}
                 onChange={(e) => setCharPassword(e.target.value)}
@@ -514,7 +682,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                 variant="ghost"
                 size="sm"
                 disabled={charSubmitting}
-                onClick={() => setSelectedChar(null)}
+                onClick={closeCharacterPrompt}
               >
                 Cancelar
               </Button>

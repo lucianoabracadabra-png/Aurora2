@@ -7,6 +7,8 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
+  fs.mkdirSync('tests/browser/screenshots',{recursive:true});
+  await loginMotion(browser);
   const context=await browser.newContext({acceptDownloads:true,reducedMotion:'reduce'});
   let revision='v1',remoteHp=0,fail=false,calls=0;
   await context.route('**/*',async route=>{
@@ -70,6 +72,65 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    assert.notEqual(await a.evaluate(()=>document.body.style.overflow),'hidden');
    assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   });
+  await a.getByRole('button',{name:'Polimento de modais sintéticos'}).click();
+  for(const width of [360,390,768,1440])await check('modal polish visual contracts at '+width+'px',async()=>{
+   await a.setViewportSize({width,height:width<768?800:900});
+   const fixture=a.getByTestId('modal-polish-fixture');
+   const checkShell=async(dialog,name,accent)=>{
+    await dialog.waitFor();
+    const shell=dialog.locator('.cosmic-dialog-panel').first();
+    await shell.waitFor();
+    const metrics=await shell.evaluate(el=>({radius:getComputedStyle(el).borderRadius,background:getComputedStyle(el).backgroundColor,width:el.clientWidth,scroll:el.scrollWidth,rect:el.getBoundingClientRect().toJSON()}));
+    assert.equal(metrics.radius,'24px',name);
+    assert.equal(metrics.background,'rgb(11, 8, 22)',name);
+    assert.ok(metrics.scroll<=metrics.width+1,name+' horizontal overflow');
+    assert.ok(metrics.rect.left>=0&&metrics.rect.right<=width+1,name+' viewport');
+    const close=dialog.locator('.cosmic-close').first();
+    assert.ok(await close.evaluate(el=>el.getBoundingClientRect().width>=40),name+' close target');
+    if(accent)assert.equal(await dialog.evaluate(el=>getComputedStyle(el).getPropertyValue('--cosmic-accent').trim()),accent);
+    await a.screenshot({path:'tests/browser/screenshots/polish-'+name+'-'+width+'.png'});
+   };
+   await fixture.getByTitle('Clique para abrir a história em detalhes').click();
+   let dialog=a.getByRole('dialog',{name:'Background & História'});
+   await checkShell(dialog,'background','#06b6d4');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await fixture.getByText('Novo Traço (Vantagem ou Desvantagem)',{exact:true}).click();
+   dialog=a.getByRole('dialog',{name:'Adicionar Vantagem ou Desvantagem'});
+   await checkShell(dialog,'trait');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await fixture.getByRole('button',{name:'Abrir modificador sintético'}).click();
+   dialog=a.getByRole('dialog',{name:/Modificador do GM/});
+   await checkShell(dialog,'gm');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await fixture.getByRole('button',{name:'Abrir detalhes sintéticos'}).click();
+   dialog=a.getByRole('dialog',{name:/Força/});
+   await checkShell(dialog,'modifier');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await fixture.getByRole('button',{name:'Abrir anotações sintéticas'}).click();
+   dialog=a.getByRole('dialog',{name:'Anotações',exact:true});
+   await checkShell(dialog,'notes','#06b6d4');
+   assert.equal(await dialog.locator('.cosmic-dialog-title').first().evaluate(el=>getComputedStyle(el).whiteSpace),'nowrap');
+   await dialog.getByRole('button',{name:'Nova Nota',exact:true}).waitFor();
+   await dialog.getByText('Notificações da Ficha',{exact:true}).click();
+   const history=a.getByRole('dialog',{name:'Notificações da Ficha',exact:true});
+   await history.waitFor();
+   await a.keyboard.press('Escape');await history.waitFor({state:'detached'});
+   await dialog.getByText('Nota sintética',{exact:true}).click();
+   dialog=a.getByRole('dialog',{name:'Editar anotação'});
+   await checkShell(dialog,'note-editor');
+   await dialog.getByRole('button',{name:'Anotações',exact:true}).click();
+   await dialog.waitFor({state:'detached'});dialog=a.getByRole('dialog',{name:'Anotações',exact:true});
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await fixture.getByRole('button',{name:'Abrir campanha sintética'}).click();
+   dialog=a.getByRole('dialog',{name:'Campanhas & Distribuição de EXP'});
+   await checkShell(dialog,'campaign');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+   await fixture.getByRole('button',{name:'Abrir companheiro sintético'}).click();
+   dialog=a.getByRole('dialog',{name:'Companheiros de Campanha'});
+   await checkShell(dialog,'peer');
+   await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
+  });
+  await a.getByRole('button',{name:'Polimento de modais sintéticos'}).click();
   await check('export button downloads synthetic draft JSON',async()=>{
    const [download]=await Promise.all([a.waitForEvent('download'),a.getByRole('button',{name:'Exportar rascunho'}).click()]);
    assert.equal(download.suggestedFilename(),'aurora-rascunho.json');
@@ -183,17 +244,153 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    assert.equal(await a.getByTestId('snapshot-name').textContent(),'Manual');
   });
   await check('atlas camera retains zoom across views and reopening',async()=>{
-    const launch=a.getByRole('button',{name:'Abrir Atlas sintético'});await launch.click();const dialog=a.getByRole('dialog',{name:'Atlas do Mundo Conhecido'});await dialog.waitFor();
+    const launch=a.getByRole('button',{name:'Abrir Atlas sintético'});await launch.click();const dialog=a.getByRole('dialog',{name:'Atlas',exact:true});await dialog.waitFor();
     const zoom=dialog.getByRole('slider',{name:'Zoom cartográfico'});await zoom.waitFor();assert.equal(await zoom.inputValue(),'1');
     await dialog.getByRole('button',{name:'Ampliar zoom',exact:true}).click();await dialog.getByRole('button',{name:'Ampliar zoom',exact:true}).click();assert.equal(await zoom.inputValue(),'1.5');
     const nav=dialog.getByRole('navigation',{name:'Perspectivas do Atlas'});await nav.getByRole('button',{name:'Explorar',exact:true}).click();await nav.getByRole('button',{name:'Mapa',exact:true}).click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');
     await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});await launch.click();await zoom.waitFor();assert.equal(await zoom.inputValue(),'1.5');await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
-  assert.deepEqual(errors,[]);console.log('Browser regression: 23 scenarios passed');
+  assert.deepEqual(errors,[]);console.log('Browser regression: synthetic scenarios passed');
   await context.close();
   await actualApp(browser);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+// Exercise the real login component with synthetic characters, no credentials or API.
+async function loginMotion(browser){
+ const fixturePath=path+'?login-motion';
+ for(const width of [390,1440]){
+  const context=await browser.newContext({viewport:{width,height:width===390?844:900},hasTouch:width===390,isMobile:width===390,reducedMotion:'no-preference'});
+  const errors=[];
+  try{
+   let authReads=0;
+   const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+   await context.route('**/*',async route=>{
+     const u=new URL(route.request().url()),method=route.request().method();
+     if(u.origin===base)return route.continue();
+     if(method==='OPTIONS')return route.fulfill({status:204,headers:cors,body:''});
+     if(u.pathname==='/rest/v1/characters'&&method==='GET'&&u.searchParams.get('username')==='eq.aster'){
+       authReads++;
+       return route.fulfill({status:200,headers:cors,json:{username:'aster',name:'Aster',color:'#a78bfa',password:'fixture-aster-only',character:{identity:{name:'Aster'}}}});
+     }
+     return route.abort('blockedbyclient');
+   });
+   await context.routeWebSocket('**/*',ws=>ws.close());
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
+   // Sample the actual foreground-star drawing coordinates (no production debug API).
+   await page.addInitScript(()=>{
+     const clear=CanvasRenderingContext2D.prototype.clearRect,arc=CanvasRenderingContext2D.prototype.arc;
+     CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.hasAttribute('data-aurora-parallax-canvas'))window.__qaHalo=null;return clear.apply(this,args)};
+     CanvasRenderingContext2D.prototype.arc=function(x,y,r,...args){if(this.canvas.hasAttribute('data-aurora-parallax-canvas')&&r>4.5&&!window.__qaHalo)window.__qaHalo={x,y};return arc.call(this,x,y,r,...args)};
+     if('ontouchstart' in window || navigator.maxTouchPoints>0){
+       window.__permissionCalls=0;
+       Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:()=>{window.__permissionCalls++;window.__permissionGesture=navigator.userActivation.isActive;return Promise.resolve('granted')}});
+     }
+   });
+   await page.goto(fixturePath);
+   const card=page.locator('[data-login-character="char-aster"]'),other=page.locator('[data-login-character="char-lumen"]');
+   await card.waitFor();await page.waitForFunction(()=>window.__qaHalo);
+   if(width===390){
+    await check('mobile parallax: permission, real canvas movement and neutral recalibration',async()=>{
+     const permission=page.getByRole('button',{name:'Ativar movimento do fundo'});
+     await permission.waitFor();assert.equal(await page.evaluate(()=>window.__permissionCalls),0);
+     await permission.tap();await permission.waitFor({state:'detached'});
+     assert.equal(await page.evaluate(()=>window.__permissionCalls),1);
+     assert.equal(await page.evaluate(()=>window.__permissionGesture),true);
+     await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:30,gamma:5})));
+     await page.waitForTimeout(220);
+     const initial=await page.evaluate(()=>window.__qaHalo.x);
+     await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:30,gamma:31})));
+     await page.waitForFunction(x=>window.__qaHalo&&window.__qaHalo.x<x-16,initial,{timeout:3000});
+     await page.screenshot({path:'tests/browser/screenshots/login-tilt-390.png'});
+     await page.evaluate(()=>{window.dispatchEvent(new Event('orientationchange'));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:-14}));});
+     await page.waitForFunction(x=>window.__qaHalo&&Math.abs(window.__qaHalo.x-x)<9,initial,{timeout:3000});
+    });
+   }else{
+    await check('desktop parallax still follows the real mouse',async()=>{
+      await page.mouse.move(width/2,450);await page.waitForTimeout(220);
+      const initial=await page.evaluate(()=>window.__qaHalo.x);
+      await page.mouse.move(width*.9,450);
+      await page.waitForFunction(x=>window.__qaHalo&&window.__qaHalo.x<x-16,initial,{timeout:3000});
+    });
+   }
+   const stage=page.locator('[data-login-selection-stage]');
+   const dialog=page.getByRole('dialog',{name:'Aster',exact:true});
+   const success=page.getByTestId('login-success');
+   const submitPassword=async(password)=>{
+     await dialog.getByPlaceholder('Digite sua senha...').fill(password);
+     await dialog.getByRole('button',{name:'Abrir Ficha'}).click();
+   };
+   const openPrompt=async()=>{
+     await card.focus();await card.click();await dialog.waitFor({timeout:1500});
+     assert.equal(await stage.count(),0);
+   };
+   await check('password prompt first; wrong password and cancel do not animate at '+width+'px',async()=>{
+     const before=authReads;await openPrompt();
+     assert.equal(authReads,before);
+     assert.equal(await other.evaluate(el=>getComputedStyle(el).visibility),'visible');
+     await page.waitForFunction(()=>document.activeElement?.getAttribute('type')==='password');
+     await page.screenshot({path:'tests/browser/screenshots/login-password-'+width+'.png'});
+     await submitPassword('fixture-wrong-password');
+     await dialog.getByText('Senha incorreta para esta ficha.',{exact:true}).waitFor();
+     assert.equal(authReads,before+1);assert.equal(await stage.count(),0);assert.equal(await success.count(),0);
+     await dialog.getByRole('button',{name:'Cancelar'}).click();await dialog.waitFor({state:'detached'});
+     await page.waitForFunction(()=>document.activeElement?.getAttribute('data-login-character')==='char-aster');
+     assert.equal(await stage.count(),0);
+   });
+   await check('valid login: 5s timeline, five eased turns and fading aura at '+width+'px',async()=>{
+     await openPrompt();const origin=await card.boundingBox(),before=authReads;
+     await submitPassword('fixture-aster-only');
+     await stage.waitFor({timeout:5000});assert.equal(authReads,before+1);
+     const travel=stage.locator('.aurora-login-selection-travel'),spin=stage.locator('.aurora-login-selection-spin');
+     const started=await travel.evaluate(el=>performance.now()-Number(el.getAnimations()[0].currentTime));
+     assert.equal(await dialog.count(),0);assert.equal(await success.count(),0);
+     assert.equal(await travel.evaluate(el=>getComputedStyle(el).animationDuration),'5s');
+     assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDuration),'3s');
+     assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDelay),'1.3s');
+     const frames=await spin.evaluate(el=>el.getAnimations()[0].effect.getKeyframes());
+     assert.match(frames.at(-1).transform,/1800deg/);
+     assert.match(await spin.evaluate(el=>getComputedStyle(el).animationTimingFunction),/cubic-bezier/);
+     const first=await travel.boundingBox();
+     assert.ok(Math.abs(first.x+first.width/2-origin.x-origin.width/2)<16&&Math.abs(first.y+first.height/2-origin.y-origin.height/2)<16,'visual twin starts at the clicked card');
+     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('[data-login-character="char-lumen"]')).opacity)<.05);
+     await page.waitForFunction(()=>{
+       const el=document.querySelector('.aurora-login-selection-travel');if(!el)return false;
+       const r=el.getBoundingClientRect();return Math.abs(r.x+r.width/2-innerWidth/2)<5&&Math.abs(r.y+r.height/2-innerHeight/2)<5;
+     });
+     assert.equal(await success.count(),0);
+     await page.screenshot({path:'tests/browser/screenshots/login-center-'+width+'.png'});
+     await page.waitForFunction(()=>{const el=document.querySelector('.aurora-login-selection-spin-aura');return el&&Number(getComputedStyle(el).opacity)>.24});
+     const auraFrames=await stage.locator('.aurora-login-selection-spin-aura').evaluate(el=>el.getAnimations()[0].effect.getKeyframes());
+     assert.equal(Number(auraFrames[0].opacity),0);assert.equal(Number(auraFrames.at(-1).opacity),0);
+     await page.screenshot({path:'tests/browser/screenshots/login-spin-'+width+'.png'});
+     await page.waitForFunction(()=>{
+       const el=document.querySelector('.aurora-login-selection-shine');return el&&Number(getComputedStyle(el).opacity)>.24;
+     });
+     await page.screenshot({path:'tests/browser/screenshots/login-glow-'+width+'.png'});
+     await success.waitFor({timeout:7000});
+     const elapsed=await page.evaluate(t=>performance.now()-t,started);
+     assert.ok(elapsed>=4850&&elapsed<6800,'reveal completed in '+elapsed+'ms');
+     await stage.waitFor({state:'detached'});assert.equal(await success.innerText(),'Ficha aberta: aster');
+   });
+   await check('authenticated reveal can be skipped; reduced motion opens the sheet directly at '+width+'px',async()=>{
+     await page.reload();await openPrompt();await submitPassword('fixture-aster-only');
+     await stage.waitFor();await page.keyboard.press('Escape');
+     await success.waitFor({timeout:1500});assert.equal(await stage.count(),0);
+     await page.emulateMedia({reducedMotion:'reduce'});await page.reload();await openPrompt();
+     if(width===390){
+       await page.waitForFunction(()=>window.__qaHalo);
+       const before=await page.evaluate(()=>window.__qaHalo.x);
+       await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:80,gamma:40})));
+       await page.waitForTimeout(200);
+       assert.equal(await page.evaluate(()=>window.__qaHalo.x),before);
+     }
+     await submitPassword('fixture-aster-only');await success.waitFor({timeout:1500});assert.equal(await stage.count(),0);
+   });
+   assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+ }
+}
+
 async function actualApp(browser){
  const appOrigin='http://127.0.0.1:4174';
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});

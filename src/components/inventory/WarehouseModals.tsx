@@ -57,7 +57,8 @@ export const StorageLocationModal: React.FC<StorageLocationModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[85] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
+      className="cosmic-overlay fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5"
+      data-cosmic-theme="amber"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -67,18 +68,18 @@ export const StorageLocationModal: React.FC<StorageLocationModalProps> = ({
       }}
     >
       <div
-        className="bg-[#0b0817] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl max-w-md w-full animate-in zoom-in-95 duration-200 relative text-left"
+        className="cosmic-dialog-panel border p-5 sm:p-6 max-w-md w-full max-h-[90dvh] overflow-y-auto relative text-left"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
           <div className="flex items-center gap-2 text-amber-400 font-bold text-sm uppercase tracking-wider">
-            <Archive size={18} />
-            <span>Armazenar no Depósito</span>
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><Archive size={18} /></div>
+            <span className="cosmic-dialog-title text-slate-100">Armazenar no Depósito</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors"
+            className="cosmic-close cursor-pointer"
             title="Fechar"
           >
             <X size={18} />
@@ -267,7 +268,8 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[80] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
+      className="cosmic-overlay fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5"
+      data-cosmic-theme="amber"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -277,23 +279,23 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
       }}
     >
       <div
-        className="bg-[#0b0818] border border-amber-500/40 rounded-3xl w-full max-w-3xl h-[88vh] max-h-[820px] flex flex-col shadow-[0_20px_70px_rgba(0,0,0,0.95)] overflow-hidden text-left animate-in zoom-in-95 duration-200"
+        className="cosmic-dialog-panel border w-full max-w-3xl h-[88dvh] max-h-[820px] flex flex-col overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 sm:p-6 border-b border-white/10 bg-gradient-to-r from-amber-950/40 via-yellow-950/20 to-transparent flex items-center justify-between shrink-0">
+        <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.3)] shrink-0">
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center">
               <Archive size={22} />
             </div>
             <div>
-              <h3 className="font-extrabold text-base sm:text-lg text-white flex items-center gap-2">
+              <h3 className="cosmic-dialog-title text-slate-100 flex flex-wrap items-center gap-2">
                 <span>Armazém & Depósito</span>
                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-200">
                   {warehouseItems.length} {warehouseItems.length === 1 ? 'item' : 'itens'}
                 </span>
               </h3>
-              <p className="text-xs text-white/50 tracking-wide mt-0.5">
+              <p className="cosmic-dialog-subtitle mt-0.5">
                 Itens guardados em carroças, estalagens ou cofres • Isentos da carga pessoal
               </p>
             </div>
@@ -302,7 +304,7 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
           <button
             type="button"
             onClick={handleClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/40 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="cosmic-close cursor-pointer"
             title="Fechar"
           >
             <X size={18} />

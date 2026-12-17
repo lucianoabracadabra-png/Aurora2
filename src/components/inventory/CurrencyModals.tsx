@@ -58,7 +58,7 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
   return createPortal(
     <div
       ref={dialogRef} role="dialog" aria-modal="true" aria-label="Movimentar Moedas" tabIndex={-1} data-cosmic-theme="amber"
-      className="cosmic-overlay cosmic-legacy-dialog fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      className="cosmic-overlay fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -68,18 +68,18 @@ export const CurrencyMoveModal: React.FC<CurrencyMoveModalProps> = ({
       }}
     >
       <div
-        className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
+        className="cosmic-dialog-panel border max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-            <Coins size={18} />
-            <span className="uppercase tracking-wider">Movimentar Moedas</span>
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><Coins size={18} /></div>
+            <span className="cosmic-dialog-title text-slate-100">Movimentar Moedas</span>
           </div>
           <button
             type="button"
             onClick={onClose} aria-label="Fechar movimentação"
-            className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer"
+            className="cosmic-close cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -239,7 +239,7 @@ export const CurrencyHistoryModal: React.FC<CurrencyHistoryModalProps> = ({
 
   return createPortal(
     <div
-      ref={dialogRef} role="dialog" aria-modal="true" aria-label="Histórico de transações" tabIndex={-1} data-cosmic-theme="amber" className="cosmic-overlay cosmic-legacy-dialog fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      ref={dialogRef} role="dialog" aria-modal="true" aria-label="Histórico de transações" tabIndex={-1} data-cosmic-theme="amber" className="cosmic-overlay fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5"
       style={{ zIndex: modalLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -249,18 +249,18 @@ export const CurrencyHistoryModal: React.FC<CurrencyHistoryModalProps> = ({
       }}
     >
       <div
-        className="bg-[#0b0816] border border-amber-500/35 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
+        className="cosmic-dialog-panel border max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2.5 text-amber-400 font-bold text-sm">
-            <History size={18} />
-            <span className="uppercase tracking-wider">Histórico de Transações</span>
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><History size={18} /></div>
+            <span className="cosmic-dialog-title text-slate-100">Histórico de Transações</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer"
+            className="cosmic-close cursor-pointer"
           >
             <X size={18} />
           </button>

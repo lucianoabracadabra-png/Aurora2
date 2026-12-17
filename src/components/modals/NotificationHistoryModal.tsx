@@ -119,12 +119,12 @@ export const NotificationHistoryModal: React.FC<NotificationHistoryModalProps> =
           {sortedNotifications.length} {sortedNotifications.length === 1 ? 'registro' : 'registros'}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="cosmic-dialog-actions">
           {unreadCount > 0 && onMarkAllAsRead && (
             <button
               type="button"
               onClick={onMarkAllAsRead}
-              className="px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="cosmic-dialog-action cosmic-action-accent px-3 py-1.5 cursor-pointer"
             >
               <CheckCheck size={14} />
               <span>Marcar tudo lido</span>
@@ -133,21 +133,21 @@ export const NotificationHistoryModal: React.FC<NotificationHistoryModalProps> =
 
           {onClearAll &&
             (confirmClear ? (
-              <div className="flex items-center gap-1.5">
+              <div className="cosmic-dialog-actions">
                 <button
                   type="button"
                   onClick={() => {
                     onClearAll();
                     setConfirmClear(false);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/50 text-rose-100 text-xs font-bold cursor-pointer transition-colors"
+                  className="cosmic-dialog-action px-3 py-1.5 bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/50 text-rose-100 text-xs font-bold cursor-pointer transition-colors"
                 >
                   Confirmar limpeza
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/60 hover:text-white text-xs cursor-pointer transition-colors"
+                  className="cosmic-dialog-action cosmic-action-neutral px-2.5 py-1.5 cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -156,7 +156,7 @@ export const NotificationHistoryModal: React.FC<NotificationHistoryModalProps> =
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="cosmic-dialog-action px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Trash2 size={13} />
                 <span>Limpar lista</span>
@@ -173,7 +173,8 @@ export const NotificationHistoryModal: React.FC<NotificationHistoryModalProps> =
       theme="violet"
       maxWidth="xl"
       placement="center"
-      icon={<Bell size={18} style={accentColor ? { color: accentColor } : undefined} />}
+      accentColor={accentColor}
+      icon={<Bell size={18} />}
       title={title}
       subtitle={subtitle}
       footer={footerContent}
@@ -185,7 +186,7 @@ export const NotificationHistoryModal: React.FC<NotificationHistoryModalProps> =
             type="button"
             onClick={() => setSelectedCategory('all')}
             aria-pressed={selectedCategory === 'all'}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
+            className={`cosmic-dialog-choice px-3 py-1.5 border cursor-pointer shrink-0 flex items-center gap-1.5 ${
               selectedCategory === 'all'
                 ? 'bg-violet-500/25 border-violet-400/60 text-violet-100'
                 : 'bg-white/[0.04] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.08]'
@@ -209,7 +210,7 @@ export const NotificationHistoryModal: React.FC<NotificationHistoryModalProps> =
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
                 aria-pressed={isSelected}
-                className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                className={`cosmic-dialog-choice px-2.5 py-1.5 border cursor-pointer shrink-0 flex items-center gap-1.5 ${
                   isSelected
                     ? meta.activeClass
                     : 'bg-white/[0.04] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.08]'

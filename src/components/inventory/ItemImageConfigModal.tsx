@@ -134,7 +134,8 @@ export const ItemImageConfigModal: React.FC<ItemImageConfigModalProps> = ({
     <>
       {createPortal(
         <div
-          className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
+          className="cosmic-overlay fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-5"
+          data-cosmic-theme="amber"
           style={{ zIndex: modalLayer.zIndex }}
           onClick={(e) => {
             e.stopPropagation();
@@ -144,25 +145,25 @@ export const ItemImageConfigModal: React.FC<ItemImageConfigModalProps> = ({
           }}
         >
           <div
-            className="bg-[#0b0817] border border-amber-500/45 rounded-3xl max-w-md w-full shadow-[0_25px_70px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-150"
+            className="cosmic-dialog-panel border max-w-md w-full max-h-[90dvh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 bg-white/[0.02]">
+            <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                <ImageIcon size={16} />
-                <span>Configurar Imagem do Item</span>
+                <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><ImageIcon size={18} /></div>
+                <span className="cosmic-dialog-title text-slate-100">Configurar Imagem do Item</span>
               </div>
               <button
                 type="button"
                 disabled={uploading}
                 onClick={onClose}
-                className="text-white/40 hover:text-white p-1 rounded-lg disabled:opacity-30 cursor-pointer"
+                className="cosmic-close disabled:opacity-30 cursor-pointer" aria-label="Fechar"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="p-5 flex flex-col gap-4">
+            <div className="cosmic-dialog-body cosmic-dialog-body-standard flex-1 min-h-0 overflow-y-auto flex flex-col gap-4">
               {/* Prévia e Área de Upload / Drag-and-Drop */}
               <div
                 onDragOver={(e) => e.preventDefault()}

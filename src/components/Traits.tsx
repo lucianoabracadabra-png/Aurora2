@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Modal } from './ui/Modal';
+import { Button } from './ui/Button';
 import { Trait } from '../types';
 import { Plus, X, Sparkles, AlertTriangle, ShieldCheck, Trash2, Edit3, Check } from 'lucide-react';
 import { ConfirmModal } from './ui/ConfirmModal';
@@ -230,48 +231,15 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
       {/* ========================================================================= */}
       {/* MODAL 1: DETALHES / VISUALIZAÇÃO / EDIÇÃO DO TRAÇO SELECIONADO            */}
       {/* ========================================================================= */}
-      {selectedTrait && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
-          onClick={handleCloseDetailModal}
-        >
-          <div
-            className="bg-[#0b0816]/95 border border-white/15 rounded-[2rem] max-w-lg w-full p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Cabeçalho do Modal */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2.5">
-                {editingType === 'advantage' ? (
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.3)]">
-                    <Sparkles size={16} />
-                  </div>
-                ) : (
-                  <div className="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.3)]">
-                    <AlertTriangle size={16} />
-                  </div>
-                )}
-                <div>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider ${
-                    editingType === 'advantage' ? 'text-emerald-400' : 'text-rose-400'
-                  }`}>
-                    {editingType === 'advantage' ? 'Vantagem' : 'Desvantagem'}
-                  </span>
-                  <h4 className="text-sm font-bold text-white leading-tight">
-                    Detalhes do Traço
-                  </h4>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleCloseDetailModal}
-                className="text-white/40 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
+      <Modal
+        isOpen={Boolean(selectedTrait)}
+        onClose={handleCloseDetailModal}
+        title="Detalhes do Traço"
+        subtitle={editingType === 'advantage' ? 'Vantagem' : 'Desvantagem'}
+        icon={editingType === 'advantage' ? <Sparkles size={18} /> : <AlertTriangle size={18} />}
+        theme={editingType === 'advantage' ? 'emerald' : 'rose'}
+        maxWidth="lg"
+      >
             {/* Corpo do Modal: Título, Valor e Caixa de Detalhes */}
             {!readonly ? (
               /* MODO EDIÇÃO */
@@ -280,7 +248,8 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   <button
                     type="button"
                     onClick={() => setEditingType('advantage')}
-                    className={`flex-1 py-2 text-[10px] rounded-xl border uppercase tracking-widest transition-all font-bold cursor-pointer ${
+                    aria-pressed={editingType === 'advantage'}
+                    className={`cosmic-dialog-choice flex-1 py-2 border cursor-pointer ${
                       editingType === 'advantage'
                         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-[0_0_10px_rgba(52,211,153,0.3)]'
                         : 'bg-white/5 text-white/40 border-white/10'
@@ -291,7 +260,8 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   <button
                     type="button"
                     onClick={() => setEditingType('disadvantage')}
-                    className={`flex-1 py-2 text-[10px] rounded-xl border uppercase tracking-widest transition-all font-bold cursor-pointer ${
+                    aria-pressed={editingType === 'disadvantage'}
+                    className={`cosmic-dialog-choice flex-1 py-2 border cursor-pointer ${
                       editingType === 'disadvantage'
                         ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-[0_0_10px_rgba(244,63,94,0.3)]'
                         : 'bg-white/5 text-white/40 border-white/10'
@@ -303,7 +273,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
 
                 <div className="grid grid-cols-3 gap-3">
                   <div className="col-span-2 flex flex-col gap-1">
-                    <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
+                    <label className="cosmic-dialog-label uppercase tracking-wider">
                       Título do Traço *
                     </label>
                     <input
@@ -312,12 +282,12 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                       value={editingTitle}
                       onChange={(e) => setEditingTitle(e.target.value)}
                       placeholder="Vazio"
-                      className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-100 text-xs focus:outline-none focus:border-violet-500/60"
+                      className="cosmic-dialog-field bg-black/50 border border-white/10 p-2.5 text-slate-100 text-xs focus:outline-none focus:border-violet-500/60"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
+                    <label className="cosmic-dialog-label uppercase tracking-wider">
                       Valor (Pontos)
                     </label>
                     <NumericInput
@@ -325,13 +295,13 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                       fallbackValue={1}
                       value={editingValue}
                       onChange={(val) => setEditingValue(Math.max(1, val))}
-                      className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
+                      className="cosmic-dialog-field bg-black/50 border border-white/10 p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
+                  <label className="cosmic-dialog-label uppercase tracking-wider">
                     Caixa de Detalhes / Regras / Descrição
                   </label>
                   <AutoGrowTextarea
@@ -339,41 +309,40 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     value={editingDesc}
                     onChange={(e) => setEditingDesc(e.target.value)}
                     placeholder="Vazio"
-                    className="bg-black/50 border border-white/10 rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 leading-relaxed"
+                    className="cosmic-dialog-field bg-black/50 border border-white/10 p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 leading-relaxed"
                   />
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-white/10">
-                  <button
+                <div className="cosmic-dialog-actions cosmic-divider justify-between pt-3 border-t">
+                  <Button
                     type="button"
                     onClick={handleDeleteFromModal}
-                    className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                    theme="rose" variant="secondary" size="sm" icon={<Trash2 size={13} />}
                   >
-                    <Trash2 size={13} />
-                    <span>Excluir</span>
-                  </button>
+                    Excluir
+                  </Button>
 
-                  <div className="flex items-center gap-2">
-                    <button
+                  <div className="cosmic-dialog-actions">
+                    <Button
                       type="button"
                       onClick={handleCloseDetailModal}
-                      className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium cursor-pointer"
+                      variant="ghost" size="sm"
                     >
                       Cancelar
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="submit"
-                      className="px-5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-bold transition-all shadow-[0_0_15px_rgba(167,139,250,0.3)] cursor-pointer"
+                      size="sm"
                     >
                       Salvar Alterações
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </form>
             ) : (
               /* MODO LEITURA (GAME MODE) */
               <div className="flex flex-col gap-4">
-                <div className="bg-black/40 border border-white/10 rounded-2xl p-4 flex items-center justify-between shadow-inner">
+                <div className="cosmic-section-c border p-4 flex items-center justify-between shadow-inner">
                   <div className="flex flex-col">
                     <span className="text-[10px] uppercase font-bold tracking-widest text-white/40">Título:</span>
                     <h3 className={`text-base font-bold mt-0.5 ${
@@ -399,64 +368,43 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   <span className="text-[10px] uppercase font-bold text-white/50 tracking-wider">
                     Caixa de Detalhes:
                   </span>
-                  <div className="bg-black/60 border border-white/10 rounded-2xl p-4 text-xs text-slate-200 leading-relaxed font-light whitespace-pre-wrap min-h-[90px] shadow-inner">
+                  <div className="cosmic-section-c border p-4 text-xs text-slate-200 leading-relaxed font-light whitespace-pre-wrap min-h-[90px] shadow-inner">
                     {editingDesc ? editingDesc : <span className="text-white/30 italic">Sem descrição adicional registrada para este traço.</span>}
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-2 border-t border-white/10">
-                  <button
+                <div className="cosmic-dialog-actions cosmic-divider justify-end pt-2 border-t">
+                  <Button
                     type="button"
                     onClick={handleCloseDetailModal}
-                    className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    variant="secondary" size="sm"
                   >
                     Fechar
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
-          </div>
-        </div>,
-        document.body
-      )}
+      </Modal>
 
       {/* ========================================================================= */}
       {/* MODAL 2: CRIAR NOVO TRAÇO (VANTAGEM OU DESVANTAGEM)                       */}
       {/* ========================================================================= */}
-      {isCreating && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200"
-          onClick={() => setIsCreating(false)}
-        >
-          <div
-            className="bg-[#0b0816]/95 border border-white/15 rounded-[2rem] max-w-lg w-full p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex flex-col gap-4 text-xs animate-in fade-in zoom-in-95 duration-200 ease-out"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-300">
-                  <Plus size={16} />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-violet-400">Novo Registro</span>
-                  <h4 className="text-sm font-bold text-white leading-tight">Adicionar Vantagem ou Desvantagem</h4>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsCreating(false)}
-                className="text-white/40 hover:text-white p-1 rounded-lg cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
+      <Modal
+        isOpen={isCreating}
+        onClose={() => setIsCreating(false)}
+        title="Adicionar Vantagem ou Desvantagem"
+        subtitle="Novo Registro"
+        icon={<Plus size={18} />}
+        theme="violet"
+        maxWidth="lg"
+      >
             <form onSubmit={handleCreateNewTrait} className="flex flex-col gap-4">
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setNewType('advantage')}
-                  className={`flex-1 py-2 text-[10px] rounded-xl border uppercase tracking-widest transition-all font-bold cursor-pointer ${
+                    aria-pressed={newType === 'advantage'}
+                  className={`cosmic-dialog-choice flex-1 py-2 border cursor-pointer ${
                     newType === 'advantage'
                       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-[0_0_10px_rgba(52,211,153,0.3)]'
                       : 'bg-white/5 text-white/40 border-white/10'
@@ -467,7 +415,8 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                 <button
                   type="button"
                   onClick={() => setNewType('disadvantage')}
-                  className={`flex-1 py-2 text-[10px] rounded-xl border uppercase tracking-widest transition-all font-bold cursor-pointer ${
+                    aria-pressed={newType === 'disadvantage'}
+                  className={`cosmic-dialog-choice flex-1 py-2 border cursor-pointer ${
                     newType === 'disadvantage'
                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-[0_0_10px_rgba(244,63,94,0.3)]'
                       : 'bg-white/5 text-white/40 border-white/10'
@@ -479,7 +428,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2 flex flex-col gap-1">
-                  <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
+                  <label className="cosmic-dialog-label uppercase tracking-wider">
                     Título do Traço *
                   </label>
                   <input
@@ -488,12 +437,12 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="Vazio"
-                    className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-slate-100 text-xs focus:outline-none focus:border-violet-500/60"
+                    className="cosmic-dialog-field bg-black/50 border border-white/10 p-2.5 text-slate-100 text-xs focus:outline-none focus:border-violet-500/60"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
+                  <label className="cosmic-dialog-label uppercase tracking-wider">
                     Valor (Pontos)
                   </label>
                   <NumericInput
@@ -501,13 +450,13 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     fallbackValue={1}
                     value={newValue}
                     onChange={(val) => setNewValue(Math.max(1, val))}
-                    className="bg-black/50 border border-white/10 rounded-xl p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
+                    className="cosmic-dialog-field bg-black/50 border border-white/10 p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase font-bold text-white/60 tracking-wider">
+                <label className="cosmic-dialog-label uppercase tracking-wider">
                   Caixa de Detalhes / Regras / Descrição
                 </label>
                 <AutoGrowTextarea
@@ -515,30 +464,27 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="Vazio"
-                  className="bg-black/50 border border-white/10 rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 leading-relaxed"
+                  className="cosmic-dialog-field bg-black/50 border border-white/10 p-3 text-slate-200 text-xs focus:outline-none focus:border-violet-500/60 leading-relaxed"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
-                <button
+              <div className="cosmic-dialog-actions cosmic-divider justify-end pt-3 border-t">
+                <Button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium cursor-pointer"
+                  variant="ghost" size="sm"
                 >
                   Cancelar
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-bold transition-all shadow-[0_0_15px_rgba(167,139,250,0.3)] cursor-pointer"
+                  size="sm"
                 >
                   Criar Traço
-                </button>
+                </Button>
               </div>
             </form>
-          </div>
-        </div>,
-        document.body
-      )}
+      </Modal>
 
       <ConfirmModal
         isOpen={!!confirmDeleteTrait}

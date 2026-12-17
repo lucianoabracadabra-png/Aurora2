@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { CharacterNote, SheetNotification } from '../types';
 import { ConfirmModal } from './ui/ConfirmModal';
+import { cosmicAccentStyle } from './ui/Modal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 import { useModalLayer } from '../utils/modalStack';
 import {
@@ -322,7 +323,9 @@ export const NotesModal: React.FC<Props> = ({
 
             return createPortal(
       <div 
-        className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
+        className="cosmic-overlay fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5"
+        data-cosmic-theme={activeNote.color || 'amber'}
+        role="dialog" aria-modal="true" aria-label="Editar anotação"
         style={{ zIndex: modalLayer.zIndex }}
         onClick={(e) => {
           e.stopPropagation();
@@ -332,28 +335,28 @@ export const NotesModal: React.FC<Props> = ({
         }}
       >
         <div 
-          className={`relative bg-[#0a0715] ${activeColor.modalTint} border ${activeColor.border} rounded-3xl max-w-2xl w-full h-[85vh] max-h-[740px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200 ease-out transition-all duration-300`}
+          className={`cosmic-dialog-panel relative border max-w-2xl w-full h-[85dvh] max-h-[740px] flex flex-col overflow-hidden`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Luz e preenchimento de cor sutil interna do modal */}
           <div className={`absolute inset-0 pointer-events-none bg-gradient-to-b ${activeColor.ambientGlow} opacity-60 transition-all duration-500`} />
 
           {/* Top Header: Voltar para lista & Fechar */}
-          <div className="cosmic-dialog-header relative z-10 flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-black/30 backdrop-blur-xs shrink-0">
+          <div className="cosmic-dialog-header relative z-10 flex items-center justify-between shrink-0">
             <button
               type="button"
               onClick={() => setEditingNoteId(null)}
-              className="flex items-center gap-1.5 text-white/70 hover:text-white px-2.5 py-1.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer text-xs font-semibold"
+              className="cosmic-dialog-action text-white/70 hover:text-white px-2.5 py-1.5 hover:bg-white/5 cursor-pointer"
             >
               <ArrowLeft size={16} />
-              <span>Anotações</span>
+              <span className="cosmic-dialog-title">Anotações</span>
             </button>
 
             <div className="flex items-center gap-2">
               <button 
                 type="button" 
                 onClick={onClose} 
-                className="cosmic-close text-white/40 hover:text-white p-1.5 rounded-lg cursor-pointer transition-colors"
+                className="cosmic-close cursor-pointer" aria-label="Fechar"
                 title="Fechar"
               >
                 <X size={18} />
@@ -362,7 +365,7 @@ export const NotesModal: React.FC<Props> = ({
           </div>
 
           {/* Editor Body: com scroll para quando o teclado móvel sobe, a caixa de texto não recua */}
-          <div className="relative z-10 flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto overflow-x-hidden gap-3.5 custom-scrollbar min-h-0">
+          <div className="cosmic-dialog-body cosmic-dialog-body-standard relative z-10 flex-1 flex flex-col overflow-y-auto overflow-x-hidden gap-3.5 custom-scrollbar min-h-0">
             {/* 1. TÍTULO DA NOTA */}
             <div className="shrink-0 border-b border-white/10 pb-2">
               <input
@@ -383,7 +386,7 @@ export const NotesModal: React.FC<Props> = ({
                 value={activeNote.content}
                 onChange={(e) => handleUpdateActiveNote({ content: e.target.value })}
                 placeholder="Escreva sua anotação aqui..."
-                className="w-full min-h-[150px] sm:min-h-[200px] bg-black/40 border border-white/10 focus:border-white/25 rounded-2xl p-4 text-slate-100 text-xs sm:text-sm font-sans leading-relaxed focus:outline-none placeholder:text-white/20 transition-all"
+                className="cosmic-dialog-field cosmic-dialog-prose w-full min-h-[150px] sm:min-h-[200px] bg-black/40 border border-white/10 focus:border-white/25 p-4 text-slate-100 font-sans placeholder:text-white/20"
               />
             </div>
 
@@ -424,7 +427,8 @@ export const NotesModal: React.FC<Props> = ({
                         key={cat}
                         type="button"
                         onClick={() => handleUpdateActiveNote({ category: cat })}
-                        className={`p-1.5 rounded-lg border transition-all cursor-pointer shrink-0 ${
+                        aria-pressed={isCatSelected}
+                        className={`cosmic-dialog-choice p-1.5 border cursor-pointer shrink-0 ${
                           isCatSelected
                             ? 'bg-violet-500/25 border-violet-400 text-violet-200 shadow-[0_0_8px_rgba(167,139,250,0.3)]'
                             : 'bg-white/5 border-white/10 text-white/40 hover:text-white hover:bg-white/10'
@@ -442,7 +446,7 @@ export const NotesModal: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleCopyContent(activeNote.content, activeNote.id)}
-                    className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white transition-all cursor-pointer flex items-center gap-1.5 text-xs"
+                    className="cosmic-dialog-action cosmic-action-neutral px-2.5 py-1.5 cursor-pointer"
                     title="Copiar texto"
                   >
                     {copiedId === activeNote.id ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
@@ -452,7 +456,7 @@ export const NotesModal: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleTogglePin(activeNote.id)}
-                    className={`p-1.5 rounded-xl border transition-all cursor-pointer ${
+                    className={`cosmic-dialog-choice p-1.5 border cursor-pointer ${
                       activeNote.pinned 
                         ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.3)]' 
                         : 'bg-white/5 border-white/10 text-white/40 hover:text-white hover:bg-white/10'
@@ -466,7 +470,7 @@ export const NotesModal: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => requestDeleteNote(activeNote)}
-                      className="p-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-all cursor-pointer"
+                      className="cosmic-dialog-choice p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-all cursor-pointer"
                       title="Excluir nota"
                     >
                       <Trash2 size={13} />
@@ -483,8 +487,10 @@ export const NotesModal: React.FC<Props> = ({
           })()
         : createPortal(
     <div 
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 cosmic-overlay cosmic-legacy-dialog"
-      style={{ zIndex: modalLayer.zIndex }}
+      className="cosmic-overlay fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5"
+      data-cosmic-theme="violet"
+      role="dialog" aria-modal="true" aria-label="Anotações"
+      style={{ zIndex: modalLayer.zIndex, ...cosmicAccentStyle(accentColor) }}
       onClick={(e) => {
         e.stopPropagation();
         if (e.target === e.currentTarget && modalLayer.isTopLayer()) {
@@ -493,14 +499,14 @@ export const NotesModal: React.FC<Props> = ({
       }}
     >
       <div 
-        className="bg-[#0a0715] border border-violet-500/40 rounded-3xl max-w-xl w-full h-[85vh] max-h-[720px] shadow-2xl flex flex-col overflow-hidden text-xs animate-in zoom-in-95 duration-200 ease-out"
+        className="cosmic-dialog-panel border max-w-xl w-full h-[85dvh] max-h-[720px] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header: Título sem contador + Nova Nota */}
-        <div className="cosmic-dialog-header flex items-center justify-between border-b border-white/10 px-5 py-4 bg-white/[0.02] shrink-0">
-          <div className="flex items-center gap-2.5 text-violet-400 font-bold text-sm">
-            <NotebookPen size={18} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />
-            <span className="cosmic-dialog-title uppercase tracking-wider">Anotações</span>
+        <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><NotebookPen size={18} /></div>
+            <span className="cosmic-dialog-title cosmic-dialog-title-nowrap text-slate-100">Anotações</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -508,16 +514,19 @@ export const NotesModal: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleCreateNewNote}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-black font-bold transition-all shadow-[0_0_12px_rgba(167,139,250,0.3)] cursor-pointer text-xs active:scale-95"
+                className="cosmic-dialog-action cosmic-action-accent px-2.5 sm:px-3 py-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                aria-label="Nova Nota"
+                title="Nova Nota"
               >
-                <Plus size={15} className="stroke-[2.5]" />
-                <span>Nova Nota</span>
+                <Plus size={15} className="stroke-[2.5] shrink-0" />
+                <span className="min-[390px]:hidden">Nova</span>
+                <span className="hidden min-[390px]:inline">Nova Nota</span>
               </button>
             )}
             <button 
               type="button" 
               onClick={onClose} 
-              className="cosmic-close text-white/40 hover:text-white p-1 rounded-lg cursor-pointer transition-colors" aria-label="Fechar"
+              className="cosmic-close cursor-pointer" aria-label="Fechar"
             >
               <X size={18} />
             </button>
@@ -534,7 +543,7 @@ export const NotesModal: React.FC<Props> = ({
               placeholder="Pesquisar anotações..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-black/60 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-slate-200 text-xs placeholder:text-white/30 focus:outline-none focus:border-violet-500/50"
+              className="cosmic-dialog-field w-full bg-black/60 border border-white/10 pl-9 pr-3 py-2 text-slate-200 placeholder:text-white/30 focus:border-violet-500/50"
             />
           </div>
 
@@ -550,7 +559,8 @@ export const NotesModal: React.FC<Props> = ({
                   key={catKey}
                   type="button"
                   onClick={() => setSelectedCategoryFilter(catKey)}
-                  className={`p-2 rounded-xl border transition-all cursor-pointer shrink-0 flex items-center justify-center ${
+                  aria-pressed={isSelected}
+                  className={`cosmic-dialog-choice p-2 border cursor-pointer shrink-0 flex items-center justify-center ${
                     isSelected
                       ? 'bg-violet-500/25 border-violet-400 text-violet-200 shadow-[0_0_10px_rgba(167,139,250,0.3)]'
                       : 'bg-white/5 border-white/10 text-white/40 hover:text-white hover:bg-white/10'
@@ -565,7 +575,7 @@ export const NotesModal: React.FC<Props> = ({
         </div>
 
         {/* Lista de Notas (Clicar abre o Modal 2) */}
-        <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2 custom-scrollbar">
+        <div className="cosmic-dialog-body flex-1 min-h-0 overflow-y-auto p-3 flex flex-col gap-2 custom-scrollbar">
           {showNotificationsEntry && (
             <button
               type="button"
