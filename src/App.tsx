@@ -864,8 +864,8 @@ export default function App() {
   const rollBucketSheets = useMemo(
     () => [
       ...campaignCharacters.map((c) => ({
-        key: c.username.toLowerCase(),
-        label: c.data?.identity?.name || c.name || c.username,
+        key: (c.username || c.id.replace(/^char-/, '')).toLowerCase(),
+        label: c.data?.identity?.name || c.name || c.username || c.id,
         color: c.color,
       })),
       { key: '__gm__', label: 'Mestre', color: '#f59e0b' },
@@ -1999,7 +1999,17 @@ export default function App() {
         availableSheets={rollBucketSheets}
         isGmView={isGmView}
         visibleSheetKeys={rollBucketVisibleSheets}
+        onRoll={authSession ? (result) => StorageApi.addRollToBucket({
+          ...result,
+          rollerName: isGmView || authSession.role === 'gamemaster'
+            ? 'Mestre'
+            : data.identity?.name || authSession.name || authSession.username,
+          rollerUsername: authSession.username,
+          rollerColor: isGmView || authSession.role === 'gamemaster' ? '#f59e0b' : activeChar?.color || '#a855f7',
+          isGm: isGmView || authSession.role === 'gamemaster',
+        }) : undefined}
         onUpdateVisibleSheetKeys={(next) => {
+          if (authSession?.role !== 'gamemaster' || !isGmView) return;
           setRollBucketVisibleSheets(next);
           void StorageApi.saveRollBucketConfig(next);
         }}
