@@ -434,6 +434,52 @@ async function loginMotion(browser){
      assert.equal(await page.getByRole('dialog').count(),0,'drag must not open a password prompt');
      await page.screenshot({path:'tests/browser/screenshots/login-carousel-'+width+'.png'});
    });
+   await check('PWA manifest, icons, native installation action and browser fullscreen at '+width+'px',async()=>{
+     const html=await context.request.get(base+'/');
+     assert.match(await html.text(),/rel="manifest" href="\/manifest\.webmanifest"/);
+     const manifestResponse=await context.request.get(base+'/manifest.webmanifest');
+     assert.ok(manifestResponse.ok());
+     const manifest=await manifestResponse.json();
+     assert.equal(manifest.display,'standalone');
+     assert.ok(manifest.display_override.includes('fullscreen'));
+     assert.equal(manifest.start_url,'/');
+     for(const icon of [...manifest.icons,{src:'/icons/apple-touch-icon.png',sizes:'180x180'}]){
+       const response=await context.request.get(base+icon.src);
+       assert.ok(response.ok(),icon.src);
+       const bytes=await response.body(),size=Number(icon.sizes.split('x')[0]);
+       assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+       assert.equal(bytes.readUInt32BE(16),size);
+       assert.equal(bytes.readUInt32BE(20),size);
+     }
+     const install=page.getByRole('button',{name:'Instalar aplicativo',exact:true});
+     if(width===390){
+       await install.click();
+       const help=page.getByRole('dialog',{name:'Instalar Aurora'});
+       await help.waitFor();
+       await help.getByText(/Adicionar à tela inicial/i).waitFor();
+       await help.getByRole('button',{name:'Entendi'}).click();
+       await help.waitFor({state:'detached'});
+     }
+     await page.evaluate(()=>{
+       window.__installCalls=0;
+       const event=new Event('beforeinstallprompt',{cancelable:true});
+       event.prompt=()=>{window.__installCalls++;window.__installGesture=navigator.userActivation.isActive;return Promise.resolve()};
+       event.userChoice=Promise.resolve({outcome:'accepted',platform:'web'});
+       window.dispatchEvent(event);
+     });
+     await install.click();
+     assert.equal(await page.evaluate(()=>window.__installCalls),1);
+     assert.equal(await page.evaluate(()=>window.__installGesture),true);
+     await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+     await install.waitFor({state:'detached'});
+     if(width===1440){
+       const full=page.getByRole('button',{name:'Tela cheia',exact:true});
+       await full.click();
+       await page.waitForFunction(()=>Boolean(document.fullscreenElement));
+       await page.getByRole('button',{name:'Sair da tela cheia',exact:true}).click();
+       await page.waitForFunction(()=>!document.fullscreenElement);
+     }
+   });
    const stage=page.locator('[data-login-selection-stage]');
    const dialog=page.getByRole('dialog',{name:'Aster',exact:true});
    const success=page.getByTestId('login-success');
