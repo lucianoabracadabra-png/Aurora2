@@ -1,3 +1,4 @@
+import {CampaignLoginScreen} from '../../src/components/CampaignLoginScreen';
 import {IdentityBackgroundSection} from '../../src/components/Identity';
 import {Traits} from '../../src/components/Traits';
 import {GmModifierModal} from '../../src/components/GmModifierModal';
@@ -99,4 +100,12 @@ function Fixture(){
   <ConfirmModal isOpen={confirm} onClose={()=>setConfirm(false)} onConfirm={()=>setConfirmed(true)} title="Confirmação de teste" message="Apenas dados sintéticos."/>
  </main>
 }
-createRoot(document.getElementById('root')!).render(<Fixture/>);
+function LoginMotionFixture(){
+ const characters=[
+  {id:'char-aster',username:'aster',name:'Aster',color:'#a78bfa',data:createEmptyCharacterData('Aster')},
+  {id:'char-lumen',username:'lumen',name:'Lumen',color:'#06b6d4',data:createEmptyCharacterData('Lumen')},
+ ];
+ const campaigns=[{id:'motion-fixture',name:'Campanha sintética',isMain:true,color:'#a78bfa',characterUsernames:['aster','lumen'],createdAt:'2026-12-17',updatedAt:'2026-12-17'}];
+ return <CampaignLoginScreen characters={characters} campaigns={campaigns} isLoading={false} onLoginSuccess={()=>{}}/>;
+}
+createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('login-motion')?<LoginMotionFixture/>:<Fixture/>);

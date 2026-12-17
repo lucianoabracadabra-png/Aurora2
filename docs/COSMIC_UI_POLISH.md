@@ -58,3 +58,8 @@ Escopo: convergência estética, sem laboratório, redesign, layout novo, mudan�
 - Descanso, dado, recorte, moedas, armazém, configuração de imagem, PA, inspeção/equipar e formulários de item: opt-in de classes, preservando pilha existente, formulários, controles especializados e efeitos semânticos, incluindo raridade.
 - ConfirmModal permanece compacto, com tom perigo/aviso e foco de cancelamento. Redução de movimento preservada.
 - QA: fixture sintética em 360/390/768/1440 para história, traços, modificadores, lista/editor de notas, campanhas e companheiros; valida geometria, superfície, raio e fechamento, além de capturas e navegação. Não usar fichas reais em testes. A execução depende do CI de PR; não assumir aprovação antes dos resultados.
+
+
+## Login — 17/12/2026
+- Seleção de personagem: desaparecimento da constelação (0–0,5s), deslocamento do card real capturado por posição/tamanho (0,5–1,3s), giro 3D no eixo vertical (1,3–4,3s) e brilho/saída (4,3–5s), antes do modal original de senha. A animação é somente visual; não autentica nem carrega fichas antes da senha. Escape cancela e foco é devolvido ao card; reduced motion abre a senha imediatamente. Mestre e criação de ficha preservados.
+- Parallax: calibração pelo primeiro sensor válido, rotação de eixos por orientação da tela, zona morta, suavização independente da taxa de quadros, limites de intensidade por camada e reset ao trocar orientação/visibilidade. Mouse desktop preservado; navegador com permissão explícita oferece ação discreta no login; se negada, ausente ou reduced motion, o login continua funcional. Testes sintéticos do canvas e do fluxo em Chromium; validação em dispositivo físico continua necessária.

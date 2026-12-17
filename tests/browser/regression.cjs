@@ -7,6 +7,8 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
+  fs.mkdirSync('tests/browser/screenshots',{recursive:true});
+  await loginMotion(browser);
   const context=await browser.newContext({acceptDownloads:true,reducedMotion:'reduce'});
   let revision='v1',remoteHp=0,fail=false,calls=0;
   await context.route('**/*',async route=>{
@@ -253,6 +255,109 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
   await actualApp(browser);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+// Exercise the real login component with synthetic characters, no credentials or API.
+async function loginMotion(browser){
+ const fixturePath=path+'?login-motion';
+ for(const width of [390,1440]){
+  const context=await browser.newContext({viewport:{width,height:width===390?844:900},hasTouch:width===390,isMobile:width===390,reducedMotion:'no-preference'});
+  const errors=[];
+  try{
+   await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort('blockedbyclient'));
+   await context.routeWebSocket('**/*',ws=>ws.close());
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
+   // Sample the actual foreground-star drawing coordinates (no production debug API).
+   await page.addInitScript(()=>{
+     const clear=CanvasRenderingContext2D.prototype.clearRect,arc=CanvasRenderingContext2D.prototype.arc;
+     CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.hasAttribute('data-aurora-parallax-canvas'))window.__qaHalo=null;return clear.apply(this,args)};
+     CanvasRenderingContext2D.prototype.arc=function(x,y,r,...args){if(this.canvas.hasAttribute('data-aurora-parallax-canvas')&&r>4.5&&!window.__qaHalo)window.__qaHalo={x,y};return arc.call(this,x,y,r,...args)};
+     if('ontouchstart' in window || navigator.maxTouchPoints>0){
+       window.__permissionCalls=0;
+       Object.defineProperty(DeviceOrientationEvent,'requestPermission',{configurable:true,value:()=>{window.__permissionCalls++;window.__permissionGesture=navigator.userActivation.isActive;return Promise.resolve('granted')}});
+     }
+   });
+   await page.goto(fixturePath);
+   const card=page.locator('[data-login-character="char-aster"]'),other=page.locator('[data-login-character="char-lumen"]');
+   await card.waitFor();await page.waitForFunction(()=>window.__qaHalo);
+   if(width===390){
+    await check('mobile parallax: permission, real canvas movement and neutral recalibration',async()=>{
+     const permission=page.getByRole('button',{name:'Ativar movimento do fundo'});
+     await permission.waitFor();assert.equal(await page.evaluate(()=>window.__permissionCalls),0);
+     await permission.tap();await permission.waitFor({state:'detached'});
+     assert.equal(await page.evaluate(()=>window.__permissionCalls),1);
+     assert.equal(await page.evaluate(()=>window.__permissionGesture),true);
+     await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:30,gamma:5})));
+     await page.waitForTimeout(220);
+     const initial=await page.evaluate(()=>window.__qaHalo.x);
+     await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:30,gamma:31})));
+     await page.waitForFunction(x=>window.__qaHalo&&window.__qaHalo.x<x-16,initial,{timeout:3000});
+     await page.screenshot({path:'tests/browser/screenshots/login-tilt-390.png'});
+     await page.evaluate(()=>{window.dispatchEvent(new Event('orientationchange'));window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:10,gamma:-14}));});
+     await page.waitForFunction(x=>window.__qaHalo&&Math.abs(window.__qaHalo.x-x)<9,initial,{timeout:3000});
+    });
+   }else{
+    await check('desktop parallax still follows the real mouse',async()=>{
+      await page.mouse.move(width/2,450);await page.waitForTimeout(220);
+      const initial=await page.evaluate(()=>window.__qaHalo.x);
+      await page.mouse.move(width*.9,450);
+      await page.waitForFunction(x=>window.__qaHalo&&window.__qaHalo.x<x-16,initial,{timeout:3000});
+    });
+   }
+   await check('login card reveal: 5s timeline and 3s spin at '+width+'px',async()=>{
+    await card.focus();const origin=await card.boundingBox();
+    const clicked=await page.evaluate(()=>performance.now());
+    await card.click();
+    const stage=page.locator('[data-login-selection-stage]'),travel=stage.locator('.aurora-login-selection-travel'),spin=stage.locator('.aurora-login-selection-spin');
+    const dialog=page.getByRole('dialog',{name:'Aster',exact:true});
+    await stage.waitFor();
+    assert.equal(await travel.evaluate(el=>getComputedStyle(el).animationDuration),'5s');
+    assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDuration),'3s');
+    assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDelay),'1.3s');
+    assert.equal(await dialog.count(),0);
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('[data-login-character="char-lumen"]')).opacity)<.05);
+    await page.waitForFunction(()=>{
+     const el=document.querySelector('.aurora-login-selection-travel');if(!el)return false;
+     const r=el.getBoundingClientRect();return Math.abs(r.x+r.width/2-innerWidth/2)<5&&Math.abs(r.y+r.height/2-innerHeight/2)<5;
+    });
+    assert.equal(await dialog.count(),0);
+    assert.ok(origin.width>0);
+    await page.screenshot({path:'tests/browser/screenshots/login-center-'+width+'.png'});
+    await page.waitForFunction(()=>{
+      const el=document.querySelector('.aurora-login-selection-spin');return el&&el.getAnimations().some(a=>a.currentTime>2000&&a.currentTime<4200);
+    });
+    await page.screenshot({path:'tests/browser/screenshots/login-spin-'+width+'.png'});
+    await dialog.waitFor({timeout:7000});
+    const elapsed=await page.evaluate(t=>performance.now()-t,clicked);
+    assert.ok(elapsed>=4850&&elapsed<6800,'reveal completed in '+elapsed+'ms');
+    await stage.waitFor({state:'detached'});
+    assert.equal(await other.evaluate(el=>getComputedStyle(el).visibility),'hidden');
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('type')==='password');
+    await page.screenshot({path:'tests/browser/screenshots/login-password-'+width+'.png'});
+    await dialog.getByRole('button',{name:'Cancelar'}).click();await dialog.waitFor({state:'detached'});
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('data-login-character')==='char-aster');
+   });
+   await check('login reveal cancels cleanly and reduced motion skips the delay at '+width+'px',async()=>{
+    await card.focus();await card.click();
+    const stage=page.locator('[data-login-selection-stage]');await stage.waitFor();
+    await page.keyboard.press('Escape');await stage.waitFor({state:'detached'});
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('data-login-character')==='char-aster');
+    assert.equal(await page.getByRole('dialog').count(),0);
+    await page.emulateMedia({reducedMotion:'reduce'});await card.click();
+    const dialog=page.getByRole('dialog',{name:'Aster',exact:true});await dialog.waitFor({timeout:1500});
+    assert.equal(await stage.count(),0);
+    await dialog.getByRole('button',{name:'Cancelar'}).click();await dialog.waitFor({state:'detached'});
+    if(width===390){
+      await page.waitForTimeout(100);
+      const before=await page.evaluate(()=>window.__qaHalo.x);
+      await page.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:80,gamma:40})));
+      await page.waitForTimeout(200);
+      assert.equal(await page.evaluate(()=>window.__qaHalo.x),before);
+    }
+   });
+   assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+ }
+}
+
 async function actualApp(browser){
  const appOrigin='http://127.0.0.1:4174';
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});

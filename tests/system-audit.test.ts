@@ -983,3 +983,14 @@ test('Cosmic polish: identity and traits reuse Modal, custom tools opt in withou
     assert.match(src,/cosmic-close/);
   }
 });
+
+import {projectDeviceTilt,parallaxBlend} from '../src/utils/parallaxInput';
+test('device parallax calibrates, clamps, filters noise and rotates with the screen',()=>{
+ const neutral={beta:32,gamma:7};
+ assert.deepEqual(projectDeviceTilt(neutral,neutral,0),{x:0,y:0});
+ assert.deepEqual(projectDeviceTilt({beta:33,gamma:6},neutral,0),{x:0,y:0});
+ assert.deepEqual(projectDeviceTilt({beta:32,gamma:67},neutral,0),{x:1,y:0});
+ assert.deepEqual(projectDeviceTilt({beta:32,gamma:67},neutral,90),{x:0,y:-1});
+ assert.deepEqual(projectDeviceTilt({beta:-179,gamma:7},{beta:179,gamma:7},0),{x:0,y:0.5/30.5});
+ assert.ok(Math.abs(parallaxBlend(parallaxBlend(0,1,.5),1,.5)-parallaxBlend(0,1,1))<1e-12);
+});

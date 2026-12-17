@@ -1,4 +1,5 @@
-import {useEffect,useRef} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import { projectDeviceTilt, parallaxBlend, type TiltSample } from '../utils/parallaxInput';
 import {canvasBudget,frameStep} from '../utils/renderBudget';
 
 interface StarPoint {
@@ -28,8 +29,57 @@ interface ShootingStar {
   color: string;
 }
 
-export const GalaxyAuroraBackground = () => {
+type MotionPermission = 'unknown' | 'granted' | 'denied';
+type OrientationConstructor = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<'granted' | 'denied'>;
+};
+let orientationPermission: MotionPermission = 'unknown';
+
+function getOrientationConstructor(): OrientationConstructor | undefined {
+  return typeof window !== 'undefined' ? window.DeviceOrientationEvent as OrientationConstructor | undefined : undefined;
+}
+function getScreenAngle() {
+  return window.screen.orientation?.angle ?? (window as Window & {orientation?: number}).orientation ?? 0;
+}
+
+export const GalaxyAuroraBackground = ({showMotionControl = false}: {showMotionControl?: boolean} = {}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [needsPermission, setNeedsPermission] = useState(false);
+  const [requestingPermission, setRequestingPermission] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const touch = window.matchMedia('(pointer: coarse)');
+    const update = () => setNeedsPermission(
+      !media.matches && (touch.matches || navigator.maxTouchPoints > 0) &&
+      typeof getOrientationConstructor()?.requestPermission === 'function' &&
+      orientationPermission === 'unknown'
+    );
+    update();
+    media.addEventListener('change', update);
+    touch.addEventListener('change', update);
+    return () => {
+      media.removeEventListener('change', update);
+      touch.removeEventListener('change', update);
+    };
+  }, []);
+
+  const requestOrientation = async () => {
+    const ctor = getOrientationConstructor();
+    if (!ctor?.requestPermission || requestingPermission) return;
+    setRequestingPermission(true);
+    try {
+      // Safari's native permission must be requested synchronously from a real tap.
+      orientationPermission = await ctor.requestPermission();
+      setNeedsPermission(false);
+    } catch {
+      // A blocked/unsupported sensor must never block login or desktop parallax.
+      orientationPermission = 'denied';
+      setNeedsPermission(false);
+    } finally {
+      setRequestingPermission(false);
+    }
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -45,36 +95,63 @@ export const GalaxyAuroraBackground = () => {
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let prefersReducedMotion = motionPreference.matches;
 
-    // Mouse coordinates with lerping for smooth parallax
-    const targetMouse = { x: width / 2, y: height / 2 };
-    const currentMouse = { x: width / 2, y: height / 2 };
+    // Normalized screen coordinates survive resizing and use the same depth on all devices.
+    const targetMouse = { x: 0, y: 0 };
+    const currentMouse = { x: 0, y: 0 };
+    const coarsePointer = window.matchMedia('(pointer: coarse)');
+    let baseline: TiltSample | null = null;
+    let angle = getScreenAngle();
+    let source: 'mouse' | 'orientation' | null = null;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      targetMouse.x = e.clientX;
-      targetMouse.y = e.clientY;
-    };
-
-    // Suporte ao Giroscópio / Inclinômetro de Dispositivos Móveis (Celulares)
-    const handleOrientation = (e: DeviceOrientationEvent) => {
-      if (e.beta !== null && e.gamma !== null) {
-        // gamma: inclinação esquerda/direita (-45º a 45º)
-        // beta: inclinação frente/trás (ajustado para postura de segurar o celular a ~45º)
-        const tiltX = Math.max(-45, Math.min(45, e.gamma));
-        const tiltY = Math.max(-45, Math.min(45, e.beta - 45));
-
-        targetMouse.x = width / 2 + (tiltX / 45) * (width / 2);
-        targetMouse.y = height / 2 + (tiltY / 45) * (height / 2);
+    const resetOrientation = () => {
+      baseline = null;
+      angle = getScreenAngle();
+      if (source === 'orientation') {
+        targetMouse.x = 0;
+        targetMouse.y = 0;
       }
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    const handlePointerMove = (event: PointerEvent) => {
+      if (prefersReducedMotion || event.pointerType !== 'mouse') return;
+      // Synthetic mouse events after a touch must not replace a live inclinometer.
+      if (source === 'orientation' && coarsePointer.matches) return;
+      source = 'mouse';
+      targetMouse.x = Math.max(-1, Math.min(1, (event.clientX - width / 2) / (width / 2)));
+      targetMouse.y = Math.max(-1, Math.min(1, (event.clientY - height / 2) / (height / 2)));
+    };
+    const handlePointerLeave = () => {
+      if (source !== 'mouse') return;
+      targetMouse.x = targetMouse.y = 0;
+    };
+
+    const handleOrientation = (event: DeviceOrientationEvent) => {
+      if (prefersReducedMotion || document.hidden || orientationPermission === 'denied') return;
+      const {beta, gamma} = event;
+      if (typeof beta !== 'number' || typeof gamma !== 'number' || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+      const nextAngle = getScreenAngle();
+      if (angle !== nextAngle) resetOrientation();
+      // A desktop mouse remains authoritative on a non-touch device.
+      if (source === 'mouse' && !coarsePointer.matches && navigator.maxTouchPoints === 0) return;
+      source = 'orientation';
+      const sample = {beta, gamma};
+      if (!baseline) baseline = sample;
+      const projected = projectDeviceTilt(sample, baseline, angle);
+      targetMouse.x = projected.x;
+      targetMouse.y = projected.y;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', handlePointerLeave, { passive: true });
     window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+    window.addEventListener('orientationchange', resetOrientation);
+    window.screen.orientation?.addEventListener('change', resetOrientation);
 
     // Handle Resize
     let resizeFrame=0;
     const handleResize = () => {
       cancelAnimationFrame(resizeFrame);
-      resizeFrame=requestAnimationFrame(()=>{width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);sizeCanvas();initStars();if(prefersReducedMotion&&!document.hidden)render(performance.now())});
+      resizeFrame=requestAnimationFrame(()=>{width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);if(angle!==getScreenAngle())resetOrientation();sizeCanvas();initStars();if(prefersReducedMotion&&!document.hidden)render(performance.now())});
     };
 
     window.addEventListener('resize', handleResize);
@@ -196,11 +273,11 @@ export const GalaxyAuroraBackground = () => {
       time+=0.012*step;
 
       // Smooth mouse lerp for natural parallax dampening
-      currentMouse.x += (targetMouse.x - currentMouse.x) * 0.04;
-      currentMouse.y += (targetMouse.y - currentMouse.y) * 0.04;
+      currentMouse.x = parallaxBlend(currentMouse.x, targetMouse.x, step);
+      currentMouse.y = parallaxBlend(currentMouse.y, targetMouse.y, step);
 
-      const normMouseX = (currentMouse.x - width / 2) / (width / 2);
-      const normMouseY = (currentMouse.y - height / 2) / (height / 2);
+      const normMouseX = currentMouse.x;
+      const normMouseY = currentMouse.y;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -208,8 +285,8 @@ export const GalaxyAuroraBackground = () => {
       const auroraTime = time * 0.35;
       
       // Blob 1: Cosmic Violet Nebula (Top Left to Center)
-      const a1X = width * 0.25 + Math.sin(auroraTime) * 100;
-      const a1Y = height * 0.2 + Math.cos(auroraTime * 0.8) * 80;
+      const a1X = width * 0.25 + Math.sin(auroraTime) * 100 - normMouseX * 10;
+      const a1Y = height * 0.2 + Math.cos(auroraTime * 0.8) * 80 - normMouseY * 10;
       const g1 = ctx.createRadialGradient(a1X, a1Y, 10, a1X, a1Y, Math.max(width, height) * 0.45);
       g1.addColorStop(0, 'rgba(112, 26, 117, 0.16)'); // Deep Fuchsia/Violet
       g1.addColorStop(0.5, 'rgba(67, 24, 255, 0.08)');
@@ -218,8 +295,8 @@ export const GalaxyAuroraBackground = () => {
       ctx.fillRect(0, 0, width, height);
 
       // Blob 2: Aurora Teal / Emerald Veil (Bottom Right to Center)
-      const a2X = width * 0.75 + Math.cos(auroraTime * 0.9) * 120;
-      const a2Y = height * 0.65 + Math.sin(auroraTime * 0.7) * 90;
+      const a2X = width * 0.75 + Math.cos(auroraTime * 0.9) * 120 - normMouseX * 18;
+      const a2Y = height * 0.65 + Math.sin(auroraTime * 0.7) * 90 - normMouseY * 18;
       const g2 = ctx.createRadialGradient(a2X, a2Y, 10, a2X, a2Y, Math.max(width, height) * 0.5);
       g2.addColorStop(0, 'rgba(13, 148, 136, 0.15)'); // Emerald/Teal Aurora
       g2.addColorStop(0.5, 'rgba(16, 185, 129, 0.06)');
@@ -228,8 +305,8 @@ export const GalaxyAuroraBackground = () => {
       ctx.fillRect(0, 0, width, height);
 
       // Blob 3: Deep Stellar Cyan & Indigo (Top Right Pulsing)
-      const a3X = width * 0.8 + Math.sin(auroraTime * 0.6) * 80;
-      const a3Y = height * 0.25 + Math.cos(auroraTime * 0.5) * 70;
+      const a3X = width * 0.8 + Math.sin(auroraTime * 0.6) * 80 - normMouseX * 14;
+      const a3Y = height * 0.25 + Math.cos(auroraTime * 0.5) * 70 - normMouseY * 14;
       const g3 = ctx.createRadialGradient(a3X, a3Y, 10, a3X, a3Y, Math.max(width, height) * 0.4);
       g3.addColorStop(0, 'rgba(30, 58, 138, 0.18)'); // Stellar Blue
       g3.addColorStop(0.6, 'rgba(59, 130, 246, 0.05)');
@@ -238,8 +315,8 @@ export const GalaxyAuroraBackground = () => {
       ctx.fillRect(0, 0, width, height);
 
       // Blob 4: Mysterious Astral Amber Core (Lower Left Drift)
-      const a4X = width * 0.2 + Math.cos(auroraTime * 0.5) * 90;
-      const a4Y = height * 0.8 + Math.sin(auroraTime * 0.6) * 80;
+      const a4X = width * 0.2 + Math.cos(auroraTime * 0.5) * 90 - normMouseX * 8;
+      const a4Y = height * 0.8 + Math.sin(auroraTime * 0.6) * 80 - normMouseY * 8;
       const g4 = ctx.createRadialGradient(a4X, a4Y, 10, a4X, a4Y, Math.max(width, height) * 0.38);
       g4.addColorStop(0, 'rgba(217, 119, 6, 0.08)'); // Subtle Solar/Stellar Gold
       g4.addColorStop(0.5, 'rgba(180, 83, 9, 0.03)');
@@ -352,6 +429,10 @@ export const GalaxyAuroraBackground = () => {
 
     const handleVisibilityChange = () => {
       cancelAnimationFrame(animationFrameId);lastFrame=null;
+      resetOrientation();
+      if (prefersReducedMotion) {
+        targetMouse.x = targetMouse.y = currentMouse.x = currentMouse.y = 0;
+      }
       if (!document.hidden) animationFrameId = requestAnimationFrame(render);
     };
     const handleMotionChange = (event:MediaQueryListEvent) => {
@@ -367,13 +448,17 @@ export const GalaxyAuroraBackground = () => {
       cancelAnimationFrame(animationFrameId);cancelAnimationFrame(resizeFrame);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionPreference.removeEventListener('change',handleMotionChange);
-      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('deviceorientation', handleOrientation);
+      window.removeEventListener('orientationchange', resetOrientation);
+      window.screen.orientation?.removeEventListener('change', resetOrientation);
       window.removeEventListener('resize', handleResize);
     };
   }, []);
 
   return (
+    <>
     <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
       {/* Dynamic Multi-Color Aurora Shifting Gradient Background */}
       <div 
@@ -408,9 +493,18 @@ export const GalaxyAuroraBackground = () => {
 
       {/* Parallax Starfield & Galaxy Points Canvas (3 Layers) */}
       <canvas 
-        ref={canvasRef} 
+        ref={canvasRef}
+        data-aurora-parallax-canvas
         className="absolute inset-0 w-full h-full pointer-events-none"
       />
     </div>
+    {showMotionControl && needsPermission && (
+      <button type="button" onClick={requestOrientation} disabled={requestingPermission}
+        className="cosmic-dialog-action fixed z-20 px-3 bg-[#0b0816]/85 border border-violet-400/25 text-violet-200/80 backdrop-blur-md hover:border-violet-300/60 cursor-pointer text-xs"
+        style={{bottom: "max(12px, env(safe-area-inset-bottom))", right: "max(12px, env(safe-area-inset-right))"}}
+        aria-label="Ativar movimento do fundo"
+      >{requestingPermission ? "Ativando..." : "Ativar movimento do fundo"}</button>
+    )}
+    </>
   );
 };
