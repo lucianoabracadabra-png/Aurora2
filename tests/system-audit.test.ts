@@ -1020,3 +1020,25 @@ test('full-width login carousel repeats enough cycles even on wide monitors with
     }
   }
 });
+
+
+import { isAppleMobile } from '../src/utils/pwaInstall';
+test('Aurora install manifest and platform detection keep one online app identity', () => {
+  const manifest=JSON.parse(readWorkspaceFile('public/manifest.webmanifest'));
+  assert.equal(manifest.id,'/');
+  assert.equal(manifest.start_url,'/');
+  assert.equal(manifest.scope,'/');
+  assert.equal(manifest.display,'standalone');
+  assert.deepEqual(manifest.display_override,['fullscreen','standalone']);
+  const html=readWorkspaceFile('index.html');
+  assert.match(html,/rel="manifest" href="\/manifest\.webmanifest"/);
+  assert.match(html,/rel="apple-touch-icon" sizes="180x180"/);
+  for(const [file,size] of [['icon-192.png',192],['icon-512.png',512],['icon-maskable-512.png',512],['apple-touch-icon.png',180]] as const){
+    const bytes=fs.readFileSync(path.join(ROOT_DIR,'public','icons',file));
+    assert.equal(bytes.readUInt32BE(16),size);
+    assert.equal(bytes.readUInt32BE(20),size);
+  }
+  assert.equal(isAppleMobile({userAgent:'iPhone',platform:'iPhone',maxTouchPoints:5}),true);
+  assert.equal(isAppleMobile({userAgent:'Macintosh',platform:'MacIntel',maxTouchPoints:5}),true);
+  assert.equal(isAppleMobile({userAgent:'Android',platform:'Linux',maxTouchPoints:5}),false);
+});
