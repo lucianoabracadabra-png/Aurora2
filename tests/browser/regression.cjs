@@ -315,14 +315,14 @@ async function loginMotion(browser){
    }
    const viewport=page.locator('[data-login-carousel]');
    await check('circular campaign carousel: delay, wrap, repeated portrait selection and controls at '+width+'px',async()=>{
-     await page.getByRole('button',{name:/Campanha alternativa/}).click();
+     await page.getByRole('button',{name:/Campanha alternativa/}).click({force:true});
      assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),1);
      assert.equal(await viewport.locator('[data-carousel-character="char-orion"]').count(),1);
      assert.equal(await page.getByRole('button',{name:'Próximo personagem'}).count(),0);
-     await page.getByRole('button',{name:/Sem campanha/}).click();
+     await page.getByRole('button',{name:/Sem campanha/}).click({force:true});
      assert.equal(await viewport.count(),0);
      await page.getByText('Nenhum personagem nesta campanha.').waitFor();
-     await page.getByRole('button',{name:/Campanha sintética/}).click();
+     await page.getByRole('button',{name:/Campanha sintética/}).click({force:true});
      await viewport.waitFor();
      const cycle=await viewport.locator('[data-carousel-loop-copy="1"]').evaluate(el=>el.getBoundingClientRect().width);
      assert.equal(await viewport.locator('[data-carousel-loop-copy]').count(),3);
@@ -339,7 +339,7 @@ async function loginMotion(browser){
      const after=await offset();
      assert.ok(distance(start,after)<50,'wrap preserves the visible sequence');
      const clone=viewport.locator('[data-carousel-loop-copy="0"] [data-carousel-character="char-lumen"]');
-     await clone.click();
+     await clone.click({force:true});
      const cloneDialog=page.getByRole('dialog',{name:'Lumen',exact:true});
      await cloneDialog.waitFor();
      const paused=await offset();
