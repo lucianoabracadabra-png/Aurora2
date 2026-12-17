@@ -313,6 +313,8 @@ async function loginMotion(browser){
     assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDuration),'3s');
     assert.equal(await spin.evaluate(el=>getComputedStyle(el).animationDelay),'1.3s');
     assert.equal(await dialog.count(),0);
+    const first=await travel.boundingBox();
+    assert.ok(Math.abs(first.x+first.width/2-origin.x-origin.width/2)<16&&Math.abs(first.y+first.height/2-origin.y-origin.height/2)<16,'visual twin starts at the clicked card');
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('[data-login-character="char-lumen"]')).opacity)<.05);
     await page.waitForFunction(()=>{
      const el=document.querySelector('.aurora-login-selection-travel');if(!el)return false;
@@ -322,9 +324,13 @@ async function loginMotion(browser){
     assert.ok(origin.width>0);
     await page.screenshot({path:'tests/browser/screenshots/login-center-'+width+'.png'});
     await page.waitForFunction(()=>{
-      const el=document.querySelector('.aurora-login-selection-spin');return el&&el.getAnimations().some(a=>a.currentTime>2000&&a.currentTime<4200);
+      const el=document.querySelector('.aurora-login-selection-spin');return el&&el.getAnimations().some(a=>a.currentTime>2850&&a.currentTime<3800);
     });
     await page.screenshot({path:'tests/browser/screenshots/login-spin-'+width+'.png'});
+    await page.waitForFunction(()=>{
+      const el=document.querySelector('.aurora-login-selection-shine');return el&&Number(getComputedStyle(el).opacity)>.24;
+    });
+    await page.screenshot({path:'tests/browser/screenshots/login-glow-'+width+'.png'});
     await dialog.waitFor({timeout:7000});
     const elapsed=await page.evaluate(t=>performance.now()-t,clicked);
     assert.ok(elapsed>=4850&&elapsed<6800,'reveal completed in '+elapsed+'ms');

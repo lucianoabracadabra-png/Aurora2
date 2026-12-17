@@ -397,7 +397,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
       <div className="fixed top-[42%] left-[6%] w-[320px] h-[320px] bg-fuchsia-600/8 rounded-full blur-[100px] pointer-events-none" />
 
       {/* Main Constellation Workspace */}
-      <main inert={Boolean(selection || selectedChar)} className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-14 flex flex-col items-center">
+      <main inert={Boolean(selection || selectedChar)} data-login-phase={selection ? "animating" : selectedChar ? "prompt" : "idle"} className="aurora-login-main relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-14 flex flex-col items-center">
         {/* Title & Subtitle — Logo icon opens GM login */}
         <div className="flex flex-col items-center text-center mb-8 sm:mb-10 animate-in fade-in duration-300">
           <button

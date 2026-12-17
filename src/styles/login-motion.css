@@ -1,5 +1,8 @@
 /* Login selection only: keep the existing floating-card design and make a
    visual twin travel above it. The password is presented after the reveal. */
+.aurora-login-main > :not(.aurora-login-cards){transition:opacity .5s ease}
+.aurora-login-main[data-login-phase=animating] > :not(.aurora-login-cards),
+.aurora-login-main[data-login-phase=prompt] > :not(.aurora-login-cards){opacity:0;pointer-events:none}
 .aurora-login-cards > button{transition:opacity .5s ease,background-color .3s ease,border-color .3s ease,box-shadow .3s ease}
 .aurora-login-cards[data-selection=animating] > button{opacity:0;animation-play-state:paused;pointer-events:none}
 .aurora-login-cards[data-selection=animating] > button[data-login-selected=true],
@@ -64,6 +67,6 @@
 @keyframes aurora-login-halo{0%{opacity:0;transform:scale(.82)}45%{opacity:.82;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
 @keyframes aurora-login-shine{0%{opacity:0}50%{opacity:.76}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){
-  .aurora-login-cards > button{transition:none}
+  .aurora-login-main > :not(.aurora-login-cards),.aurora-login-cards > button{transition:none}
   .aurora-login-selection-travel,.aurora-login-selection-spin,.aurora-login-selection-halo,.aurora-login-selection-shine{animation:none}
 }
