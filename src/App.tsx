@@ -1,5 +1,5 @@
 import {LoginPageSkeleton, WorkspaceSkeleton, DialogLoading} from './components/ui/LoadingSkeletons';
-import {InterfaceSettings} from './components/InterfaceSettings';
+const InterfaceSettings = lazyWithRetry(() => import('./components/InterfaceSettings').then(m=>({default:m.InterfaceSettings})), '/src/components/InterfaceSettings.tsx', 'InterfaceSettings');
 import {createCoalescedTasks,isOlderRevision} from './utils/coalescedTasks';
 import {FormRecoveryCenter} from './components/ui/FormRecoveryCenter';
 import {formDraftJournal} from './utils/formDraftJournal';
@@ -104,13 +104,13 @@ const AuroraAssistant = lazyWithRetry(
   '/src/components/AuroraAssistant.tsx',
   'AuroraAssistant'
 );
-import { GmModifierModal } from './components/GmModifierModal';
+const GmModifierModal = lazyWithRetry(() => import('./components/GmModifierModal').then(m=>({default:m.GmModifierModal})), '/src/components/GmModifierModal.tsx', 'GmModifierModal');
 const NotesModal = lazyWithRetry(
   () => import('./components/NotesModal').then((m) => ({ default: m.NotesModal })),
   '/src/components/NotesModal.tsx',
   'NotesModal'
 );
-import { ModifierDetailsModal } from './components/ModifierDetailsModal';
+const ModifierDetailsModal = lazyWithRetry(() => import('./components/ModifierDetailsModal').then(m=>({default:m.ModifierDetailsModal})), '/src/components/ModifierDetailsModal.tsx', 'ModifierDetailsModal');
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
 const RestModal = lazyWithRetry(
   () => import('./components/RestModal').then((m) => ({ default: m.RestModal })),
@@ -1699,7 +1699,7 @@ export default function App() {
       /></DeferredDialog>
 
       {isExpAddModalOpen && (
-        <Suspense fallback={<DialogLoading title="Adicionar EXP" onClose={()=>setIsExpAddModalOpen(false)} accentColor={activeChar?.color}/>}>
+        <Suspense fallback={<DialogLoading title="Adicionar EXP" onClose={()=>setIsExpAddModalOpen(false)} theme="amber"/>}>
           <ExpAddModal
             isOpen={true}
             onClose={() => setIsExpAddModalOpen(false)}
@@ -1790,7 +1790,7 @@ export default function App() {
 
       {/* Confirmação de Exclusão de Ficha pelo Game Master */}
       {!!characterToDelete && (
-        <Suspense fallback={<DialogLoading title="Excluir ficha" onClose={()=>setCharacterToDelete(null)} accentColor={activeChar?.color}/>}>
+        <Suspense fallback={<DialogLoading title="Excluir ficha" onClose={()=>setCharacterToDelete(null)} theme="rose"/>}>
           <DeleteCharacterModal
             isOpen={true}
             onClose={() => setCharacterToDelete(null)}
@@ -1829,7 +1829,7 @@ export default function App() {
 
       {/* Gerenciador de Campanhas & Distribuição de EXP (GM) */}
       {isCampaignGmModalOpen && isGmView && (
-        <Suspense fallback={<DialogLoading title="Campanhas" onClose={()=>setIsCampaignGmModalOpen(false)} accentColor={activeChar?.color}/>}>
+        <Suspense fallback={<DialogLoading title="Campanhas" onClose={()=>setIsCampaignGmModalOpen(false)} theme="amber"/>}>
           <CampaignGmModal
             isOpen={true}
             onClose={() => setIsCampaignGmModalOpen(false)}
@@ -1856,7 +1856,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}
+      <DeferredDialog open={settingsOpen} title="Configurações" onClose={()=>setSettingsOpen(false)}>{settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}</DeferredDialog>
       <DeferredDialog open={alertsOpen} title="Notificações" onClose={()=>setAlertsOpen(false)}>
         <NotificationHistoryModal isOpen={alertsOpen} onClose={()=>setAlertsOpen(false)}
           notifications={[...(data.notifications || [])].sort((a,b)=>b.createdAt-a.createdAt)}
@@ -1880,7 +1880,7 @@ export default function App() {
       /></DeferredDialog>
 
       {/* Modal de Modificador do GM (Bônus & Vantagem/Desvantagem) */}
-      <GmModifierModal
+      <DeferredDialog open={!!gmModifierTarget && isGmView} title="Modificador do GM" theme="amber" onClose={()=>setGmModifierTarget(null)}><GmModifierModal
         isOpen={!!gmModifierTarget && isGmView}
         onClose={() => setGmModifierTarget(null)}
         targetName={gmModifierTarget?.name || ''}
@@ -1888,7 +1888,7 @@ export default function App() {
         currentModifier={gmModifierTarget ? data.gmModifiers?.[gmModifierTarget.name] : undefined}
         onSaveModifier={handleSaveGmModifier}
         isGmView={isGmView}
-      />
+      /></DeferredDialog>
 
       {/* Modal de Anotações Dinâmicas (Caderno de Notas) */}
       <DeferredDialog key={JSON.stringify(['isNotesModalOpen',authSession?.username,activeCharacterId])} open={isNotesModalOpen} title="Anotações" onClose={()=>setIsNotesModalOpen(false)}>
@@ -1918,7 +1918,7 @@ export default function App() {
       />
 
       {/* Modal de Detalhes de Modificador (Visualização para Jogador e Mestre) */}
-      <ModifierDetailsModal
+      <DeferredDialog open={!!activeViewerModifier} title="Modificadores" theme="amber" onClose={()=>setActiveViewerModifier(null)}><ModifierDetailsModal
         isOpen={!!activeViewerModifier}
         onClose={() => setActiveViewerModifier(null)}
         targetName={activeViewerModifier?.name || ''}
@@ -1933,7 +1933,7 @@ export default function App() {
             });
           }
         }}
-      />
+      /></DeferredDialog>
 
       {/* Modal de Descanso Parcial / Total (0 a 10) */}
       <DeferredDialog key={JSON.stringify(['isRestModalOpen',authSession?.username,activeCharacterId])} open={isRestModalOpen} title="Descanso" onClose={()=>setIsRestModalOpen(false)}>
