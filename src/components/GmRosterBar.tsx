@@ -1,3 +1,4 @@
+import {ProgressiveMedia} from './ui/ProgressiveMedia';
 import React, { useMemo, useState } from 'react';
 import { 
   Crown, 
@@ -160,11 +161,7 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
                     aria-pressed={isActive}
                   >
                     {char.avatarUrl ? (
-                      <img
-                        src={char.avatarUrl}
-                        alt="" loading="lazy" decoding="async"
-                        className="w-full h-full rounded-full object-cover border border-white/20"
-                      />
+                      <ProgressiveMedia src={char.avatarUrl} alt={char.name || username} color={color} className="w-full h-full rounded-full object-cover border border-white/20"/>
                     ) : (
                       <span className="text-white text-xs font-black drop-shadow-sm">
                         {initial}

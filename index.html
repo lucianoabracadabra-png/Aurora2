@@ -16,12 +16,46 @@
     <meta property="og:description" content="Mobile-first RPG companion app with magical minimalist aesthetic." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      html,body{margin:0;background:#02000c}
+      .aurora-bootstrap{color:#dfd8f6;min-height:100vh;overflow:hidden;text-align:center;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 15%,#23133f 0,transparent 65%),radial-gradient(ellipse at 90% 85%,#122a35,transparent 70%),#02000c}
+      .aurora-bootstrap-top{min-height:50vh;min-height:50svh;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+      .aurora-bootstrap-brand{min-height:25vh;min-height:25svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:14px;font-weight:600;letter-spacing:.05em}
+      .aurora-bootstrap-logo{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:6px;background:#30204e;border:1px solid #a78bfa65;color:#e9ddff;font-size:27px}
+      .aurora-bootstrap-name{font-size:36px;font-weight:900;letter-spacing:.18em;line-height:1.15;color:#eeeaff}
+      .aurora-bootstrap-campaigns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(100%,720px)}
+      .aurora-bootstrap-campaigns>div{width:min(270px,85vw);height:48px;border-radius:20px;border:1px solid #ffffff14}
+      .aurora-bootstrap-roster{min-height:50vh;min-height:50svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:46px;overflow:hidden}
+      .aurora-bootstrap-caption{width:192px;height:12px;border-radius:8px}
+      .aurora-bootstrap-cards{display:flex;flex:none;gap:20px;justify-content:center;width:max-content;padding-bottom:46px}
+      .aurora-bootstrap-cards i{display:block;width:162px;aspect-ratio:3/4;border-radius:28px;border:1px solid #ffffff14}
+      .aurora-bootstrap-campaigns>div,.aurora-bootstrap-caption,.aurora-bootstrap-cards i{background:linear-gradient(105deg,#ffffff08 20%,#ffffff13 45%,#ffffff08 70%);background-size:220% 100%;background-position:100% 0;animation:aurora-boot 1.65s ease-in-out infinite}
+      @keyframes aurora-boot{to{background-position:-120% 0}}
+      @media(min-width:640px){.aurora-bootstrap-name{font-size:48px}.aurora-bootstrap-cards i{width:190px}.aurora-bootstrap-cards{gap:24px}}
+      @media(max-height:620px){.aurora-bootstrap-logo{width:42px;height:42px}.aurora-bootstrap-name{font-size:28px}}
+      @media(prefers-reduced-motion:reduce){.aurora-bootstrap-campaigns>div,.aurora-bootstrap-caption,.aurora-bootstrap-cards i{animation:none}}
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="aurora-bootstrap" role="status" aria-label="Carregando Aurora" aria-busy="true">
+        <div class="aurora-bootstrap-top" aria-hidden="true">
+          <div class="aurora-bootstrap-brand">
+            <div class="aurora-bootstrap-logo">✦</div>
+            <div class="aurora-bootstrap-name">AURORA</div>
+            <div>Magnum Opus - O bruxo</div>
+          </div>
+          <div class="aurora-bootstrap-campaigns"><div></div><div></div></div>
+        </div>
+        <div class="aurora-bootstrap-roster" aria-hidden="true">
+          <div class="aurora-bootstrap-caption"></div>
+          <div class="aurora-bootstrap-cards"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

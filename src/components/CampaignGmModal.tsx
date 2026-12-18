@@ -1,3 +1,4 @@
+import {ProgressiveMedia} from './ui/ProgressiveMedia';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Orbit,
@@ -722,16 +723,11 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div
-                              className="w-9 h-9 rounded-full border border-white/20 shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-white"
+                              className="relative w-9 h-9 rounded-full border border-white/20 shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-white"
                               style={{ backgroundColor: char.avatarUrl ? 'transparent' : char.color || '#a855f7' }}
                             >
                               {char.avatarUrl ? (
-                                <img
-                                  src={char.avatarUrl}
-                                  alt=""
-                                  referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
-                                />
+                                <ProgressiveMedia src={char.avatarUrl} alt={char.name || handle} color={char.color} className="w-full h-full object-cover"/>
                               ) : (
                                 (char.name || handle).charAt(0).toUpperCase()
                               )}

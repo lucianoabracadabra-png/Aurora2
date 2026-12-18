@@ -204,3 +204,19 @@ html:has(#page-start) { scroll-snap-type: none; }
   .cosmic-menu-drawer [data-app]>span:last-child{font-size:11px}
   .cosmic-menu-drawer [data-drop-target]{width:44px;height:44px;margin-left:2px}
 }
+
+/* Shared loading surfaces: keep geometry stable without showing invented data. */
+.aurora-skeleton-block{
+ background:linear-gradient(105deg,#ffffff08 20%,#ffffff13 45%,#ffffff08 70%);
+ background-size:220% 100%;background-position:100% 0;border-radius:8px;
+ animation:aurora-skeleton-shimmer 1.65s ease-in-out infinite;pointer-events:none
+}
+.aurora-skeleton-surface{padding:14px;background:var(--cosmic-section);border:1px solid color-mix(in srgb,var(--aurora-skeleton-accent,var(--cosmic-accent)) 12%,#ffffff10);border-radius:var(--cosmic-radius-section);min-width:0}
+.aurora-skeleton-inset{padding:10px;background:var(--cosmic-inset);border:1px solid var(--cosmic-divider);border-radius:var(--cosmic-radius-inset)}
+.aurora-loading-entry{background:radial-gradient(ellipse at 50% 15%,#23133f 0,transparent 65%),radial-gradient(ellipse at 90% 85%,#122a35,transparent 70%),#02000c}
+.aurora-media-loading{position:absolute;inset:0;pointer-events:none}
+.aurora-media-image{transition:opacity 220ms ease,transform 500ms ease-out}
+@keyframes aurora-skeleton-shimmer{to{background-position:-120% 0}}
+@media(prefers-reduced-motion:reduce){.aurora-skeleton-block{animation:none;background-position:50% 0}.aurora-media-image{transition:none}}
+
+.cosmic-portrait-media:has(.aurora-media-loading){min-height:min(64dvh,26rem);min-width:min(48vw,15rem);display:flex;align-items:center;justify-content:center}

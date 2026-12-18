@@ -8,6 +8,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
   fs.mkdirSync('tests/browser/screenshots',{recursive:true});
+  await skeletonLoading(browser);
   await loginMotion(browser);
   const context=await browser.newContext({acceptDownloads:true,reducedMotion:'reduce'});
   let revision='v1',remoteHp=0,fail=false,calls=0;
@@ -252,6 +253,51 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
   await actualApp(browser);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+// Delayed data, delayed portrait, terminal read error and reduced motion.
+async function skeletonLoading(browser){
+ for(const width of [320,390,1440]){
+  const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+  const page=await context.newPage();
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  try{
+   await context.route('**/*',async route=>{
+    const u=new URL(route.request().url());
+    if(u.pathname==='/assets/qa-loading.png'){
+     await gate;
+     return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jX2QAAAAASUVORK5CYII=','base64')});
+    }
+    return u.origin===base?route.continue():route.abort('blockedbyclient');
+   });
+   await page.goto(path+'?login-motion&skeleton');
+   await check('initial loading, error recovery, decoded portrait at '+width+'px',async()=>{
+    const dataLoader=page.getByRole('status',{name:'Carregando personagens'});
+    await dataLoader.waitFor();
+    assert.equal(await page.getByRole('status',{name:'Carregando campanhas'}).count(),1);
+    assert.equal(await page.locator('[data-login-character]').count(),0);
+    assert.equal(await dataLoader.locator('.aurora-skeleton-block').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    const skeletonCard=await dataLoader.locator('.aurora-login-carousel-card').first().boundingBox();
+    await page.evaluate(()=>window.qaSkeletonPhase('error'));
+    await page.getByRole('alert').getByText('Não foi possível carregar os personagens').waitFor();
+    await page.getByRole('button',{name:'Tentar novamente'}).click();await dataLoader.waitFor();
+    await page.evaluate(()=>window.qaSkeletonPhase('ready'));
+    const card=page.locator('[data-login-character="char-aster"]');
+    await card.waitFor();
+    assert.equal(await dataLoader.count(),0);
+    const actualCard=await card.boundingBox();
+    assert.ok(Math.abs(actualCard.width-skeletonCard.width)<2,'card skeleton reserves the same width');
+    await card.locator('[data-media-placeholder="loading"]').waitFor();
+    assert.equal(await card.locator('img').evaluate(el=>Number(getComputedStyle(el).opacity)),0);
+    release();
+    await card.locator('[data-media-placeholder]').waitFor({state:'detached'});
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('[data-login-character="char-aster"] img')).opacity)===1);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   });
+  }finally{release();await context.close()}
+ }
+}
+
 // Exercise the real login component with synthetic characters, no credentials or API.
 async function loginMotion(browser){
  const fixturePath=path+'?login-motion';
@@ -568,6 +614,7 @@ async function actualApp(browser){
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('APP PAGE ERROR:',String(e))});
  page.on('console',m=>{if(m.type()==='error'&& !/Failed to load resource|WebSocket|net::ERR/.test(m.text()))console.log('APP CONSOLE:',m.text().slice(0,500))});
+ let releaseFirstRead;const firstReadGate=new Promise(resolve=>{releaseFirstRead=resolve});let firstReadPending=true;
  const rows=new Map();let fail=false,readFail=false,battleReadFail=false,patches=0,confirmed=0;const deleteAttempts=[];
  const battle={id:'main',data:{currentTick:0,previousTick:0,minTimespan:15,entities:[],initiativePrompt:null},updated_at:'2026-01-01T00:00:00.000Z',version:1};
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PATCH,POST,OPTIONS,DELETE'};
@@ -585,7 +632,7 @@ async function actualApp(browser){
    }
    if(method==='POST')return json(route,{code:'23505',message:'fixture duplicate'},409);
    if(method==='DELETE'){deleteAttempts.push({user,revision:u.searchParams.get('updated_at')});return json(route,[])}
-   if(method==='GET'){if(readFail)return json(route,{code:'PGRST000',message:'fixture read failure'},503);if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
+   if(method==='GET'){if(firstReadPending){await firstReadGate;firstReadPending=false}if(readFail)return json(route,{code:'PGRST000',message:'fixture read failure'},503);if(user)return json(route,row??{},row?200:404);return json(route,[...rows.values()])}
    return json(route,{message:'fixture mutation denied'},403);
   }
   if(u.pathname==='/rest/v1/gamemaster'&&method==='GET')return json(route,{id:'gm',password:'fixture-gm-only'});
@@ -604,7 +651,10 @@ async function actualApp(browser){
   },{appOrigin,data});
   rows.set('alice',{username:'alice',name:'Fixture Alice',color:'#a855f7',character:data,updated_at:'2026-01-01T00:00:00.000Z'});
   const initialRead=page.waitForResponse(res=>new URL(res.url()).pathname==='/rest/v1/characters'&&res.request().method()==='GET');
-  await page.goto(appOrigin+'/');await initialRead;
+  await page.goto(appOrigin+'/');
+  await page.locator('[data-aurora-loading=sheet]').waitFor();
+  assert.equal(await page.locator('#identidade').count(),0);
+  releaseFirstRead();await initialRead;
   await page.locator('#identidade').waitFor({timeout:30000});
   await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Fixture Alice'));
   await check('real App: move a launcher app across rows and preserve order on reopen',async()=>{

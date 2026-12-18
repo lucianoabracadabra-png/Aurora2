@@ -1,3 +1,6 @@
+import {LoginCampaignSkeleton, LoginCardsSkeleton, DialogLoading} from './ui/LoadingSkeletons';
+import {ProgressiveMedia} from './ui/ProgressiveMedia';
+import {FeedbackState} from './ui/FeedbackState';
 import {sheetAccent, sheetColor} from '../utils/sheetAccent';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -27,7 +30,7 @@ import {
   getMainCampaign,
   getUnassignedCharacters,
 } from '../utils/campaignWorkspace';
-import { isWebmMedia, sanitizeAvatarUrl } from '../utils/imageUpload';
+import { sanitizeAvatarUrl } from '../utils/imageUpload';
 import type { RegisteredSheetResult } from './creation/NewSheetRegistrationModal';
 
 import { lazyWithRetry } from '../utils/lazyWithRetry';
@@ -47,6 +50,8 @@ interface CampaignLoginScreenProps {
   characters: CampaignCharacter[];
   campaigns: Campaign[];
   isLoading: boolean;
+  loadError?: string;
+  onRetry?: () => void;
   onLoginSuccess: (
     session: { role: 'player' | 'gamemaster'; username: string; name: string; color?: string },
     characterData?: any,
@@ -59,46 +64,11 @@ const CharacterPortraitThumb: React.FC<{
   name: string;
   color: string;
 }> = ({ avatarUrl, name, color }) => {
-  const [imgError, setImgError] = useState(false);
-  const sanitized = avatarUrl ? sanitizeAvatarUrl(avatarUrl) : null;
-  const src = !imgError && sanitized ? sanitized : DEFAULT_PORTRAIT;
-  const isVideo = isWebmMedia(src);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [src]);
-
-  return (
-    <>
-      <div
-        className="absolute inset-0 opacity-35 pointer-events-none"
-        style={{
-          background: `radial-gradient(circle at 50% 25%, ${color}44, transparent 70%)`,
-        }}
-      />
-      {isVideo ? (
-        <video
-          src={src}
-          autoPlay
-          loop
-          muted
-          playsInline
-          onError={() => setImgError(true)}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105"
-        />
-      ) : (
-        <img
-          src={src}
-          alt={name}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover/card:scale-105"
-        />
-      )}
-    </>
-  );
+  const src = sanitizeAvatarUrl(avatarUrl || '') || DEFAULT_PORTRAIT;
+  return <>
+    <div className="absolute inset-0 opacity-35 pointer-events-none" style={{background: `radial-gradient(circle at 50% 25%, ${color}44, transparent 70%)`}}/>
+    <ProgressiveMedia src={src} fallbackSrc={DEFAULT_PORTRAIT} alt={name} color={color} className="absolute inset-0 w-full h-full object-cover group-hover/card:scale-105"/>
+  </>;
 };
 
 const safeGetTotalExp = (charData: any): number => {
@@ -207,24 +177,21 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
   characters,
   campaigns,
   isLoading,
+  loadError,
+  onRetry,
   onLoginSuccess,
 }) => {
   const safeCharacters = useMemo(() => (Array.isArray(characters) ? characters : []), [characters]);
   const safeCampaigns = useMemo(() => (Array.isArray(campaigns) ? campaigns : []), [campaigns]);
   const mainCampaign = useMemo(() => getMainCampaign(safeCampaigns), [safeCampaigns]);
-  const [selectedCampaignId, setSelectedCampaignId] = useState<string>(
+  const [requestedCampaignId, setSelectedCampaignId] = useState<string>(
     () => mainCampaign?.id || 'main'
   );
 
-  // Keep selectedCampaignId valid and ensure main campaign is pre-selected initially
-  useEffect(() => {
-    if (selectedCampaignId === '__unassigned__') return;
-    if (!safeCampaigns.some((c) => c.id === selectedCampaignId)) {
-      if (mainCampaign) {
-        setSelectedCampaignId(mainCampaign.id);
-      }
-    }
-  }, [safeCampaigns, mainCampaign, selectedCampaignId]);
+  const selectedCampaignId = requestedCampaignId === '__unassigned__' || safeCampaigns.some(c => c.id === requestedCampaignId)
+    ? requestedCampaignId : mainCampaign?.id || requestedCampaignId;
+  const initialLoading = isLoading && safeCharacters.length === 0;
+  const initialError = !isLoading && !!loadError && safeCharacters.length === 0;
 
   const unassignedCharacters = useMemo(
     () => getUnassignedCharacters(safeCharacters, safeCampaigns),
@@ -461,7 +428,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
         </div>
 
         {/* Floating Campaigns Selector Bar */}
-        <section
+        {initialLoading ? <LoginCampaignSkeleton/> : initialError ? null : <section
           aria-label="Campanhas ativas"
           className="aurora-login-campaigns w-full max-w-4xl flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
         >
@@ -540,22 +507,15 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
               {unassignedCharacters.length}
             </span>
           </button>
-        </section>
+        </section>}
 
 
 
         </div>
 
         {/* Floating Character Cards Constellation — one continuous circular strip. */}
-        {isLoading && safeCharacters.length === 0 ? (
-          <div className="flex flex-nowrap justify-center gap-5 sm:gap-6 w-full overflow-hidden">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="shrink-0 w-[162px] sm:w-[190px] aspect-[3/4] rounded-[1.75rem] bg-[#06040f]/60 border border-white/10 motion-safe:animate-pulse"
-              />
-            ))}
-          </div>
+        {initialLoading ? <LoginCardsSkeleton/> : initialError ? (
+          <div className="aurora-login-cards w-full flex flex-col items-center px-4"><FeedbackState kind="error" title="Não foi possível carregar os personagens" detail={loadError} onRetry={onRetry}/></div>
         ) : (
           <div className="aurora-login-cards flex flex-col items-center w-full min-w-0"
             data-login-cards data-selection={selection ? 'animating' : selectedChar ? 'prompt' : 'idle'}>
@@ -648,24 +608,8 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
         {selectedChar && (
           <form style={sheetAccent(selectedChar.color)} onSubmit={handleCharacterLogin} className="flex flex-col gap-4">
             <div className="sheet-panel flex items-center gap-3.5 p-3 rounded-2xl border">
-              <div className="w-14 h-16 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-black">
-                {isWebmMedia(selectedChar.avatarUrl || '') ? (
-                  <video
-                    src={sanitizeAvatarUrl(selectedChar.avatarUrl || '') || DEFAULT_PORTRAIT}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={sanitizeAvatarUrl(selectedChar.avatarUrl || '') || DEFAULT_PORTRAIT}
-                    alt={selectedChar.name}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                )}
+              <div className="relative w-14 h-16 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-black">
+                <ProgressiveMedia src={sanitizeAvatarUrl(selectedChar.avatarUrl || '') || DEFAULT_PORTRAIT} fallbackSrc={DEFAULT_PORTRAIT} alt={selectedChar.name} color={sheetColor(selectedChar.color)} lazy={false} className="w-full h-full object-cover"/>
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white truncate">
@@ -800,7 +744,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
       </Modal>
 
       {isNewSheetModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>setIsNewSheetModalOpen(false)}/>}>
           <NewSheetRegistrationModal
             isOpen={isNewSheetModalOpen}
             onClose={() => setIsNewSheetModalOpen(false)}

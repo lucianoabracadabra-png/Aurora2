@@ -1,3 +1,4 @@
+import {DialogLoading} from './ui/LoadingSkeletons';
 import {sheetAccent} from '../utils/sheetAccent';
 import {createPortal} from 'react-dom';
 import {useModalLayer} from '../utils/modalStack';
@@ -645,7 +646,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <>
         {cardContent}
         {isNewSheetModalOpen && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>setIsNewSheetModalOpen(false)}/>}>
             <NewSheetRegistrationModal
               isOpen={isNewSheetModalOpen}
               onClose={() => setIsNewSheetModalOpen(false)}
@@ -670,7 +671,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>,document.body
       )}
       {isNewSheetModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>setIsNewSheetModalOpen(false)}/>}>
           <NewSheetRegistrationModal
             isOpen={isNewSheetModalOpen}
             onClose={() => setIsNewSheetModalOpen(false)}
