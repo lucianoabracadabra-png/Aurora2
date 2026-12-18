@@ -479,10 +479,10 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                   animationDelay: `-${((idx * 1.4) % 5.4).toFixed(2)}s`,
                   borderColor: isSelected ? `${accent}aa` : 'rgba(255,255,255,0.12)',
                   boxShadow: isSelected
-                    ? `0 12px 32px rgba(0,0,0,0.55), 0 0 24px ${accent}38`
-                    : '0 10px 26px rgba(0,0,0,0.45)',
+                    ? `inset 0 0 18px ${accent}18`
+                    : 'none',
                 }}
-                className={`animate-space-float-pill group relative min-h-[46px] px-4 py-2.5 rounded-2xl backdrop-blur-xl border transition-all duration-300 flex items-center gap-2.5 cursor-pointer ${
+                className={`animate-space-float-pill group relative min-h-[46px] px-4 py-2.5 rounded-2xl border transition-all duration-300 flex items-center gap-2.5 cursor-pointer ${
                   isSelected
                     ? 'bg-[#0e0824]/90 text-white scale-[1.03]'
                     : 'bg-[#06040f]/75 text-white/75 hover:text-white hover:bg-[#0b071c]/85'
@@ -526,11 +526,12 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
             aria-pressed={selectedCampaignId === '__unassigned__'}
             style={{
               animationDelay: `-${((safeCampaigns.length * 1.4) % 5.4).toFixed(2)}s`,
+              boxShadow: 'none',
             }}
-            className={`animate-space-float-pill min-h-[46px] px-4 py-2.5 rounded-2xl backdrop-blur-xl border transition-all duration-300 flex items-center gap-2 cursor-pointer ${
+            className={`animate-space-float-pill min-h-[46px] px-4 py-2.5 rounded-2xl border transition-all duration-300 flex items-center gap-2 cursor-pointer ${
               selectedCampaignId === '__unassigned__'
-                ? 'bg-[#0d0a1a]/92 border-slate-300/60 text-white shadow-[0_12px_32px_rgba(0,0,0,0.6),0_0_20px_rgba(148,163,184,0.22)] scale-[1.03]'
-                : 'bg-[#06040f]/70 border-white/12 text-white/65 hover:text-white hover:border-white/25 shadow-[0_10px_26px_rgba(0,0,0,0.45)]'
+                ? 'bg-[#0d0a1a]/92 border-slate-300/60 text-white scale-[1.03]'
+                : 'bg-[#06040f]/70 border-white/12 text-white/65 hover:text-white hover:border-white/25'
             }`}
           >
             <FolderOpen size={14} className="text-slate-300 shrink-0" />

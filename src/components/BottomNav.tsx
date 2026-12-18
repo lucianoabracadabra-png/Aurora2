@@ -551,7 +551,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {id:'environment',label:activeEnvironment === 'sheet' ? 'Combate' : 'Ficha',name:activeEnvironment === 'sheet' ? 'Battle Tracker' : 'Ficha',
       Icon:activeEnvironment === 'sheet' ? Swords : FileText,color:activeEnvironment==='sheet'?'bg-amber-500/15 border-amber-400/35 text-amber-300':'bg-sky-500/15 border-sky-400/35 text-sky-300',
       run:()=>onToggleEnvironment(activeEnvironment==='sheet'?'battleTracker':'sheet')},
-    {id:'account',label:'Minha ficha',Icon:User,color:'sheet-panel text-[color:var(--sheet-ink)]',run:onOpenAuth},
     {id:'notifications',label:'Avisos',name:'Notificações',Icon:Bell,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:onOpenNotifications,count:unreadCount},
     {id:'settings',label:'Ajustes',name:'Configurações',Icon:Settings2,color:'bg-white/5 border-white/20 text-slate-200',run:onOpenSettings},
     { id: 'recovery', label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenFormRecovery },
@@ -580,13 +579,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               : <span className="flex gap-2 items-center font-semibold text-base text-white"><Sparkles size={19} style={{color:'var(--sheet-ink)'}}/>Aurora</span>}
             <button type="button" className="cosmic-close cursor-pointer" onClick={() => setIsMainMenuOpen(false)} aria-label="Fechar menu"><X size={17}/></button>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1 rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold"
+          {!folder && <div className="flex items-center gap-2">
+            <button type="button" aria-label="Configurar ficha" title={accountLabel} onClick={() => launch(onOpenAuth)} className="min-w-0 flex-1 cursor-pointer rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold"
               style={{background:"var(--sheet-fill)",borderColor:"var(--sheet-edge)",color:"white",boxShadow:"0 0 18px var(--sheet-glow)"}}>
               <User size={16} className="shrink-0"/><span className="truncate">{accountLabel}</span>
-            </div>
+            </button>
             <button type="button" className={drawerAction+' text-rose-300'} aria-label="Sair da conta" title="Sair da ficha" onClick={() => launch(onLogout)}><LogOut size={17}/></button>
-          </div>
+          </div>}
           <div key={folder?'folder':'home'} className={folder?'aurora-folder':'aurora-apps'}>
             <AppGrid apps={folder?subApps:apps} storageKey={(folder?'aurora.folder.v1.':'aurora.apps.v1.') + authSession?.username} launch={launch}/>
           </div>
@@ -772,7 +771,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         )}
 
         {activeEnvironment !== 'sheet' && <>
-            <button type="button" title="Balde de Rolagem" aria-label="Balde de Rolagem" onClick={onOpenRollBucket} className="text-slate-400 hover:text-slate-200"><Dices size={19}/></button>
             <button type="button" title="Resumo da ficha" aria-label="Resumo da ficha" onClick={() => onBattleQuick?.('sheet')} className="text-slate-400 hover:text-slate-200"><FileText size={19}/></button>
             <button type="button" title="Equipamentos" aria-label="Equipamentos" onClick={() => onBattleQuick?.('equipment')} className="text-slate-400 hover:text-slate-200"><Backpack size={19}/></button>
             <button type="button" title="Saúde do grupo" aria-label="Saúde do grupo" onClick={() => onBattleQuick?.('allies')} className="text-slate-400 hover:text-slate-200"><HeartPulse size={19}/></button>
