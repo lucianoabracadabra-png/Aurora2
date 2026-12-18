@@ -1,34 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { RollBucketEntry } from '../src/types';
-import { buildRollHistory, makeGenericRoll, shortRollerName, toggleSharedRollVisibility } from '../src/utils/rollBucketTools';
-
-const faces = (...values: number[]) => {
-  let i = 0;
-  return () => ((values[i++] ?? 2) - 0.5) / 10;
-};
-
-test('generic skill rolls use the established explosions, discard and success rules', () => {
-  const roll = makeGenericRoll({ kind: 'skill', count: 2, modifier: 1, difficulty: 9, condition: 'vantagem' }, faces(1, 10, 8, 1))!;
-  assert.equal(roll.formula, '3d10');
-  assert.equal(roll.netSuccesses, 2);
-  assert.equal(roll.diceFaces?.[0].isDiscarded, true);
-  assert.equal(roll.diceFaces?.[3].isExplosion, true);
-  assert.equal(roll.outcomeTone, 'emerald');
-  assert.equal(makeGenericRoll({ kind: 'skill', count: 101, modifier: 0, difficulty: 10, condition: 'normal' }), null);
-});
-test('generic attributes can roll a bare die or evaluate against an optional target', () => {
-  const raw = makeGenericRoll({ kind: 'attribute', sides: 20, condition: 'normal' }, () => 0.7)!;
-  assert.equal(raw.formula, '1d20');
-  assert.equal(raw.totalValue, 15);
-  assert.equal(raw.targetValue, undefined);
-  assert.equal(raw.outcomeLabel, 'Resultado 15');
-  const check = makeGenericRoll({ kind: 'attribute', sides: 10, condition: 'desvantagem', target: 5 }, faces(2, 8))!;
-  assert.equal(check.formula, '2d10');
-  assert.equal(check.outcomeLabel, 'Sucesso (2 ≤ 5)');
-  assert.equal(check.diceFaces?.[1].isDiscarded, true);
-  assert.equal(makeGenericRoll({ kind: 'attribute', sides: 0, condition: 'normal' }), null);
-});
+import { buildRollHistory, shortRollerName, toggleSharedRollVisibility } from '../src/utils/rollBucketTools';
 
 const entry = (id: string, rollerName: string, rollerUsername?: string, isGm?: boolean): RollBucketEntry => ({
   id, createdAt: '2026-12-17T12:00:00Z', rollerUsername, rollerName, isGm,
@@ -67,3 +40,4 @@ test('history obeys shared visibility including empty sets and keeps personal fi
   assert.equal(toggleSharedRollVisibility(['alpha', 'bravo'], roster, '__gm__'), null);
   assert.deepEqual(toggleSharedRollVisibility(['alpha', 'unloaded'], roster, 'alpha'), ['unloaded']);
 });
+

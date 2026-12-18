@@ -178,7 +178,8 @@ const CharacterCreationWizard = lazyWithRetry(
   '/src/components/creation/CharacterCreationWizard.tsx',
   'CharacterCreationWizard'
 );
-import { getSheetLevelUpStatus, type LevelUpCandidate } from './utils/expCalculations';
+import type { LevelUpCandidate } from './utils/expCalculations';
+import { previewLevelUp } from './utils/levelUpDraft';
 import {
   countUnreadNotifications,
   diffSheetNotifications,
@@ -836,14 +837,16 @@ export default function App() {
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
   const [isFormRecoveryOpen,setIsFormRecoveryOpen]=useState(false);
-  const [pendingLevelUp, setPendingLevelUp] = useState<LevelUpCandidate | null>(null);
+  const [pendingLevelUps, setPendingLevelUps] = useState<LevelUpCandidate[]>([]);
+  const [levelUpReviewOpen, setLevelUpReviewOpen] = useState(false);
+  useEffect(() => { if (!isEditing) { setPendingLevelUps([]); setLevelUpReviewOpen(false); } }, [isEditing]);
   const [isExpAddModalOpen, setIsExpAddModalOpen] = useState(false);
   const [isAtlasOpen, setIsAtlasOpen] = useState(false);
   const [atlasInitialZone, setAtlasInitialZone] = useState('3');
   const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUp(null);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const partyViewerInfo = useMemo(() => {
@@ -1019,91 +1022,34 @@ export default function App() {
   const unreadNotificationsCount = useMemo(() => countUnreadNotifications(data.notifications), [data.notifications]);
   const manaRegenTotal=useMemo(()=>manaRegeneration(data),[data.personality,data.domains,data.spiritus]);
   const hpRegenTotal=useMemo(()=>healthRegeneration(data),[data.personality,data.attributes?.physical?.constitution,data.gmModifiers,data.spiritus]);
-  const levelUpStatus=useMemo(()=>getSheetLevelUpStatus(data),[data]);
-  const handleConfirmLevelUp=(candidate:LevelUpCandidate)=>{
-    if(!canEditActiveCharacter||!isEditing)return;
-    applySheetMutation(prev=>{
-      const freshStatus=getSheetLevelUpStatus(prev);
-      let freshCandidate:LevelUpCandidate|undefined;
-      if(candidate.kind==='attribute'&&candidate.group){
-        freshCandidate=freshStatus.attributes[candidate.group]?.[candidate.key];
-      }else if(candidate.kind==='skill'&&candidate.group){
-        freshCandidate=freshStatus.skills[candidate.group]?.[candidate.key];
-      }else if(candidate.kind==='customSkill'&&candidate.customCategory){
-        freshCandidate=freshStatus.customSkills[candidate.customCategory]?.[candidate.key];
-      }else if(candidate.kind==='domain'){
-        freshCandidate=freshStatus.domains[candidate.key];
-      }else if(candidate.kind==='personality'){
-        freshCandidate=freshStatus.personality[candidate.key];
-      }else if(candidate.kind==='spiritus'&&(candidate.key==='fluxo'||candidate.key==='patrono')){
-        freshCandidate=freshStatus.spiritus[candidate.key];
-      }
-      if(!freshCandidate||!freshCandidate.canAfford)return prev;
-      if(freshCandidate.kind==='attribute'&&freshCandidate.group){
-        return {
-          ...prev,
-          attributes:{
-            ...prev.attributes,
-            [freshCandidate.group]:{
-              ...prev.attributes[freshCandidate.group],
-              [freshCandidate.key]:freshCandidate.nextLevel,
-            },
-          },
-        };
-      }
-      if(freshCandidate.kind==='skill'&&freshCandidate.group){
-        return {
-          ...prev,
-          skills:{
-            ...prev.skills,
-            [freshCandidate.group]:{
-              ...prev.skills[freshCandidate.group],
-              [freshCandidate.key]:freshCandidate.nextLevel,
-            },
-          },
-        };
-      }
-      if(freshCandidate.kind==='customSkill'&&freshCandidate.customCategory){
-        const cat=freshCandidate.customCategory;
-        return {
-          ...prev,
-          customSkills:{
-            ...prev.customSkills,
-            [cat]:prev.customSkills[cat].map(item=>item.id===freshCandidate!.key?{...item,value:freshCandidate!.nextLevel}:item),
-          },
-        };
-      }
-      if(freshCandidate.kind==='domain'){
-        return {
-          ...prev,
-          domains:{
-            ...prev.domains,
-            [freshCandidate.key]:freshCandidate.nextLevel,
-          },
-        };
-      }
-      if(freshCandidate.kind==='personality'){
-        return {
-          ...prev,
-          personality:{
-            ...prev.personality,
-            [freshCandidate.key]:freshCandidate.nextLevel,
-          },
-        };
-      }
-      if(freshCandidate.kind==='spiritus'&&(freshCandidate.key==='fluxo'||freshCandidate.key==='patrono')){
-        const baseSpiritus=prev.spiritus||initialCharacterData.spiritus!;
-        return {
-          ...prev,
-          spiritus:{
-            ...baseSpiritus,
-            [freshCandidate.key]:freshCandidate.nextLevel,
-          },
-        };
-      }
-      return prev;
+  const levelUpPreview = useMemo(() => previewLevelUp(data, pendingLevelUps), [data, pendingLevelUps]);
+  const levelUpStatus = levelUpPreview.status;
+  const projectedData = isEditing && levelUpPreview.valid ? levelUpPreview.data : data;
+  const queueLevelUp = (candidate: LevelUpCandidate) => {
+    if (!isEditing || !canEditActiveCharacter) return;
+    setPendingLevelUps(prev => {
+      const next = [...prev, candidate];
+      return previewLevelUp(data, next).valid ? next : prev;
     });
-    setPendingLevelUp(null);
+  };
+  const finishEditing = () => {
+    if (!canEditActiveCharacter) return;
+    if (!isEditing) { setIsEditing(true); return; }
+    if (pendingLevelUps.length) setLevelUpReviewOpen(true);
+    else setIsEditing(false);
+  };
+  const handleConfirmLevelUp = () => {
+    if (!canEditActiveCharacter || !isEditing || !pendingLevelUps.length || !levelUpPreview.valid) return;
+    const selections = [...pendingLevelUps];
+    const reviewedCost = levelUpPreview.cost;
+    const reviewedBalance = levelUpPreview.before.remainingExp;
+    applySheetMutation(prev => {
+      const fresh = previewLevelUp(prev, selections);
+      return fresh.valid && fresh.cost === reviewedCost && fresh.before.remainingExp === reviewedBalance ? fresh.data : prev;
+    });
+    setPendingLevelUps([]);
+    setLevelUpReviewOpen(false);
+    setIsEditing(false);
   };
   const rollAttribute=(name:string,value:number,theme:'rose'|'cyan'|'emerald'|'amber')=>{if(!isEditing)setDiceRollRequest(sheetAttributeRequest(data,name,value,theme))};
   const rollSkill=(name:string,dots:number,theme:'rose'|'cyan'|'emerald')=>{if(!isEditing)setDiceRollRequest(sheetSkillRequest(data,'skill',name,dots,theme))};
@@ -1332,7 +1278,7 @@ export default function App() {
             setIsCampaignGmModalOpen(true);
           }}
           isEditing={isEditing}
-          onToggleEdit={() => {if(canEditActiveCharacter)setIsEditing(v=>!v)}}
+          onToggleEdit={finishEditing}
           isGmView={isGmView}
         />
       )}
@@ -1356,34 +1302,19 @@ export default function App() {
       ) : (
         <main className="p-3 sm:p-5 max-w-lg mx-auto relative z-0 flex flex-col gap-6 pb-28">
           {isEditing && (
-            <div className="sticky top-3 z-30 rounded-2xl bg-[#090616]/95 backdrop-blur-xl border border-amber-400/50 px-3.5 py-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.75),0_0_20px_rgba(245,158,11,0.18)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0 shadow-[0_0_10px_rgba(245,158,11,0.3)]">
-                  <ArrowUp size={14} className="stroke-[2.75]" />
-                </span>
-                <div className="flex items-baseline gap-2 min-w-0">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-white/60 whitespace-nowrap">
-                    EXP Restante
-                  </span>
-                  <span
-                    className={`font-mono tabular-nums text-sm font-black ${
-                      levelUpStatus.remainingExp < 0 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'
-                    }`}
-                  >
-                    {levelUpStatus.remainingExp >= 0
-                      ? `+${levelUpStatus.remainingExp}`
-                      : levelUpStatus.remainingExp}{' '}
-                    EXP
-                  </span>
-                </div>
+            <div className="sticky top-3 z-30 rounded-2xl bg-[#090616]/95 backdrop-blur-xl border border-amber-400/50 p-3 shadow-[0_10px_28px_rgba(0,0,0,0.75)] flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-white/65"><ArrowUp size={15} className="text-amber-300"/> Saldo projetado</span>
+                <span className={`font-mono font-bold text-sm ${levelUpStatus.remainingExp < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{levelUpStatus.remainingExp} EXP</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-white/80 hover:text-white cursor-pointer transition-colors shrink-0"
-              >
-                Encerrar
-              </button>
+              {pendingLevelUps.length > 0 && <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-amber-300">{pendingLevelUps.length} ponto(s) · {levelUpPreview.valid ? `${levelUpPreview.cost} EXP` : 'revisar seleção'}</span>
+                <button type="button" onClick={() => setPendingLevelUps(prev => prev.slice(0,-1))} className="min-h-9 px-2 rounded-lg bg-white/5 text-white/80 cursor-pointer">Desfazer</button>
+              </div>}
+              <div className="flex gap-2">
+                {pendingLevelUps.length > 0 && <button type="button" onClick={() => setPendingLevelUps([])} className="min-h-10 px-3 rounded-xl border border-white/10 text-white/65 text-xs cursor-pointer">Limpar</button>}
+                <button type="button" onClick={finishEditing} className="flex-1 min-h-10 px-3 rounded-xl border border-amber-400/40 bg-amber-500/15 text-amber-200 text-sm font-semibold cursor-pointer">{pendingLevelUps.length ? 'Revisar Level Up' : 'Encerrar edição'}</button>
+              </div>
             </div>
           )}
 
@@ -1514,7 +1445,7 @@ export default function App() {
               icon={<Theater size={15} className="text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.5)]" />}
             >
               <Personality 
-                data={data.personality} 
+                data={projectedData.personality} 
                 update={updatePersonality} 
                 readonly={!isEditing} 
                 onRoll={isLevelUp ? undefined : rollPersonality}
@@ -1524,7 +1455,7 @@ export default function App() {
                 isGmView={isGmView}
                 levelUpMode={isLevelUp}
                 levelUpCandidates={levelUpStatus.personality}
-                onLevelUp={setPendingLevelUp}
+                onLevelUp={queueLevelUp}
               />
             </BentoBox>
           </AnimatedSection>
@@ -1540,7 +1471,7 @@ export default function App() {
               </div>
 
               <Domains 
-                data={data.domains} 
+                data={projectedData.domains} 
                 update={updateDomains} 
                 readonly={!isEditing} 
                 onRoll={isLevelUp ? undefined : rollDomain}
@@ -1550,7 +1481,7 @@ export default function App() {
                 isGmView={isGmView}
                 levelUpMode={isLevelUp}
                 levelUpCandidates={levelUpStatus.domains}
-                onLevelUp={setPendingLevelUp}
+                onLevelUp={queueLevelUp}
               />
             </div>
           </AnimatedSection>
@@ -1558,7 +1489,7 @@ export default function App() {
           {/* 5. Spiritus */}
           <AnimatedSection id="spiritus" index={4}>
             <Spiritus 
-              data={data.spiritus || initialCharacterData.spiritus!}
+              data={projectedData.spiritus || initialCharacterData.spiritus!}
               updateFluxo={updateSpiritusFluxo}
               updatePatrono={updateSpiritusPatrono}
               updateRachadura={updateSpiritusRachadura}
@@ -1573,12 +1504,12 @@ export default function App() {
               levelUpMode={isLevelUp}
               fluxoCandidate={levelUpStatus.spiritus.fluxo}
               patronoCandidate={levelUpStatus.spiritus.patrono}
-              onLevelUp={setPendingLevelUp}
+              onLevelUp={queueLevelUp}
             />
           </AnimatedSection>
 
           {/* 6. Atributos & Perícias Físicos */}
-          <SheetFocusSections data={data} isEditing={isEditing} isLevelUp={isLevelUp} levelUpStatus={levelUpStatus} onRequestLevelUp={setPendingLevelUp} isGmView={isGmView} applySheetMutation={applySheetMutation} onOpenFocusModal={()=>setIsFocusExpModalOpen(true)} actions={{updateAttributes,updateSkills,addCustomSkill,updateCustomSkill,removeCustomSkill}} rollAttribute={rollAttribute} rollSkill={rollSkill} setGmModifierTarget={setGmModifierTarget} handleOpenModifierDetails={handleOpenModifierDetails} setActiveViewerModifier={setActiveViewerModifier}/>
+          <SheetFocusSections data={projectedData} isEditing={isEditing} isLevelUp={isLevelUp} levelUpStatus={levelUpStatus} onRequestLevelUp={queueLevelUp} isGmView={isGmView} applySheetMutation={applySheetMutation} onOpenFocusModal={()=>setIsFocusExpModalOpen(true)} actions={{updateAttributes,updateSkills,addCustomSkill,updateCustomSkill,removeCustomSkill}} rollAttribute={rollAttribute} rollSkill={rollSkill} setGmModifierTarget={setGmModifierTarget} handleOpenModifierDetails={handleOpenModifierDetails} setActiveViewerModifier={setActiveViewerModifier}/>
 
           {/* 9. Natureza */}
           <AnimatedSection id="natureza" index={8}>
@@ -1719,9 +1650,9 @@ export default function App() {
       <FocusExpModal
         isOpen={isFocusExpModalOpen}
         onClose={() => setIsFocusExpModalOpen(false)}
-        characterData={data}
+        characterData={projectedData}
         onUpdateFocusConfig={(newConfig) => {
-          if(!canEditActiveCharacter||!isEditing)return;
+          if(!canEditActiveCharacter||!isEditing||pendingLevelUps.length)return;
           applySheetMutation((prev) => ({
             ...prev,
             focusConfig: newConfig
@@ -1735,13 +1666,10 @@ export default function App() {
           }));
         }}
         onOpenAddExp={() => setIsExpAddModalOpen(true)}
-        readonly={!isEditing}
+        readonly={!isEditing || pendingLevelUps.length > 0}
         expReadonly={!canEditActiveCharacter}
         isLevelUp={isEditing}
-        onToggleLevelUp={() => {
-          if (!canEditActiveCharacter) return;
-          setIsEditing((prev) => !prev);
-        }}
+        onToggleLevelUp={finishEditing}
       /></DeferredDialog>
 
       {isExpAddModalOpen && (
@@ -1750,7 +1678,7 @@ export default function App() {
             isOpen={true}
             onClose={() => setIsExpAddModalOpen(false)}
             expBudget={data.expBudget || { initial: 1100, campaign: 0 }}
-            totalSpent={levelUpStatus.totalSpent}
+            totalSpent={levelUpPreview.before.totalSpent}
             readonly={!canEditActiveCharacter}
             onApplyBudget={(newBudget) => {
               if (!canEditActiveCharacter) return;
@@ -1763,12 +1691,9 @@ export default function App() {
         </Suspense>
       )}
 
-      <LevelUpConfirmModal
-        candidate={pendingLevelUp}
-        remainingExp={levelUpStatus.remainingExp}
-        onClose={() => setPendingLevelUp(null)}
-        onConfirm={handleConfirmLevelUp}
-      />
+      <LevelUpConfirmModal isOpen={levelUpReviewOpen} selections={pendingLevelUps}
+        remainingExp={levelUpPreview.before.remainingExp} cost={levelUpPreview.cost} valid={levelUpPreview.valid}
+        onClose={() => setLevelUpReviewOpen(false)} onConfirm={handleConfirmLevelUp}/>
 
       {/* Atlas */}
       <LazyAtlasModal
@@ -1999,15 +1924,16 @@ export default function App() {
         availableSheets={rollBucketSheets}
         isGmView={isGmView}
         visibleSheetKeys={rollBucketVisibleSheets}
-        onRoll={authSession ? (result) => StorageApi.addRollToBucket({
-          ...result,
-          rollerName: isGmView || authSession.role === 'gamemaster'
-            ? 'Mestre'
-            : data.identity?.name || authSession.name || authSession.username,
-          rollerUsername: authSession.username,
-          rollerColor: isGmView || authSession.role === 'gamemaster' ? '#f59e0b' : activeChar?.color || '#a855f7',
-          isGm: isGmView || authSession.role === 'gamemaster',
-        }) : undefined}
+        attributes={data.attributes}
+        spiritus={data.spiritus}
+        focusConfig={data.focusConfig}
+        gmModifiers={data.gmModifiers}
+        rollerIdentity={{
+          name: isGmView || authSession?.role === 'gamemaster' ? 'Mestre' : data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
+          username: authSession?.username,
+          color: isGmView || authSession?.role === 'gamemaster' ? '#f59e0b' : activeChar?.color || '#a855f7',
+          isGm: isGmView || authSession?.role === 'gamemaster',
+        }}
         onUpdateVisibleSheetKeys={(next) => {
           if (authSession?.role !== 'gamemaster' || !isGmView) return;
           setRollBucketVisibleSheets(next);
@@ -2038,15 +1964,11 @@ export default function App() {
         }}
         onLogout={handleLogout}
         characterName={data.identity?.name || ''}
+        accentColor={activeChar?.color || authSession?.color}
         activeCharUsername={activeChar?.username || ''}
         canEdit={canEditActiveCharacter}
         isEditing={isEditing}
-        onToggleEdit={() => {
-          if (!canEditActiveCharacter) {
-            return;
-          }
-          setIsEditing(!isEditing);
-        }}
+        onToggleEdit={finishEditing}
         onOpenRest={() => setIsRestModalOpen(true)}
         onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
         onOpenGuide={() => setIsGuideOpen(true)}
@@ -2066,4 +1988,5 @@ export default function App() {
     </div>
   );
 }
+
 

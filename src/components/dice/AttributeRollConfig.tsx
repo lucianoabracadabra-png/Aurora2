@@ -1,5 +1,6 @@
 import {RollConditionControl,NumericRollModifier} from './RollConfigControls';
 import React from 'react';
+import { NumericStepper } from '../ui/NumericStepper';
 import {Dices,Plus} from 'lucide-react';
 import type {DiceRollRequest,RollModifier} from '../DiceRollerModal';
 import type {RollTheme,FocusStyle} from './rollPresentationTypes';
@@ -13,8 +14,8 @@ themeColors:RollTheme;
 onRoll:()=>void;
 request:Extract<DiceRollRequest,{type:'attribute'}>;
 selectedDie:DieType;
-setSelectedDie:(v:DieType)=>void;};
-export function AttributeRollConfig({rollModifier,setRollModifier,numericModifier,setNumericModifier,isRolling,themeColors,onRoll,request,selectedDie,setSelectedDie}:Props){return (
+setSelectedDie:(v:DieType)=>void;freeTarget?:number|null;setFreeTarget?:(v:number|null)=>void;hideRollButton?:boolean;};
+export function AttributeRollConfig({rollModifier,setRollModifier,numericModifier,setNumericModifier,isRolling,themeColors,onRoll,request,selectedDie,setSelectedDie,freeTarget,setFreeTarget,hideRollButton}:Props){return (
                 <>
                   {/* Condição: Normal | Vantagem | Desvantagem */}
                   <div className="flex flex-col gap-1">
@@ -25,12 +26,17 @@ export function AttributeRollConfig({rollModifier,setRollModifier,numericModifie
                   </div>
 
                   {/* Modificador Numérico */}
-                  <NumericRollModifier numericModifier={numericModifier} setNumericModifier={setNumericModifier}/>
+                   {setFreeTarget && <div className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-white/65">Valor de atributo</span>
+                    <button type="button" aria-pressed={freeTarget !== null} className="cosmic-dialog-choice px-3 min-h-10 border border-white/10 bg-white/5 text-xs cursor-pointer" onClick={() => setFreeTarget(freeTarget === null ? 3 : null)}>{freeTarget === null ? 'Sem alvo' : 'Com alvo'}</button></div>
+                    {freeTarget != null && <NumericStepper label="Valor de atributo" value={freeTarget} max={100} onChange={setFreeTarget}/>}
+                  </div>}
+                  {freeTarget !== null && <NumericRollModifier numericModifier={numericModifier} setNumericModifier={setNumericModifier}/>}
 
                   {/* Dificuldade: todos os 6 dados na mesma linha */}
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
-                      Dificuldade
+                      {setFreeTarget ? "Dado" : "Dificuldade"}
                     </span>
                     <div className="grid grid-cols-6 gap-1.5">
                       {(['d4', 'd6', 'd8', 'd10', 'd12', 'd20'] as DieType[]).map((die) => (
@@ -84,7 +90,7 @@ export function AttributeRollConfig({rollModifier,setRollModifier,numericModifie
                                 : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
                             }`}
                           >
-                            Mod {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
+                            Mod {freeTarget === null ? 0 : numericModifier > 0 ? `+${numericModifier}` : numericModifier}
                           </span>
                           {gmBonus !== 0 && (
                             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
@@ -101,6 +107,7 @@ export function AttributeRollConfig({rollModifier,setRollModifier,numericModifie
                     );
                   })()}
 
+                  {!hideRollButton && (
                   <button
                     type="button"
                     disabled={isRolling}
@@ -110,5 +117,7 @@ export function AttributeRollConfig({rollModifier,setRollModifier,numericModifie
                     <Dices size={15} />
                     <span>Girar Dados</span>
                   </button>
+                  )}
                 </>
 );}
+

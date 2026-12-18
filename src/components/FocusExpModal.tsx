@@ -257,7 +257,7 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
         )}
         {tab === 'points' && (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col gap-2">
               <div className="relative flex-1 min-w-0">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/45 pointer-events-none" />
                 <input
@@ -269,12 +269,11 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
                   className="cosmic-field w-full min-w-0 border border-white/15 bg-black/30 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-violet-400"
                 />
               </div>
-              <select aria-label="Categoria de pontos" className={`${selectClass} sm:w-auto`} value={search ? 'all' : category} onChange={event => { setQuery(''); setCategory(event.target.value as typeof category); }}>
-                <option value="all">Todos os pontos</option>
-                <option value="attributes">Atributos</option>
-                <option value="skills">Perícias</option>
-                <option value="fixed">Outros</option>
-              </select>
+              <div role="group" aria-label="Categoria de pontos" className="grid grid-cols-2 sm:flex gap-1.5">
+                {([{id:'all',label:'Todos'},{id:'attributes',label:'Atributos'},{id:'skills',label:'Perícias'},{id:'fixed',label:'Outros'}] as const).map(option =>
+                  <button type="button" key={option.id} aria-pressed={category === option.id} onClick={() => {setQuery('');setCategory(option.id);}}
+                    className={`min-h-10 px-2 py-1.5 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer ${category === option.id ? 'bg-violet-600/25 border-violet-400/60 text-violet-200' : 'bg-white/5 border-white/10 text-white/65 hover:bg-white/10'}`}>{option.label}</button>)}
+              </div>
             </div>
             <p className="text-xs text-white/60">Valores em EXP · Verde: cabe no saldo</p>
             <div className={`${surface} overflow-hidden`}>
@@ -317,12 +316,10 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
         )}
         {tab === 'costs' && (
           <div className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1.5 text-xs text-white/65">
-              Categoria
-              <select aria-label="Categoria de custos" className={selectClass} value={costKind} onChange={event => setCostKind(event.target.value as CostKind)}>
-                {COST_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
-              </select>
-            </label>
+            <div role="group" aria-label="Categoria de custos" className="flex flex-wrap gap-1.5">
+              {COST_OPTIONS.map(option => <button type="button" key={option.id} aria-pressed={costKind === option.id} onClick={() => setCostKind(option.id)}
+                className={`flex-1 min-w-fit min-h-10 px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer ${costKind === option.id ? 'bg-violet-600/25 border-violet-400/60 text-violet-200' : 'bg-white/5 border-white/10 text-white/65 hover:bg-white/10'}`}>{option.label}</button>)}
+            </div>
             <div className={`${surface} overflow-hidden`}>
               <div className="px-3 py-2.5 border-b border-white/10 text-xs text-white/65">
                 Custo por nível (EXP){fixedFocus && <> · <FocusBadge focus={fixedFocus} /> {FOCUS_LABELS[fixedFocus].name}</>}
@@ -363,3 +360,4 @@ export const FocusExpModal: React.FC<FocusExpModalProps> = ({
     </Modal>
   );
 };
+

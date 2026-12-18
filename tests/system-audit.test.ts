@@ -619,7 +619,7 @@ test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem po
   assert.doesNotMatch(diceSrc, /Quantidade de Dados Base:/);
   assert.match(diceSrc, /'ATRIBUTO'/);
   assert.match(diceSrc, /<span>Girar Dados<\/span>/);
-  assert.match(diceSrc, /Mod \{numericModifier > 0/);
+  assert.match(diceSrc, /Mod \{(?:raw \? 0 : |freeTarget === null \? 0 : )?numericModifier > 0/);
   assert.match(diceSrc, /Pronto para rolar/);
   assert.match(diceSrc, /useModalLayer/);
   assert.doesNotMatch(diceSrc, /onMouseDown=\{\(e\)\s*=>\s*\{[\s\S]{0,120}handleBackdropDismiss/);
@@ -634,8 +634,11 @@ test('8.3 DiceRollerModal em duas etapas, camadas de modal e Balde de Rolagem po
   }
 
   // Balde de Rolagem: lista simples por tags das fichas + configuração GM de visibilidade (sem Limpar Balde / Todas / Jogadores)
-  assert.match(bucketSrc, /title="Balde de Rolagem"/);
-  assert.match(bucketSrc, /placement="center"/);
+  assert.match(diceSrc, /aria-label=\{freeRoll \? "Balde de Rolagem"/);
+  assert.match(bucketSrc, /<DiceRollerModal/);
+  assert.match(bucketSrc, /freeRoll=\{\{/);
+  assert.doesNotMatch(bucketSrc, /useRollAnimation|rollAttributeDice|rollSkillDice|makeGenericRoll/);
+  assert.match(diceSrc, /freeRoll\.onChangeKind/);
   assert.match(bucketSrc, /availableSheets/);
   assert.match(bucketSrc, /visibleSheetKeys/);
   assert.match(bucketSrc, /showGmConfig/);
@@ -976,7 +979,14 @@ test('Cosmic polish: identity and traits reuse Modal, custom tools opt in withou
   assert.match(traits, /<Modal[\s\S]*?title="Adicionar Vantagem ou Desvantagem"/);
   assert.doesNotMatch(traits, /createPortal\(/);
   assert.match(modal, /cosmicAccentStyle\(accentColor\)/);
-  for (const path of ['NotesModal.tsx','RestModal.tsx','DiceRollerModal.tsx','inventory/ItemFormDialog.tsx','inventory/ItemImageConfigModal.tsx']) {
+  const rest=readWorkspaceFile('src/components/RestModal.tsx');
+  const stepper=readWorkspaceFile('src/components/ui/NumericStepper.tsx');
+  assert.match(rest, /<Modal[\s\S]*?theme="cyan"/);
+  assert.match(rest, /<NumericStepper/);
+  assert.match(rest, /<CosmicSlider/);
+  assert.match(stepper, /<NumericInput/);
+  assert.doesNotMatch(rest, /createPortal\(/);
+  for (const path of ['NotesModal.tsx','DiceRollerModal.tsx','inventory/ItemFormDialog.tsx','inventory/ItemImageConfigModal.tsx']) {
     const src=readWorkspaceFile('src/components/'+path);
     assert.match(src,/cosmic-dialog-panel/);
     assert.match(src,/cosmic-overlay/);

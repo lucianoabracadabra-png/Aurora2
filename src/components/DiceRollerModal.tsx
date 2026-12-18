@@ -1,3 +1,4 @@
+import {Button} from './ui/Button';
 import {AttributeRollConfig} from './dice/AttributeRollConfig';
 import {SkillRollConfig} from './dice/SkillRollConfig';
 import {AttributeRollResults} from './dice/AttributeRollResults';
@@ -24,6 +25,7 @@ export type ExtraManaAdvantage = {
   theme: 'rose' | 'cyan' | 'emerald' | 'amber';
 };
 
+export type DiceRollerIdentity = { name: string; username?: string; color?: string; isGm?: boolean };
 type Props = {
   request: DiceRollRequest | null;
   onClose: () => void;
@@ -31,12 +33,8 @@ type Props = {
   spiritus?: SpiritusData;
   focusConfig?: FocusConfig;
   gmModifiers?: Record<string, GmModifier>;
-  rollerIdentity?: {
-    name: string;
-    username?: string;
-    color?: string;
-    isGm?: boolean;
-  };
+  rollerIdentity?: DiceRollerIdentity;
+  freeRoll?: { onChangeKind: (kind: 'skill' | 'attribute') => void; history: React.ReactNode };
 };
 
 type DieType = 'd4' | 'd6' | 'd8' | 'd10' | 'd12' | 'd20';
@@ -52,7 +50,7 @@ const DIE_SIDES: Record<DieType, number> = {
 
 
 
-export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity }) => {
+export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, freeRoll }) => {
   const [selectedDie, setSelectedDie] = useState<DieType>('d8');
   const [rollModifier, setRollModifier] = useState<RollModifier>('normal');
   const [numericModifier, setNumericModifier] = useState<number>(0);
@@ -63,6 +61,9 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   const animation=useRollAnimation(request,rollerIdentity?.username);
   const mainDialogRef=useRef<HTMLDivElement>(null),pickerDialogRef=useRef<HTMLDivElement>(null);
   const [landedAnimationKey, setLandedAnimationKey] = useState<number>(0);
+  const [bucketTab, setBucketTab] = useState<'roll' | 'history'>('roll');
+  const [freeTarget, setFreeTarget] = useState<number | null>(null);
+  useEffect(() => { if (!request) setBucketTab('roll'); }, [request]);
   const [rollStage, setRollStage] = useState<'config' | 'roll'>('config');
   
   // Attribute Roll State
@@ -188,6 +189,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     setAttributeRolls([]);
     setSkillResults([]);
     setNumericModifier(0);
+    setFreeTarget(null);
     setDifficultyTarget(10);
     setIsRolling(false);
     setRollStage(request.type === 'damage' ? 'roll' : 'config');
@@ -359,7 +361,8 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           const gmBonus = ('gmBonus' in request && request.gmBonus) || 0;
           const numMod = numericAtStart;
           const totalMod = gmBonus + numMod;
-          const effectiveTarget = request.value + totalMod;
+          const raw = Boolean(freeRoll) && freeTarget === null;
+          const effectiveTarget = (freeRoll ? freeTarget ?? 0 : request.value) + totalMod;
           const isSuccess = keptVal <= effectiveTarget;
           const sumTotal = keptVal + effectiveTarget;
           void StorageApi.addRollToBucket({
@@ -368,13 +371,13 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             testTitle: request.name,
             formula: `${modifier === 'normal' ? '1' : '2'}${die}`,
             condition: modifier,
-            modifier: totalMod,
+            modifier: raw ? 0 : totalMod,
             diceFaces: finalAttributeRolls.map((r) => ({ val: r.val, isDiscarded: r.isDiscarded })),
-            totalValue: sumTotal,
-            targetValue: effectiveTarget,
-            outcomeLabel: isSuccess ? `Sucesso (${keptVal} ≤ ${effectiveTarget})` : `Falha (${keptVal} > ${effectiveTarget})`,
-            outcomeTone: isSuccess ? 'emerald' : 'rose',
-            details: `Soma ${sumTotal}`,
+            totalValue: raw ? keptVal : sumTotal,
+            targetValue: raw ? undefined : effectiveTarget,
+            outcomeLabel: raw ? `Resultado ${keptVal}` : isSuccess ? `Sucesso (${keptVal} ≤ ${effectiveTarget})` : `Falha (${keptVal} > ${effectiveTarget})`,
+            outcomeTone: raw ? 'amber' : isSuccess ? 'emerald' : 'rose',
+            details: raw ? undefined : `Soma ${sumTotal}`,
           });
         }
 
@@ -502,7 +505,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 cosmic-overlay"
       data-cosmic-theme={currentTheme}
-      ref={mainDialogRef} tabIndex={-1} role="dialog" aria-label="Rolador de dados" aria-modal="true"
+      ref={mainDialogRef} tabIndex={-1} role="dialog" aria-label={freeRoll ? "Balde de Rolagem" : "Rolador de dados"} aria-modal="true"
       style={{ zIndex: mainLayer.zIndex }}
       onClick={(e) => {
         e.stopPropagation();
@@ -690,8 +693,8 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               <Dices size={18} className={themeColors.text} />
             </div>
             <div>
-              <span className="cosmic-dialog-meta uppercase font-semibold block">
-                {request.type === 'attribute' 
+              <span className={freeRoll ? "hidden" : "cosmic-dialog-meta uppercase font-semibold block"}>
+                {freeRoll ? null : request.type === 'attribute' 
                   ? 'Atributo' 
                   : request.type === 'personality' 
                     ? 'Personalidade' 
@@ -702,7 +705,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                         : 'Perícia'}
               </span>
               <h3 className={`cosmic-dialog-title flex items-center gap-2 ${themeColors.text}`}>
-                {request.name}
+                {freeRoll ? 'Balde de Rolagem' : request.name}
               </h3>
             </div>
           </div>
@@ -719,7 +722,15 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         </div>
 
         {/* Barra de Etapas: Configuração > Rolar (para Atributo e Perícia/Domínio/Personalidade/Spiritus) */}
-        {request.type !== 'damage' && (
+        {freeRoll && <div className="px-4 pt-3 flex flex-col gap-2 shrink-0">
+          <div className="cosmic-segmented grid grid-cols-2 p-1 border border-white/10 bg-black/35" role="group" aria-label="Balde de rolagem">
+            {(['roll','history'] as const).map(tab => <button key={tab} type="button" disabled={isRolling} aria-pressed={bucketTab === tab} onClick={() => setBucketTab(tab)} className={`px-2 py-2.5 text-sm font-semibold cursor-pointer ${bucketTab === tab ? 'bg-amber-500 text-black' : 'text-white/65 hover:bg-white/5'}`}>{tab === 'roll' ? 'Rolar' : 'Histórico'}</button>)}
+          </div>
+          {bucketTab === 'roll' && <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de teste">
+            {(['skill','attribute'] as const).map(kind => <button key={kind} type="button" disabled={isRolling} aria-pressed={request.type === kind} onClick={() => freeRoll.onChangeKind(kind)} className={`rounded-xl min-h-11 border text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer ${request.type === kind ? 'border-amber-400/60 bg-amber-500/10 text-amber-300' : 'border-white/10 bg-white/5 text-white/65'}`}>{kind === 'skill' ? 'Perícia' : 'Atributo'} <span className="font-mono text-xs opacity-75">{kind === 'skill' ? 'Xd10' : '1dX'}</span></button>)}
+          </div>}
+        </div>}
+        {!freeRoll && request.type !== 'damage' && (
           <div className="px-4 sm:px-5 py-2 border-b border-white/10 bg-black/45 flex items-center gap-2 shrink-0 text-[11px]">
             <button
               type="button"
@@ -751,14 +762,15 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
         {/* Content Body (sempre rolável no mobile/desktop) */}
         <div className="cosmic-dialog-body flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-5 flex flex-col gap-4">
-          {request.type === 'attribute' ? (
+          {freeRoll && <div hidden={bucketTab !== 'history'}>{freeRoll.history}</div>}
+          {freeRoll && bucketTab === 'history' ? null : request.type === 'attribute' ? (
             /* ATRIBUTO ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-3.5">
               {rollStage === 'config' && (
-<AttributeRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeAttributeRoll(selectedDie)}} request={request} selectedDie={selectedDie} setSelectedDie={setSelectedDie}/>
+<AttributeRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeAttributeRoll(selectedDie)}} request={request} selectedDie={selectedDie} setSelectedDie={setSelectedDie} freeTarget={freeRoll ? freeTarget : undefined} setFreeTarget={freeRoll ? setFreeTarget : undefined} hideRollButton={Boolean(freeRoll)}/>
               )}
 
-              {rollStage === 'roll' && <AttributeRollResults request={request} attributeResult={attributeResult} attributeRolls={attributeRolls} selectedDie={selectedDie} rollModifier={rollModifier} numericModifier={numericModifier} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} onConfigure={()=>setRollStage('config')} onRoll={()=>executeAttributeRoll(selectedDie)}/>} 
+              {rollStage === 'roll' && <AttributeRollResults request={request} attributeResult={attributeResult} attributeRolls={attributeRolls} selectedDie={selectedDie} rollModifier={rollModifier} numericModifier={numericModifier} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} onConfigure={()=>setRollStage('config')} onRoll={()=>executeAttributeRoll(selectedDie)} freeTarget={freeRoll ? freeTarget : undefined}/>} 
             </div>
           ) : request.type === 'damage' ? (
             <DamageRollPanel request={request} rollError={rollError} damageResults={damageResults} landedAnimationKey={landedAnimationKey} isRolling={isRolling} damageModifier={damageModifier} executeDamageRoll={executeDamageRoll} themeColors={themeColors}/>
@@ -766,16 +778,21 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             /* PERÍCIA ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-4">
               {rollStage === 'config' && (
-<SkillRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeSkillRoll(skillDiceCount)}} request={request} skillDiceCount={skillDiceCount} setSkillDiceCount={setSkillDiceCount} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)}/>
+<SkillRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeSkillRoll(skillDiceCount)}} request={request} skillDiceCount={skillDiceCount} setSkillDiceCount={setSkillDiceCount} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} hideRollButton={Boolean(freeRoll)}/>
               )}
 
               {rollStage === 'roll' && <SkillRollResults skillDiceCount={skillDiceCount} rollModifier={rollModifier} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} skillResults={skillResults} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} skillThemeStyle={focusColorStyles[currentTheme] || focusColorStyles.violet} numericModifier={numericModifier} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} onClearModifiers={()=>{setSelectedAttribute(null);setManaAdvantage(null);setNumericModifier(0)}} onConfigure={()=>setRollStage('config')} onRoll={()=>executeSkillRoll(skillDiceCount)}/>} 
             </div>
           )}
         </div>
+        {freeRoll && bucketTab === 'roll' && rollStage === 'config' && <div className="cosmic-dialog-footer shrink-0">
+          <Button theme="amber" className="w-full" icon={<Dices size={16}/>} disabled={isRolling}
+            onClick={() => { setRollStage('roll'); if(request.type === 'attribute') executeAttributeRoll(selectedDie); else executeSkillRoll(skillDiceCount); }}>Girar Dados</Button>
+        </div>}
       </div>
     </div>
   );
 
   return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : null;
 };
+

@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
+import { Modal } from './ui/Modal';
+import { Button } from './ui/Button';
+import { NumericStepper } from './ui/NumericStepper';
 import { 
   X, 
   Moon, 
@@ -95,6 +97,7 @@ export const RestModal: React.FC<Props> = ({
   // Inicializa a distribuição de mana sempre que abre ou o total muda
   useEffect(() => {
     if (isOpen) {
+      setLocked({physical:false,mental:false,social:false});
       const curSpent = characterData.manaSpent || { physical: 0, mental: 0, social: 0 };
       const totalSpent = (curSpent.physical || 0) + (curSpent.mental || 0) + (curSpent.social || 0);
 
@@ -129,7 +132,7 @@ export const RestModal: React.FC<Props> = ({
     const otherSpheres = (['physical', 'mental', 'social'] as const).filter((s) => s !== sphere);
     const lockedSum = otherSpheres.reduce((sum, s) => (locked[s] ? sum + manaDist[s] : sum), 0);
     const maxAllowed = Math.max(0, totalManaRegen - lockedSum);
-    const clampedNew = Math.min(maxAllowed, Math.max(0, newValue));
+    const clampedNew = Math.min(maxAllowed, Math.max(0, Math.round(newValue)));
 
     const remainingToDistribute = totalManaRegen - clampedNew - lockedSum;
     const unlockedOthers = otherSpheres.filter((s) => !locked[s]);
@@ -361,8 +364,6 @@ export const RestModal: React.FC<Props> = ({
       if (current === 'aggravated') {
         if (manualPointsRemaining >= 2) {
           newHealth[part][index] = 'lethal';
-        } else if (manualPointsRemaining === 1) {
-          newHealth[part][index] = 'lethal';
         }
       } else if (current === 'lethal') {
         if (manualPointsRemaining >= 1) {
@@ -384,11 +385,12 @@ export const RestModal: React.FC<Props> = ({
     setManualHealth(newHealth);
   };
 
-  if (!isOpen || typeof document === 'undefined') return null;
+
 
   const currentManaSpent = characterData.manaSpent || { physical: 0, mental: 0, social: 0 };
 
   const handleConfirm = () => {
+    if (readonly || (hpMode === 'manual' && manualPointsSpent > totalHpRegen)) return;
     const updatedManaSpent = {
       physical: Math.max(0, (currentManaSpent.physical || 0) - manaDist.physical),
       mental: Math.max(0, (currentManaSpent.mental || 0) - manaDist.mental),
@@ -404,99 +406,41 @@ export const RestModal: React.FC<Props> = ({
     onClose();
   };
 
-  return createPortal(
-    <div
-      className="cosmic-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
-      data-cosmic-theme="cyan" role="dialog" aria-modal="true" aria-label="Acampamento & Descanso"
-      onClick={onClose}
-    >
-      <div
-        className="cosmic-dialog-panel border max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header do Descanso */}
-        <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5 text-cyan-400 font-bold text-sm">
-            <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center">
-              <Moon size={18} className="fill-cyan-400/20" />
+  return <Modal isOpen={isOpen} onClose={onClose} title="Descanso" icon={<Moon size={19}/>} theme="cyan" maxWidth="2xl"
+    bodyClassName="flex flex-col gap-3 sm:gap-4"
+    footer={<div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 w-full">
+      <Button variant="ghost" size="sm" theme="cyan" onClick={onClose}>Cancelar</Button>
+      <Button size="sm" theme="cyan" icon={<Check size={16}/>} className="w-full" disabled={readonly || (hpMode === 'manual' && manualPointsSpent > totalHpRegen)} onClick={handleConfirm}>Confirmar</Button>
+    </div>}>
+          <div className="rounded-2xl border border-white/10 bg-black/25 p-3 sm:p-4 flex flex-col gap-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <span className="text-sm font-semibold text-white/85">Intensidade</span>
+              <NumericStepper label="Intensidade do descanso" value={restLevel} max={10} onChange={setRestLevel}/>
             </div>
-            <div>
-              <div className="flex items-center flex-wrap gap-2 min-w-0">
-                <span className="cosmic-dialog-title text-slate-100">Acampamento & Descanso</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                  {restLevel === 10 ? 'Descanso Pleno (100%)' : `Parcial (${restLevel}/10)`}
-                </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono text-white/55">0</span>
+              <CosmicSlider theme="cyan" min={0} max={10} step={1} value={restLevel} onChange={setRestLevel} ariaLabel="Deslizar intensidade do descanso"/>
+              <span className="text-xs font-mono text-cyan-300">10</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 px-3 py-2 flex items-center justify-between min-w-0"><span className="text-xs text-cyan-200">Mana</span><strong className="font-mono text-cyan-300">+{totalManaRegen}</strong></div>
+              <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 px-3 py-2 flex items-center justify-between min-w-0"><span className="text-xs text-rose-200">HP</span><strong className="font-mono text-rose-300">+{totalHpRegen}</strong></div>
+            </div>
+            <details className="text-xs text-white/50">
+              <summary className="cursor-pointer min-h-7">Ver cálculo · {restLevel * 10}%</summary>
+              <div className="grid sm:grid-cols-2 gap-1.5 text-[11px] font-mono">
+                <span>Mana: ({personalityTotal} + {domainsTotal} + {activeFluxo}) × {restLevel / 10} = {totalManaRegen}</span>
+                <span>HP: ({personalityTotal} + {constitutionVal} + {activePatrono}) × {restLevel / 10} = {totalHpRegen}</span>
               </div>
-              <p className="cosmic-dialog-subtitle font-normal">
-                Regeneração de Mana & Recuperação de Ferimentos
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="cosmic-close cursor-pointer" aria-label="Fechar"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Body com Scroll */}
-        <div className="cosmic-dialog-body cosmic-dialog-body-standard flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col gap-5">
-          {/* 1. SLIDER DE DESCANSO PARCIAL */}
-          <div className="bg-black/50 border border-white/10 rounded-2xl p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-                <Activity size={15} className="text-cyan-400" />
-                <span>Intensidade do Descanso:</span>
-              </span>
-              <span className="text-sm font-mono font-bold text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded-lg border border-cyan-500/30">
-                {restLevel} / 10
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-[10px] font-mono text-white/40">0</span>
-              <CosmicSlider
-                theme="cyan"
-                min={0}
-                max={10}
-                step={1}
-                value={restLevel}
-                onChange={setRestLevel}
-                ariaLabel="Intensidade do Descanso"
-              />
-              <span className="text-[10px] font-mono text-cyan-300 font-bold">10</span>
-            </div>
-
-            <div className="flex items-center justify-between text-[10px] font-mono text-white/50 pt-1 border-t border-white/5">
-              <span>Fórmula Mana: ({personalityTotal} + {domainsTotal} + {activeFluxo}) × {restLevel / 10} = <strong className="text-cyan-300">{totalManaRegen} Mana</strong></span>
-              <span>Fórmula HP: ({personalityTotal} + {constitutionVal} + {activePatrono}) × {restLevel / 10} = <strong className="text-rose-300">{totalHpRegen} HP</strong></span>
-            </div>
+            </details>
           </div>
 
           {/* 2. REGENERAÇÃO E DISTRIBUIÇÃO DE MANA */}
-          <div className="bg-gradient-to-br from-cyan-950/20 via-black/40 to-black/60 border border-cyan-500/30 rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Zap size={16} className="text-cyan-400 fill-cyan-400/20" />
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-200">
-                  Distribuição de Regeneração de Mana
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 font-mono text-xs">
-                <span className="text-white/50">Disponível:</span>
-                <span className="font-bold text-cyan-300 bg-cyan-500/20 px-2 py-0.5 rounded border border-cyan-500/40">
-                  {manaDist.physical + manaDist.mental + manaDist.social} / {totalManaRegen}
-                </span>
-              </div>
+          <div className="bg-gradient-to-br from-cyan-950/20 via-black/40 to-black/60 border border-cyan-500/30 rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-cyan-200 flex items-center gap-1.5"><Zap size={16} className="text-cyan-400"/> Regenerar mana</span>
+              <span className="font-mono text-xs text-cyan-300 whitespace-nowrap">{manaDist.physical + manaDist.mental + manaDist.social}/{totalManaRegen} distribuídos</span>
             </div>
-
-            <p className="text-[11px] text-white/60 leading-relaxed">
-              Distribua os pontos de mana recuperados como desejar. Puxe o slider para transferir mana entre as esferas ou use o botão <strong>Travar</strong> para manter o valor fixo.
-            </p>
-
             {/* Sliders das 3 Manas (Física, Mental, Social) */}
             <div className="flex flex-col gap-3 pt-1">
               {[
@@ -515,34 +459,23 @@ export const RestModal: React.FC<Props> = ({
                       isLocked ? 'border-white/20 opacity-90' : sphere.border
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className={`font-bold text-xs ${sphere.text}`}>{sphere.label}</span>
-                        <span className="text-[10px] font-mono text-white/40">
-                          (Gasto: {sphere.spent} → Novo Gasto: <strong className={newSpent === 0 ? "text-emerald-300" : "text-amber-300"}>{newSpent}</strong>)
-                        </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className={`font-semibold text-sm ${sphere.text}`}>{sphere.label}</span>
+                        <span className="block text-xs text-white/55 font-mono">Gasto {sphere.spent} → <strong className="text-white/85">{newSpent}</strong></span>
                       </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-xs text-white">
-                          +{assigned} regen
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setLocked((prev) => ({ ...prev, [sphere.key]: !prev[sphere.key] }))}
-                          className={`p-1.5 rounded-lg border transition-all cursor-pointer flex items-center gap-1 text-[10px] font-mono ${
-                            isLocked
-                              ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                              : 'bg-white/5 border-white/10 text-white/40 hover:text-white'
-                          }`}
-                          title={isLocked ? 'Destravar esfera' : 'Travar valor desta esfera'}
-                        >
-                          {isLocked ? <Lock size={12} className="text-amber-400" /> : <Unlock size={12} />}
-                          <span className="hidden sm:inline">{isLocked ? 'Travado' : 'Travar'}</span>
-                        </button>
-                      </div>
+                      <button type="button" onClick={() => setLocked(prev => ({...prev,[sphere.key]:!prev[sphere.key]}))}
+                        aria-label={`${isLocked ? 'Destravar' : 'Travar'} ${sphere.label}`} aria-pressed={isLocked}
+                        className={`size-10 flex items-center justify-center rounded-lg border shrink-0 cursor-pointer ${isLocked ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-white/5 border-white/10 text-white/60'}`}>
+                        {isLocked ? <Lock size={16}/> : <Unlock size={16}/>}
+                      </button>
                     </div>
-
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs text-white/65">Recuperação</span>
+                      <NumericStepper label={`Regeneração de ${sphere.label}`} value={assigned}
+                        max={Math.max(0,totalManaRegen - (['physical','mental','social'] as const).filter(key => key !== sphere.key && locked[key]).reduce((sum,key) => sum+manaDist[key],0))}
+                        disabled={isLocked || totalManaRegen <= 0} onChange={v => handleManaSliderChange(sphere.key,v)}/>
+                    </div>
                     <CosmicSlider
                       theme={sphere.color as 'rose' | 'cyan' | 'emerald'}
                       min={0}
@@ -550,7 +483,7 @@ export const RestModal: React.FC<Props> = ({
                       disabled={isLocked || totalManaRegen <= 0}
                       value={assigned}
                       onChange={(val) => handleManaSliderChange(sphere.key, val)}
-                      ariaLabel={`Regeneração de ${sphere.label}`}
+                      ariaLabel={`Deslizar regeneração de ${sphere.label}`}
                     />
                   </div>
                 );
@@ -559,12 +492,12 @@ export const RestModal: React.FC<Props> = ({
           </div>
 
           {/* 3. REGENERAÇÃO DE HP & CURA DE FERIMENTOS */}
-          <div className="bg-gradient-to-br from-rose-950/20 via-black/40 to-black/60 border border-rose-500/30 rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-sm">
+          <div className="bg-gradient-to-br from-rose-950/20 via-black/40 to-black/60 border border-rose-500/30 rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Heart size={16} className="text-rose-400 fill-rose-400/20" />
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-200">
-                  Regeneração de HP & Cura de Ferimentos
+                  Curar ferimentos
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -605,9 +538,7 @@ export const RestModal: React.FC<Props> = ({
 
             {hpMode === 'auto' ? (
               <>
-                <p className="text-[11px] text-white/60 leading-relaxed">
-                  O sistema cura automaticamente os ferimentos pela hierarquia médica (Simples primeiro, depois Letal, depois Agravado), otimizando sua recuperação de vida.
-                </p>
+
 
                 {/* Resumo da Simulação de Cura Automática */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px] font-mono">
@@ -631,13 +562,13 @@ export const RestModal: React.FC<Props> = ({
               </>
             ) : (
               <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between text-[11px] text-white/60 bg-black/40 p-2.5 rounded-xl border border-white/5">
-                  <span>Clique nas caixas feridas para gastar pontos de cura e fechar ferimentos:</span>
+                <div className="flex flex-col gap-2 text-xs text-white/60 bg-black/40 p-2.5 rounded-xl border border-white/5">
+                  <span>Toque em um ferimento para curar.</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setManualHealth(healthHealingSimulation.nextHealth)}
-                      className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-400/30 text-[10px] cursor-pointer transition-colors"
+                      className="min-h-10 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-300 border border-cyan-400/30 text-[10px] cursor-pointer transition-colors"
                       title="Copiar a distribuição ótima do modo automático"
                     >
                       Copiar Automático
@@ -654,7 +585,7 @@ export const RestModal: React.FC<Props> = ({
                           rightLeg: [...(characterData.health?.rightLeg || [])],
                         });
                       }}
-                      className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-rose-300 border border-rose-400/30 text-[10px] cursor-pointer transition-colors"
+                      className="min-h-10 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-rose-300 border border-rose-400/30 text-[10px] cursor-pointer transition-colors"
                       title="Resetar para os ferimentos originais"
                     >
                       Restaurar
@@ -707,7 +638,7 @@ export const RestModal: React.FC<Props> = ({
                                 key={idx}
                                 type="button"
                                 onClick={() => handleManualBoxClick(part.key, idx)}
-                                className={`h-6 rounded border transition-all cursor-pointer flex items-center justify-center text-[9px] font-bold ${boxStyle}`}
+                                className={`min-h-10 rounded border transition-all cursor-pointer flex items-center justify-center text-[9px] font-bold ${boxStyle}`}
                                 title={`Original: ${origVal.toUpperCase()} • Atual: ${val.toUpperCase()} (Clique para alternar cura)`}
                               >
                                 {isHealed && val === 'none' && (
@@ -724,29 +655,6 @@ export const RestModal: React.FC<Props> = ({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="cosmic-dialog-footer flex items-center justify-between shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="cosmic-dialog-action cosmic-action-neutral px-4 py-2 cursor-pointer"
-          >
-            Cancelar
-          </button>
-
-          <button
-            type="button"
-            onClick={handleConfirm}
-            className="cosmic-dialog-action px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-black cursor-pointer"
-          >
-            <Check size={16} />
-            <span>Confirmar Descanso</span>
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
+          {hpMode === 'manual' && manualPointsSpent > totalHpRegen && <p role="alert" className="text-sm text-rose-300">Cura acima do limite. Aumente a intensidade ou restaure a distribuição.</p>}
+  </Modal>;
 };
