@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 316
+
+18/12/2026 · rodada das 06h BRT (09h UTC). Retomada: [315](MAGNUM_OPUS_RESEARCH_315.md). Mechanica/Nexus: recuperar registro, cruzar fontes e autenticar documentos.
+
+- [QG V1](https://app.notion.com/p/429da6a3ee2b812eb824fea8bd05689f), §5: Documentação registra, preserva e recupera; Pesquisa consulta e sintetiza fontes. §8: Catálogo indexado exige Arquivo ou Biblioteca 2 e trabalho concluído; o +1 fixo é institucional, para recuperar registro conhecido. Consulta cruzada exige Biblioteca 3, catálogo e acervo do tema, presta assistência rolada em Pesquisa e ocupa uma estação. O catálogo não autentica cópias nem comprova autoridade; Consulta cruzada também não fornece tal efeito automático. A [ficha da Casa do Tear · Ano 3](https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca) apresenta Catálogo indexado como qualidade proposta, não como bônus confirmado em cena.
+- O [registro narrativo da Sessão 01](https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298) descreve documentos de apreensão e encaminhamento à Casa de Pesagem; a [Diretoria](https://app.notion.com/p/436da6a3ee2b81a88e60c9b7b4d3d923) distingue a assinatura no extrato do executor do recolhimento. A cena não descreve teste de autenticação. Exemplo de mesa, não regra: localizar no arquivo o registro associado a um extrato é recuperação documental; consultar outras fontes para conferir emissor ou teor é outra tarefa; isso não torna uma cópia genuína por si só.
+- [Ficha do QG](https://app.notion.com/p/429da6a3ee2b812eb824fea8bd05689f): nota inserida na seção de perícias, remete à seção 8 sem duplicar estatísticas. Pós-leitura comparada confirmou propriedades e demais blocos preservados. Nenhum número, regra, código, produção ou agenda foi alterado.
+
+Retomada: só propor procedimento de autenticação se aparecerem fonte autoral, caso jogado com resolução explícita ou pedido de playtest.
