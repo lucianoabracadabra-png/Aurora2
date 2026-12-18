@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 321
+
+18/12/2026 · rodada das 11h BRT (14h UTC). Retomada: [320](MAGNUM_OPUS_RESEARCH_320.md). Mundus/Nexus: Mares de Ditenir, testemunhos e localizações.
+
+- Na [ficha Fagulha de Anima](https://app.notion.com/p/0292feb9c449408d9f028b25279d3727), a seção História é a única passagem entre as duas examinadas que nomeia os Mares de Ditenir e a travessia pelo reflexo estelar na rachadura da vontade da lua. O excerto creditado ao Grande Tomo do Susurro das Águas, 3ª ed., p. 34, XIV da Segunda Luz, descreve a aparência e o deslocamento de uma Fagulha sobre cenário marítimo sem nome. A presença das passagens na mesma ficha não faz do excerto uma segunda confirmação de Ditenir ou da travessia.
+- [Albedo](https://app.notion.com/p/aa7c7321e7bf410f81f88b620cfd2749) é o autor atribuído do excerto; Foymerin de Coz, o editor. O crédito não documenta viagem ou testemunho presencial de Albedo em Ditenir. A época indicada no crédito não é uma data para a travessia.
+- O [cadastro documental do Atlas](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/docs/atlas/atlas-documentary-batch-04.json) mantém Fendas de Menaj (spiritus-fendas-menaj, Nagaram) e Fendas de Men-Aj (men-aj, Corpus/Bag’Batè) como entradas separadas. Nenhuma das fichas ou da narrativa de Ditenir identifica a rachadura da vontade da lua com essas fendas, com a Grande Rachadura ou com o Choro das Mil Gotas. A associação lunar não resolve identidade da Lua nem dá posição ou rota ao Atlas.
+- [Mares de Ditenir](https://app.notion.com/p/431da6a3ee2b817ebfdefba5591e7d73): integrada a diferença entre o registro geográfico e a citação literária, com vínculo ao autor atribuído. Releitura verificou alteração, propriedades e blocos anteriores preservados. Nenhuma atribuição de plano, data, coordenadas, regras ou mudança de agenda.
+
+Retomada: procurar outra ocorrência textual que nomeie Ditenir fora da linhagem da ficha de Fagulha; se não houver fonte nova, manter o local indeterminado e alternar a frente.
