@@ -158,3 +158,23 @@
 .aurora-dock>button:hover{background-color:#ffffff0d}
 .cosmic-menu-drawer{font-family:var(--font-sans)}
 :where(.aurora-battle,.aurora-roller) :where(p,button,span,div,label):not(:where(#bt-timeline *)):is(.text-\[9px\],.text-\[10px\],.text-\[11px\]){font-size:12px;line-height:1.4}
+
+/* The browser must not pull the GM roster out of view before the first section. */
+html:has(#page-start) { scroll-snap-type: none; }
+.sheet-caption {
+  background: linear-gradient(transparent, color-mix(in srgb,var(--sheet-color) 25%,#060410) 55%,var(--sheet-soft));
+}
+.sheet-login.cosmic-dialog-panel {
+  border-color:color-mix(in srgb,var(--cosmic-accent) 74%,white);
+  box-shadow:0 0 36px rgba(var(--cosmic-rgb),.32);
+}
+.sheet-login .cosmic-dialog-icon {color:color-mix(in srgb,var(--cosmic-accent) 44%,white)}
+.sheet-account {
+  border-color:var(--sheet-edge);
+  box-shadow:0 0 36px var(--sheet-glow);
+}
+.sheet-panel { background:var(--sheet-soft); border-color:var(--sheet-edge); }
+.sheet-account .sheet-primary,.sheet-login .cosmic-button.sheet-primary[data-variant=primary] {
+  background:var(--sheet-fill); color:white; border:1px solid var(--sheet-edge);
+  box-shadow:0 0 15px var(--sheet-glow);
+}

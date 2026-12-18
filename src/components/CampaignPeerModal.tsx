@@ -1,3 +1,5 @@
+import {MiniCharacterSheetModal} from './battle/MiniCharacterSheetModal';
+import {extractCombatProfile} from '../utils/combatTrackerHelpers';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Users,
@@ -183,6 +185,7 @@ export const CampaignPeerModal: React.FC<CampaignPeerModalProps> = ({
   allCampaigns,
   isGmView = false,
 }) => {
+  const [showSummary,setShowSummary] = useState(false);
   const [selectedPeerId, setSelectedPeerId] = useState<string>('');
 
   useEffect(() => {
@@ -290,6 +293,19 @@ export const CampaignPeerModal: React.FC<CampaignPeerModalProps> = ({
 
           {selectedPeer && peerExpStatus && (
             <div className="flex flex-col gap-5">
+              <button type="button" onClick={() => setShowSummary(true)}
+                className="cosmic-dialog-action min-h-11 border border-violet-400/35 bg-violet-500/15 text-violet-200 cursor-pointer">
+                <Eye size={16}/> Resumo da ficha
+              </button>
+              {showSummary && <MiniCharacterSheetModal
+                isOpen={isOpen}
+                onClose={() => setShowSummary(false)}
+                characterName={selectedPeer.data.identity.name || selectedPeer.name}
+                characterAvatar={selectedPeer.data.identity.avatarUrl || selectedPeer.avatarUrl}
+                characterData={selectedPeer.data}
+                combatProfile={extractCombatProfile(selectedPeer.data)}
+                playerEntity={null}
+              />}
               {/* Peer Campaigns & EXP Ribbon */}
               <div className="cosmic-section-c flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border">
                 <div className="flex items-center gap-1.5 flex-wrap">

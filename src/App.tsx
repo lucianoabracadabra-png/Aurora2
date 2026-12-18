@@ -1259,6 +1259,7 @@ export default function App() {
       {/* Dynamic Galaxy Aurora Background with 3 Parallax Star Layers */}
       <GalaxyAuroraBackground />
 
+      <div id="page-start" aria-hidden="true" className="snap-start h-px" />
       {/* Campaign Characters Roster Bar (Visível estritamente para o Mestre: isGmView) */}
       {isGmView && (
         <GmRosterBar

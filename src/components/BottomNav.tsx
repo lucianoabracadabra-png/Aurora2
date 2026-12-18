@@ -1,3 +1,5 @@
+import {AppGrid} from './AppGrid';
+import {sheetAccent} from '../utils/sheetAccent';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   User,
@@ -526,24 +528,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const accountLabel = characterName || authSession?.name || authSession?.username || 'Login';
   const launch = (action: () => void) => { setIsMainMenuOpen(false); action(); };
   const apps = [
-    { label: isEditing ? 'Concluir' : 'Evoluir', name: isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: Pencil, color: '#fcd34d', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
-    { label: 'EXP', name: 'Focos e EXP', Icon: Calculator, color: '#c4b5fd', run: onOpenFocusExp },
-    { label: 'Descanso', Icon: Moon, color: '#67e8f9', run: onOpenRest },
-    { label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: '#fbbf24', run: onOpenRollBucket, count: rollsCount },
-    { label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: '#a5b4fc', run: onOpenPartyViewer, count: partyCount },
-    { label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: '#f0abfc', run: onOpenNotes, count: notesCount },
-    { label: 'Atlas', Icon: Compass, color: '#fdba74', run: onOpenAtlas },
-    { label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: '#6ee7b7', run: onOpenGuide },
-    ...(activeEnvironment !== 'sheet' ? [{ label: 'Aurora', Icon: Sparkles, color: '#e9a8ff', run: onToggleAurora }] : []),
-    { label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: '#94a3b8', run: onOpenFormRecovery },
-    ...(authSession?.role === 'gamemaster' ? [{ label: isGmView ? 'Sair do GM' : 'Mestre', name: 'Modo Mestre', Icon: Crown, color: '#fcd34d', run: onToggleGmView }] : []),
+    { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: Pencil, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
+    { id: 'exp', label: 'EXP', name: 'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
+    { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: onOpenRest },
+    { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket, count: rollsCount },
+    { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer, count: partyCount },
+    { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: onOpenNotes, count: notesCount },
+    { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: onOpenAtlas },
+    { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: onOpenGuide },
+    ...(activeEnvironment !== 'sheet' ? [{ id: 'aurora', label: 'Aurora', Icon: Sparkles, color: 'bg-fuchsia-500/15 border-fuchsia-500/35 text-fuchsia-300', run: onToggleAurora }] : []),
+    { id: 'recovery', label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenFormRecovery },
+    ...(authSession?.role === 'gamemaster' ? [{ id: 'gm', label: isGmView ? 'Sair do GM' : 'Mestre', name: 'Modo Mestre', Icon: Crown, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onToggleGmView }] : []),
   ];
   const drawerAction = 'size-11 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer';
   const envLabel = activeEnvironment === 'sheet' ? 'Battle Tracker' : 'Ficha';
   return <>
     {isMainMenuOpen && <div aria-hidden="true" className="fixed inset-0 z-[49] backdrop-blur-[5px] bg-transparent" onClick={() => setIsMainMenuOpen(false)}/>}
     <nav
-      ref={navRef}
+      ref={navRef} style={sheetAccent(navAccent)}
       className="cosmic-bottom-nav fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 bg-[#030014]/92 backdrop-blur-2xl border border-white/12 rounded-full px-2 py-1.5 z-50 shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
       role="navigation"
       aria-label="Navegação rápida e menu principal"
@@ -563,28 +565,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           <div className="flex items-center gap-2">
             <button type="button" className="min-w-0 flex-1 rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold cursor-pointer hover:brightness-125"
               aria-label={`Configurar ficha de ${accountLabel}`} title={activeCharUsername ? `Configurar @${activeCharUsername}` : "Configurar ficha"} onClick={() => launch(onOpenAuth)}
-              style={{backgroundColor:`color-mix(in srgb, ${navAccent} 16%, transparent)`,borderColor:`color-mix(in srgb, ${navAccent} 50%, transparent)`,color:`color-mix(in srgb, ${navAccent} 55%, white)`}}>
+              style={{background:"var(--sheet-fill)",borderColor:"var(--sheet-edge)",color:"white",boxShadow:"0 0 18px var(--sheet-glow)"}}>
               <User size={16} className="shrink-0"/><span className="truncate">{accountLabel}</span>
             </button>
-            <button type="button" className={drawerAction+' text-amber-300'} aria-label={envLabel} title={envLabel}
+            <button type="button" className={drawerAction+(activeEnvironment === 'sheet' ? ' text-amber-300' : ' text-sky-300')} aria-label={envLabel} title={envLabel}
               onClick={() => launch(() => onToggleEnvironment(activeEnvironment === 'sheet' ? 'battleTracker' : 'sheet'))}>
               {activeEnvironment === 'sheet' ? <Swords size={19}/> : <FileText size={19}/>}
             </button>
             <button type="button" className={drawerAction+' text-rose-300'} aria-label="Sair da conta" title="Sair da ficha" onClick={() => launch(onLogout)}><LogOut size={17}/></button>
           </div>
-          <div className="grid grid-cols-4 gap-x-1 gap-y-4 pt-2 pb-1">
-            {apps.map(({label, Icon, color, run, ...meta}) => run && <button key={label} type="button"
-              aria-label={meta.name || label} title={'title' in meta ? meta.title : meta.name || label}
-              disabled={'disabled' in meta && meta.disabled} onClick={() => launch(run)}
-              className="flex flex-col items-center gap-1.5 min-w-0 group cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-              <span className="relative size-12 rounded-full flex items-center justify-center border transition-transform group-active:scale-95 group-hover:brightness-125"
-                style={{color,backgroundColor:`color-mix(in srgb, ${color} 12%, transparent)`,borderColor:`color-mix(in srgb, ${color} 32%, transparent)`}}>
-                <Icon size={20}/>
-                {'count' in meta && !!meta.count && <span className="absolute -right-1 -top-1 px-1.5 rounded-full bg-slate-800 text-white font-mono text-[10px] leading-5">{meta.count > 99 ? '99+' : meta.count}</span>}
-              </span>
-              <span className="text-xs font-medium text-slate-200 leading-4">{label}</span>
-            </button>)}
-          </div>
+          <AppGrid apps={apps} storageKey={'aurora.apps.v1.' + authSession?.username} launch={launch}/>
         </div>
       )}
 
@@ -607,7 +597,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
                 activeTab === 'profile'
                   ? profileTheme.activeClass
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
               }`}
               title={`Perfil (${profileIdx + 1}/5): ${profileTheme.label}`}
               aria-label={`Perfil: ${profileTheme.label}`}
@@ -634,7 +624,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
                 activeTab === 'stats'
                   ? statsTheme.activeClass
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
               }`}
               title={`Atributos & PV (${statsIdx + 1}/5): ${statsTheme.label}`}
               aria-label={`Atributos e Vida: ${statsTheme.label}`}
@@ -661,7 +651,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
                 activeTab === 'inventory'
                   ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.35)]'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
               }`}
               title={`Inventário (${inventoryIdx + 1}/3): ${INVENTORY_STEP_LABELS[inventoryIdx]}`}
               aria-label={`Inventário: ${INVENTORY_STEP_LABELS[inventoryIdx]}`}
@@ -688,7 +678,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
                 activeTab === 'magic'
                   ? 'bg-fuchsia-500/20 text-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.4)]'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
               }`}
               title={`Habilidades Especiais (${MAGIC_STEP_LABELS[magicIdx]})`}
               aria-label={`Habilidades: ${MAGIC_STEP_LABELS[magicIdx]}`}
@@ -717,7 +707,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
                 btActiveTab === 'combat'
                   ? 'bg-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
               }`}
               title={`Combate (${btCombatIdx + 1}/${btCombatCount}): ${btStops.combat[btCombatIdx]?.label}`}
               aria-label="Blocos de Combate"
@@ -744,7 +734,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               className={`relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 ${
                 btActiveTab === 'tactical'
                   ? 'bg-violet-500/20 text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.4)]'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
               }`}
               title={`Tático (${btTacticalIdx + 1}/${btTacticalCount}): ${btStops.tactical[btTacticalIdx]?.label}`}
               aria-label="Painel Tático do Jogador"
@@ -767,12 +757,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         )}
 
         {activeEnvironment === 'sheet' ?
-          <button type="button" aria-label="Aurora" title="Aurora" aria-pressed={isAuroraOpen} onClick={onToggleAurora} className="size-11 rounded-full flex items-center justify-center text-fuchsia-300 hover:bg-fuchsia-400/10 cursor-pointer"><Sparkles size={19}/></button>
+          <button type="button" aria-label="Aurora" title="Aurora" aria-pressed={isAuroraOpen} onClick={onToggleAurora} className="text-slate-400 hover:text-slate-200 aria-pressed:text-fuchsia-300 aria-pressed:bg-fuchsia-500/20"><Sparkles size={19}/></button>
           : <>
-            <button type="button" title="Balde de Rolagem" aria-label="Balde de Rolagem" onClick={onOpenRollBucket} className="text-amber-300"><Dices size={19}/></button>
-            <button type="button" title="Resumo da ficha" aria-label="Resumo da ficha" onClick={() => onBattleQuick?.('sheet')} className="text-violet-300"><FileText size={19}/></button>
-            <button type="button" title="Equipamentos" aria-label="Equipamentos" onClick={() => onBattleQuick?.('equipment')} className="text-sky-300"><Backpack size={19}/></button>
-            <button type="button" title="Saúde do grupo" aria-label="Saúde do grupo" onClick={() => onBattleQuick?.('allies')} className="text-rose-300"><HeartPulse size={19}/></button>
+            <button type="button" title="Balde de Rolagem" aria-label="Balde de Rolagem" onClick={onOpenRollBucket} className="text-slate-400 hover:text-slate-200"><Dices size={19}/></button>
+            <button type="button" title="Resumo da ficha" aria-label="Resumo da ficha" onClick={() => onBattleQuick?.('sheet')} className="text-slate-400 hover:text-slate-200"><FileText size={19}/></button>
+            <button type="button" title="Equipamentos" aria-label="Equipamentos" onClick={() => onBattleQuick?.('equipment')} className="text-slate-400 hover:text-slate-200"><Backpack size={19}/></button>
+            <button type="button" title="Saúde do grupo" aria-label="Saúde do grupo" onClick={() => onBattleQuick?.('allies')} className="text-slate-400 hover:text-slate-200"><HeartPulse size={19}/></button>
           </>}
 
         {/* Menu Principal (Triplo Risco — substitui o antigo menu superior & âncoras) */}
@@ -786,7 +776,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               ? 'text-amber-300 hover:bg-amber-500/15 border-amber-400/35'
               : 'text-slate-300 hover:text-white hover:bg-white/10 border-transparent'
           }`}
-          style={{color: navAccent, borderColor: `color-mix(in srgb, ${navAccent} ${isMainMenuOpen ? 60 : 30}%, transparent)`, backgroundColor: `color-mix(in srgb, ${navAccent} ${isMainMenuOpen ? 22 : 8}%, transparent)`, boxShadow: isMainMenuOpen ? `0 0 14px color-mix(in srgb, ${navAccent} 35%, transparent)` : undefined}}
+          style={{color:"var(--sheet-ink)",borderColor:"var(--sheet-edge)",background:isMainMenuOpen ? "var(--sheet-fill)" : "var(--sheet-soft)",boxShadow:"0 0 16px var(--sheet-glow)"}}
           title="Menu principal"
           aria-label="Menu principal"
           aria-expanded={isMainMenuOpen}
