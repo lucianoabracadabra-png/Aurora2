@@ -316,6 +316,8 @@ async function loginMotion(browser){
    });
    await check('login portraits are unobscured by dark full-card overlays or edge masks at '+width+'px',async()=>{
      assert.equal(await viewport.evaluate(el=>getComputedStyle(el).maskImage),'none');
+     const shadows=await page.locator('.aurora-login-campaigns button').evaluateAll(buttons=>buttons.map(el=>getComputedStyle(el).boxShadow));
+     assert.ok(shadows.every(shadow=>shadow==='none'||shadow.includes('inset')),'Campaigns do not cast outer shadows');
      const fullCover=await card.locator('img,video').evaluate(media=>{
        const bounds=media.getBoundingClientRect(),siblings=Array.from(media.parentElement.children);
        return siblings.slice(siblings.indexOf(media)+1).some(el=>{
@@ -633,6 +635,8 @@ async function actualApp(browser){
    assert.equal(await page.locator('.aurora-dock [aria-label="Aurora"]').count(),0);
    for(const provider of ['Gemini','Groq','NLP']){
      await open('aurora');
+     assert.equal(await page.getByRole('button',{name:'Configurar ficha',exact:true}).count(),0);
+     assert.equal(await page.getByRole('button',{name:'Sair da conta',exact:true}).count(),0);
      await page.locator('[data-app="'+provider.toLowerCase()+'"]').click();
      await page.getByLabel('Mensagem',{exact:true}).waitFor();
      await closePanel('Aurora · '+provider);
@@ -648,7 +652,9 @@ async function actualApp(browser){
      await control.click();assert.equal(await control.getAttribute('aria-checked'),'false');await control.click();
    }
    await closePanel('Configurações');
-   await open('account');await closePanel('Autenticação e conta');
+   await menu.click();
+   assert.equal(await page.locator('[data-app="account"]').count(),0);
+   await page.getByRole('button',{name:'Configurar ficha',exact:true}).click();await closePanel('Autenticação e conta');
   });
   await check('real App: keyboard opens deferred dice and recovery center without mutation',async()=>{
    const before=patches;
@@ -718,6 +724,10 @@ async function actualApp(browser){
   });
   await check('real App: battle entry persists after navigating away',async()=>{await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();await page.getByRole('button',{name:'Entrar',exact:true}).click();await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')));await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')),{},{timeout:10000});assert.equal(battle.data.entities[0].id,'player-alice');await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0);await page.screenshot({path:'tests/browser/screenshots/battle-390.png'})});
   await check('real App: combat dock opens equipment and group health without changing views',async()=>{
+   assert.equal(await page.locator('.aurora-dock').getByRole('button',{name:'Balde de Rolagem',exact:true}).count(),0);
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+   await page.getByRole('button',{name:'Balde de Rolagem',exact:true}).waitFor();
+   await page.getByRole('button',{name:'Fechar menu',exact:true}).click();
    for(const [action,title] of [['Equipamentos','Equipamento em uso'],['Saúde do grupo','Saúde do grupo']]){
     await page.locator('.aurora-dock').getByRole('button',{name:action,exact:true}).click();
     const panel=page.getByRole('dialog',{name:title,exact:true});
@@ -756,6 +766,16 @@ async function actualApp(browser){
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
    await page.locator('[data-app="party"]').click();
    const summary=page.getByRole('dialog',{name:'Nome local reconciliado',exact:true});
+   await summary.waitFor();
+   await summary.getByRole('button',{name:/Saúde/}).click();
+   const hp=page.getByRole('dialog',{name:/Nome local reconciliado.*Somente Leitura/i});
+   await hp.waitFor();
+   assert.equal(await hp.getByText('Cabeça',{exact:true}).count(),1);
+   const cells=hp.locator('.damage-box');
+   assert.ok(await cells.count()>0);
+   assert.ok(await cells.evaluateAll(boxes=>boxes.every(box=>box.disabled)));
+   await page.screenshot({path:'tests/browser/screenshots/group-health-390.png'});
+   await page.keyboard.press('Escape');await hp.waitFor({state:'detached'});
    await summary.waitFor();
    await page.keyboard.press('Escape');await summary.waitFor({state:'detached'});
    assert.equal(await page.getByRole('dialog',{name:'Companheiros de Campanha'}).count(),0);
