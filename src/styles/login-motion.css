@@ -3,12 +3,17 @@
 .aurora-login-main > :not(.aurora-login-cards){transition:opacity .5s ease}
 .aurora-login-main[data-login-phase=animating] > :not(.aurora-login-cards){opacity:0;pointer-events:none}
 /* Repeated cycles have identical geometry; scrolling by one cycle is invisible. */
-.aurora-login-cards{--carousel-card-width:162px;--carousel-gap:20px}
+.aurora-login-brand{min-height:25svh;padding-block:12px}
+.aurora-login-campaigns{max-height:25svh;overflow-y:auto;overscroll-behavior:contain;padding:8px 0;scrollbar-width:thin}
+.aurora-login-main>div:first-child{min-height:50svh;justify-content:space-evenly}
+.aurora-login-cards{--carousel-card-width:162px;--carousel-gap:20px;min-height:50svh;justify-content:center;padding-top:8px}
+.aurora-login-main [data-login-app-actions]{margin-top:0;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+@media(max-height:620px){.aurora-login-brand>button{width:42px;height:42px;margin-bottom:6px}.aurora-login-brand h1{font-size:28px;line-height:1.15}}
 .aurora-login-carousel-viewport{
   width:100%;min-width:0;
   overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:auto;
   overscroll-behavior-inline:contain;touch-action:pan-x pan-y;
-  padding-block:14px 29px;cursor:grab;
+  padding-block:46px;cursor:grab;
 }
 .aurora-login-carousel-viewport::-webkit-scrollbar{display:none}
 .aurora-login-carousel-viewport[data-loop=false]{overflow:visible;cursor:default}

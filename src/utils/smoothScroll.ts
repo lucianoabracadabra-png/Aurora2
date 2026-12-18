@@ -1,3 +1,4 @@
+import {enabled} from './interfacePreferences';
 /**
  * Utilitário centralizado para navegação por âncoras suaves
  * em toda a ficha e dentro de modais com rolagem interna.
@@ -283,7 +284,7 @@ export function observeSnapArrivalHighlights(
     const atTopOrBottom = inHeader || scrollY <= 16 || scrollY + viewportH >= docH - 20;
 
     if (
-      magneticSnap &&
+      magneticSnap && enabled("snap") &&
       !atTopOrBottom &&
       Date.now() >= magneticIgnoreUntil &&
       active.id !== lastMagneticSnapId

@@ -1,3 +1,4 @@
+import {InterfaceSettings} from './components/InterfaceSettings';
 import {createCoalescedTasks,isOlderRevision} from './utils/coalescedTasks';
 import {FormRecoveryCenter} from './components/ui/FormRecoveryCenter';
 import {formDraftJournal} from './utils/formDraftJournal';
@@ -160,6 +161,15 @@ const RenameAccountModal = lazyWithRetry(
   '/src/components/RenameAccountModal.tsx',
   'RenameAccountModal'
 );
+const NotificationHistoryModal = lazyWithRetry(
+  () =>
+    import('./components/modals/NotificationHistoryModal').then((m) => ({
+      default: m.NotificationHistoryModal,
+    })),
+  '/src/components/modals/NotificationHistoryModal.tsx',
+  'NotificationHistoryModal'
+);
+
 const CampaignPeerModal = lazyWithRetry(
   () => import('./components/CampaignPeerModal').then((m) => ({ default: m.CampaignPeerModal })),
   '/src/components/CampaignPeerModal.tsx',
@@ -182,6 +192,7 @@ import type { LevelUpCandidate } from './utils/expCalculations';
 import { previewLevelUp } from './utils/levelUpDraft';
 import {
   countUnreadNotifications,
+  clearNotifications, markAllNotificationsRead, markNotificationRead, removeNotification,
   diffSheetNotifications,
   mergeSheetNotifications,
 } from './utils/sheetNotifications';
@@ -229,6 +240,9 @@ export default function App() {
     isEditingRef.current = isEditing;
   }, [isEditing]);
 
+  const [auroraEntry,setAuroraEntry]=useState<'gemini'|'groq'|'nlp'|'config'>('gemini');
+  const [settingsOpen,setSettingsOpen]=useState(false);
+  const [alertsOpen,setAlertsOpen]=useState(false);
   const [isAuroraOpen, setIsAuroraOpen] = useState(false);
   const {authSession,setAuthSession,isGmView,setIsGmView}=useLegacySession();
 
@@ -848,7 +862,7 @@ export default function App() {
   const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const partyViewerInfo = useMemo(() => {
@@ -1830,16 +1844,22 @@ export default function App() {
             isOpen={true}
             onClose={() => setIsPeerViewerOpen(false)}
             peers={partyViewerInfo.peers}
-            sharedCampaigns={partyViewerInfo.sharedCampaigns}
-            allCampaigns={campaignWorkspace.campaigns}
-            isGmView={isGmView}
           />
         </Suspense>
       )}
 
-      {/* Aurora: Auxiliar Semi-Inteligente da Ficha (Zero Custos de IA / Regras Determinísticas) */}
+      {settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}
+      <DeferredDialog open={alertsOpen} title="Notificações" onClose={()=>setAlertsOpen(false)}>
+        <NotificationHistoryModal isOpen={alertsOpen} onClose={()=>setAlertsOpen(false)}
+          notifications={[...(data.notifications || [])].sort((a,b)=>b.createdAt-a.createdAt)}
+          accentColor={activeChar?.color} readonly={!canEditActiveCharacter}
+          onMarkAsRead={id=>handleUpdateNotifications(markNotificationRead(data.notifications || [],id))}
+          onMarkAllAsRead={()=>handleUpdateNotifications(markAllNotificationsRead(data.notifications || []))}
+          onDeleteNotification={id=>handleUpdateNotifications(removeNotification(data.notifications || [],id))}
+          onClearAll={()=>handleUpdateNotifications(clearNotifications())}/>
+      </DeferredDialog>
       <DeferredDialog key={JSON.stringify(['isAuroraOpen',authSession?.username,activeCharacterId])} open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
-      <AuroraAssistant
+      <AuroraAssistant entry={auroraEntry} key={auroraEntry}
         preferenceScope={JSON.stringify([authSession?.username,activeCharacterId])}
         readonly={!canEditActiveCharacter}
         isOpen={isAuroraOpen}
@@ -1872,8 +1892,6 @@ export default function App() {
         }}
         notes={data.notes || []}
         onUpdateNotes={handleUpdateNotes}
-        notifications={data.notifications || []}
-        onUpdateNotifications={handleUpdateNotifications}
         accentColor={activeChar?.color}
         readonly={!canEditActiveCharacter}
         pinnedOnScreenNoteId={pinnedOnScreenNoteId}
@@ -1967,7 +1985,10 @@ export default function App() {
         onBattleQuick={setBattleQuick}
         onSelectBtTab={handleSelectBtTab}
         activeToast={navToast}
-        notesCount={(data.notes?.length || 0) + unreadNotificationsCount}
+        notesCount={data.notes?.length || 0}
+        unreadCount={unreadNotificationsCount}
+        onOpenNotifications={()=>setAlertsOpen(true)}
+        onOpenSettings={()=>setSettingsOpen(true)}
         onOpenNotes={() => setIsNotesModalOpen(true)}
         syncStatus={syncStatus}
         onRefreshSync={() => {if(actorRef.current)persistence.flushActor(actorRef.current);if(!currentDraft)void loadCharactersFromFileSystem(false)}}
@@ -1993,8 +2014,7 @@ export default function App() {
         }}
         onOpenPartyViewer={() => setIsPeerViewerOpen(true)}
         partyCount={partyViewerInfo.peers.length}
-        isAuroraOpen={isAuroraOpen}
-        onToggleAurora={() => setIsAuroraOpen(!isAuroraOpen)}
+        onOpenAurora={entry=>{setAuroraEntry(entry);setIsAuroraOpen(true)}}
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}
         rollsCount={rollBucketEntries.length}

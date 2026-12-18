@@ -111,10 +111,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await checkShell(dialog,'notes','#06b6d4');
    assert.equal(await dialog.locator('.cosmic-dialog-title').first().evaluate(el=>getComputedStyle(el).whiteSpace),'nowrap');
    await dialog.getByRole('button',{name:'Nova Nota',exact:true}).waitFor();
-   await dialog.getByText('Notificações da Ficha',{exact:true}).click();
-   const history=a.getByRole('dialog',{name:'Notificações da Ficha',exact:true});
-   await history.waitFor();
-   await a.keyboard.press('Escape');await history.waitFor({state:'detached'});
+   assert.equal(await dialog.getByText('Notificações da Ficha',{exact:true}).count(),0);
    await dialog.getByText('Nota sintética',{exact:true}).click();
    dialog=a.getByRole('dialog',{name:'Editar anotação'});
    await checkShell(dialog,'note-editor');
@@ -126,7 +123,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
    await checkShell(dialog,'campaign');
    await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
    await fixture.getByRole('button',{name:'Abrir companheiro sintético'}).click();
-   dialog=a.getByRole('dialog',{name:'Companheiros de Campanha'});
+   dialog=a.getByRole('dialog',{name:'Personagem sintético'});
    await checkShell(dialog,'peer');
    await a.keyboard.press('Escape');await dialog.waitFor({state:'detached'});
   });
@@ -626,6 +623,33 @@ async function actualApp(browser){
    assert.deepEqual(await order(),expected);
    await menu.click();
   });
+  await check('real App: launcher opens isolated assistants, settings and notifications',async()=>{
+   const menu=page.getByRole('button',{name:'Menu principal',exact:true}).last();
+   const open=async id=>{await menu.click();await page.locator('[data-app="'+id+'"]').click()};
+   const closePanel=async name=>{
+     const panel=page.getByRole('dialog',{name,exact:true});
+     await panel.waitFor();await page.keyboard.press('Escape');await panel.waitFor({state:'detached'});
+   };
+   assert.equal(await page.locator('.aurora-dock [aria-label="Aurora"]').count(),0);
+   for(const provider of ['Gemini','Groq','NLP']){
+     await open('aurora');
+     await page.locator('[data-app="'+provider.toLowerCase()+'"]').click();
+     await page.getByLabel('Mensagem',{exact:true}).waitFor();
+     await closePanel('Aurora · '+provider);
+   }
+   await open('aurora');await page.locator('[data-app="config"]').click();
+   await page.getByRole('button',{name:'NLP',exact:true}).click();
+   assert.equal(await page.locator('.aurora-config input').count(),0);
+   await closePanel('Configurar Aurora');
+   await open('notifications');await closePanel('Notificações da Ficha');
+   await open('settings');
+   for(const name of ['Snap','Parallax']){
+     const control=page.getByRole('switch',{name});
+     await control.click();assert.equal(await control.getAttribute('aria-checked'),'false');await control.click();
+   }
+   await closePanel('Configurações');
+   await open('account');await closePanel('Autenticação e conta');
+  });
   await check('real App: keyboard opens deferred dice and recovery center without mutation',async()=>{
    const before=patches;
    const roll=page.locator('#fisico').getByRole('button',{name:'Rolar Força',exact:true});
@@ -731,12 +755,10 @@ async function actualApp(browser){
    const before=patches;
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
    await page.locator('[data-app="party"]').click();
-   const group=page.getByRole('dialog',{name:'Companheiros de Campanha',exact:true});
-   await group.getByRole('button',{name:'Resumo da ficha',exact:true}).click();
    const summary=page.getByRole('dialog',{name:'Nome local reconciliado',exact:true});
    await summary.waitFor();
    await page.keyboard.press('Escape');await summary.waitFor({state:'detached'});
-   await group.waitFor();await page.keyboard.press('Escape');await group.waitFor({state:'detached'});
+   assert.equal(await page.getByRole('dialog',{name:'Companheiros de Campanha'}).count(),0);
    assert.equal(patches,before);
   });
   await check('real App: denied creation retains form and confirmed existing sheet',async()=>{
@@ -756,7 +778,7 @@ async function actualApp(browser){
    assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice',{exact:true}).count(),1);
   });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 14 scenarios passed');
+  console.log('Actual App regression: 15 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 

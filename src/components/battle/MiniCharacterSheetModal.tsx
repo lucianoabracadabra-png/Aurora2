@@ -21,6 +21,7 @@ import {
 import { Modal } from '../ui/Modal';
 
 interface MiniCharacterSheetModalProps {
+  selector?: React.ReactNode;
   isOpen: boolean;
   onClose: () => void;
   onOpenHealthModal?: () => void;
@@ -89,7 +90,7 @@ export const MiniCharacterSheetModal: React.FC<MiniCharacterSheetModalProps> = (
   characterName,
   characterAvatar,
   combatProfile,
-  playerEntity,
+  playerEntity, selector,
 }) => {
   if (!isOpen || !characterData) return null;
 
@@ -265,6 +266,7 @@ export const MiniCharacterSheetModal: React.FC<MiniCharacterSheetModalProps> = (
       icon={avatarIcon}
     >
       <div className="flex flex-col gap-3">
+        {selector}
         {/* 1. PRIORIDADE MAXIMA: Sinais Vitais, Saúde Interativa & Velocidade */}
         <div className="grid grid-cols-4 gap-1.5 p-2 rounded-2xl bg-black/50 border border-white/10 text-center items-stretch">
           <div className="flex flex-col items-center justify-center py-1">

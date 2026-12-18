@@ -932,8 +932,10 @@ test('Notificações externas: detecta EXP, atributos, vantagens/desvantagens, o
 
   assert.match(storageSrc, /if\s*\(isGm\)\s*\{[\s\S]*diffSheetNotifications/);
   assert.doesNotMatch(actionsSrc, /diffSheetNotifications/);
-  assert.match(notesSrc, /NotificationHistoryModal/);
-  assert.match(notesSrc, /Notificações da Ficha/);
+  assert.doesNotMatch(notesSrc, /NotificationHistoryModal|Notificações da Ficha/);
+  const app=readWorkspaceFile('src/App.tsx');
+  assert.match(app, /<NotificationHistoryModal/);
+  assert.match(app, /onOpenNotifications=/);
   assert.match(notifModalSrc, /export const NotificationHistoryModal/);
   assert.match(notifModalSrc, /<Modal/);
 });
