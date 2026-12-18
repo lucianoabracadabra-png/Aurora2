@@ -526,11 +526,12 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
             aria-pressed={selectedCampaignId === '__unassigned__'}
             style={{
               animationDelay: `-${((safeCampaigns.length * 1.4) % 5.4).toFixed(2)}s`,
+              boxShadow: 'none',
             }}
             className={`animate-space-float-pill min-h-[46px] px-4 py-2.5 rounded-2xl border transition-all duration-300 flex items-center gap-2 cursor-pointer ${
               selectedCampaignId === '__unassigned__'
-                ? 'bg-[#0d0a1a]/92 border-slate-300/60 text-white shadow-none scale-[1.03]'
-                : 'bg-[#06040f]/70 border-white/12 text-white/65 hover:text-white hover:border-white/25 shadow-none'
+                ? 'bg-[#0d0a1a]/92 border-slate-300/60 text-white scale-[1.03]'
+                : 'bg-[#06040f]/70 border-white/12 text-white/65 hover:text-white hover:border-white/25'
             }`}
           >
             <FolderOpen size={14} className="text-slate-300 shrink-0" />
