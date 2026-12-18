@@ -672,6 +672,16 @@ async function actualApp(browser){
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#identidade').waitFor();
   });
   await check('real App: battle entry persists after navigating away',async()=>{await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();await page.getByRole('button',{name:'Entrar',exact:true}).click();await page.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')));await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.startsWith('battle:aurora_outbox_v1:')),{},{timeout:10000});assert.equal(battle.data.entities[0].id,'player-alice');await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Battle Tracker',exact:true}).click();await page.locator('#bt-timeline').waitFor();assert.equal(await page.getByRole('button',{name:'Entrar',exact:true}).count(),0);await page.screenshot({path:'tests/browser/screenshots/battle-390.png'})});
+  await check('real App: combat dock opens equipment and group health without changing views',async()=>{
+   for(const [action,title] of [['Equipamentos','Equipamento em uso'],['Saúde do grupo','Saúde do grupo']]){
+    await page.locator('.aurora-dock').getByRole('button',{name:action,exact:true}).click();
+    const panel=page.getByRole('dialog',{name:title,exact:true});
+    await panel.waitFor();
+    await page.keyboard.press('Escape');
+    await panel.waitFor({state:'hidden'});
+    await page.locator('#bt-timeline').waitFor();
+   }
+  });
   await check('real App: environment return restores sheet position',async()=>{
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Ficha',exact:true}).click();await page.locator('#fisico').waitFor();
    await page.locator('#fisico').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
@@ -707,7 +717,7 @@ async function actualApp(browser){
    assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice',{exact:true}).count(),1);
   });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 10 scenarios passed');
+  console.log('Actual App regression: 11 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 

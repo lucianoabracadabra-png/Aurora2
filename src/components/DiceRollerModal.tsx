@@ -503,7 +503,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   const modalContent = (
     <div 
-      className="aurora-roller fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 cosmic-overlay"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 cosmic-overlay aurora-roller"
       data-cosmic-theme={currentTheme}
       ref={mainDialogRef} tabIndex={-1} role="dialog" aria-label={freeRoll ? "Balde de Rolagem" : "Rolador de dados"} aria-modal="true"
       style={{ zIndex: mainLayer.zIndex }}
