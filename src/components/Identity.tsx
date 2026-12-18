@@ -1,3 +1,5 @@
+import {ProgressiveMedia} from './ui/ProgressiveMedia';
+import {DialogLoading} from './ui/LoadingSkeletons';
 import React, { Suspense, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Identity as IdentityType } from '../types';
@@ -288,8 +290,6 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
   const [isOriginPickerOpen, setIsOriginPickerOpen] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [avatarUrlInput, setAvatarUrlInput] = useState('');
-  const [imgError, setImgError] = useState(false);
-  const [isMediaLoaded, setIsMediaLoaded] = useState(false);
   const [isUploadingPortrait, setIsUploadingPortrait] = useState(false);
   const [uploadStatusText, setUploadStatusText] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -299,13 +299,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const sanitizedCurrentUrl = data.avatarUrl ? sanitizeAvatarUrl(data.avatarUrl) : null;
-  const imageSrc = !imgError && sanitizedCurrentUrl ? sanitizedCurrentUrl : defaultPortrait;
-  const isVideoPortrait = isWebmMedia(imageSrc);
-
-  React.useEffect(() => {
-    setImgError(false);
-    setIsMediaLoaded(false);
-  }, [imageSrc]);
+  const imageSrc = sanitizedCurrentUrl || defaultPortrait;
 
   const uploadPortraitDirectly = async (file: File) => {
     setUploadError(null);
@@ -378,48 +372,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
             }}
             title={readonly ? "Clique para ver em tela cheia (16:9 vertical)" : "Retrato do Personagem (16:9 vertical)"}
           >
-            {!isMediaLoaded && (
-              <div className="absolute inset-0 overflow-hidden bg-violet-950/20 pointer-events-none">
-                <div
-                  className="absolute inset-y-0 w-1/2 animate-atlas-shimmer opacity-35"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.16), transparent)',
-                  }}
-                />
-              </div>
-            )}
-            {isVideoPortrait ? (
-              <video
-                src={imageSrc}
-                autoPlay
-                loop
-                muted
-                playsInline
-                onLoadedData={() => setIsMediaLoaded(true)}
-                onError={() => setImgError(true)}
-                className={`w-full h-full object-cover transition-[transform,opacity] duration-300 group-hover/portrait:scale-105 ${
-                  isMediaLoaded ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-            ) : (
-              <img 
-                ref={(el) => {
-                  if (el && el.complete && el.naturalWidth > 0 && !isMediaLoaded) {
-                    setIsMediaLoaded(true);
-                  }
-                }}
-                src={imageSrc} 
-                alt={data.name || 'Retrato do Personagem'} 
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onLoad={() => setIsMediaLoaded(true)}
-                onError={() => setImgError(true)}
-                className={`w-full h-full object-cover transition-[transform,opacity] duration-300 group-hover/portrait:scale-105 ${
-                  isMediaLoaded ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-            )}
+            <ProgressiveMedia src={imageSrc} fallbackSrc={defaultPortrait} alt={data.name || 'Retrato do Personagem'} color={accentColor} lazy={false} className="w-full h-full object-cover group-hover/portrait:scale-105"/>
             
             {/* Degradê superior e inferior */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/30 pointer-events-none" />
@@ -675,7 +628,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
       )}
 
       {isOriginPickerOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Origem" onClose={()=>setIsOriginPickerOpen(false)}/>}>
           <AtlasRegionPickerModal
             accentColor={accentColor}
             isOpen={isOriginPickerOpen}
@@ -724,25 +677,7 @@ export const Identity: React.FC<Props & { expanded?: boolean }> = ({
 
             <div className="flex justify-center w-full">
               <div className="cosmic-portrait-media relative inline-block max-w-full overflow-hidden border bg-black">
-                {isVideoPortrait ? (
-                  <video
-                    src={imageSrc}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    onError={() => setImgError(true)}
-                    className="block w-auto max-w-full h-auto max-h-[80dvh]"
-                  />
-                ) : (
-                  <img 
-                    src={imageSrc} 
-                    alt={data.name || 'Retrato'} 
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgError(true)}
-                    className="block w-auto max-w-full h-auto max-h-[80dvh]" 
-                  />
-                )}
+                <ProgressiveMedia src={imageSrc} fallbackSrc={defaultPortrait} alt={data.name || 'Retrato'} color={accentColor} lazy={false} className="block w-auto max-w-full h-auto max-h-[80dvh]"/>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
               <div className="absolute bottom-4 inset-x-4 text-center">
                 <h4 className="text-sm uppercase font-bold tracking-widest text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">

@@ -700,7 +700,7 @@ test('8.5 Atlas com esqueleto travado, pré-carregamento decodificado, zoom dire
   assert.match(atlasModalSrc, /preloadAndDecodeAtlasImage/);
   assert.match(atlasModalSrc, /DECODED_ATLAS_IMAGES/);
   assert.match(atlasModalSrc, /Carregando cartografia\.\.\./);
-  assert.match(atlasModalSrc, /animate-atlas-shimmer/);
+  assert.match(atlasModalSrc, /aurora-skeleton-block/);
   assert.match(atlasModalSrc, /cameraPhase === 'diving'/);
   assert.match(atlasModalSrc, /scale3d\(2\.15, 2\.15, 1\)/);
   assert.match(atlasModalSrc, /transformOrigin:/);
@@ -711,9 +711,13 @@ test('8.5 Atlas com esqueleto travado, pré-carregamento decodificado, zoom dire
   // Demais carregamentos sem colapso nem filtro blur pesado no scroll
   assert.doesNotMatch(animatedSectionSrc, /filter:\s*['"]blur/);
   assert.match(itemVisualsSrc, /imgLoaded/);
-  assert.match(itemVisualsSrc, /animate-atlas-shimmer/);
-  assert.match(identitySrc, /isMediaLoaded/);
-  assert.match(identitySrc, /animate-atlas-shimmer/);
+  assert.match(itemVisualsSrc, /aurora-skeleton-block/);
+  assert.match(identitySrc, /ProgressiveMedia/);
+  const progressiveMedia = readWorkspaceFile('src/components/ui/ProgressiveMedia.tsx');
+  assert.match(progressiveMedia, /naturalWidth/);
+  assert.match(progressiveMedia, /aurora-skeleton-block/);
+  assert.match(progressiveMedia, /fallbackSrc/);
+  assert.match(readWorkspaceFile('src/styles/cosmic-ui.css'), /prefers-reduced-motion:reduce[^}]*aurora-skeleton-block/);
   assert.match(indexCssSrc, /prefers-reduced-motion/);
 });
 

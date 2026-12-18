@@ -1,4 +1,5 @@
-import {InterfaceSettings} from './components/InterfaceSettings';
+import {LoginPageSkeleton, WorkspaceSkeleton, DialogLoading} from './components/ui/LoadingSkeletons';
+const InterfaceSettings = lazyWithRetry(() => import('./components/InterfaceSettings').then(m=>({default:m.InterfaceSettings})), '/src/components/InterfaceSettings.tsx', 'InterfaceSettings');
 import {createCoalescedTasks,isOlderRevision} from './utils/coalescedTasks';
 import {FormRecoveryCenter} from './components/ui/FormRecoveryCenter';
 import {formDraftJournal} from './utils/formDraftJournal';
@@ -103,13 +104,13 @@ const AuroraAssistant = lazyWithRetry(
   '/src/components/AuroraAssistant.tsx',
   'AuroraAssistant'
 );
-import { GmModifierModal } from './components/GmModifierModal';
+const GmModifierModal = lazyWithRetry(() => import('./components/GmModifierModal').then(m=>({default:m.GmModifierModal})), '/src/components/GmModifierModal.tsx', 'GmModifierModal');
 const NotesModal = lazyWithRetry(
   () => import('./components/NotesModal').then((m) => ({ default: m.NotesModal })),
   '/src/components/NotesModal.tsx',
   'NotesModal'
 );
-import { ModifierDetailsModal } from './components/ModifierDetailsModal';
+const ModifierDetailsModal = lazyWithRetry(() => import('./components/ModifierDetailsModal').then(m=>({default:m.ModifierDetailsModal})), '/src/components/ModifierDetailsModal.tsx', 'ModifierDetailsModal');
 import { FloatingNotesWidget } from './components/FloatingNotesWidget';
 const RestModal = lazyWithRetry(
   () => import('./components/RestModal').then((m) => ({ default: m.RestModal })),
@@ -313,10 +314,15 @@ export default function App() {
       if(!valid())return;
       for(const item of list)if(!hasDraft(item.username)&&!(loadedCharacterIdRef.current===item.id&&isEditingRef.current))revisions.current.set(item.username,item.revision);
       const fullCharacters=list.map(item=>({id:item.id,username:item.username,name:item.name,avatarUrl:item.avatarUrl,color:item.color,data:normalizeCharacterData(structuredClone(item.data))}));
+      const knownHandles=fullCharacters.map(c=>c.username);
+      const workspace=StorageApi.getCampaignWorkspace(knownHandles);
+      // On first entry, publish the roster and its campaign assignment together.
+      if(!session){
+        try{const ws=await workspace;if(!valid())return;setCampaignWorkspace(ws)}
+        catch{if(!valid())return}
+      }else void workspace.then(ws=>{if(valid())setCampaignWorkspace(ws)}).catch(()=>{});
       setCampaignCharacters(prev=>{const merged=fullCharacters.map(next=>hasDraft(next.username)?prev.find(p=>p.id===next.id)??next:next);return [...merged,...prev.filter(ch=>hasDraft(ch.username)&&!merged.some(n=>n.id===ch.id))]});
       setAvailableCharacters(fullCharacters.map(({id,username,name,avatarUrl,color})=>({id,username,name,avatarUrl,color})));
-      const knownHandles=fullCharacters.map(c=>c.username);
-      void StorageApi.getCampaignWorkspace(knownHandles).then(ws=>{if(valid())setCampaignWorkspace(ws)}).catch(()=>{});
       if(!session){setSyncStatus('conectado');return}
       const requested=session.role==='player'?'char-'+session.username:(loadedCharacterIdRef.current||activeCharacterId);
       const target=fullCharacters.find(c=>c.id===requested)??(session.role==='gamemaster'?fullCharacters[0]:undefined);
@@ -1257,11 +1263,13 @@ export default function App() {
 
   if (!authSession) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#02000c]" />}>
+      <Suspense fallback={<LoginPageSkeleton/>}>
         <CampaignLoginScreen
           characters={campaignCharacters}
           campaigns={campaignWorkspace.campaigns}
           isLoading={rosterLoading}
+          loadError={sheetReadError}
+          onRetry={()=>void loadCharactersFromFileSystem(false)}
           onLoginSuccess={handleLoginSuccess}
         />
       </Suspense>
@@ -1304,8 +1312,8 @@ export default function App() {
       {reviewDraft&&reviewLocal&&<SnapshotReview key={reviewDraft.id??'legacy'} isOpen local={reviewLocal} localRevision={reviewDraft.revision} loadRemote={readReviewRemote} onApply={applyReview} onClose={()=>setReviewDraft(null)}/>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
       {sheetReadError&&loadedCharacterIdRef.current===activeCharacterId&&<div className="max-w-lg mx-auto"><FeedbackState kind="error" title="Não foi possível atualizar a ficha" detail={sheetReadError} onRetry={()=>void loadCharactersFromFileSystem(false)}/></div>}
-      {switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
-        <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment key={authSession?.username??'guest'}
+      {switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <WorkspaceSkeleton variant={activeEnvironment === 'battleTracker' ? 'battle' : 'sheet'} title="Carregando ficha selecionada" accentColor={activeChar?.color}/> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
+        <Suspense fallback={<WorkspaceSkeleton variant="battle" accentColor={activeChar?.color}/>}><BattleTrackerEnvironment key={authSession?.username??'guest'}
           characterName={data.identity.name}
           quickPanel={battleQuick} onCloseQuickPanel={() => setBattleQuick(null)}
           characterAvatar={data.identity.avatarUrl}
@@ -1691,7 +1699,7 @@ export default function App() {
       /></DeferredDialog>
 
       {isExpAddModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Adicionar EXP" onClose={()=>setIsExpAddModalOpen(false)} theme="amber"/>}>
           <ExpAddModal
             isOpen={true}
             onClose={() => setIsExpAddModalOpen(false)}
@@ -1731,7 +1739,7 @@ export default function App() {
       />
 
       {isCreationWizardOpen && creationWizardSeed && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>{setIsCreationWizardOpen(false);setCreationWizardSeed(null)}} accentColor={activeChar?.color}/>}>
           <CharacterCreationWizard
             isOpen={isCreationWizardOpen}
             initialData={creationWizardSeed}
@@ -1757,7 +1765,7 @@ export default function App() {
 
       {/* Autenticação & Troca de Conta / Ficha File-System */}
       {isAuthModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Conta" onClose={()=>setIsAuthModalOpen(false)} accentColor={activeChar?.color}/>}>
           <AuthModal
             isOpen={true}
             onClose={() => setIsAuthModalOpen(false)}
@@ -1782,7 +1790,7 @@ export default function App() {
 
       {/* Confirmação de Exclusão de Ficha pelo Game Master */}
       {!!characterToDelete && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Excluir ficha" onClose={()=>setCharacterToDelete(null)} theme="rose"/>}>
           <DeleteCharacterModal
             isOpen={true}
             onClose={() => setCharacterToDelete(null)}
@@ -1795,7 +1803,7 @@ export default function App() {
 
       {/* Alteração de Senha de Ficha pelo Game Master */}
       {!!characterToChangePassword && isGmView && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Alterar senha" onClose={()=>setCharacterToChangePassword(null)} accentColor={activeChar?.color}/>}>
           <ChangeCharacterPasswordModal
             isOpen={true}
             onClose={() => setCharacterToChangePassword(null)}
@@ -1808,7 +1816,7 @@ export default function App() {
 
       {/* Renomear Conta & Login pelo Game Master */}
       {!!characterToRename && isGmView && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Renomear conta" onClose={()=>setCharacterToRename(null)} accentColor={activeChar?.color}/>}>
           <RenameAccountModal
             isOpen={true}
             onClose={() => setCharacterToRename(null)}
@@ -1821,7 +1829,7 @@ export default function App() {
 
       {/* Gerenciador de Campanhas & Distribuição de EXP (GM) */}
       {isCampaignGmModalOpen && isGmView && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Campanhas" onClose={()=>setIsCampaignGmModalOpen(false)} theme="amber"/>}>
           <CampaignGmModal
             isOpen={true}
             onClose={() => setIsCampaignGmModalOpen(false)}
@@ -1839,7 +1847,7 @@ export default function App() {
 
       {/* Visualizador Reduzido de Companheiros da Campanha */}
       {isPeerViewerOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<DialogLoading title="Grupo" onClose={()=>setIsPeerViewerOpen(false)} accentColor={activeChar?.color}/>}>
           <CampaignPeerModal
             isOpen={true}
             onClose={() => setIsPeerViewerOpen(false)}
@@ -1848,7 +1856,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}
+      <DeferredDialog open={settingsOpen} title="Configurações" onClose={()=>setSettingsOpen(false)}>{settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}</DeferredDialog>
       <DeferredDialog open={alertsOpen} title="Notificações" onClose={()=>setAlertsOpen(false)}>
         <NotificationHistoryModal isOpen={alertsOpen} onClose={()=>setAlertsOpen(false)}
           notifications={[...(data.notifications || [])].sort((a,b)=>b.createdAt-a.createdAt)}
@@ -1872,7 +1880,7 @@ export default function App() {
       /></DeferredDialog>
 
       {/* Modal de Modificador do GM (Bônus & Vantagem/Desvantagem) */}
-      <GmModifierModal
+      <DeferredDialog open={!!gmModifierTarget && isGmView} title="Modificador do GM" theme="amber" onClose={()=>setGmModifierTarget(null)}><GmModifierModal
         isOpen={!!gmModifierTarget && isGmView}
         onClose={() => setGmModifierTarget(null)}
         targetName={gmModifierTarget?.name || ''}
@@ -1880,7 +1888,7 @@ export default function App() {
         currentModifier={gmModifierTarget ? data.gmModifiers?.[gmModifierTarget.name] : undefined}
         onSaveModifier={handleSaveGmModifier}
         isGmView={isGmView}
-      />
+      /></DeferredDialog>
 
       {/* Modal de Anotações Dinâmicas (Caderno de Notas) */}
       <DeferredDialog key={JSON.stringify(['isNotesModalOpen',authSession?.username,activeCharacterId])} open={isNotesModalOpen} title="Anotações" onClose={()=>setIsNotesModalOpen(false)}>
@@ -1910,7 +1918,7 @@ export default function App() {
       />
 
       {/* Modal de Detalhes de Modificador (Visualização para Jogador e Mestre) */}
-      <ModifierDetailsModal
+      <DeferredDialog open={!!activeViewerModifier} title="Modificadores" theme="amber" onClose={()=>setActiveViewerModifier(null)}><ModifierDetailsModal
         isOpen={!!activeViewerModifier}
         onClose={() => setActiveViewerModifier(null)}
         targetName={activeViewerModifier?.name || ''}
@@ -1925,7 +1933,7 @@ export default function App() {
             });
           }
         }}
-      />
+      /></DeferredDialog>
 
       {/* Modal de Descanso Parcial / Total (0 a 10) */}
       <DeferredDialog key={JSON.stringify(['isRestModalOpen',authSession?.username,activeCharacterId])} open={isRestModalOpen} title="Descanso" onClose={()=>setIsRestModalOpen(false)}>

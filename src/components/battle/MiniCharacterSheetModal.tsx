@@ -1,3 +1,4 @@
+import {ProgressiveMedia} from '../ui/ProgressiveMedia';
 import React from 'react';
 import {
   Droplets,
@@ -242,12 +243,7 @@ export const MiniCharacterSheetModal: React.FC<MiniCharacterSheetModalProps> = (
       .join(' · ') || 'Mini Ficha de Combate';
 
   const avatarIcon = characterAvatar ? (
-    <img
-      src={characterAvatar}
-      alt={characterName}
-      referrerPolicy="no-referrer"
-      className="w-full h-full object-cover rounded-[10px]"
-    />
+    <div className="relative w-full h-full rounded-[10px] overflow-hidden"><ProgressiveMedia src={characterAvatar} alt={characterName} lazy={false} className="w-full h-full object-cover"/></div>
   ) : (
     <span className="font-bold text-sm">
       {(characterName || 'P').slice(0, 1).toUpperCase()}

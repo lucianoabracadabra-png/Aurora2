@@ -100,8 +100,11 @@ function Fixture(){
  </main>
 }
 function LoginMotionFixture(){
+ const skeletonMode=new URLSearchParams(location.search).has('skeleton');
+ const [phase,setPhase]=useState<'loading'|'ready'|'error'>(skeletonMode?'loading':'ready');
+ React.useEffect(()=>{if(skeletonMode)(window as any).qaSkeletonPhase=setPhase},[skeletonMode]);
  const characters=[
-  {id:'char-aster',username:'aster',name:'Aster',color:'#a78bfa',data:createEmptyCharacterData('Aster')},
+  {id:'char-aster',username:'aster',name:'Aster',color:'#a78bfa',avatarUrl:skeletonMode?'/assets/qa-loading.png':undefined,data:createEmptyCharacterData('Aster')},
   {id:'char-lumen',username:'lumen',name:'Lumen',color:'#06b6d4',data:createEmptyCharacterData('Lumen')},
   {id:'char-orion',username:'orion',name:'Orion',color:'#f59e0b',data:createEmptyCharacterData('Orion')},
  ];
@@ -109,6 +112,6 @@ function LoginMotionFixture(){
   {id:'motion-alternative',name:'Campanha alternativa',isMain:false,color:'#f59e0b',characterUsernames:['orion'],createdAt:'2026-12-17',updatedAt:'2026-12-17'}];
  const [login,setLogin]=useState<string|null>(null);
  if(login)return <main data-testid="login-success">Ficha aberta: {login}</main>;
- return <CampaignLoginScreen characters={characters} campaigns={campaigns} isLoading={false} onLoginSuccess={session=>setLogin(session.username)}/>;
+ return <CampaignLoginScreen characters={phase==='ready'?characters:[]} campaigns={phase==='ready'?campaigns:[]} isLoading={phase==='loading'} loadError={phase==='error'?'Falha sintética':undefined} onRetry={()=>setPhase('loading')} onLoginSuccess={session=>setLogin(session.username)}/>;
 }
 createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('login-motion')?<LoginMotionFixture/>:<Fixture/>);

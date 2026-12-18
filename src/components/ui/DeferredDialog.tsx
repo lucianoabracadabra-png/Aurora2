@@ -1,3 +1,4 @@
+import {DialogLoading, ToolSkeleton} from './LoadingSkeletons';
 import React,{Suspense,useEffect,useState} from 'react';
 import {Modal} from './Modal';
 import {FeedbackState} from './FeedbackState';
@@ -63,9 +64,7 @@ export function DeferredDialog({ open, onClose, title, children, theme = 'violet
       <Suspense
         fallback={
           open ? (
-            <Modal isOpen onClose={onClose} title={title} theme={theme}>
-              <FeedbackState kind="loading" title={'Carregando ' + title.toLowerCase()} skeleton />
-            </Modal>
+            <DialogLoading title={title} onClose={onClose} theme={theme}/>
           ) : null
         }
       >
@@ -92,7 +91,7 @@ export function DeferredContent({ title, children }: { title: string; children: 
         />
       }
     >
-      <Suspense fallback={<FeedbackState kind="loading" title={'Carregando ' + title.toLowerCase()} skeleton />}>
+      <Suspense fallback={<ToolSkeleton title={'Carregando ' + title.toLowerCase()}/>}>
         {children}
       </Suspense>
     </ChunkBoundary>

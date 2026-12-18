@@ -411,13 +411,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
                           'radial-gradient(circle at 50% 48%, rgba(245, 158, 11, 0.12), rgba(139, 92, 246, 0.06) 45%, transparent 72%)',
                       }}
                     />
-                    <div
-                      className="absolute inset-y-0 w-1/2 animate-atlas-shimmer opacity-40"
-                      style={{
-                        background:
-                          'linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.14), rgba(255, 255, 255, 0.08), transparent)',
-                      }}
-                    />
+                    <div className="absolute inset-0 aurora-skeleton-block"/>
                     <div className="relative flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-400/25 bg-black/75 text-amber-200/85 text-xs font-semibold shadow-lg">
                       <Compass size={15} className="text-amber-300 animate-spin" />
                       <span>Carregando cartografia...</span>

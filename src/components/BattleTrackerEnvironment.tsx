@@ -1,3 +1,4 @@
+import {WorkspaceSkeleton} from './ui/LoadingSkeletons';
 import {timelineWindow} from '../utils/timelineWindow';
 import {BattleTimeline} from './battle/BattleTimeline';
 import {BattleTurnQueue} from './battle/BattleTurnQueue';
@@ -777,7 +778,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     return state.entities.filter((e) => e.type === 'player' && done.has(e.id)).length;
   }, [state.entities, state.initiativePrompt]);
 
-  if(!ready)return <main className="max-w-lg mx-auto p-4">{readError?<FeedbackState kind="error" title="Combate não carregado" detail="O servidor não confirmou a revisão. Nenhum combatente fictício será exibido." onRetry={()=>void refreshBattle()}/>:<FeedbackState kind="loading" title="Verificando revisão do combate" skeleton/>}{battleDraft&&<SyncDraftBanner message="Rascunho local preservado. Exporte ou tente recuperar a conexão antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" blocked onRestore={retryBattle} onDiscard={discardBattle}/>}</main>;
+  if(!ready)return <div className="max-w-lg mx-auto">{readError?<FeedbackState kind="error" title="Combate não carregado" detail="O servidor não confirmou a revisão. Nenhum combatente fictício será exibido." onRetry={()=>void refreshBattle()}/>:<WorkspaceSkeleton variant="battle" title="Verificando revisão do combate"/>}{battleDraft&&<SyncDraftBanner message="Rascunho local preservado. Exporte ou tente recuperar a conexão antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" blocked onRestore={retryBattle} onDiscard={discardBattle}/>}</div>;
   if(battleDraft&&battleActor&&!battleDraftActive)return <main className="max-w-lg mx-auto p-4"><SyncDraftBanner message="Rascunho recuperável encontrado. Restaure ou exporte antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={discardBattle}/></main>;
   return (
     <main className="aurora-battle p-3 sm:p-5 flex flex-col gap-3 max-w-6xl mx-auto relative z-0 text-xs pb-28">

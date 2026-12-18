@@ -252,7 +252,7 @@ export const ItemVisual: React.FC<{
     return (
       <div className="relative w-full h-full flex items-center justify-center">
         {!imgLoaded && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-60">
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-60 aurora-skeleton-block">
             <ItemIcon item={item} size={size} className={className} />
           </div>
         )}
@@ -319,15 +319,7 @@ export const ItemShowcaseBanner: React.FC<{
         style={{ borderColor: `${borderColor}55` }}
       >
         {!imgLoaded && (
-          <div className="absolute inset-0 overflow-hidden bg-white/[0.02] pointer-events-none">
-            <div
-              className="absolute inset-y-0 w-1/2 animate-atlas-shimmer opacity-35"
-              style={{
-                background:
-                  'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent)',
-              }}
-            />
-          </div>
+          <div className="absolute inset-0 aurora-skeleton-block"/>
         )}
         {isWebmMedia(safeUrl) ? (
           <video
