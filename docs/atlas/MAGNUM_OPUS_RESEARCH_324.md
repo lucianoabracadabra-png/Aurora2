@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 324
+
+18/12/2026 · rodada das 14h BRT (17h UTC). Retomada: [323](MAGNUM_OPUS_RESEARCH_323.md). Mundus/Nexus: calendário sazonal e ingrediente comemorativo de Bristol.
+
+- A [pergunta 60 do S.A.M. original](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), §168, documenta duas condições distintas: Festival da Chuva de Lágrimas na primeira semana de lua cheia após o solstício de inverno; jasmim-cidreira desabrocha sob chuva nessa lua cheia. O Bolinho da Chuva da Grande Noite, conhecido na região de Bristol, leva fibra da flor. O [espelho](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3) repete o original, não constitui confirmação independente.
+- Chuva é requisito de floração na fonte, não condição de realização do festival. A fonte não especifica disponibilidade do ingrediente, prazo de colheita, safra, estoque, receita integral, efeito farmacológico ou cultivo local. A [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab) conserva a diferença entre a floração do jasmim-cidreira e a condição de colheita da Seiva-da-meia-noite. Não transferir a restrição de uma planta à outra nem converter o prato comemorativo em mercado estabelecido.
+- O solstício de Bristol é marcador sazonal, não evidência de cometa, data civil fixa, comemoração em Vermon ou época dos Anos de Lágrima. A [Linha do tempo](https://app.notion.com/p/425da6a3ee2b819797f2c268129a4d05) ainda deixa em aberto o episódio específico que iniciaria essa contagem. A atividade da cidade no Atlas não confirma que o festival continua sendo celebrado.
+- [Bristol](https://app.notion.com/p/431da6a3ee2b8131b74bfc89b98709b5): seção dedicada ao festival integrada ao dossiê. Releitura confirmou propriedades, fontes, perfil econômico e cadastro técnico preservados. Sem calendário convertido, ficha nova, mudança de regras, código ou agenda.
+
+Retomada: buscar se outro registro regional confirma cultivo, preparo ou comércio. Caso não haja evidência nova, preservar apenas a janela sazonal documentada.
