@@ -246,6 +246,7 @@ export interface BottomNavProps {
   onOpenAuth: () => void;
   onLogout: () => void;
   characterName: string;
+  accentColor?: string;
   activeCharUsername: string;
   canEdit: boolean;
   isEditing: boolean;
@@ -462,6 +463,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenAuth,
   onLogout,
   characterName,
+  accentColor,
   activeCharUsername,
   canEdit,
   isEditing,
@@ -541,6 +543,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'
       : 'bg-emerald-400 shadow-[0_0_8px_#34d399]';
 
+  const navAccent = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : authSession?.role === 'gamemaster' ? '#f59e0b' : '#a855f7';
   const accountLabel =
     authSession?.role === 'gamemaster'
       ? 'Mestre'
@@ -557,6 +560,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       {isMainMenuOpen && (
         <div
           className="cosmic-menu-drawer absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-[#070414]/96 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_28px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
+          style={{borderColor: `color-mix(in srgb, ${navAccent} 35%, transparent)`, boxShadow: `0 24px 60px rgba(0,0,0,.9), 0 0 28px color-mix(in srgb, ${navAccent} 18%, transparent)`}}
           role="dialog"
           aria-label="Menu principal"
         >
@@ -649,12 +653,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     ? 'bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/20'
                     : 'bg-violet-500/12 border-violet-400/35 text-violet-200 hover:bg-violet-500/20'
                 }`}
+                style={{color: navAccent, borderColor: `color-mix(in srgb, ${navAccent} 40%, transparent)`, backgroundColor: `color-mix(in srgb, ${navAccent} 14%, transparent)`}}
                 title="Trocar de conta"
               >
                 {authSession?.role === 'gamemaster' ? (
-                  <Crown size={14} className="text-amber-400 shrink-0" />
+                  <Crown size={14} className="shrink-0" />
                 ) : (
-                  <User size={14} className="text-violet-400 shrink-0" />
+                  <User size={14} className="shrink-0" />
                 )}
                 <span className="truncate">{accountLabel}</span>
               </button>
@@ -1062,6 +1067,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               ? 'text-amber-300 hover:bg-amber-500/15 border-amber-400/35'
               : 'text-slate-300 hover:text-white hover:bg-white/10 border-transparent'
           }`}
+          style={{color: navAccent, borderColor: `color-mix(in srgb, ${navAccent} ${isMainMenuOpen ? 60 : 30}%, transparent)`, backgroundColor: `color-mix(in srgb, ${navAccent} ${isMainMenuOpen ? 22 : 8}%, transparent)`, boxShadow: isMainMenuOpen ? `0 0 14px color-mix(in srgb, ${navAccent} 35%, transparent)` : undefined}}
           title="Menu principal"
           aria-label="Menu principal"
           aria-expanded={isMainMenuOpen}
@@ -1078,3 +1084,4 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     </nav>
   );
 };
+

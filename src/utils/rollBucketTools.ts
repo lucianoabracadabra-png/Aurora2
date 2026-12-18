@@ -1,61 +1,9 @@
-import type { ModifierCondition, RollBucketEntry } from '../types';
-import { countSkillSuccesses, rollAttributeDice, rollSkillDice } from './diceRollOperations';
+import type { RollBucketEntry } from '../types';
 
 export interface RollBucketSheetTag {
   key: string;
   label: string;
   color?: string;
-}
-
-export type GenericRollResult = Omit<RollBucketEntry,
-  'id' | 'createdAt' | 'rollerName' | 'rollerUsername' | 'rollerColor' | 'isGm'>;
-
-export type GenericRollInput =
-  | { kind: 'skill'; count: number; modifier: number; difficulty: number; condition: ModifierCondition }
-  | { kind: 'attribute'; sides: number; target?: number; condition: ModifierCondition };
-
-export const ATTRIBUTE_DICE = [4, 6, 8, 10, 12, 20] as const;
-
-export function makeGenericRoll(input: GenericRollInput, rng: () => number = Math.random): GenericRollResult | null {
-  if (input.kind === 'skill') {
-    if (!Number.isInteger(input.count) || input.count < 1 || input.count > 100 ||
-        !Number.isInteger(input.modifier) || Math.abs(input.modifier) > 100 ||
-        !Number.isInteger(input.difficulty) || input.difficulty < 2 || input.difficulty > 30) return null;
-    const rolled = rollSkillDice(input.count, input.condition, rng);
-    const { netSuccesses } = countSkillSuccesses(rolled, input.modifier, input.difficulty);
-    return {
-      rollKind: 'skill',
-      testTitle: 'Perícia livre',
-      formula: `${input.count + (input.condition === 'normal' ? 0 : 1)}d10`,
-      condition: input.condition,
-      modifier: input.modifier,
-      diceFaces: rolled.map(({ val, isDiscarded, isExplosion }) => ({ val, isDiscarded, isExplosion })),
-      netSuccesses,
-      targetValue: input.difficulty,
-      outcomeLabel: netSuccesses > 0 ? `${netSuccesses} Sucesso(s)`
-        : netSuccesses === 0 ? 'Falha (0)'
-        : netSuccesses === -1 ? 'Erro Crítico (-1)' : `Falha Agravada (${netSuccesses})`,
-      outcomeTone: netSuccesses > 0 ? 'emerald' : netSuccesses === 0 ? 'slate' : 'rose',
-      details: `Dif ${input.difficulty}`,
-    };
-  }
-  if (!ATTRIBUTE_DICE.some(sides => sides === input.sides) ||
-      (input.target !== undefined && (!Number.isInteger(input.target) || input.target < 0 || input.target > 100))) return null;
-  const { kept, rolls } = rollAttributeDice(input.sides, input.condition, rng);
-  const success = input.target === undefined ? undefined : kept <= input.target;
-  return {
-    rollKind: 'attribute',
-    testTitle: 'Atributo livre',
-    formula: `${input.condition === 'normal' ? 1 : 2}d${input.sides}`,
-    condition: input.condition,
-    diceFaces: rolls,
-    totalValue: input.target === undefined ? kept : kept + input.target,
-    targetValue: input.target,
-    outcomeLabel: success === undefined ? `Resultado ${kept}`
-      : success ? `Sucesso (${kept} ≤ ${input.target})` : `Falha (${kept} > ${input.target})`,
-    outcomeTone: success === undefined ? 'amber' : success ? 'emerald' : 'rose',
-    details: input.target === undefined ? undefined : `Soma ${kept + input.target}`,
-  };
 }
 
 const normalizeKey = (value?: string | null) => (value || '').trim().toLowerCase();
@@ -130,3 +78,4 @@ export function shortRollerName(name: string, isGm?: boolean): string {
   if (parts.length < 2) return parts[0] || 'Sem nome';
   return `${parts[0]} ${parts[parts.length - 1][0]}.`;
 }
+

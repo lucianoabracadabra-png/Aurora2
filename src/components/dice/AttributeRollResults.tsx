@@ -3,13 +3,15 @@ import {Dices,RotateCcw,CheckCircle2,XCircle,SlidersHorizontal} from 'lucide-rea
 import type {DiceRollRequest,RollModifier} from '../DiceRollerModal';
 import type {AttributeDieRoll} from '../../utils/diceRollOperations';
 import type {RollTheme} from './rollPresentationTypes';
-type Props={request:Extract<DiceRollRequest,{type:'attribute'}>;attributeResult:number|null;attributeRolls:AttributeDieRoll[];selectedDie:string;rollModifier:RollModifier;numericModifier:number;isRolling:boolean;landedAnimationKey:number;themeColors:RollTheme;onConfigure:()=>void;onRoll:()=>void};
-export function AttributeRollResults({request,attributeResult,attributeRolls,selectedDie,rollModifier,numericModifier,isRolling,landedAnimationKey,themeColors,onConfigure,onRoll}:Props){
+type Props={request:Extract<DiceRollRequest,{type:'attribute'}>;attributeResult:number|null;attributeRolls:AttributeDieRoll[];selectedDie:string;rollModifier:RollModifier;numericModifier:number;isRolling:boolean;landedAnimationKey:number;themeColors:RollTheme;onConfigure:()=>void;onRoll:()=>void;freeTarget?:number|null};
+export function AttributeRollResults({request,attributeResult,attributeRolls,selectedDie,rollModifier,numericModifier,isRolling,landedAnimationKey,themeColors,onConfigure,onRoll,freeTarget}:Props){
 
                 const gmBonus = ('gmBonus' in request && request.gmBonus) || 0;
-                const effectiveTarget = request.value + gmBonus + numericModifier;
+                const raw = freeTarget === null;
+                const baseTarget = freeTarget ?? request.value;
+                const effectiveTarget = baseTarget + gmBonus + numericModifier;
                 const isSuccess = attributeResult !== null && attributeResult <= effectiveTarget;
-                const sumTotal = attributeResult !== null ? (attributeResult + request.value + gmBonus + numericModifier) : 0;
+                const sumTotal = attributeResult !== null ? (attributeResult + effectiveTarget) : 0;
 
                 return (
                   <>
@@ -42,7 +44,7 @@ export function AttributeRollResults({request,attributeResult,attributeRolls,sel
                               : 'bg-rose-500/15 border-rose-400/50 text-rose-300'
                           }`}
                         >
-                          Mod {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
+                          Mod {raw ? 0 : numericModifier > 0 ? `+${numericModifier}` : numericModifier}
                         </span>
                         {gmBonus !== 0 && (
                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
@@ -87,7 +89,7 @@ export function AttributeRollResults({request,attributeResult,attributeRolls,sel
                             className={`relative flex items-center justify-center my-1 ${!isRolling && landedAnimationKey > 0 ? 'animate-shake-impact' : ''}`}
                           >
                             <div className={`text-5xl font-light font-mono tabular-nums tracking-tight transition-transform ${isRolling ? 'scale-110 opacity-70 blur-xs font-bold' : 'scale-100'} ${
-                              isSuccess
+                              raw ? themeColors.text : isSuccess
                                 ? 'text-emerald-400 drop-shadow-[0_0_20px_rgba(52,211,153,0.6)] font-normal' 
                                 : 'text-rose-400 drop-shadow-[0_0_20px_rgba(244,63,94,0.6)] font-normal'
                             }`}>
@@ -95,12 +97,12 @@ export function AttributeRollResults({request,attributeResult,attributeRolls,sel
                             </div>
                           </div>
 
-                          {!isRolling && attributeResult !== null && (
+                          {!isRolling && attributeResult !== null && !raw && (
                             <div className="mt-1.5 flex flex-col items-center gap-1.5 animate-in zoom-in-95 duration-200 w-full max-w-sm">
                               <div className="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-1.5 flex items-center justify-center gap-1.5 font-mono tabular-nums text-xs font-bold text-white flex-wrap">
                                 <span className="text-white/80">{attributeResult}</span>
                                 <span className="text-white/40">+</span>
-                                <span className={themeColors.text}>{request.value} ({request.name})</span>
+                                <span className={themeColors.text}>{baseTarget} ({request.name})</span>
                                 {gmBonus !== 0 && (
                                   <>
                                     <span className="text-white/40">+</span>
@@ -168,3 +170,4 @@ export function AttributeRollResults({request,attributeResult,attributeRolls,sel
                   </>
                 );
 }
+

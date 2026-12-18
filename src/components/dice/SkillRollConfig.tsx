@@ -1,3 +1,4 @@
+import { NumericStepper } from '../ui/NumericStepper';
 import {RollConditionControl,NumericRollModifier} from './RollConfigControls';
 import React from 'react';
 import {Dices,Plus,Zap,X} from 'lucide-react';
@@ -21,8 +22,8 @@ manaAdvantageStyle:FocusStyle|null;
 onClearManaAdvantage:()=>void;
 difficultyTarget:number;
 setDifficultyTarget:React.Dispatch<React.SetStateAction<number>>;
-onPickAttribute:()=>void;};
-export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,setNumericModifier,isRolling,themeColors,onRoll,request,skillDiceCount,setSkillDiceCount,selectedAttribute,activeFocusStyle,currentSelectedValue,manaAdvantage,manaAdvantageStyle,onClearManaAdvantage,difficultyTarget,setDifficultyTarget,onPickAttribute}:Props){return (
+onPickAttribute:()=>void;hideRollButton?:boolean;};
+export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,setNumericModifier,isRolling,themeColors,onRoll,request,skillDiceCount,setSkillDiceCount,selectedAttribute,activeFocusStyle,currentSelectedValue,manaAdvantage,manaAdvantageStyle,onClearManaAdvantage,difficultyTarget,setDifficultyTarget,onPickAttribute,hideRollButton}:Props){return (
                 <>
                   {/* Seletor de Condição: Normal, Vantagem, Desvantagem (sem auto-rolagem) */}
                   <div className="flex flex-col gap-1.5">
@@ -56,25 +57,7 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setSkillDiceCount(prev => Math.max(1, prev - 1))}
-                        className="w-7 h-7 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 cursor-pointer"
-                      >
-                        -
-                      </button>
-                      <span className={`text-sm font-bold font-mono ${themeColors.text} px-1.5`}>
-                        {skillDiceCount}d10
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setSkillDiceCount(prev => prev + 1)}
-                        className="w-7 h-7 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
+                    <NumericStepper label="Quantidade de dados" min={1} max={100} value={skillDiceCount} onChange={setSkillDiceCount} disabled={isRolling}/>
                   </div>
 
                   {/* + ATRIBUTO & Dificuldade */}
@@ -96,23 +79,7 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
 
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] uppercase tracking-wider text-white/50 font-bold">Dif:</span>
-                        <div className="flex items-center gap-1 bg-black/40 border border-white/10 rounded-lg px-1.5 py-1">
-                          <button
-                            type="button"
-                            onClick={() => setDifficultyTarget(d => Math.max(2, d - 1))}
-                            className="w-5 h-5 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
-                          >
-                            -
-                          </button>
-                          <span className="text-xs font-mono font-bold text-amber-300 w-6 text-center">{difficultyTarget}</span>
-                          <button
-                            type="button"
-                            onClick={() => setDifficultyTarget(d => Math.min(30, d + 1))}
-                            className="w-5 h-5 rounded hover:bg-white/10 text-white/70 text-xs font-bold leading-none cursor-pointer"
-                          >
-                            +
-                          </button>
-                        </div>
+                        <NumericStepper label="Dificuldade" min={2} max={30} value={difficultyTarget} onChange={setDifficultyTarget} disabled={isRolling}/>
                       </div>
                     </div>
 
@@ -153,7 +120,7 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
                     const modTag = rollModifier === 'vantagem' ? ' • Vantagem' : rollModifier === 'desvantagem' ? ' • Desvantagem' : '';
                     const numModTag = numericModifier !== 0 ? ` [${numericModifier > 0 ? `+${numericModifier}` : numericModifier}]` : '';
                     const manaTag = manaAdvantage ? ` • +${manaAdvantage.pool}` : '';
-                    return (
+                    return hideRollButton ? null : (
                       <button
                         type="button"
                         disabled={isRolling}
@@ -167,3 +134,4 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
                   })()}
                 </>
 );}
+

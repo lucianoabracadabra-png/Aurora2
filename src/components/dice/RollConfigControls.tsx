@@ -1,3 +1,4 @@
+import { NumericStepper } from '../ui/NumericStepper';
 import React from 'react';
 import type {RollModifier} from '../DiceRollerModal';
 export function RollConditionControl({rollModifier,setRollModifier,skill=false}:{rollModifier:RollModifier;setRollModifier:(v:RollModifier)=>void;skill?:boolean}){return (
@@ -45,22 +46,14 @@ export function NumericRollModifier({numericModifier,setNumericModifier,skill=fa
                       <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
                         {skill?'Modificador:':'Modificador'}
                       </span>
-                      <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-lg border ${
-                        numericModifier === 0
-                          ? 'bg-white/5 border-white/10 text-white/50'
-                          : numericModifier > 0
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'+(skill?' shadow-[0_0_8px_rgba(52,211,153,0.2)]':'')
-                            : 'bg-rose-500/15 border-rose-500/30 text-rose-300'+(skill?' shadow-[0_0_8px_rgba(244,63,94,0.2)]':'')
-                      }`}>
-                        {numericModifier > 0 ? `+${numericModifier}` : numericModifier}
-                      </span>
+                      <NumericStepper label="Modificador" min={-100} max={100} value={numericModifier} onChange={setNumericModifier}/>
                     </div>
                     <div className="grid grid-cols-7 gap-1 p-1 bg-black/40 border border-white/10 rounded-xl">
                       {[-5, -3, -1, 0, 1, 3, 5].map((mod) => (
                         <button
                           key={mod}
                           type="button"
-                          onClick={() => setNumericModifier(prev => mod === 0 ? 0 : prev + mod)}
+                          onClick={() => setNumericModifier(prev => mod === 0 ? 0 : Math.max(-100, Math.min(100, prev + mod)))}
                           className={`min-h-[36px] py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer flex items-center justify-center active:scale-95 border ${
                             mod === 0
                               ? 'bg-white/5 border-white/10 text-white/60 hover:text-white hover:bg-white/15 hover:border-white/20'
@@ -76,3 +69,4 @@ export function NumericRollModifier({numericModifier,setNumericModifier,skill=fa
                     </div>
                   </div>
 );}
+
