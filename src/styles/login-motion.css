@@ -98,3 +98,11 @@
   .aurora-login-main > :not(.aurora-login-cards),.aurora-login-carousel-card{transition:none}
   .aurora-login-selection-travel,.aurora-login-selection-spin,.aurora-login-selection-spin-aura,.aurora-login-selection-halo,.aurora-login-selection-shine{animation:none}
 }
+
+@media(max-height:660px){
+  .aurora-login-campaigns{gap:4px;padding:1px 0}
+  .aurora-login-campaigns button{min-height:44px;padding-block:4px}
+  .aurora-login-campaigns button span.text-\[10px\].mt-0\.5{display:none}
+  .aurora-login-cards{padding-top:0}
+  .aurora-login-carousel-viewport{padding-block:36px}
+}

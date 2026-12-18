@@ -634,7 +634,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                     )}
 
                     {/* Texto formatado */}
-                    <div className="leading-relaxed whitespace-pre-wrap font-sans text-[11px] sm:text-xs">
+                    <div className="leading-relaxed whitespace-pre-wrap font-sans text-sm">
                       {renderFormattedText(msg.id==='welcome-'+provider ? defaultWelcomeMessages[provider][0].text : msg.text)}
                     </div>
 

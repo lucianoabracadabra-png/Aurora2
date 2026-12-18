@@ -197,3 +197,10 @@ html:has(#page-start) { scroll-snap-type: none; }
 }
 @keyframes apps-in{from{opacity:0;transform:translateY(6px)}}
 @keyframes folder-in{from{opacity:0;transform:translateY(14px) scale(.65)}}
+@media(max-height:640px){
+  .cosmic-menu-drawer{padding:12px;gap:8px}
+  .cosmic-menu-drawer [data-app-grid]{row-gap:8px}
+  .cosmic-menu-drawer [data-app]>span:first-child{width:44px;height:44px}
+  .cosmic-menu-drawer [data-app]>span:last-child{font-size:11px}
+  .cosmic-menu-drawer [data-drop-target]{width:44px;height:44px;margin-left:2px}
+}
