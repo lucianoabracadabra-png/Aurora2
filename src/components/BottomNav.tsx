@@ -3,7 +3,7 @@ import {
   User,
   ScrollText,
   Backpack,
-  Sparkles,
+  Sparkles, WandSparkles,
   NotebookPen,
   Menu,
   X,
@@ -16,7 +16,7 @@ import {
   Lock,
   Pencil,
   Shield,
-  RefreshCw,
+  HeartPulse, HardDrive,
   LogOut,
   Dices,
   Compass,
@@ -238,6 +238,7 @@ export interface BottomNavProps {
   activeToast?: { label: string; badgeClass: string } | null;
   notesCount: number;
   onOpenNotes: () => void;
+  onBattleQuick?: (tool: 'sheet' | 'equipment' | 'allies') => void;
   // Controls migrated from top HeaderBar into Triple-Bar Main Menu
   syncStatus: 'conectado' | 'carregando' | 'salvando' | 'atualizando' | 'erro';
   onRefreshSync: () => void;
@@ -455,7 +456,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onSelectBtTab,
   activeToast,
   notesCount,
-  onOpenNotes,
+  onOpenNotes, onBattleQuick,
   syncStatus,
   onRefreshSync,
   onOpenFormRecovery,
@@ -521,35 +522,26 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     };
   }, [isMainMenuOpen]);
 
-  const syncLabel =
-    syncStatus === 'carregando'
-      ? 'Carregando...'
-      : syncStatus === 'salvando'
-      ? 'Salvando...'
-      : syncStatus === 'atualizando'
-      ? 'Atualizando...'
-      : syncStatus === 'erro'
-      ? 'Sync não confirmada'
-      : 'Conectado';
-
-  const syncDotClass =
-    syncStatus === 'carregando'
-      ? 'bg-sky-400 animate-pulse'
-      : syncStatus === 'salvando'
-      ? 'bg-amber-400 animate-ping'
-      : syncStatus === 'atualizando'
-      ? 'bg-fuchsia-400 animate-pulse shadow-[0_0_8px_#e879f9]'
-      : syncStatus === 'erro'
-      ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'
-      : 'bg-emerald-400 shadow-[0_0_8px_#34d399]';
-
   const navAccent = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : authSession?.role === 'gamemaster' ? '#f59e0b' : '#a855f7';
-  const accountLabel =
-    authSession?.role === 'gamemaster'
-      ? 'Mestre'
-      : characterName || authSession?.name || authSession?.username || 'Login';
-
-  return (
+  const accountLabel = characterName || authSession?.name || authSession?.username || 'Login';
+  const launch = (action: () => void) => { setIsMainMenuOpen(false); action(); };
+  const apps = [
+    { label: isEditing ? 'Concluir' : 'Evoluir', name: isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: Pencil, color: '#fcd34d', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
+    { label: 'EXP', name: 'Focos e EXP', Icon: Calculator, color: '#c4b5fd', run: onOpenFocusExp },
+    { label: 'Descanso', Icon: Moon, color: '#67e8f9', run: onOpenRest },
+    { label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: '#fbbf24', run: onOpenRollBucket, count: rollsCount },
+    { label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: '#a5b4fc', run: onOpenPartyViewer, count: partyCount },
+    { label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: '#f0abfc', run: onOpenNotes, count: notesCount },
+    { label: 'Atlas', Icon: Compass, color: '#fdba74', run: onOpenAtlas },
+    { label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: '#6ee7b7', run: onOpenGuide },
+    ...(activeEnvironment !== 'sheet' ? [{ label: 'Aurora', Icon: Sparkles, color: '#e9a8ff', run: onToggleAurora }] : []),
+    { label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: '#94a3b8', run: onOpenFormRecovery },
+    ...(authSession?.role === 'gamemaster' ? [{ label: isGmView ? 'Sair do GM' : 'Mestre', name: 'Modo Mestre', Icon: Crown, color: '#fcd34d', run: onToggleGmView }] : []),
+  ];
+  const drawerAction = 'size-11 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer';
+  const envLabel = activeEnvironment === 'sheet' ? 'Battle Tracker' : 'Ficha';
+  return <>
+    {isMainMenuOpen && <div aria-hidden="true" className="fixed inset-0 z-[49] backdrop-blur-[5px] bg-transparent" onClick={() => setIsMainMenuOpen(false)}/>}
     <nav
       ref={navRef}
       className="cosmic-bottom-nav fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 bg-[#030014]/92 backdrop-blur-2xl border border-white/12 rounded-full px-2 py-1.5 z-50 shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
@@ -564,298 +556,34 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           role="dialog"
           aria-label="Menu principal"
         >
-          {/* Drawer Header: Brand + Live Sync Status + Close */}
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-xs font-bold tracking-[0.22em] uppercase text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-fuchsia-200 to-cyan-300 select-none">
-                Aurora
+          <div className="flex items-center justify-between">
+            <span className="flex gap-2 items-center font-semibold text-base text-white"><Sparkles size={19} className="text-violet-300"/>Aurora</span>
+            <button type="button" className="cosmic-close cursor-pointer" onClick={() => setIsMainMenuOpen(false)} aria-label="Fechar menu"><X size={17}/></button>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" className="min-w-0 flex-1 rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold cursor-pointer hover:brightness-125"
+              aria-label={`Configurar ficha de ${accountLabel}`} title={activeCharUsername ? `Configurar @${activeCharUsername}` : "Configurar ficha"} onClick={() => launch(onOpenAuth)}
+              style={{backgroundColor:`color-mix(in srgb, ${navAccent} 16%, transparent)`,borderColor:`color-mix(in srgb, ${navAccent} 50%, transparent)`,color:`color-mix(in srgb, ${navAccent} 55%, white)`}}>
+              <User size={16} className="shrink-0"/><span className="truncate">{accountLabel}</span>
+            </button>
+            <button type="button" className={drawerAction+' text-amber-300'} aria-label={envLabel} title={envLabel}
+              onClick={() => launch(() => onToggleEnvironment(activeEnvironment === 'sheet' ? 'battleTracker' : 'sheet'))}>
+              {activeEnvironment === 'sheet' ? <Swords size={19}/> : <FileText size={19}/>}
+            </button>
+            <button type="button" className={drawerAction+' text-rose-300'} aria-label="Sair da conta" title="Sair da ficha" onClick={() => launch(onLogout)}><LogOut size={17}/></button>
+          </div>
+          <div className="grid grid-cols-4 gap-x-1 gap-y-4 pt-2 pb-1">
+            {apps.map(({label, Icon, color, run, ...meta}) => run && <button key={label} type="button"
+              aria-label={meta.name || label} title={'title' in meta ? meta.title : meta.name || label}
+              disabled={'disabled' in meta && meta.disabled} onClick={() => launch(run)}
+              className="flex flex-col items-center gap-1.5 min-w-0 group cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span className="relative size-12 rounded-full flex items-center justify-center border transition-transform group-active:scale-95 group-hover:brightness-125"
+                style={{color,backgroundColor:`color-mix(in srgb, ${color} 12%, transparent)`,borderColor:`color-mix(in srgb, ${color} 32%, transparent)`}}>
+                <Icon size={20}/>
+                {'count' in meta && !!meta.count && <span className="absolute -right-1 -top-1 px-1.5 rounded-full bg-slate-800 text-white font-mono text-[10px] leading-5">{meta.count > 99 ? '99+' : meta.count}</span>}
               </span>
-
-              <button
-                type="button"
-                onClick={onRefreshSync}
-                className="min-h-[32px] flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-[11px] font-medium text-white/80 transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
-                title="Sincronizar dados agora"
-              >
-                <span className={`w-2 h-2 rounded-full shrink-0 ${syncDotClass}`} />
-                <span aria-live="polite">{syncLabel}</span>
-                <RefreshCw size={11} className="text-white/45 ml-0.5 shrink-0" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsMainMenuOpen(false)}
-              className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
-              aria-label="Fechar menu"
-            >
-              <X size={16} />
-            </button>
-          </div>
-
-          {onOpenFormRecovery&&<button type="button" className="min-h-[36px] px-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs font-medium text-left" onClick={()=>{setIsMainMenuOpen(false);onOpenFormRecovery()}}>Central de recuperação local</button>}
-          {/* Environment Switcher: Ficha / Battle Tracker */}
-          <div
-            className="grid grid-cols-2 gap-1.5 p-1 bg-[#04020d] border border-white/10 rounded-2xl"
-            role="group"
-            aria-label="Alternar entre Ficha e Battle Tracker"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setIsMainMenuOpen(false);
-                onToggleEnvironment('sheet');
-              }}
-              className={`min-h-[44px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
-                activeEnvironment === 'sheet'
-                  ? 'bg-violet-600 text-white shadow-[0_0_16px_rgba(168,85,247,0.45)] border border-violet-400/50'
-                  : 'text-white/55 hover:text-white hover:bg-white/[0.04] border border-transparent'
-              }`}
-            >
-              <FileText size={15} />
-              <span>Ficha</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsMainMenuOpen(false);
-                onToggleEnvironment('battleTracker');
-              }}
-              className={`min-h-[44px] px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
-                activeEnvironment === 'battleTracker'
-                  ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.5)] border border-amber-300'
-                  : 'text-amber-300/65 hover:text-amber-200 hover:bg-white/[0.04] border border-transparent'
-              }`}
-            >
-              <Swords size={15} />
-              <span>Battle Tracker</span>
-            </button>
-          </div>
-
-          {/* Account, Party Viewer ("cabecinhas"), Edit Lock & Logout (single clean row) + GM View ONLY when GM login */}
-          <div className="flex flex-col gap-1.5">
-            <div
-              className={`grid gap-1.5 items-stretch ${
-                onOpenPartyViewer
-                  ? 'grid-cols-[minmax(0,1fr)_auto_auto_auto]'
-                  : 'grid-cols-[minmax(0,1fr)_auto_auto]'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onOpenAuth();
-                }}
-                className={`min-h-[44px] px-3 rounded-2xl border flex items-center gap-2 text-xs font-semibold cursor-pointer transition-all active:scale-[0.99] min-w-0 ${
-                  authSession?.role === 'gamemaster'
-                    ? 'bg-amber-500/15 border-amber-400/40 text-amber-200 hover:bg-amber-500/20'
-                    : 'bg-violet-500/12 border-violet-400/35 text-violet-200 hover:bg-violet-500/20'
-                }`}
-                style={{color: navAccent, borderColor: `color-mix(in srgb, ${navAccent} 40%, transparent)`, backgroundColor: `color-mix(in srgb, ${navAccent} 14%, transparent)`}}
-                title="Trocar de conta"
-              >
-                {authSession?.role === 'gamemaster' ? (
-                  <Crown size={14} className="shrink-0" />
-                ) : (
-                  <User size={14} className="shrink-0" />
-                )}
-                <span className="truncate">{accountLabel}</span>
-              </button>
-
-              {onOpenPartyViewer && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMainMenuOpen(false);
-                    onOpenPartyViewer();
-                  }}
-                  className="w-11 h-11 rounded-full border bg-violet-500/12 hover:bg-violet-500/22 border-violet-400/35 text-violet-200 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0 relative"
-                  title="Companheiros de Campanha (Modo Reduzido)"
-                  aria-label="Companheiros de Campanha"
-                >
-                  <Users size={16} className="shrink-0" />
-                  {partyCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-violet-500 border border-[#070415] text-[9px] font-mono font-black text-white flex items-center justify-center shadow-sm">
-                      {partyCount}
-                    </span>
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={onToggleEdit}
-                disabled={!canEdit}
-                className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all shrink-0 ${
-                  !canEdit
-                    ? 'bg-amber-500/10 border-amber-400/25 text-amber-300/70 cursor-not-allowed'
-                    : isEditing
-                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.28)] cursor-pointer active:scale-95'
-                    : 'bg-white/[0.03] hover:bg-emerald-500/15 border-emerald-400/35 text-emerald-300 cursor-pointer active:scale-95'
-                }`}
-                title={
-                  !canEdit
-                    ? `Ficha de @${activeCharUsername} protegida`
-                    : isEditing
-                    ? 'Editando & Level Up ativos (clique para travar)'
-                    : 'Editar ficha e evoluir'
-                }
-                aria-label={
-                  !canEdit
-                    ? `Ficha de @${activeCharUsername} protegida`
-                    : isEditing
-                    ? 'Encerrar edição'
-                    : 'Editar ficha'
-                }
-              >
-                {!canEdit ? (
-                  <Lock size={16} className="shrink-0" />
-                ) : (
-                  <Pencil size={16} className="shrink-0" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onLogout();
-                }}
-                className="w-11 h-11 rounded-full border bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/35 text-rose-300 flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
-                title="Sair da conta"
-                aria-label="Sair da conta"
-              >
-                <LogOut size={16} className="shrink-0" />
-              </button>
-            </div>
-
-            {authSession?.role === 'gamemaster' && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onToggleGmView();
-                }}
-                className={`w-full min-h-[44px] px-3 rounded-2xl border flex items-center justify-center gap-2 text-xs font-semibold transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
-                  isGmView
-                    ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 shadow-[0_0_14px_rgba(245,158,11,0.2)]'
-                    : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-white/70 hover:text-white'
-                }`}
-              >
-                <Crown
-                  size={14}
-                  className={isGmView ? 'text-amber-400 shrink-0' : 'text-white/45 shrink-0'}
-                />
-                <span>{isGmView ? 'Modo Mestre (Ativo)' : 'Modo Mestre'}</span>
-              </button>
-            )}
-          </div>
-
-          {/* Utility Modals */}
-          <div className="pt-2.5 border-t border-white/10 flex flex-col gap-2">
-            <span className="text-[10px] uppercase tracking-widest font-semibold text-white/40 px-0.5">
-              Ferramentas
-            </span>
-            <div className="flex items-center justify-between gap-1.5">
-              {/* 1. Descanso */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onOpenRest();
-                }}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
-                title="Descanso"
-                aria-label="Descanso"
-              >
-                <Moon size={18} className="translate-x-[1px] -translate-y-[0.5px]" />
-              </button>
-
-              {/* 2. EXP */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onOpenFocusExp();
-                }}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
-                title="Focos & EXP"
-                aria-label="Focos e EXP"
-              >
-                <Calculator size={18} />
-              </button>
-
-              {/* 3. Balde de Rolagem */}
-              {onOpenRollBucket && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMainMenuOpen(false);
-                    onOpenRollBucket();
-                  }}
-                  className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
-                  title="Balde de Rolagem"
-                  aria-label="Balde de Rolagem"
-                >
-                  <Dices size={18} />
-                  {rollsCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-amber-400 text-black font-extrabold font-mono tabular-nums text-[9px] flex items-center justify-center shadow-[0_0_8px_rgba(245,158,11,0.55)]">
-                      {rollsCount > 9 ? '9+' : rollsCount}
-                    </span>
-                  )}
-                </button>
-              )}
-
-              {/* 4. Atlas */}
-              {onOpenAtlas && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMainMenuOpen(false);
-                    onOpenAtlas();
-                  }}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/35 text-orange-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
-                  title="Atlas"
-                  aria-label="Atlas"
-                >
-                  <Compass size={18} />
-                </button>
-              )}
-
-              {/* 5. Guia */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onOpenGuide();
-                }}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 text-cyan-300 flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0"
-                title="Guia & Regras"
-                aria-label="Guia e Regras"
-              >
-                <HelpCircle size={18} />
-              </button>
-
-              {/* 6. Aurora */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMainMenuOpen(false);
-                  onToggleAurora();
-                }}
-                className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center cursor-pointer transition-all active:scale-95 shrink-0 ${
-                  isAuroraOpen
-                    ? 'bg-cyan-500/25 border-cyan-400/60 text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.35)]'
-                    : 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border-fuchsia-500/35 text-fuchsia-300'
-                }`}
-                title="Aurora"
-                aria-label="Aurora"
-              >
-                <Sparkles size={18} className="translate-x-[0.5px]" />
-              </button>
-            </div>
+              <span className="text-xs font-medium text-slate-200 leading-4">{label}</span>
+            </button>)}
           </div>
         </div>
       )}
@@ -869,7 +597,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         </div>
       )}
 
-      <div className="flex items-center gap-1 sm:gap-1.5">
+      <div className="aurora-dock" data-battle={activeEnvironment !== 'sheet'}>
         {activeEnvironment === 'sheet' ? (
           <>
             {/* 1º Switch: Perfil (5 paradas — Identidade -> Vantagens -> Personalidade -> Domínios -> Spiritus) */}
@@ -974,7 +702,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   glowColor="rgba(232,121,249,0.9)"
                 />
               )}
-              <Sparkles
+              <WandSparkles
                 size={18}
                 className={activeTab === 'magic' ? 'drop-shadow-[0_0_8px_currentColor]' : ''}
               />
@@ -1038,23 +766,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </>
         )}
 
-        <div className="w-px h-5 bg-white/10 mx-0.5" aria-hidden="true" />
-
-        {/* Caderno de Anotações */}
-        <button
-          type="button"
-          onClick={onOpenNotes}
-          className="flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 text-slate-400 hover:text-violet-300 hover:bg-violet-500/15 relative group cursor-pointer active:scale-95"
-          title="Caderno de Anotações"
-          aria-label="Anotações"
-        >
-          <NotebookPen size={18} className="group-hover:scale-105 transition-transform" />
-          {notesCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-violet-500 text-black font-extrabold font-mono tabular-nums text-[10px] flex items-center justify-center shadow-[0_0_8px_rgba(167,139,250,0.6)]">
-              {notesCount > 9 ? '9+' : notesCount}
-            </span>
-          )}
-        </button>
+        {activeEnvironment === 'sheet' ?
+          <button type="button" aria-label="Aurora" title="Aurora" aria-pressed={isAuroraOpen} onClick={onToggleAurora} className="size-11 rounded-full flex items-center justify-center text-fuchsia-300 hover:bg-fuchsia-400/10 cursor-pointer"><Sparkles size={19}/></button>
+          : <>
+            <button type="button" title="Balde de Rolagem" aria-label="Balde de Rolagem" onClick={onOpenRollBucket} className="text-amber-300"><Dices size={19}/></button>
+            <button type="button" title="Resumo da ficha" aria-label="Resumo da ficha" onClick={() => onBattleQuick?.('sheet')} className="text-violet-300"><FileText size={19}/></button>
+            <button type="button" title="Equipamentos" aria-label="Equipamentos" onClick={() => onBattleQuick?.('equipment')} className="text-sky-300"><Backpack size={19}/></button>
+            <button type="button" title="Saúde do grupo" aria-label="Saúde do grupo" onClick={() => onBattleQuick?.('allies')} className="text-rose-300"><HeartPulse size={19}/></button>
+          </>}
 
         {/* Menu Principal (Triplo Risco — substitui o antigo menu superior & âncoras) */}
         <button
@@ -1082,6 +801,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         </button>
       </div>
     </nav>
-  );
+  </>;
 };
 

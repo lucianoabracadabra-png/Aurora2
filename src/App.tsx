@@ -835,6 +835,8 @@ export default function App() {
   const [isNotesModalOpen, setIsNotesModalOpen] = useState(false);
   const [modalInitialNoteId, setModalInitialNoteId] = useState<string | null>(null);
   const [isRestModalOpen, setIsRestModalOpen] = useState(false);
+  const [battleQuick,setBattleQuick] = useState<'sheet'|'equipment'|'allies'|null>(null);
+  useEffect(() => setBattleQuick(null), [activeEnvironment,activeCharacterId,authSession?.username]);
   const [isRollBucketOpen, setIsRollBucketOpen] = useState(false);
   const [isFormRecoveryOpen,setIsFormRecoveryOpen]=useState(false);
   const [pendingLevelUps, setPendingLevelUps] = useState<LevelUpCandidate[]>([]);
@@ -1290,6 +1292,7 @@ export default function App() {
       {switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="loading" title="Carregando ficha selecionada" skeleton/></main> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<main className="p-4 max-w-lg mx-auto"><FeedbackState kind="loading" title="Carregando ambiente de combate" skeleton/></main>}><BattleTrackerEnvironment key={authSession?.username??'guest'}
           characterName={data.identity.name}
+          quickPanel={battleQuick} onCloseQuickPanel={() => setBattleQuick(null)}
           characterAvatar={data.identity.avatarUrl}
           isGmView={isGmView}
           activeCharacterData={data}
@@ -1746,7 +1749,17 @@ export default function App() {
             availableCharacters={availableCharacters}
             onLoginSuccess={handleLoginSuccess}
             defaultTab={authModalTab}
+            key={JSON.stringify([authSession?.username, activeCharacterId])}
             currentSession={authSession}
+            sheetSettings={canEditActiveCharacter ? {
+              name: data.identity.name, player: data.identity.playerName || '', login: activeChar?.username || currentEntity,
+              color: activeChar?.color || authSession?.color || '#a855f7',
+              save: (name, player) => applySheetMutation(prev => ({...prev, identity:{...prev.identity, name, playerName:player}})),
+              rename: isGmView && authSession?.role === 'gamemaster' && activeChar && !currentDraft ? () => {
+                setIsAuthModalOpen(false);
+                setCharacterToRename(activeChar);
+              } : undefined,
+            } : undefined}
             onLogout={handleLogout}
           />
         </Suspense>
@@ -1950,6 +1963,7 @@ export default function App() {
         btActiveTab={btActiveTab}
         subSteps={navSubSteps}
         onSelectTab={handleSelectBottomTab}
+        onBattleQuick={setBattleQuick}
         onSelectBtTab={handleSelectBtTab}
         activeToast={navToast}
         notesCount={(data.notes?.length || 0) + unreadNotificationsCount}

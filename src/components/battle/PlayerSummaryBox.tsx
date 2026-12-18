@@ -102,10 +102,10 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
                 <Dices size={16} className="text-cyan-300 shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-cyan-200 truncate">
-                    Chamada de Iniciativa do Mestre
+                    Iniciativa
                   </div>
                   <div className="text-[11px] text-cyan-100/70 truncate">
-                    Toque para rolar uma vez na cena
+                    Uma vez por cena
                   </div>
                 </div>
               </div>
@@ -120,11 +120,9 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
             <div className="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-400/30 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-bold text-violet-200 truncate">
-                  {characterName} fora da timeline
+                  {characterName} fora de combate
                 </p>
-                <p className="text-[11px] text-white/55">
-                  Entre na cena para gastar AP e acompanhar ferimentos.
-                </p>
+
               </div>
               <button
                 type="button"
@@ -172,7 +170,7 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold text-rose-300/90">
-                    Reações Defensivas · +1 AP por defesa seguida
+                    Defesas · +1 AP por repetição
                   </span>
                   {consecDef > 0 && (
                     <button
@@ -213,7 +211,7 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
               <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold text-white/55">
-                    Gasto Manual de AP (Movimento / Ação)
+                    Gasto Manual de AP
                   </span>
                   {((controlledEntity.steps && controlledEntity.steps.length > 0) ||
                     (controlledEntity.history && controlledEntity.history.length > 0)) && (
@@ -311,15 +309,13 @@ export const PlayerSummaryBox: React.FC<PlayerSummaryBoxProps> = ({
                   type="text"
                   value={controlledEntity.notes || ''}
                   onChange={(e) => onUpdateEntity(controlledEntity.id, { notes: e.target.value })}
-                  placeholder="Nota tática curta (ex: concentrando, cobertura parcial...)"
+                  placeholder="Nota tática"
                   className="min-h-[44px] bg-black/45 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder:text-white/30 focus:outline-none focus:border-violet-400/50"
                 />
               </div>
             </div>
           ) : (
-            <p className="text-xs text-white/55 italic">
-              Selecione ou entre como combatente para usar os controles táticos.
-            </p>
+            isGmView ? <p className="text-xs text-white/55">Selecione um combatente.</p> : null
           )}
         </div>
       </BentoBox>

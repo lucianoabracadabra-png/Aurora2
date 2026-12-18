@@ -13,7 +13,7 @@ import {
   RotateCcw, 
   Shield, 
   Zap, 
-  Activity,
+  ChevronDown,
   Flame,
   Info
 } from 'lucide-react';
@@ -39,6 +39,8 @@ export const RestModal: React.FC<Props> = ({
   readonly = false,
 }) => {
   // Slider de Descanso Parcial: 0 a 10 (Default: 10 = Descanso Completo)
+  const [breakdown, setBreakdown] = useState<'Mana' | 'HP' | null>(null);
+  useEffect(() => { if (!isOpen) setBreakdown(null); }, [isOpen]);
   const [restLevel, setRestLevel] = useState<number>(10);
 
   // Estados de bloqueio (Travar) dos sliders de mana
@@ -414,7 +416,7 @@ export const RestModal: React.FC<Props> = ({
     </div>}>
           <div className="rounded-2xl border border-white/10 bg-black/25 p-3 sm:p-4 flex flex-col gap-3">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <span className="text-sm font-semibold text-white/85">Intensidade</span>
+              <span className="text-sm font-semibold text-white/85">Intensidade <span className="block text-xs text-cyan-300">{restLevel*10}%</span></span>
               <NumericStepper label="Intensidade do descanso" value={restLevel} max={10} onChange={setRestLevel}/>
             </div>
             <div className="flex items-center gap-2">
@@ -423,16 +425,45 @@ export const RestModal: React.FC<Props> = ({
               <span className="text-xs font-mono text-cyan-300">10</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 px-3 py-2 flex items-center justify-between min-w-0"><span className="text-xs text-cyan-200">Mana</span><strong className="font-mono text-cyan-300">+{totalManaRegen}</strong></div>
-              <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 px-3 py-2 flex items-center justify-between min-w-0"><span className="text-xs text-rose-200">HP</span><strong className="font-mono text-rose-300">+{totalHpRegen}</strong></div>
+              {(['Mana','HP'] as const).map(key => {
+                const mana = key === 'Mana';
+                const open = breakdown === key;
+                const Icon = mana ? Zap : Heart;
+                return <button type="button" key={key} aria-expanded={open} aria-controls="rest-breakdown"
+                  onClick={() => setBreakdown(open ? null : key)}
+                  className={`rounded-xl border p-3 text-left cursor-pointer transition-colors ${mana ? 'text-cyan-300 border-cyan-400/25 bg-cyan-400/5' : 'text-rose-300 border-rose-400/25 bg-rose-400/5'} ${open ? 'ring-1 ring-current' : 'hover:brightness-125'}`}>
+                  <span className="flex items-center gap-1.5 text-xs font-semibold"><Icon size={15}/>{key}<ChevronDown size={16} className={`ml-auto transition-transform ${open ? 'rotate-180' : ''}`}/></span>
+                  <strong className="block mt-1 font-mono text-xl tabular-nums">+{mana ? totalManaRegen : totalHpRegen}</strong>
+                </button>;
+              })}
             </div>
-            <details className="text-xs text-white/50">
-              <summary className="cursor-pointer min-h-7">Ver cálculo · {restLevel * 10}%</summary>
-              <div className="grid sm:grid-cols-2 gap-1.5 text-[11px] font-mono">
-                <span>Mana: ({personalityTotal} + {domainsTotal} + {activeFluxo}) × {restLevel / 10} = {totalManaRegen}</span>
-                <span>HP: ({personalityTotal} + {constitutionVal} + {activePatrono}) × {restLevel / 10} = {totalHpRegen}</span>
-              </div>
-            </details>
+            <div id="rest-breakdown" hidden={!breakdown}>
+              {breakdown && (() => {
+                const mana = breakdown === 'Mana';
+                const base = mana ? rawManaPool : rawHpPool;
+                const total = mana ? totalManaRegen : totalHpRegen;
+                const spirit = characterData.spiritus || characterData.flowAndPatron;
+                const cracks = spirit?.rachadura?.filter(Boolean).length || 0;
+                const bonus = characterData.gmModifiers?.['Constituição']?.bonus || 0;
+                const terms = [
+                  {label:'Personalidade', hint:'Coragem, Convicção e Serenidade', value:personalityTotal},
+                  mana ? {label:'Domínios',hint:'Soma dos cinco elementos',value:domainsTotal}
+                    : {label:'Constituição',hint:bonus ? `Base ${constitutionVal-bonus} · Mestre ${bonus>0?'+':''}${bonus}` : '',value:constitutionVal},
+                  {label:mana ? 'Fluxo ativo' : 'Patrono ativo',hint:cracks ? `Desconto de ${cracks} por rachaduras` : 'Sem rachaduras',value:mana ? activeFluxo : activePatrono},
+                ];
+                return <div className="rounded-xl bg-black/30 border border-white/10 p-3 text-sm">
+                  {terms.map(term => <div key={term.label} className="flex justify-between items-baseline gap-2 pb-2">
+                    <div>{term.label}{term.hint && <span className="block text-xs text-white/55">{term.hint}</span>}</div>
+                    <strong className="font-mono text-white/90">{term.value}</strong>
+                  </div>)}
+                  <div className="flex flex-wrap gap-2 justify-between border-t border-white/10 pt-2">
+                    <span className="text-white/70">Base × intensidade</span>
+                    <strong className={mana ? 'text-cyan-300' : 'text-rose-300'}>{base} × {restLevel*10}% = {total} {breakdown}</strong>
+                  </div>
+                  {base*restLevel%10!==0 && <p className="text-xs text-white/55 mt-1">Arredondado para cima.</p>}
+                </div>;
+              })()}
+            </div>
           </div>
 
           {/* 2. REGENERAÇÃO E DISTRIBUIÇÃO DE MANA */}

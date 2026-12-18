@@ -148,3 +148,13 @@
 
 /* Single-word titles should never split in compact dialog headers. */
 .cosmic-dialog-title.cosmic-dialog-title-nowrap{white-space:nowrap}
+
+
+/* Equal touch targets, including the seven combat shortcuts on small screens. */
+.aurora-dock{display:flex;align-items:center;gap:2px}
+.aurora-dock>button{display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;height:44px;width:min(44px,calc((100vw - 52px)/6))}
+.aurora-dock[data-battle=true]>button{width:min(44px,calc((100vw - 54px)/7))}
+.aurora-dock>button:last-child{margin-left:5px}
+.aurora-dock>button:hover{background-color:#ffffff0d}
+.cosmic-menu-drawer{font-family:var(--font-sans)}
+:where(.aurora-battle,.aurora-roller) :where(p,button,span,div,label):not(:where(#bt-timeline *)):is(.text-\[9px\],.text-\[10px\],.text-\[11px\]){font-size:12px;line-height:1.4}

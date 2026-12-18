@@ -155,7 +155,7 @@ export const GmRosterBar: React.FC<GmRosterBarProps> = ({
                     style={{
                       backgroundColor: char.avatarUrl ? 'transparent' : color,
                     }}
-                    title={`Ficha de ${char.name || `@${username}`}`}
+                    title={`Ficha de @${username}`}
                     aria-label={`Ficha de ${char.name || `@${username}`}`}
                     aria-pressed={isActive}
                   >

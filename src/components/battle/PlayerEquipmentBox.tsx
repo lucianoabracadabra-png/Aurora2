@@ -11,10 +11,11 @@ import {
 
 interface PlayerEquipmentBoxProps {
   characterData?: CharacterData;
+  compact?: boolean;
 }
 
 export const PlayerEquipmentBox: React.FC<PlayerEquipmentBoxProps> = ({
-  characterData,
+  characterData, compact,
 }) => {
   const armors = getEquippedArmors(characterData);
   const armorSummary = summarizeEquippedArmor(armors);
@@ -24,24 +25,13 @@ export const PlayerEquipmentBox: React.FC<PlayerEquipmentBoxProps> = ({
   const hasAnyEquipment =
     armors.length > 0 || projectiles.length > 0 || utilities.length > 0;
 
-  return (
-    <div id="bt-equipment" className="scroll-mt-20 snap-start">
-      <BentoBox
-        title="Resumo dos Equipamentos"
-        titleClassName="text-cyan-300"
-        icon={<Shield size={14} className="text-cyan-400" />}
-        rightContent={
-          <span className="font-mono tabular-nums text-[11px] text-white/55 whitespace-nowrap">
-            Cob {armorSummary.maxCoverage} · Res {armorSummary.totalResistance}
-          </span>
-        }
-      >
+  const contents = <>
         {hasAnyEquipment ? (
           <div className="flex flex-col gap-4">
             {/* Armor Protection Overview */}
             {armors.length > 0 && (
               <div className="flex flex-col gap-2.5">
-                <div className="grid grid-cols-4 gap-2 p-3 rounded-2xl bg-black/45 border border-white/10 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-2xl bg-black/45 border border-white/10 text-center">
                   <div className="flex flex-col gap-0.5">
                     <span className="text-[10px] text-white/45 uppercase">Cortante</span>
                     <span className="font-mono tabular-nums font-bold text-sm text-white">
@@ -170,9 +160,24 @@ export const PlayerEquipmentBox: React.FC<PlayerEquipmentBoxProps> = ({
           </div>
         ) : (
           <p className="text-xs text-white/55">
-            Nenhuma armadura, munição ou acessório equipado nos slots da ficha.
+            Sem equipamentos de proteção ou apoio.
           </p>
         )}
+  </>;
+  if (compact) return contents;
+  return (
+    <div id="bt-equipment" className="scroll-mt-20 snap-start">
+      <BentoBox
+        title="Equipamentos"
+        titleClassName="text-cyan-300"
+        icon={<Shield size={14} className="text-cyan-400" />}
+        rightContent={
+          <span className="font-mono tabular-nums text-[11px] text-white/55 whitespace-nowrap">
+            Cob {armorSummary.maxCoverage} · Res {armorSummary.totalResistance}
+          </span>
+        }
+      >
+        {contents}
       </BentoBox>
     </div>
   );

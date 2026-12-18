@@ -7,16 +7,16 @@ export function BattleTurnQueue({sortedTurnQueue,currentTick,selectedEntity,setS
  return (
 <div id="bt-queue" className="scroll-mt-20 snap-start">
             <BentoBox
-              title="Ordem na Linha do Tempo"
+              title="Ordem de ação"
               titleClassName="text-cyan-300"
               rightContent={
                 <span className="text-[10px] font-mono text-white/45">
-                  Tick Ascendente · Desempate Iniciativa
+                  {sortedTurnQueue.length} na fila
                 </span>
               }
             >
               <div className="flex flex-col gap-1.5">
-                {sortedTurnQueue.length===0&&<FeedbackState kind="empty" title="Nenhum combatente na fila" detail="Os participantes aparecerão aqui ao entrar no combate."/>}
+                {sortedTurnQueue.length===0&&<FeedbackState kind="empty" title="Nenhum combatente na fila"/>}
                 {sortedTurnQueue.map((entity, idx) => {
                   const deltaAp = Math.max(0, entity.currentTick - currentTick);
                   const isNow = entity.currentTick <= currentTick;
