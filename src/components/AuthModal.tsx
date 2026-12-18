@@ -1,3 +1,4 @@
+import {sheetAccent} from '../utils/sheetAccent';
 import {createPortal} from 'react-dom';
 import {useModalLayer} from '../utils/modalStack';
 import {useDialogFocus} from '../utils/useDialogFocus';
@@ -241,18 +242,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const cardContent = (
     <div
-      className={`bg-[#070314]/95 border border-violet-500/30 rounded-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.25)] flex flex-col gap-4 relative max-h-[90dvh] overflow-y-auto overscroll-contain backdrop-blur-xl ${
+      style={sheetAccent(sheetSettings?.color || currentSession?.color)}
+      className={`sheet-account bg-[var(--cosmic-modal)]/95 border rounded-3xl w-full p-5 sm:p-6 flex flex-col gap-4 relative max-h-[90dvh] overflow-y-auto overscroll-contain backdrop-blur-xl ${
         isInitialScreen ? 'max-w-md mx-auto' : 'max-w-lg'
       }`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Glow accent */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-violet-400 to-transparent" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-[var(--sheet-edge)] to-transparent" />
 
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500/30 to-fuchsia-600/10 border border-violet-400/40 flex items-center justify-center text-violet-300 shadow-[0_0_15px_rgba(167,139,250,0.3)] shrink-0">
+          <div className="sheet-panel size-10 rounded-2xl border flex items-center justify-center text-[color:var(--sheet-ink)] shrink-0">
             <HardDrive size={18} />
           </div>
           <div>
@@ -289,7 +291,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 setChangeUser(currentSession.username);
                 setChangeIsGm(currentSession.role === 'gamemaster');
               }}
-              className="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_0_15px_rgba(168,85,247,0.35)] transition-all cursor-pointer shrink-0"
+              className="sheet-primary px-3.5 py-2 rounded-xl active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_0_15px_rgba(168,85,247,0.35)] transition-all cursor-pointer shrink-0"
             >
               <Key size={14} />
               <span>{isChangingPassword ? 'Fechar' : 'Mudar Senha'}</span>
@@ -314,7 +316,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               : <p className="text-xs text-white/55">{currentSession.role === 'gamemaster' ? 'Para alterar o login, ative o modo mestre e aguarde a sincronização.' : 'O mestre pode alterar o login da ficha.'}</p>}
           </form>}
           {isChangingPassword ? (
-            <div className="bg-black/50 border border-violet-500/30 rounded-2xl p-4 animate-in fade-in flex flex-col gap-3">
+            <div className="bg-black/50 border border-[var(--sheet-edge)] rounded-2xl p-4 animate-in fade-in flex flex-col gap-3">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Key size={14} className="text-cyan-400" />
@@ -398,7 +400,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     }
                     value={changeOldPass}
                     onChange={(e) => setChangeOldPass(e.target.value)}
-                    className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-violet-400 rounded-xl text-white text-xs outline-none"
+                    className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-[var(--sheet-edge)] rounded-xl text-white text-xs outline-none"
                   />
                 </div>
 
@@ -411,7 +413,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       placeholder="Nova senha"
                       value={changeNewPass}
                       onChange={(e) => setChangeNewPass(e.target.value)}
-                      className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-violet-400 rounded-xl text-white text-xs outline-none"
+                      className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-[var(--sheet-edge)] rounded-xl text-white text-xs outline-none"
                     />
                   </div>
                   <div>
@@ -422,7 +424,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       placeholder="Confirmar"
                       value={changeConfirmPass}
                       onChange={(e) => setChangeConfirmPass(e.target.value)}
-                      className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-violet-400 rounded-xl text-white text-xs outline-none"
+                      className="w-full px-3 py-2 bg-black/50 border border-white/15 focus:border-[var(--sheet-edge)] rounded-xl text-white text-xs outline-none"
                     />
                   </div>
                 </div>
@@ -432,7 +434,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="submit"
                     disabled={loading}
               aria-busy={loading || undefined}
-                    className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md cursor-pointer disabled:opacity-50"
+                    className="flex-1 py-2.5 rounded-xl sheet-primary text-white font-bold text-xs shadow-md cursor-pointer disabled:opacity-50"
                   >
                     {loading ? <Loader2 size={14} className="animate-spin inline mr-1" /> : <Key size={14} className="inline mr-1" />}
                     <span>Confirmar Nova Senha</span>
@@ -546,7 +548,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               placeholder="Vazio"
               value={playerUsername}
               onChange={(e) => setPlayerUsername(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-violet-400 rounded-xl text-white text-xs outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-[var(--sheet-edge)] rounded-xl text-white text-xs outline-none transition-colors"
             />
           </div>
 
@@ -560,7 +562,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               placeholder="Digite a senha"
               value={playerPassword}
               onChange={(e) => setPlayerPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-violet-400 rounded-xl text-white text-xs outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 bg-black/50 border border-white/15 focus:border-[var(--sheet-edge)] rounded-xl text-white text-xs outline-none transition-colors"
             />
           </div>
 

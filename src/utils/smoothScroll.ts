@@ -277,7 +277,10 @@ export function observeSnapArrivalHighlights(
     const scrollY = window.scrollY;
     const viewportH = window.innerHeight || document.documentElement.clientHeight;
     const docH = document.documentElement.scrollHeight;
-    const atTopOrBottom = scrollY <= 16 || scrollY + viewportH >= docH - 20;
+    // Keep the roster and notices above the first section freely accessible.
+    const first = document.getElementById(blockIds[0]);
+    const inHeader = document.getElementById('page-start') && first && first.getBoundingClientRect().top > expectedTopPx;
+    const atTopOrBottom = inHeader || scrollY <= 16 || scrollY + viewportH >= docH - 20;
 
     if (
       magneticSnap &&

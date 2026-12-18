@@ -1,3 +1,4 @@
+import {sheetAccent, sheetColor} from '../utils/sheetAccent';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import '../styles/login-motion.css';
@@ -138,18 +139,18 @@ const CharacterCardContents: React.FC<{
     {/* Specular top highlight & character-colored glow aura */}
     <div className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none z-10" />
     <div
-      className="absolute inset-0 rounded-[1.75rem] opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none z-10"
+      className="absolute inset-0 rounded-[1.75rem] opacity-80 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none z-10"
       style={{
         boxShadow: `inset 0 0 0 1.5px ${accent}d9, inset 0 0 28px ${accent}38`,
       }}
     />
 
     {/* Text Overlaid on Image Bottom: Name & Plain EXP */}
-    <div className="relative z-10 w-full px-3.5 pb-4 pt-8 flex flex-col items-center gap-0.5">
+    <div style={sheetAccent(accent)} className="sheet-caption relative z-10 w-full px-3.5 pb-4 pt-8 flex flex-col items-center gap-0.5">
       <span className="w-full text-sm sm:text-[15px] font-bold text-white truncate tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
         {displayName}
       </span>
-      <span className="text-[11px] font-mono tabular-nums text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+      <span className="text-xs font-mono font-bold tabular-nums text-[color:var(--sheet-ink)] drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
         {totalExp.toLocaleString('pt-BR')} EXP
       </span>
     </div>
@@ -186,7 +187,7 @@ const CharacterSelectionAnimation: React.FC<{
           <div className="aurora-login-selection-halo" />
           <div className="aurora-login-selection-spin">
             <div className="aurora-login-selection-face aurora-login-selection-front group/card rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center"
-              style={{borderColor: `${accent}70`, boxShadow: `0 18px 46px rgba(0,0,0,0.78), 0 0 24px ${accent}2e`}}>
+              style={{borderColor: `${accent}70`, boxShadow: `0 18px 46px rgba(0,0,0,0.78), 0 0 24px ${accent}66`}}>
               <CharacterCardContents char={char} displayName={displayName} accent={accent} totalExp={safeGetTotalExp(char.data)} />
             </div>
             <div className="aurora-login-selection-face aurora-login-selection-back">
@@ -594,7 +595,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                       </button>
                       {visibleCharacters.map((char,idx)=>{
                         const displayName = char.data?.identity?.name || char.name || 'Personagem';
-                        const accent = char.color || '#a855f7';
+                        const accent = sheetColor(char.color);
                         const totalExp = safeGetTotalExp(char.data);
                         const floatClass = `animate-space-float-${(idx+1) % 3}`;
                         const delaySeconds = (((idx+1) * 1.37) % 6).toFixed(2);
@@ -609,8 +610,8 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                             data-login-selected={selection?.char.id===char.id?'true':undefined}
                             style={{
                               animationDelay:`-${delaySeconds}s`,
-                              borderColor:`${accent}70`,
-                              boxShadow:`0 0 24px ${accent}2e`,
+                              borderColor:accent,
+                              boxShadow:`0 0 24px ${accent}66`,
                             }}
                             className={`${floatClass} aurora-login-carousel-card group/card relative aspect-[3/4] rounded-[1.75rem] bg-[#06040f] border overflow-hidden flex flex-col justify-end text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-white`}
                           >
@@ -636,15 +637,15 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
         onClose={closeCharacterPrompt}
         onExited={handleCharacterPromptExited}
         theme="violet"
-        accentColor={selectedChar?.color}
+        accentColor={sheetColor(selectedChar?.color)} className="sheet-login"
         maxWidth="sm"
         icon={<Lock size={18} />}
         title={selectedChar ? selectedChar.data?.identity?.name || selectedChar.name : 'Entrar'}
         subtitle="Digite a senha da ficha para acessar"
       >
         {selectedChar && (
-          <form onSubmit={handleCharacterLogin} className="flex flex-col gap-4">
-            <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.03] border border-white/10">
+          <form style={sheetAccent(selectedChar.color)} onSubmit={handleCharacterLogin} className="flex flex-col gap-4">
+            <div className="sheet-panel flex items-center gap-3.5 p-3 rounded-2xl border">
               <div className="w-14 h-16 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-black">
                 {isWebmMedia(selectedChar.avatarUrl || '') ? (
                   <video
@@ -673,7 +674,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                     {selectedChar.data.identity.origin}
                   </div>
                 )}
-                <div className="text-[11px] font-mono font-bold text-violet-300 mt-1 tabular-nums">
+                <div className="text-[11px] font-mono font-bold text-[color:var(--sheet-ink)] mt-1 tabular-nums">
                   {safeGetTotalExp(selectedChar.data).toLocaleString('pt-BR')} EXP
                 </div>
               </div>
@@ -698,7 +699,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
                 placeholder="Digite sua senha..."
                 value={charPassword}
                 onChange={(e) => setCharPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-black/55 border border-white/15 focus:border-violet-400 rounded-xl text-white text-sm outline-none transition-colors"
+                className="w-full px-3.5 py-2.5 bg-black/55 border border-white/15 focus:border-[var(--sheet-edge)] rounded-xl text-white text-sm outline-none transition-colors"
               />
             </div>
 
@@ -714,7 +715,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
               </Button>
               <Button
                 type="submit"
-                theme="violet"
+                theme="violet" className="sheet-primary"
                 size="sm"
                 disabled={charSubmitting}
                 icon={

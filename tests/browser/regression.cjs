@@ -493,6 +493,9 @@ async function loginMotion(browser){
    };
    await check('password prompt first; wrong password and cancel do not animate at '+width+'px',async()=>{
      const before=authReads;await openPrompt();
+     const accent=await card.locator('.sheet-caption').evaluate(el=>getComputedStyle(el).getPropertyValue('--sheet-color').trim());
+     assert.match(accent,/^#[0-9a-f]{6}$/i);
+     assert.equal(await dialog.locator('.sheet-primary').evaluate(el=>getComputedStyle(el).getPropertyValue('--sheet-color').trim()),accent);
      assert.equal(authReads,before);
      assert.equal(await other.evaluate(el=>getComputedStyle(el).visibility),'visible');
      await page.waitForFunction(()=>document.activeElement?.getAttribute('type')==='password');
@@ -605,6 +608,24 @@ async function actualApp(browser){
   await page.goto(appOrigin+'/');await initialRead;
   await page.locator('#identidade').waitFor({timeout:30000});
   await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Fixture Alice'));
+  await check('real App: move a launcher app across rows and preserve order on reopen',async()=>{
+   const menu=page.getByRole('button',{name:'Menu principal',exact:true}).last();
+   await menu.click();
+   const apps=page.locator('[data-app-grid] > button');
+   const order=()=>apps.evaluateAll(nodes=>nodes.map(el=>el.dataset.app));
+   const expected=await order();
+   const start=await apps.nth(4).boundingBox(),end=await apps.first().boundingBox();
+   await page.mouse.move(start.x+start.width/2,start.y+24);
+   await page.mouse.down();
+   await page.mouse.move(end.x+end.width/2,end.y+24,{steps:6});
+   await page.locator('[data-drop-target]').waitFor();
+   await page.mouse.up();
+   expected.unshift(...expected.splice(4,1));
+   assert.deepEqual(await order(),expected);
+   await menu.click();await menu.click();
+   assert.deepEqual(await order(),expected);
+   await menu.click();
+  });
   await check('real App: keyboard opens deferred dice and recovery center without mutation',async()=>{
    const before=patches;
    const roll=page.locator('#fisico').getByRole('button',{name:'Rolar Força',exact:true});
@@ -700,6 +721,24 @@ async function actualApp(browser){
    await page.locator('#identidade').waitFor();await page.waitForFunction(()=>document.querySelector('#identidade')?.textContent?.includes('Nome local reconciliado'));
    assert.equal(patches,before);
   });
+  await check('real App: GM roster remains accessible above the first section',async()=>{
+   await page.locator('#page-start').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+   await page.waitForTimeout(650);
+   assert.ok(await page.evaluate(()=>window.scrollY<=1));
+   await page.getByTitle('Criar Novo Arquivo de Ficha no Servidor').click({trial:true});
+  });
+  await check('real App: group summary opens the combat sheet in read-only mode',async()=>{
+   const before=patches;
+   await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+   await page.locator('[data-app="party"]').click();
+   const group=page.getByRole('dialog',{name:'Companheiros de Campanha',exact:true});
+   await group.getByRole('button',{name:'Resumo da ficha',exact:true}).click();
+   const summary=page.getByRole('dialog',{name:'Nome local reconciliado',exact:true});
+   await summary.waitFor();
+   await page.keyboard.press('Escape');await summary.waitFor({state:'detached'});
+   await group.waitFor();await page.keyboard.press('Escape');await group.waitFor({state:'detached'});
+   assert.equal(patches,before);
+  });
   await check('real App: denied creation retains form and confirmed existing sheet',async()=>{
    await page.getByTitle('Criar Novo Arquivo de Ficha no Servidor').click();
    const fields=page.getByPlaceholder('Vazio',{exact:true});await fields.first().fill('Duplicada');await fields.nth(1).fill('alice');
@@ -717,7 +756,7 @@ async function actualApp(browser){
    assert.ok(rows.has('alice'));assert.equal(await page.getByTitle('Ficha de @alice',{exact:true}).count(),1);
   });
   assert.deepEqual(errors,[]);
-  console.log('Actual App regression: 11 scenarios passed');
+  console.log('Actual App regression: 14 scenarios passed');
  }catch(error){console.log('APP DIAGNOSTIC:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200));await page.screenshot({path:'tests/browser/screenshots/app-failure.png',fullPage:false}).catch(()=>{});throw error}finally{await context.close()}
 }
 
