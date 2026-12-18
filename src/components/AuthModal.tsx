@@ -243,7 +243,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const cardContent = (
     <div
       style={sheetAccent(sheetSettings?.color || currentSession?.color)}
-      className={`sheet-account bg-[#070314]/95 border border-violet-500/30 rounded-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.25)] flex flex-col gap-4 relative max-h-[90dvh] overflow-y-auto overscroll-contain backdrop-blur-xl ${
+      className={`sheet-account bg-[var(--cosmic-modal)]/95 border rounded-3xl w-full p-5 sm:p-6 flex flex-col gap-4 relative max-h-[90dvh] overflow-y-auto overscroll-contain backdrop-blur-xl ${
         isInitialScreen ? 'max-w-md mx-auto' : 'max-w-lg'
       }`}
       onClick={(e) => e.stopPropagation()}

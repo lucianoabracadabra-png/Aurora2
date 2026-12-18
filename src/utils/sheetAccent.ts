@@ -10,8 +10,8 @@ export function sheetAccent(value?: string | null): CSSProperties {
     '--sheet-color': sheetColor(value),
     '--sheet-ink': 'color-mix(in srgb, var(--sheet-color) 44%, white)',
     '--sheet-edge': 'color-mix(in srgb, var(--sheet-color) 74%, white)',
-    '--sheet-soft': 'color-mix(in srgb, var(--sheet-color) 22%, #090617)',
-    '--sheet-fill': 'color-mix(in srgb, var(--sheet-color) 36%, #090617)',
+    '--sheet-soft': 'color-mix(in srgb, var(--sheet-color) 22%, var(--cosmic-modal))',
+    '--sheet-fill': 'color-mix(in srgb, var(--sheet-color) 36%, var(--cosmic-modal))',
     '--sheet-glow': 'color-mix(in srgb, var(--sheet-color) 34%, transparent)',
   } as CSSProperties;
 }

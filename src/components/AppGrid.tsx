@@ -104,6 +104,9 @@ export function AppGrid({apps, storageKey, launch}: {
           if (drag.current?.pointer !== e.pointerId) return;
           if (preview && e.currentTarget.closest('.cosmic-menu-drawer')?.contains(document.elementFromPoint(e.clientX,e.clientY))) {
             commit(index, preview.to);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              e.currentTarget.animate([{scale:'1.1'}, {scale:'.96'}, {scale:'1'}], {duration:220,easing:'ease-out'});
+            }
           }
           cancel();
         }}

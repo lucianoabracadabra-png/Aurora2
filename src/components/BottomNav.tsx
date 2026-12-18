@@ -58,17 +58,17 @@ export const SHEET_STOPS_BY_TAB: Record<NavTab, SheetStopItem[]> = {
     {
       id: 'identidade',
       label: 'Identidade',
-      badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+      badgeClass: 'bg-[var(--cosmic-modal)]/95 border-violet-400/45 text-violet-200',
     },
     {
       id: 'vantagens',
       label: 'Vantagens & Desvantagens',
-      badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+      badgeClass: 'bg-[var(--cosmic-modal)]/95 border-violet-400/45 text-violet-200',
     },
     {
       id: 'personalidade',
       label: 'Personalidade',
-      badgeClass: 'bg-[#090517]/95 border-violet-400/45 text-violet-200',
+      badgeClass: 'bg-[var(--cosmic-modal)]/95 border-violet-400/45 text-violet-200',
     },
     {
       id: 'dominios',
@@ -100,7 +100,7 @@ export const SHEET_STOPS_BY_TAB: Record<NavTab, SheetStopItem[]> = {
     {
       id: 'natureza',
       label: 'Natureza Elemental',
-      badgeClass: 'bg-[#0e061b]/95 border-violet-400/50 text-violet-200',
+      badgeClass: 'bg-[var(--cosmic-modal)]/95 border-violet-400/50 text-violet-200',
     },
     {
       id: 'hp',
@@ -209,7 +209,7 @@ export const getBtStopsByTab = (isGmView: boolean): Record<BtNavTab, SheetStopIt
     {
       id: 'bt-summary',
       label: 'Turno & Reações',
-      badgeClass: 'bg-[#090517]/95 border-violet-400/50 text-violet-200',
+      badgeClass: 'bg-[var(--cosmic-modal)]/95 border-violet-400/50 text-violet-200',
     },
     {
       id: 'bt-weapons',
@@ -224,7 +224,7 @@ export const getBtStopsByTab = (isGmView: boolean): Record<BtNavTab, SheetStopIt
     {
       id: 'bt-rules',
       label: 'Regras de Combate',
-      badgeClass: 'bg-[#090517]/95 border-violet-400/50 text-violet-200',
+      badgeClass: 'bg-[var(--cosmic-modal)]/95 border-violet-400/50 text-violet-200',
     },
   ],
 });
@@ -553,7 +553,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       {/* Triple-Bar Main Menu Drawer (Migrated Top Bar Actions) */}
       {isMainMenuOpen && (
         <div
-          className="cosmic-menu-drawer absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-[#070414]/96 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_28px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
+          className="cosmic-menu-drawer absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-[var(--cosmic-modal)]/95 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_28px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
           style={{borderColor: `color-mix(in srgb, ${navAccent} 35%, transparent)`, boxShadow: `0 24px 60px rgba(0,0,0,.9), 0 0 28px color-mix(in srgb, ${navAccent} 18%, transparent)`}}
           role="dialog"
           aria-label="Menu principal"
