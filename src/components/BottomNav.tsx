@@ -3,7 +3,7 @@ import {
   User,
   ScrollText,
   Backpack,
-  Sparkles,
+  Sparkles, WandSparkles,
   NotebookPen,
   Menu,
   X,
@@ -534,7 +534,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: '#f0abfc', run: onOpenNotes, count: notesCount },
     { label: 'Atlas', Icon: Compass, color: '#fdba74', run: onOpenAtlas },
     { label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: '#6ee7b7', run: onOpenGuide },
-    { label: 'Aurora', Icon: Sparkles, color: '#e9a8ff', run: onToggleAurora },
+    ...(activeEnvironment !== 'sheet' ? [{ label: 'Aurora', Icon: Sparkles, color: '#e9a8ff', run: onToggleAurora }] : []),
     { label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: '#94a3b8', run: onOpenFormRecovery },
     ...(authSession?.role === 'gamemaster' ? [{ label: isGmView ? 'Sair do GM' : 'Mestre', name: 'Modo Mestre', Icon: Crown, color: '#fcd34d', run: onToggleGmView }] : []),
   ];
@@ -562,7 +562,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <button type="button" className="min-w-0 flex-1 rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold cursor-pointer hover:brightness-125"
-              aria-label={`Configurar ficha de ${accountLabel}`} title="Configurar ficha" onClick={() => launch(onOpenAuth)}
+              aria-label={`Configurar ficha de ${accountLabel}`} title={activeCharUsername ? `Configurar @${activeCharUsername}` : "Configurar ficha"} onClick={() => launch(onOpenAuth)}
               style={{backgroundColor:`color-mix(in srgb, ${navAccent} 16%, transparent)`,borderColor:`color-mix(in srgb, ${navAccent} 50%, transparent)`,color:`color-mix(in srgb, ${navAccent} 55%, white)`}}>
               <User size={16} className="shrink-0"/><span className="truncate">{accountLabel}</span>
             </button>
@@ -702,7 +702,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   glowColor="rgba(232,121,249,0.9)"
                 />
               )}
-              <Sparkles
+              <WandSparkles
                 size={18}
                 className={activeTab === 'magic' ? 'drop-shadow-[0_0_8px_currentColor]' : ''}
               />

@@ -1217,7 +1217,14 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
         }}
       />
       <Modal isOpen={quickPanel === 'equipment'} onClose={() => onCloseQuickPanel?.()} title="Equipamento em uso" icon={<Shield size={18}/>} theme="cyan">
-        {quickPanel === 'equipment' && <PlayerEquipmentBox characterData={activeCharacterData} compact/>}
+        {quickPanel === 'equipment' && <>
+          {equippedWeapons.length > 0 && <div className="mb-3 flex flex-wrap gap-2">
+            {equippedWeapons.map(weapon => <span key={weapon.id} className="rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm break-words">
+              {weapon.name}
+            </span>)}
+          </div>}
+          <PlayerEquipmentBox characterData={activeCharacterData} compact/>
+        </>}
       </Modal>
       <Modal isOpen={quickPanel === 'allies'} onClose={() => onCloseQuickPanel?.()} title="Saúde do grupo" theme="rose">
         <div className="flex flex-col gap-2">
@@ -1227,7 +1234,13 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
               onClick={() => {onCloseQuickPanel?.();setHealthModalTarget(entity.id)}}>
               <span className="size-2 shrink-0 rounded-full" style={{backgroundColor:entity.color}}/>
               <span className="flex-1 min-w-0 break-words font-semibold text-sm">{entity.name}</span>
-              <span className={w.totalDamage ? 'text-rose-300 text-xs' : 'text-emerald-300 text-xs'}>{w.totalDamage ? `${w.simple} S · ${w.lethal} L · ${w.aggravated} A` : 'Ileso'}</span>
+              <span className="flex flex-col text-right text-xs text-rose-300">
+                {!entity.health ? <span className="text-white/60">Sem registro</span> : w.totalDamage ? <>
+                  {w.simple > 0 && <span>{w.simple} simples</span>}
+                  {w.lethal > 0 && <span>{w.lethal} {w.lethal === 1 ? 'letal' : 'letais'}</span>}
+                  {w.aggravated > 0 && <span>{w.aggravated} {w.aggravated === 1 ? 'agravado' : 'agravados'}</span>}
+                </> : <span className="text-emerald-300">Ileso</span>}
+              </span>
             </button>;
           })}
           {!state.entities.some(e => ['player','ally','aliado'].includes(e.type)) && <p className="text-white/60 text-sm">Nenhum aliado em combate.</p>}

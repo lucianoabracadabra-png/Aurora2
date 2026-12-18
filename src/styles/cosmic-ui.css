@@ -157,4 +157,4 @@
 .aurora-dock>button:last-child{margin-left:5px}
 .aurora-dock>button:hover{background-color:#ffffff0d}
 .cosmic-menu-drawer{font-family:var(--font-sans)}
-.aurora-battle :where(p,button,span,div):is(.text-\[9px\],.text-\[10px\],.text-\[11px\]){font-size:12px;line-height:1.4}
+:where(.aurora-battle,.aurora-roller) :where(p,button,span,div,label):not(:where(#bt-timeline *)):is(.text-\[9px\],.text-\[10px\],.text-\[11px\]){font-size:12px;line-height:1.4}
