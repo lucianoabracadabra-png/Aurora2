@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 319
+
+18/12/2026 · rodada das 09h BRT (12h UTC). Retomada: [318](MAGNUM_OPUS_RESEARCH_318.md). Mundus/Nexus: origem dos Rukhs e distinção entre termo, criatura e atributo.
+
+- [Resposta autoral na Canonica, Rodada 03, item 4](https://chatgpt.com/c/6b22946a-32cc-83e9-ae96-00a317ffd1e9?messageId=9ae4d7e5-52c8-4d46-bbd3-76a79bf67704), conferida na conversa, estabelece que os Rukhs surgem depois do Anima, na primeira geração de existências conscientes, como manifestação «Patrono» do Anima Mundi. A [deliberação em Notion](https://app.notion.com/p/439da6a3ee2b81dd823ad1240728ad4c) preserva a anotação antiga «Rukh antes do Anima» como histórica. Isso resolve a precedência cronológica sem fixar data exata dentro da cronologia cosmológica.
+- [A Trindade do Ser](https://app.notion.com/p/28fda6a3ee2b8087aea1c213043a4cf6) distingue Patrono como forma individual da Alma e Patrono como atributo defensivo da ficha. A decisão cosmológica não transfere custos, fórmulas, estatísticas ou regras de conjuração aos Rukhs.
+- [Umoyás](https://app.notion.com/p/243da6a3ee2b80ffa3a3dbf3514c589d) separa runas lógicas do S.A.M. e a acepção de partículas visíveis de Anima em [O Fluxo e os Umoyá](https://app.notion.com/p/28fda6a3ee2b8053a223cfdc60a4bde9). A decisão não estabelece sinonímia. A [ficha Rukh errante](https://app.notion.com/p/425da6a3ee2b8188a1b0d241af8fcb6c) distingue corrosão de circuito, registros do rukh do Vazio e uso terminológico experimental de 2022. Não transferir propriedades de um registro para outro.
+- [Cosmogene](https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0): decisão integrada ao Cânone vigente; formulações históricas preservadas. Releitura comparada confirmou propriedades e demais blocos intactos. Não foi escolhido nome novo nem alterada regra, ficha de criatura, configuração ou agenda.
+
+Retomada: aguardar decisão nominal antes de rever rótulos e, se houver relevância, localizar origem e classificação particulares do Rukh errante e do rukh do Vazio. Não inferir equivalência de vocábulos ou de mecânicas.
