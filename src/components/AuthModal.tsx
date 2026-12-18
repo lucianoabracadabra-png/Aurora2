@@ -42,6 +42,11 @@ interface AuthModalProps {
   isInitialScreen?: boolean;
   currentSession?: AuthSession | null;
   onLogout?: () => void;
+  sheetSettings?: {
+    name: string; player: string; login: string; color: string;
+    save: (name: string, player: string) => void;
+    rename?: () => void;
+  };
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -52,8 +57,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   defaultTab = 'player',
   isInitialScreen = false,
   currentSession,
-  onLogout,
+  onLogout, sheetSettings,
 }) => {
+  const [sheetName,setSheetName] = useState(sheetSettings?.name || '');
+  const [playerName,setPlayerName] = useState(sheetSettings?.player || '');
   const [tab, setTab] = useState<'player' | 'gm'>(defaultTab === 'gm' ? 'gm' : 'player');
   const [isNewSheetModalOpen, setIsNewSheetModalOpen] = useState(defaultTab === 'register');
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -234,7 +241,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const cardContent = (
     <div
-      className={`bg-[#070314]/95 border border-violet-500/30 rounded-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.25)] flex flex-col gap-4 relative overflow-hidden backdrop-blur-xl ${
+      className={`bg-[#070314]/95 border border-violet-500/30 rounded-3xl w-full p-5 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.25)] flex flex-col gap-4 relative max-h-[90dvh] overflow-y-auto overscroll-contain backdrop-blur-xl ${
         isInitialScreen ? 'max-w-md mx-auto' : 'max-w-lg'
       }`}
       onClick={(e) => e.stopPropagation()}
@@ -250,7 +257,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
           <div>
             <h3 className="text-base font-black text-white flex items-center gap-2">
-              <span>Login</span>
+              <span>{currentSession && !isInitialScreen ? 'Minha ficha' : 'Login'}</span>
             </h3>
           </div>
         </div>
@@ -268,27 +275,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {/* If already logged into an account, show account panel with 'Mudar Senha' button */}
       {currentSession && !isInitialScreen ? (
         <div className="flex flex-col gap-4">
-          <div className="bg-gradient-to-r from-violet-950/40 via-purple-950/30 to-indigo-950/40 border border-violet-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div 
-                className="w-11 h-11 rounded-full border border-white/20 flex items-center justify-center text-white font-bold shadow-md shrink-0"
-                style={{ backgroundColor: currentSession.color || (currentSession.role === 'gamemaster' ? '#f59e0b' : '#a855f7') }}
-              >
-                {currentSession.role === 'gamemaster' ? <Crown size={20} className="text-black" /> : (currentSession.name?.charAt(0).toUpperCase() || 'P')}
-              </div>
-              <div>
-                <div className="text-[10px] text-white/50 font-bold uppercase tracking-wider">
-                  {currentSession.role === 'gamemaster' ? 'Mestre da Mesa' : 'Ficha Conectada'}
-                </div>
-                <div className="text-sm sm:text-base font-black text-white">
-                  {currentSession.name || currentSession.username}
-                </div>
-                <div className="text-[11px] text-violet-300/70 font-mono">
-                  Login: @{currentSession.username}
-                </div>
-              </div>
+          <div className="rounded-2xl border p-3 flex flex-wrap items-center justify-between gap-2" style={{borderColor:`color-mix(in srgb, ${sheetSettings?.color || currentSession.color || '#a855f7'} 45%, transparent)`,backgroundColor:`color-mix(in srgb, ${sheetSettings?.color || currentSession.color || '#a855f7'} 12%, transparent)`}}>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold break-words">{sheetSettings?.name || currentSession.name}</div>
+              <span className="text-xs font-mono text-white/65 break-all">@{sheetSettings?.login || currentSession.username}</span>
             </div>
-
             <button
               type="button"
               onClick={() => {
@@ -305,6 +296,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </button>
           </div>
 
+          {!isChangingPassword && sheetSettings && <form className="flex flex-col gap-3" onSubmit={event => {
+            event.preventDefault();
+            if (!sheetName.trim()) return;
+            sheetSettings.save(sheetName.trim(), playerName.trim());
+            onClose?.();
+          }}>
+            <label className="text-xs text-white/70">Personagem
+              <input required value={sheetName} onChange={e => setSheetName(e.target.value)} className="cosmic-field block w-full mt-1 px-3 min-h-11 text-sm text-white bg-black/30 border border-white/15"/>
+            </label>
+            <label className="text-xs text-white/70">Jogador
+              <input value={playerName} onChange={e => setPlayerName(e.target.value)} className="cosmic-field block w-full mt-1 px-3 min-h-11 text-sm text-white bg-black/30 border border-white/15"/>
+            </label>
+            <button type="submit" disabled={!sheetName.trim() || (sheetName.trim() === sheetSettings.name && playerName.trim() === sheetSettings.player)}
+              className="cosmic-dialog-action border min-h-11 cursor-pointer disabled:opacity-40" style={{backgroundColor:`color-mix(in srgb, ${sheetSettings.color} 30%, transparent)`,borderColor:sheetSettings.color}}>Salvar nomes</button>
+            {sheetSettings.rename ? <button type="button" onClick={sheetSettings.rename} className="cosmic-dialog-action bg-white/5 text-amber-200 cursor-pointer">Alterar login da ficha</button>
+              : <p className="text-xs text-white/55">{currentSession.role === 'gamemaster' ? 'Para alterar o login, ative o modo mestre e aguarde a sincronização.' : 'O mestre pode alterar o login da ficha.'}</p>}
+          </form>}
           {isChangingPassword ? (
             <div className="bg-black/50 border border-violet-500/30 rounded-2xl p-4 animate-in fade-in flex flex-col gap-3">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
@@ -441,7 +449,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           ) : (
             <div className="flex items-center justify-between pt-2 border-t border-white/10">
-              <span className="text-[11px] text-white/50">Deseja trocar de personagem ou sair?</span>
+              <span className="text-[11px] text-white/50">Sessão</span>
               {onLogout && (
                 <button
                   type="button"
@@ -452,7 +460,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="text-xs text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer font-semibold"
                 >
                   <LogOut size={13} />
-                  <span>Desconectar / Trocar de Ficha</span>
+                  <span>Sair da conta</span>
                 </button>
               )}
             </div>

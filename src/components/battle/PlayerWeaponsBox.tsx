@@ -138,7 +138,7 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
   return (
     <div id="bt-weapons" className="scroll-mt-20 snap-start">
       <BentoBox
-        title="Resumo das Armas"
+        title="Armas"
         titleClassName="text-amber-400"
         icon={<Swords size={14} className="text-amber-400" />}
         rightContent={
@@ -149,6 +149,8 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
       >
         <div className="flex flex-col gap-4">
           {/* 1. Touch-First Combat Calibration (Skill Kit, Attribute, Difficulty, Target Coverage) */}
+          <details open={equippedWeapons.length > 0}>
+            <summary className="cursor-pointer text-sm font-medium text-amber-200 py-2">Ajustar ataque</summary>
           <div className="flex flex-col gap-3 p-3.5 rounded-2xl bg-black/45 border border-white/10">
             {/* Skill Segmented Grid + Configurable Kit */}
             <div className="flex flex-col gap-2">
@@ -342,6 +344,7 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
             </div>
           </div>
 
+          </details>
           {/* 2. Equipped Weapons Cards */}
           {equippedWeapons.length > 0 ? (
             <div className="flex flex-col gap-3">
@@ -529,7 +532,7 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
             </div>
           ) : (
             <div className="p-3.5 rounded-2xl bg-black/35 border border-white/10 text-xs text-white/55">
-              Nenhuma arma equipada nos slots da ficha — equipe uma arma no inventário para atacar daqui.
+              Equipe uma arma no inventário para atacar.
             </div>
           )}
 

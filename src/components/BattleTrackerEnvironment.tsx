@@ -83,6 +83,8 @@ interface BattleTrackerEnvironmentProps {
   currentRole?: 'gamemaster' | 'player' | 'guest';
   onOpenRollBucket?: () => void;
   rollsCount?: number;
+  quickPanel?: 'sheet'|'equipment'|'allies'|null;
+  onCloseQuickPanel?: () => void;
 }
 
 
@@ -109,7 +111,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   onUpdateCharacterHealth,
   loggedUsername,
   onOpenRollBucket,
-  rollsCount = 0,
+  rollsCount = 0, quickPanel, onCloseQuickPanel,
 }) => {
   const isGmView=requestedGmView&&currentRole==='gamemaster';
   const {state,setState,peersCount,battleActor,readError,refreshBattle,battleSaveError,reportBattleError,battleNotice,ready,battleDraft,battleDrafts,battleDraftActive,retryBattle,discardBattle}=useBattleSync(characterName,loggedUsername,isGmView);
@@ -778,55 +780,13 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   if(!ready)return <main className="max-w-lg mx-auto p-4">{readError?<FeedbackState kind="error" title="Combate não carregado" detail="O servidor não confirmou a revisão. Nenhum combatente fictício será exibido." onRetry={()=>void refreshBattle()}/>:<FeedbackState kind="loading" title="Verificando revisão do combate" skeleton/>}{battleDraft&&<SyncDraftBanner message="Rascunho local preservado. Exporte ou tente recuperar a conexão antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" blocked onRestore={retryBattle} onDiscard={discardBattle}/>}</main>;
   if(battleDraft&&battleActor&&!battleDraftActive)return <main className="max-w-lg mx-auto p-4"><SyncDraftBanner message="Rascunho recuperável encontrado. Restaure ou exporte antes de editar." payload={battleDraft.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={discardBattle}/></main>;
   return (
-    <main className="p-3 sm:p-5 flex flex-col gap-5 max-w-6xl mx-auto relative z-0 text-xs pb-28">
+    <main className="aurora-battle p-3 sm:p-5 flex flex-col gap-3 max-w-6xl mx-auto relative z-0 text-xs pb-28">
       {(battleSaveError||battleDraft)&&<SyncDraftBanner message={battleNotice==='conflict'?'Conflito de revisão: alterações locais protegidas.':'Sincronização do combate não confirmada.'} payload={battleDraft?.payload} draftCount={battleDrafts.length} filename="aurora-combate-rascunho.json" onRestore={retryBattle} onDiscard={battleDraft?discardBattle:undefined}/>} 
-      {/* Slim Sticky Title Bar (Environment Title + Mini Ficha Trigger) */}
-      <div className="sticky top-0 z-30 -mx-3 sm:-mx-5 px-3 sm:px-5 py-2 bg-[#02000c]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center shrink-0">
-            <Swords size={15} className="text-amber-400" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-xs sm:text-sm tracking-[0.18em] font-bold uppercase text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-amber-400 truncate">
-              Battle Tracker
-            </h1>
-            <p className="text-[11px] text-white/50 font-mono tabular-nums truncate">
-              Tick #{state.currentTick.toString().padStart(2, '0')} · {state.entities.length} comb.
-              {peersCount > 0 ? ` · +${peersCount} online` : ''}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          {onOpenRollBucket && (
-            <button
-              type="button"
-              onClick={onOpenRollBucket}
-              className="min-h-[44px] px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              title="Abrir Balde de Rolagem da mesa"
-            >
-              <Dices size={14} className="text-amber-300" />
-              <span>Balde</span>
-              {rollsCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-500/30 text-amber-100 font-mono text-[10px] font-bold tabular-nums">
-                  {rollsCount}
-                </span>
-              )}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setIsMiniSheetOpen(true)}
-            className="min-h-[44px] px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            title="Abrir mini ficha do personagem"
-          >
-            <FileText size={13} className="text-violet-300" />
-            <span>Resumo da Ficha</span>
-          </button>
-        </div>
+      <div className="flex items-center gap-2 text-sm px-1">
+        <Swords size={18} className="text-amber-300"/><h1 className="font-semibold">Combate</h1>
+        <span className="text-white/55 text-xs">{state.entities.length} em cena{peersCount > 0 ? ` · ${peersCount} online` : ''}</span>
+        <span className="ml-auto font-mono text-amber-300">AP #{state.currentTick}</span>
       </div>
-
       {/* Main 2-Column Tactical Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT COLUMN (Timeline + Turn Queue) */}
@@ -1012,7 +972,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       {/* 6. REFERÊNCIA RÁPIDA DE REGRAS (COLAPSÁVEL) */}
       <div id="bt-rules" className="scroll-mt-20 snap-start">
         <BentoBox
-          title="Referência de Combate · RPG Bruxo"
+          title="Regras de combate"
           titleClassName="text-cyan-300"
           icon={<BookOpen size={13} className="text-cyan-400" />}
           rightContent={
@@ -1021,7 +981,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
               onClick={() => setIsRulesOpen((v) => !v)}
               className="text-[10px] font-semibold text-cyan-300 hover:text-cyan-200 flex items-center gap-1 cursor-pointer"
             >
-              <span>{isRulesOpen ? 'Ocultar' : 'Abrir Regras'}</span>
+              <span>{isRulesOpen ? 'Ocultar' : 'Abrir'}</span>
               {isRulesOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
             </button>
           }
@@ -1049,11 +1009,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                 </div>
               ))}
             </div>
-          ) : (
-            <p className="text-[10px] text-white/55 leading-relaxed">
-              Timeline em AP contínuos, Velocidade (AGI+EXP+RAC), Iniciativa, Precisão vs Cobertura e penalidade acumulativa de +1 AP em defesas seguidas. Clique em <strong className="text-cyan-300">Abrir Regras</strong> para consultar os detalhes.
-            </p>
-          )}
+          ) : null}
         </BentoBox>
       </div>
 
@@ -1260,11 +1216,28 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
           }
         }}
       />
+      <Modal isOpen={quickPanel === 'equipment'} onClose={() => onCloseQuickPanel?.()} title="Equipamento em uso" icon={<Shield size={18}/>} theme="cyan">
+        {quickPanel === 'equipment' && <PlayerEquipmentBox characterData={activeCharacterData} compact/>}
+      </Modal>
+      <Modal isOpen={quickPanel === 'allies'} onClose={() => onCloseQuickPanel?.()} title="Saúde do grupo" theme="rose">
+        <div className="flex flex-col gap-2">
+          {state.entities.filter(e => ['player','ally','aliado'].includes(e.type)).map(entity => {
+            const w = summarizeBodyHealth(entity.health);
+            return <button key={entity.id} type="button" className="text-left flex items-center gap-3 rounded-xl p-3 border border-white/10 bg-white/5 cursor-pointer"
+              onClick={() => {onCloseQuickPanel?.();setHealthModalTarget(entity.id)}}>
+              <span className="size-2 shrink-0 rounded-full" style={{backgroundColor:entity.color}}/>
+              <span className="flex-1 min-w-0 break-words font-semibold text-sm">{entity.name}</span>
+              <span className={w.totalDamage ? 'text-rose-300 text-xs' : 'text-emerald-300 text-xs'}>{w.totalDamage ? `${w.simple} S · ${w.lethal} L · ${w.aggravated} A` : 'Ileso'}</span>
+            </button>;
+          })}
+          {!state.entities.some(e => ['player','ally','aliado'].includes(e.type)) && <p className="text-white/60 text-sm">Nenhum aliado em combate.</p>}
+        </div>
+      </Modal>
       <MiniCharacterSheetModal
-        isOpen={isMiniSheetOpen}
-        onClose={() => setIsMiniSheetOpen(false)}
+        isOpen={isMiniSheetOpen || quickPanel === 'sheet'}
+        onClose={() => {setIsMiniSheetOpen(false);onCloseQuickPanel?.()}}
         onOpenHealthModal={() => {
-          setIsMiniSheetOpen(false);
+          setIsMiniSheetOpen(false);onCloseQuickPanel?.();
           setHealthModalTarget(playerEntity ? playerEntity.id : 'sheet');
         }}
         characterData={activeCharacterData}

@@ -10,7 +10,7 @@ import {parseDiceFormula,rollDiceFormula} from '../utils/diceEngine';
 import {useDialogFocus} from '../utils/useDialogFocus';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown, SlidersHorizontal, ChevronRight, Sparkles } from 'lucide-react';
+import { List, X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown, SlidersHorizontal, ChevronRight, Sparkles } from 'lucide-react';
 import { Attributes, SpiritusData, FocusConfig, ModifierCondition, GmModifier } from '../types';
 import { StorageApi } from '../services/storageApi';
 import { useModalLayer } from '../utils/modalStack';
@@ -688,7 +688,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
         {/* Header */}
         <div className={`cosmic-dialog-header bg-gradient-to-r ${themeColors.bgGlow} to-transparent relative flex items-center justify-between shrink-0`}>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center min-w-0 gap-2">
             <div className={`cosmic-dialog-icon border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center`}>
               <Dices size={18} className={themeColors.text} />
             </div>
@@ -705,12 +705,18 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                         : 'Perícia'}
               </span>
               <h3 className={`cosmic-dialog-title flex items-center gap-2 ${themeColors.text}`}>
-                {freeRoll ? 'Balde de Rolagem' : request.name}
+                {freeRoll ? bucketTab === 'history' ? 'Histórico' : 'Balde de Rolagem' : request.name}
               </h3>
             </div>
           </div>
 
-          <button 
+          <div className="flex items-center gap-1 shrink-0">
+          {freeRoll && <button type="button" className="cosmic-close cursor-pointer" disabled={isRolling}
+            aria-label={bucketTab === 'roll' ? 'Histórico' : 'Voltar aos dados'} title={bucketTab === 'roll' ? 'Histórico' : 'Voltar aos dados'}
+            onClick={() => setBucketTab(bucketTab === 'roll' ? 'history' : 'roll')}>
+            {bucketTab === 'roll' ? <List size={19}/> : <Dices size={19}/>}
+          </button>}
+          <button
             onClick={(e) => {
               e.stopPropagation();
               onClose();
@@ -719,16 +725,14 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           >
             <X size={18} />
           </button>
+          </div>
         </div>
 
         {/* Barra de Etapas: Configuração > Rolar (para Atributo e Perícia/Domínio/Personalidade/Spiritus) */}
-        {freeRoll && <div className="px-4 pt-3 flex flex-col gap-2 shrink-0">
-          <div className="cosmic-segmented grid grid-cols-2 p-1 border border-white/10 bg-black/35" role="group" aria-label="Balde de rolagem">
-            {(['roll','history'] as const).map(tab => <button key={tab} type="button" disabled={isRolling} aria-pressed={bucketTab === tab} onClick={() => setBucketTab(tab)} className={`px-2 py-2.5 text-sm font-semibold cursor-pointer ${bucketTab === tab ? 'bg-amber-500 text-black' : 'text-white/65 hover:bg-white/5'}`}>{tab === 'roll' ? 'Rolar' : 'Histórico'}</button>)}
-          </div>
-          {bucketTab === 'roll' && <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de teste">
+        {freeRoll && bucketTab === 'roll' && <div className="px-4 pt-3 shrink-0">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de teste">
             {(['skill','attribute'] as const).map(kind => <button key={kind} type="button" disabled={isRolling} aria-pressed={request.type === kind} onClick={() => freeRoll.onChangeKind(kind)} className={`rounded-xl min-h-11 border text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer ${request.type === kind ? 'border-amber-400/60 bg-amber-500/10 text-amber-300' : 'border-white/10 bg-white/5 text-white/65'}`}>{kind === 'skill' ? 'Perícia' : 'Atributo'} <span className="font-mono text-xs opacity-75">{kind === 'skill' ? 'Xd10' : '1dX'}</span></button>)}
-          </div>}
+          </div>
         </div>}
         {!freeRoll && request.type !== 'damage' && (
           <div className="px-4 sm:px-5 py-2 border-b border-white/10 bg-black/45 flex items-center gap-2 shrink-0 text-[11px]">

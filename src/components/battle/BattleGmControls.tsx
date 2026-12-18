@@ -60,7 +60,7 @@ export function BattleGmControls({advanceCurrentTick,jumpToNextAction,stretchTim
                   {/* Quick Spawner */}
                   <div className="flex flex-col gap-1.5 pt-1 border-t border-white/10">
                     <span className="text-[9px] uppercase font-bold text-white/40 tracking-wider">
-                      Invocação Rápida (Aliado, Neutro, Inimigo):
+                      Adicionar à cena
                     </span>
                     <div className="grid grid-cols-3 gap-1.5">
                       <button
@@ -104,7 +104,7 @@ export function BattleGmControls({advanceCurrentTick,jumpToNextAction,stretchTim
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5">
                         <BellRing size={13} />
-                        <span>Chamada de Iniciativa (Única Vez)</span>
+                        <span>Pedir iniciativa</span>
                       </span>
                       {initiativePrompt && (
                         <span className="font-mono tabular-nums text-[11px] text-emerald-300">
