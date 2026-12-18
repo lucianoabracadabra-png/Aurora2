@@ -178,3 +178,29 @@ html:has(#page-start) { scroll-snap-type: none; }
   background:var(--sheet-fill); color:white; border:1px solid var(--sheet-edge);
   box-shadow:0 0 15px var(--sheet-glow);
 }
+
+.aurora-chat.cosmic-dialog-panel{height:min(680px,90dvh);border-color:rgba(var(--cosmic-rgb),.5)}
+.aurora-chat .aurora-chat-body{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.aurora-chat .cosmic-dialog-header,.aurora-config .cosmic-dialog-header{background:linear-gradient(115deg,rgba(var(--cosmic-rgb),.17),transparent)}
+.aurora-chat .aurora-own-message{background:rgba(var(--cosmic-rgb),.20);border-color:rgba(var(--cosmic-rgb),.4)}
+.aurora-chat form button[type=submit]{background:var(--cosmic-accent);color:#080518;width:44px;height:44px;display:grid;place-items:center}
+.aurora-chat form input{font-size:16px;min-height:44px}
+.aurora-chat form input:focus{border-color:var(--cosmic-accent)}
+.aurora-chat .aurora-chat-body>div:nth-child(2){overflow-wrap:anywhere}
+.aurora-apps [data-app]>span:last-child{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+  .aurora-folder,.aurora-apps{animation:apps-in .2s ease-out both}
+  .aurora-folder [data-app]{animation:folder-in .28s cubic-bezier(.22,1,.36,1) backwards}
+  .aurora-folder [data-app]:nth-child(2){animation-delay:35ms}
+  .aurora-folder [data-app]:nth-child(3){animation-delay:70ms}
+  .aurora-folder [data-app]:nth-child(4){animation-delay:105ms}
+}
+@keyframes apps-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes folder-in{from{opacity:0;transform:translateY(14px) scale(.65)}}
+@media(max-height:640px){
+  .cosmic-menu-drawer{padding:12px;gap:8px}
+  .cosmic-menu-drawer [data-app-grid]{row-gap:8px}
+  .cosmic-menu-drawer [data-app]>span:first-child{width:44px;height:44px}
+  .cosmic-menu-drawer [data-app]>span:last-child{font-size:11px}
+  .cosmic-menu-drawer [data-drop-target]{width:44px;height:44px;margin-left:2px}
+}

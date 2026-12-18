@@ -1,3 +1,4 @@
+import {usePreference} from '../utils/interfacePreferences';
 import {useEffect,useRef} from 'react';
 import { projectDeviceTilt, parallaxBlend, type TiltSample } from '../utils/parallaxInput';
 import {canvasBudget,frameStep} from '../utils/renderBudget';
@@ -44,12 +45,14 @@ function getScreenAngle() {
 }
 
 export const GalaxyAuroraBackground = () => {
+  const [parallax] = usePreference('parallax');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // On most mobile browsers the sensor already works as soon as it is mounted.
   // Safari requires a native permission prompt inside a user-activation event.
   // Request it on the first ordinary interaction, without a dedicated UI control.
   useEffect(() => {
+    if (!parallax) return;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const touch = window.matchMedia('(pointer: coarse)');
     const requestOrientation = (event: Event) => {
@@ -77,7 +80,7 @@ export const GalaxyAuroraBackground = () => {
     return () => {
       for (const event of events) document.removeEventListener(event, requestOrientation, true);
     };
-  }, []);
+  }, [parallax]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -139,11 +142,14 @@ export const GalaxyAuroraBackground = () => {
       targetMouse.y = projected.y;
     };
 
+    if (parallax) {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', handlePointerLeave, { passive: true });
     window.addEventListener('deviceorientation', handleOrientation, { passive: true });
     window.addEventListener('orientationchange', resetOrientation);
     window.screen.orientation?.addEventListener('change', resetOrientation);
+
+    }
 
     // Handle Resize
     let resizeFrame=0;
@@ -453,7 +459,7 @@ export const GalaxyAuroraBackground = () => {
       window.screen.orientation?.removeEventListener('change', resetOrientation);
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [parallax]);
 
   return (
     <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">

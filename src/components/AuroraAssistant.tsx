@@ -1,18 +1,19 @@
+import {Modal} from './ui/Modal';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {useRequestSlot} from '../hooks/useRequestSlot';
 import {useSheetSnapshotCommit} from '../hooks/useSheetSnapshotCommit';
 import { 
   Sparkles, 
   Send, 
-  X, 
+  BrainCircuit, Settings2, CircleHelp, 
   RotateCcw, 
   Mic, 
   MicOff, 
   Trash2, 
-  Zap, 
-  Key, 
-  ShieldCheck, 
-  ExternalLink, 
+
+
+
+
   Loader2, 
   Eye, 
   EyeOff
@@ -36,7 +37,14 @@ interface ChatMessage {
   error?: boolean;
 }
 
+const modes = {
+  gemini:{label:'Gemini',color:'#60a5fa',Icon:Sparkles},
+  groq:{label:'Groq',color:'#fbbf24',Icon:Sparkles},
+  nlp:{label:'NLP',color:'#67e8f9',Icon:BrainCircuit},
+};
+
 interface AuroraAssistantProps {
+  entry?: AuroraProvider | 'config';
   characterData: CharacterData;
   onUpdateCharacterData: (updater: (prev: CharacterData) => CharacterData) => void;
   preferenceScope?:string;
@@ -52,7 +60,7 @@ const defaultWelcomeMessages: Record<AuroraProvider, ChatMessage[]> = {
       id: 'welcome-nlp',
       sender: 'aurora',
       provider: 'nlp',
-      text: '✨ **Olá! Eu sou a Aurora (Modo NLP)**.\n\nNeste chat opero com **regras determinísticas locais 100% offline**, sem custos e sem enviar dados para a internet.\n\nExperimente dizer: *"aumente a coragem um ponto"*, *"tire 6 pontos de mana física"* ou *"adicione 50 peças de ouro"*.',
+      text: 'Comandos locais da ficha. Experimente “rolar Força” ou “gaste 4 de foco”.',
       timestamp: Date.now()
     }
   ],
@@ -61,7 +69,7 @@ const defaultWelcomeMessages: Record<AuroraProvider, ChatMessage[]> = {
       id: 'welcome-gemini',
       sender: 'aurora',
       provider: 'gemini',
-      text: '✨ **Olá! Eu sou a Aurora (Modo Gemini API)**.\n\nConectada aos modelos **Gemini** com **Tool-Calling** nativo para ler ou alterar absolutamente todos os campos da ficha (idiomas, atributos, perícias, inventário, moedas, mana, etc.) e rolar dados.\n\nFale ou digite qualquer comando ou pergunte sobre sua ficha!',
+      text: 'Consulte a ficha ou peça uma alteração ao Gemini.',
       timestamp: Date.now()
     }
   ],
@@ -70,7 +78,7 @@ const defaultWelcomeMessages: Record<AuroraProvider, ChatMessage[]> = {
       id: 'welcome-groq',
       sender: 'aurora',
       provider: 'groq',
-      text: '⚡ **Olá! Eu sou a Aurora (Modo Groq API)**.\n\nProcessamento com modelos Groq (**openai/gpt-oss-120b, qwen/qwen3.8-27b, openai/gpt-oss-20b**) com suporte completo a comandos e leitura/edição de todos os campos da ficha.\n\nComo posso te ajudar agora?',
+      text: 'Consulte a ficha ou peça uma alteração ao Groq.',
       timestamp: Date.now()
     }
   ]
@@ -91,6 +99,7 @@ export const GROQ_AVAILABLE_MODELS = [
 
 export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   characterData,
+  entry='gemini',
   onUpdateCharacterData,
   preferenceScope,
   readonly=false,
@@ -108,14 +117,11 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
     }
   };
 
-  // Provider Mode Selection: GeminiAPI | GroqAPI | NLP (Padrão: GeminiAPI)
-  const [provider, setProvider] = useState<AuroraProvider>(() => {
-    try {
-      const saved = localStorage.getItem('arcana_aurora_provider');
-      if (saved === 'gemini' || saved === 'groq' || saved === 'nlp') return saved;
-    } catch {}
-    return 'gemini';
-  });
+  const config = entry === 'config';
+  const [section,setSection] = useState<AuroraProvider>('gemini');
+  const provider = entry === 'config' ? section : entry;
+  const mode = modes[provider];
+  const [saved,setSaved] = useState('');
 
   // Model Selection per provider (first is default)
   const [geminiModel, setGeminiModel] = useState<string>(() => {
@@ -156,7 +162,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   });
 
   // UI state for key configuration panel and guide modal
-  const [showKeyConfig, setShowKeyConfig] = useState(false);
+
   const [showKeySecret, setShowKeySecret] = useState(false);
   const [guideModalType, setGuideModalType] = useState<GuideType | null>(null);
   const [showConfirmClear, setShowConfirmClear] = useState(false);
@@ -200,13 +206,6 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
 
-  // Save provider mode when changed
-  useEffect(() => {
-    try {
-      localStorage.setItem('arcana_aurora_provider', provider);
-    } catch {}
-  }, [provider]);
-
   // Sync isolated chats to localStorage
   useEffect(() => {
     try {
@@ -214,22 +213,21 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
     } catch {}
   }, [messagesByProvider,chatKey]);
 
-  // Save keys when changed
-  useEffect(() => {
+  const saveSettings=()=>{
+    if(provider==='nlp') return;
+    const key = (provider==='gemini'?geminiKey:groqKey).trim();
+    const prefix='arcana_aurora_'+provider;
     try {
-      localStorage.setItem('arcana_aurora_gemini_key', geminiKey);
-    } catch {}
-  }, [geminiKey]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('arcana_aurora_groq_key', groqKey);
-    } catch {}
-  }, [groqKey]);
+      if(key) localStorage.setItem(prefix+'_key',key);
+      else localStorage.removeItem(prefix+'_key');
+      localStorage.setItem(prefix+'_model',provider==='gemini'?geminiModel:groqModel);
+      setSaved('Preferências salvas neste navegador.');
+    } catch { setSaved('O navegador bloqueou o armazenamento.'); }
+  };
 
   // Setup Web Speech API if available
   useEffect(() => {
-    if(!isOpen)return;
+    if(!isOpen || config)return;
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (SpeechRecognition) {
       setSpeechSupported(true);
@@ -261,19 +259,12 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
     }
   }, [activeMessages, provider, isOpen, isThinking]);
 
-  // Focus input when opened
-  useEffect(() => {
-    if (isOpen) {
-      const timer=setTimeout(() => inputRef.current?.focus(), 150);
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape' && !guideModalType) {
-          handleClose();
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      return () => {clearTimeout(timer);window.removeEventListener('keydown', handleKeyDown)};
-    }
-  }, [isOpen, guideModalType]);
+  useEffect(()=>{
+    if (!guideModalType) return;
+    const dismiss=(e:KeyboardEvent)=>{if(e.key==='Escape')setGuideModalType(null)};
+    window.addEventListener('keydown',dismiss);
+    return ()=>window.removeEventListener('keydown',dismiss);
+  },[guideModalType]);
 
   const toggleListening = () => {
     if (!speechSupported || !recognitionRef.current) return;
@@ -554,286 +545,63 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
 
   return (
     <>
-      {/* Backdrop para mobile (fecha ao clicar fora) */}
-      <div 
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[55] sm:hidden animate-in fade-in duration-200"
-        onClick={handleClose}
-        aria-hidden="true"
-      />
-
-      <aside aria-label="Assistente Aurora" className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 z-[60] flex flex-col items-end pointer-events-auto">
-        {/* Janela Modal Flutuante da Aurora */}
-        <div className="w-[calc(100vw-1.5rem)] sm:w-[440px] max-w-[480px] h-[580px] max-h-[85vh] rounded-3xl bg-[#080518]/98 border border-white/15 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(168,85,247,0.3)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-          
-          {/* Cabeçalho */}
-          <div className="px-3.5 py-2.5 bg-white/[0.03] border-b border-white/10 flex items-center justify-between gap-2.5 relative select-none">
-            <div className="flex items-center gap-2">
-              <div className={`w-8 h-8 rounded-full p-[1.5px] transition-all ${
-                provider === 'gemini'
-                  ? 'bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 shadow-[0_0_15px_rgba(59,130,246,0.5)]'
-                  : provider === 'groq'
-                  ? 'bg-gradient-to-br from-amber-500 via-orange-500 to-yellow-400 shadow-[0_0_15px_rgba(245,158,11,0.5)]'
-                  : 'bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 shadow-[0_0_15px_rgba(168,85,247,0.4)]'
-              }`}>
-                <div className="w-full h-full rounded-full bg-[#080518] flex items-center justify-center">
-                  {provider === 'gemini' && <Sparkles size={15} className="text-blue-300" />}
-                  {provider === 'groq' && <Zap size={15} className="text-amber-300" />}
-                  {provider === 'nlp' && <ShieldCheck size={15} className="text-cyan-300" />}
-                </div>
-              </div>
-
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-bold tracking-wider uppercase text-white flex items-center gap-1">
-                    Aurora
-                  </h3>
-                  <span className={`text-[8px] px-1.5 py-0.5 rounded border font-mono font-semibold ${
-                    provider === 'gemini'
-                      ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-                      : provider === 'groq'
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                      : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
-                  }`}>
-                    {provider === 'gemini'
-                      ? (GEMINI_AVAILABLE_MODELS.find(m => m.id === geminiModel)?.label || 'Gemini 2.5 Flash')
-                      : provider === 'groq'
-                      ? (GROQ_AVAILABLE_MODELS.find(m => m.id === groqModel)?.label || 'GPT-OSS 120B')
-                      : 'NLP Offline'}
-                  </span>
-                </div>
-                <span className="text-[10px] text-white/50 tracking-tight">
-                  Chat isolado: <strong className="text-violet-300 font-semibold">{provider.toUpperCase()}</strong>
+      {!guideModalType && <Modal isOpen={isOpen} onClose={handleClose}
+        title={config ? 'Configurar Aurora' : 'Aurora · '+mode.label}
+        subtitle={config ? undefined : provider==='nlp' ? 'Comandos locais' : provider==='gemini' ? geminiModel : groqModel}
+        icon={config ? <Settings2 size={18}/> : <mode.Icon size={18}/>}
+        accentColor={mode.color} maxWidth="lg"
+        className={config ? 'aurora-config' : 'aurora-chat'}
+        bodyClassName={config ? '' : 'aurora-chat-body'}>
+        {config ? <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-1">
+            {(Object.keys(modes) as AuroraProvider[]).map(id=>{
+              const option=modes[id];
+              return <button type="button" key={id} aria-pressed={provider===id}
+                className="flex gap-1 items-center justify-center rounded-xl min-h-11 text-xs font-semibold border border-white/10 cursor-pointer"
+                style={provider===id?{color:option.color,background:option.color+'18',borderColor:option.color+'88'}:undefined}
+                onClick={()=>{setSection(id);setShowKeySecret(false);setSaved('')}}>
+                <option.Icon size={15}/>{option.label}
+              </button>
+            })}
+          </div>
+          {provider==='nlp' ? <p className="text-sm text-slate-300">O NLP interpreta comandos na própria ficha. Não usa chave de API.</p> :
+            <div className="space-y-3" key={provider}>
+              <label className="block text-sm">Chave pessoal do {mode.label}
+                <span className="flex mt-2 border border-white/15 bg-black/30 rounded-xl focus-within:border-white/50">
+                  <input autoComplete="off" spellCheck={false} type={showKeySecret?'text':'password'}
+                    value={provider==='gemini'?geminiKey:groqKey} placeholder="Usar padrão do servidor"
+                    className="flex-1 min-w-0 p-3 outline-none"
+                    onChange={e=>{setSaved('');(provider==='gemini'?setGeminiKey:setGroqKey)(e.target.value)}}/>
+                  <button type="button" aria-label={showKeySecret?'Ocultar chave':'Mostrar chave'} className="size-11 grid place-items-center cursor-pointer"
+                    onClick={()=>setShowKeySecret(!showKeySecret)}>{showKeySecret?<EyeOff size={16}/>:<Eye size={16}/>}</button>
                 </span>
-              </div>
-            </div>
-
-            {/* Ações do cabeçalho */}
-            <div className="flex items-center gap-1">
-              {(provider === 'gemini' || provider === 'groq') && (
-                <button
-                  type="button"
-                  onClick={() => setShowKeyConfig(!showKeyConfig)}
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    showKeyConfig
-                      ? 'bg-violet-500/30 text-white'
-                      : (provider === 'gemini' ? geminiKey : groqKey)
-                      ? 'bg-white/5 text-emerald-300 hover:bg-white/10'
-                      : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 animate-pulse'
-                  }`}
-                  title="Configurar Chave de API"
-                >
-                  <Key size={13} />
-                </button>
-              )}
-
-              {undoStack.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleUndo()}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-violet-300 hover:text-white transition-colors cursor-pointer"
-                  title={`Desfazer última alteração (${undoStack[0].description})`}
-                >
-                  <RotateCcw size={13} />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowConfirmClear(true)}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/40 hover:text-white transition-colors cursor-pointer"
-                title={`Limpar histórico da aba ${provider.toUpperCase()}`}
-              >
-                <Trash2 size={13} />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleClose}
-                className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-white/60 hover:text-rose-300 transition-colors cursor-pointer"
-                title="Fechar assistente"
-              >
-                <X size={14} />
-              </button>
-            </div>
+              </label>
+              <p className="text-xs text-slate-400">A chave fica neste navegador e é enviada ao servidor ao usar {mode.label}. Para removê-la, apague o conteúdo e salve.</p>
+              <label className="block text-sm">Modelo
+                <select className="mt-2 rounded-xl w-full min-h-11 p-2 bg-[#0b0816] border border-white/15"
+                  value={provider==='gemini'?geminiModel:groqModel}
+                  onChange={e=>{setSaved('');(provider==='gemini'?setGeminiModel:setGroqModel)(e.target.value)}}>
+                  {(provider==='gemini'?GEMINI_AVAILABLE_MODELS:GROQ_AVAILABLE_MODELS).map(m=>
+                    <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </label>
+              <button type="button" className="w-full min-h-11 rounded-xl font-semibold text-sm cursor-pointer text-slate-950"
+                style={{background:mode.color}} onClick={saveSettings}>Salvar</button>
+              {saved && <p role="status" className="text-sm">{saved}</p>}
+            </div>}
+          <button type="button" className="flex items-center gap-2 min-h-11 text-sm cursor-pointer" onClick={()=>setGuideModalType(provider)}>
+            <CircleHelp size={16}/>{provider==='nlp'?'Guia de comandos':'Como obter a chave'}
+          </button>
+        </div> : <>
+          <div className="flex items-center gap-2 px-3 border-b border-white/10 text-xs text-slate-300">
+            <span className="flex-1 truncate">{characterData.identity.name}</span>
+            {undoStack.length>0 && <button type="button" aria-label="Desfazer última alteração" disabled={isThinking}
+              className="size-11 grid place-items-center cursor-pointer" onClick={()=>handleUndo()}><RotateCcw size={16}/></button>}
+            <button type="button" aria-label="Limpar conversa" className="size-11 grid place-items-center cursor-pointer"
+              onClick={()=>setShowConfirmClear(true)}><Trash2 size={16}/></button>
           </div>
-
-          {/* BARRA DE SELEÇÃO DE PROVEDOR: 3 CHATS ISOLADOS (GeminiAPI | GroqAPI | NLP) */}
-          <div className="px-3 pt-2.5 pb-2 bg-black/40 border-b border-white/5 flex flex-col gap-1.5">
-            <div 
-              className="cosmic-segmented grid grid-cols-3 gap-1 p-1 bg-white/[0.03] border border-white/10 rounded-xl"
-              role="tablist"
-              aria-label="Escolher Modo da Aurora"
-            >
-              <button
-                type="button"
-                onClick={() => setProvider('gemini')}
-                className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  provider === 'gemini'
-                    ? 'bg-blue-600/30 text-blue-200 border border-blue-400/50 shadow-[0_0_12px_rgba(59,130,246,0.35)]'
-                    : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
-                }`}
-                title="Chat GeminiAPI (Google Gemini com Tool Calling)"
-              >
-                <Sparkles size={12} className="shrink-0" />
-                <span>GeminiAPI</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setProvider('groq')}
-                className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  provider === 'groq'
-                    ? 'bg-amber-600/30 text-amber-200 border border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.35)]'
-                    : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
-                }`}
-                title="Chat GroqAPI (Groq com resposta em milissegundos)"
-              >
-                <Zap size={12} className="shrink-0" />
-                <span>GroqAPI</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setProvider('nlp')}
-                className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  provider === 'nlp'
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(34,211,238,0.3)]'
-                    : 'text-white/50 hover:text-white hover:bg-white/5 border border-transparent'
-                }`}
-                title="Chat NLP (Regras determinísticas offline sem IA)"
-              >
-                <ShieldCheck size={12} className="shrink-0" />
-                <span>NLP</span>
-              </button>
-            </div>
-
-            {/* LINKS PARA CADA RESPECTIVO MODAL MINI-GUIA ONDE PEGAR AS CHAVES GRATUITAS */}
-            <div className="flex items-center justify-between px-1 text-[10px] text-white/50">
-              <button
-                type="button"
-                onClick={() => setGuideModalType('gemini')}
-                className="hover:text-blue-300 transition-colors flex items-center gap-1 underline underline-offset-2 cursor-pointer"
-                title="Abrir guia para pegar chave grátis do Gemini"
-              >
-                <span>🔑 Chave Gemini Grátis</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setGuideModalType('groq')}
-                className="hover:text-amber-300 transition-colors flex items-center gap-1 underline underline-offset-2 cursor-pointer"
-                title="Abrir guia para pegar chave grátis do Groq"
-              >
-                <span>⚡ Chave Groq Grátis</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setGuideModalType('nlp')}
-                className="hover:text-cyan-300 transition-colors flex items-center gap-1 underline underline-offset-2 cursor-pointer"
-                title="Abrir guia do modo NLP"
-              >
-                <span>ℹ️ Guia NLP</span>
-              </button>
-            </div>
-
-            {/* PAINEL CONFIGURAÇÃO DE CHAVE (QUANDO GEMINI OU GROQ ATIVO) */}
-            {(showKeyConfig || ((provider === 'gemini' && !geminiKey) || (provider === 'groq' && !groqKey))) && (
-              <div className="p-2 rounded-xl bg-white/[0.04] border border-white/10 flex flex-col gap-1.5 mt-1 animate-in fade-in duration-200">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-semibold text-white/80 flex items-center gap-1">
-                    <Key size={11} className={provider === 'gemini' ? 'text-blue-400' : 'text-amber-400'} />
-                    {provider === 'gemini' ? 'Chave Gemini API:' : 'Chave Groq API:'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setGuideModalType(provider === 'gemini' ? 'gemini' : 'groq')}
-                    className="text-[9px] text-cyan-300 hover:underline flex items-center gap-0.5 cursor-pointer"
-                  >
-                    Onde pegar grátis? <ExternalLink size={9} />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <div className="relative flex-1">
-                    <input
-                      type={showKeySecret ? 'text' : 'password'}
-                      value={provider === 'gemini' ? geminiKey : groqKey}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (provider === 'gemini') setGeminiKey(val);
-                        else setGroqKey(val);
-                      }}
-                      placeholder={
-                        provider === 'gemini'
-                          ? 'AIzaSy... (ou deixe vazio para usar do ambiente)'
-                          : 'gsk_... (insira sua chave Groq)'
-                      }
-                      className="w-full py-1.5 pl-2.5 pr-8 rounded-lg bg-black/50 border border-white/10 text-white placeholder-white/30 text-[11px] font-mono outline-none focus:border-cyan-400/50"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowKeySecret(!showKeySecret)}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
-                      title={showKeySecret ? 'Ocultar' : 'Exibir'}
-                    >
-                      {showKeySecret ? <EyeOff size={12} /> : <Eye size={12} />}
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowKeyConfig(false)}
-                    className="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-medium transition-colors cursor-pointer"
-                  >
-                    Pronto
-                  </button>
-                </div>
-
-                {/* Seleção de Modelo para Groq ou Gemini */}
-                <div className="flex flex-col gap-1 pt-1.5 border-t border-white/5">
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-white/80 font-semibold flex items-center gap-1">
-                      <span>Modelo:</span>
-                    </span>
-                    <span className="text-cyan-300 text-[9px] font-mono">
-                      {provider === 'gemini' ? 'Padrão: gemini-4-hydrogen' : 'Padrão: openai/gpt-oss-120b'}
-                    </span>
-                  </div>
-
-                  <select
-                    value={provider === 'gemini' ? geminiModel : groqModel}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (provider === 'gemini') {
-                        setGeminiModel(val);
-                        try { localStorage.setItem('arcana_aurora_gemini_model', val); } catch {}
-                      } else {
-                        setGroqModel(val);
-                        try { localStorage.setItem('arcana_aurora_groq_model', val); } catch {}
-                      }
-                    }}
-                    className="w-full py-1.5 px-2 rounded-lg bg-black/60 border border-white/10 text-white text-[11px] font-mono outline-none focus:border-cyan-400/50 cursor-pointer"
-                  >
-                    {provider === 'gemini'
-                      ? GEMINI_AVAILABLE_MODELS.map((m) => (
-                          <option key={m.id} value={m.id} className="bg-[#0b081e] text-white">
-                            {m.name}
-                          </option>
-                        ))
-                      : GROQ_AVAILABLE_MODELS.map((m) => (
-                          <option key={m.id} value={m.id} className="bg-[#0b081e] text-white">
-                            {m.name}
-                          </option>
-                        ))}
-                  </select>
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* Área de Mensagens (Chat feed isolado para o provedor atual) */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 text-sm">
             {activeMessages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
@@ -844,7 +612,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                   <div
                     className={`max-w-[90%] rounded-2xl p-3 shadow-md backdrop-blur-md transition-all ${
                       isUser
-                        ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-br-xs border border-violet-400/30'
+                        ? 'aurora-own-message text-white rounded-br-xs border'
                         : msg.error
                         ? 'bg-rose-950/40 text-rose-200 rounded-bl-xs border border-rose-500/40'
                         : 'bg-white/[0.04] text-white/90 rounded-bl-xs border border-white/10'
@@ -866,8 +634,8 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                     )}
 
                     {/* Texto formatado */}
-                    <div className="leading-relaxed whitespace-pre-wrap font-sans text-[11px] sm:text-xs">
-                      {renderFormattedText(msg.text)}
+                    <div className="leading-relaxed whitespace-pre-wrap font-sans text-sm">
+                      {renderFormattedText(msg.id==='welcome-'+provider ? defaultWelcomeMessages[provider][0].text : msg.text)}
                     </div>
 
                     {/* Botão de desfazer contextual */}
@@ -920,9 +688,9 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
             }}
             className="p-3 bg-black/40 border-t border-white/10 flex items-center gap-2"
           >
-            <div className="relative flex-1 flex items-center">
+            <div className="relative min-w-0 flex-1 flex items-center">
               <input
-                ref={inputRef}
+                ref={inputRef} aria-label="Mensagem"
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -933,8 +701,8 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
                     : isThinking
                     ? 'Aguarde a resposta da Aurora...'
                     : provider === 'nlp'
-                    ? 'Comando NLP: "gaste 4 de foco", "aumente a coragem"'
-                    : 'Fale ou digite qualquer comando ou pergunta...'
+                    ? 'Digite um comando'
+                    : 'Mensagem para ' + mode.label
                 }
                 className={`w-full py-2.5 pl-3.5 pr-9 rounded-xl bg-white/[0.04] border ${
                   isListening
@@ -975,8 +743,8 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
               <Send size={15} />
             </button>
           </form>
-        </div>
-      </aside>
+        </>}
+      </Modal>}
 
       {/* Mini Guia Popup Modal para Chaves Gratuitas (Gemini / Groq / NLP) */}
       <AuroraApiKeyGuideModal
@@ -989,7 +757,7 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
         onClose={() => setShowConfirmClear(false)}
         onConfirm={handleClearHistory}
         title="Limpar Histórico"
-        itemName={`Aba ${provider.toUpperCase()}`}
+        itemName={mode.label}
         message="Tem certeza que deseja apagar todas as mensagens desta conversa?"
         confirmLabel="Limpar"
       />

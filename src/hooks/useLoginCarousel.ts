@@ -130,7 +130,8 @@ export function useLoginCarousel(enabled:boolean,rosterKey:string,blocked:boolea
     const onMotionChange=()=>{touchActivity()};
 
     const tick=(now:number)=>{
-      const elapsed=Math.min(64,Math.max(0,now-lastFrame));
+      // Preserve the drift rate during slow initial paints, while capping long stalls.
+      const elapsed=Math.min(220,Math.max(0,now-lastFrame));
       lastFrame=now;
       if(blockedRef.current||document.hidden||heldPointer!==null){
         lastActivityRef.current=now;

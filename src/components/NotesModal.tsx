@@ -17,40 +17,18 @@ import {
   Eye,
   Layers,
   ArrowLeft,
-  Bell,
   ChevronRight
 } from 'lucide-react';
-import { CharacterNote, SheetNotification } from '../types';
+import { CharacterNote } from '../types';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { cosmicAccentStyle } from './ui/Modal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 import { useModalLayer } from '../utils/modalStack';
-import {
-  clearNotifications,
-  countUnreadNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-  removeNotification,
-} from '../utils/sheetNotifications';
-
-import { lazyWithRetry } from '../utils/lazyWithRetry';
-
-const NotificationHistoryModal = lazyWithRetry(
-  () =>
-    import('./modals/NotificationHistoryModal').then((m) => ({
-      default: m.NotificationHistoryModal,
-    })),
-  '/src/components/modals/NotificationHistoryModal.tsx',
-  'NotificationHistoryModal'
-);
-
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   notes: CharacterNote[];
   onUpdateNotes: (notes: CharacterNote[]) => void;
-  notifications?: SheetNotification[];
-  onUpdateNotifications?: (notifications: SheetNotification[]) => void;
   accentColor?: string;
   readonly?: boolean;
   pinnedOnScreenNoteId?: string | null;
@@ -155,8 +133,6 @@ export const NotesModal: React.FC<Props> = ({
   onClose,
   notes = [],
   onUpdateNotes,
-  notifications = [],
-  onUpdateNotifications,
   accentColor,
   readonly = false,
   pinnedOnScreenNoteId,
@@ -164,7 +140,6 @@ export const NotesModal: React.FC<Props> = ({
   initialNoteId,
 }) => {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(initialNoteId || null);
-  const [isNotificationsModalOpen, setIsNotificationsModalOpen] = useState(false);
 
   React.useEffect(() => {
     if (initialNoteId !== undefined) {
@@ -172,40 +147,12 @@ export const NotesModal: React.FC<Props> = ({
     }
   }, [initialNoteId]);
 
-  React.useEffect(() => {
-    if (!isOpen) {
-      setIsNotificationsModalOpen(false);
-    }
-  }, [isOpen]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmDeleteNote, setConfirmDeleteNote] = useState<CharacterNote | null>(null);
   const modalLayer = useModalLayer(isOpen, 80);
-
-  const sortedNotifications = useMemo(
-    () => [...notifications].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
-    [notifications]
-  );
-  const unreadNotificationsCount = useMemo(
-    () => countUnreadNotifications(sortedNotifications),
-    [sortedNotifications]
-  );
-  const latestNotification = sortedNotifications[0] || null;
-  const showNotificationsEntry = useMemo(() => {
-    if (selectedCategoryFilter !== 'all') return false;
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      'notificações notificacoes exp mestre atributos vantagens ouro itens'.includes(q) ||
-      sortedNotifications.some(
-        (n) =>
-          n.title.toLowerCase().includes(q) ||
-          n.message.toLowerCase().includes(q)
-      )
-    );
-  }, [selectedCategoryFilter, searchQuery, sortedNotifications]);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -576,57 +523,7 @@ export const NotesModal: React.FC<Props> = ({
 
         {/* Lista de Notas (Clicar abre o Modal 2) */}
         <div className="cosmic-dialog-body flex-1 min-h-0 overflow-y-auto p-3 flex flex-col gap-2 custom-scrollbar">
-          {showNotificationsEntry && (
-            <button
-              type="button"
-              onClick={() => setIsNotificationsModalOpen(true)}
-              className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col gap-2 text-left relative group ${
-                unreadNotificationsCount > 0
-                  ? 'bg-amber-500/10 border-amber-400/45 hover:border-amber-300/75 shadow-[0_0_16px_rgba(245,158,11,0.12)]'
-                  : 'bg-violet-500/8 border-violet-400/30 hover:border-violet-300/60'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div
-                    className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 ${
-                      unreadNotificationsCount > 0
-                        ? 'bg-amber-500/20 border-amber-400/45 text-amber-300'
-                        : 'bg-violet-500/15 border-violet-400/35 text-violet-300'
-                    }`}
-                  >
-                    <Bell size={14} />
-                  </div>
-                  <span className="font-bold truncate text-sm text-white">
-                    Notificações da Ficha
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span
-                    className={`font-mono tabular-nums text-[10px] font-bold ${
-                      unreadNotificationsCount > 0 ? 'text-amber-300' : 'text-white/45'
-                    }`}
-                  >
-                    {unreadNotificationsCount > 0
-                      ? `${unreadNotificationsCount} nova${unreadNotificationsCount === 1 ? '' : 's'}`
-                      : sortedNotifications.length > 0
-                      ? `${sortedNotifications.length} reg.`
-                      : 'Vazio'}
-                  </span>
-                  <ChevronRight size={14} className="text-white/40 group-hover:text-white transition-colors" />
-                </div>
-              </div>
-
-              <p className="text-[11px] text-white/60 line-clamp-2 leading-relaxed font-sans">
-                {latestNotification
-                  ? `${latestNotification.title} · ${latestNotification.message}`
-                  : 'EXP recebida, alterações do mestre, vantagens/desvantagens, ouro e itens aparecerão aqui.'}
-              </p>
-            </button>
-          )}
-
-          {filteredNotes.length === 0 && !showNotificationsEntry ? (
+          {filteredNotes.length === 0 ? (
             <div className="cosmic-state p-10 text-center text-white/40 italic flex flex-col items-center justify-center gap-3">
               <FileText size={32} className="opacity-30" />
               <span>Nenhuma anotação encontrada.</span>
@@ -729,29 +626,6 @@ export const NotesModal: React.FC<Props> = ({
         confirmLabel="Excluir"
       />
 
-      {isNotificationsModalOpen && (
-        <Suspense fallback={null}>
-          <NotificationHistoryModal
-            isOpen={isNotificationsModalOpen}
-            onClose={() => setIsNotificationsModalOpen(false)}
-            notifications={sortedNotifications}
-            readonly={readonly || !onUpdateNotifications}
-            accentColor={accentColor}
-            onMarkAsRead={(id) => {
-              onUpdateNotifications?.(markNotificationRead(notifications, id));
-            }}
-            onMarkAllAsRead={() => {
-              onUpdateNotifications?.(markAllNotificationsRead(notifications));
-            }}
-            onDeleteNotification={(id) => {
-              onUpdateNotifications?.(removeNotification(notifications, id));
-            }}
-            onClearAll={() => {
-              onUpdateNotifications?.(clearNotifications());
-            }}
-          />
-        </Suspense>
-      )}
     </>
   );
 };

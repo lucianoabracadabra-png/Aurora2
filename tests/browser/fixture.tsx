@@ -40,7 +40,6 @@ Object.assign(window,{qa:{
 function ModalPolishFixture(){
  const [fixtureData,setFixtureData]=useState<CharacterData>(()=>({...createEmptyCharacterData('Personagem sintético'),identity:{...createEmptyCharacterData('Personagem sintético').identity,background:'Crônica sintética para conferir o modal.'}}));
  const [notes,setNotes]=useState<CharacterNote[]>([{id:'fixture-note',title:'Nota sintética',content:'Texto de exemplo',color:'cyan',category:'Geral',createdAt:1,updatedAt:1}]);
- const [notifications,setNotifications]=useState<SheetNotification[]>([{id:'fixture-notification',category:'exp' as const,title:'EXP sintética',message:'Teste visual',createdAt:1}]);
  const [gmOpen,setGmOpen]=useState(false),[detailOpen,setDetailOpen]=useState(false),[notesOpen,setNotesOpen]=useState(false);
  const [campaignOpen,setCampaignOpen]=useState(false),[peerOpen,setPeerOpen]=useState(false);
  const [modifier,setModifier]=useState<GmModifier|null>({bonus:1,condition:'vantagem',reason:'Fixture'});
@@ -57,9 +56,9 @@ function ModalPolishFixture(){
   <button type="button" onClick={()=>setPeerOpen(true)}>Abrir companheiro sintético</button>
   <GmModifierModal isOpen={gmOpen} onClose={()=>setGmOpen(false)} targetName="Força" targetType="attribute" currentModifier={modifier||undefined} onSaveModifier={(_,next)=>setModifier(next)}/>
   <ModifierDetailsModal isOpen={detailOpen} onClose={()=>setDetailOpen(false)} targetName="Força" targetType="Atributo" modifier={modifier||undefined}/>
-  <NotesModal isOpen={notesOpen} onClose={()=>setNotesOpen(false)} notes={notes} onUpdateNotes={setNotes} notifications={notifications} onUpdateNotifications={setNotifications} accentColor="#06b6d4"/>
+  <NotesModal isOpen={notesOpen} onClose={()=>setNotesOpen(false)} notes={notes} onUpdateNotes={setNotes} accentColor="#06b6d4"/>
   <CampaignGmModal isOpen={campaignOpen} onClose={()=>setCampaignOpen(false)} workspace={workspace} characters={peers} onSaveWorkspace={async next=>setWorkspace(next)} onDistributeExp={async()=>{}} onRevertExpEntry={async()=>{}} onDeleteExpEntry={async()=>{}} onRequestRenameCharacter={()=>{}}/>
-  <CampaignPeerModal isOpen={peerOpen} onClose={()=>setPeerOpen(false)} peers={peers} sharedCampaigns={workspace.campaigns} allCampaigns={workspace.campaigns}/>
+  <CampaignPeerModal isOpen={peerOpen} onClose={()=>setPeerOpen(false)} peers={peers}/>
  </section>
 }
 function Fixture(){
