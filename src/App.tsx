@@ -2021,11 +2021,9 @@ export default function App() {
           setIsAtlasOpen(true);
         }}
         onOpenPartyViewer={() => setIsPeerViewerOpen(true)}
-        partyCount={partyViewerInfo.peers.length}
         onOpenAurora={entry=>{setAuroraEntry(entry);setIsAuroraOpen(true)}}
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}
-        rollsCount={rollBucketEntries.length}
         onOpenRollBucket={() => setIsRollBucketOpen(true)}
       />
     </div>

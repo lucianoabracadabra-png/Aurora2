@@ -520,7 +520,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
           <div className="aurora-login-cards flex flex-col items-center w-full min-w-0"
             data-login-cards data-selection={selection ? 'animating' : selectedChar ? 'prompt' : 'idle'}>
         {/* Active Campaign Divider Caption */}
-        <div className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.22em] text-white/50 font-semibold max-w-full px-4 text-center">
+        <div className="aurora-login-campaign-caption flex items-center gap-2.5 text-[11px] uppercase tracking-[0.22em] text-white/50 font-semibold max-w-full px-4 text-center">
           <Users size={13} className="text-violet-300/80" />
           <span className="truncate">
             {selectedCampaignId === '__unassigned__'
