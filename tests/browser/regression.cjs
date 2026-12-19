@@ -535,6 +535,7 @@ async function loginMotion(browser){
    const openPrompt=async()=>{
      await card.focus();await card.click();await dialog.waitFor({timeout:1500});
      assert.equal(await stage.count(),0);
+     assert.equal(await page.locator('.aurora-login-campaign-caption').evaluate(el=>getComputedStyle(el).opacity),'1');
    };
    await check('password prompt first; wrong password and cancel do not animate at '+width+'px',async()=>{
      const before=authReads;await openPrompt();
@@ -573,6 +574,7 @@ async function loginMotion(browser){
        const r=el.getBoundingClientRect();return Math.abs(r.x+r.width/2-innerWidth/2)<5&&Math.abs(r.y+r.height/2-innerHeight/2)<5;
      });
      assert.equal(await success.count(),0);
+     assert.equal(await page.locator('.aurora-login-campaign-caption').evaluate(el=>getComputedStyle(el).opacity),'0','campaign caption fades before the portrait reaches the center');
      await page.screenshot({path:'tests/browser/screenshots/login-center-'+width+'.png'});
      await page.waitForFunction(()=>{const el=document.querySelector('.aurora-login-selection-spin-aura');return el&&Number(getComputedStyle(el).opacity)>.24});
      const auraFrames=await stage.locator('.aurora-login-selection-spin-aura').evaluate(el=>el.getAnimations()[0].effect.getKeyframes());
@@ -661,6 +663,8 @@ async function actualApp(browser){
    const menu=page.getByRole('button',{name:'Menu principal',exact:true}).last();
    await menu.click();
    const apps=page.locator('[data-app-grid] > button');
+   assert.equal(await page.locator('[data-app="dice"]').innerText(),'Dados');
+   assert.equal(await page.locator('[data-app="party"]').innerText(),'Grupo');
    const order=()=>apps.evaluateAll(nodes=>nodes.map(el=>el.dataset.app));
    const expected=await order();
    const start=await apps.nth(4).boundingBox(),end=await apps.first().boundingBox();
@@ -814,6 +818,7 @@ async function actualApp(browser){
   await check('real App: group summary opens the combat sheet in read-only mode',async()=>{
    const before=patches;
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();
+   assert.equal(await page.locator('[data-app="party"]').innerText(),'Grupo');
    await page.locator('[data-app="party"]').click();
    const summary=page.getByRole('dialog',{name:'Nome local reconciliado',exact:true});
    await summary.waitFor();

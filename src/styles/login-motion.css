@@ -1,7 +1,7 @@
 /* Login selection only: keep the existing floating-card design and make a
    visual twin travel above it only after a successful password check. */
-.aurora-login-main > :not(.aurora-login-cards){transition:opacity .5s ease}
-.aurora-login-main[data-login-phase=animating] > :not(.aurora-login-cards){opacity:0;pointer-events:none}
+.aurora-login-main > :not(.aurora-login-cards),.aurora-login-campaign-caption{transition:opacity .5s ease}
+.aurora-login-main[data-login-phase=animating] > :not(.aurora-login-cards),.aurora-login-cards[data-selection=animating] .aurora-login-campaign-caption{opacity:0;pointer-events:none}
 /* Repeated cycles have identical geometry; scrolling by one cycle is invisible. */
 .aurora-login-brand{min-height:25svh;padding-block:12px}
 .aurora-login-campaigns{max-height:25svh;overflow-y:auto;overscroll-behavior:contain;padding:8px 0;scrollbar-width:thin}
@@ -95,7 +95,7 @@
 @keyframes aurora-login-halo{0%{opacity:0;transform:scale(.82)}45%{opacity:.82;transform:scale(1.05)}100%{opacity:0;transform:scale(1.2)}}
 @keyframes aurora-login-shine{0%{opacity:0}50%{opacity:.76}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){
-  .aurora-login-main > :not(.aurora-login-cards),.aurora-login-carousel-card{transition:none}
+  .aurora-login-main > :not(.aurora-login-cards),.aurora-login-campaign-caption,.aurora-login-carousel-card{transition:none}
   .aurora-login-selection-travel,.aurora-login-selection-spin,.aurora-login-selection-spin-aura,.aurora-login-selection-halo,.aurora-login-selection-shine{animation:none}
 }
 

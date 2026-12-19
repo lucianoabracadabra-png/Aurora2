@@ -259,14 +259,12 @@ export interface BottomNavProps {
   onOpenGuide: () => void;
   onOpenAtlas?: () => void;
   onOpenPartyViewer?: () => void;
-  partyCount?: number;
   onOpenAurora: (entry:'gemini'|'groq'|'nlp'|'config')=>void;
   onOpenSettings: () => void;
   onOpenNotifications: () => void;
   unreadCount: number;
   isGmView: boolean;
   onToggleGmView: () => void;
-  rollsCount?: number;
   onOpenRollBucket?: () => void;
 }
 
@@ -478,11 +476,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenGuide,
   onOpenAtlas,
   onOpenPartyViewer,
-  partyCount = 0,
   onOpenAurora, onOpenSettings, onOpenNotifications, unreadCount,
   isGmView,
   onToggleGmView,
-  rollsCount = 0,
   onOpenRollBucket,
 }) => {
   const [folder,setFolder] = useState(false);
@@ -542,8 +538,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: TrendingUp, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
     { id: 'exp', label: 'EXP', name: 'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
     { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: onOpenRest },
-    { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket, count: rollsCount },
-    { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer, count: partyCount },
+    { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket },
+    { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer },
     { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: onOpenNotes, count: notesCount },
     { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: onOpenAtlas },
     { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: onOpenGuide },
