@@ -1,4 +1,5 @@
 import {AppGrid} from './AppGrid';
+import '../styles/liquid-nav.css';
 import {sheetAccent} from '../utils/sheetAccent';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -555,18 +556,17 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const drawerAction = 'size-11 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer';
 
   return <>
-    {isMainMenuOpen && <div aria-hidden="true" className="fixed inset-0 z-[49] backdrop-blur-[5px] bg-transparent" onClick={() => setIsMainMenuOpen(false)}/>}
+    {isMainMenuOpen && <div aria-hidden="true" className="aurora-liquid-dismiss fixed inset-0 z-[49]" onClick={() => setIsMainMenuOpen(false)}/>}
     <nav
       ref={navRef} style={sheetAccent(navAccent)}
-      className="cosmic-bottom-nav fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 bg-[#030014]/92 backdrop-blur-2xl border border-white/12 rounded-full px-2 py-1.5 z-50 shadow-[0_12px_40px_rgba(0,0,0,0.75)]"
+      className="cosmic-bottom-nav aurora-liquid-nav fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 rounded-full px-2 py-1.5 z-50"
       role="navigation"
       aria-label="Navegação rápida e menu principal"
     >
       {/* Triple-Bar Main Menu Drawer (Migrated Top Bar Actions) */}
       {isMainMenuOpen && (
         <div
-          className="cosmic-menu-drawer absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] bg-[var(--cosmic-modal)]/95 backdrop-blur-2xl border border-violet-500/30 rounded-3xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_28px_rgba(167,139,250,0.18)] animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
-          style={{borderColor:'var(--sheet-edge)',background:'linear-gradient(155deg,var(--sheet-soft),var(--cosmic-modal) 42%)',boxShadow:'0 12px 40px #000b,0 0 28px var(--sheet-glow)'}}
+          className="cosmic-menu-drawer aurora-liquid-drawer absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 w-[min(92vw,360px)] rounded-3xl p-4 animate-in fade-in slide-in-from-bottom-2 duration-150 flex flex-col gap-3"
           role="dialog"
           aria-label="Menu principal"
         >
@@ -576,8 +576,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <button type="button" className="cosmic-close cursor-pointer" onClick={() => setIsMainMenuOpen(false)} aria-label="Fechar menu"><X size={17}/></button>
           </div>
           {!folder && <div className="flex items-center gap-2">
-            <button type="button" aria-label="Configurar ficha" title={accountLabel} onClick={() => launch(onOpenAuth)} className="min-w-0 flex-1 cursor-pointer rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold"
-              style={{background:"var(--sheet-fill)",borderColor:"var(--sheet-edge)",color:"white",boxShadow:"0 0 18px var(--sheet-glow)"}}>
+            <button type="button" aria-label="Configurar ficha" title={accountLabel} onClick={() => launch(onOpenAuth)} className="aurora-liquid-account min-w-0 flex-1 cursor-pointer rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold">
               <User size={16} className="shrink-0"/><span className="truncate">{accountLabel}</span>
             </button>
             <button type="button" className={drawerAction+' text-rose-300'} aria-label="Sair da conta" title="Sair da ficha" onClick={() => launch(onLogout)}><LogOut size={17}/></button>
@@ -776,14 +775,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={() => setIsMainMenuOpen((prev) => !prev)}
-          className={`flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border relative ${
+          className={`aurora-liquid-toggle flex items-center justify-center w-11 h-11 rounded-full transition-all duration-300 cursor-pointer active:scale-95 border relative ${
             isMainMenuOpen
               ? 'bg-violet-500/25 text-white border-violet-400/60 shadow-[0_0_14px_rgba(167,139,250,0.4)]'
               : isEditing || isGmView
               ? 'text-amber-300 hover:bg-amber-500/15 border-amber-400/35'
               : 'text-slate-300 hover:text-white hover:bg-white/10 border-transparent'
           }`}
-          style={{color:"white",borderColor:"var(--sheet-edge)",background:"linear-gradient(135deg,var(--sheet-fill),var(--sheet-soft))",boxShadow:"inset 0 0 10px var(--sheet-glow),0 0 20px var(--sheet-glow)"}}
           title="Menu principal"
           aria-label="Menu principal"
           aria-expanded={isMainMenuOpen}
