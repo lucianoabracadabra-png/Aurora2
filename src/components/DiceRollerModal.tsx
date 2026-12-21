@@ -16,6 +16,7 @@ import { StorageApi } from '../services/storageApi';
 import { useModalLayer } from '../utils/modalStack';
 
 import type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
+import {headquartersSupportBonus} from '../utils/headquartersRoll';
 export type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
 
 export type ExtraManaPool = 'Vigor' | 'Foco' | 'Graça' | 'Alma';
@@ -51,6 +52,9 @@ const DIE_SIDES: Record<DieType, number> = {
 
 
 export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, freeRoll }) => {
+  const hq=request?.headquarters;
+  const [hqMode,setHqMode]=useState<'institution'|'support'>('institution');
+  const [hqSpecial,setHqSpecial]=useState('');
   const [selectedDie, setSelectedDie] = useState<DieType>('d8');
   const [rollModifier, setRollModifier] = useState<RollModifier>('normal');
   const [numericModifier, setNumericModifier] = useState<number>(0);
@@ -181,7 +185,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   // Initialize states when request changes (starts on Configuração stage; damage rolls immediately)
   useEffect(() => {
     if (!request) return;
-    setRollError('');setDamageResults([]);setDamageModifier(0);
+    setRollError('');setDamageResults([]);setDamageModifier(0);setHqMode('institution');setHqSpecial('');
     setSelectedAttribute(null);
     setManaAdvantage(null);
     setShowAttributePicker(false);
@@ -216,7 +220,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   // Helper to dynamically get current attribute value from the character sheet attributes (+ bônus GM)
   const getAttrValue = (category: string, code: string, defaultValue: number) => {
-    if (!attributes && !spiritus) return defaultValue;
+    if (hq || (!attributes && !spiritus)) return defaultValue;
     let base = defaultValue;
     let attrName = '';
 
@@ -244,7 +248,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     return base + gmBonus;
   };
 
-  const attributeGroups = [
+  const characterAttributeGroups = [
     {
       category: 'Físico',
       focusName: 'Físico',
@@ -324,12 +328,16 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     },
   ];
 
+  const attributeGroups = hq ? characterAttributeGroups.slice(0,3).map((group,index)=>({
+    ...group,focusName:hq.groups[index].category,items:hq.groups[index].items,focusBadge:undefined
+  })) : characterAttributeGroups;
+  const fixedHQModifier=request?.type==='skill'&&hq ? hq.integrity+(hq.specializations?.includes(hqSpecial)?1:0):0;
   const currentSelectedValue = selectedAttribute 
     ? getAttrValue(selectedAttribute.category, selectedAttribute.code, selectedAttribute.value)
     : 0;
 
   const latestNumericModRef = useRef(numericModifier);
-  latestNumericModRef.current = numericModifier;
+  latestNumericModRef.current = numericModifier + fixedHQModifier;
   const latestDifficultyRef = useRef(difficultyTarget);
   latestDifficultyRef.current = difficultyTarget;
   const latestSelectedValueRef = useRef(currentSelectedValue);
@@ -368,7 +376,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           void StorageApi.addRollToBucket({
             ...rollerAtStart,
             rollKind: 'attribute',
-            testTitle: request.name,
+            testTitle: hq?hq.name+' · '+request.name:request.name,
             formula: `${modifier === 'normal' ? '1' : '2'}${die}`,
             condition: modifier,
             modifier: raw ? 0 : totalMod,
@@ -387,6 +395,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   const executeSkillRoll = (baseCount: number, modifier: RollModifier = rollModifier) => {
     if(!Number.isInteger(baseCount)||baseCount<1||baseCount>100){setRollError('Quantidade de dados inválida.');return}
     const initialDiceCount=baseCount+(modifier==='normal'?0:1);
+    const modeAtStart=hqMode,specialAtStart=hqSpecial;
     const selectedAtStart=latestSelectedValueRef.current,attrAtStart=latestSelectedAttrRef.current,manaAdvAtStart=latestManaAdvantageRef.current,numericAtStart=latestNumericModRef.current,difficultyAtStart=latestDifficultyRef.current,rollerAtStart=getRollerMeta();
     setRollError('');setIsRolling(true);setSkillResults([]);
     animation.run(15,()=>setSkillResults(Array.from({length:initialDiceCount},(_,i)=>({id:'slot-'+i,val:dieFace(10),isExplosion:false,chainIndex:0}))),()=>{
@@ -410,7 +419,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           void StorageApi.addRollToBucket({
             ...rollerAtStart,
             rollKind: request.type,
-            testTitle: attrInfo ? `${request.name} + ${attrInfo.code}` : request.name,
+            testTitle: (hq ? hq.name+' · ' : '')+(attrInfo ? request.name+' + '+attrInfo.code : request.name),
             formula: `${initialDiceCount}d10`,
             condition: modifier,
             modifier: totalModifier,
@@ -423,7 +432,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             targetValue: diffTarget,
             outcomeLabel,
             outcomeTone,
-            details: manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
+            details: hq ? [`Dif ${diffTarget}`,hq.source,modeAtStart==='support'?'Apoio +'+headquartersSupportBonus(netSuccesses):'Casa',hq.integrity?'Integridade '+hq.integrity:'',specialAtStart].filter(Boolean).join(' · ') : manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
           });
         }
 
@@ -534,7 +543,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-white tracking-wide">Somar Atributo</h4>
-                    <p className="text-[11px] text-white/50">Escolha o atributo ou clique em Vigor/Foco/Graça/Alma para gasto extra de mana</p>
+                    <p className="text-[11px] text-white/50">{hq?hq.name:"Escolha o atributo ou clique em Vigor/Foco/Graça/Alma para gasto extra de mana"}</p>
                   </div>
                 </div>
                 <button
@@ -585,13 +594,13 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                           <span className={`text-[11px] font-black uppercase tracking-wider ${group.titleColor}`}>
                             {group.focusName}
                           </span>
-                          {'focusBadge' in group && (
+                          {!hq && 'focusBadge' in group && (
                             <span className="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-white/80 border border-white/10">
                               {(group as any).focusBadge}
                             </span>
                           )}
                         </div>
-                        <button
+                        {!hq && <button
                           type="button"
                           aria-pressed={isManaBoostActive}
                           onClick={() => {
@@ -615,7 +624,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                           <Zap size={10} className={isManaBoostActive ? 'fill-current' : ''} />
                           <span>{group.tag}</span>
                           {isManaBoostActive && <span className="text-[8px] opacity-90">• +Mana</span>}
-                        </button>
+                        </button>}
                       </div>
 
                       {/* Linha única com os 4 atributos do foco */}
@@ -641,7 +650,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                                   ? group.activeBorder 
                                   : group.idleClass
                               }`}
-                              title={`${item.name} (${item.code}): ${item.value}`}
+                              aria-label={`${item.name} ${item.value}`} title={`${item.name} (${item.code}): ${item.value}`}
                             >
                               <span className="text-[11px] font-black tracking-wider uppercase">
                                 {item.code}
@@ -694,7 +703,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             </div>
             <div>
               <span className={freeRoll ? "hidden" : "cosmic-dialog-meta uppercase font-semibold block"}>
-                {freeRoll ? null : request.type === 'attribute' 
+                {freeRoll ? null : hq ? [hq.name,hq.source].filter(Boolean).join(' · ') : request.type === 'attribute' 
                   ? 'Atributo' 
                   : request.type === 'personality' 
                     ? 'Personalidade' 
@@ -781,11 +790,18 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           ) : (
             /* PERÍCIA ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-4">
+              {rollStage === 'config' && hq && <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-1.5" aria-label="Tipo de teste do QG" role="group">
+                  {(['institution','support'] as const).map(mode=><button key={mode} type="button" disabled={isRolling} aria-pressed={hqMode===mode} onClick={()=>setHqMode(mode)} className={'cosmic-dialog-choice min-h-10 border text-xs cursor-pointer '+(hqMode===mode?'bg-amber-500/15 text-amber-200 border-amber-400/40':'bg-white/5 text-white/50 border-white/10')}>{mode==='institution'?'Casa':'Apoio'}</button>)}
+                </div>
+                {!!hq.specializations?.length&&<select aria-label="Especialização" className="w-full bg-[#100d19] border border-white/10 rounded-xl min-h-10 px-2 text-xs" value={hqSpecial} onChange={e=>setHqSpecial(e.target.value)}><option value="">Especialização —</option>{hq.specializations.map(x=><option key={x} value={x}>{x} (+1)</option>)}</select>}
+                {hq.integrity!==0&&<div className="text-xs text-rose-300">Integridade {hq.integrity}</div>}
+              </div>}
               {rollStage === 'config' && (
 <SkillRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeSkillRoll(skillDiceCount)}} request={request} skillDiceCount={skillDiceCount} setSkillDiceCount={setSkillDiceCount} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} hideRollButton={Boolean(freeRoll)}/>
               )}
 
-              {rollStage === 'roll' && <SkillRollResults skillDiceCount={skillDiceCount} rollModifier={rollModifier} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} skillResults={skillResults} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} skillThemeStyle={focusColorStyles[currentTheme] || focusColorStyles.violet} numericModifier={numericModifier} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} onClearModifiers={()=>{setSelectedAttribute(null);setManaAdvantage(null);setNumericModifier(0)}} onConfigure={()=>setRollStage('config')} onRoll={()=>executeSkillRoll(skillDiceCount)}/>} 
+              {rollStage === 'roll' && <SkillRollResults skillDiceCount={skillDiceCount} rollModifier={rollModifier} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} skillResults={skillResults} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} skillThemeStyle={focusColorStyles[currentTheme] || focusColorStyles.violet} numericModifier={numericModifier+fixedHQModifier} headquartersMode={hq?hqMode:undefined} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} onClearModifiers={()=>{setSelectedAttribute(null);setManaAdvantage(null);setNumericModifier(0)}} onConfigure={()=>setRollStage('config')} onRoll={()=>executeSkillRoll(skillDiceCount)}/>} 
             </div>
           )}
         </div>
@@ -799,4 +815,5 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : null;
 };
+
 

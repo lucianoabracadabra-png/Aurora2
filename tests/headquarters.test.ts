@@ -49,3 +49,32 @@ test('shared write is GM-only, scoped by campaign, and rejects stale revision an
  assert.throws(()=>prepareHeadquartersSave(saved.workspace,'main',gm,true,q,0,'now'));assert.throws(()=>prepareHeadquartersSave(ws,'main',gm,true,{...q,core:8},0,'now'));
  assert.equal(ws.headquarters,undefined);
 });
+
+import {headquartersAttributeRequest,headquartersSkillRequest,headquartersSupportBonus} from '../src/utils/headquartersRoll';
+import {HQ_STOPS} from '../src/utils/headquartersNavigation';
+import {navigationScope} from '../src/utils/navigationContext';
+test('QG reuses universal skill request with actual source, attributes and integrity, not character values',()=>{
+ const q=funded();q.integrity.wear=integrityCapacity(q);
+ q.facilities.find(f=>f.id==='library')!.specializations=['Cosmologia'];
+ const roll=headquartersSkillRequest(q,'Pesquisa');
+ assert.equal(roll?.type,'skill');assert.equal(roll?.type==='skill'?roll.dots:null,3);
+ assert.equal(roll?.headquarters?.name,q.name);assert.equal(roll?.headquarters?.source,'Biblioteca');
+ assert.equal(roll?.headquarters?.integrity,-1);
+ assert.deepEqual(roll?.headquarters?.specializations,['Cosmologia']);
+ assert.equal(roll?.headquarters?.groups.flatMap(g=>g.items).length,12);
+ assert.equal(roll?.headquarters?.groups[0].items[0].value,q.attributes.Robustez);
+ assert.equal(headquartersSkillRequest(q,'Subsistência','pantry')?.type,'skill');
+ const pantry=headquartersSkillRequest(q,'Subsistência','pantry');
+ assert.equal(pantry?.type==='skill'?pantry.dots:null,1);
+ assert.equal(headquartersSkillRequest(q,'Pesquisa','pantry'),null);
+ q.facilities.find(f=>f.id==='library')!.status='interditado';assert.equal(headquartersSkillRequest(q,'Pesquisa'),null);
+ const attr=headquartersAttributeRequest(q,'Robustez');assert.equal(attr?.type,'attribute');assert.equal(attr?.type==='attribute'?attr.gmBonus:null,-1);
+ q.integrity.rupture=integrityCapacity(q);assert.equal(headquartersSkillRequest(q,'Subsistência'),null);assert.equal(headquartersAttributeRequest(q,'Robustez'),null);
+ assert.deepEqual([-2,0,1,2,3,4,8].map(headquartersSupportBonus),[0,0,1,2,3,3,3]);
+});
+test('headquarters is a dedicated navigation scope; QG dock has unique anchor targets',()=>{
+ assert.notEqual(navigationScope('player','char-a','headquarters'),navigationScope('player','char-a','sheet'));
+ assert.notEqual(navigationScope('player','char-a','headquarters'),navigationScope('player','char-a','battleTracker'));
+ assert.equal(navigationScope('player','char-a','headquarters'),navigationScope('player','char-b','headquarters'));
+ const ids=Object.values(HQ_STOPS).flat().map(s=>s.id);assert.equal(ids.length,new Set(ids).size);
+});

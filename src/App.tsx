@@ -11,6 +11,9 @@ import {createSheetActions} from './utils/sheetActions';
 import {manaRegeneration,healthRegeneration} from './utils/sheetRegeneration';
 import {sheetAttributeRequest,sheetSkillRequest,sheetSpiritusRequest,sheetDamageRequest} from './utils/sheetRollRequests';
 import {useEnvironmentPosition} from './hooks/useEnvironmentPosition';
+import type {Environment} from './utils/navigationContext';
+import {HQ_STOPS,type HqNavTab} from './utils/headquartersNavigation';
+import type {HeadquartersHandle,HqEditState} from './components/headquarters/HeadquartersEnvironment';
 import {DeferredDialog} from './components/ui/DeferredDialog';
 import {useLegacySession} from './hooks/useLegacySession';
 import {canEditSheet,readLocal,writeLocal} from './services/sessionPolicy';
@@ -171,10 +174,10 @@ const NotificationHistoryModal = lazyWithRetry(
   'NotificationHistoryModal'
 );
 
-const HeadquartersModal = lazyWithRetry(
-  () => import('./components/headquarters/HeadquartersModal').then(m => ({default:m.HeadquartersModal})),
-  '/src/components/headquarters/HeadquartersModal.tsx',
-  'HeadquartersModal'
+const HeadquartersEnvironment = lazyWithRetry(
+  () => import('./components/headquarters/HeadquartersEnvironment').then(m => ({default:m.HeadquartersEnvironment})),
+  '/src/components/headquarters/HeadquartersEnvironment.tsx',
+  'HeadquartersEnvironment'
 );
 const CampaignPeerModal = lazyWithRetry(
   () => import('./components/CampaignPeerModal').then((m) => ({ default: m.CampaignPeerModal })),
@@ -270,7 +273,8 @@ export default function App() {
   const [isCampaignGmModalOpen, setIsCampaignGmModalOpen] = useState(false);
   const [campaignGmInitialTab, setCampaignGmInitialTab] = useState<CampaignGmTab>('campaigns');
   const [isPeerViewerOpen, setIsPeerViewerOpen] = useState(false);
-  const [isHeadquartersOpen,setIsHeadquartersOpen] = useState(false);
+  const headquartersRef=useRef<HeadquartersHandle>(null);
+  const [hqEditState,setHqEditState]=useState<HqEditState>({editing:false,canEdit:false});
   const [sheetReadError,setSheetReadError]=useState('');
   const [rosterLoading,setRosterLoading]=useState(true);
 
@@ -728,6 +732,7 @@ export default function App() {
 
   // Toggle GM View - prompts for password 'saidaquiburro' if not yet authenticated as GM
   const handleToggleGmView = () => {
+    if(activeEnvironmentRef.current==='headquarters'&&headquartersRef.current&&!headquartersRef.current.canLeave())return;
     if (!isGmView) {
       if (authSession?.role !== 'gamemaster') {
         setAuthModalTab('gm');
@@ -814,7 +819,9 @@ export default function App() {
 
   // Desconectar / Sair da conta (limpa o cache e volta para a tela inicial de login)
   const handleLogout = () => {
+    if(activeEnvironmentRef.current==='headquarters'&&headquartersRef.current&&!headquartersRef.current.canLeave())return;
     if((persistence.hasVolatile()||battlePersistence.hasVolatile()||formDraftJournal.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
+    setActiveEnvironment('sheet');
     requestSeq.current++;sessionRef.current=null;gmViewRef.current=false;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
     revisions.current.clear();loadedCharacterIdRef.current='';setSheetReadError('');setRosterLoading(false);setIsEditing(false);setReviewDraft(null);setDiceRollRequest(null);setIsCreationWizardOpen(false);setCreationWizardSeed(null);writeLocal('arcana_auth_session',null);
     setAuthSession(null);
@@ -841,7 +848,8 @@ export default function App() {
   const [guideInitialTab, setGuideInitialTab] = useState<'systemic' | 'mechanics' | 'crafting'>('systemic');
   const [isFocusExpModalOpen, setIsFocusExpModalOpen] = useState(false);
   const [showDamageBreakdownOverlay, setShowDamageBreakdownOverlay] = useState(false);
-  const [activeEnvironment, setActiveEnvironment] = useState<'sheet' | 'battleTracker'>('sheet');
+  const [activeEnvironment, setActiveEnvironment] = useState<Environment>('sheet');
+  const [hqNav,setHqNav]=useState<{tab:HqNavTab;step:number}>({tab:'overview',step:0});
   const activeEnvironmentRef = useRef(activeEnvironment);
   const captureEnvironmentPosition=useEnvironmentPosition(authSession?.username,activeCharacterId,activeEnvironment,()=>{programmaticScrollUntilRef.current=Date.now()+950});
   useEffect(() => {
@@ -874,7 +882,7 @@ export default function App() {
   const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false);setIsHeadquartersOpen(false)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const partyViewerInfo = useMemo(() => {
@@ -1202,6 +1210,30 @@ export default function App() {
     };
   }, [Boolean(authSession), activeEnvironment]);
 
+  useEffect(()=>{
+    if(activeEnvironment!=='headquarters')return;
+    let frame=0;
+    const read=()=>{
+      if(Date.now()<programmaticScrollUntilRef.current)return;
+      const anchors=Object.entries(HQ_STOPS).flatMap(([tab,stops])=>stops.flatMap((stop,step)=>{
+        const node=document.getElementById(stop.id);return node?[{tab:tab as HqNavTab,step,top:node.getBoundingClientRect().top}]:[];
+      })).sort((a,b)=>a.top-b.top);
+      const nearest=anchors.filter(a=>a.top<=100).at(-1)??anchors[0];
+      if(nearest)setHqNav(prev=>prev.tab===nearest.tab&&prev.step===nearest.step?prev:{tab:nearest.tab,step:nearest.step});
+    };
+    const scroll=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;read()})};
+    window.addEventListener('scroll',scroll,{passive:true});scroll();
+    return()=>{window.removeEventListener('scroll',scroll);cancelAnimationFrame(frame)};
+  },[activeEnvironment]);
+  const handleSelectHqTab=(tab:HqNavTab)=>{
+    const stops=HQ_STOPS[tab],step=hqNav.tab===tab?(hqNav.step+1)%stops.length:0;
+    setHqNav({tab,step});programmaticScrollUntilRef.current=Date.now()+900;
+    setNavToast({label:stops[step].label,badgeClass:'bg-[#171104]/95 border-amber-400/50 text-amber-200'});
+    if(navToastTimeoutRef.current)clearTimeout(navToastTimeoutRef.current);
+    navToastTimeoutRef.current=setTimeout(()=>setNavToast(null),1500);
+    scrollToSection(stops[step].id,undefined,24);
+  };
+
   const scrollToSection = (id: string, fallbackId?: string, offset: number = 24) => {
     smoothScrollToElement(id, {
       fallbackId,
@@ -1211,8 +1243,10 @@ export default function App() {
     });
   };
 
-  const handleToggleEnvironment = (nextEnv: 'sheet' | 'battleTracker') => {
+  const handleToggleEnvironment = (nextEnv: Environment) => {
     if(nextEnv===activeEnvironment)return;
+    if(activeEnvironment==='headquarters'&&headquartersRef.current&&!headquartersRef.current.canLeave())return;
+    setDiceRollRequest(null);setNavToast(null);
     captureEnvironmentPosition(nextEnv);
     programmaticScrollUntilRef.current=Date.now()+950;
     setActiveEnvironment(nextEnv);
@@ -1289,7 +1323,7 @@ export default function App() {
 
       <div id="page-start" aria-hidden="true" className="snap-start h-px" />
       {/* Campaign Characters Roster Bar (Visível estritamente para o Mestre: isGmView) */}
-      {isGmView && (
+      {isGmView && activeEnvironment!=='headquarters' && (
         <GmRosterBar
           characters={campaignCharacters}
           activeCharacterId={activeCharacterId}
@@ -1314,11 +1348,18 @@ export default function App() {
         />
       )}
 
-      {currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} draftCount={sheetDrafts.length} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft} onReview={()=>{if(currentDraft&&canAccessActiveCharacter){setIsEditing(false);setReviewDraft(JSON.parse(JSON.stringify(currentDraft)))}}}/></div>}
+      {activeEnvironment!=='headquarters'&&currentDraft&&<div className="max-w-lg mx-auto relative z-10"><SyncDraftBanner message={(draftNotice?.status==='conflict'?'Conflito de revisão: rascunho protegido.':draftNotice?.status==='unverified'?'Revisão remota desconhecida: gravação bloqueada.':'Alterações pendentes para esta ficha.')+(draftNotice?.durable===false?' Cache indisponível: não feche a página.':'')} payload={currentDraft.payload} draftCount={sheetDrafts.length} blocked={!canAccessActiveCharacter||switching} onRestore={restoreCurrentDraft} onDiscard={discardCurrentDraft} onReview={()=>{if(currentDraft&&canAccessActiveCharacter){setIsEditing(false);setReviewDraft(JSON.parse(JSON.stringify(currentDraft)))}}}/></div>}
       {reviewDraft&&reviewLocal&&<SnapshotReview key={reviewDraft.id??'legacy'} isOpen local={reviewLocal} localRevision={reviewDraft.revision} loadRemote={readReviewRemote} onApply={applyReview} onClose={()=>setReviewDraft(null)}/>}
       {/* CONDITIONAL ENVIRONMENT RENDER */}
-      {sheetReadError&&loadedCharacterIdRef.current===activeCharacterId&&<div className="max-w-lg mx-auto"><FeedbackState kind="error" title="Não foi possível atualizar a ficha" detail={sheetReadError} onRetry={()=>void loadCharactersFromFileSystem(false)}/></div>}
-      {switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <WorkspaceSkeleton variant={activeEnvironment === 'battleTracker' ? 'battle' : 'sheet'} title="Carregando ficha selecionada" accentColor={activeChar?.color}/> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
+      {activeEnvironment!=='headquarters'&&sheetReadError&&loadedCharacterIdRef.current===activeCharacterId&&<div className="max-w-lg mx-auto"><FeedbackState kind="error" title="Não foi possível atualizar a ficha" detail={sheetReadError} onRetry={()=>void loadCharactersFromFileSystem(false)}/></div>}
+      {activeEnvironment==='headquarters' ? (
+        <Suspense fallback={<WorkspaceSkeleton variant="sheet" title="Carregando QG" accentColor="#b89258"/>}>
+          <HeadquartersEnvironment key={authSession.username} ref={headquartersRef}
+            campaigns={authSession.role==='gamemaster' ? campaignWorkspace.campaigns : campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
+            preferredCampaignId={gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id}
+            actor={authSession} isGmView={isGmView} onRoll={setDiceRollRequest} onState={setHqEditState}/>
+        </Suspense>
+      ) : switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <WorkspaceSkeleton variant={activeEnvironment === 'battleTracker' ? 'battle' : 'sheet'} title="Carregando ficha selecionada" accentColor={activeChar?.color}/> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<WorkspaceSkeleton variant="battle" accentColor={activeChar?.color}/>}><BattleTrackerEnvironment key={authSession?.username??'guest'}
           characterName={data.identity.name}
           quickPanel={battleQuick} onCloseQuickPanel={() => setBattleQuick(null)}
@@ -1656,14 +1697,14 @@ export default function App() {
       <DiceRollerModal 
         request={diceRollRequest} 
         onClose={() => setDiceRollRequest(null)} 
-        attributes={data.attributes}
-        spiritus={data.spiritus}
-        focusConfig={data.focusConfig}
-        gmModifiers={data.gmModifiers}
+        attributes={diceRollRequest?.headquarters?undefined:data.attributes}
+        spiritus={diceRollRequest?.headquarters?undefined:data.spiritus}
+        focusConfig={diceRollRequest?.headquarters?undefined:data.focusConfig}
+        gmModifiers={diceRollRequest?.headquarters?undefined:data.gmModifiers}
         rollerIdentity={{
-          name: data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
+          name: diceRollRequest?.headquarters?.name || data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
           username: authSession?.username,
-          color: activeChar?.color || '#a855f7',
+          color: diceRollRequest?.headquarters?'#b89258':activeChar?.color || '#a855f7',
           isGm: isGmView || authSession?.role === 'gamemaster',
         }}
       /></DeferredDialog>
@@ -1862,17 +1903,6 @@ export default function App() {
         </Suspense>
       )}
 
-      {isHeadquartersOpen && (
-        <Suspense fallback={<DialogLoading title="Quartel-general" onClose={()=>setIsHeadquartersOpen(false)} theme="amber"/>}>
-          <HeadquartersModal
-            campaigns={authSession.role==='gamemaster' ? campaignWorkspace.campaigns : campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
-            preferredCampaignId={gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id}
-            actor={authSession}
-            isGmView={isGmView}
-            onClose={()=>setIsHeadquartersOpen(false)}
-          />
-        </Suspense>
-      )}
       <DeferredDialog open={settingsOpen} title="Configurações" onClose={()=>setSettingsOpen(false)}>{settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}</DeferredDialog>
       <DeferredDialog open={alertsOpen} title="Notificações" onClose={()=>setAlertsOpen(false)}>
         <NotificationHistoryModal isOpen={alertsOpen} onClose={()=>setAlertsOpen(false)}
@@ -2002,6 +2032,7 @@ export default function App() {
       <FormRecoveryCenter key={recoveryScope??'unavailable'} open={isFormRecoveryOpen&&Boolean(recoveryScope)} onClose={()=>setIsFormRecoveryOpen(false)} scope={recoveryScope}/>
       <BottomNav
         activeEnvironment={activeEnvironment}
+        hqNav={hqNav} onSelectHqTab={handleSelectHqTab}
         onToggleEnvironment={handleToggleEnvironment}
         activeTab={activeTab}
         btActiveTab={btActiveTab}
@@ -2016,7 +2047,7 @@ export default function App() {
         onOpenSettings={()=>setSettingsOpen(true)}
         onOpenNotes={() => setIsNotesModalOpen(true)}
         syncStatus={syncStatus}
-        onRefreshSync={() => {if(actorRef.current)persistence.flushActor(actorRef.current);if(!currentDraft)void loadCharactersFromFileSystem(false)}}
+        onRefreshSync={() => {if(activeEnvironment==='headquarters'){headquartersRef.current?.refresh();return}if(actorRef.current)persistence.flushActor(actorRef.current);if(!currentDraft)void loadCharactersFromFileSystem(false)}}
         onOpenFormRecovery={recoveryScope?()=>setIsFormRecoveryOpen(true):undefined}
         authSession={authSession}
         onOpenAuth={() => {
@@ -2024,12 +2055,12 @@ export default function App() {
           setIsAuthModalOpen(true);
         }}
         onLogout={handleLogout}
-        characterName={data.identity?.name || ''}
-        accentColor={activeChar?.color || authSession?.color}
+        characterName={activeEnvironment==='headquarters'?(authSession.name||authSession.username):data.identity?.name || ''}
+        accentColor={activeEnvironment==='headquarters'?'#b89258':activeChar?.color || authSession?.color}
         activeCharUsername={activeChar?.username || ''}
-        canEdit={canEditActiveCharacter}
-        isEditing={isEditing}
-        onToggleEdit={finishEditing}
+        canEdit={activeEnvironment==='headquarters'?hqEditState.canEdit:canEditActiveCharacter}
+        isEditing={activeEnvironment==='headquarters'?hqEditState.editing:isEditing}
+        onToggleEdit={activeEnvironment==='headquarters'?()=>headquartersRef.current?.toggleEdit():finishEditing}
         onOpenRest={() => setIsRestModalOpen(true)}
         onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
         onOpenGuide={() => setIsGuideOpen(true)}
@@ -2038,7 +2069,7 @@ export default function App() {
           setIsAtlasOpen(true);
         }}
         onOpenPartyViewer={() => setIsPeerViewerOpen(true)}
-        onOpenHeadquarters={() => setIsHeadquartersOpen(true)}
+        onOpenHeadquarters={() => handleToggleEnvironment('headquarters')}
         onOpenAurora={entry=>{setAuroraEntry(entry);setIsAuroraOpen(true)}}
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}
