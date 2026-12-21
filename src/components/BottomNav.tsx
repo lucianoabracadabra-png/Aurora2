@@ -22,7 +22,7 @@ import {
   LogOut,
   Dices,
   Compass,
-  Users,
+  Users, Castle,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -259,6 +259,7 @@ export interface BottomNavProps {
   onOpenGuide: () => void;
   onOpenAtlas?: () => void;
   onOpenPartyViewer?: () => void;
+  onOpenHeadquarters?: () => void;
   onOpenAurora: (entry:'gemini'|'groq'|'nlp'|'config')=>void;
   onOpenSettings: () => void;
   onOpenNotifications: () => void;
@@ -476,6 +477,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenGuide,
   onOpenAtlas,
   onOpenPartyViewer,
+  onOpenHeadquarters,
   onOpenAurora, onOpenSettings, onOpenNotifications, unreadCount,
   isGmView,
   onToggleGmView,
@@ -540,6 +542,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: onOpenRest },
     { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket },
     { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer },
+    { id: 'headquarters', label: 'QG', name: 'Quartel-general da campanha', Icon: Castle, color: 'bg-amber-500/15 border-amber-400/35 text-amber-200', run: onOpenHeadquarters },
     { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: onOpenNotes, count: notesCount },
     { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: onOpenAtlas },
     { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: onOpenGuide },
@@ -800,4 +803,5 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     </nav>
   </>;
 };
+
 

@@ -171,6 +171,11 @@ const NotificationHistoryModal = lazyWithRetry(
   'NotificationHistoryModal'
 );
 
+const HeadquartersModal = lazyWithRetry(
+  () => import('./components/headquarters/HeadquartersModal').then(m => ({default:m.HeadquartersModal})),
+  '/src/components/headquarters/HeadquartersModal.tsx',
+  'HeadquartersModal'
+);
 const CampaignPeerModal = lazyWithRetry(
   () => import('./components/CampaignPeerModal').then((m) => ({ default: m.CampaignPeerModal })),
   '/src/components/CampaignPeerModal.tsx',
@@ -265,6 +270,7 @@ export default function App() {
   const [isCampaignGmModalOpen, setIsCampaignGmModalOpen] = useState(false);
   const [campaignGmInitialTab, setCampaignGmInitialTab] = useState<CampaignGmTab>('campaigns');
   const [isPeerViewerOpen, setIsPeerViewerOpen] = useState(false);
+  const [isHeadquartersOpen,setIsHeadquartersOpen] = useState(false);
   const [sheetReadError,setSheetReadError]=useState('');
   const [rosterLoading,setRosterLoading]=useState(true);
 
@@ -868,7 +874,7 @@ export default function App() {
   const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false);setIsHeadquartersOpen(false)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const partyViewerInfo = useMemo(() => {
@@ -1856,6 +1862,17 @@ export default function App() {
         </Suspense>
       )}
 
+      {isHeadquartersOpen && (
+        <Suspense fallback={<DialogLoading title="Quartel-general" onClose={()=>setIsHeadquartersOpen(false)} theme="amber"/>}>
+          <HeadquartersModal
+            campaigns={authSession.role==='gamemaster' ? campaignWorkspace.campaigns : campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
+            preferredCampaignId={gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id}
+            actor={authSession}
+            isGmView={isGmView}
+            onClose={()=>setIsHeadquartersOpen(false)}
+          />
+        </Suspense>
+      )}
       <DeferredDialog open={settingsOpen} title="Configurações" onClose={()=>setSettingsOpen(false)}>{settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}</DeferredDialog>
       <DeferredDialog open={alertsOpen} title="Notificações" onClose={()=>setAlertsOpen(false)}>
         <NotificationHistoryModal isOpen={alertsOpen} onClose={()=>setAlertsOpen(false)}
@@ -2021,6 +2038,7 @@ export default function App() {
           setIsAtlasOpen(true);
         }}
         onOpenPartyViewer={() => setIsPeerViewerOpen(true)}
+        onOpenHeadquarters={() => setIsHeadquartersOpen(true)}
         onOpenAurora={entry=>{setAuroraEntry(entry);setIsAuroraOpen(true)}}
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}
@@ -2029,5 +2047,6 @@ export default function App() {
     </div>
   );
 }
+
 
 

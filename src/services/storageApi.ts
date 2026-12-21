@@ -14,6 +14,7 @@ import { createEmptyCharacterData } from '../initialState';
 import { realtimeSync } from './realtimeSync';
 import {
   cleanCharacterHandle,
+  CAMPAIGN_WORKSPACE_MARKER,
   createDefaultCampaignWorkspace,
   normalizeCampaignWorkspace,
   parseCampaignNotesEnvelope,
@@ -578,12 +579,22 @@ export const StorageApi = {
   async updateGmData(update: Partial<GmData>) {
     const payload: any = { updated_at: new Date().toISOString() };
     if (update.name) payload.name = update.name;
-    if (update.campaignNotes !== undefined) payload.campaign_notes = update.campaignNotes;
     if (update.connectedCharacters) payload.connected_characters = update.connectedCharacters;
 
-    try {
-      await supabase.from('gamemaster').update(payload).eq('id', 'gm');
-    } catch {}
+    if (update.campaignNotes !== undefined) {
+      const {data: row,error} = await supabase.from('gamemaster').select('campaign_notes,connected_characters,updated_at').eq('id','gm').single();
+      if (error || !row?.updated_at) throw new Error('Notas de campanha indisponíveis.');
+      const current = parseCampaignNotesEnvelope(row.campaign_notes, row.connected_characters || []);
+      if (row.campaign_notes?.includes(CAMPAIGN_WORKSPACE_MARKER) && !current.hasStoredWorkspace) throw new Error('Registro de campanhas ilegível.');
+      const edited = parseCampaignNotesEnvelope(update.campaignNotes);
+      // The campaign manager is the only writer of workspace metadata; notes editing cannot replace it.
+      payload.campaign_notes = current.hasStoredWorkspace ? serializeCampaignNotesEnvelope(edited.notesText,current.workspace) : update.campaignNotes;
+      payload.updated_at=new Date(Math.max(Date.now(),Date.parse(row.updated_at)+1)).toISOString();
+      const {data:saved,error:writeError} = await supabase.from('gamemaster').update(payload).eq('id','gm').eq('updated_at',row.updated_at).select('updated_at').maybeSingle();
+      if (writeError || !saved) throw new Error('Conflito ao salvar notas de campanha.');
+    } else {
+      try { await supabase.from('gamemaster').update(payload).eq('id','gm'); } catch {}
+    }
 
     if (hasLocalExpressBackend()) {
       try {
@@ -1253,41 +1264,33 @@ export const StorageApi = {
   },
 
   async saveCampaignWorkspace(workspace: CampaignWorkspaceState): Promise<CampaignWorkspaceState> {
-    const normalized = normalizeCampaignWorkspace({
+    let normalized = normalizeCampaignWorkspace({
       ...workspace,
       updatedAt: new Date().toISOString(),
     });
-
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('arcana_campaign_workspace_v1', JSON.stringify(normalized));
-      } catch {}
+    let envelope = '';
+    let confirmed = false;
+    // Preserve campaign-scoped QGs from the current remote revision, not from a stale campaign manager.
+    // Do not blindly overwrite the shared campaign row if the read or compare-and-swap failed.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data: gm, error: readError } = await supabase.from('gamemaster')
+        .select('campaign_notes,connected_characters,updated_at').eq('id', 'gm').single();
+      if (readError || !gm?.updated_at) throw new Error('Campanhas indisponíveis; nenhuma alteração foi gravada.');
+      const parsed = parseCampaignNotesEnvelope(gm.campaign_notes, gm.connected_characters || []);
+      if (typeof gm.campaign_notes === 'string' && gm.campaign_notes.includes(CAMPAIGN_WORKSPACE_MARKER) && !parsed.hasStoredWorkspace)
+        throw new Error('Registro de campanhas ilegível; nenhuma alteração foi gravada.');
+      const updatedAt = new Date(Math.max(Date.now(), Date.parse(gm.updated_at) + 1)).toISOString();
+      normalized = {...normalized, headquarters: parsed.workspace.headquarters, updatedAt};
+      envelope = serializeCampaignNotesEnvelope(parsed.notesText, normalized);
+      const {data: saved,error: updateError} = await supabase.from('gamemaster')
+        .update({campaign_notes:envelope,updated_at:updatedAt}).eq('id','gm').eq('updated_at',gm.updated_at)
+        .select('updated_at').maybeSingle();
+      if (updateError) throw new Error('Não foi possível confirmar as alterações de campanha.');
+      if (saved) { confirmed=true; break; }
     }
-
-    let notesText = 'Campanha Principal Arcana';
-    try {
-      const { data: gm } = await supabase
-        .from('gamemaster')
-        .select('campaign_notes')
-        .eq('id', 'gm')
-        .single();
-      if (gm && typeof gm.campaign_notes === 'string') {
-        notesText = parseCampaignNotesEnvelope(gm.campaign_notes).notesText;
-      }
-    } catch {}
-
-    const envelope = serializeCampaignNotesEnvelope(notesText, normalized);
-
-    try {
-      await supabase
-        .from('gamemaster')
-        .update({
-          campaign_notes: envelope,
-          updated_at: normalized.updatedAt,
-        })
-        .eq('id', 'gm');
-    } catch (e: any) {
-      logStorage('warn', 'saveCampaignWorkspace', `Falha ao salvar campanhas no Supabase: ${e?.message}`);
+    if (!confirmed) throw new Error('Conflito de atualização de campanha. Recarregue e tente novamente.');
+    if (typeof window !== 'undefined') {
+      try { localStorage.setItem('arcana_campaign_workspace_v1', JSON.stringify(normalized)); } catch {}
     }
 
     if (hasLocalExpressBackend()) {
@@ -1728,3 +1731,4 @@ export const StorageApi = {
     });
   }
 };
+
