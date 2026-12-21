@@ -78,3 +78,29 @@ test('headquarters is a dedicated navigation scope; QG dock has unique anchor ta
  assert.equal(navigationScope('player','char-a','headquarters'),navigationScope('player','char-b','headquarters'));
  const ids=Object.values(HQ_STOPS).flat().map(s=>s.id);assert.equal(ids.length,new Set(ids).size);
 });
+
+import {prepareHeadquartersStationChange} from '../src/utils/headquartersWorkspace';
+test('stations are shared, exclusive, revision-guarded and support is consumed once',()=>{
+ const ws=createDefaultCampaignWorkspace(['alice','bob']),gm={role:'gamemaster',username:'gm'} as const,alice={role:'player',username:'alice',name:'Ariana'} as const,bob={role:'player',username:'bob',name:'Teso'} as const;
+ const created=prepareHeadquartersSave(ws,'main',gm,true,funded(),0,'now');
+ const occupy={kind:'occupy',facilityId:'library',slot:1,activity:'Pesquisa',operator:'Impostor'} as const;
+ const occupied=prepareHeadquartersStationChange(created.workspace,'main',alice,false,occupy,1,'later');
+ const a=occupied.headquarters.assignments![0];assert.equal(a.operator,'Ariana');assert.equal(a.owner,'alice');
+ assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',bob,false,occupy,2,'later'));
+ assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',alice,false,{...occupy,facilityId:'kitchen'},2,'later'));
+ assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',bob,false,{kind:'release',facilityId:'library',slot:1},2,'later'));
+ assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',alice,false,{kind:'release',facilityId:'library',slot:1},1,'later'));
+ assert.equal(headquartersSkillRequest(occupied.headquarters,'Pesquisa',undefined,{username:'alice',gm:false})?.headquarters?.sources?.[0].assignments[0].id,a.id);
+ assert.equal(headquartersSkillRequest(occupied.headquarters,'Pesquisa',undefined,{username:'bob',gm:false})?.headquarters?.sources?.[0].assignments.length,0);
+ const use={kind:'consume',facilityId:'library',assignmentId:a.id,skill:'Pesquisa'} as const;
+ const consumed=prepareHeadquartersStationChange(occupied.workspace,'main',alice,false,use,2,'now');
+ assert.equal(consumed.headquarters.assignments![0].used,true);
+ assert.throws(()=>prepareHeadquartersStationChange(consumed.workspace,'main',alice,false,use,3,'now'));
+ const released=prepareHeadquartersStationChange(consumed.workspace,'main',alice,false,{kind:'release',facilityId:'library',slot:1},3,'now');assert.equal(released.headquarters.assignments!.length,0);
+});
+test('legacy HQ receives defaults without replacing existing canonical data',()=>{
+ const q=funded();delete q.identity;delete q.assignments;delete q.inventory;delete q.projects;
+ const ws=createDefaultCampaignWorkspace(['alice']);ws.headquarters={main:q};
+ const restored=resolveHeadquarters(ws,'main',{role:'player',username:'alice'}).headquarters;
+ assert.ok(restored.identity?.portrait.includes('qg-casa-do-tear'));assert.deepEqual(restored.assignments,[]);assert.equal(restored.xp,100);
+});

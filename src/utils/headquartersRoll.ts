@@ -6,6 +6,8 @@ export type HeadquartersRollContext = {
   integrity: number;
   groups: Array<{category:string;theme:'rose'|'cyan'|'emerald';items:Array<{code:string;name:string;value:number}>}>;
   source?: string;
+  sourceId?: string;
+  sources?: Array<{id:string;name:string;value:number;specializations:string[];assignments:Array<{id:string;operator:string}>}>;
   specializations?: string[];
 };
 
@@ -13,18 +15,18 @@ export function headquartersContext(q:Headquarters):HeadquartersRollContext|null
   const integrity=integrityPenalty(q);
   if(integrity===null)return null;
   return {name:q.name,integrity,groups:HQ_AXES.map(axis=>({
-    category:axis.name,theme:axis.theme,items:axis.attrs.map(key=>({code:key.slice(0,3).toUpperCase(),name:key,value:q.attributes[key]}))
+    category:axis.name,theme:axis.theme,items:axis.attrs.map(key=>({code:key,name:key,value:q.attributes[key]}))
   }))};
 }
 
-export function headquartersSkillRequest(q:Headquarters,skill:HQSkill,facilityId?:string):DiceRollRequest|null {
+export function headquartersSkillRequest(q:Headquarters,skill:HQSkill,facilityId?:string,actor?:{username:string;gm:boolean}):DiceRollRequest|null {
   const context=headquartersContext(q);
   const sources=skillSources(q,skill);
   const source=facilityId?sources.find(s=>s.facility.id===facilityId):sources[0];
   const axis=HQ_AXES.find(a=>(a.skills as readonly string[]).includes(skill));
   if(!context||!source||!axis)return null;
   return {type:'skill',name:skill,dots:source.value,theme:axis.theme,
-    headquarters:{...context,source:source.facility.name,specializations:[...source.facility.specializations]}};
+    headquarters:{...context,source:source.facility.name,sourceId:source.facility.id,specializations:[...source.facility.specializations],sources:sources.map(s=>({id:s.facility.id,name:s.facility.name,value:s.value,specializations:[...s.facility.specializations],assignments:(q.assignments??[]).filter(a=>a.facilityId===s.facility.id&&!a.used&&actor&&(actor.gm||a.owner===actor.username)).map(a=>({id:a.id,operator:a.operator}))}))}};
 }
 
 export function headquartersAttributeRequest(q:Headquarters,key:HQAttribute):DiceRollRequest|null {

@@ -544,7 +544,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   ];
   const apps = [
     { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: inHQ ? (isEditing?'Salvar QG':'Editar QG') : isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: TrendingUp, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
-    { id: 'exp', label: 'EXP', name: 'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
+    { id: 'exp', label: 'EXP', name: inHQ?'Experiência e melhorias do QG':'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
     { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: onOpenRest },
     { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket },
     { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer },
@@ -561,7 +561,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {id:'settings',label:'Ajustes',name:'Configurações',Icon:Settings2,color:'bg-white/5 border-white/20 text-slate-200',run:onOpenSettings},
     { id: 'recovery', label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenFormRecovery },
     ...(authSession?.role === 'gamemaster' ? [{ id: 'gm', label: isGmView ? 'Sair do GM' : 'Mestre', name: 'Modo Mestre', Icon: Crown, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onToggleGmView }] : []),
-  ].filter(app=>!inHQ||!['rest','exp','notes','headquarters','recovery'].includes(app.id));
+  ].filter(app=>!inHQ||!['rest','notes','headquarters','recovery'].includes(app.id));
   const drawerAction = 'size-11 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer';
 
   return <>
@@ -610,7 +610,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <div className="aurora-dock" data-battle={activeEnvironment === 'battleTracker'}>
         {inHQ ? (
           <>
-            {([{tab:'overview',Icon:Castle},{tab:'stats',Icon:ScrollText},{tab:'facilities',Icon:Building2},{tab:'growth',Icon:TrendingUp}] as const).map(({tab,Icon})=>{
+            {([{tab:'overview',Icon:Castle},{tab:'stats',Icon:ScrollText},{tab:'facilities',Icon:Building2},{tab:'stations',Icon:Users}] as const).map(({tab,Icon})=>{
               const active=hqNav.tab===tab,stops=HQ_STOPS[tab],step=active?hqNav.step:0;
               const color=tab==='stats'?['#fb7185','#22d3ee','#34d399'][step]:'#d6b578';
               return <button key={tab} type="button" title={stops[step]?.label} aria-label={'QG: '+stops[step]?.label} aria-pressed={active} onClick={()=>onSelectHqTab?.(tab)}

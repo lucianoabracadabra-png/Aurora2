@@ -1696,6 +1696,7 @@ export default function App() {
       <DeferredDialog key={JSON.stringify(['dice',authSession?.username,activeCharacterId])} open={Boolean(diceRollRequest)} title="Rolador de dados" onClose={()=>setDiceRollRequest(null)}>
       <DiceRollerModal 
         request={diceRollRequest} 
+        onPrepareHQSupport={async(f,id,skill)=>{if(!headquartersRef.current)throw Error('QG indisponível.');await headquartersRef.current.prepareSupport(f,id,skill)}}
         onClose={() => setDiceRollRequest(null)} 
         attributes={diceRollRequest?.headquarters?undefined:data.attributes}
         spiritus={diceRollRequest?.headquarters?undefined:data.spiritus}
@@ -2062,7 +2063,7 @@ export default function App() {
         isEditing={activeEnvironment==='headquarters'?hqEditState.editing:isEditing}
         onToggleEdit={activeEnvironment==='headquarters'?()=>headquartersRef.current?.toggleEdit():finishEditing}
         onOpenRest={() => setIsRestModalOpen(true)}
-        onOpenFocusExp={() => setIsFocusExpModalOpen(true)}
+        onOpenFocusExp={() => activeEnvironment==='headquarters'?headquartersRef.current?.openExp():setIsFocusExpModalOpen(true)}
         onOpenGuide={() => setIsGuideOpen(true)}
         onOpenAtlas={() => {
           setAtlasInitialZone('3');

@@ -16,6 +16,7 @@ import { StorageApi } from '../services/storageApi';
 import { useModalLayer } from '../utils/modalStack';
 
 import type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
+import type {HQSkill} from '../utils/headquarters';
 import {headquartersSupportBonus} from '../utils/headquartersRoll';
 export type {DiceRollRequest,RollModifier} from '../utils/diceRollRequest';
 
@@ -35,6 +36,7 @@ type Props = {
   focusConfig?: FocusConfig;
   gmModifiers?: Record<string, GmModifier>;
   rollerIdentity?: DiceRollerIdentity;
+  onPrepareHQSupport?:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>;
   freeRoll?: { onChangeKind: (kind: 'skill' | 'attribute') => void; history: React.ReactNode };
 };
 
@@ -51,10 +53,18 @@ const DIE_SIDES: Record<DieType, number> = {
 
 
 
-export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, freeRoll }) => {
+export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, freeRoll,onPrepareHQSupport }) => {
   const hq=request?.headquarters;
   const [hqMode,setHqMode]=useState<'institution'|'support'>('institution');
   const [hqSpecial,setHqSpecial]=useState('');
+  const [hqSourceId,setHqSourceId]=useState('');
+  const [hqAssignmentId,setHqAssignmentId]=useState('');
+  const supportBusy=useRef(false);
+  const [usedSupport,setUsedSupport]=useState<string[]>([]);
+  const hqSource=hq?.sources?.find(s=>s.id===hqSourceId)??hq?.sources?.find(s=>s.id===hq?.sourceId);
+  const hqSpecs=hqSource?.specializations??hq?.specializations??[];
+  const hqAssignments=(hqSource?.assignments??[]).filter(a=>!usedSupport.includes(a.id));
+  const hqAssignment=hqAssignments.find(a=>a.id===hqAssignmentId)??hqAssignments[0];
   const [selectedDie, setSelectedDie] = useState<DieType>('d8');
   const [rollModifier, setRollModifier] = useState<RollModifier>('normal');
   const [numericModifier, setNumericModifier] = useState<number>(0);
@@ -185,7 +195,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   // Initialize states when request changes (starts on Configuração stage; damage rolls immediately)
   useEffect(() => {
     if (!request) return;
-    setRollError('');setDamageResults([]);setDamageModifier(0);setHqMode('institution');setHqSpecial('');
+    setRollError('');setDamageResults([]);setDamageModifier(0);setHqMode('institution');setHqSpecial('');setHqSourceId(request.headquarters?.sourceId??'');setHqAssignmentId('');setUsedSupport([]);
     setSelectedAttribute(null);
     setManaAdvantage(null);
     setShowAttributePicker(false);
@@ -331,7 +341,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   const attributeGroups = hq ? characterAttributeGroups.slice(0,3).map((group,index)=>({
     ...group,focusName:hq.groups[index].category,items:hq.groups[index].items,focusBadge:undefined
   })) : characterAttributeGroups;
-  const fixedHQModifier=request?.type==='skill'&&hq ? hq.integrity+(hq.specializations?.includes(hqSpecial)?1:0):0;
+  const fixedHQModifier=request?.type==='skill'&&hq ? hq.integrity+(hqSpecs.includes(hqSpecial)?1:0):0;
   const currentSelectedValue = selectedAttribute 
     ? getAttrValue(selectedAttribute.category, selectedAttribute.code, selectedAttribute.value)
     : 0;
@@ -392,7 +402,16 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     });
   };
 
-  const executeSkillRoll = (baseCount: number, modifier: RollModifier = rollModifier) => {
+  const executeSkillRoll = async (baseCount: number, modifier: RollModifier = rollModifier) => {
+    if(supportBusy.current||isRolling)return;
+    if(hq&&!latestSelectedAttrRef.current){setRollError('Escolha o atributo do QG.');setRollStage('config');setShowAttributePicker(true);return;}
+    if(hq&&hqMode==='support'){
+      if(!hqAssignment||!hqSource||!onPrepareHQSupport||request?.type!=='skill'){setRollError('Ocupe uma estação disponível nesta instalação antes do teste de apoio.');setRollStage('config');return;}
+      supportBusy.current=true;setIsRolling(true);
+      try{await onPrepareHQSupport(hqSource.id,hqAssignment.id,request.name as HQSkill);setUsedSupport(ids=>[...ids,hqAssignment.id]);}
+      catch(e){setRollError(e instanceof Error?e.message:'Apoio não confirmado.');setIsRolling(false);setRollStage('config');return;}
+      finally{supportBusy.current=false;}
+    }
     if(!Number.isInteger(baseCount)||baseCount<1||baseCount>100){setRollError('Quantidade de dados inválida.');return}
     const initialDiceCount=baseCount+(modifier==='normal'?0:1);
     const modeAtStart=hqMode,specialAtStart=hqSpecial;
@@ -432,7 +451,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             targetValue: diffTarget,
             outcomeLabel,
             outcomeTone,
-            details: hq ? [`Dif ${diffTarget}`,hq.source,modeAtStart==='support'?'Apoio +'+headquartersSupportBonus(netSuccesses):'Casa',hq.integrity?'Integridade '+hq.integrity:'',specialAtStart].filter(Boolean).join(' · ') : manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
+            details: hq ? [`Dif ${diffTarget}`,(hqSource?.name??hq.source),modeAtStart==='support'?'Apoio '+(hqAssignment?.operator??'')+' +'+headquartersSupportBonus(netSuccesses):'Casa',hq.integrity?'Integridade '+hq.integrity:'',specialAtStart].filter(Boolean).join(' · ') : manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
           });
         }
 
@@ -628,12 +647,12 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                       </div>
 
                       {/* Linha única com os 4 atributos do foco */}
-                      <div className="grid grid-cols-4 gap-2">
+                      <div className={hq?"grid grid-cols-2 gap-2":"grid grid-cols-4 gap-2"}>
                         {group.items.map(item => {
                           const isSelected = selectedAttribute?.code === item.code;
                           return (
                             <button
-                              key={item.code}
+                              key={hq?item.name:item.code}
                               type="button"
                               onClick={() => {
                                 setSelectedAttribute({
@@ -653,7 +672,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                               aria-label={`${item.name} ${item.value}`} title={`${item.name} (${item.code}): ${item.value}`}
                             >
                               <span className="text-[11px] font-black tracking-wider uppercase">
-                                {item.code}
+                                {hq?item.name:item.code}
                               </span>
                               <span className="text-base font-extrabold font-mono leading-none">
                                 {item.value}
@@ -703,7 +722,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             </div>
             <div>
               <span className={freeRoll ? "hidden" : "cosmic-dialog-meta uppercase font-semibold block"}>
-                {freeRoll ? null : hq ? [hq.name,hq.source].filter(Boolean).join(' · ') : request.type === 'attribute' 
+                {freeRoll ? null : hq ? [hq.name,hqSource?.name??hq.source].filter(Boolean).join(' · ') : request.type === 'attribute' 
                   ? 'Atributo' 
                   : request.type === 'personality' 
                     ? 'Personalidade' 
@@ -790,11 +809,14 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           ) : (
             /* PERÍCIA ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-4">
+              {rollError&&<p role="alert" className="text-xs text-rose-300">{rollError}</p>}
               {rollStage === 'config' && hq && <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-1.5" aria-label="Tipo de teste do QG" role="group">
                   {(['institution','support'] as const).map(mode=><button key={mode} type="button" disabled={isRolling} aria-pressed={hqMode===mode} onClick={()=>setHqMode(mode)} className={'cosmic-dialog-choice min-h-10 border text-xs cursor-pointer '+(hqMode===mode?'bg-amber-500/15 text-amber-200 border-amber-400/40':'bg-white/5 text-white/50 border-white/10')}>{mode==='institution'?'Casa':'Apoio'}</button>)}
                 </div>
-                {!!hq.specializations?.length&&<select aria-label="Especialização" className="w-full bg-[#100d19] border border-white/10 rounded-xl min-h-10 px-2 text-xs" value={hqSpecial} onChange={e=>setHqSpecial(e.target.value)}><option value="">Especialização —</option>{hq.specializations.map(x=><option key={x} value={x}>{x} (+1)</option>)}</select>}
+                {!!hq.sources?.length&&<select aria-label="Instalação de origem" className="w-full bg-[#100d19] border border-white/10 rounded-xl min-h-10 px-2 text-xs" disabled={isRolling} value={hqSource?.id??''} onChange={e=>{const source=hq.sources?.find(s=>s.id===e.target.value);if(source){setHqSourceId(source.id);setSkillDiceCount(source.value);setHqSpecial('');setHqAssignmentId('')}}}>{hq.sources.map(s=><option key={s.id} value={s.id}>{s.name} · {s.value}d10</option>)}</select>}
+                {hqMode==='support'&&(hqAssignment?<select aria-label="Operador da estação" disabled={isRolling} className="w-full bg-[#100d19] border border-white/10 rounded-xl min-h-10 px-2 text-xs" value={hqAssignment.id} onChange={e=>setHqAssignmentId(e.target.value)}>{hqAssignments.map(a=><option key={a.id} value={a.id}>{a.operator}</option>)}</select>:<p className="text-xs text-amber-300">Ocupe uma estação desta instalação para realizar apoio.</p>)}
+                {!!hqSpecs.length&&<select aria-label="Especialização" className="w-full bg-[#100d19] border border-white/10 rounded-xl min-h-10 px-2 text-xs" disabled={isRolling} value={hqSpecial} onChange={e=>setHqSpecial(e.target.value)}><option value="">Especialização —</option>{hqSpecs.map(x=><option key={x} value={x}>{x} (+1)</option>)}</select>}
                 {hq.integrity!==0&&<div className="text-xs text-rose-300">Integridade {hq.integrity}</div>}
               </div>}
               {rollStage === 'config' && (

@@ -44,13 +44,28 @@ const entries: [string,string,HQSkill,HQSkill,Profile,1|2][] = [
 ];
 export const HQ_CATALOG:CatalogEntry[]=entries.map(([id,name,primary,secondary,profile,extra])=>({id,name,primary,secondary,profile,extra}));
 export interface HQFacility {id:string;type:string;name:string;quality:number;area:number;status:FacilityStatus;condition:string;availableSkills:HQSkill[];specializations:string[]}
-export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean}
+export interface HQIdentity {history:string;purpose:string;owners:string;portrait:string;plan:string}
+export interface HQAssignment {id:string;facilityId:string;slot:number;owner:string;operator:string;activity:string;used:boolean}
+export interface HQInventoryItem {id:string;name:string;quantity:number;unit:string}
+export interface HQProject {id:string;name:string;status:'planejado'|'em andamento'|'concluído'}
+export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean;minQuality?:number;source?:string}
 export interface HQLog {id:string;at:string;description:string;xp:number;gold:number}
 export interface Headquarters {
   schemaVersion:1; revision:number; name:string; location:string; core:number; size:number; geography:number; reservedArea:number;
   attributes:Record<HQAttribute,number>; facilities:HQFacility[]; integrity:{wear:number;compromise:number;rupture:number};
-  xp:number|null; gold:number|null; notes:string; staff:string; traits:HQRecord[]; log:HQLog[];
+  xp:number|null; gold:number|null; notes:string; staff:string; traits:HQRecord[]; log:HQLog[]; identity?:HQIdentity; assignments?:HQAssignment[]; inventory?:HQInventoryItem[]; projects?:HQProject[];
 }
+export function headquartersIdentity(campaignId:string):HQIdentity {
+ return campaignId==='main'?{history:'Reconstruída parcialmente ao longo de três anos, a Casa abriga o antigo laboratório de Adamastor.',purpose:'Residência e centro de pesquisa anímica do Tear.',owners:'',portrait:'/assets/images/qg-casa-do-tear.webp',plan:'/assets/images/qg-planta-casa-tear.webp'}:{history:'',purpose:'',owners:'',portrait:'',plan:''};
+}
+export function normalizeHeadquarters(q:Headquarters,campaignId:string):Headquarters{
+ return {...q,identity:q.identity??headquartersIdentity(campaignId),assignments:q.assignments??[],inventory:q.inventory??[],projects:q.projects??[]};
+}
+export const availableStation=(f:HQFacility)=>f.status==='operacional'||(f.status==='restrito'&&f.availableSkills.length>0);
+export const traitAvailable=(q:Headquarters,t:HQRecord)=>{
+ const f=t.facilityId?q.facilities.find(x=>x.id===t.facilityId):undefined;
+ return t.active&&(t.kind==='defeito'||((!t.facilityId||!!f&&availableStation(f))&&(f?.quality??q.core)>=(t.minQuality??1)&&integrityPenalty(q)!==null));
+};
 const attrBase=(values:number[])=>Object.fromEntries(HQ_ATTRIBUTES.map((key,i)=>[key,values[i]??1])) as Headquarters['attributes'];
 export const facilityType=(f:HQFacility)=>HQ_CATALOG.find(c=>c.id===f.type)!;
 export const minArea=(f:HQFacility)=>PROFILE_RULES[facilityType(f).profile].areas[f.quality];
@@ -84,7 +99,7 @@ export function createHeadquarters(campaignId:string):Headquarters {
  {id:'cross',name:'Consulta cruzada',description:'Proposta: assistência rolada de Pesquisa com catálogo e acervo pertinente.',kind:'habilidade',facilityId:'library',active:false},
  {id:'meal',name:'Refeição coletiva preparada',description:'Proposta: +1 em resistência à fadiga/privação após refeição pertinente.',kind:'habilidade',facilityId:'kitchen',active:false},
  {id:'rest',name:'Repouso protegido',description:'Proposta: +1 em teste pessoal pertinente de repouso/convalescença.',kind:'habilidade',facilityId:'lodging',active:false}
- ]:[],log:[]};
+ ]:[],log:[],identity:headquartersIdentity(campaignId),assignments:[],inventory:[],projects:[]};
 }
 export const facilitySkill=(f:HQFacility,s:HQSkill)=>{
  const c=facilityType(f);if(f.status!=='operacional'&&(f.status!=='restrito'||!f.availableSkills.includes(s)))return 0;
@@ -104,7 +119,18 @@ export function validateHeadquarters(q:unknown):q is Headquarters {
   if(!f||typeof f.id!=='string'||!f.id||ids.has(f.id)||typeof f.name!=='string'||!f.name.trim()||!HQ_CATALOG.some(c=>c.id===f.type)||!whole(f.quality,1,x.core)||!whole(f.area,minArea(f),x.size)||!['operacional','restrito','interditado','em obras'].includes(f.status)||typeof f.condition!=='string'||!Array.isArray(f.availableSkills)||!f.availableSkills.every(s=>[facilityType(f).primary,facilityType(f).secondary].includes(s))||!Array.isArray(f.specializations)||f.specializations.length>specializationSlots(f)||!f.specializations.every(s=>typeof s==='string'&&s.trim()))return false;
   ids.add(f.id);
  }
- return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.facilityId===undefined||ids.has(t.facilityId)))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&Number.isSafeInteger(l.xp)&&Number.isSafeInteger(l.gold));
+ const validMedia=(v:string)=>!v||/^https:\/\//i.test(v)||/^\/assets\/[\w./-]+$/.test(v);
+ if(x.identity!==undefined&&(!x.identity||!['history','purpose','owners','portrait','plan'].every(k=>typeof x.identity![k as keyof HQIdentity]==='string')||!validMedia(x.identity.portrait)||!validMedia(x.identity.plan)))return false;
+ const occupied=new Set<string>(),operators=new Set<string>(),assignmentIds=new Set<string>();
+ if(x.assignments!==undefined&&(!Array.isArray(x.assignments)||!x.assignments.every(a=>{
+  const f=a&&x.facilities.find(f=>f.id===a.facilityId);
+  if(!f||!whole(a.slot,1,stations(f))||typeof a.id!=='string'||!a.id||assignmentIds.has(a.id)||typeof a.owner!=='string'||!a.owner||typeof a.operator!=='string'||!a.operator.trim()||typeof a.activity!=='string'||!a.activity.trim()||typeof a.used!=='boolean')return false;
+  const key=a.facilityId+':'+a.slot,operator=a.operator.trim().toLocaleLowerCase('pt-BR');
+  if(occupied.has(key)||operators.has(operator))return false;occupied.add(key);operators.add(operator);assignmentIds.add(a.id);return true;
+ })))return false;
+ if(x.inventory!==undefined&&(!Array.isArray(x.inventory)||!x.inventory.every(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.name.trim()&&whole(i.quantity)&&typeof i.unit==='string')))return false;
+ if(x.projects!==undefined&&(!Array.isArray(x.projects)||!x.projects.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.name.trim()&&['planejado','em andamento','concluído'].includes(p.status))))return false;
+ return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.minQuality===undefined||whole(t.minQuality,1,7))&&(t.source===undefined||typeof t.source==='string')&&(t.facilityId===undefined||ids.has(t.facilityId)))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&Number.isSafeInteger(l.xp)&&Number.isSafeInteger(l.gold));
 }
 export type Upgrade = {kind:'core'}|{kind:'attribute';key:HQAttribute}|{kind:'facility';id:string}|{kind:'station';id:string}|{kind:'build';type:string;reclaim?:boolean}|{kind:'specialization';id:string;name:string}|{kind:'space';amount:number};
 export type UpgradePreview={ok:true;next:Headquarters;xp:number;gold:number;description:string}|{ok:false;error:string};
@@ -145,6 +171,7 @@ export function previewUpgrade(q:Headquarters,u:Upgrade):UpgradePreview {
   }
  }
  if(freeArea(next)<0)return reject('Espaço livre insuficiente.');
+ if(!validateHeadquarters(next))return reject('A melhoria conflita com a estrutura ou com estações ocupadas.');
  return {ok:true,next,xp,gold,description};
 }
 export function applyUpgrade(q:Headquarters,u:Upgrade,justification:string):Headquarters {
