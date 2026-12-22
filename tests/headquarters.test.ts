@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createHeadquarters,validateHeadquarters,freeArea,stations,skillLevel,skillSources,usedAttributes,attributeBudget,integrityCapacity,integrityPenalty,damageHQ,previewUpgrade,applyUpgrade,HQ_CATALOG} from '../src/utils/headquarters';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 import {prepareHeadquartersSave,resolveHeadquarters} from '../src/utils/headquartersWorkspace';
@@ -144,4 +145,26 @@ test('readonly initial HQ uses native dice requests; unavailable skills can open
  assert.equal(unavailable?.type,'skill');assert.ok(unavailable?.headquarters?.unavailableReason);
  q.integrity.rupture=integrityCapacity(q);
  assert.ok(headquartersAttributeRequest(q,'Robustez',true)?.headquarters?.unavailableReason);
+});
+
+
+test('SQL seed matches the canonical initial profile and persisted values are authoritative',()=>{
+ const json=JSON.parse(readFileSync(new URL('../docs/supabase/casa-do-tear.json',import.meta.url),'utf8'));
+ const sql=readFileSync(new URL('../docs/supabase/seed-casa-do-tear.sql',import.meta.url),'utf8');
+ const embedded=sql.match(/\$casa\$([\s\S]*?)\$casa\$/);
+ assert.ok(embedded);assert.deepEqual(JSON.parse(embedded[1]),json);
+ assert.deepEqual(json,{...createHeadquarters('main'),revision:1});
+ assert.ok(validateHeadquarters(json));
+ const ws=createDefaultCampaignWorkspace(['alice','bob']);
+ const before=resolveHeadquarters(ws,'main',{role:'player',username:'alice'});
+ assert.equal(before.persisted,false);
+ const stored={...json,name:'Casa do Tear reformada',revision:7,attributes:{...json.attributes,Robustez:6},xp:18};
+ ws.headquarters={main:stored};ws.clocks={main:{opaque:'preserve'}};
+ const envelope=serializeCampaignNotesEnvelope('Anotações originais',ws);
+ const after=parseCampaignNotesEnvelope(envelope);
+ const snapshot=resolveHeadquarters(after.workspace,'main',{role:'player',username:'alice'});
+ assert.equal(snapshot.persisted,true);assert.deepEqual(snapshot.headquarters,stored);
+ assert.equal(after.notesText,'Anotações originais');
+ assert.deepEqual(after.workspace.clocks,ws.clocks);
+ assert.throws(()=>prepareHeadquartersSave(after.workspace,'main',{role:'gamemaster',username:'gm'},true,before.headquarters,0,'now'));
 });

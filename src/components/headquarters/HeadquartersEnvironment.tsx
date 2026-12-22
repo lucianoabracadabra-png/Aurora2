@@ -69,7 +69,7 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
    const remote=await readHeadquarters(campaignId,actorRef.current);
    if(!mounted.current||seq!==readSeq.current||savingRef.current)return;
    if(draftRef.current&&!force){
-    if(remote.headquarters.revision!==snapshotRef.current?.headquarters.revision)setStale(true);
+    if(remote.persisted!==snapshotRef.current?.persisted||remote.headquarters.revision!==snapshotRef.current?.headquarters.revision)setStale(true);
     else {setStale(false);setError('')}
     return;
    }
@@ -126,6 +126,7 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
     <button type="button" className={btn+' !min-h-8 !p-2'} title="Recarregar" aria-label="Recarregar QG" disabled={saving} onClick={()=>{if(!draft||window.confirm('Descartar o rascunho?'))void refresh(true)}}><RefreshCw size={15}/></button>
     {canEdit&&!editing&&<button type="button" className={primary+' !min-h-8 !py-1 flex items-center gap-1'} disabled={stale} onClick={startEdit}><PenLine size={13}/>Editar</button>}
    </div>}/>
+   {snapshot&&!snapshot.persisted&&!stale&&<p role="status" className="text-xs text-amber-200/80 px-1">Ficha inicial · ainda não gravada no Supabase</p>}
    {(error||stale)&&<div role="alert" className="rounded-xl border border-amber-400/35 bg-amber-500/10 text-amber-200 p-3 text-sm">{error||'Revisão desatualizada. Recarregue o QG.'}</div>}
   </AnimatedSection>
   {editing&&<div className="sticky top-2 z-30 rounded-2xl bg-[#090616]/95 backdrop-blur-xl border border-amber-400/40 p-2 flex gap-2 items-center">
