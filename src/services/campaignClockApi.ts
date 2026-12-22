@@ -10,7 +10,7 @@ async function load(campaignId:string,actor:AuthSession){
  return {data,parsed,...resolveCampaignClock(parsed.workspace,campaignId,actor)};
 }
 export async function readCampaignClock(campaignId:string,actor:AuthSession){
- const {clock,persisted}=await load(campaignId,actor);return {clock,persisted};
+ const {clock,persisted,needsMigration}=await load(campaignId,actor);return {clock,persisted,needsMigration};
 }
 export async function saveCampaignClock(campaignId:string,actor:AuthSession,gmView:boolean,clock:CampaignClock,revision:number){
  const row=await load(campaignId,actor);
@@ -20,5 +20,5 @@ export async function saveCampaignClock(campaignId:string,actor:AuthSession,gmVi
  const {data,error}=await supabase.from('gamemaster').update({campaign_notes:envelope,updated_at:updatedAt}).eq('id','gm').eq('updated_at',row.data.updated_at).select('updated_at').maybeSingle();
  if(error||!data)throw Error('Gravação não confirmada. Recarregue o calendário antes de tentar novamente.');
  try{realtimeSync.broadcastCampaignWorkspace(workspace)}catch{}
- return {clock:next,persisted:true};
+ return {clock:next,persisted:true,needsMigration:false};
 }
