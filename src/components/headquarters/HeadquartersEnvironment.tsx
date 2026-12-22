@@ -189,9 +189,9 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
 });
 function IntegrityPanel({q,editing,change}:{q:Headquarters;editing:boolean;change:(q:Headquarters)=>void}){
  const h=integrityCapacity(q),pen=integrityPenalty(q);
- const [repair,setRepair]=useState<typeof tracks[number]|null>(null);
+ const [repair,setRepair]=useState<readonly [typeof tracks[number][0],string,string]|null>(null);
  const [repairCost,setRepairCost]=useState(''),[repairReason,setRepairReason]=useState(''),[repairError,setRepairError]=useState('');
- function openRepair(track:typeof tracks[number]){setRepair(track);setRepairCost('');setRepairReason('');setRepairError('')}
+ function openRepair(track:readonly [typeof tracks[number][0],string,string]){setRepair(track);setRepairCost('');setRepairReason('');setRepairError('')}
  function applyRepair(){
   if(!repair||!editing||q.integrity[repair[0]]<1)return;
   const cost=Number(repairCost);
