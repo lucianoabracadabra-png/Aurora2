@@ -1,5 +1,6 @@
 import {AppGrid} from './AppGrid';
-import {calendarLauncherApps,type CalendarAppId} from '../utils/calendarApps';
+import type {CalendarAppId} from '../utils/calendarApps';
+import {lazyWithRetry} from '../utils/lazyWithRetry';
 import type {Environment} from '../utils/navigationContext';
 import {HQ_STOPS,type HqNavTab} from '../utils/headquartersNavigation';
 import {sheetAccent} from '../utils/sheetAccent';
@@ -19,15 +20,16 @@ import {
   Swords,
   Crown,
   Lock,
-  TrendingUp, Settings2, SlidersHorizontal, Bell, BrainCircuit, ArrowLeft,
+  TrendingUp, Settings2, Bell, ArrowLeft,
   Shield,
   HeartPulse, HardDrive,
   LogOut,
   Dices,
   Compass,
-  Users, Castle, Building2, CalendarDays, Sun, MoonStar, LibraryBig, Landmark, Orbit, Hourglass,
+  Users, Castle, Building2, CalendarDays,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
+const AppFolderGrid=lazyWithRetry(()=>import('./AppFolderGrid'),'/src/components/AppFolderGrid.tsx','AppFolderGrid');
 
 export type NavTab = 'profile' | 'stats' | 'inventory' | 'magic';
 export type BtNavTab = 'combat' | 'tactical';
@@ -539,15 +541,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const openFolder = () => setFolder('aurora');
   const openCalendarFolder = () => setFolder('calendars');
   const launch = (action: () => void) => { if (action !== openFolder && action !== openCalendarFolder) setIsMainMenuOpen(false); action(); };
-  const subApps = [
-    {id:'gemini',label:'Gemini',Icon:Sparkles,color:'bg-blue-500/15 border-blue-400/35 text-blue-300',run:()=>onOpenAurora('gemini')},
-    {id:'groq',label:'Groq',Icon:Sparkles,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:()=>onOpenAurora('groq')},
-    {id:'nlp',label:'NLP',Icon:BrainCircuit,color:'bg-cyan-500/15 border-cyan-400/35 text-cyan-300',run:()=>onOpenAurora('nlp')},
-    {id:'config',label:'Config',name:'Configurar Aurora',Icon:SlidersHorizontal,color:'bg-white/5 border-white/20 text-slate-200',run:()=>onOpenAurora('config')},
-  ];
-  const calendarIcons={tormenta:CalendarDays,civil:Landmark,luz:Sun,lagrima:MoonStar,universal:Orbit,'terceiro-templo':Hourglass,chronologies:LibraryBig};
-  const calendarColors={tormenta:'bg-cyan-500/15 border-cyan-400/35 text-cyan-200',civil:'bg-emerald-500/15 border-emerald-400/35 text-emerald-200',luz:'bg-amber-500/15 border-amber-400/35 text-amber-200',lagrima:'bg-violet-500/15 border-violet-400/35 text-violet-200',universal:'bg-blue-500/15 border-blue-400/35 text-blue-200','terceiro-templo':'bg-rose-500/15 border-rose-400/35 text-rose-200',chronologies:'bg-indigo-500/15 border-indigo-400/35 text-indigo-200'};
-  const calendarApps=calendarLauncherApps(isGmView).map(app=>({id:'calendar-'+app.id,label:app.label,name:app.title,Icon:calendarIcons[app.id],color:calendarColors[app.id],run:()=>onOpenCalendar?.(app.id)}));
   const apps = [
     { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: inHQ ? (isEditing?'Salvar QG':'Editar QG') : isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: TrendingUp, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
     { id: 'exp', label: 'EXP', name: inHQ?'Experiência e melhorias do QG':'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
@@ -600,7 +593,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <button type="button" className={drawerAction+' text-rose-300'} aria-label="Sair da conta" title="Sair da ficha" onClick={() => launch(onLogout)}><LogOut size={17}/></button>
           </div>}
           <div key={folder??'home'} className={folder?'aurora-folder':'aurora-apps'}>
-            <AppGrid apps={folder==='calendars'?calendarApps:folder==='aurora'?subApps:apps} storageKey={(folder==='calendars'?'aurora.calendars.v1.':folder==='aurora'?'aurora.folder.v1.':'aurora.apps.v1.') + authSession?.username} launch={launch}/>
+            {folder?<React.Suspense fallback={<div className="h-20 animate-pulse rounded-xl bg-white/5" aria-label="Carregando apps"/>}><AppFolderGrid folder={folder} gm={isGmView} username={authSession?.username} onOpen={onOpenCalendar} onOpenAurora={onOpenAurora} launch={launch}/></React.Suspense>:<AppGrid apps={apps} storageKey={'aurora.apps.v1.'+authSession?.username} launch={launch}/>}
           </div>
         </div>
       )}

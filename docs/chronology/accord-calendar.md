@@ -31,3 +31,5 @@ O menu flutuante abre a pasta Calendários, reaproveitando o AppGrid, as animaç
 Cada app preserva a mesma revisão, hora e tempo decorrido da campanha; muda apenas a visualização e a referência calendárica. O Acordo tem grade 6 × 6 e Entreanos. Corpus tem grade civil. Luz tem roda de progresso do ano e seletor de meses. Lágrimas tem uma sequência de dias em grupos, sem simular fases lunares inexistentes. Universo e Templo usam visualizações cronológicas anuais. Os modelos não concluídos conservam as regras gregorianas provisórias (365/366 dias) e a ausência de âncora: ano 1 é somente exemplo navegável enquanto não houver sincronização. Nenhum dado de campanha é criado pela navegação.
 
 O controle compartilhado do mestre está recolhido em **Tempo e data**. Rascunhos continuam exigindo publicação explícita; troca de campanha, atualização e fechamento com alterações pendentes usam o modal de confirmação do próprio Aurora.
+
+As pastas Aurora e Calendários compartilham um módulo carregado sob demanda (`AppFolderGrid`), preservando as chaves de reordenação existentes e evitando carregar os ícones e metadados dos calendários na abertura da aplicação.

@@ -12,7 +12,7 @@ import {manaRegeneration,healthRegeneration} from './utils/sheetRegeneration';
 import {sheetAttributeRequest,sheetSkillRequest,sheetSpiritusRequest,sheetDamageRequest} from './utils/sheetRollRequests';
 import {useEnvironmentPosition} from './hooks/useEnvironmentPosition';
 import type {Environment} from './utils/navigationContext';
-import {calendarAppProfile,type CalendarAppId} from './utils/calendarApps';
+import type {CalendarAppId} from './utils/calendarApps';
 import {HQ_STOPS,type HqNavTab} from './utils/headquartersNavigation';
 import type {HeadquartersHandle,HqEditState} from './components/headquarters/HeadquartersEnvironment';
 import {DeferredDialog} from './components/ui/DeferredDialog';
@@ -1699,7 +1699,7 @@ export default function App() {
 
 
 
-      {authSession&&<DeferredDialog key={'calendar:'+authSession.username+':'+calendarEntry} open={calendarOpen} title={calendarAppProfile(calendarEntry).title} theme={calendarAppProfile(calendarEntry).theme} onClose={()=>setCalendarOpen(false)}>
+      {authSession&&<DeferredDialog key={'calendar:'+authSession.username+':'+calendarEntry} open={calendarOpen} title="Calendários" theme="cyan" onClose={()=>setCalendarOpen(false)}>
         <CampaignCalendarModal entry={calendarEntry} isOpen={calendarOpen} onClose={()=>setCalendarOpen(false)} actor={authSession} gm={authSession.role==='gamemaster'&&isGmView}
          campaigns={authSession.role==='gamemaster'?campaignWorkspace.campaigns:campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
          preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)}/>
