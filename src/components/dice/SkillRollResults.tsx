@@ -1,10 +1,11 @@
 import React from 'react';
+import {headquartersSupportBonus} from '../../utils/headquartersRoll';
 import {Dices,Plus,Zap,RotateCcw,SlidersHorizontal,X} from 'lucide-react';
 import type {RollModifier,ExtraManaAdvantage} from '../DiceRollerModal';
 import type {SkillDieRoll} from '../../utils/diceRollOperations';
 import type {RollTheme,FocusStyle} from './rollPresentationTypes';
-type Props={skillDiceCount:number;rollModifier:RollModifier;selectedAttribute:{name:string}|null;activeFocusStyle:FocusStyle|null;currentSelectedValue:number;manaAdvantage:ExtraManaAdvantage|null;manaAdvantageStyle:FocusStyle|null;onClearManaAdvantage:()=>void;skillResults:SkillDieRoll[];isRolling:boolean;landedAnimationKey:number;themeColors:RollTheme;skillThemeStyle:FocusStyle;numericModifier:number;difficultyTarget:number;setDifficultyTarget:React.Dispatch<React.SetStateAction<number>>;onPickAttribute:()=>void;onClearModifiers:()=>void;onConfigure:()=>void;onRoll:()=>void};
-export function SkillRollResults({skillDiceCount,rollModifier,selectedAttribute,activeFocusStyle,currentSelectedValue,manaAdvantage,manaAdvantageStyle,onClearManaAdvantage,skillResults,isRolling,landedAnimationKey,themeColors,skillThemeStyle,numericModifier,difficultyTarget,setDifficultyTarget,onPickAttribute,onClearModifiers,onConfigure,onRoll}:Props){
+type Props={skillDiceCount:number;rollModifier:RollModifier;selectedAttribute:{name:string}|null;activeFocusStyle:FocusStyle|null;currentSelectedValue:number;manaAdvantage:ExtraManaAdvantage|null;manaAdvantageStyle:FocusStyle|null;onClearManaAdvantage:()=>void;skillResults:SkillDieRoll[];isRolling:boolean;landedAnimationKey:number;themeColors:RollTheme;skillThemeStyle:FocusStyle;numericModifier:number;difficultyTarget:number;setDifficultyTarget:React.Dispatch<React.SetStateAction<number>>;onPickAttribute:()=>void;onClearModifiers:()=>void;onConfigure:()=>void;onRoll:()=>void;headquartersMode?:'institution'|'support'};
+export function SkillRollResults({skillDiceCount,rollModifier,selectedAttribute,activeFocusStyle,currentSelectedValue,manaAdvantage,manaAdvantageStyle,onClearManaAdvantage,skillResults,isRolling,landedAnimationKey,themeColors,skillThemeStyle,numericModifier,difficultyTarget,setDifficultyTarget,onPickAttribute,onClearModifiers,onConfigure,onRoll,headquartersMode}:Props){
 return (
 
                 <>
@@ -236,7 +237,8 @@ return (
                               </span>
                             )}
                           </div>
-                          {precisionBonus > 0 && (
+                          {headquartersMode==='support'&&<span className="text-xs px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">Apoio +{headquartersSupportBonus(netSuccesses)}</span>}
+                          {!headquartersMode && precisionBonus > 0 && (
                             <span className="text-[10px] px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">
                               Precisão +{precisionBonus}
                             </span>
@@ -280,3 +282,4 @@ return (
                 </>
 );
 }
+

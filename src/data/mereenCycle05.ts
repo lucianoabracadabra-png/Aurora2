@@ -5,9 +5,9 @@ export const MEREEN_CLOSURE_CHRONOLOGY = {
   currentYear: TORMENTA_CHRONOLOGY.currentYear,
   // Historical compatibility: the last documented year also equals the current year.
   lastDocumentedYear: TORMENTA_CHRONOLOGY.currentYear,
-  calendar: 'Tormenta',
+  calendar: 'Calendário do Acordo',
   status: 'confirmado',
-  description: `Ano atual da Tormenta: ${TORMENTA_CHRONOLOGY.currentYear}. Os jogadores estão na Tormenta há ${TORMENTA_CHRONOLOGY.playerElapsedYears} anos (chegada aproximada: ${TORMENTA_CHRONOLOGY.playerArrivalYearApprox}, se anos completos). A contagem começa na primeira documentação externa, não na origem do fenômeno. O Terceiro Templo foi rompido no ano civil ${THIRD_TEMPLE_END_CIVIL_YEAR}, sem término do filtro III; inicia-se a Era da Tormenta no Corpus, com guerras, pragas e criaturas do Vazio. O calendário civil continua; sua relação com o presente da campanha e a data do ritual de Mogammet permanecem abertas. O tempo passa igualmente entre planos.`,
+  description: `Ano atual do Acordo: ${TORMENTA_CHRONOLOGY.currentYear}. Os jogadores estão na Tormenta há ${TORMENTA_CHRONOLOGY.playerElapsedYears} anos (chegada aproximada: ${TORMENTA_CHRONOLOGY.playerArrivalYearApprox}, se anos completos). A contagem administrativa do Acordo tem numeração preservada; sua relação com a primeira documentação externa da Tormenta permanece aberta. Não representa a origem do fenômeno. O Terceiro Templo foi rompido no ano civil ${THIRD_TEMPLE_END_CIVIL_YEAR}, sem término do filtro III; inicia-se a Era da Tormenta no Corpus, com guerras, pragas e criaturas do Vazio. O calendário civil continua; sua relação com o presente da campanha e a data do ritual de Mogammet permanecem abertas. O tempo passa igualmente entre planos.`,
   source: TORMENTA_CHRONOLOGY.source,
 };
 export const MEREEN_SETTLEMENT_TYPES=[

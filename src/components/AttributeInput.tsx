@@ -4,6 +4,7 @@ import { Wand2, ArrowUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 
 export interface AttributeInputProps {
   label: string;
+  fullLabel?: boolean;
   value: number;
   onChange: (v: number) => void;
   theme: 'rose' | 'cyan' | 'emerald';
@@ -22,6 +23,7 @@ export interface AttributeInputProps {
 
 export const AttributeInput: React.FC<AttributeInputProps> = ({
   label,
+  fullLabel = false,
   value,
   onChange,
   theme,
@@ -43,7 +45,7 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
     emerald: 'border-emerald-500/20 text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]'
   };
 
-  const displayLabel = label.length > 5 ? label.slice(0, 5) : label;
+  const displayLabel = !fullLabel && label.length > 5 ? label.slice(0, 5) : label;
   const bonus = gmModifier?.bonus ?? 0;
   const condition = gmModifier?.condition ?? 'normal';
   const hasModifier = bonus !== 0 || condition !== 'normal';
@@ -133,7 +135,7 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
       {/* Rótulo do Atributo */}
       <span
         title={label}
-        className="text-[9px] uppercase tracking-widest text-white/50 mb-1 font-bold group-hover/attr:text-white/80 transition-colors text-center w-full truncate"
+        className={'text-[9px] uppercase tracking-widest text-white/50 mb-1 font-bold group-hover/attr:text-white/80 transition-colors text-center w-full '+(fullLabel?'break-words':'truncate')}
       >
         {displayLabel}
       </span>
@@ -242,3 +244,4 @@ export const AttributeInput: React.FC<AttributeInputProps> = ({
     </div>
   );
 };
+

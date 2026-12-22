@@ -31,7 +31,7 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
                       <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
                         Condição do Teste:
                       </span>
-                      {request.type === 'skill' && request.dots === 0 && (
+                      {request.type === 'skill' && request.dots === 0 && !request.headquarters && (
                         <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 rounded-full flex items-center gap-1">
                           <span>Perícia 0</span>
                           <span className="text-rose-300/80 font-normal">➔ Auto Desvantagem</span>
@@ -57,7 +57,7 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
                         </span>
                       )}
                     </div>
-                    <NumericStepper label="Quantidade de dados" min={1} max={100} value={skillDiceCount} onChange={setSkillDiceCount} disabled={isRolling}/>
+                    {!request.headquarters&&<NumericStepper label="Quantidade de dados" min={1} max={100} value={skillDiceCount} onChange={setSkillDiceCount} disabled={isRolling}/>}
                   </div>
 
                   {/* + ATRIBUTO & Dificuldade */}
@@ -71,7 +71,7 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
                             ? activeFocusStyle.btnActive
                             : 'bg-white/5 border-white/10 hover:bg-white/10 text-white/85 hover:text-white hover:border-white/20'
                         }`}
-                        title={selectedAttribute ? `Atributo: ${selectedAttribute.name} (+${currentSelectedValue}). Clique para trocar ou ativar gasto extra de mana` : 'Escolher um atributo ou ativar gasto extra de mana (Vigor/Foco/Graça/Alma)'}
+                        title={request.headquarters?'Escolher atributo do QG':selectedAttribute ? `Atributo: ${selectedAttribute.name} (+${currentSelectedValue}). Clique para trocar ou ativar gasto extra de mana` : 'Escolher um atributo ou ativar gasto extra de mana (Vigor/Foco/Graça/Alma)'}
                       >
                         <Plus size={13} className={selectedAttribute && activeFocusStyle ? activeFocusStyle.plusIcon : 'text-white/70'} />
                         <span>{selectedAttribute ? `${selectedAttribute.name} (+${currentSelectedValue})` : 'ATRIBUTO'}</span>

@@ -284,14 +284,12 @@ async function syncBattleToSupabase(battleData: any) {
 // Helper to push gamemaster data to Supabase
 async function syncGmToSupabase(gmData: any) {
   try {
-    const { error } = await supabase.from('gamemaster').upsert({
-      id: 'gm',
-      name: gmData.name || 'Game Master',
-      password: gmData.password || 'saidaquiburro',
-      connected_characters: gmData.connectedCharacters || [],
-      campaign_notes: gmData.campaignNotes || '',
-      updated_at: gmData.updatedAt || new Date().toISOString()
-    });
+    // A local roster registration/deletion must not overwrite remote campaign notes or QGs.
+    const {data:current,error:readError}=await supabase.from('gamemaster').select('id').eq('id','gm').maybeSingle();
+    if(readError)throw readError;
+    const payload={name:gmData.name||'Game Master',connected_characters:gmData.connectedCharacters||[],updated_at:new Date().toISOString()};
+    const {error}=current ? await supabase.from('gamemaster').update(payload).eq('id','gm')
+      : await supabase.from('gamemaster').insert({id:'gm',...payload,password:gmData.password||'saidaquiburro',campaign_notes:gmData.campaignNotes||''});
     if (error) {
       console.warn('[Supabase:syncGm] Sync warning:', error.message);
     } else {
@@ -1102,3 +1100,4 @@ startServer().catch((err) => {
   console.error('[Arcana Server] Failed to start:', err);
   process.exit(1);
 });
+
