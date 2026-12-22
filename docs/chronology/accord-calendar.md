@@ -23,3 +23,11 @@ O mestre deve revisar e clicar em **Publicar tempo** para gravar a versão 2; o 
 ## Validação
 
 `node --import tsx --test tests/campaign-clock.test.ts` cobre a contagem, o ciclo completo de 128 anos, ida e volta nos Dias de Acerto, alinhamento das semanas, datação provisória, migração e autorização/revisão de escrita. A integração em produção deve passar por lint, build e smoke test do modal antes de publicar o schema 2 no banco.
+
+## Pasta Calendários no Aurora
+
+O menu flutuante abre a pasta Calendários, reaproveitando o AppGrid, as animações, o gesto de reorganização e uma chave de preferência independente por conta. Acordo, Corpus, Luz e Lágrimas são apps dedicados; Universo e Terceiro Templo têm acessos próprios no modo mestre. Outras cronologias concentra os calendários personalizados, e torna acessíveis aos jogadores apenas referências adicionais que o mestre publicou como visíveis.
+
+Cada app preserva a mesma revisão, hora e tempo decorrido da campanha; muda apenas a visualização e a referência calendárica. O Acordo tem grade 6 × 6 e Entreanos. Corpus tem grade civil. Luz tem roda de progresso do ano e seletor de meses. Lágrimas tem uma sequência de dias em grupos, sem simular fases lunares inexistentes. Universo e Templo usam visualizações cronológicas anuais. Os modelos não concluídos conservam as regras gregorianas provisórias (365/366 dias) e a ausência de âncora: ano 1 é somente exemplo navegável enquanto não houver sincronização. Nenhum dado de campanha é criado pela navegação.
+
+O controle compartilhado do mestre está recolhido em **Tempo e data**. Rascunhos continuam exigindo publicação explícita; troca de campanha, atualização e fechamento com alterações pendentes usam o modal de confirmação do próprio Aurora.

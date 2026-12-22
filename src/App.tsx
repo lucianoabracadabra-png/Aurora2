@@ -12,6 +12,7 @@ import {manaRegeneration,healthRegeneration} from './utils/sheetRegeneration';
 import {sheetAttributeRequest,sheetSkillRequest,sheetSpiritusRequest,sheetDamageRequest} from './utils/sheetRollRequests';
 import {useEnvironmentPosition} from './hooks/useEnvironmentPosition';
 import type {Environment} from './utils/navigationContext';
+import {calendarAppProfile,type CalendarAppId} from './utils/calendarApps';
 import {HQ_STOPS,type HqNavTab} from './utils/headquartersNavigation';
 import type {HeadquartersHandle,HqEditState} from './components/headquarters/HeadquartersEnvironment';
 import {DeferredDialog} from './components/ui/DeferredDialog';
@@ -279,6 +280,7 @@ export default function App() {
   const [isPeerViewerOpen, setIsPeerViewerOpen] = useState(false);
   const headquartersRef=useRef<HeadquartersHandle>(null);
   const [calendarOpen,setCalendarOpen]=useState(false);
+  const [calendarEntry,setCalendarEntry]=useState<CalendarAppId>('tormenta');
   const [hqEditState,setHqEditState]=useState<HqEditState>({editing:false,canEdit:false});
   const [sheetReadError,setSheetReadError]=useState('');
   const [rosterLoading,setRosterLoading]=useState(true);
@@ -1697,8 +1699,8 @@ export default function App() {
 
 
 
-      {authSession&&<DeferredDialog key={'calendar:'+authSession.username} open={calendarOpen} title={isGmView?'Tempo da campanha':'Calendário'} theme="cyan" onClose={()=>setCalendarOpen(false)}>
-        <CampaignCalendarModal isOpen={calendarOpen} onClose={()=>setCalendarOpen(false)} actor={authSession} gm={authSession.role==='gamemaster'&&isGmView}
+      {authSession&&<DeferredDialog key={'calendar:'+authSession.username+':'+calendarEntry} open={calendarOpen} title={calendarAppProfile(calendarEntry).title} theme={calendarAppProfile(calendarEntry).theme} onClose={()=>setCalendarOpen(false)}>
+        <CampaignCalendarModal entry={calendarEntry} isOpen={calendarOpen} onClose={()=>setCalendarOpen(false)} actor={authSession} gm={authSession.role==='gamemaster'&&isGmView}
          campaigns={authSession.role==='gamemaster'?campaignWorkspace.campaigns:campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
          preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)}/>
       </DeferredDialog>}
@@ -2081,7 +2083,7 @@ export default function App() {
         }}
         onOpenPartyViewer={() => setIsPeerViewerOpen(true)}
         onOpenHeadquarters={() => handleToggleEnvironment('headquarters')}
-        onOpenCalendar={()=>setCalendarOpen(true)}
+        onOpenCalendar={entry=>{setCalendarEntry(entry);setCalendarOpen(true)}}
         onOpenAurora={entry=>{setAuroraEntry(entry);setIsAuroraOpen(true)}}
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}

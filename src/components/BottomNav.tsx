@@ -1,4 +1,5 @@
 import {AppGrid} from './AppGrid';
+import {calendarLauncherApps,type CalendarAppId} from '../utils/calendarApps';
 import type {Environment} from '../utils/navigationContext';
 import {HQ_STOPS,type HqNavTab} from '../utils/headquartersNavigation';
 import {sheetAccent} from '../utils/sheetAccent';
@@ -24,7 +25,7 @@ import {
   LogOut,
   Dices,
   Compass,
-  Users, Castle, Building2, CalendarDays, Clock3,
+  Users, Castle, Building2, CalendarDays, Sun, MoonStar, LibraryBig, Landmark, Orbit, Hourglass,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -264,7 +265,7 @@ export interface BottomNavProps {
   onOpenAtlas?: () => void;
   onOpenPartyViewer?: () => void;
   onOpenHeadquarters?: () => void;
-  onOpenCalendar?: () => void;
+  onOpenCalendar?: (entry:CalendarAppId) => void;
   onOpenAurora: (entry:'gemini'|'groq'|'nlp'|'config')=>void;
   onOpenSettings: () => void;
   onOpenNotifications: () => void;
@@ -489,9 +490,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onToggleGmView,
   onOpenRollBucket,
 }) => {
-  const [folder,setFolder] = useState(false);
+  const [folder,setFolder] = useState<'aurora'|'calendars'|null>(null);
   const [isMainMenuOpen, setIsMainMenuOpen] = useState(false);
-  useEffect(()=>{if (!isMainMenuOpen) setFolder(false)},[isMainMenuOpen]);
+  useEffect(()=>{if (!isMainMenuOpen) setFolder(null)},[isMainMenuOpen]);
 
   const navRef = useRef<HTMLElement>(null);
 
@@ -520,7 +521,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     };
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (folder) setFolder(false); else setIsMainMenuOpen(false);
+        if (folder) setFolder(null); else setIsMainMenuOpen(false);
       }
     };
 
@@ -535,14 +536,18 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const navAccent = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : authSession?.role === 'gamemaster' ? '#f59e0b' : '#a855f7';
   const inHQ=activeEnvironment==='headquarters';
   const accountLabel = characterName || authSession?.name || authSession?.username || 'Login';
-  const openFolder = () => setFolder(true);
-  const launch = (action: () => void) => { if (action !== openFolder) setIsMainMenuOpen(false); action(); };
+  const openFolder = () => setFolder('aurora');
+  const openCalendarFolder = () => setFolder('calendars');
+  const launch = (action: () => void) => { if (action !== openFolder && action !== openCalendarFolder) setIsMainMenuOpen(false); action(); };
   const subApps = [
     {id:'gemini',label:'Gemini',Icon:Sparkles,color:'bg-blue-500/15 border-blue-400/35 text-blue-300',run:()=>onOpenAurora('gemini')},
     {id:'groq',label:'Groq',Icon:Sparkles,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:()=>onOpenAurora('groq')},
     {id:'nlp',label:'NLP',Icon:BrainCircuit,color:'bg-cyan-500/15 border-cyan-400/35 text-cyan-300',run:()=>onOpenAurora('nlp')},
     {id:'config',label:'Config',name:'Configurar Aurora',Icon:SlidersHorizontal,color:'bg-white/5 border-white/20 text-slate-200',run:()=>onOpenAurora('config')},
   ];
+  const calendarIcons={tormenta:CalendarDays,civil:Landmark,luz:Sun,lagrima:MoonStar,universal:Orbit,'terceiro-templo':Hourglass,chronologies:LibraryBig};
+  const calendarColors={tormenta:'bg-cyan-500/15 border-cyan-400/35 text-cyan-200',civil:'bg-emerald-500/15 border-emerald-400/35 text-emerald-200',luz:'bg-amber-500/15 border-amber-400/35 text-amber-200',lagrima:'bg-violet-500/15 border-violet-400/35 text-violet-200',universal:'bg-blue-500/15 border-blue-400/35 text-blue-200','terceiro-templo':'bg-rose-500/15 border-rose-400/35 text-rose-200',chronologies:'bg-indigo-500/15 border-indigo-400/35 text-indigo-200'};
+  const calendarApps=calendarLauncherApps(isGmView).map(app=>({id:'calendar-'+app.id,label:app.label,name:app.title,Icon:calendarIcons[app.id],color:calendarColors[app.id],run:()=>onOpenCalendar?.(app.id)}));
   const apps = [
     { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: inHQ ? (isEditing?'Salvar QG':'Editar QG') : isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: TrendingUp, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
     { id: 'exp', label: 'EXP', name: inHQ?'Experiência e melhorias do QG':'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
@@ -550,7 +555,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket },
     { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer },
     { id: 'headquarters', label: 'QG', name: 'Quartel-general da campanha', Icon: Castle, color: 'bg-amber-500/15 border-amber-400/35 text-amber-200', run: onOpenHeadquarters, disabled:inHQ },
-    { id: 'calendar', label: isGmView?'Tempo':'Calendário', name:isGmView?'Configurar tempo da campanha':'Calendário da campanha', Icon:isGmView?Clock3:CalendarDays, color:'bg-cyan-500/15 border-cyan-400/35 text-cyan-200', run:onOpenCalendar },
+    { id: 'calendar', label: 'Calendários', name:'Pasta de calendários', Icon:CalendarDays, color:'bg-cyan-500/15 border-cyan-400/35 text-cyan-200', run:onOpenCalendar?openCalendarFolder:undefined },
     { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: onOpenNotes, count: notesCount },
     { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: onOpenAtlas },
     { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: onOpenGuide },
@@ -583,7 +588,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-label="Menu principal"
         >
           <div className="flex items-center justify-between">
-            {folder ? <button type="button" aria-label="Voltar aos apps" className="flex items-center gap-2 h-11 cursor-pointer font-semibold" onClick={()=>setFolder(false)}><ArrowLeft size={18}/> Aurora</button>
+            {folder ? <button type="button" aria-label="Voltar aos apps" className="flex items-center gap-2 h-11 cursor-pointer font-semibold" onClick={()=>setFolder(null)}><ArrowLeft size={18}/> {folder==='calendars'?'Calendários':'Aurora'}</button>
               : <span className="flex gap-2 items-center font-semibold text-base text-white"><Sparkles size={19} style={{color:'var(--sheet-ink)'}}/>Aurora</span>}
             <button type="button" className="cosmic-close cursor-pointer" onClick={() => setIsMainMenuOpen(false)} aria-label="Fechar menu"><X size={17}/></button>
           </div>
@@ -594,8 +599,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             </button>
             <button type="button" className={drawerAction+' text-rose-300'} aria-label="Sair da conta" title="Sair da ficha" onClick={() => launch(onLogout)}><LogOut size={17}/></button>
           </div>}
-          <div key={folder?'folder':'home'} className={folder?'aurora-folder':'aurora-apps'}>
-            <AppGrid apps={folder?subApps:apps} storageKey={(folder?'aurora.folder.v1.':'aurora.apps.v1.') + authSession?.username} launch={launch}/>
+          <div key={folder??'home'} className={folder?'aurora-folder':'aurora-apps'}>
+            <AppGrid apps={folder==='calendars'?calendarApps:folder==='aurora'?subApps:apps} storageKey={(folder==='calendars'?'aurora.calendars.v1.':folder==='aurora'?'aurora.folder.v1.':'aurora.apps.v1.') + authSession?.username} launch={launch}/>
           </div>
         </div>
       )}

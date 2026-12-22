@@ -1,3 +1,7 @@
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {CalendarAppView} from '../src/components/calendars/CalendarAppView';
+import {calendarAppForId,calendarLauncherApps,calendarsForApp} from '../src/utils/calendarApps';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime} from '../src/utils/campaignClock';
@@ -104,4 +108,41 @@ test('legacy clocks migrate by year ordinal without modifying elapsed time, revi
  assert.throws(()=>migrateCampaignClock({schemaVersion:99}));
  const special={...old,calendars:old.calendars.map(x=>x.id==='tormenta'?{...x,anchor:{date:{year:512,month:12,day:31},elapsedDay:0}}:x)};
  assert.deepEqual(migrateCampaignClock(special).calendars[0].anchor?.date,{year:513,month:1,day:1});
+});
+
+test('calendar launcher separates the seven apps and never substitutes a hidden calendar',()=>{
+ assert.equal(calendarLauncherApps(true).length,7);
+ assert.deepEqual(calendarLauncherApps(false).map(app=>app.id),['tormenta','civil','luz','lagrima','chronologies']);
+ assert.equal(new Set(calendarLauncherApps(true).map(app=>app.layout)).size,7);
+ const clock=createCampaignClock('main');
+ assert.deepEqual(calendarsForApp(clock,'tormenta',false).map(cal=>cal.id),['tormenta']);
+ assert.deepEqual(calendarsForApp(clock,'universal',false),[]);
+ assert.deepEqual(calendarsForApp(clock,'universal',true).map(cal=>cal.id),['universal']);
+ assert.deepEqual(calendarsForApp(clock,'chronologies',true),[]);
+ assert.deepEqual(calendarsForApp(clock,'chronologies',false),[]);
+ const patched={...clock,calendars:clock.calendars.map(c=>c.id==='tormenta'?{...c,visible:false}:c.id==='universal'?{...c,visible:true}:c)};
+ assert.deepEqual(calendarsForApp(patched,'tormenta',false),[]);
+ assert.deepEqual(calendarsForApp(patched,'chronologies',false).map(c=>c.id),['universal']);
+ const custom={id:'custom',name:'Local',anchor:null,provisional:true,visible:true};
+ patched.calendars.push(custom);
+ assert.deepEqual(calendarsForApp(patched,'chronologies',true).map(c=>c.id),['custom']);
+ assert.equal(calendarAppForId(custom.id),'chronologies');
+ assert.equal(calendarAppForId('universal'),'universal');
+});
+test('each calendar app renders its own view and remaining calendars have no invented current dates',()=>{
+ const clock=createCampaignClock('main');
+ for(const entry of calendarLauncherApps(true).filter(app=>app.id!=='chronologies')){
+  const c=calendarsForApp(clock,entry.id,true)[0];
+  const html=renderToStaticMarkup(createElement(CalendarAppView,{entry:entry.id,calendar:c,date:calendarDate(clock,c),minute:clock.minute}));
+  assert.match(html,new RegExp('data-calendar-app="'+entry.id+'"'));
+  if(entry.id==='tormenta'){
+   assert.match(html,/537 do Acordo/);assert.match(html,/Aq/);assert.match(html,/Sham/);
+   assert.match(html,/Dias de Acerto/);
+  }else{
+   assert.match(html,/Época não sincronizada/);assert.match(html,/Exemplo de calendário/);
+   assert.doesNotMatch(html,/537 do Acordo/);
+  }
+  if(entry.id==='luz')assert.match(html,/Meses do ano/);
+  if(entry.id==='lagrima')assert.match(html,/Sequência dos dias do mês/);
+ }
 });
