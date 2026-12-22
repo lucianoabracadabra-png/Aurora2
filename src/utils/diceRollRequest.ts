@@ -1,5 +1,6 @@
 import type {ModifierCondition} from '../types';
-export type DiceRollRequest = 
+import type {HeadquartersRollContext} from './headquartersRoll';
+export type DiceRollRequest = (
   | {
       type: 'attribute';
       name: string;
@@ -27,6 +28,7 @@ export type DiceRollRequest =
       ap?: number;
       precision?: number;
       theme?: 'rose' | 'cyan' | 'emerald' | 'violet' | 'amber' | 'blue' | 'orange';
-    };
+    }) & { headquarters?: HeadquartersRollContext };
 
 export type RollModifier='normal'|'vantagem'|'desvantagem';
+

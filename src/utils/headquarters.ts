@@ -1,0 +1,191 @@
+// QG / Base Building V1.0 — rules independent of character XP and inventories.
+export const HQ_AXES = [
+  {name:'Físico',theme:'rose',attrs:['Robustez','Ergonomia','Logística','Autonomia'],skills:['Manufatura','Manutenção','Subsistência','Armazenamento','Defesa','Recuperação','Treinamento','Contenção']},
+  {name:'Mental',theme:'cyan',attrs:['Repertório','Instrumentação','Organização','Isolamento'],skills:['Pesquisa','Documentação','Experimentação','Análise','Observação','Cartografia','Ritualística','Ancoragem']},
+  {name:'Social',theme:'emerald',attrs:['Distinção','Acolhimento','Privacidade','Acessibilidade'],skills:['Hospitalidade','Mercantilismo','Negociação','Assembleia','Comunicação','Recrutamento','Exposição','Sigilo']},
+] as const;
+export const HQ_ATTRIBUTES = HQ_AXES.flatMap(a=>[...a.attrs]);
+export const HQ_SKILLS = HQ_AXES.flatMap(a=>[...a.skills]);
+export type HQAttribute = typeof HQ_ATTRIBUTES[number];
+export type HQSkill = typeof HQ_SKILLS[number];
+export type Profile = 'compacta'|'padrão'|'pesada'|'monumental';
+export type FacilityStatus = 'operacional'|'restrito'|'interditado'|'em obras';
+export const CORE_NAMES=['','Improvisado','Elementar','Adequado','Aprimorado','Especializado','Excepcional','Magistral'];
+export const CORE_LIMITS=[0,3,5,7,10,14,20,28];
+export const PROFILE_RULES: Record<Profile,{areas:number[];cost:number}> = {
+  compacta:{areas:[0,1,1,2,2,3,4,5],cost:2},
+  padrão:{areas:[0,1,2,3,4,5,6,8],cost:4},
+  pesada:{areas:[0,2,3,5,6,8,10,12],cost:6},
+  monumental:{areas:[0,3,5,7,10,13,16,20],cost:8},
+};
+type CatalogEntry={id:string;name:string;primary:HQSkill;secondary:HQSkill;profile:Profile;extra:1|2};
+const entries: [string,string,HQSkill,HQSkill,Profile,1|2][] = [
+ ['forge','Forja','Manufatura','Manutenção','pesada',2],['carpentry','Marcenaria','Manufatura','Manutenção','padrão',1],
+ ['mechanical','Oficina mecânica','Manutenção','Manufatura','pesada',2],['sewing','Costuraria','Manufatura','Manutenção','compacta',1],
+ ['kitchen','Cozinha','Subsistência','Hospitalidade','padrão',1],['garden','Horta protegida','Subsistência','Análise','pesada',2],
+ ['pantry','Despensa','Armazenamento','Subsistência','compacta',1],['warehouse','Armazém','Armazenamento','Mercantilismo','pesada',2],
+ ['vault','Cofre','Armazenamento','Sigilo','compacta',1],['guard','Guarita','Defesa','Observação','compacta',1],
+ ['armory','Sala de armas','Defesa','Manutenção','padrão',1],['infirmary','Enfermaria','Recuperação','Análise','padrão',1],
+ ['apothecary','Boticário','Recuperação','Manufatura','compacta',1],['training','Sala de treinamento','Treinamento','Defesa','pesada',2],
+ ['containment','Câmara de contenção','Contenção','Ancoragem','pesada',2],['stable','Estábulo','Subsistência','Armazenamento','pesada',2],
+ ['library','Biblioteca','Pesquisa','Documentação','padrão',1],['archive','Arquivo','Documentação','Pesquisa','compacta',1],
+ ['lab','Laboratório','Experimentação','Análise','padrão',1],['analysis','Sala de análise','Análise','Experimentação','compacta',1],
+ ['observatory','Observatório','Observação','Cartografia','pesada',2],['maps','Cartoteca','Cartografia','Pesquisa','compacta',1],
+ ['ritual','Câmara ritualística','Ritualística','Ancoragem','monumental',2],['anchor','Sala de ancoragem','Ancoragem','Contenção','pesada',2],
+ ['study','Escritório de estudos','Pesquisa','Análise','compacta',1],['cartography','Escritório cartográfico','Cartografia','Documentação','padrão',1],
+ ['tower','Torre de vigia','Observação','Defesa','pesada',2],['translation','Gabinete de tradução','Documentação','Pesquisa','compacta',1],
+ ['lodging','Alojamento','Hospitalidade','Recuperação','padrão',1],['reception','Salão de recepção','Hospitalidade','Negociação','padrão',1],
+ ['shop','Loja','Mercantilismo','Exposição','padrão',1],['trade','Entreposto','Mercantilismo','Armazenamento','pesada',2],
+ ['negotiation','Gabinete de negociação','Negociação','Sigilo','compacta',1],['council','Sala de conselho','Assembleia','Negociação','padrão',1],
+ ['auditorium','Auditório','Assembleia','Exposição','monumental',2],['messages','Estação de mensagens','Comunicação','Sigilo','compacta',1],
+ ['admissions','Escritório de admissões','Recrutamento','Documentação','compacta',1],['gallery','Galeria','Exposição','Hospitalidade','padrão',1],
+ ['private','Sala reservada','Sigilo','Negociação','compacta',1],['press','Sala de imprensa/escrivania','Comunicação','Documentação','padrão',1],
+ ['dining','Refeitório','Hospitalidade','Subsistência','padrão',1],['events','Pátio de eventos','Exposição','Assembleia','monumental',2],
+];
+export const HQ_CATALOG:CatalogEntry[]=entries.map(([id,name,primary,secondary,profile,extra])=>({id,name,primary,secondary,profile,extra}));
+export interface HQFacility {id:string;type:string;name:string;quality:number;area:number;status:FacilityStatus;condition:string;availableSkills:HQSkill[];specializations:string[]}
+export interface HQIdentity {history:string;purpose:string;owners:string;portrait:string;plan:string}
+export interface HQAssignment {id:string;facilityId:string;slot:number;owner:string;operator:string;activity:string;used:boolean}
+export interface HQInventoryItem {id:string;name:string;quantity:number;unit:string}
+export interface HQProject {id:string;name:string;status:'planejado'|'em andamento'|'concluído'}
+export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean;minQuality?:number;source?:string}
+export interface HQLog {id:string;at:string;description:string;xp:number;gold:number}
+export interface Headquarters {
+  schemaVersion:1; revision:number; name:string; location:string; core:number; size:number; geography:number; reservedArea:number;
+  attributes:Record<HQAttribute,number>; facilities:HQFacility[]; integrity:{wear:number;compromise:number;rupture:number};
+  xp:number|null; gold:number|null; notes:string; staff:string; traits:HQRecord[]; log:HQLog[]; identity?:HQIdentity; assignments?:HQAssignment[]; inventory?:HQInventoryItem[]; projects?:HQProject[];
+}
+export function headquartersIdentity(campaignId:string):HQIdentity {
+ return campaignId==='main'?{history:'Reconstruída parcialmente ao longo de três anos, a Casa abriga o antigo laboratório de Adamastor.',purpose:'Residência e centro de pesquisa anímica do Tear.',owners:'',portrait:'/assets/images/qg-casa-do-tear.webp',plan:'/assets/images/qg-planta-casa-tear.webp'}:{history:'',purpose:'',owners:'',portrait:'',plan:''};
+}
+export function normalizeHeadquarters(q:Headquarters,campaignId:string):Headquarters{
+ return {...q,identity:q.identity??headquartersIdentity(campaignId),assignments:q.assignments??[],inventory:q.inventory??[],projects:q.projects??[]};
+}
+export const availableStation=(f:HQFacility)=>f.status==='operacional'||(f.status==='restrito'&&f.availableSkills.length>0);
+export const traitAvailable=(q:Headquarters,t:HQRecord)=>{
+ const f=t.facilityId?q.facilities.find(x=>x.id===t.facilityId):undefined;
+ return t.active&&(t.kind==='defeito'||((!t.facilityId||!!f&&availableStation(f))&&(f?.quality??q.core)>=(t.minQuality??1)&&integrityPenalty(q)!==null));
+};
+const attrBase=(values:number[])=>Object.fromEntries(HQ_ATTRIBUTES.map((key,i)=>[key,values[i]??1])) as Headquarters['attributes'];
+export const facilityType=(f:HQFacility)=>HQ_CATALOG.find(c=>c.id===f.type)!;
+export const minArea=(f:HQFacility)=>PROFILE_RULES[facilityType(f).profile].areas[f.quality];
+export const stations=(f:HQFacility)=>1+Math.floor((f.area-minArea(f))/facilityType(f).extra);
+export const specializationSlots=(f:HQFacility)=>Math.floor((f.quality-1)/2);
+export const maxAttribute=(q:Headquarters)=>2*q.core+1;
+export const attributeBudget=(q:Headquarters)=>12*(q.core+1);
+export const usedAttributes=(q:Headquarters)=>Object.values(q.attributes).reduce((a,b)=>a+b,0);
+export const usedArea=(q:Headquarters)=>q.core+2+q.reservedArea+q.facilities.reduce((s,f)=>s+f.area,0);
+export const freeArea=(q:Headquarters)=>q.size-usedArea(q);
+export const integrityCapacity=(q:Headquarters)=>q.core+q.attributes.Robustez;
+export function integrityPenalty(q:Headquarters):number|null {
+ const h=integrityCapacity(q);return q.integrity.rupture>=h?null:q.integrity.compromise>=h?-2:q.integrity.wear>=h?-1:0;
+}
+function facility(id:string,type:string,name:string,quality:number,area:number):HQFacility{
+ return {id,type,name,quality,area,status:'operacional',condition:'',availableSkills:[],specializations:[]};
+}
+export function createHeadquarters(campaignId:string):Headquarters {
+ const main=campaignId==='main';
+ return {schemaVersion:1,revision:0,name:main?'Casa do Tear':'Quartel-general',location:main?'Passo do Estilhaço · Spiritus':'',core:main?3:1,size:main?36:3,geography:main?36:3,reservedArea:main?7:0,
+ attributes:attrBase(main?[5,4,3,4,4,4,3,2,3,4,2,3]:[]),
+ facilities:main?[facility('lodging','lodging','Dormitórios',3,4),facility('garden','garden','Jardim cultivado',3,7),facility('kitchen','kitchen','Cozinha / refeitório',3,4),facility('pantry','pantry','Despensa',2,1),facility('lab','lab','Laboratório de Adamastor',3,3),facility('library','library','Biblioteca',3,3)]:[],
+ integrity:main?{wear:2,compromise:2,rupture:1}:{wear:0,compromise:0,rupture:0},xp:null,gold:null,
+ notes:main?'Ano 3. Espaço e integridade são valores de playtest. Confirmar condições do laboratório após o confronto. Área não recuperada: antiga oficina, depósito, salas de estudo, arquivo e porão.':'',
+ staff:main?'Ariana: administração e representação. Teso: comunicação. Odran: estrutura. Saren: pesquisa supervisionada. Mara: trabalho anímico; remuneração pendente.':'',
+ traits:main?[
+ {id:'foundation',name:'Fundação reforçada',description:'Proposta: absorve 1 Desgaste estrutural por evento compatível.',kind:'qualidade',active:false},
+ {id:'catalogue',name:'Catálogo indexado',description:'Proposta: +1 em Documentação para localizar registro conhecido.',kind:'qualidade',facilityId:'library',active:false},
+ {id:'roof',name:'Telhado restaurado',description:'Proposta: +1 em conservação contra infiltração pelo telhado.',kind:'qualidade',active:false},
+ {id:'humidity',name:'Umidade residual',description:'−1 na conservação quando a umidade for relevante.',kind:'defeito',active:true},
+ {id:'cross',name:'Consulta cruzada',description:'Proposta: assistência rolada de Pesquisa com catálogo e acervo pertinente.',kind:'habilidade',facilityId:'library',active:false},
+ {id:'meal',name:'Refeição coletiva preparada',description:'Proposta: +1 em resistência à fadiga/privação após refeição pertinente.',kind:'habilidade',facilityId:'kitchen',active:false},
+ {id:'rest',name:'Repouso protegido',description:'Proposta: +1 em teste pessoal pertinente de repouso/convalescença.',kind:'habilidade',facilityId:'lodging',active:false}
+ ]:[],log:[],identity:headquartersIdentity(campaignId),assignments:[],inventory:[],projects:[]};
+}
+export const facilitySkill=(f:HQFacility,s:HQSkill)=>{
+ const c=facilityType(f);if(f.status!=='operacional'&&(f.status!=='restrito'||!f.availableSkills.includes(s)))return 0;
+ return c.primary===s?f.quality:c.secondary===s?Math.ceil(f.quality/2):0;
+};
+export function skillSources(q:Headquarters,s:HQSkill){return q.facilities.map(f=>({facility:f,value:facilitySkill(f,s)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value)}
+export function skillLevel(q:Headquarters,s:HQSkill){return skillSources(q,s)[0]?.value??0}
+const whole=(n:unknown,min=0,max=Number.MAX_SAFE_INTEGER):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max;
+export function validateHeadquarters(q:unknown):q is Headquarters {
+ if(!q||typeof q!=='object')return false;
+ const x=q as Headquarters;
+ if(x.schemaVersion!==1||!whole(x.revision)||typeof x.name!=='string'||!x.name.trim()||typeof x.location!=='string'||!whole(x.core,1,7)||!whole(x.size,3,100000)||!whole(x.geography,x.size,100000)||!whole(x.reservedArea,0,x.size)||!x.attributes||!x.integrity||!Array.isArray(x.facilities)||x.facilities.length>CORE_LIMITS[x.core]||!Array.isArray(x.traits)||!Array.isArray(x.log)||typeof x.notes!=='string'||typeof x.staff!=='string'||(x.xp!==null&&!whole(x.xp))||(x.gold!==null&&!whole(x.gold)))return false;
+ if(Object.keys(x.attributes).length!==HQ_ATTRIBUTES.length||!HQ_ATTRIBUTES.every(k=>whole(x.attributes[k],1,maxAttribute(x)))||usedAttributes(x)>attributeBudget(x))return false;
+ if(!['wear','compromise','rupture'].every(k=>whole(x.integrity[k as keyof Headquarters['integrity']],0,integrityCapacity(x))))return false;
+ const ids=new Set<string>();
+ for(const f of x.facilities){
+  if(!f||typeof f.id!=='string'||!f.id||ids.has(f.id)||typeof f.name!=='string'||!f.name.trim()||!HQ_CATALOG.some(c=>c.id===f.type)||!whole(f.quality,1,x.core)||!whole(f.area,minArea(f),x.size)||!['operacional','restrito','interditado','em obras'].includes(f.status)||typeof f.condition!=='string'||!Array.isArray(f.availableSkills)||!f.availableSkills.every(s=>[facilityType(f).primary,facilityType(f).secondary].includes(s))||!Array.isArray(f.specializations)||f.specializations.length>specializationSlots(f)||!f.specializations.every(s=>typeof s==='string'&&s.trim()))return false;
+  ids.add(f.id);
+ }
+ const validMedia=(v:string)=>!v||/^https:\/\//i.test(v)||/^\/assets\/[\w./-]+$/.test(v);
+ if(x.identity!==undefined&&(!x.identity||!['history','purpose','owners','portrait','plan'].every(k=>typeof x.identity![k as keyof HQIdentity]==='string')||!validMedia(x.identity.portrait)||!validMedia(x.identity.plan)))return false;
+ const occupied=new Set<string>(),operators=new Set<string>(),assignmentIds=new Set<string>();
+ if(x.assignments!==undefined&&(!Array.isArray(x.assignments)||!x.assignments.every(a=>{
+  const f=a&&x.facilities.find(f=>f.id===a.facilityId);
+  if(!f||!whole(a.slot,1,stations(f))||typeof a.id!=='string'||!a.id||assignmentIds.has(a.id)||typeof a.owner!=='string'||!a.owner||typeof a.operator!=='string'||!a.operator.trim()||typeof a.activity!=='string'||!a.activity.trim()||typeof a.used!=='boolean')return false;
+  const key=a.facilityId+':'+a.slot,operator=a.operator.trim().toLocaleLowerCase('pt-BR');
+  if(occupied.has(key)||operators.has(operator))return false;occupied.add(key);operators.add(operator);assignmentIds.add(a.id);return true;
+ })))return false;
+ if(x.inventory!==undefined&&(!Array.isArray(x.inventory)||!x.inventory.every(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.name.trim()&&whole(i.quantity)&&typeof i.unit==='string')))return false;
+ if(x.projects!==undefined&&(!Array.isArray(x.projects)||!x.projects.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.name.trim()&&['planejado','em andamento','concluído'].includes(p.status))))return false;
+ return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.minQuality===undefined||whole(t.minQuality,1,7))&&(t.source===undefined||typeof t.source==='string')&&(t.facilityId===undefined||ids.has(t.facilityId)))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&Number.isSafeInteger(l.xp)&&Number.isSafeInteger(l.gold));
+}
+export type Upgrade = {kind:'core'}|{kind:'attribute';key:HQAttribute}|{kind:'facility';id:string}|{kind:'station';id:string}|{kind:'build';type:string;reclaim?:boolean}|{kind:'specialization';id:string;name:string}|{kind:'space';amount:number};
+export type UpgradePreview={ok:true;next:Headquarters;xp:number;gold:number;description:string}|{ok:false;error:string};
+export function previewUpgrade(q:Headquarters,u:Upgrade):UpgradePreview {
+ const next=structuredClone(q);let xp=0,gold=0,description='';
+ const reject=(error:string):UpgradePreview=>({ok:false,error});
+ if(integrityPenalty(q)===null)return reject('QG interditado: restaure a segurança primeiro.');
+ if(u.kind==='core'){
+  if(q.core>=7)return reject('Core máximo.');
+  next.core++;xp=4*next.core;gold=40*next.core+10;description='Core '+q.core+' → '+next.core;
+ }else if(u.kind==='attribute'){
+  const n=q.attributes[u.key]+1;
+  if(n>maxAttribute(q)||usedAttributes(q)>=attributeBudget(q))return reject('Limite de atributos do Core.');
+  next.attributes[u.key]=n;xp=Math.ceil(n/2);gold=10*n;description=u.key+' '+(n-1)+' → '+n;
+ }else if(u.kind==='build'){
+  const c=HQ_CATALOG.find(x=>x.id===u.type);if(!c)return reject('Instalação inválida.');
+  if(q.facilities.length>=CORE_LIMITS[q.core])return reject('Limite de instalações do Core.');
+  const area=PROFILE_RULES[c.profile].areas[1];
+  if(u.reclaim){if(next.reservedArea<area)return reject('Área não recuperada insuficiente.');next.reservedArea-=area;}
+  next.facilities.push(facility('f-'+crypto.randomUUID(),c.id,c.name,1,area));
+  xp=2;gold=PROFILE_RULES[c.profile].cost*10+area*10;description='Construir '+c.name+' I';
+ }else if(u.kind==='space'){
+  if(!whole(u.amount,1,100)||q.size+u.amount>q.geography)return reject('Limite geográfico excedido.');
+  next.size+=u.amount;gold=10*u.amount;description='Expandir '+u.amount+' UE';
+ }else{
+  const f=next.facilities.find(x=>x.id===u.id);if(!f)return reject('Instalação não encontrada.');
+  const c=facilityType(f),b=PROFILE_RULES[c.profile].cost;
+  if(f.status!=='operacional')return reject('Instalação não operacional. Resolva sua condição primeiro.');
+  if(u.kind==='facility'){
+   if(f.quality>=q.core)return reject('Aprimore o Core primeiro.');
+   f.quality++;const added=Math.max(0,minArea(f)-f.area);f.area+=added;
+   xp=2*f.quality;gold=10*b*f.quality+10*added;description=f.name+' '+(f.quality-1)+' → '+f.quality;
+  }else if(u.kind==='station'){
+   f.area+=c.extra;gold=10*b+10*c.extra;description='Estação adicional: '+f.name;
+  }else{
+   const name=u.name.trim();if(!name||f.specializations.includes(name)||f.specializations.length>=specializationSlots(f))return reject('Sem vaga ou especialização inválida.');
+   f.specializations.push(name);xp=f.quality;gold=10*f.quality;description='Especialização: '+name+' · '+f.name;
+  }
+ }
+ if(freeArea(next)<0)return reject('Espaço livre insuficiente.');
+ if(!validateHeadquarters(next))return reject('A melhoria conflita com a estrutura ou com estações ocupadas.');
+ return {ok:true,next,xp,gold,description};
+}
+export function applyUpgrade(q:Headquarters,u:Upgrade,justification:string):Headquarters {
+ const p=previewUpgrade(q,u);if(p.ok===false)throw Error(p.error);
+ if(!justification.trim())throw Error('Registre a obra, material ou conhecimento adquirido.');
+ if((p.xp>0&&(q.xp===null||q.xp<p.xp))||(p.gold>0&&(q.gold===null||q.gold<p.gold)))throw Error('Confirme recursos suficientes antes de executar a melhoria.');
+ return {...p.next,xp:q.xp===null?null:q.xp-p.xp,gold:q.gold===null?null:q.gold-p.gold,
+ log:[{id:crypto.randomUUID(),at:new Date().toISOString(),description:p.description+' — '+justification.trim(),xp:-p.xp,gold:-p.gold},...q.log].slice(0,200)};
+}
+export function recordHQ(q:Headquarters,description:string,xp=0,gold=0):Headquarters{
+ return {...q,log:[{id:crypto.randomUUID(),at:new Date().toISOString(),description,xp,gold},...q.log].slice(0,200)};
+}
+export function damageHQ(q:Headquarters,track:keyof Headquarters['integrity']):Headquarters{
+ const next=structuredClone(q),keys=['wear','compromise','rupture'] as const,h=integrityCapacity(q);
+ for(let i=keys.indexOf(track);i<keys.length;i++)if(next.integrity[keys[i]]<h){next.integrity[keys[i]]++;return next}
+ return q;
+}

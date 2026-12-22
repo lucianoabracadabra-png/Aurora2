@@ -1,4 +1,6 @@
 import {AppGrid} from './AppGrid';
+import type {Environment} from '../utils/navigationContext';
+import {HQ_STOPS,type HqNavTab} from '../utils/headquartersNavigation';
 import {sheetAccent} from '../utils/sheetAccent';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -22,7 +24,7 @@ import {
   LogOut,
   Dices,
   Compass,
-  Users,
+  Users, Castle, Building2,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -230,8 +232,10 @@ export const getBtStopsByTab = (isGmView: boolean): Record<BtNavTab, SheetStopIt
 });
 
 export interface BottomNavProps {
-  activeEnvironment: 'sheet' | 'battleTracker';
-  onToggleEnvironment: (env: 'sheet' | 'battleTracker') => void;
+  activeEnvironment: Environment;
+  onToggleEnvironment: (env: Environment) => void;
+  hqNav?:{tab:HqNavTab;step:number};
+  onSelectHqTab?:(tab:HqNavTab)=>void;
   activeTab: NavTab;
   btActiveTab: BtNavTab;
   subSteps: BottomNavSteps;
@@ -259,6 +263,7 @@ export interface BottomNavProps {
   onOpenGuide: () => void;
   onOpenAtlas?: () => void;
   onOpenPartyViewer?: () => void;
+  onOpenHeadquarters?: () => void;
   onOpenAurora: (entry:'gemini'|'groq'|'nlp'|'config')=>void;
   onOpenSettings: () => void;
   onOpenNotifications: () => void;
@@ -451,6 +456,7 @@ const RingOfLight: React.FC<{
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeEnvironment,
   onToggleEnvironment,
+  hqNav={tab:"overview",step:0},onSelectHqTab,
   activeTab,
   btActiveTab,
   subSteps,
@@ -476,6 +482,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenGuide,
   onOpenAtlas,
   onOpenPartyViewer,
+  onOpenHeadquarters,
   onOpenAurora, onOpenSettings, onOpenNotifications, unreadCount,
   isGmView,
   onToggleGmView,
@@ -525,6 +532,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   }, [isMainMenuOpen,folder]);
 
   const navAccent = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : authSession?.role === 'gamemaster' ? '#f59e0b' : '#a855f7';
+  const inHQ=activeEnvironment==='headquarters';
   const accountLabel = characterName || authSession?.name || authSession?.username || 'Login';
   const openFolder = () => setFolder(true);
   const launch = (action: () => void) => { if (action !== openFolder) setIsMainMenuOpen(false); action(); };
@@ -535,11 +543,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {id:'config',label:'Config',name:'Configurar Aurora',Icon:SlidersHorizontal,color:'bg-white/5 border-white/20 text-slate-200',run:()=>onOpenAurora('config')},
   ];
   const apps = [
-    { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: TrendingUp, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
-    { id: 'exp', label: 'EXP', name: 'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
+    { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: inHQ ? (isEditing?'Salvar QG':'Editar QG') : isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: TrendingUp, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
+    { id: 'exp', label: 'EXP', name: inHQ?'Experiência e melhorias do QG':'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
     { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: onOpenRest },
     { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket },
     { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer },
+    { id: 'headquarters', label: 'QG', name: 'Quartel-general da campanha', Icon: Castle, color: 'bg-amber-500/15 border-amber-400/35 text-amber-200', run: onOpenHeadquarters, disabled:inHQ },
     { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: onOpenNotes, count: notesCount },
     { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: onOpenAtlas },
     { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: onOpenGuide },
@@ -547,11 +556,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {id:'environment',label:activeEnvironment === 'sheet' ? 'Combate' : 'Ficha',name:activeEnvironment === 'sheet' ? 'Battle Tracker' : 'Ficha',
       Icon:activeEnvironment === 'sheet' ? Swords : FileText,color:activeEnvironment==='sheet'?'bg-amber-500/15 border-amber-400/35 text-amber-300':'bg-sky-500/15 border-sky-400/35 text-sky-300',
       run:()=>onToggleEnvironment(activeEnvironment==='sheet'?'battleTracker':'sheet')},
+    ...(inHQ?[{id:'battle-environment',label:'Combate',name:'Battle Tracker',Icon:Swords,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:()=>onToggleEnvironment('battleTracker')}]:[]),
     {id:'notifications',label:'Avisos',name:'Notificações',Icon:Bell,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:onOpenNotifications,count:unreadCount},
     {id:'settings',label:'Ajustes',name:'Configurações',Icon:Settings2,color:'bg-white/5 border-white/20 text-slate-200',run:onOpenSettings},
     { id: 'recovery', label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenFormRecovery },
     ...(authSession?.role === 'gamemaster' ? [{ id: 'gm', label: isGmView ? 'Sair do GM' : 'Mestre', name: 'Modo Mestre', Icon: Crown, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onToggleGmView }] : []),
-  ];
+  ].filter(app=>!inHQ||!['rest','notes','headquarters','recovery'].includes(app.id));
   const drawerAction = 'size-11 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer';
 
   return <>
@@ -597,8 +607,21 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         </div>
       )}
 
-      <div className="aurora-dock" data-battle={activeEnvironment !== 'sheet'}>
-        {activeEnvironment === 'sheet' ? (
+      <div className="aurora-dock" data-battle={activeEnvironment === 'battleTracker'}>
+        {inHQ ? (
+          <>
+            {([{tab:'overview',Icon:Castle},{tab:'stats',Icon:ScrollText},{tab:'facilities',Icon:Building2},{tab:'stations',Icon:Users}] as const).map(({tab,Icon})=>{
+              const active=hqNav.tab===tab,stops=HQ_STOPS[tab],step=active?hqNav.step:0;
+              const color=tab==='stats'?['#fb7185','#22d3ee','#34d399'][step]:'#d6b578';
+              return <button key={tab} type="button" title={stops[step]?.label} aria-label={'QG: '+stops[step]?.label} aria-pressed={active} onClick={()=>onSelectHqTab?.(tab)}
+                className={'relative size-11 rounded-full flex items-center justify-center transition-all duration-300 active:scale-95 '+(active?'bg-white/10':'text-slate-400 hover:text-slate-200')}
+                style={active?{color,boxShadow:'0 0 14px '+color+'35'}:undefined}>
+                {active&&<RingOfLight count={stops.length} activeIndex={step} isTabActive strokeColor={color} glowColor={color}/>}
+                <Icon size={18}/>
+              </button>
+            })}
+          </>
+        ) : activeEnvironment === 'sheet' ? (
           <>
             {/* 1º Switch: Perfil (5 paradas — Identidade -> Vantagens -> Personalidade -> Domínios -> Spiritus) */}
             <button
@@ -766,7 +789,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </>
         )}
 
-        {activeEnvironment !== 'sheet' && <>
+        {activeEnvironment === 'battleTracker' && <>
             <button type="button" title="Resumo da ficha" aria-label="Resumo da ficha" onClick={() => onBattleQuick?.('sheet')} className="text-slate-400 hover:text-slate-200"><FileText size={19}/></button>
             <button type="button" title="Equipamentos" aria-label="Equipamentos" onClick={() => onBattleQuick?.('equipment')} className="text-slate-400 hover:text-slate-200"><Backpack size={19}/></button>
             <button type="button" title="Saúde do grupo" aria-label="Saúde do grupo" onClick={() => onBattleQuick?.('allies')} className="text-slate-400 hover:text-slate-200"><HeartPulse size={19}/></button>
@@ -800,4 +823,5 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     </nav>
   </>;
 };
+
 

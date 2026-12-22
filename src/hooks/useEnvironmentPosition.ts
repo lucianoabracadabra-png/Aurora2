@@ -1,6 +1,7 @@
 import {useEffect,useRef} from 'react';
+import {HQ_STOPS} from '../utils/headquartersNavigation';
 import {navigationScope,pickPosition,type Environment,type Position} from '../utils/navigationContext';
-const ids={sheet:['page-start','identidade','vantagens','personalidade','dominios','spiritus','fisico','mental','social','natureza','hp','equipamentos','inv-equipamentos','inv-riquezas','inv-mochila','inv-armazem','hab-especiais'],battleTracker:['page-start','bt-timeline','bt-queue','bt-summary','bt-weapons','bt-equipment','bt-combatants','bt-gm','bt-rules']};
+const ids={headquarters:['hq-overview',...Object.values(HQ_STOPS).flat().map(s=>s.id).filter(id=>id!=='hq-overview')],sheet:['page-start','identidade','vantagens','personalidade','dominios','spiritus','fisico','mental','social','natureza','hp','equipamentos','inv-equipamentos','inv-riquezas','inv-mochila','inv-armazem','hab-especiais'],battleTracker:['page-start','bt-timeline','bt-queue','bt-summary','bt-weapons','bt-equipment','bt-combatants','bt-gm','bt-rules']};
 export function useEnvironmentPosition(actor:string|null|undefined,character:string,environment:Environment,onRestore:()=>void){
  const saved=useRef(new Map<string,Position>()),pending=useRef<{key:string;position:Position}|null>(null);
  const key=navigationScope(actor,character,environment);
@@ -20,3 +21,4 @@ export function useEnvironmentPosition(actor:string|null|undefined,character:str
  },[key]);
  return capture;
 }
+
