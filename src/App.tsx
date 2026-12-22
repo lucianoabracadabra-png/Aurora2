@@ -174,6 +174,10 @@ const NotificationHistoryModal = lazyWithRetry(
   'NotificationHistoryModal'
 );
 
+const CampaignCalendarModal = lazyWithRetry(
+  () => import('./components/CampaignCalendarModal').then(m=>({default:m.CampaignCalendarModal})),
+  '/src/components/CampaignCalendarModal.tsx','CampaignCalendarModal'
+);
 const HeadquartersEnvironment = lazyWithRetry(
   () => import('./components/headquarters/HeadquartersEnvironment').then(m => ({default:m.HeadquartersEnvironment})),
   '/src/components/headquarters/HeadquartersEnvironment.tsx',
@@ -274,6 +278,7 @@ export default function App() {
   const [campaignGmInitialTab, setCampaignGmInitialTab] = useState<CampaignGmTab>('campaigns');
   const [isPeerViewerOpen, setIsPeerViewerOpen] = useState(false);
   const headquartersRef=useRef<HeadquartersHandle>(null);
+  const [calendarOpen,setCalendarOpen]=useState(false);
   const [hqEditState,setHqEditState]=useState<HqEditState>({editing:false,canEdit:false});
   const [sheetReadError,setSheetReadError]=useState('');
   const [rosterLoading,setRosterLoading]=useState(true);
@@ -882,7 +887,7 @@ export default function App() {
   const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false);setCalendarOpen(false)},[authSession?.username,activeCharacterId]);
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const partyViewerInfo = useMemo(() => {
@@ -1357,7 +1362,7 @@ export default function App() {
           <HeadquartersEnvironment key={authSession.username} ref={headquartersRef}
             campaigns={authSession.role==='gamemaster' ? campaignWorkspace.campaigns : campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
             preferredCampaignId={gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id}
-            actor={authSession} isGmView={isGmView} onRoll={setDiceRollRequest} onState={setHqEditState}/>
+            characters={campaignCharacters} actor={authSession} isGmView={isGmView} onRoll={setDiceRollRequest} onState={setHqEditState}/>
         </Suspense>
       ) : switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <WorkspaceSkeleton variant={activeEnvironment === 'battleTracker' ? 'battle' : 'sheet'} title="Carregando ficha selecionada" accentColor={activeChar?.color}/> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<WorkspaceSkeleton variant="battle" accentColor={activeChar?.color}/>}><BattleTrackerEnvironment key={authSession?.username??'guest'}
@@ -1692,6 +1697,11 @@ export default function App() {
 
 
 
+      {authSession&&<DeferredDialog key={'calendar:'+authSession.username} open={calendarOpen} title={isGmView?'Tempo da campanha':'Calendário'} theme="cyan" onClose={()=>setCalendarOpen(false)}>
+        <CampaignCalendarModal isOpen={calendarOpen} onClose={()=>setCalendarOpen(false)} actor={authSession} gm={authSession.role==='gamemaster'&&isGmView}
+         campaigns={authSession.role==='gamemaster'?campaignWorkspace.campaigns:campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
+         preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)}/>
+      </DeferredDialog>}
       {/* Dice Roller Tool */}
       <DeferredDialog key={JSON.stringify(['dice',authSession?.username,activeCharacterId])} open={Boolean(diceRollRequest)} title="Rolador de dados" onClose={()=>setDiceRollRequest(null)}>
       <DiceRollerModal 
@@ -2071,6 +2081,7 @@ export default function App() {
         }}
         onOpenPartyViewer={() => setIsPeerViewerOpen(true)}
         onOpenHeadquarters={() => handleToggleEnvironment('headquarters')}
+        onOpenCalendar={()=>setCalendarOpen(true)}
         onOpenAurora={entry=>{setAuroraEntry(entry);setIsAuroraOpen(true)}}
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}

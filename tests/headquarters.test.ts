@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createHeadquarters,validateHeadquarters,freeArea,stations,skillLevel,skillSources,usedAttributes,attributeBudget,integrityCapacity,integrityPenalty,damageHQ,previewUpgrade,applyUpgrade,HQ_CATALOG} from '../src/utils/headquarters';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 import {prepareHeadquartersSave,resolveHeadquarters} from '../src/utils/headquartersWorkspace';
@@ -67,7 +68,11 @@ test('QG reuses universal skill request with actual source, attributes and integ
  const pantry=headquartersSkillRequest(q,'Subsistência','pantry');
  assert.equal(pantry?.type==='skill'?pantry.dots:null,1);
  assert.equal(headquartersSkillRequest(q,'Pesquisa','pantry'),null);
- q.facilities.find(f=>f.id==='library')!.status='interditado';assert.equal(headquartersSkillRequest(q,'Pesquisa'),null);
+ const library=q.facilities.find(f=>f.id==='library')!;
+ library.status='restrito';library.availableSkills=['Pesquisa'];
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='catalogue')!),false);
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='cross')!),true);
+ library.status='interditado';assert.equal(headquartersSkillRequest(q,'Pesquisa'),null);
  const attr=headquartersAttributeRequest(q,'Robustez');assert.equal(attr?.type,'attribute');assert.equal(attr?.type==='attribute'?attr.gmBonus:null,-1);
  q.integrity.rupture=integrityCapacity(q);assert.equal(headquartersSkillRequest(q,'Subsistência'),null);assert.equal(headquartersAttributeRequest(q,'Robustez'),null);
  assert.deepEqual([-2,0,1,2,3,4,8].map(headquartersSupportBonus),[0,0,1,2,3,3,3]);
@@ -103,4 +108,63 @@ test('legacy HQ receives defaults without replacing existing canonical data',()=
  const ws=createDefaultCampaignWorkspace(['alice']);ws.headquarters={main:q};
  const restored=resolveHeadquarters(ws,'main',{role:'player',username:'alice'}).headquarters;
  assert.ok(restored.identity?.portrait.includes('qg-casa-do-tear'));assert.deepEqual(restored.assignments,[]);assert.equal(restored.xp,100);
+});
+
+import {traitsForSource,traitAvailable,normalizeHeadquarters} from '../src/utils/headquarters';
+test('initial playtest traits are displayed by their source, and no specializations are acquired automatically',()=>{
+ const q=createHeadquarters('main');
+ assert.deepEqual(traitsForSource(q).map(t=>t.id),['foundation','roof','humidity']);
+ assert.deepEqual(traitsForSource(q,'library').map(t=>t.id),['catalogue','cross']);
+ assert.ok(traitsForSource(q,'library').every(t=>traitAvailable(q,t)));
+ const library=q.facilities.find(f=>f.id==='library')!;
+ library.status='restrito';library.availableSkills=['Pesquisa'];
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='catalogue')!),false);
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='cross')!),true);
+ library.status='interditado';
+ assert.ok(traitsForSource(q,'library').every(t=>!traitAvailable(q,t)));
+ assert.ok(q.facilities.every(f=>!f.specializations.length));
+ const legacy=createHeadquarters('main');delete legacy.playtestSetup;
+ const catalogue=legacy.traits.find(t=>t.id==='catalogue')!;catalogue.active=false;delete catalogue.source;delete catalogue.minQuality;catalogue.description='Proposta: +1 em Documentação para localizar registro conhecido.';
+ const changed=legacy.traits.find(t=>t.id==='foundation')!;changed.active=false;changed.source='Override do mestre';
+ const next=normalizeHeadquarters(legacy,'main');assert.equal(next.traits.find(t=>t.id==='catalogue')!.active,true);assert.equal(next.traits.find(t=>t.id==='foundation')!.active,false);
+ assert.equal(normalizeHeadquarters(next,'main').traits.find(t=>t.id==='foundation')!.active,false);
+});
+test('the first occupation can initialize the shared sheet, and GM presets grant the selected player ownership',()=>{
+ const ws=createDefaultCampaignWorkspace(['alice','bob']),gm={role:'gamemaster',username:'gm'} as const;
+ const first=prepareHeadquartersStationChange(ws,'main',gm,true,{kind:'occupy',facilityId:'library',slot:1,activity:'Pesquisa',operator:'Ariana',operatorUsername:'alice'},0,'now');
+ assert.equal(first.headquarters.assignments![0].owner,'alice');
+ assert.ok(resolveHeadquarters(first.workspace,'main',{role:'player',username:'alice'}).persisted);
+ assert.equal(headquartersSkillRequest(first.headquarters,'Pesquisa',undefined,{username:'alice',gm:false})?.headquarters?.sources?.[0].assignments.length,1);
+ assert.throws(()=>prepareHeadquartersStationChange(first.workspace,'main',gm,true,{kind:'occupy',facilityId:'lab',slot:1,activity:'Experimento',operator:'Ariana',operatorUsername:'alice'},1,'later'));
+ assert.throws(()=>prepareHeadquartersStationChange(first.workspace,'main',gm,true,{kind:'occupy',facilityId:'lab',slot:1,activity:'Experimento',operator:'Intruso',operatorUsername:'other'},1,'later'));
+});
+test('readonly initial HQ uses native dice requests; unavailable skills can open a blocked native dialog without allowing a roll',()=>{
+ const q=createHeadquarters('main');assert.equal(headquartersAttributeRequest(q,'Robustez',true)?.headquarters?.unavailableReason,undefined);
+ assert.equal(headquartersSkillRequest(q,'Pesquisa',undefined,undefined,true)?.type,'skill');
+ const unavailable=headquartersSkillRequest(q,'Defesa',undefined,undefined,true);
+ assert.equal(unavailable?.type,'skill');assert.ok(unavailable?.headquarters?.unavailableReason);
+ q.integrity.rupture=integrityCapacity(q);
+ assert.ok(headquartersAttributeRequest(q,'Robustez',true)?.headquarters?.unavailableReason);
+});
+
+
+test('SQL seed matches the canonical initial profile and persisted values are authoritative',()=>{
+ const json=JSON.parse(readFileSync(new URL('../docs/supabase/casa-do-tear.json',import.meta.url),'utf8'));
+ const sql=readFileSync(new URL('../docs/supabase/seed-casa-do-tear.sql',import.meta.url),'utf8');
+ const embedded=sql.match(/\$casa\$([\s\S]*?)\$casa\$/);
+ assert.ok(embedded);assert.deepEqual(JSON.parse(embedded[1]),json);
+ assert.deepEqual(json,{...createHeadquarters('main'),revision:1});
+ assert.ok(validateHeadquarters(json));
+ const ws=createDefaultCampaignWorkspace(['alice','bob']);
+ const before=resolveHeadquarters(ws,'main',{role:'player',username:'alice'});
+ assert.equal(before.persisted,false);
+ const stored={...json,name:'Casa do Tear reformada',revision:7,attributes:{...json.attributes,Robustez:6},xp:18};
+ ws.headquarters={main:stored};ws.clocks={main:{opaque:'preserve'}};
+ const envelope=serializeCampaignNotesEnvelope('Anotações originais',ws);
+ const after=parseCampaignNotesEnvelope(envelope);
+ const snapshot=resolveHeadquarters(after.workspace,'main',{role:'player',username:'alice'});
+ assert.equal(snapshot.persisted,true);assert.deepEqual(snapshot.headquarters,stored);
+ assert.equal(after.notesText,'Anotações originais');
+ assert.deepEqual(after.workspace.clocks,ws.clocks);
+ assert.throws(()=>prepareHeadquartersSave(after.workspace,'main',{role:'gamemaster',username:'gm'},true,before.headquarters,0,'now'));
 });

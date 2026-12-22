@@ -45,26 +45,43 @@ const entries: [string,string,HQSkill,HQSkill,Profile,1|2][] = [
 export const HQ_CATALOG:CatalogEntry[]=entries.map(([id,name,primary,secondary,profile,extra])=>({id,name,primary,secondary,profile,extra}));
 export interface HQFacility {id:string;type:string;name:string;quality:number;area:number;status:FacilityStatus;condition:string;availableSkills:HQSkill[];specializations:string[]}
 export interface HQIdentity {history:string;purpose:string;owners:string;portrait:string;plan:string}
-export interface HQAssignment {id:string;facilityId:string;slot:number;owner:string;operator:string;activity:string;used:boolean}
+export interface HQAssignment {id:string;facilityId:string;slot:number;owner:string;operator:string;activity:string;used:boolean;operatorUsername?:string}
 export interface HQInventoryItem {id:string;name:string;quantity:number;unit:string}
 export interface HQProject {id:string;name:string;status:'planejado'|'em andamento'|'concluído'}
-export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean;minQuality?:number;source?:string}
+export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean;minQuality?:number;source?:string;skill?:HQSkill}
 export interface HQLog {id:string;at:string;description:string;xp:number;gold:number}
 export interface Headquarters {
-  schemaVersion:1; revision:number; name:string; location:string; core:number; size:number; geography:number; reservedArea:number;
+  schemaVersion:1; revision:number; playtestSetup?:2; name:string; location:string; core:number; size:number; geography:number; reservedArea:number;
   attributes:Record<HQAttribute,number>; facilities:HQFacility[]; integrity:{wear:number;compromise:number;rupture:number};
   xp:number|null; gold:number|null; notes:string; staff:string; traits:HQRecord[]; log:HQLog[]; identity?:HQIdentity; assignments?:HQAssignment[]; inventory?:HQInventoryItem[]; projects?:HQProject[];
 }
 export function headquartersIdentity(campaignId:string):HQIdentity {
  return campaignId==='main'?{history:'Reconstruída parcialmente ao longo de três anos, a Casa abriga o antigo laboratório de Adamastor.',purpose:'Residência e centro de pesquisa anímica do Tear.',owners:'',portrait:'/assets/images/qg-casa-do-tear.webp',plan:'/assets/images/qg-planta-casa-tear.webp'}:{history:'',purpose:'',owners:'',portrait:'',plan:''};
 }
+/** The authored initial playtest profile is usable now; do not overwrite explicit GM changes. */
+const INITIAL_TRAITS:HQRecord[]=[
+ {id:'foundation',name:'Fundação reforçada',description:'Absorve 1 Desgaste estrutural por evento compatível.',kind:'qualidade',active:true,source:'Core · fundação recuperada',minQuality:2},
+ {id:'catalogue',name:'Catálogo indexado',description:'+1 em Documentação para localizar registro conhecido, se o acervo contiver o registro.',kind:'qualidade',facilityId:'library',active:true,source:'Biblioteca · acervo organizado',minQuality:3,skill:'Documentação'},
+ {id:'roof',name:'Telhado restaurado',description:'+1 em conservação contra infiltração pelo telhado quando pertinente, sem duplicar a fundação.',kind:'qualidade',active:true,source:'Core · cobertura restaurada',minQuality:3},
+ {id:'humidity',name:'Umidade residual',description:'−1 na conservação quando a umidade for relevante.',kind:'defeito',active:true,source:'Áreas não tratadas',minQuality:1},
+ {id:'cross',name:'Consulta cruzada',description:'Teste de apoio de Pesquisa com catálogo e acervo pertinente; ocupa uma estação.',kind:'habilidade',facilityId:'library',active:true,source:'Biblioteca · catálogo e acervo',minQuality:3,skill:'Pesquisa'},
+ {id:'meal',name:'Refeição coletiva preparada',description:'+1 em teste pessoal pertinente de resistência à fadiga/privação, após preparo e consumo real.',kind:'habilidade',facilityId:'kitchen',active:true,source:'Cozinha · alimentos e preparo',minQuality:3,skill:'Subsistência'},
+ {id:'rest',name:'Repouso protegido',description:'+1 em teste pessoal pertinente de repouso/convalescença, com leito disponível.',kind:'habilidade',facilityId:'lodging',active:true,source:'Dormitórios · leito disponível',minQuality:3,skill:'Recuperação'},
+];
 export function normalizeHeadquarters(q:Headquarters,campaignId:string):Headquarters{
- return {...q,identity:q.identity??headquartersIdentity(campaignId),assignments:q.assignments??[],inventory:q.inventory??[],projects:q.projects??[]};
+ const traits=campaignId==='main'&&q.playtestSetup!==2?q.traits.map(t=>{
+  const seed=INITIAL_TRAITS.find(x=>x.id===t.id&&x.name===t.name&&x.facilityId===t.facilityId);
+  // Only untouched legacy proposals (or exact residual humidity) are adopted as playtest.
+  if(seed&&t.minQuality===undefined&&t.source===undefined&&(t.description.startsWith('Proposta:')||t.id==='humidity'&&t.description===seed.description))return {...seed};
+  return t;
+ }):q.traits;
+ return {...q,traits,playtestSetup:2,identity:q.identity??headquartersIdentity(campaignId),assignments:q.assignments??[],inventory:q.inventory??[],projects:q.projects??[]};
 }
+export const traitsForSource=(q:Headquarters,facilityId?:string)=>q.traits.filter(t=>t.facilityId===facilityId);
 export const availableStation=(f:HQFacility)=>f.status==='operacional'||(f.status==='restrito'&&f.availableSkills.length>0);
 export const traitAvailable=(q:Headquarters,t:HQRecord)=>{
  const f=t.facilityId?q.facilities.find(x=>x.id===t.facilityId):undefined;
- return t.active&&(t.kind==='defeito'||((!t.facilityId||!!f&&availableStation(f))&&(f?.quality??q.core)>=(t.minQuality??1)&&integrityPenalty(q)!==null));
+ return t.active&&(t.kind==='defeito'||((!t.facilityId||!!f&&availableStation(f)&&(!t.skill||facilitySkill(f,t.skill)>0))&&(f?.quality??q.core)>=(t.minQuality??1)&&integrityPenalty(q)!==null));
 };
 const attrBase=(values:number[])=>Object.fromEntries(HQ_ATTRIBUTES.map((key,i)=>[key,values[i]??1])) as Headquarters['attributes'];
 export const facilityType=(f:HQFacility)=>HQ_CATALOG.find(c=>c.id===f.type)!;
@@ -91,15 +108,7 @@ export function createHeadquarters(campaignId:string):Headquarters {
  integrity:main?{wear:2,compromise:2,rupture:1}:{wear:0,compromise:0,rupture:0},xp:null,gold:null,
  notes:main?'Ano 3. Espaço e integridade são valores de playtest. Confirmar condições do laboratório após o confronto. Área não recuperada: antiga oficina, depósito, salas de estudo, arquivo e porão.':'',
  staff:main?'Ariana: administração e representação. Teso: comunicação. Odran: estrutura. Saren: pesquisa supervisionada. Mara: trabalho anímico; remuneração pendente.':'',
- traits:main?[
- {id:'foundation',name:'Fundação reforçada',description:'Proposta: absorve 1 Desgaste estrutural por evento compatível.',kind:'qualidade',active:false},
- {id:'catalogue',name:'Catálogo indexado',description:'Proposta: +1 em Documentação para localizar registro conhecido.',kind:'qualidade',facilityId:'library',active:false},
- {id:'roof',name:'Telhado restaurado',description:'Proposta: +1 em conservação contra infiltração pelo telhado.',kind:'qualidade',active:false},
- {id:'humidity',name:'Umidade residual',description:'−1 na conservação quando a umidade for relevante.',kind:'defeito',active:true},
- {id:'cross',name:'Consulta cruzada',description:'Proposta: assistência rolada de Pesquisa com catálogo e acervo pertinente.',kind:'habilidade',facilityId:'library',active:false},
- {id:'meal',name:'Refeição coletiva preparada',description:'Proposta: +1 em resistência à fadiga/privação após refeição pertinente.',kind:'habilidade',facilityId:'kitchen',active:false},
- {id:'rest',name:'Repouso protegido',description:'Proposta: +1 em teste pessoal pertinente de repouso/convalescença.',kind:'habilidade',facilityId:'lodging',active:false}
- ]:[],log:[],identity:headquartersIdentity(campaignId),assignments:[],inventory:[],projects:[]};
+ traits:main?INITIAL_TRAITS.map(t=>({...t})):[],playtestSetup:2,log:[],identity:headquartersIdentity(campaignId),assignments:[],inventory:[],projects:[]};
 }
 export const facilitySkill=(f:HQFacility,s:HQSkill)=>{
  const c=facilityType(f);if(f.status!=='operacional'&&(f.status!=='restrito'||!f.availableSkills.includes(s)))return 0;
@@ -124,13 +133,13 @@ export function validateHeadquarters(q:unknown):q is Headquarters {
  const occupied=new Set<string>(),operators=new Set<string>(),assignmentIds=new Set<string>();
  if(x.assignments!==undefined&&(!Array.isArray(x.assignments)||!x.assignments.every(a=>{
   const f=a&&x.facilities.find(f=>f.id===a.facilityId);
-  if(!f||!whole(a.slot,1,stations(f))||typeof a.id!=='string'||!a.id||assignmentIds.has(a.id)||typeof a.owner!=='string'||!a.owner||typeof a.operator!=='string'||!a.operator.trim()||typeof a.activity!=='string'||!a.activity.trim()||typeof a.used!=='boolean')return false;
+  if(!f||!whole(a.slot,1,stations(f))||typeof a.id!=='string'||!a.id||assignmentIds.has(a.id)||typeof a.owner!=='string'||!a.owner||typeof a.operator!=='string'||!a.operator.trim()||typeof a.activity!=='string'||!a.activity.trim()||typeof a.used!=='boolean'||(a.operatorUsername!==undefined&&(typeof a.operatorUsername!=='string'||!a.operatorUsername||a.owner!==a.operatorUsername)))return false;
   const key=a.facilityId+':'+a.slot,operator=a.operator.trim().toLocaleLowerCase('pt-BR');
   if(occupied.has(key)||operators.has(operator))return false;occupied.add(key);operators.add(operator);assignmentIds.add(a.id);return true;
  })))return false;
  if(x.inventory!==undefined&&(!Array.isArray(x.inventory)||!x.inventory.every(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.name.trim()&&whole(i.quantity)&&typeof i.unit==='string')))return false;
  if(x.projects!==undefined&&(!Array.isArray(x.projects)||!x.projects.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.name.trim()&&['planejado','em andamento','concluído'].includes(p.status))))return false;
- return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.minQuality===undefined||whole(t.minQuality,1,7))&&(t.source===undefined||typeof t.source==='string')&&(t.facilityId===undefined||ids.has(t.facilityId)))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&Number.isSafeInteger(l.xp)&&Number.isSafeInteger(l.gold));
+ return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.minQuality===undefined||whole(t.minQuality,1,7))&&(t.source===undefined||typeof t.source==='string')&&(t.skill===undefined||HQ_SKILLS.includes(t.skill))&&(t.facilityId===undefined||ids.has(t.facilityId)))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&Number.isSafeInteger(l.xp)&&Number.isSafeInteger(l.gold));
 }
 export type Upgrade = {kind:'core'}|{kind:'attribute';key:HQAttribute}|{kind:'facility';id:string}|{kind:'station';id:string}|{kind:'build';type:string;reclaim?:boolean}|{kind:'specialization';id:string;name:string}|{kind:'space';amount:number};
 export type UpgradePreview={ok:true;next:Headquarters;xp:number;gold:number;description:string}|{ok:false;error:string};

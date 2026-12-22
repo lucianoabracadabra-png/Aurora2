@@ -24,7 +24,7 @@ import {
   LogOut,
   Dices,
   Compass,
-  Users, Castle, Building2,
+  Users, Castle, Building2, CalendarDays, Clock3,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 
@@ -264,6 +264,7 @@ export interface BottomNavProps {
   onOpenAtlas?: () => void;
   onOpenPartyViewer?: () => void;
   onOpenHeadquarters?: () => void;
+  onOpenCalendar?: () => void;
   onOpenAurora: (entry:'gemini'|'groq'|'nlp'|'config')=>void;
   onOpenSettings: () => void;
   onOpenNotifications: () => void;
@@ -482,7 +483,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onOpenGuide,
   onOpenAtlas,
   onOpenPartyViewer,
-  onOpenHeadquarters,
+  onOpenHeadquarters,onOpenCalendar,
   onOpenAurora, onOpenSettings, onOpenNotifications, unreadCount,
   isGmView,
   onToggleGmView,
@@ -549,6 +550,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket },
     { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer },
     { id: 'headquarters', label: 'QG', name: 'Quartel-general da campanha', Icon: Castle, color: 'bg-amber-500/15 border-amber-400/35 text-amber-200', run: onOpenHeadquarters, disabled:inHQ },
+    { id: 'calendar', label: isGmView?'Tempo':'Calendário', name:isGmView?'Configurar tempo da campanha':'Calendário da campanha', Icon:isGmView?Clock3:CalendarDays, color:'bg-cyan-500/15 border-cyan-400/35 text-cyan-200', run:onOpenCalendar },
     { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: onOpenNotes, count: notesCount },
     { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: onOpenAtlas },
     { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: onOpenGuide },
@@ -610,7 +612,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       <div className="aurora-dock" data-battle={activeEnvironment === 'battleTracker'}>
         {inHQ ? (
           <>
-            {([{tab:'overview',Icon:Castle},{tab:'stats',Icon:ScrollText},{tab:'facilities',Icon:Building2},{tab:'stations',Icon:Users}] as const).map(({tab,Icon})=>{
+            {([{tab:'overview',Icon:Castle},{tab:'stats',Icon:ScrollText},{tab:'facilities',Icon:Building2},{tab:'inventory',Icon:Backpack}] as const).map(({tab,Icon})=>{
               const active=hqNav.tab===tab,stops=HQ_STOPS[tab],step=active?hqNav.step:0;
               const color=tab==='stats'?['#fb7185','#22d3ee','#34d399'][step]:'#d6b578';
               return <button key={tab} type="button" title={stops[step]?.label} aria-label={'QG: '+stops[step]?.label} aria-pressed={active} onClick={()=>onSelectHqTab?.(tab)}

@@ -1280,7 +1280,7 @@ export const StorageApi = {
       if (typeof gm.campaign_notes === 'string' && gm.campaign_notes.includes(CAMPAIGN_WORKSPACE_MARKER) && !parsed.hasStoredWorkspace)
         throw new Error('Registro de campanhas ilegível; nenhuma alteração foi gravada.');
       const updatedAt = new Date(Math.max(Date.now(), Date.parse(gm.updated_at) + 1)).toISOString();
-      normalized = {...normalized, headquarters: parsed.workspace.headquarters, updatedAt};
+      normalized = {...normalized, headquarters: parsed.workspace.headquarters, clocks: parsed.workspace.clocks, updatedAt};
       envelope = serializeCampaignNotesEnvelope(parsed.notesText, normalized);
       const {data: saved,error: updateError} = await supabase.from('gamemaster')
         .update({campaign_notes:envelope,updated_at:updatedAt}).eq('id','gm').eq('updated_at',gm.updated_at)
