@@ -679,6 +679,35 @@ async function actualApp(browser){
    assert.deepEqual(await order(),expected);
    await menu.click();
   });
+  await check('real App: experimental liquid material stays behind working dock and drawer controls',async()=>{
+   const nav=page.locator('.aurora-liquid-nav');
+   const menu=nav.getByRole('button',{name:'Menu principal',exact:true});
+   await nav.waitFor();
+   const dockStyle=await nav.evaluate(el=>({
+    root:getComputedStyle(el).backdropFilter,
+    lens:getComputedStyle(el,'::before').backdropFilter,
+    pointer:getComputedStyle(el,'::before').pointerEvents,
+    rimPointer:getComputedStyle(el,'::after').pointerEvents
+   }));
+   assert.equal(dockStyle.root,'none');
+   assert.match(dockStyle.lens,/blur\(/);
+   assert.equal(dockStyle.pointer,'none');assert.equal(dockStyle.rimPointer,'none');
+   await page.screenshot({path:'tests/browser/screenshots/liquid-dock-390.png'});
+   await menu.click();
+   const drawer=page.getByRole('dialog',{name:'Menu principal',exact:true});
+   await drawer.waitFor();
+   assert.match(await drawer.evaluate(el=>getComputedStyle(el).backdropFilter),/blur\(/);
+   const bounds=await drawer.boundingBox(), viewport=page.viewportSize();
+   assert.ok(bounds.x>=0&&bounds.x+bounds.width<=viewport.width+.5&&bounds.y>=0&&bounds.y+bounds.height<=viewport.height+.5);
+   await page.screenshot({path:'tests/browser/screenshots/liquid-menu-390.png'});
+   await drawer.getByRole('button',{name:'Aurora',exact:true}).click();
+   await drawer.getByRole('button',{name:'Gemini',exact:true}).waitFor();
+   await page.keyboard.press('Escape');
+   await drawer.getByRole('button',{name:'Aurora',exact:true}).waitFor();
+   await page.keyboard.press('Escape');
+   await drawer.waitFor({state:'detached'});
+   assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  });
   await check('real App: launcher opens isolated assistants, settings and notifications',async()=>{
    const menu=page.getByRole('button',{name:'Menu principal',exact:true}).last();
    const open=async id=>{await menu.click();await page.locator('[data-app="'+id+'"]').click()};
