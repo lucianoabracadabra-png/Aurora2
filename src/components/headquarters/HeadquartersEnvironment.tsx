@@ -1,7 +1,9 @@
 import React,{forwardRef,useCallback,useEffect,useImperativeHandle,useRef,useState} from 'react';
 import {Castle,Building2,HeartPulse,BookOpen,Coins,Save,RefreshCw,ArrowUp,ScrollText,Plus,Shield,Users,ChevronDown,PenLine,X,Brain,Crown} from 'lucide-react';
 import {Modal} from '../ui/Modal';
+import {ConfirmModal} from '../ui/ConfirmModal';
 import {Identity,Traits,StationPanel,Inventory,Projects,type HQOperatorPreset} from './HeadquartersDetails';
+import {DamagedStructures} from './DamagedStructures';
 import {HQ_SPECIALIZATION_SUGGESTIONS} from '../../utils/headquartersCatalog';
 import type {HQStationAction} from '../../utils/headquartersWorkspace';
 import {BentoBox} from '../BentoBox';
@@ -15,7 +17,7 @@ import {readHeadquarters,saveHeadquarters,changeHeadquartersStation,type Headqua
 import {realtimeSync} from '../../services/realtimeSync';
 import type {DiceRollRequest} from '../../utils/diceRollRequest';
 import {headquartersSkillRequest,headquartersAttributeRequest} from '../../utils/headquartersRoll';
-import {HQ_AXES,HQ_ATTRIBUTES,HQ_CATALOG,CORE_NAMES,CORE_LIMITS,attributeBudget,usedAttributes,freeArea,maxAttribute,integrityCapacity,integrityPenalty,skillLevel,skillSources,facilityType,stations,specializationSlots,previewUpgrade,applyUpgrade,damageHQ,recordHQ,validateHeadquarters,type Headquarters,type HQFacility,type HQSkill,type HQAttribute,type Upgrade,type FacilityStatus,type HQRecord} from '../../utils/headquarters';
+import {HQ_AXES,HQ_ATTRIBUTES,HQ_CATALOG,PROFILE_RULES,CORE_NAMES,CORE_LIMITS,attributeBudget,usedAttributes,freeArea,maxAttribute,integrityCapacity,integrityPenalty,skillLevel,skillSources,facilityType,stations,specializationSlots,previewUpgrade,applyUpgrade,damageHQ,recordHQ,validateHeadquarters,traitsForSource,availableStation,remainingDamageArea,unassignedReservedArea,type Headquarters,type HQFacility,type HQSkill,type HQAttribute,type Upgrade,type FacilityStatus,type HQRecord} from '../../utils/headquarters';
 
 const accent='#b89258';
 const input='w-full min-w-0 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400/60';
@@ -24,34 +26,44 @@ const primary=btn+' !border-amber-400/35 !bg-amber-500/15 !text-amber-100';
 const label='block text-[10px] uppercase tracking-widest text-slate-400 mb-1';
 const format=(n:number|null)=>n===null?'—':n.toLocaleString('pt-BR');
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Não foi possível concluir a operação.';
-const tracks=[['wear','Desgaste','bg-amber-400'],['compromise','Comprometimento','bg-orange-500'],['rupture','Ruptura','bg-rose-500']] as const;
+const tracks=[['wear','Desgaste','bg-blue-500'],['compromise','Comprometimento','bg-orange-500'],['rupture','Ruptura','bg-red-600']] as const;
 const statuses:FacilityStatus[]=['operacional','restrito','interditado','em obras'];
 const statusTone:Record<FacilityStatus,string>={'operacional':'text-emerald-300','restrito':'text-amber-300','interditado':'text-rose-300','em obras':'text-cyan-300'};
 const noop=()=>{};
 export type HqEditState={editing:boolean;canEdit:boolean};
-export type HeadquartersHandle={canLeave:()=>boolean;toggleEdit:()=>void;refresh:()=>void;openExp:(u?:Upgrade)=>void;getCampaignId:()=>string|undefined;prepareSupport:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>};
+export type HeadquartersHandle={canLeave:()=>Promise<boolean>;toggleEdit:()=>void;refresh:()=>void;openExp:(u?:Upgrade)=>void;getCampaignId:()=>string|undefined;prepareSupport:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>};
+type HeadquartersContentHandle=Omit<HeadquartersHandle,'canLeave'>;
 type ContentProps={campaignId:string;operators:HQOperatorPreset[];actor:AuthSession;canEdit:boolean;onBusy:(v:boolean)=>void;onDirty:(v:boolean)=>void;onRoll:(r:DiceRollRequest)=>void;onState:(state:HqEditState)=>void};
 type Props={campaigns:Campaign[];characters?:CampaignCharacter[];preferredCampaignId?:string;actor:AuthSession;isGmView:boolean;onRoll:(r:DiceRollRequest)=>void;onState:(state:HqEditState)=>void};
 export const HeadquartersEnvironment=forwardRef<HeadquartersHandle,Props>(function HeadquartersEnvironment({campaigns,characters=[],preferredCampaignId,actor,isGmView,onRoll,onState},ref){
  const [selected,setSelected]=useState(preferredCampaignId||campaigns[0]?.id||'');
  const campaign=campaigns.find(c=>c.id===selected)||campaigns[0];
- const busy=useRef(false),dirty=useRef(false),content=useRef<HeadquartersHandle>(null);
+ const busy=useRef(false),dirty=useRef(false),content=useRef<HeadquartersContentHandle>(null);
+ const [leaveOpen,setLeaveOpen]=useState(false);
+ const leaveDecision=useRef<((allowed:boolean)=>void)|null>(null);
  const canEdit=actor.role==='gamemaster'&&isGmView;
  const operators:HQOperatorPreset[]=characters.filter(c=>campaign?.characterUsernames.includes(c.username??c.id.replace(/^char-/,''))).map(c=>({name:c.data?.identity?.name||c.name,username:c.username??c.id.replace(/^char-/,''),avatarUrl:c.avatarUrl}));
  if(campaign?.id==='main')for(const name of ['Mara','Odran','Saren'])if(!operators.some(p=>p.name.toLowerCase()===name.toLowerCase()))operators.push({name});
- const confirmLeave=()=>!busy.current&&(!dirty.current||window.confirm('Descartar alterações do QG?'));
+ const finishLeave=(allowed:boolean)=>{const decide=leaveDecision.current;leaveDecision.current=null;setLeaveOpen(false);decide?.(allowed&&!busy.current)};
+ const confirmLeave=():Promise<boolean>=>{
+  if(busy.current||leaveDecision.current)return Promise.resolve(false);
+  if(!dirty.current)return Promise.resolve(true);
+  return new Promise(resolve=>{leaveDecision.current=resolve;setLeaveOpen(true)});
+ };
+ useEffect(()=>()=>{leaveDecision.current?.(false);leaveDecision.current=null},[]);
  useImperativeHandle(ref,()=>({canLeave:confirmLeave,toggleEdit:()=>content.current?.toggleEdit(),refresh:()=>content.current?.refresh(),openExp:u=>content.current?.openExp(u),getCampaignId:()=>campaign?.id,prepareSupport:async(f,a,s)=>{if(!content.current)throw Error("QG indisponível.");await content.current.prepareSupport(f,a,s)}}));
  const onBusy=useCallback((v:boolean)=>{busy.current=v},[]);
  const onDirty=useCallback((v:boolean)=>{dirty.current=v},[]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty.current||busy.current){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[]);
  useEffect(()=>()=>onState({editing:false,canEdit:false}),[onState]);
  return <main className="p-3 sm:p-5 max-w-lg mx-auto relative z-0 flex flex-col gap-4 pb-28" data-qg-app="">
-  {campaigns.length>1&&<select aria-label="Campanha" className={input} value={campaign?.id||''} onChange={e=>{if(confirmLeave()){dirty.current=false;setSelected(e.target.value);window.scrollTo(0,0)}}}>{campaigns.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+  {campaigns.length>1&&<select aria-label="Campanha" className={input} value={campaign?.id||''} onChange={async e=>{const id=e.target.value;if(await confirmLeave()){dirty.current=false;setSelected(id);window.scrollTo(0,0)}}}>{campaigns.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
   {campaign?<HeadquartersContent key={actor.username+':'+campaign.id} ref={content} campaignId={campaign.id} operators={operators} actor={actor} canEdit={canEdit} onBusy={onBusy} onDirty={onDirty} onRoll={onRoll} onState={onState}/>:<div id="hq-overview"><FeedbackState kind="empty" title="Sem campanha vinculada"/></div>}
+  <ConfirmModal isOpen={leaveOpen} onClose={()=>finishLeave(false)} onConfirm={()=>finishLeave(true)} title="Descartar alterações do QG?" message="As alterações ainda não salvas serão descartadas ao sair." confirmLabel="Descartar e sair" tone="warning"/>
  </main>
 });
 function Metric({label,value,color='text-amber-200',detail}:{label:string;value:string|number;color?:string;detail?:string}){return <div className="h-full min-h-[64px] rounded-xl bg-white/[.035] border border-white/5 text-center flex flex-col justify-center p-2"><div className="text-[10px] uppercase tracking-wider text-white/40">{label}</div><div className={'font-mono tabular-nums text-2xl font-light '+color}>{value}</div>{detail&&<span className="text-[10px] text-white/40 leading-none mt-1">{detail}</span>}</div>}
-const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function HeadquartersContent({campaignId,operators,actor,canEdit,onBusy,onDirty,onRoll,onState},ref){
+const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(function HeadquartersContent({campaignId,operators,actor,canEdit,onBusy,onDirty,onRoll,onState},ref){
  const [snapshot,setSnapshot]=useState<HeadquartersSnapshot|null>(null);
  const [draft,setDraft]=useState<Headquarters|null>(null);
  const [error,setError]=useState('');
@@ -60,6 +72,7 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
  const [upgrade,setUpgrade]=useState<Upgrade>({kind:'core'});
  const [expOpen,setExpOpen]=useState(false);
  const [expanded,setExpanded]=useState<string|null>(null);
+ const [discardAction,setDiscardAction]=useState<'discard'|'refresh'|null>(null);
  const mounted=useRef(true),readSeq=useRef(0),savingRef=useRef(false),draftRef=useRef<Headquarters|null>(null);
  const snapshotRef=useRef<HeadquartersSnapshot|null>(null),actorRef=useRef(actor);actorRef.current=actor;
  const canEditRef=useRef(canEdit);canEditRef.current=canEdit;
@@ -108,8 +121,10 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
   finally{savingRef.current=false;if(mounted.current){setSaving(false);onBusy(false)}}
  }
  const editing=Boolean(draft)&&canEdit;
- const discard=()=>{if(!draft||window.confirm('Descartar o rascunho?')){draftRef.current=null;setDraft(null);onDirty(false);void refresh()}};
- useImperativeHandle(ref,()=>({canLeave:()=>!savingRef.current&&(!draftRef.current||window.confirm('Descartar alterações do QG?')),toggleEdit:()=>{if(editing)void save();else startEdit()},refresh:()=>{if(!draftRef.current||window.confirm('Descartar o rascunho?'))void refresh(true)},openExp:u=>{if(u)setUpgrade(u);setExpOpen(true)},getCampaignId:()=>campaignId,prepareSupport:(facilityId,assignmentId,skill)=>stationChange({kind:'consume',facilityId,assignmentId,skill})}));
+ const discard=()=>{if(!savingRef.current)setDiscardAction('discard')};
+ const requestRefresh=()=>{if(savingRef.current)return;if(draftRef.current)setDiscardAction('refresh');else void refresh(true)};
+ const confirmDiscard=()=>{if(savingRef.current)return;if(discardAction==='refresh'){void refresh(true)}else if(discardAction==='discard'){draftRef.current=null;setDraft(null);onDirty(false);void refresh()}};
+ useImperativeHandle(ref,()=>({toggleEdit:()=>{if(editing)void save();else startEdit()},refresh:requestRefresh,openExp:u=>{if(u)setUpgrade(u);setExpOpen(true)},getCampaignId:()=>campaignId,prepareSupport:(facilityId,assignmentId,skill)=>stationChange({kind:'consume',facilityId,assignmentId,skill})}));
  useEffect(()=>{onState({editing,canEdit:canEdit&&!!snapshot&&!stale&&!saving})},[editing,canEdit,snapshot,stale,saving,onState]);
  const beginUpgrade=(u:Upgrade)=>{setUpgrade(u);setExpOpen(true)};
  if(!q)return <div id="hq-overview"><FeedbackState kind={error?'error':'loading'} title={error?'QG indisponível':'Carregando QG'} detail={error||undefined} onRetry={error?()=>void refresh():undefined} skeleton/></div>;
@@ -118,12 +133,12 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
  function sendRoll(r:DiceRollRequest|null,assignmentId?:string){
   if(!r||editing)return;if(r.headquarters){if(stale)r.headquarters.unavailableReason='Ficha desatualizada. Recarregue para rolar.';if(assignmentId)r.headquarters.preferredAssignmentId=assignmentId}onRoll(r);
  }
- function beginRoll(skill:HQSkill,id?:string,assignmentId?:string){sendRoll(headquartersSkillRequest(q!,skill,id,{username:actor.username,gm:canEdit},true),assignmentId)}
+ function beginRoll(skill:HQSkill,id?:string,assignmentId?:string){sendRoll(headquartersSkillRequest(q!,skill,assignmentId?id:undefined,{username:actor.username,gm:canEdit},true),assignmentId)}
  const coreUpgrade=()=>beginUpgrade({kind:'core'});
  return <>
   <AnimatedSection id="hq-overview" index={0} className="flex flex-col gap-4">
    <Identity q={q} editing={editing} change={change} right={<div className="flex gap-1">
-    <button type="button" className={btn+' !min-h-8 !p-2'} title="Recarregar" aria-label="Recarregar QG" disabled={saving} onClick={()=>{if(!draft||window.confirm('Descartar o rascunho?'))void refresh(true)}}><RefreshCw size={15}/></button>
+    <button type="button" className={btn+' !min-h-8 !p-2'} title="Recarregar" aria-label="Recarregar QG" disabled={saving} onClick={requestRefresh}><RefreshCw size={15}/></button>
     {canEdit&&!editing&&<button type="button" className={primary+' !min-h-8 !py-1 flex items-center gap-1'} disabled={stale} onClick={startEdit}><PenLine size={13}/>Editar</button>}
    </div>}/>
    {snapshot&&!snapshot.persisted&&!stale&&<p role="status" className="text-xs text-amber-200/80 px-1">Ficha inicial · ainda não gravada no Supabase</p>}
@@ -134,58 +149,88 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
    <button type="button" disabled={saving} className={btn+' !px-2'} aria-label="Cancelar edição" onClick={discard}><X size={15}/></button>
    <button type="button" disabled={saving||stale} className={primary+' flex items-center gap-1'} onClick={()=>void save()}><Save size={15}/>{saving?'Salvando…':'Salvar'}</button>
   </div>}
-  {HQ_AXES.map((axis,i)=><AnimatedSection key={axis.name} id={['hq-fisico','hq-mental','hq-social'][i]} index={i+2}>
+  {HQ_AXES.map((axis,i)=><AnimatedSection key={axis.name} id={['hq-fisico','hq-mental','hq-social'][i]} index={i+1}>
    <BentoBox title={axis.name} titleClassName={axis.theme==='rose'?'text-rose-400':axis.theme==='cyan'?'text-cyan-400':'text-emerald-400'} icon={i===0?<Shield size={16}/>:i===1?<Brain size={16}/>:<Crown size={16}/>} padding="compact">
+    <p className="text-[10px] uppercase tracking-widest text-white/60 mb-2">Atributos</p>
     <div className="grid grid-cols-2 gap-2 mb-4">{axis.attrs.map(key=>{
      const u:Upgrade={kind:'attribute',key};const preview=previewUpgrade(q,u);
      return <AttributeInput key={key} fullLabel label={key} value={q.attributes[key]} theme={axis.theme} readonly onChange={noop} onRoll={canRoll?()=>sendRoll(headquartersAttributeRequest(q,key,true)):undefined} levelUpMode={editing} canLevelUp={editing&&!saving&&preview.ok} levelUpCost={preview.ok?preview.xp:undefined} onLevelUp={()=>beginUpgrade(u)}/>
     })}</div>
+    <p className="text-[10px] uppercase tracking-widest text-white/60 mb-2">Perícias</p>
     <div className="grid grid-cols-2 gap-2">{axis.skills.map(key=><DotRating key={key} label={key} value={skillLevel(q,key)} readonly onChange={noop} theme={axis.theme} onRoll={canRoll?()=>beginRoll(key):undefined}/>)}</div>
    </BentoBox>
   </AnimatedSection>)}
-  <AnimatedSection id="hq-facilities" index={6} className="flex flex-col gap-3">
-   <BentoBox title="Core e estrutura" icon={<Castle size={16}/>} accentColor={accent} padding="compact">
+  <AnimatedSection id="hq-structure" index={4} className="flex flex-col gap-3">
+   <BentoBox title="Estrutura" icon={<Castle size={16}/>} accentColor={accent} padding="compact">
     <div className="grid grid-cols-3 gap-2"><button type="button" onClick={coreUpgrade}><Metric label="Core" value={q.core} detail={CORE_NAMES[q.core]}/></button><Metric label="Instalações" value={q.facilities.length+'/'+CORE_LIMITS[q.core]}/><Metric label="UE livre" value={freeArea(q)+'/'+q.size}/></div>
-    <div className="mt-3"><Traits q={q} editing={editing&&!saving} change={change}/></div>
+    {(traitsForSource(q).length>0||editing)&&<div className="mt-3"><Traits q={q} editing={editing&&!saving} change={change}/></div>}
    </BentoBox>
    <IntegrityPanel q={q} editing={editing&&!saving} change={change}/>
+  </AnimatedSection>
+  <AnimatedSection id="hq-facilities" index={5} className="flex flex-col gap-3">
    <BentoBox title="Instalações" icon={<Building2 size={16}/>} accentColor={accent} padding="compact" rightContent={<span className="text-xs text-white/50 font-mono">{q.facilities.length}/{CORE_LIMITS[q.core]}</span>}>
     <div className="flex h-2 rounded-full overflow-hidden bg-white/5">{[q.core+2,q.facilities.reduce((s,f)=>s+f.area,0),q.reservedArea,Math.max(0,freeArea(q))].map((n,i)=><div key={i} style={{width:100*n/q.size+'%',background:['#64748b','#b89258','#9b6952','#33313b'][i]}}/>)}</div>
     <div className="grid grid-cols-4 gap-1 mt-2 text-[10px] text-white/45">{[['Core',q.core+2],['Salas',q.facilities.reduce((s,f)=>s+f.area,0)],['Reserva',q.reservedArea],['Livre',freeArea(q)]].map(([name,n])=><div key={name} className="text-center"><div className="text-sm font-mono text-white/80">{n}</div>{name}</div>)}</div>
     {editing&&<div className="grid grid-cols-3 gap-2 mt-3">{([['size','Área'],['geography','Limite'],['reservedArea','Reserva']] as const).map(([key,name])=><label key={key}><span className={label}>{name}</span><input type="number" min={0} max={100000} className={input+' !px-2'} value={q[key]} onChange={e=>change({...q,[key]:Number(e.target.value)})}/></label>)}</div>}
     <div className="space-y-2 mt-3">{q.facilities.map(f=><FacilityCard key={f.id} f={f} q={q} editing={editing&&!saving} change={change} roll={beginRoll} grow={beginUpgrade} expanded={expanded===f.id} onToggle={()=>setExpanded(expanded===f.id?null:f.id)} canRoll={canRoll} actor={actor} gm={canEdit} stationLocked={stationLocked} operate={stationChange} operators={operators}/>)}</div>
-    {editing&&<button type="button" className={primary+' w-full flex items-center justify-center gap-2 mt-3'} onClick={()=>beginUpgrade({kind:'build',type:'guard'})}><Plus size={16}/> Instalação</button>}
+    {canEdit&&!saving&&!stale&&<button type="button" className={primary+' w-full flex items-center justify-center gap-2 mt-3'} onClick={()=>beginUpgrade({kind:'build',type:'guard'})}><Plus size={16}/> Instalação</button>}
     {!q.facilities.length&&!editing&&<p className="text-xs text-white/45 mt-2">Nenhuma instalação</p>}
+    <DamagedStructures q={q} editing={editing&&!saving} canEdit={canEdit&&!saving&&!stale} change={change} grow={beginUpgrade}/>
    </BentoBox>
   </AnimatedSection>
-  <AnimatedSection id="hq-inventory" index={7}><Inventory q={q} editing={editing&&!saving} change={change}/></AnimatedSection>
+  <AnimatedSection id="hq-inventory" index={6}><Inventory q={q} editing={editing&&!saving} change={change}/></AnimatedSection>
   <Modal isOpen={expOpen} onClose={()=>setExpOpen(false)} title="Experiência do QG" icon={<ArrowUp size={20}/>} theme="violet" maxWidth="2xl" footer={editing?<button type="button" disabled={saving||stale} className={primary+' w-full'} onClick={()=>void save()}>Salvar QG</button>:undefined}>
    <GrowthPanel q={q} editing={editing&&!saving} upgrade={upgrade} select={setUpgrade} change={change} startEdit={startEdit} canEdit={canEdit&&!stale}/>
    <div className="mt-3"><Projects q={q} editing={editing&&!saving} change={change}/></div>
    {(error||stale)&&<p role="alert" className="mt-2 text-xs text-rose-300">{error||'Recarregue o QG.'}</p>}
   </Modal>
+  <ConfirmModal isOpen={discardAction!==null} onClose={()=>setDiscardAction(null)} onConfirm={confirmDiscard} title="Descartar rascunho?" message={discardAction==='refresh'?'A recarga substituirá as alterações não salvas se for bem-sucedida.':'As alterações não salvas serão descartadas.'} confirmLabel="Descartar" tone="warning"/>
  </>
 });
 function IntegrityPanel({q,editing,change}:{q:Headquarters;editing:boolean;change:(q:Headquarters)=>void}){
  const h=integrityCapacity(q),pen=integrityPenalty(q);
+ const [repair,setRepair]=useState<typeof tracks[number]|null>(null);
+ const [repairCost,setRepairCost]=useState(''),[repairReason,setRepairReason]=useState(''),[repairError,setRepairError]=useState('');
+ function openRepair(track:typeof tracks[number]){setRepair(track);setRepairCost('');setRepairReason('');setRepairError('')}
+ function applyRepair(){
+  if(!repair||!editing||q.integrity[repair[0]]<1)return;
+  const cost=Number(repairCost);
+  if(!repairCost.trim()||!Number.isSafeInteger(cost)||cost<0||(cost>0&&(q.gold===null||q.gold<cost))){setRepairError('Custo inválido ou saldo insuficiente.');return}
+  if(!repairReason.trim()){setRepairError('Informe a intervenção realizada.');return}
+  change(recordHQ({...q,integrity:{...q.integrity,[repair[0]]:q.integrity[repair[0]]-1},gold:q.gold===null?null:q.gold-cost},'Reparo de '+repair[1]+' — '+repairReason.trim(),0,-cost));setRepair(null);
+ }
  return <BentoBox title="Integridade" icon={<HeartPulse size={16}/>} accentColor={accent} padding="compact" rightContent={<span className={'text-xs '+(pen===0?'text-emerald-300':'text-rose-300')}>{pen===null?'Interditado':pen===0?'Estável':pen+' nos testes'}</span>}>
-  {tracks.map(([key,title,color])=><div key={key} className="space-y-2 mb-3 last:mb-0"><div className="flex items-center gap-2"><span className="text-xs text-slate-300">{title}</span><span className="ml-auto font-mono text-xs">{q.integrity[key]} / {h}</span>{editing&&<button type="button" className={btn+' !min-h-7 !py-0.5'} aria-label={'Adicionar '+title} onClick={()=>change(recordHQ(damageHQ(q,key),'Dano registrado: '+title))}>+</button>}{editing&&<button type="button" disabled={!q.integrity[key]} className={btn+' !min-h-7 !py-0.5'} aria-label={'Reparar '+title} onClick={()=>{
-    const raw=window.prompt('Custo real do reparo em ouro (0 se não houver custo):');if(raw===null||!raw.trim())return;
-    const cost=Number(raw);if(!Number.isSafeInteger(cost)||cost<0||(cost>0&&(q.gold===null||q.gold<cost))){window.alert('Custo inválido ou saldo insuficiente.');return}
-    const reason=window.prompt('Intervenção realizada:');if(!reason?.trim())return;
-    change(recordHQ({...q,integrity:{...q.integrity,[key]:q.integrity[key]-1},gold:q.gold===null?null:q.gold-cost},'Reparo de '+title+' — '+reason,0,-cost))
-   }}>−</button>}</div><div className="flex gap-1">{Array.from({length:h},(_,i)=><span key={i} className={'flex-1 h-3 rounded-sm '+(i<q.integrity[key]?color:'bg-white/5 border border-white/10')}/>)}</div></div>)}
+  {tracks.map(([key,title,color])=><div key={key} className="space-y-2 mb-3 last:mb-0"><div className="flex items-center gap-2"><span className="text-xs text-slate-300">{title}</span><span className="ml-auto font-mono text-xs">{q.integrity[key]} / {h}</span>{editing&&<button type="button" className={btn+' !min-h-7 !py-0.5'} aria-label={'Adicionar '+title} onClick={()=>change(recordHQ(damageHQ(q,key),'Dano registrado: '+title))}>+</button>}{editing&&<button type="button" disabled={!q.integrity[key]} className={btn+' !min-h-7 !py-0.5'} aria-label={'Reparar '+title} onClick={()=>openRepair([key,title,color])}>−</button>}</div><div className="grid grid-cols-8 gap-1.5">{Array.from({length:h},(_,i)=><span key={i} className={'aspect-square rounded-md '+(i<q.integrity[key]?color:'bg-white/5 border border-white/10')}/>)}</div></div>)}
+  <Modal isOpen={repair!==null} onClose={()=>setRepair(null)} title={repair?'Reparar '+repair[1]:'Reparar integridade'} theme="amber" footer={<button type="button" className={primary+' w-full'} onClick={applyRepair} disabled={!editing}>Registrar reparo</button>}>
+    <label className="block"><span className={label}>Custo real em ouro (0 se gratuito)</span><input type="number" min={0} className={input} value={repairCost} onChange={e=>{setRepairCost(e.target.value);setRepairError('')}}/></label>
+    <label className="block mt-3"><span className={label}>Intervenção realizada</span><textarea className={input} rows={3} value={repairReason} onChange={e=>{setRepairReason(e.target.value);setRepairError('')}}/></label>
+    {repairError&&<p role="alert" className="mt-2 text-sm text-rose-300">{repairError}</p>}
+   </Modal>
  </BentoBox>
 }
 function FacilityCard({f,q,editing,change,roll,grow,expanded,onToggle,canRoll,actor,gm,stationLocked,operate,operators}:{f:HQFacility;q:Headquarters;editing:boolean;change:(q:Headquarters)=>void;roll:(s:HQSkill,id?:string,assignmentId?:string)=>void;grow:(u:Upgrade)=>void;expanded:boolean;onToggle:()=>void;canRoll:boolean;actor:AuthSession;gm:boolean;stationLocked:boolean;operate:(action:HQStationAction)=>Promise<void>;operators:HQOperatorPreset[]}){
  const c=facilityType(f);
+ const occupations=(q.assignments??[]).filter(a=>a.facilityId===f.id);
+ const records=traitsForSource(q,f.id);
+ const enabled=availableStation(f)&&integrityPenalty(q)!==null;
+ const ready=enabled?occupations.filter(a=>!a.used).length:0;
+ const free=enabled?stations(f)-occupations.length:0;
+ const sourceSkills=[c.primary,c.secondary].map(skill=>({skill,value:skillSources(q,skill).find(x=>x.facility.id===f.id)?.value??0}));
  const patch=(next:Partial<HQFacility>)=>change({...q,facilities:q.facilities.map(x=>x.id===f.id?{...x,...next}:x)});
  return <div className="rounded-2xl border border-white/10 bg-white/[.025] overflow-hidden">
   <button type="button" className="flex items-center gap-3 w-full text-left p-3 cursor-pointer hover:bg-white/5" aria-expanded={expanded} onClick={onToggle}>
-   <div className="size-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-300 font-mono text-xl">{f.quality}</div>
-   <div className="flex-1 min-w-0"><div className="text-sm font-semibold truncate">{f.name}</div><div className="text-[10px] flex gap-2 mt-0.5"><span className={statusTone[f.status]}>{f.status}</span><span className="text-white/40">{f.area} UE · {stations(f)} est.</span></div></div>
+   <div className="size-12 shrink-0 rounded-2xl bg-amber-500/5 border border-dashed border-amber-400/40 flex items-center justify-center text-amber-300 font-mono text-xl">{f.quality}</div>
+   <div className="flex-1 min-w-0 space-y-1">
+    <div className="text-sm font-semibold text-amber-200 break-words">{f.name}</div>
+    <div className="text-[10px] flex flex-wrap gap-x-2 gap-y-0.5"><span className={statusTone[f.status]}>{f.status}</span><span className="text-white/50">{f.area} UE · {occupations.length}/{stations(f)} ocupadas</span></div>
+    {!expanded&&<div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-white/60">{sourceSkills.map(({skill,value})=><span key={skill}>{skill} <b className="text-slate-200">{value}</b></span>)}</div>}
+    {!expanded&&records.length>0&&<div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px]">{(['qualidade','defeito','habilidade'] as const).map(kind=>{const count=records.filter(t=>t.kind===kind).length;return count>0?<span key={kind} className={kind==='qualidade'?'text-emerald-300/80':kind==='defeito'?'text-rose-300/80':'text-fuchsia-300/80'}>{count} {kind==='qualidade'?(count===1?'qualidade':'qualidades'):kind==='defeito'?(count===1?'defeito':'defeitos'):(count===1?'habilidade':'habilidades')}</span>:null})}</div>}
+    {!expanded&&occupations.length>0&&<div className="text-[10px] text-white/60 break-words">{occupations.map(a=>a.operator+(a.used?' (apoio usado)':'')).join(' · ')}</div>}
+    {!expanded&&enabled&&<div className="text-[10px] text-emerald-300/80">{free>0?free+' '+(free===1?'estação livre':'estações livres'): 'Sem estação livre'}{ready>0?' · '+ready+' '+(ready===1?'apoio pronto':'apoios prontos'):''}</div>}
+   </div>
    <ChevronDown size={16} className={'shrink-0 text-white/40 transition-transform '+(expanded?'rotate-180':'')}/>
   </button>
+  {expanded&&<>
   <div className="grid grid-cols-2 gap-2 px-3 pb-3">
    {[c.primary,c.secondary].map((skill,i)=><DotRating key={skill} label={skill} value={skillSources(q,skill).find(x=>x.facility.id===f.id)?.value??0} theme={HQ_AXES.find(a=>(a.skills as readonly string[]).includes(skill))?.theme??'cyan'} readonly onChange={noop} onRoll={canRoll?()=>roll(skill,f.id):undefined}/>)}
   </div>
@@ -195,21 +240,22 @@ function FacilityCard({f,q,editing,change,roll,grow,expanded,onToggle,canRoll,ac
    {specializationSlots(f)>0&&<div><div className="flex items-center gap-1.5"><BookOpen size={13} className="text-cyan-300"/><span className="text-[10px] uppercase tracking-wider text-cyan-300">Especializações</span><span className="ml-auto text-xs font-mono text-white/45">{f.specializations.length}/{specializationSlots(f)}</span>{gm&&f.specializations.length<specializationSlots(f)&&<button type="button" className="p-1 text-cyan-300" aria-label={'Adicionar especialização '+f.name} onClick={()=>grow({kind:'specialization',id:f.id,name:''})}><Plus size={14}/></button>}</div>
      <div className="flex flex-wrap gap-1.5 mt-1.5">{f.specializations.map(x=><span key={x} className="rounded-lg bg-cyan-500/10 border border-cyan-400/15 px-2 py-1 text-xs text-cyan-200">{x}</span>)}{!f.specializations.length&&<span className="text-xs text-white/35">Vaga livre</span>}</div></div>}
   </div>
-  {expanded&&<div className="border-t border-white/5 p-3 space-y-3">
-   <p className="text-xs text-white/45">{c.profile} · {f.area} UE</p>
+  </>}
+  {expanded&&(editing||f.condition||gm)&&<div className="border-t border-white/5 p-3 space-y-3">
+   {editing&&<p className="text-xs text-white/45">{c.profile} · {f.area} UE</p>}
    {editing?<div className="space-y-2"><input className={input} aria-label="Nome da instalação" value={f.name} onChange={e=>patch({name:e.target.value})}/><select className={input} aria-label="Condição" value={f.status} onChange={e=>patch({status:e.target.value as FacilityStatus,availableSkills:[]})}>{statuses.map(s=><option key={s}>{s}</option>)}</select>
     {f.status==='restrito'&&<div className="text-xs text-slate-300">Usos autorizados{[c.primary,c.secondary].map(s=><label key={s} className="flex items-center gap-2 py-1"><input type="checkbox" checked={f.availableSkills.includes(s)} onChange={e=>patch({availableSkills:e.target.checked?[...f.availableSkills,s]:f.availableSkills.filter(x=>x!==s)})}/>{s}</label>)}</div>}
     <textarea rows={2} aria-label="Condição e observações" placeholder="Observações" value={f.condition} className={input} onChange={e=>patch({condition:e.target.value})}/>
     <div className="grid grid-cols-2 gap-2"><button className={primary} type="button" onClick={()=>grow({kind:'facility',id:f.id})}><ArrowUp size={14} className="inline mr-1"/>Nível</button><button className={btn} type="button" onClick={()=>grow({kind:'station',id:f.id})}>+ Estação</button><button className={btn+' col-span-2'} type="button" onClick={()=>grow({kind:'specialization',id:f.id,name:''})}>+ Especialização</button></div>
-   </div>:f.condition&&<p className="text-xs text-slate-300 whitespace-pre-wrap">{f.condition}</p>}
+   </div>:<>{f.condition&&<p className="text-xs text-slate-300 whitespace-pre-wrap">{f.condition}</p>}{gm&&<button type="button" className={btn+" w-full flex items-center justify-center gap-2"} onClick={()=>grow({kind:'facility',id:f.id})}><ArrowUp size={14}/> Melhorias desta instalação</button>}</>}
   </div>}
  </div>;
 }
 function GrowthPanel({q,editing,upgrade,select,change,startEdit,canEdit}:{q:Headquarters;editing:boolean;upgrade:Upgrade;select:(u:Upgrade)=>void;change:(q:Headquarters)=>void;startEdit:()=>void;canEdit:boolean}){
- const [reason,setReason]=useState('');const p=React.useMemo(()=>previewUpgrade(q,upgrade),[q,upgrade]);
+ const [reason,setReason]=useState(''),[catalogSearch,setCatalogSearch]=useState(''),[upgradeError,setUpgradeError]=useState('');const p=React.useMemo(()=>previewUpgrade(q,upgrade),[q,upgrade]);
  const enough=p.ok&&(p.xp===0||(q.xp!==null&&q.xp>=p.xp))&&(p.gold===0||(q.gold!==null&&q.gold>=p.gold));
  const type=upgrade.kind;
- function choose(k:Upgrade['kind']){switch(k){case 'core':select({kind:k});break;case 'attribute':select({kind:k,key:'Instrumentação'});break;case 'build':select({kind:k,type:'guard'});break;case 'space':select({kind:k,amount:1});break;case 'specialization':select({kind:k,id:q.facilities[0]?.id||'',name:''});break;default:select({kind:k,id:q.facilities[0]?.id||''});}}
+ function choose(k:Upgrade['kind']){setCatalogSearch('');setUpgradeError('');switch(k){case 'core':select({kind:k});break;case 'attribute':select({kind:k,key:'Instrumentação'});break;case 'build':select({kind:k,type:'guard'});break;case 'space':select({kind:k,amount:1});break;case 'specialization':select({kind:k,id:q.facilities[0]?.id||'',name:''});break;default:select({kind:k,id:q.facilities[0]?.id||''});}}
  function balance(key:'xp'|'gold',v:string){const n=v===''?null:Number(v);if(n!==null&&(!Number.isSafeInteger(n)||n<0))return;change({...q,[key]:n});}
  return <div className="space-y-3">
   <BentoBox title="Recursos" icon={<Coins size={16}/>} accentColor={accent} padding="compact">
@@ -220,16 +266,34 @@ function GrowthPanel({q,editing,upgrade,select,change,startEdit,canEdit}:{q:Head
    <div className="space-y-3">
    <label><span className={label}>Melhoria</span><select className={input} value={type} onChange={e=>choose(e.target.value as Upgrade['kind'])}>{[['core','Core'],['attribute','Atributo'],['build','Nova instalação'],['facility','Nível da instalação'],['station','Estação adicional'],['specialization','Especialização'],['space','Expandir espaço']].map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
    {type==='attribute'&&<select className={input} aria-label="Atributo" value={upgrade.key} onChange={e=>select({kind:type,key:e.target.value as HQAttribute})}>{HQ_ATTRIBUTES.map(k=><option key={k} value={k}>{k} {q.attributes[k]}</option>)}</select>}
-   {type==='build'&&<><select className={input} aria-label="Instalação do catálogo" value={upgrade.type} onChange={e=>select({...upgrade,type:e.target.value})}>{HQ_CATALOG.map(c=><option key={c.id} value={c.id}>{c.name} · {c.profile}</option>)}</select><label className="flex gap-2 items-center text-xs"><input type="checkbox" checked={!!upgrade.reclaim} onChange={e=>select({...upgrade,reclaim:e.target.checked})}/> Recuperar área</label></>}
+   {type==='build'&&<>
+    <label className="block"><span className={label}>Local da obra</span><select className={input} aria-label="Local da obra" value={upgrade.damagedStructureId??(upgrade.reclaim?'__reserve':'__free')} onChange={e=>{const value=e.target.value;select({...upgrade,damagedStructureId:value.startsWith('__')?undefined:value,reclaim:value!=='__free'});setCatalogSearch('')}}>
+      <option value="__free">Área livre ({freeArea(q)} UE)</option>
+      {(q.damagedStructures??[]).filter(d=>remainingDamageArea(d)>0).map(d=><option key={d.id} value={d.id}>{d.name} · {Math.min(q.reservedArea,remainingDamageArea(d))} UE</option>)}
+      {unassignedReservedArea(q)>0&&<option value="__reserve">Reserva sem identificação · {unassignedReservedArea(q)} UE</option>}
+    </select></label>
+    <label className="block"><span className={label}>Buscar no catálogo de instalações</span><input aria-label="Buscar instalação" className={input} placeholder="Nome ou perícia" value={catalogSearch} onChange={e=>setCatalogSearch(e.target.value)}/></label>
+    <div role="group" aria-label="Catálogo de instalações" className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+     {HQ_CATALOG.filter(c=>!catalogSearch.trim()||[c.name,c.primary,c.secondary].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().includes(catalogSearch.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase())).map(c=>{
+      const area=PROFILE_RULES[c.profile].areas[1],selected=c.id===upgrade.type;
+      const damaged=(q.damagedStructures??[]).find(d=>d.id===upgrade.damagedStructureId);
+      const maxArea=upgrade.damagedStructureId?(damaged?Math.min(q.reservedArea,remainingDamageArea(damaged)):0):upgrade.reclaim?unassignedReservedArea(q):freeArea(q);
+      const fits=area<=maxArea&&q.facilities.length<CORE_LIMITS[q.core]&&integrityPenalty(q)!==null;
+      return <button type="button" key={c.id} aria-pressed={selected} onClick={()=>select({...upgrade,type:c.id})} className={'rounded-xl border p-2 min-w-0 text-left cursor-pointer '+(selected?'border-amber-400/50 bg-amber-500/10':'border-white/10 bg-white/[.025]')+(fits?'':' opacity-65')}><span className="block text-xs font-semibold break-words">{c.name}</span><span className="block text-[10px] text-white/65 break-words">{c.primary} · {c.secondary}</span><span className="block mt-1 text-[10px] text-amber-200">{area} UE · 2 EXP · {PROFILE_RULES[c.profile].cost*10+area*10} ouro</span>{!fits&&<span className="block text-[10px] text-amber-300/70">Requer ajuste</span>}</button>
+     })}
+    </div>
+   </>}
    {(type==='facility'||type==='station'||type==='specialization')&&<select className={input} aria-label="Instalação" value={upgrade.id} onChange={e=>select({...upgrade,id:e.target.value})}><option value="">Selecione a instalação</option>{q.facilities.map(f=><option key={f.id} value={f.id}>{f.name} · {f.quality}</option>)}</select>}
    {type==='specialization'&&<><input className={input} aria-label="Tema da especialização" list="hq-specialization-suggestions" placeholder="Tema da especialização" value={upgrade.name} onChange={e=>select({...upgrade,name:e.target.value})}/><datalist id="hq-specialization-suggestions">{(HQ_SPECIALIZATION_SUGGESTIONS[facilityType(q.facilities.find(f=>f.id===upgrade.id)??{type:""} as HQFacility)?.name]??[]).map(s=><option key={s} value={s}/>)}</datalist></>}
    {type==='space'&&<label><span className={label}>UE a construir</span><input className={input} type="number" min={1} max={100} value={upgrade.amount} onChange={e=>select({...upgrade,amount:Number(e.target.value)})}/></label>}
-   {p.ok===true?<div className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-3"><p className="font-medium text-amber-100">{p.description}</p><div className="grid grid-cols-2 gap-2 mt-2"><div><p className="text-[10px] text-slate-400">EXP</p><strong className="font-mono text-xl text-violet-200">{p.xp}</strong></div><div><p className="text-[10px] text-slate-400">OURO BASE</p><strong className="font-mono text-xl text-amber-200">{p.gold}</strong></div></div><p className="text-xs text-slate-400 mt-2">Espaço livre após: {freeArea(p.next)} UE · {p.next.facilities.length}/{CORE_LIMITS[p.next.core]} instalações</p>{!enough&&<p className="text-xs text-amber-300 mt-1">Recursos não definidos ou insuficientes.</p>}</div>:<p className="text-xs text-amber-300 border border-amber-400/20 rounded-xl p-3">{p.error}</p>}
-   {editing?<><textarea rows={2} className={input} placeholder="Motivo / obra realizada" aria-label="Justificativa da melhoria" value={reason} onChange={e=>setReason(e.target.value)}/><button type="button" className={primary+' w-full'} disabled={!p.ok||!enough||!reason.trim()} onClick={()=>{try{change(applyUpgrade(q,upgrade,reason));setReason('')}catch(e){window.alert(errorText(e))}}}>Aplicar melhoria</button></>:canEdit?<button type="button" className={btn+' w-full'} onClick={startEdit}>Evoluir</button>:null}
+   {p.ok===true?<div className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-3"><p className="font-medium text-amber-100">{p.description}</p><div className="grid grid-cols-2 gap-2 mt-2"><div><p className="text-[10px] text-slate-400">EXP</p><strong className="font-mono text-xl text-violet-200">{p.xp}</strong></div><div><p className="text-[10px] text-slate-400">OURO BASE</p><strong className="font-mono text-xl text-amber-200">{p.gold}</strong></div></div><p className="text-xs text-slate-400 mt-2">Espaço livre após: {freeArea(p.next)} UE · {p.next.facilities.length}/{CORE_LIMITS[p.next.core]} instalações</p>{type==='build'&&<p className="text-xs text-slate-400 mt-1">Reserva: {q.reservedArea} → {p.next.reservedArea} UE{upgrade.damagedStructureId?' · '+(q.damagedStructures??[]).find(d=>d.id===upgrade.damagedStructureId)?.name:''}</p>}{!enough&&<p className="text-xs text-amber-300 mt-1">Recursos não definidos ou insuficientes.</p>}</div>:<p className="text-xs text-amber-300 border border-amber-400/20 rounded-xl p-3">{p.error}</p>}
+   {editing?<><textarea rows={2} className={input} placeholder="Motivo / obra realizada" aria-label="Justificativa da melhoria" value={reason} onChange={e=>setReason(e.target.value)}/><button type="button" className={primary+' w-full'} disabled={!p.ok||!enough||!reason.trim()} onClick={()=>{try{change(applyUpgrade(q,upgrade,reason));setReason('');setUpgradeError('')}catch(e){setUpgradeError(errorText(e))}}}>Aplicar melhoria</button></>:canEdit?<button type="button" className={btn+' w-full'} onClick={startEdit}>Evoluir</button>:null}
    </div>
+   {upgradeError&&<p role="alert" className="text-xs text-rose-300">{upgradeError}</p>}
   </BentoBox>
   <BentoBox title="Histórico" icon={<ScrollText size={16}/>} accentColor={accent} padding="compact">
    {q.log.length?q.log.map(l=><div key={l.id} className="border-b border-white/5 py-2 text-sm"><p>{l.description}</p><p className="text-[11px] text-slate-400">{new Date(l.at).toLocaleString('pt-BR')} · {l.xp} EXP · {l.gold} ouro</p></div>):<p className="text-xs text-slate-400">Sem alterações.</p>}
   </BentoBox>
  </div>
 }
+

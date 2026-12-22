@@ -22,7 +22,7 @@ test('core and facility progression consume exact incremental resources and spac
 test('construction and station limit, recovery of undeveloped area, and unconfirmed balances',()=>{
  const q=funded();assert.throws(()=>applyUpgrade(createHeadquarters('main'),{kind:'build',type:'guard'},'Construída'));
  const guard=applyUpgrade(q,{kind:'build',type:'guard'},'Posto de vigia');assert.equal(guard.facilities.length,7);assert.equal(guard.gold,970);assert.equal(guard.xp,98);assert.equal(skillLevel(guard,'Defesa'),1);assert.equal(previewUpgrade(guard,{kind:'build',type:'infirmary'}).ok,false);
- const forge=applyUpgrade(q,{kind:'build',type:'forge',reclaim:true},'Recuperação da oficina');assert.equal(forge.reservedArea,5);assert.equal(freeArea(forge),2);assert.equal(skillLevel(forge,'Manufatura'),1);
+ const forge=applyUpgrade(q,{kind:'build',type:'forge',reclaim:true,damagedStructureId:'old-workshop'},'Recuperação da oficina');assert.equal(forge.reservedArea,5);assert.equal(freeArea(forge),2);assert.equal(skillLevel(forge,'Manufatura'),1);
 });
 test('integrity overflows when full and suspends tests after rupture',()=>{
  const q=funded();q.integrity={wear:8,compromise:7,rupture:0};const d=damageHQ(q,'wear');assert.deepEqual(d.integrity,{wear:8,compromise:8,rupture:0});assert.equal(integrityPenalty(d),-2);const r=damageHQ(d,'compromise');assert.equal(r.integrity.rupture,1);r.integrity.rupture=8;assert.equal(integrityPenalty(r),null);
@@ -110,7 +110,7 @@ test('legacy HQ receives defaults without replacing existing canonical data',()=
  assert.ok(restored.identity?.portrait.includes('qg-casa-do-tear'));assert.deepEqual(restored.assignments,[]);assert.equal(restored.xp,100);
 });
 
-import {traitsForSource,traitAvailable,normalizeHeadquarters} from '../src/utils/headquarters';
+import {traitsForSource,traitAvailable,normalizeHeadquarters,remainingDamageArea,unassignedReservedArea} from '../src/utils/headquarters';
 test('initial playtest traits are displayed by their source, and no specializations are acquired automatically',()=>{
  const q=createHeadquarters('main');
  assert.deepEqual(traitsForSource(q).map(t=>t.id),['foundation','roof','humidity']);
@@ -167,4 +167,74 @@ test('SQL seed matches the canonical initial profile and persisted values are au
  assert.equal(after.notesText,'Anotações originais');
  assert.deepEqual(after.workspace.clocks,ws.clocks);
  assert.throws(()=>prepareHeadquartersSave(after.workspace,'main',{role:'gamemaster',username:'gm'},true,before.headquarters,0,'now'));
+});
+
+test('unrecovered areas describe the canonical seven UE without granting capacity or skills',()=>{
+ const q=createHeadquarters('main');
+ assert.deepEqual(q.damagedStructures?.map(s=>[s.name,s.originalArea]),[
+  ['Oficina antiga',2],['Depósito antigo',1],['Salas de estudo',1],['Arquivo antigo e reservas',2],['Área colapsada do porão',1]
+ ]);
+ assert.equal(q.damagedStructures?.reduce((sum,s)=>sum+s.originalArea,0),q.reservedArea);
+ assert.equal(q.facilities.length,6);
+ assert.equal(freeArea(q),2);
+ assert.equal(skillLevel(q,'Manufatura'),0);
+ assert.equal(skillLevel(q,'Manutenção'),0);
+ assert.equal(skillLevel(q,'Documentação'),2);
+ const legacy={...q};delete legacy.damagedStructures;
+ assert.deepEqual(normalizeHeadquarters(legacy,'main').damagedStructures,q.damagedStructures);
+ q.damagedStructures![0].status='em obras';
+ assert.equal(normalizeHeadquarters(q,'main').damagedStructures![0].status,'em obras');
+ assert.equal(normalizeHeadquarters({...q,damagedStructures:[]},'main').damagedStructures!.length,0);
+ assert.deepEqual(createHeadquarters('other').damagedStructures,[]);
+ assert.equal(validateHeadquarters({...q,damagedStructures:[q.damagedStructures![0],q.damagedStructures![0]]}),false);
+});
+
+test('Hospitalidade selects highest source first while explicit station requests retain the station source',()=>{
+ const q=createHeadquarters('main');
+ const best=headquartersSkillRequest(q,'Hospitalidade',undefined,undefined,true);
+ assert.equal(best?.headquarters?.sourceId,'lodging');
+ assert.deepEqual(best?.headquarters?.sources?.map(s=>[s.id,s.value]),[['lodging',3],['kitchen',2]]);
+ const explicit=headquartersSkillRequest(q,'Hospitalidade','kitchen',undefined,true);
+ assert.equal(explicit?.headquarters?.sourceId,'kitchen');
+ assert.equal(explicit?.type==='skill'&&explicit.dots,2);
+});
+
+
+test('named recovery atomically consumes reserve, links a facility and closes the original damaged area',()=>{
+ const q=funded();
+ const choice={kind:'build',type:'forge',reclaim:true,damagedStructureId:'old-workshop'} as const;
+ const preview=previewUpgrade(q,choice);assert.equal(preview.ok,true);
+ if(!preview.ok)throw Error('Expected valid preview');
+ assert.equal(preview.xp,2);assert.equal(preview.gold,80); // unchanged costs
+ assert.equal(q.damagedStructures![0].status,'destruída');
+ const result=applyUpgrade(q,choice,'Reabertura da oficina');
+ const d=result.damagedStructures![0],f=result.facilities.at(-1)!;
+ assert.equal(d.status,'recuperada');assert.equal(remainingDamageArea(d),0);
+ assert.deepEqual(d.recovery,[{facilityId:f.id,area:2}]);
+ assert.equal(result.reservedArea,5);assert.equal(freeArea(result),2);assert.equal(skillLevel(result,'Manufatura'),1);
+ assert.match(result.log[0].description,/Oficina antiga/);
+ assert.ok(validateHeadquarters(result));
+ const after=applyUpgrade(result,{kind:'core'},'Expansão do Core');
+ assert.equal(previewUpgrade(after,choice).ok,false);
+ assert.deepEqual(normalizeHeadquarters(result,'main').damagedStructures,result.damagedStructures);
+ const invalid=structuredClone(result);invalid.damagedStructures![0].recovery![0].facilityId='missing';
+ assert.equal(validateHeadquarters(invalid),false);
+});
+
+test('partial recovery is tracked and remaining capacity cannot be used twice',()=>{
+ const q=funded();
+ const partial=applyUpgrade(q,{kind:'build',type:'carpentry',reclaim:true,damagedStructureId:'old-workshop'},'Recuperar parte da oficina');
+ const d=partial.damagedStructures![0];
+ assert.equal(d.status,'destruída');assert.equal(remainingDamageArea(d),1);assert.equal(partial.reservedArea,6);
+ assert.equal(unassignedReservedArea(partial),0);
+ const after=applyUpgrade(partial,{kind:'core'},'Aumentar capacidade');
+ assert.equal(previewUpgrade(after,{kind:'build',type:'forge',reclaim:true,damagedStructureId:'old-workshop'}).ok,false);
+ const complete=applyUpgrade(after,{kind:'build',type:'guard',reclaim:true,damagedStructureId:'old-workshop'},'Aproveitar área restante');
+ assert.equal(complete.damagedStructures![0].status,'recuperada');assert.equal(remainingDamageArea(complete.damagedStructures![0]),0);
+ assert.equal(complete.damagedStructures![0].recovery!.length,2);assert.equal(complete.reservedArea,5);
+ assert.equal(previewUpgrade(q,{kind:'build',type:'guard',reclaim:true}).ok,false);
+ assert.equal(previewUpgrade(q,{kind:'build',type:'guard',reclaim:true,damagedStructureId:'inexistente'}).ok,false);
+ // Existing campaigns with unattributed reserve are still able to reclaim it.
+ const generic={...q,damagedStructures:[]};assert.equal(unassignedReservedArea(generic),7);
+ assert.equal(previewUpgrade(generic,{kind:'build',type:'guard',reclaim:true}).ok,true);
 });

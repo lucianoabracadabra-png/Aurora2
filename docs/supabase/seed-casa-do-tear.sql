@@ -192,7 +192,44 @@ DECLARE
   },
   "assignments": [],
   "inventory": [],
-  "projects": []
+  "projects": [],
+  "damagedStructures": [
+    {
+      "id": "old-workshop",
+      "name": "Oficina antiga",
+      "originalArea": 2,
+      "status": "destruída",
+      "condition": "Interditada, qualidade 0. Não oferece Manufatura nem Manutenção."
+    },
+    {
+      "id": "old-storage",
+      "name": "Depósito antigo",
+      "originalArea": 1,
+      "status": "interditada",
+      "condition": "Depósito interditado, qualidade 0."
+    },
+    {
+      "id": "study-rooms",
+      "name": "Salas de estudo",
+      "originalArea": 1,
+      "status": "restrita",
+      "condition": "Salas danificadas e com acesso restrito; sem instalação funcional."
+    },
+    {
+      "id": "old-archive",
+      "name": "Arquivo antigo e reservas",
+      "originalArea": 2,
+      "status": "restrita",
+      "condition": "Áreas restritas no porão, qualidade 0. Não correspondem à Biblioteca operacional."
+    },
+    {
+      "id": "basement-collapse",
+      "name": "Área colapsada do porão",
+      "originalArea": 1,
+      "status": "interditada",
+      "condition": "Acesso interditado devido ao colapso, qualidade 0."
+    }
+  ]
 }
 $casa$::jsonb;
   raw_notes text;

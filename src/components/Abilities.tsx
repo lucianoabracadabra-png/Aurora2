@@ -26,6 +26,7 @@ import {
   Tag
 } from 'lucide-react';
 import { Modal } from './ui/Modal';
+import {AbilityProfileCard, AbilityDetailModal, NewAbilityButton, AbilityEditorModal, AbilityNameField, AbilityMechanicField} from './abilities/AbilityPresentation';
 import { CosmicCheckbox } from './ui/CosmicControls';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
@@ -467,91 +468,14 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              openAbilityForm();
-            }}
-            className="px-3 py-1.5 rounded-xl bg-fuchsia-600/20 hover:bg-fuchsia-600/35 border border-fuchsia-500/40 text-fuchsia-200 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(232,121,249,0.15)] active:scale-95"
-          >
-            <Plus size={13} />
-            <span>Nova Habilidade</span>
-          </button>
+          <NewAbilityButton onClick={()=>openAbilityForm()}/>
         </div>
       )}
 
       {/* Main Profile View: Displays selected abilities */}
       {profileAbilities.length > 0 ? (
         <div className="flex flex-col gap-3">
-          {profileAbilities.map((ability) => {
-            const isTraining = checkIsTraining(ability);
-            const abilityTags = Array.isArray(ability.tags) ? ability.tags.filter(Boolean) : [];
-            return (
-              <div 
-                key={ability.id} 
-                onClick={() => {
-                  if (!readonly) {
-                    handleStartEdit(ability);
-                  } else {
-                    setSelectedAbility(ability);
-                  }
-                }}
-                title={!readonly ? 'Clique para editar esta habilidade' : 'Clique para ver detalhes'}
-                className={`relative rounded-2xl p-4 flex flex-col gap-1.5 transition-all duration-300 cursor-pointer group shadow-sm ${
-                  isTraining
-                    ? 'bg-neutral-900/40 border border-neutral-700/50 hover:border-neutral-500/60 shadow-[0_0_12px_rgba(0,0,0,0.4)]'
-                    : 'bg-white/[0.015] border border-fuchsia-500/20 hover:border-fuchsia-500/50 hover:shadow-[0_0_15px_rgba(232,121,249,0.1)]'
-                }`}
-              >
-                {!readonly && (
-                  <button
-                    type="button"
-                    onClick={(e) => { 
-                      e.stopPropagation(); 
-                      toggleSelect(ability.id); 
-                    }}
-                    className="absolute top-3.5 right-3.5 text-white/30 hover:text-rose-400 transition-colors cursor-pointer p-1"
-                    title="Ocultar do perfil"
-                  >
-                    <EyeOff size={14} />
-                  </button>
-                )}
-                <h4 className={`font-medium text-sm pr-8 tracking-wide transition-colors flex flex-wrap items-center gap-2 ${
-                  isTraining
-                    ? 'text-neutral-300 group-hover:text-neutral-100'
-                    : 'text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.4)] group-hover:text-fuchsia-300'
-                }`}>
-                  <span>{ability.name}</span>
-                  {isTraining && (
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-semibold">
-                      · Em Treinamento
-                    </span>
-                  )}
-                </h4>
-                {(ability.cost || abilityTags.length > 0) && (
-                  <div className={`text-[10px] font-bold tracking-widest uppercase flex flex-wrap items-center gap-x-2 gap-y-0.5 ${
-                    isTraining ? 'text-neutral-400 font-mono' : 'text-fuchsia-300/90'
-                  }`}>
-                    {ability.cost && <span>Custo: {ability.cost}</span>}
-                    {ability.cost && abilityTags.length > 0 && (
-                      <span className="text-white/25" aria-hidden="true">·</span>
-                    )}
-                    {abilityTags.length > 0 && (
-                      <span className="text-violet-300/80 font-semibold">
-                        {abilityTags.join(' · ')}
-                      </span>
-                    )}
-                  </div>
-                )}
-                {ability.mechanic && (
-                  <p className={`text-xs mt-1 leading-relaxed ${isTraining ? 'text-neutral-400' : 'text-white/70'}`}>
-                    <span className="text-white/40 uppercase tracking-widest text-[10px] mr-2 font-semibold">Mecânica:</span> 
-                    {ability.mechanic}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+          {profileAbilities.map(ability => <AbilityProfileCard key={ability.id} ability={ability} isTraining={checkIsTraining(ability)} editable={!readonly} onOpen={()=>readonly ? setSelectedAbility(ability) : handleStartEdit(ability)} onHide={!readonly ? ()=>toggleSelect(ability.id) : undefined}/>)}
         </div>
       ) : (
         <div 
@@ -589,19 +513,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
       />
 
     {/* Special Ability Detail Modal */}
-    {selectedAbility && (
-      <Modal
-        isOpen={!!selectedAbility}
-        onClose={() => setSelectedAbility(null)}
-        title={selectedAbility.name}
-        subtitle={
-          checkIsTraining(selectedAbility)
-            ? `Habilidade em Treinamento${selectedAbility.cost ? ` • Custo: ${selectedAbility.cost}` : ''}`
-            : (selectedAbility.cost ? `Custo: ${selectedAbility.cost}` : undefined)
-        }
-        icon={<Zap size={20} className={checkIsTraining(selectedAbility) ? 'text-neutral-400' : 'text-fuchsia-400'} />}
-        theme={checkIsTraining(selectedAbility) ? 'violet' : 'amber'}
-        maxWidth="md"
+    {selectedAbility && <AbilityDetailModal ability={selectedAbility} isTraining={checkIsTraining(selectedAbility)} onClose={()=>setSelectedAbility(null)}
         footer={
             !readonly ? (
               <div className="flex items-center justify-between w-full">
@@ -628,28 +540,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
               </div>
             ) : undefined
           }
-        >
-          <div className="flex flex-col gap-4">
-            {Array.isArray(selectedAbility.tags) && selectedAbility.tags.length > 0 && (
-              <div className="text-[11px] uppercase tracking-wider font-semibold text-violet-300/85">
-                {selectedAbility.tags.join(' · ')}
-              </div>
-            )}
-            {selectedAbility.mechanic && (
-              <div className="flex flex-col gap-1.5 p-3.5 rounded-xl bg-white/[0.02] border border-white/5">
-                <span className="text-[10px] text-amber-400/80 uppercase tracking-widest font-bold">Mecânica de Jogo</span>
-                <p className="text-sm text-white/90 leading-relaxed">{selectedAbility.mechanic}</p>
-              </div>
-            )}
-            {selectedAbility.description && (
-              <div className="flex flex-col gap-1.5 p-3.5 rounded-xl bg-white/[0.02] border border-white/5">
-                <span className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Detalhes & Lore</span>
-                <p className="text-sm text-white/70 font-light leading-relaxed whitespace-pre-wrap">{selectedAbility.description}</p>
-              </div>
-            )}
-          </div>
-        </Modal>
-      )}
+    />}
 
       {/* ========================================================================= */}
       {/* FORJA ARCANA DE HABILIDADES COM IA MODAL                                    */}
@@ -1158,7 +1049,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
       </Modal>
 
       {/* Pop-up Dedicado para Criar ou Editar Habilidade Especial */}
-      <Modal
+      <AbilityEditorModal
         isOpen={isAddingOpen && !readonly}
         onClose={() => {
           setIsAddingOpen(false);
@@ -1167,9 +1058,6 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
         }}
         title={editingAbilityId ? `Editar: ${newAbility.name || 'Habilidade Especial'}` : 'Nova Habilidade Especial'}
         subtitle="Edite nome, custo, tags, mecânica de regras, narrativa ou estado de treinamento"
-        icon={<Pencil size={18} className="text-fuchsia-400" />}
-        theme="violet"
-        maxWidth="lg"
         footer={
           <div className="flex items-center justify-between w-full gap-2">
             <div className="flex items-center gap-2">
@@ -1258,16 +1146,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Nome</label>
-              <input
-                type="text"
-                placeholder="Nome da habilidade"
-                value={newAbility.name}
-                onChange={(e) => setNewAbility({ ...newAbility, name: e.target.value })}
-                className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"
-              />
-            </div>
+            <AbilityNameField value={newAbility.name} onChange={name=>setNewAbility({...newAbility,name})}/>
             <div className="flex flex-col gap-1">
               <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Custo</label>
               <input
@@ -1331,16 +1210,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Mecânica de Jogo</label>
-            <AutoGrowTextarea
-              minRows={3}
-              placeholder="Descreva regras, bônus, alcance, dano e testes..."
-              value={newAbility.mechanic}
-              onChange={(e) => setNewAbility({ ...newAbility, mechanic: e.target.value })}
-              className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"
-            />
-          </div>
+          <AbilityMechanicField value={newAbility.mechanic} onChange={mechanic=>setNewAbility({...newAbility,mechanic})}/>
 
           <div className="flex flex-col gap-1">
             <label className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Descrição & Narrativa</label>
@@ -1367,7 +1237,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
             }
           />
         </div>
-      </Modal>
+      </AbilityEditorModal>
 
       <ConfirmModal isOpen={discardOpen} onClose={()=>setDiscardOpen(false)} onConfirm={()=>{abilityDrafts.clear(preferenceScope,editingAbilityId);setDiscardOpen(false);setIsAddingOpen(false);setEditingAbilityId(null);resetAbilityForm()}} title="Descartar rascunho de habilidade" message="Somente o rascunho local selecionado será descartado; a ficha não será modificada." confirmLabel="Descartar"/>
       <ConfirmModal
@@ -1391,3 +1261,4 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
     </div>
   );
 };
+

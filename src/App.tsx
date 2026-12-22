@@ -69,7 +69,7 @@ import { Alignment } from './components/Alignment';
 import { Personality } from './components/Personality';
 import { Domains } from './components/Domains';
 import { NaturezaTracker } from './components/NaturezaTracker';
-import { Abilities } from './components/Abilities';
+const Abilities = lazyWithRetry(() => import('./components/Abilities').then(m=>({default:m.Abilities})), '/src/components/Abilities.tsx', 'Abilities');
 import { Traits } from './components/Traits';
 import { HealthTracker } from './components/HealthTracker';
 import type {DiceRollRequest} from './components/DiceRollerModal';
@@ -738,8 +738,8 @@ export default function App() {
   };
 
   // Toggle GM View - prompts for password 'saidaquiburro' if not yet authenticated as GM
-  const handleToggleGmView = () => {
-    if(activeEnvironmentRef.current==='headquarters'&&headquartersRef.current&&!headquartersRef.current.canLeave())return;
+  const handleToggleGmView = async () => {
+    if(activeEnvironmentRef.current==='headquarters'&&headquartersRef.current&&!(await headquartersRef.current.canLeave()))return;
     if (!isGmView) {
       if (authSession?.role !== 'gamemaster') {
         setAuthModalTab('gm');
@@ -825,8 +825,8 @@ export default function App() {
   };
 
   // Desconectar / Sair da conta (limpa o cache e volta para a tela inicial de login)
-  const handleLogout = () => {
-    if(activeEnvironmentRef.current==='headquarters'&&headquartersRef.current&&!headquartersRef.current.canLeave())return;
+  const handleLogout = async () => {
+    if(activeEnvironmentRef.current==='headquarters'&&headquartersRef.current&&!(await headquartersRef.current.canLeave()))return;
     if((persistence.hasVolatile()||battlePersistence.hasVolatile()||formDraftJournal.hasVolatile())&&!window.confirm('Há rascunhos sem confirmação local. Deseja sair mesmo assim?'))return;
     setActiveEnvironment('sheet');
     requestSeq.current++;sessionRef.current=null;gmViewRef.current=false;persistence.setActor(null);battlePersistence.setActor(null);actorRef.current=null;setDraftNotice(null);setSwitching(false);
@@ -1250,9 +1250,9 @@ export default function App() {
     });
   };
 
-  const handleToggleEnvironment = (nextEnv: Environment) => {
+  const handleToggleEnvironment = async (nextEnv: Environment) => {
     if(nextEnv===activeEnvironment)return;
-    if(activeEnvironment==='headquarters'&&headquartersRef.current&&!headquartersRef.current.canLeave())return;
+    if(activeEnvironment==='headquarters'&&headquartersRef.current&&!(await headquartersRef.current.canLeave()))return;
     setDiceRollRequest(null);setNavToast(null);
     captureEnvironmentPosition(nextEnv);
     programmaticScrollUntilRef.current=Date.now()+950;
@@ -1682,7 +1682,7 @@ export default function App() {
               titleClassName="text-fuchsia-400"
               icon={<Zap size={15} className="text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.5)]" />}
             >
-              <Abilities key={JSON.stringify([authSession?.username,activeCharacterId])} preferenceScope={JSON.stringify([authSession?.username,activeCharacterId])}
+              <Suspense fallback={<div role="status" aria-label="Carregando habilidades" className="h-24 rounded-xl bg-white/5 animate-pulse"/>}><Abilities key={JSON.stringify([authSession?.username,activeCharacterId])} preferenceScope={JSON.stringify([authSession?.username,activeCharacterId])}
                 data={data.abilities} 
                 add={addAbility} 
                 update={updateAbility}
@@ -1691,7 +1691,7 @@ export default function App() {
                 readonly={!isEditing} 
                 characterData={data}
                 isGamemaster={authSession?.role === 'gamemaster' || isGmView}
-              />
+              /></Suspense>
             </BentoBox>
           </AnimatedSection>
         </main>
