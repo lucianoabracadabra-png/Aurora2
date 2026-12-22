@@ -7,7 +7,7 @@ import {ConfirmModal} from '../ui/ConfirmModal';
 import {HQ_TRAIT_CATALOG} from '../../utils/headquartersCatalog';
 import {facilityType,traitAvailable,traitsForSource,type Headquarters,type HQRecord,type HQSkill} from '../../utils/headquarters';
 
-type Props={q:Headquarters;editing:boolean;change:(q:Headquarters)=>void;facilityId?:string};
+type Props={q:Headquarters;editing:boolean;change:(q:Headquarters)=>void;facilityId?:string;only?:'traits'|'abilities'};
 type Metadata=Pick<HQRecord,'facilityId'|'active'|'source'|'minQuality'|'skill'>;
 const field='cosmic-dialog-field bg-black/50 border border-white/10 p-2.5 text-slate-100 text-xs focus:outline-none focus:border-violet-500/60 w-full min-w-0';
 const caption='cosmic-dialog-label uppercase tracking-wider';
@@ -46,8 +46,8 @@ function RecordEditor({q,value,setValue,kind,id,fill}:{q:Headquarters;value:Meta
  </div>;
 }
 
-export function HeadquartersTraits({q,editing,change,facilityId}:Props){
- const records=traitsForSource(q,facilityId);
+export function HeadquartersTraits({q,editing,change,facilityId,only}:Props){
+ const records=(only?q.traits:traitsForSource(q,facilityId)).filter(t=>!only||(t.kind==='habilidade')===(only==='abilities'));
  const traits=records.filter(t=>t.kind!=='habilidade');
  const abilities=records.filter(t=>t.kind==='habilidade');
  const [traitDraft,setTraitDraft]=useState<Metadata>(()=>metadata(undefined,facilityId));
@@ -71,7 +71,7 @@ export function HeadquartersTraits({q,editing,change,facilityId}:Props){
  </div>:undefined;
  if(!records.length&&!editing)return null;
  return <div className="space-y-3 min-w-0">
-   {(traits.length>0||editing)&&<CharacterTraits data={traits.map(asTrait)} readonly={!editing} add={t=>saveTrait(t)} update={t=>saveTrait(t,t.id)} remove={remove}
+   {only!=='abilities'&&(traits.length>0||editing)&&<CharacterTraits data={traits.map(asTrait)} readonly={!editing} add={t=>saveTrait(t)} update={t=>saveTrait(t,t.id)} remove={remove}
     headquarters={{
       onOpen:t=>setTraitDraft(metadata(t?q.traits.find(r=>r.id===t.id):undefined,facilityId)),
       status:t=>{const r=q.traits.find(x=>x.id===t.id);return r?availability(q,r):undefined},
@@ -79,8 +79,8 @@ export function HeadquartersTraits({q,editing,change,facilityId}:Props){
       editor:({id,type,setTitle,setDescription})=><RecordEditor q={q} value={traitDraft} setValue={setTraitDraft} kind={kindFor(type)} id={id} fill={(n,d)=>{setTitle(n);setDescription(d)}}/>,
       valid,
     }}/>}
-   {(abilities.length>0||editing)&&<div className="flex flex-col gap-3">
-    <div className="flex items-center justify-between gap-2 flex-wrap"><h3 className="text-[10px] uppercase tracking-widest font-bold text-fuchsia-400">Habilidades especiais</h3>{editing&&<NewAbilityButton onClick={()=>openAbility()}/>}</div>
+   {only!=='traits'&&(abilities.length>0||editing)&&<div className="flex flex-col gap-3">
+    <div className="flex items-center justify-between gap-2 flex-wrap">{!only&&<h3 className="text-[10px] uppercase tracking-widest font-bold text-fuchsia-400">Habilidades especiais</h3>}{editing&&<NewAbilityButton onClick={()=>openAbility()}/>}</div>
     {abilities.map(t=><AbilityProfileCard key={t.id} ability={asAbility(t)} status={availability(q,t)} muted={!traitAvailable(q,t)} editable={editing} onOpen={()=>openAbility(t)}/>)}
    </div>}
    <AbilityDetailModal ability={!editing&&current?asAbility(current):null} status={current?availability(q,current):undefined} onClose={close} details={current?<RecordDetails q={q} t={current}/>:undefined}/>
