@@ -8,16 +8,13 @@ import type {AuthSession} from '../../services/storageApi';
 const accent='#b89258',input='w-full min-w-0 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400/60',btn='min-h-10 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-200 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer',primary=btn+' !border-amber-400/35 !bg-amber-500/15 !text-amber-100';
 type EditProps={q:Headquarters;editing:boolean;change:(q:Headquarters)=>void};
 export function Identity({q,editing,change,right}:EditProps&{right:React.ReactNode}){
- const [plan,setPlan]=useState(false),i=q.identity!;
+ const [plan,setPlan]=useState(false),[open,setOpen]=useState(false),i=q.identity!;
  const patch=(v:Partial<HQIdentity>)=>change({...q,identity:{...i,...v}});
  return <BentoBox title="Identidade" icon={<Castle size={16}/>} accentColor={accent} padding="compact" rightContent={right}>
-  <div className="rounded-2xl border border-white/10 overflow-hidden relative bg-white/[.02]">
-   {i.portrait?<img src={i.portrait} alt={q.name} className="w-full h-56 sm:h-64 object-cover object-center"/>:<div className="h-32 flex items-center justify-center bg-gradient-to-b from-amber-500/10 to-transparent"><Castle className="text-amber-200/40" size={48}/></div>}
-   <div className="p-4 bg-gradient-to-b from-black/10 to-black/30">
-    {editing?<div className="space-y-2"><input className={input} aria-label="Nome" value={q.name} onChange={e=>change({...q,name:e.target.value})}/><input className={input} aria-label="Localização" value={q.location} onChange={e=>change({...q,location:e.target.value})}/></div>:<><h1 className="text-2xl font-light text-white break-words">{q.name}</h1><p className="text-xs mt-1 text-amber-100/65">{q.location}</p></>}
-    {!editing&&i.purpose&&<p className="text-sm text-white/65 mt-3">{i.purpose}</p>}
-   </div>
-  </div>
+  <button type="button" aria-expanded={open} aria-label="Ampliar retrato" onClick={()=>setOpen(!open)} className={'block mx-auto rounded-2xl overflow-hidden border border-amber-400/30 shadow-[0_0_24px_rgba(184,146,88,0.2)] cursor-pointer '+(open?'w-full h-56':'w-14 h-24')}>
+   {i.portrait?<img src={i.portrait} alt={q.name} className="size-full object-cover"/>:<span className="size-full grid place-items-center"><Castle className="text-amber-200/50"/></span>}
+  </button>
+  {!editing?<div className="mt-4 space-y-4">{([['Nome',q.name],['Localização',q.location],['Finalidade',i.purpose]] as const).map(([n,v])=><div key={n}><p className="text-[10px] uppercase tracking-widest text-amber-300/60 mb-1">{n}</p><p className={'text-sm break-words '+(v?'text-slate-100':'text-white/30 italic')}>{v||'Vazio'}</p></div>)}</div>:<div className="space-y-2 mt-3"><input className={input} aria-label="Nome" value={q.name} onChange={e=>change({...q,name:e.target.value})}/><input className={input} aria-label="Localização" value={q.location} onChange={e=>change({...q,location:e.target.value})}/></div>}
   {editing?<div className="space-y-2 mt-3">
    {([['purpose','Finalidade'],['history','História'],['owners','Proprietários'],['portrait','Imagem (URL HTTPS ou asset)'],['plan','Planta (URL HTTPS ou asset)']] as const).map(([k,n])=><label key={k} className="block"><span className="text-[10px] uppercase tracking-wider text-white/45">{n}</span>{k==='history'?<textarea className={input} rows={3} value={i[k]} onChange={e=>patch({[k]:e.target.value})}/>:<input className={input} value={i[k]} onChange={e=>patch({[k]:e.target.value})}/>}</label>)}
   </div>:<div className="space-y-2 mt-3">{i.owners&&<div className="text-xs text-white/50">Proprietários: {i.owners}</div>}{i.history&&<details className="text-xs text-white/60"><summary className="cursor-pointer">História</summary><p className="mt-2">{i.history}</p></details>}</div>}
