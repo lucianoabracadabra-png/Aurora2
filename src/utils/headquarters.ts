@@ -52,7 +52,14 @@ export interface HQRecord {id:string;name:string;description:string;kind:'qualid
 export interface HQLog {id:string;at:string;description:string;xp:number;gold:number}
 export const HQ_DAMAGE_STATES=['danificada','interditada','destruída','restrita','em obras','recuperada'] as const;
 export type HQDamageState=typeof HQ_DAMAGE_STATES[number];
-export interface HQDamagedStructure {id:string;name:string;originalArea:number;status:HQDamageState;condition:string}
+export interface HQDamagedStructure {
+ id:string;name:string;originalArea:number;status:HQDamageState;condition:string;
+ /** Area reclaimed by a specific construction. Optional for existing saved sheets. */
+ recovery?:{facilityId:string;area:number}[];
+}
+export const recoveredDamageArea=(d:HQDamagedStructure)=>(d.recovery??[]).reduce((sum,r)=>sum+r.area,0);
+export const remainingDamageArea=(d:HQDamagedStructure)=>Math.max(0,d.originalArea-recoveredDamageArea(d));
+export const unassignedReservedArea=(q:Headquarters)=>Math.max(0,q.reservedArea-(q.damagedStructures??[]).reduce((sum,d)=>sum+remainingDamageArea(d),0));
 const INITIAL_DAMAGED_STRUCTURES:HQDamagedStructure[]=[
  {id:'old-workshop',name:'Oficina antiga',originalArea:2,status:'destruída',condition:'Interditada, qualidade 0. Não oferece Manufatura nem Manutenção.'},
  {id:'old-storage',name:'Depósito antigo',originalArea:1,status:'interditada',condition:'Depósito interditado, qualidade 0.'},
@@ -150,14 +157,20 @@ export function validateHeadquarters(q:unknown):q is Headquarters {
  })))return false;
  if(x.inventory!==undefined&&(!Array.isArray(x.inventory)||!x.inventory.every(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.name.trim()&&whole(i.quantity)&&typeof i.unit==='string')))return false;
  if(x.projects!==undefined&&(!Array.isArray(x.projects)||!x.projects.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.name.trim()&&['planejado','em andamento','concluído'].includes(p.status))))return false;
- const damageIds=new Set<string>();
+ const damageIds=new Set<string>(),recoveredFacilityIds=new Set<string>();
  if(x.damagedStructures!==undefined&&(!Array.isArray(x.damagedStructures)||!x.damagedStructures.every(d=>{
   if(!d||typeof d.id!=='string'||!d.id||damageIds.has(d.id)||typeof d.name!=='string'||!d.name.trim()||!whole(d.originalArea,1,100000)||!HQ_DAMAGE_STATES.includes(d.status)||typeof d.condition!=='string')return false;
+  if(d.recovery!==undefined&&(!Array.isArray(d.recovery)||!d.recovery.every(r=>{
+   const f=r&&x.facilities.find(f=>f.id===r.facilityId);
+   if(!f||recoveredFacilityIds.has(r.facilityId)||!whole(r.area,1,f.area))return false;
+   recoveredFacilityIds.add(r.facilityId);return true;
+  })||recoveredDamageArea(d)>d.originalArea))return false;
+  if(d.recovery?.length&&remainingDamageArea(d)===0&&d.status!=='recuperada')return false;
   damageIds.add(d.id);return true;
  })))return false;
  return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.minQuality===undefined||whole(t.minQuality,1,7))&&(t.source===undefined||typeof t.source==='string')&&(t.skill===undefined||HQ_SKILLS.includes(t.skill))&&(t.facilityId===undefined||ids.has(t.facilityId)))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&Number.isSafeInteger(l.xp)&&Number.isSafeInteger(l.gold));
 }
-export type Upgrade = {kind:'core'}|{kind:'attribute';key:HQAttribute}|{kind:'facility';id:string}|{kind:'station';id:string}|{kind:'build';type:string;reclaim?:boolean}|{kind:'specialization';id:string;name:string}|{kind:'space';amount:number};
+export type Upgrade = {kind:'core'}|{kind:'attribute';key:HQAttribute}|{kind:'facility';id:string}|{kind:'station';id:string}|{kind:'build';type:string;reclaim?:boolean;damagedStructureId?:string}|{kind:'specialization';id:string;name:string}|{kind:'space';amount:number};
 export type UpgradePreview={ok:true;next:Headquarters;xp:number;gold:number;description:string}|{ok:false;error:string};
 export function previewUpgrade(q:Headquarters,u:Upgrade):UpgradePreview {
  const next=structuredClone(q);let xp=0,gold=0,description='';
@@ -174,9 +187,23 @@ export function previewUpgrade(q:Headquarters,u:Upgrade):UpgradePreview {
   const c=HQ_CATALOG.find(x=>x.id===u.type);if(!c)return reject('Instalação inválida.');
   if(q.facilities.length>=CORE_LIMITS[q.core])return reject('Limite de instalações do Core.');
   const area=PROFILE_RULES[c.profile].areas[1];
-  if(u.reclaim){if(next.reservedArea<area)return reject('Área não recuperada insuficiente.');next.reservedArea-=area;}
-  next.facilities.push(facility('f-'+crypto.randomUUID(),c.id,c.name,1,area));
-  xp=2;gold=PROFILE_RULES[c.profile].cost*10+area*10;description='Construir '+c.name+' I';
+  const built=facility('f-'+crypto.randomUUID(),c.id,c.name,1,area);
+  let recoveredFrom:string|undefined;
+  if(u.damagedStructureId){
+   if(!u.reclaim)return reject('Selecione a recuperação da área.');
+   const damaged=next.damagedStructures?.find(d=>d.id===u.damagedStructureId);
+   if(!damaged)return reject('Estrutura danificada não encontrada.');
+   if(area>remainingDamageArea(damaged)||area>next.reservedArea)return reject('A instalação não cabe na área em reserva desta estrutura.');
+   damaged.recovery=[...(damaged.recovery??[]),{facilityId:built.id,area}];
+   if(remainingDamageArea(damaged)===0)damaged.status='recuperada';
+   next.reservedArea-=area;
+   recoveredFrom=damaged.name;
+  }else if(u.reclaim){
+   if(unassignedReservedArea(next)<area)return reject('Selecione uma estrutura específica com área em reserva suficiente.');
+   next.reservedArea-=area;
+  }
+  next.facilities.push(built);
+  xp=2;gold=PROFILE_RULES[c.profile].cost*10+area*10;description='Construir '+c.name+' I'+(recoveredFrom?' · recuperar '+recoveredFrom: u.reclaim?' · recuperar área em reserva':'');
  }else if(u.kind==='space'){
   if(!whole(u.amount,1,100)||q.size+u.amount>q.geography)return reject('Limite geográfico excedido.');
   next.size+=u.amount;gold=10*u.amount;description='Expandir '+u.amount+' UE';

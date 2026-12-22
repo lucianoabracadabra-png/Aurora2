@@ -11,10 +11,14 @@ export function Identity({q,editing,change,right}:EditProps&{right:React.ReactNo
  const [plan,setPlan]=useState(false),[open,setOpen]=useState(false),i=q.identity!;
  const patch=(v:Partial<HQIdentity>)=>change({...q,identity:{...i,...v}});
  return <BentoBox title="Identidade" icon={<Castle size={16}/>} accentColor={accent} padding="compact" rightContent={right}>
-  <button type="button" aria-expanded={open} aria-label="Ampliar retrato" onClick={()=>setOpen(!open)} className={'block mx-auto rounded-2xl overflow-hidden border border-amber-400/30 shadow-[0_0_24px_rgba(184,146,88,0.2)] cursor-pointer '+(open?'w-full h-56':'w-14 h-24')}>
-   {i.portrait?<img src={i.portrait} alt={q.name} className="size-full object-cover"/>:<span className="size-full grid place-items-center"><Castle className="text-amber-200/50"/></span>}
-  </button>
-  {!editing?<div className="mt-4 space-y-4">{([['Nome',q.name],['Localização',q.location],['Finalidade',i.purpose]] as const).map(([n,v])=><div key={n}><p className="text-[10px] uppercase tracking-widest text-amber-300/60 mb-1">{n}</p><p className={'text-sm break-words '+(v?'text-slate-100':'text-white/30 italic')}>{v||'Vazio'}</p></div>)}</div>:<div className="space-y-2 mt-3"><input className={input} aria-label="Nome" value={q.name} onChange={e=>change({...q,name:e.target.value})}/><input className={input} aria-label="Localização" value={q.location} onChange={e=>change({...q,location:e.target.value})}/></div>}
+  <div className={'rounded-2xl border border-white/10 bg-white/[.025] p-3 '+(open?'space-y-3':'flex gap-3 items-center')}>
+   <button type="button" aria-expanded={open} aria-label={open?'Recolher retrato':'Ampliar retrato'} onClick={()=>setOpen(!open)} className={'block rounded-xl overflow-hidden border border-amber-400/30 cursor-pointer shrink-0 '+(open?'w-full h-56':'w-28 h-24')}>
+    {i.portrait?<img src={i.portrait} alt={q.name} className="size-full object-cover"/>:<span className="size-full grid place-items-center"><Castle className="text-amber-200/50"/></span>}
+   </button>
+   {!editing?<div className="min-w-0 flex-1"><h1 className="text-xl font-light text-white break-words leading-tight">{q.name}</h1>{q.location&&<p className="text-[11px] text-amber-200/70 mt-1 break-words">{q.location}</p>}{open&&i.purpose&&<p className="text-xs text-white/70 mt-2">{i.purpose}</p>}</div>:<div className="min-w-0 flex-1 space-y-2"><input className={input} aria-label="Nome" value={q.name} onChange={e=>change({...q,name:e.target.value})}/><input className={input} aria-label="Localização" value={q.location} onChange={e=>change({...q,location:e.target.value})}/></div>}
+  </div>
+  {!editing&&!open&&i.purpose&&<p className="mt-3 text-xs leading-relaxed text-white/65">{i.purpose}</p>}
+
   {editing?<div className="space-y-2 mt-3">
    {([['purpose','Finalidade'],['history','História'],['owners','Proprietários'],['portrait','Imagem (URL HTTPS ou asset)'],['plan','Planta (URL HTTPS ou asset)']] as const).map(([k,n])=><label key={k} className="block"><span className="text-[10px] uppercase tracking-wider text-white/45">{n}</span>{k==='history'?<textarea className={input} rows={3} value={i[k]} onChange={e=>patch({[k]:e.target.value})}/>:<input className={input} value={i[k]} onChange={e=>patch({[k]:e.target.value})}/>}</label>)}
   </div>:<div className="space-y-2 mt-3">{i.owners&&<div className="text-xs text-white/50">Proprietários: {i.owners}</div>}{i.history&&<details className="text-xs text-white/60"><summary className="cursor-pointer">História</summary><p className="mt-2">{i.history}</p></details>}</div>}
@@ -64,3 +68,4 @@ export function Projects({q,editing,change}:EditProps){
   {editing&&<div className="flex gap-2 mt-3"><input className={input} placeholder="Novo projeto" value={name} onChange={e=>setName(e.target.value)}/><button className={btn} disabled={!name.trim()} onClick={()=>{change({...q,projects:[...(q.projects??[]),{id:crypto.randomUUID(),name:name.trim(),status:'planejado'}]});setName('')}}><Plus size={14}/></button></div>}
  </BentoBox>
 }
+
