@@ -12,5 +12,5 @@ const initial=size(assets),total=size(new Set(Object.values(manifest).map(x=>x.f
 console.log('AURORA_BUILD_METRICS '+JSON.stringify({initial,total,entries:entry}));
 
 // Guard against accidental eager imports during Cosmic UI. Baseline a480baf: 1,473,037 raw / 417,106 gzip bytes.
-const budget={raw:1550000,gzip:445000};
+const budget={raw:1550000,gzip:440000};
 if(initial.raw>budget.raw||initial.gzip>budget.gzip)throw Error('Initial JavaScript budget exceeded: '+JSON.stringify({initial,budget}));

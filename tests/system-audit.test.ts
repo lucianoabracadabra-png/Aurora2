@@ -114,6 +114,10 @@ test('1.3 regras de Teste Universal e Iniciativa calculam corretamente', () => {
 });
 
 test('1.4 MiniCharacterSheetModal usa identity.archetype, abbreviateSkillName3 e botão interativo de Saúde', () => {
+  const hqSrc=readWorkspaceFile('src/components/headquarters/HeadquartersEnvironment.tsx');
+  assert.doesNotMatch(hqSrc,/\bwindow\.(confirm|prompt)\s*\(/);
+  assert.match(hqSrc,/<ConfirmModal[\s\S]*?title="Descartar alterações do QG\?"/);
+  assert.match(hqSrc,/<Modal[\s\S]*?Registrar reparo/);
   const miniSrc = readWorkspaceFile('src/components/battle/MiniCharacterSheetModal.tsx');
   assert.match(miniSrc, /characterData\.identity\?\.archetype/);
   assert.doesNotMatch(miniSrc, /identity\?\.concept/);
@@ -982,7 +986,7 @@ test('Cosmic polish: identity and traits reuse Modal, custom tools opt in withou
   const modal=readWorkspaceFile('src/components/ui/Modal.tsx');
   assert.match(identity, /<Modal[\s\S]*?title="Background & História"/);
   assert.match(traits, /<Modal[\s\S]*?title="Detalhes do Traço"/);
-  assert.match(traits, /<Modal[\s\S]*?title="Adicionar Vantagem ou Desvantagem"/);
+  assert.match(traits, /<Modal[\s\S]*?title=\{headquarters \? "Adicionar qualidade ou defeito" : "Adicionar Vantagem ou Desvantagem"\}/);
   assert.doesNotMatch(traits, /createPortal\(/);
   assert.match(modal, /cosmicAccentStyle\(accentColor\)/);
   const rest=readWorkspaceFile('src/components/RestModal.tsx');
