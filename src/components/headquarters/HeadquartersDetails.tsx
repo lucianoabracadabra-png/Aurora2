@@ -1,9 +1,8 @@
 import React,{useState} from 'react';
-import {Castle,Map,ShieldCheck,ShieldAlert,Sparkles,Users,Backpack,BookOpen,Plus,X,Clock,ArrowUp} from 'lucide-react';
+import {Castle,Map,Users,Backpack,BookOpen,Plus,X,Clock,ArrowUp} from 'lucide-react';
 import {BentoBox} from '../BentoBox';
 import {Modal} from '../ui/Modal';
-import {HQ_TRAIT_CATALOG,HQ_SPECIALIZATION_SUGGESTIONS} from '../../utils/headquartersCatalog';
-import {availableStation,stations,integrityPenalty,facilityType,facilitySkill,specializationSlots,traitAvailable,traitsForSource,type Headquarters,type HQRecord,type HQIdentity,type Upgrade,type HQSkill} from '../../utils/headquarters';
+import {availableStation,stations,integrityPenalty,facilityType,facilitySkill,type Headquarters,type HQIdentity,type Upgrade,type HQSkill} from '../../utils/headquarters';
 import type {HQStationAction} from '../../utils/headquartersWorkspace';
 import type {AuthSession} from '../../services/storageApi';
 const accent='#b89258',input='w-full min-w-0 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400/60',btn='min-h-10 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-200 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer',primary=btn+' !border-amber-400/35 !bg-amber-500/15 !text-amber-100';
@@ -26,32 +25,7 @@ export function Identity({q,editing,change,right}:EditProps&{right:React.ReactNo
   <Modal isOpen={plan} onClose={()=>setPlan(false)} title="Planta da Casa" subtitle="Referência histórica / preliminar" theme="amber" maxWidth="4xl"><img src={i.plan} alt="Planta preliminar da casa" className="w-full rounded-xl"/></Modal>
  </BentoBox>
 }
-const groups=[{kind:'qualidade',name:'Qualidades',Icon:ShieldCheck,color:'text-emerald-300'},{kind:'defeito',name:'Defeitos',Icon:ShieldAlert,color:'text-rose-300'},{kind:'habilidade',name:'Habilidades especiais',Icon:Sparkles,color:'text-violet-300'}] as const;
-// The trait is a global HQ record; this component projects it beside its source only.
-export function Traits({q,editing,change,facilityId}:EditProps&{facilityId?:string}){
- const [selected,setSelected]=useState<string|null>(null),[adding,setAdding]=useState<HQRecord['kind']|null>(null),[choice,setChoice]=useState(''),[name,setName]=useState(''),[desc,setDesc]=useState(''),[source,setSource]=useState(''),[quality,setQuality]=useState(1);
- const records=traitsForSource(q,facilityId);
- const t=q.traits.find(t=>t.id===selected);
- const catalog=HQ_TRAIT_CATALOG.filter(t=>t.kind===adding);
- function add(){if(!adding||!name.trim()||!desc.trim())return;change({...q,traits:[...q.traits,{id:crypto.randomUUID(),name:name.trim(),description:desc.trim(),kind:adding,active:true,facilityId:facilityId||undefined,source:source.trim(),minQuality:quality}]});setAdding(null)}
- if(!records.length&&!editing)return null;
- return <div className="space-y-2">
-  {groups.map(({kind,name:heading,Icon,color})=>{const list=records.filter(t=>t.kind===kind);if(!list.length&&!editing)return null;return <div key={kind}>
-   <div className="flex items-center gap-1.5 mb-1.5"><Icon size={13} className={color}/><span className={'text-[10px] font-semibold uppercase tracking-wider '+color}>{heading}</span>{editing&&<button type="button" className="ml-auto p-1 rounded-md hover:bg-white/10" aria-label={'Adicionar '+kind} onClick={()=>{setAdding(kind);setChoice('');setName('');setDesc('');setSource('');setQuality(1)}}><Plus size={14}/></button>}</div>
-   <div className="flex flex-wrap gap-1.5">{list.map(t=><button key={t.id} type="button" onClick={()=>setSelected(t.id)} className={'border rounded-lg px-2 py-1.5 text-xs text-left '+(traitAvailable(q,t)?'border-white/10 bg-white/5 '+color:'border-white/5 bg-white/[.025] text-white/40')} title={t.active?(traitAvailable(q,t)?'Consultar efeito':'Fonte indisponível'):'Inativa'}>{t.name}{!traitAvailable(q,t)&&' · inativa'}</button>)}</div>
-  </div>})}
-  <Modal isOpen={!!t} onClose={()=>setSelected(null)} title={t?.name} theme={t?.kind==='defeito'?'rose':t?.kind==='qualidade'?'emerald':'violet'}>{t&&<div className="space-y-3">
-   <p className="text-sm text-slate-200">{t.description}</p><p className="text-xs text-white/50">Fonte: {t.source||q.facilities.find(f=>f.id===t.facilityId)?.name||HQ_TRAIT_CATALOG.find(c=>c.name===t.name)?.source||'Core / estrutura'}</p>
-   {t.skill&&<p className="text-xs text-white/50">Perícia vinculada: {t.skill}</p>}<p className="text-xs text-white/50">Qualidade mínima: {t.minQuality??HQ_TRAIT_CATALOG.find(c=>c.name===t.name)?.minQuality??1}</p>
-   {editing&&<><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={t.active} onChange={e=>change({...q,traits:q.traits.map(x=>x.id===t.id?{...x,active:e.target.checked,minQuality:x.minQuality??HQ_TRAIT_CATALOG.find(c=>c.name===x.name)?.minQuality??1}:x)})}/> Ativa</label><label className="text-xs text-white/60">Vínculo<select className={input} aria-label="Fonte da característica" value={t.facilityId??''} onChange={e=>{change({...q,traits:q.traits.map(x=>x.id===t.id?{...x,facilityId:e.target.value||undefined,skill:undefined}:x)});setSelected(null)}}><option value="">Core / estrutura</option>{q.facilities.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
-   <button className={btn+' w-full'} onClick={()=>{change({...q,traits:q.traits.filter(x=>x.id!==t.id)});setSelected(null)}}>Remover registro</button></>}
-  </div>}</Modal>
-  <Modal isOpen={!!adding} onClose={()=>setAdding(null)} title={'Adicionar '+(adding??'')} subtitle={q.facilities.find(f=>f.id===facilityId)?.name??'Core / estrutura'} theme="violet"><div className="space-y-3">
-   <select className={input} aria-label="Catálogo de características" value={choice} onChange={e=>{setChoice(e.target.value);const c=catalog.find(t=>t.name===e.target.value);if(c){setName(c.name);setDesc(c.description);setSource(c.source);setQuality(c.minQuality)}}}><option value="">Personalizada / catálogo</option>{catalog.filter(c=>!q.traits.some(t=>t.name===c.name)).map(c=><option key={c.name}>{c.name}</option>)}</select>
-   <input className={input} placeholder="Nome" value={name} onChange={e=>setName(e.target.value)}/><textarea className={input} placeholder="Efeito, requisitos e custo/consumo" rows={3} value={desc} onChange={e=>setDesc(e.target.value)}/><input className={input} placeholder="Origem / condição" value={source} onChange={e=>setSource(e.target.value)}/><label className="text-xs text-white/60">Qualidade mínima<input className={input} type="number" min={1} max={7} value={quality} onChange={e=>setQuality(Math.max(1,Math.min(7,Math.floor(Number(e.target.value)||1))))}/></label><button className={primary+' w-full'} disabled={!name.trim()||!desc.trim()||q.traits.some(t=>t.name.toLowerCase()===name.trim().toLowerCase())} onClick={add}>Adicionar característica</button>
-  </div></Modal>
- </div>
-}
+export {HeadquartersTraits as Traits} from './HeadquartersTraits';
 export type HQOperatorPreset={name:string;username?:string;avatarUrl?:string};
 export function StationPanel({q,facility:f,actor,gm,locked,operate,operators,roll}:{q:Headquarters;facility:Headquarters['facilities'][number];actor:AuthSession;gm:boolean;locked:boolean;operate:(action:HQStationAction)=>Promise<void>;operators:HQOperatorPreset[];roll?:(skill:HQSkill,facilityId:string,assignmentId:string)=>void}){
  const [selection,setSelection]=useState<number|null>(null),[activity,setActivity]=useState(''),[operator,setOperator]=useState(''),[operatorUsername,setOperatorUsername]=useState<string|undefined>(),[error,setError]=useState('');

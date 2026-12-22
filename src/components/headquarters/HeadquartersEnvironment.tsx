@@ -2,6 +2,7 @@ import React,{forwardRef,useCallback,useEffect,useImperativeHandle,useRef,useSta
 import {Castle,Building2,HeartPulse,BookOpen,Coins,Save,RefreshCw,ArrowUp,ScrollText,Plus,Shield,Users,ChevronDown,PenLine,X,Brain,Crown} from 'lucide-react';
 import {Modal} from '../ui/Modal';
 import {Identity,Traits,StationPanel,Inventory,Projects,type HQOperatorPreset} from './HeadquartersDetails';
+import {DamagedStructures} from './DamagedStructures';
 import {HQ_SPECIALIZATION_SUGGESTIONS} from '../../utils/headquartersCatalog';
 import type {HQStationAction} from '../../utils/headquartersWorkspace';
 import {BentoBox} from '../BentoBox';
@@ -118,7 +119,7 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
  function sendRoll(r:DiceRollRequest|null,assignmentId?:string){
   if(!r||editing)return;if(r.headquarters){if(stale)r.headquarters.unavailableReason='Ficha desatualizada. Recarregue para rolar.';if(assignmentId)r.headquarters.preferredAssignmentId=assignmentId}onRoll(r);
  }
- function beginRoll(skill:HQSkill,id?:string,assignmentId?:string){sendRoll(headquartersSkillRequest(q!,skill,id,{username:actor.username,gm:canEdit},true),assignmentId)}
+ function beginRoll(skill:HQSkill,id?:string,assignmentId?:string){sendRoll(headquartersSkillRequest(q!,skill,assignmentId?id:undefined,{username:actor.username,gm:canEdit},true),assignmentId)}
  const coreUpgrade=()=>beginUpgrade({kind:'core'});
  return <>
   <AnimatedSection id="hq-overview" index={0} className="flex flex-col gap-4">
@@ -156,6 +157,7 @@ const HeadquartersContent=forwardRef<HeadquartersHandle,ContentProps>(function H
     <div className="space-y-2 mt-3">{q.facilities.map(f=><FacilityCard key={f.id} f={f} q={q} editing={editing&&!saving} change={change} roll={beginRoll} grow={beginUpgrade} expanded={expanded===f.id} onToggle={()=>setExpanded(expanded===f.id?null:f.id)} canRoll={canRoll} actor={actor} gm={canEdit} stationLocked={stationLocked} operate={stationChange} operators={operators}/>)}</div>
     {editing&&<button type="button" className={primary+' w-full flex items-center justify-center gap-2 mt-3'} onClick={()=>beginUpgrade({kind:'build',type:'guard'})}><Plus size={16}/> Instalação</button>}
     {!q.facilities.length&&!editing&&<p className="text-xs text-white/45 mt-2">Nenhuma instalação</p>}
+    <DamagedStructures q={q} editing={editing&&!saving} change={change}/>
    </BentoBox>
   </AnimatedSection>
   <AnimatedSection id="hq-inventory" index={7}><Inventory q={q} editing={editing&&!saving} change={change}/></AnimatedSection>

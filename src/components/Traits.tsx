@@ -7,15 +7,27 @@ import { ConfirmModal } from './ui/ConfirmModal';
 import { NumericInput } from './ui/NumericInput';
 import { AutoGrowTextarea } from './ui/AutoGrowTextarea';
 
+export type TraitPresentation = {
+  onOpen?: (trait: Trait | null) => void;
+  editor?: (context: {id?: string; type: Trait['type']; setTitle: (value: string) => void; setDescription: (value: string) => void}) => React.ReactNode;
+  details?: (trait: Trait) => React.ReactNode;
+  status?: (trait: Trait) => string | undefined;
+  valid?: (name: string, description: string, id?: string) => boolean;
+};
+
 type Props = {
   data: Trait[];
   add: (trait: Omit<Trait, 'id'>) => void;
   update?: (trait: Trait) => void;
   remove: (id: string) => void;
   readonly?: boolean;
+  headquarters?: TraitPresentation;
 };
 
-export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = false }) => {
+export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = false, headquarters }) => {
+  const advantage = headquarters ? "Qualidade" : "Vantagem";
+  const disadvantage = headquarters ? "Defeito" : "Desvantagem";
+  const showPoints = !headquarters;
   // Modal de Detalhes / Edição de Traço
   const [selectedTrait, setSelectedTrait] = useState<Trait | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
@@ -39,6 +51,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
   const pointsBalance = totalAdvantagePoints - totalDisadvantagePoints;
 
   const handleOpenDetailModal = (trait: Trait) => {
+    headquarters?.onOpen?.(trait);
     setSelectedTrait(trait);
     setEditingTitle(trait.name);
     setEditingValue(trait.value);
@@ -52,7 +65,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
 
   const handleSaveTraitEdit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedTrait || !editingTitle.trim()) return;
+    if (!selectedTrait || !editingTitle.trim() || headquarters?.valid?.(editingTitle, editingDesc, selectedTrait.id) === false) return;
 
     if (update) {
       update({
@@ -73,7 +86,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
 
   const handleCreateNewTrait = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim()) return;
+    if (!newTitle.trim() || headquarters?.valid?.(newTitle, newDesc) === false) return;
 
     add({
       name: newTitle.trim(),
@@ -90,16 +103,16 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4 min-w-0">
         {/* Coluna de Vantagens */}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 min-w-0">
           <div className="flex items-center justify-between border-b border-emerald-500/20 pb-2">
             <h3 className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest drop-shadow-[0_0_8px_currentColor]">
-              Vantagens
+              {headquarters ? "Qualidades" : "Vantagens"}
             </h3>
-            <span className="text-[9px] font-mono text-emerald-300 font-bold bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 shadow-[0_0_8px_rgba(52,211,153,0.2)]">
+            {showPoints && <span className="text-[9px] font-mono text-emerald-300 font-bold bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30 shadow-[0_0_8px_rgba(52,211,153,0.2)]">
               +{totalAdvantagePoints} pts
-            </span>
+            </span>}
           </div>
 
           <div className="flex flex-col gap-2">
@@ -107,13 +120,17 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
               <div
                 key={trait.id}
                 onClick={() => handleOpenDetailModal(trait)}
-                className="group flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-white/[0.015] border border-emerald-500/20 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all duration-200 cursor-pointer shadow-sm active:scale-[0.98] select-none"
+                className={`group flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-white/[0.015] border border-emerald-500/20 hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all duration-200 cursor-pointer shadow-sm active:scale-[0.98] select-none ${headquarters?.status?.(trait) ? 'opacity-60' : ''}`}
+                role="button"
+                tabIndex={0}
+                onKeyDown={e => {if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenDetailModal(trait); }}}
                 title="Clique para ver os detalhes completos"
               >
                 <div className="flex flex-col min-w-0 pr-2">
-                  <span className="font-semibold tracking-wide text-xs text-emerald-300 group-hover:text-emerald-200 transition-colors truncate">
+                  <span className="font-semibold tracking-wide text-xs text-emerald-300 group-hover:text-emerald-200 transition-colors" style={{overflowWrap: headquarters ? "anywhere" : undefined, whiteSpace: headquarters ? "normal" : "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>
                     {trait.name}
                   </span>
+                  {headquarters?.status?.(trait) && <span className="text-[10px] text-amber-300/80">{headquarters.status(trait)}</span>}
                   {trait.description && (
                     <span className="text-[10px] text-white/40 truncate font-light mt-0.5">
                       {trait.description}
@@ -122,9 +139,9 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-mono font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-500/30">
+                  {showPoints && <span className="text-xs font-mono font-bold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-lg border border-emerald-500/30">
                     +{trait.value}
-                  </span>
+                  </span>}
                   {!readonly && (
                     <button
                       type="button"
@@ -151,14 +168,14 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
         </div>
 
         {/* Coluna de Desvantagens */}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 min-w-0">
           <div className="flex items-center justify-between border-b border-rose-500/20 pb-2">
             <h3 className="text-[10px] text-rose-400 font-bold uppercase tracking-widest drop-shadow-[0_0_8px_currentColor]">
-              Desvantagens
+              {headquarters ? "Defeitos" : "Desvantagens"}
             </h3>
-            <span className="text-[9px] font-mono text-rose-300 font-bold bg-rose-500/15 px-2 py-0.5 rounded-full border border-rose-500/30 shadow-[0_0_8px_rgba(244,63,94,0.2)]">
+            {showPoints && <span className="text-[9px] font-mono text-rose-300 font-bold bg-rose-500/15 px-2 py-0.5 rounded-full border border-rose-500/30 shadow-[0_0_8px_rgba(244,63,94,0.2)]">
               -{totalDisadvantagePoints} pts
-            </span>
+            </span>}
           </div>
 
           <div className="flex flex-col gap-2">
@@ -166,13 +183,17 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
               <div
                 key={trait.id}
                 onClick={() => handleOpenDetailModal(trait)}
-                className="group flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-white/[0.015] border border-rose-500/20 hover:border-rose-500/50 hover:bg-rose-500/5 transition-all duration-200 cursor-pointer shadow-sm active:scale-[0.98] select-none"
+                className={`group flex items-center justify-between p-2.5 sm:p-3 rounded-2xl bg-white/[0.015] border border-rose-500/20 hover:border-rose-500/50 hover:bg-rose-500/5 transition-all duration-200 cursor-pointer shadow-sm active:scale-[0.98] select-none ${headquarters?.status?.(trait) ? 'opacity-60' : ''}`}
+                role="button"
+                tabIndex={0}
+                onKeyDown={e => {if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleOpenDetailModal(trait); }}}
                 title="Clique para ver os detalhes completos"
               >
                 <div className="flex flex-col min-w-0 pr-2">
-                  <span className="font-semibold tracking-wide text-xs text-rose-300 group-hover:text-rose-200 transition-colors truncate">
+                  <span className="font-semibold tracking-wide text-xs text-rose-300 group-hover:text-rose-200 transition-colors" style={{overflowWrap: headquarters ? "anywhere" : undefined, whiteSpace: headquarters ? "normal" : "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>
                     {trait.name}
                   </span>
+                  {headquarters?.status?.(trait) && <span className="text-[10px] text-amber-300/80">{headquarters.status(trait)}</span>}
                   {trait.description && (
                     <span className="text-[10px] text-white/40 truncate font-light mt-0.5">
                       {trait.description}
@@ -181,9 +202,9 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-xs font-mono font-bold text-rose-300 bg-rose-950/60 px-2 py-0.5 rounded-lg border border-rose-500/30">
+                  {showPoints && <span className="text-xs font-mono font-bold text-rose-300 bg-rose-950/60 px-2 py-0.5 rounded-lg border border-rose-500/30">
                     -{trait.value}
-                  </span>
+                  </span>}
                   {!readonly && (
                     <button
                       type="button"
@@ -215,6 +236,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
         <button
           type="button"
           onClick={() => {
+            headquarters?.onOpen?.(null);
             setNewTitle('');
             setNewValue(1);
             setNewDesc('');
@@ -224,7 +246,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
           className="w-full flex items-center justify-center gap-2 bg-white/[0.02] border border-white/10 border-dashed rounded-2xl py-3.5 text-violet-400/60 hover:text-violet-300 hover:border-violet-400/50 hover:bg-violet-500/5 transition-all duration-300 text-xs uppercase font-bold tracking-widest cursor-pointer shadow-sm"
         >
           <Plus size={15} />
-          <span>Novo Traço (Vantagem ou Desvantagem)</span>
+          <span>{headquarters ? "Nova qualidade ou defeito" : "Novo Traço (Vantagem ou Desvantagem)"}</span>
         </button>
       )}
 
@@ -235,7 +257,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
         isOpen={Boolean(selectedTrait)}
         onClose={handleCloseDetailModal}
         title="Detalhes do Traço"
-        subtitle={editingType === 'advantage' ? 'Vantagem' : 'Desvantagem'}
+        subtitle={editingType === 'advantage' ? advantage : disadvantage}
         icon={editingType === 'advantage' ? <Sparkles size={18} /> : <AlertTriangle size={18} />}
         theme={editingType === 'advantage' ? 'emerald' : 'rose'}
         maxWidth="lg"
@@ -255,7 +277,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                         : 'bg-white/5 text-white/40 border-white/10'
                     }`}
                   >
-                    Vantagem
+                    {advantage}
                   </button>
                   <button
                     type="button"
@@ -267,12 +289,13 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                         : 'bg-white/5 text-white/40 border-white/10'
                     }`}
                   >
-                    Desvantagem
+                    {disadvantage}
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2 flex flex-col gap-1">
+                {headquarters?.editor?.({id: selectedTrait?.id, type: editingType, setTitle: setEditingTitle, setDescription: setEditingDesc})}
+                <div className={showPoints ? "grid grid-cols-3 gap-3" : "grid grid-cols-1 gap-3"}>
+                  <div className={(showPoints ? "col-span-2 " : "") + "flex flex-col gap-1"}>
                     <label className="cosmic-dialog-label uppercase tracking-wider">
                       Título do Traço *
                     </label>
@@ -286,7 +309,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     />
                   </div>
 
-                  <div className="flex flex-col gap-1">
+                  {showPoints && <div className="flex flex-col gap-1">
                     <label className="cosmic-dialog-label uppercase tracking-wider">
                       Valor (Pontos)
                     </label>
@@ -297,7 +320,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                       onChange={(val) => setEditingValue(Math.max(1, val))}
                       className="cosmic-dialog-field bg-black/50 border border-white/10 p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
                     />
-                  </div>
+                  </div>}
                 </div>
 
                 <div className="flex flex-col gap-1">
@@ -332,6 +355,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     </Button>
                     <Button
                       type="submit"
+                      disabled={headquarters?.valid?.(editingTitle, editingDesc, selectedTrait?.id) === false}
                       size="sm"
                     >
                       Salvar Alterações
@@ -352,7 +376,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     </h3>
                   </div>
 
-                  <div className="flex flex-col items-end">
+                  {showPoints && <div className="flex flex-col items-end">
                     <span className="text-[10px] uppercase font-bold tracking-widest text-white/40">Valor:</span>
                     <span className={`text-sm font-mono font-bold px-2.5 py-0.5 rounded-lg border mt-0.5 ${
                       editingType === 'advantage'
@@ -361,7 +385,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     }`}>
                       {editingType === 'advantage' ? `+${editingValue}` : `-${editingValue}`}
                     </span>
-                  </div>
+                  </div>}
                 </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -373,6 +397,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   </div>
                 </div>
 
+                {selectedTrait && headquarters?.details?.(selectedTrait)}
                 <div className="cosmic-dialog-actions cosmic-divider justify-end pt-2 border-t">
                   <Button
                     type="button"
@@ -392,7 +417,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
       <Modal
         isOpen={isCreating}
         onClose={() => setIsCreating(false)}
-        title="Adicionar Vantagem ou Desvantagem"
+        title={headquarters ? "Adicionar qualidade ou defeito" : "Adicionar Vantagem ou Desvantagem"}
         subtitle="Novo Registro"
         icon={<Plus size={18} />}
         theme="violet"
@@ -410,7 +435,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                       : 'bg-white/5 text-white/40 border-white/10'
                   }`}
                 >
-                  Vantagem
+                  {advantage}
                 </button>
                 <button
                   type="button"
@@ -422,12 +447,13 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                       : 'bg-white/5 text-white/40 border-white/10'
                   }`}
                 >
-                  Desvantagem
+                  {disadvantage}
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2 flex flex-col gap-1">
+              {headquarters?.editor?.({type: newType, setTitle: setNewTitle, setDescription: setNewDesc})}
+              <div className={showPoints ? "grid grid-cols-3 gap-3" : "grid grid-cols-1 gap-3"}>
+                <div className={(showPoints ? "col-span-2 " : "") + "flex flex-col gap-1"}>
                   <label className="cosmic-dialog-label uppercase tracking-wider">
                     Título do Traço *
                   </label>
@@ -441,7 +467,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   />
                 </div>
 
-                <div className="flex flex-col gap-1">
+                {showPoints && <div className="flex flex-col gap-1">
                   <label className="cosmic-dialog-label uppercase tracking-wider">
                     Valor (Pontos)
                   </label>
@@ -452,7 +478,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     onChange={(val) => setNewValue(Math.max(1, val))}
                     className="cosmic-dialog-field bg-black/50 border border-white/10 p-2.5 text-center font-mono font-bold text-xs text-amber-300 focus:outline-none focus:border-violet-500/60"
                   />
-                </div>
+                </div>}
               </div>
 
               <div className="flex flex-col gap-1">
@@ -478,6 +504,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                 </Button>
                 <Button
                   type="submit"
+                  disabled={headquarters?.valid?.(newTitle, newDesc) === false}
                   size="sm"
                 >
                   Criar Traço
@@ -497,7 +524,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
           }
           setConfirmDeleteTrait(null);
         }}
-        title={confirmDeleteTrait?.type === 'disadvantage' ? 'Excluir Desvantagem' : 'Excluir Vantagem'}
+        title={'Excluir ' + (confirmDeleteTrait?.type === 'disadvantage' ? disadvantage : advantage)}
         itemName={confirmDeleteTrait?.name}
         message="Tem certeza que deseja excluir este traço da ficha? Esta ação não pode ser desfeita."
         confirmLabel="Excluir"
@@ -505,3 +532,4 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
     </div>
   );
 };
+

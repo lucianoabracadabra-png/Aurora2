@@ -168,3 +168,33 @@ test('SQL seed matches the canonical initial profile and persisted values are au
  assert.deepEqual(after.workspace.clocks,ws.clocks);
  assert.throws(()=>prepareHeadquartersSave(after.workspace,'main',{role:'gamemaster',username:'gm'},true,before.headquarters,0,'now'));
 });
+
+test('unrecovered areas describe the canonical seven UE without granting capacity or skills',()=>{
+ const q=createHeadquarters('main');
+ assert.deepEqual(q.damagedStructures?.map(s=>[s.name,s.originalArea]),[
+  ['Oficina antiga',2],['Depósito antigo',1],['Salas de estudo',1],['Arquivo antigo e reservas',2],['Área colapsada do porão',1]
+ ]);
+ assert.equal(q.damagedStructures?.reduce((sum,s)=>sum+s.originalArea,0),q.reservedArea);
+ assert.equal(q.facilities.length,6);
+ assert.equal(freeArea(q),2);
+ assert.equal(skillLevel(q,'Manufatura'),0);
+ assert.equal(skillLevel(q,'Manutenção'),0);
+ assert.equal(skillLevel(q,'Documentação'),2);
+ const legacy={...q};delete legacy.damagedStructures;
+ assert.deepEqual(normalizeHeadquarters(legacy,'main').damagedStructures,q.damagedStructures);
+ q.damagedStructures![0].status='em obras';
+ assert.equal(normalizeHeadquarters(q,'main').damagedStructures![0].status,'em obras');
+ assert.equal(normalizeHeadquarters({...q,damagedStructures:[]},'main').damagedStructures!.length,0);
+ assert.deepEqual(createHeadquarters('other').damagedStructures,[]);
+ assert.equal(validateHeadquarters({...q,damagedStructures:[q.damagedStructures![0],q.damagedStructures![0]]}),false);
+});
+
+test('Hospitalidade selects highest source first while explicit station requests retain the station source',()=>{
+ const q=createHeadquarters('main');
+ const best=headquartersSkillRequest(q,'Hospitalidade',undefined,undefined,true);
+ assert.equal(best?.headquarters?.sourceId,'lodging');
+ assert.deepEqual(best?.headquarters?.sources?.map(s=>[s.id,s.value]),[['lodging',3],['kitchen',2]]);
+ const explicit=headquartersSkillRequest(q,'Hospitalidade','kitchen',undefined,true);
+ assert.equal(explicit?.headquarters?.sourceId,'kitchen');
+ assert.equal(explicit?.type==='skill'&&explicit.dots,2);
+});
