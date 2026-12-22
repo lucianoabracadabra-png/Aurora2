@@ -195,7 +195,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   // Initialize states when request changes (starts on Configuração stage; damage rolls immediately)
   useEffect(() => {
     if (!request) return;
-    setRollError('');setDamageResults([]);setDamageModifier(0);setHqMode('institution');setHqSpecial('');setHqSourceId(request.headquarters?.sourceId??'');setHqAssignmentId('');setUsedSupport([]);
+    setRollError('');setDamageResults([]);setDamageModifier(0);setHqMode(request.headquarters?.preferredAssignmentId?'support':'institution');setHqSpecial('');setHqSourceId(request.headquarters?.sourceId??'');setHqAssignmentId(request.headquarters?.preferredAssignmentId??'');setUsedSupport([]);
     setSelectedAttribute(null);
     setManaAdvantage(null);
     setShowAttributePicker(false);
@@ -370,6 +370,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
   };
 
   const executeAttributeRoll = (die: DieType, modifier: RollModifier = rollModifier) => {
+    if(hq?.unavailableReason){setRollError(hq.unavailableReason);setRollStage('config');return;}
     const sides=DIE_SIDES[die],numericAtStart=latestNumericModRef.current,rollerAtStart=getRollerMeta();
     setRollError('');setIsRolling(true);setAttributeResult(null);setAttributeRolls([]);
     animation.run(14,()=>setAttributeResult(dieFace(sides)),()=>{
@@ -404,6 +405,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
   const executeSkillRoll = async (baseCount: number, modifier: RollModifier = rollModifier) => {
     if(supportBusy.current||isRolling)return;
+    if(hq?.unavailableReason){setRollError(hq.unavailableReason);setRollStage('config');return;}
     if(hq&&!latestSelectedAttrRef.current){setRollError('Escolha o atributo do QG.');setRollStage('config');setShowAttributePicker(true);return;}
     if(hq&&hqMode==='support'){
       if(!hqAssignment||!hqSource||!onPrepareHQSupport||request?.type!=='skill'){setRollError('Ocupe uma estação disponível nesta instalação antes do teste de apoio.');setRollStage('config');return;}
@@ -779,7 +781,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             <ChevronRight size={14} className="text-white/30 shrink-0" />
             <button
               type="button"
-              onClick={() => setRollStage('roll')}
+              disabled={Boolean(hq?.unavailableReason)} onClick={() => setRollStage('roll')}
               className={`cosmic-dialog-choice px-3 py-1 border flex items-center gap-1.5 cursor-pointer ${
                 rollStage === 'roll'
                   ? `${themeColors.bgGlow} ${themeColors.border} ${themeColors.text}`
@@ -794,12 +796,13 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
         {/* Content Body (sempre rolável no mobile/desktop) */}
         <div className="cosmic-dialog-body flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-5 flex flex-col gap-4">
+          {hq?.unavailableReason&&<div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">{hq.unavailableReason}</div>}
           {freeRoll && <div hidden={bucketTab !== 'history'}>{freeRoll.history}</div>}
-          {freeRoll && bucketTab === 'history' ? null : request.type === 'attribute' ? (
+          {hq?.unavailableReason ? null : freeRoll && bucketTab === 'history' ? null : request.type === 'attribute' ? (
             /* ATRIBUTO ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-3.5">
               {rollStage === 'config' && (
-<AttributeRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeAttributeRoll(selectedDie)}} request={request} selectedDie={selectedDie} setSelectedDie={setSelectedDie} freeTarget={freeRoll ? freeTarget : undefined} setFreeTarget={freeRoll ? setFreeTarget : undefined} hideRollButton={Boolean(freeRoll)}/>
+<AttributeRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeAttributeRoll(selectedDie)}} request={request} selectedDie={selectedDie} setSelectedDie={setSelectedDie} freeTarget={freeRoll ? freeTarget : undefined} setFreeTarget={freeRoll ? setFreeTarget : undefined} hideRollButton={Boolean(freeRoll)||Boolean(hq?.unavailableReason)}/>
               )}
 
               {rollStage === 'roll' && <AttributeRollResults request={request} attributeResult={attributeResult} attributeRolls={attributeRolls} selectedDie={selectedDie} rollModifier={rollModifier} numericModifier={numericModifier} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} onConfigure={()=>setRollStage('config')} onRoll={()=>executeAttributeRoll(selectedDie)} freeTarget={freeRoll ? freeTarget : undefined}/>} 
@@ -820,7 +823,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                 {hq.integrity!==0&&<div className="text-xs text-rose-300">Integridade {hq.integrity}</div>}
               </div>}
               {rollStage === 'config' && (
-<SkillRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeSkillRoll(skillDiceCount)}} request={request} skillDiceCount={skillDiceCount} setSkillDiceCount={setSkillDiceCount} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} hideRollButton={Boolean(freeRoll)}/>
+<SkillRollConfig rollModifier={rollModifier} setRollModifier={setRollModifier} numericModifier={numericModifier} setNumericModifier={setNumericModifier} isRolling={isRolling} themeColors={themeColors} onRoll={()=>{setRollStage('roll');executeSkillRoll(skillDiceCount)}} request={request} skillDiceCount={skillDiceCount} setSkillDiceCount={setSkillDiceCount} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} hideRollButton={Boolean(freeRoll)||Boolean(hq?.unavailableReason)}/>
               )}
 
               {rollStage === 'roll' && <SkillRollResults skillDiceCount={skillDiceCount} rollModifier={rollModifier} selectedAttribute={selectedAttribute} activeFocusStyle={activeFocusStyle} currentSelectedValue={currentSelectedValue} manaAdvantage={manaAdvantage} manaAdvantageStyle={manaAdvantageStyle} onClearManaAdvantage={()=>setManaAdvantage(null)} skillResults={skillResults} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} skillThemeStyle={focusColorStyles[currentTheme] || focusColorStyles.violet} numericModifier={numericModifier+fixedHQModifier} headquartersMode={hq?hqMode:undefined} difficultyTarget={difficultyTarget} setDifficultyTarget={setDifficultyTarget} onPickAttribute={()=>setShowAttributePicker(true)} onClearModifiers={()=>{setSelectedAttribute(null);setManaAdvantage(null);setNumericModifier(0)}} onConfigure={()=>setRollStage('config')} onRoll={()=>executeSkillRoll(skillDiceCount)}/>} 

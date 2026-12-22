@@ -153,6 +153,8 @@ export function normalizeCampaignWorkspace(
   return {
     ...(raw.headquarters && typeof raw.headquarters === 'object' && !Array.isArray(raw.headquarters)
       ? {headquarters: Object.fromEntries(Object.entries(raw.headquarters).filter(([key]) => /^[a-z0-9_-]+$/.test(key)))} : {}),
+    ...(raw.clocks && typeof raw.clocks === 'object' && !Array.isArray(raw.clocks)
+      ? {clocks: Object.fromEntries(Object.entries(raw.clocks).filter(([key]) => /^[a-z0-9_-]+$/.test(key)))} : {}),
     campaigns,
     expHistory,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : now,

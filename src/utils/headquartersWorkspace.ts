@@ -19,20 +19,22 @@ export function prepareHeadquartersSave(workspace:CampaignWorkspaceState,campaig
  return {headquarters,workspace:{...workspace,updatedAt,headquarters:{...workspace.headquarters,[campaignId]:headquarters}}};
 }
 
-export type HQStationAction={kind:'occupy';facilityId:string;slot:number;activity:string;operator?:string}|{kind:'release';facilityId:string;slot:number}|{kind:'consume';facilityId:string;assignmentId:string;skill:HQSkill};
+export type HQStationAction={kind:'occupy';facilityId:string;slot:number;activity:string;operator?:string;operatorUsername?:string}|{kind:'release';facilityId:string;slot:number}|{kind:'consume';facilityId:string;assignmentId:string;skill:HQSkill};
 export function prepareHeadquartersStationChange(workspace:CampaignWorkspaceState,campaignId:string,actor:HQActor,gmView:boolean,action:HQStationAction,expectedRevision:number,updatedAt:string){
  const current=resolveHeadquarters(workspace,campaignId,actor);
  const q=current.headquarters,gm=actor.role==='gamemaster'&&gmView;
- if(!current.persisted||q.revision!==expectedRevision)throw Error('QG desatualizado ou não ativado. Recarregue.');
+ if((!current.persisted&&action.kind!=='occupy')||q.revision!==expectedRevision)throw Error('QG desatualizado ou não ativado. Recarregue.');
  if(actor.role==='gamemaster'&&!gm)throw Error('Use o modo mestre para administrar estações.');
  const f=q.facilities.find(f=>f.id===action.facilityId);if(!f)throw Error('Instalação inexistente.');
  let assignments=[...(q.assignments??[])],description='';
  if(action.kind==='occupy'){
   if(integrityPenalty(q)===null||!availableStation(f)||!Number.isInteger(action.slot)||action.slot<1||action.slot>stations(f))throw Error('Estação indisponível.');
   const operator=(gm&&action.operator?.trim()||actor.name||actor.username).trim(),activity=action.activity.trim();
+  const owner=gm&&action.operatorUsername?action.operatorUsername:actor.username;
+  if(gm&&action.operatorUsername&&!workspace.campaigns.find(c=>c.id===campaignId)?.characterUsernames.includes(action.operatorUsername))throw Error('Personagem não pertence a esta campanha.');
   if(!activity||activity.length>150||operator.length>80)throw Error('Informe uma atividade e um operador válidos.');
-  if(assignments.some(a=>a.facilityId===f.id&&a.slot===action.slot||a.operator.toLowerCase()===operator.toLowerCase()||!gm&&a.owner===actor.username))throw Error('Estação ou operador já ocupado.');
-  assignments.push({id:crypto.randomUUID(),facilityId:f.id,slot:action.slot,operator,owner:actor.username,activity,used:false});description=operator+' ocupou '+f.name+' — '+activity;
+  if(assignments.some(a=>a.facilityId===f.id&&a.slot===action.slot||a.operator.toLowerCase()===operator.toLowerCase()||(!gm||!!action.operatorUsername)&&a.owner===owner))throw Error('Estação ou operador já ocupado.');
+  assignments.push({id:crypto.randomUUID(),facilityId:f.id,slot:action.slot,operator,owner,operatorUsername:gm?action.operatorUsername:actor.username,activity,used:false});description=operator+' ocupou '+f.name+' — '+activity;
  }else{
   const a=assignments.find(a=>a.facilityId===f.id&&(action.kind==='release'?a.slot===action.slot:a.id===action.assignmentId));
   if(!a||!gm&&a.owner!==actor.username)throw Error('Estação não pertence a este operador.');

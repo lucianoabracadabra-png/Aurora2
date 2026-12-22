@@ -67,7 +67,11 @@ test('QG reuses universal skill request with actual source, attributes and integ
  const pantry=headquartersSkillRequest(q,'Subsistência','pantry');
  assert.equal(pantry?.type==='skill'?pantry.dots:null,1);
  assert.equal(headquartersSkillRequest(q,'Pesquisa','pantry'),null);
- q.facilities.find(f=>f.id==='library')!.status='interditado';assert.equal(headquartersSkillRequest(q,'Pesquisa'),null);
+ const library=q.facilities.find(f=>f.id==='library')!;
+ library.status='restrito';library.availableSkills=['Pesquisa'];
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='catalogue')!),false);
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='cross')!),true);
+ library.status='interditado';assert.equal(headquartersSkillRequest(q,'Pesquisa'),null);
  const attr=headquartersAttributeRequest(q,'Robustez');assert.equal(attr?.type,'attribute');assert.equal(attr?.type==='attribute'?attr.gmBonus:null,-1);
  q.integrity.rupture=integrityCapacity(q);assert.equal(headquartersSkillRequest(q,'Subsistência'),null);assert.equal(headquartersAttributeRequest(q,'Robustez'),null);
  assert.deepEqual([-2,0,1,2,3,4,8].map(headquartersSupportBonus),[0,0,1,2,3,3,3]);
@@ -103,4 +107,41 @@ test('legacy HQ receives defaults without replacing existing canonical data',()=
  const ws=createDefaultCampaignWorkspace(['alice']);ws.headquarters={main:q};
  const restored=resolveHeadquarters(ws,'main',{role:'player',username:'alice'}).headquarters;
  assert.ok(restored.identity?.portrait.includes('qg-casa-do-tear'));assert.deepEqual(restored.assignments,[]);assert.equal(restored.xp,100);
+});
+
+import {traitsForSource,traitAvailable,normalizeHeadquarters} from '../src/utils/headquarters';
+test('initial playtest traits are displayed by their source, and no specializations are acquired automatically',()=>{
+ const q=createHeadquarters('main');
+ assert.deepEqual(traitsForSource(q).map(t=>t.id),['foundation','roof','humidity']);
+ assert.deepEqual(traitsForSource(q,'library').map(t=>t.id),['catalogue','cross']);
+ assert.ok(traitsForSource(q,'library').every(t=>traitAvailable(q,t)));
+ const library=q.facilities.find(f=>f.id==='library')!;
+ library.status='restrito';library.availableSkills=['Pesquisa'];
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='catalogue')!),false);
+ assert.equal(traitAvailable(q,q.traits.find(t=>t.id==='cross')!),true);
+ library.status='interditado';
+ assert.ok(traitsForSource(q,'library').every(t=>!traitAvailable(q,t)));
+ assert.ok(q.facilities.every(f=>!f.specializations.length));
+ const legacy=createHeadquarters('main');delete legacy.playtestSetup;
+ const catalogue=legacy.traits.find(t=>t.id==='catalogue')!;catalogue.active=false;delete catalogue.source;delete catalogue.minQuality;catalogue.description='Proposta: +1 em Documentação para localizar registro conhecido.';
+ const changed=legacy.traits.find(t=>t.id==='foundation')!;changed.active=false;changed.source='Override do mestre';
+ const next=normalizeHeadquarters(legacy,'main');assert.equal(next.traits.find(t=>t.id==='catalogue')!.active,true);assert.equal(next.traits.find(t=>t.id==='foundation')!.active,false);
+ assert.equal(normalizeHeadquarters(next,'main').traits.find(t=>t.id==='foundation')!.active,false);
+});
+test('the first occupation can initialize the shared sheet, and GM presets grant the selected player ownership',()=>{
+ const ws=createDefaultCampaignWorkspace(['alice','bob']),gm={role:'gamemaster',username:'gm'} as const;
+ const first=prepareHeadquartersStationChange(ws,'main',gm,true,{kind:'occupy',facilityId:'library',slot:1,activity:'Pesquisa',operator:'Ariana',operatorUsername:'alice'},0,'now');
+ assert.equal(first.headquarters.assignments![0].owner,'alice');
+ assert.ok(resolveHeadquarters(first.workspace,'main',{role:'player',username:'alice'}).persisted);
+ assert.equal(headquartersSkillRequest(first.headquarters,'Pesquisa',undefined,{username:'alice',gm:false})?.headquarters?.sources?.[0].assignments.length,1);
+ assert.throws(()=>prepareHeadquartersStationChange(first.workspace,'main',gm,true,{kind:'occupy',facilityId:'lab',slot:1,activity:'Experimento',operator:'Ariana',operatorUsername:'alice'},1,'later'));
+ assert.throws(()=>prepareHeadquartersStationChange(first.workspace,'main',gm,true,{kind:'occupy',facilityId:'lab',slot:1,activity:'Experimento',operator:'Intruso',operatorUsername:'other'},1,'later'));
+});
+test('readonly initial HQ uses native dice requests; unavailable skills can open a blocked native dialog without allowing a roll',()=>{
+ const q=createHeadquarters('main');assert.equal(headquartersAttributeRequest(q,'Robustez',true)?.headquarters?.unavailableReason,undefined);
+ assert.equal(headquartersSkillRequest(q,'Pesquisa',undefined,undefined,true)?.type,'skill');
+ const unavailable=headquartersSkillRequest(q,'Defesa',undefined,undefined,true);
+ assert.equal(unavailable?.type,'skill');assert.ok(unavailable?.headquarters?.unavailableReason);
+ q.integrity.rupture=integrityCapacity(q);
+ assert.ok(headquartersAttributeRequest(q,'Robustez',true)?.headquarters?.unavailableReason);
 });

@@ -31,7 +31,7 @@ export function SkillRollConfig({rollModifier,setRollModifier,numericModifier,se
                       <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
                         Condição do Teste:
                       </span>
-                      {request.type === 'skill' && request.dots === 0 && (
+                      {request.type === 'skill' && request.dots === 0 && !request.headquarters && (
                         <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 rounded-full flex items-center gap-1">
                           <span>Perícia 0</span>
                           <span className="text-rose-300/80 font-normal">➔ Auto Desvantagem</span>

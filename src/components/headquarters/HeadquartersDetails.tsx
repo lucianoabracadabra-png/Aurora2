@@ -3,7 +3,7 @@ import {Castle,Map,ShieldCheck,ShieldAlert,Sparkles,Users,Backpack,BookOpen,Plus
 import {BentoBox} from '../BentoBox';
 import {Modal} from '../ui/Modal';
 import {HQ_TRAIT_CATALOG,HQ_SPECIALIZATION_SUGGESTIONS} from '../../utils/headquartersCatalog';
-import {availableStation,stations,integrityPenalty,facilityType,specializationSlots,traitAvailable,type Headquarters,type HQRecord,type HQIdentity,type Upgrade} from '../../utils/headquarters';
+import {availableStation,stations,integrityPenalty,facilityType,facilitySkill,specializationSlots,traitAvailable,traitsForSource,type Headquarters,type HQRecord,type HQIdentity,type Upgrade,type HQSkill} from '../../utils/headquarters';
 import type {HQStationAction} from '../../utils/headquartersWorkspace';
 import type {AuthSession} from '../../services/storageApi';
 const accent='#b89258',input='w-full min-w-0 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400/60',btn='min-h-10 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-200 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer',primary=btn+' !border-amber-400/35 !bg-amber-500/15 !text-amber-100';
@@ -27,51 +27,55 @@ export function Identity({q,editing,change,right}:EditProps&{right:React.ReactNo
  </BentoBox>
 }
 const groups=[{kind:'qualidade',name:'Qualidades',Icon:ShieldCheck,color:'text-emerald-300'},{kind:'defeito',name:'Defeitos',Icon:ShieldAlert,color:'text-rose-300'},{kind:'habilidade',name:'Habilidades especiais',Icon:Sparkles,color:'text-violet-300'}] as const;
-export function Traits({q,editing,change}:EditProps){
- const [selected,setSelected]=useState<string|null>(null),[adding,setAdding]=useState<HQRecord['kind']|null>(null),[choice,setChoice]=useState(''),[name,setName]=useState(''),[desc,setDesc]=useState(''),[source,setSource]=useState(''),[facility,setFacility]=useState(''),[quality,setQuality]=useState(1);
+// The trait is a global HQ record; this component projects it beside its source only.
+export function Traits({q,editing,change,facilityId}:EditProps&{facilityId?:string}){
+ const [selected,setSelected]=useState<string|null>(null),[adding,setAdding]=useState<HQRecord['kind']|null>(null),[choice,setChoice]=useState(''),[name,setName]=useState(''),[desc,setDesc]=useState(''),[source,setSource]=useState(''),[quality,setQuality]=useState(1);
+ const records=traitsForSource(q,facilityId);
  const t=q.traits.find(t=>t.id===selected);
  const catalog=HQ_TRAIT_CATALOG.filter(t=>t.kind===adding);
- function add(){if(!adding||!name.trim()||!desc.trim())return;change({...q,traits:[...q.traits,{id:crypto.randomUUID(),name:name.trim(),description:desc.trim(),kind:adding,active:false,facilityId:facility||undefined,source:source.trim(),minQuality:quality}]});setAdding(null)}
- return <>
-  {groups.map(({kind,name:heading,Icon,color})=><BentoBox key={kind} title={heading} titleClassName={color} icon={<Icon size={16}/>} padding="compact" rightContent={editing&&<button type="button" className={btn+' !min-h-8 !p-2'} aria-label={'Adicionar '+kind} onClick={()=>{setAdding(kind);setChoice('');setName('');setDesc('');setSource('');setFacility('');setQuality(1)}}><Plus size={14}/></button>}>
-   <div className="space-y-1">{q.traits.filter(t=>t.kind===kind).map(t=><button key={t.id} type="button" onClick={()=>setSelected(t.id)} className="w-full border border-white/5 rounded-xl bg-white/[.025] hover:bg-white/5 p-3 flex items-center gap-2 text-left"><span className={'size-2 rounded-full shrink-0 '+(traitAvailable(q,t)?'bg-current '+color:'bg-slate-500')}/><span className="flex-1 min-w-0 text-sm break-words">{t.name}</span><span className="text-[10px] shrink-0 text-white/45">{!t.active?'A confirmar':traitAvailable(q,t)?'Ativa':'Suspensa'}</span></button>)}
-   {!q.traits.some(t=>t.kind===kind)&&<p className="text-xs text-white/40 py-1">Nenhuma registrada</p>}</div>
-  </BentoBox>)}
+ function add(){if(!adding||!name.trim()||!desc.trim())return;change({...q,traits:[...q.traits,{id:crypto.randomUUID(),name:name.trim(),description:desc.trim(),kind:adding,active:true,facilityId:facilityId||undefined,source:source.trim(),minQuality:quality}]});setAdding(null)}
+ if(!records.length&&!editing)return null;
+ return <div className="space-y-2">
+  {groups.map(({kind,name:heading,Icon,color})=>{const list=records.filter(t=>t.kind===kind);if(!list.length&&!editing)return null;return <div key={kind}>
+   <div className="flex items-center gap-1.5 mb-1.5"><Icon size={13} className={color}/><span className={'text-[10px] font-semibold uppercase tracking-wider '+color}>{heading}</span>{editing&&<button type="button" className="ml-auto p-1 rounded-md hover:bg-white/10" aria-label={'Adicionar '+kind} onClick={()=>{setAdding(kind);setChoice('');setName('');setDesc('');setSource('');setQuality(1)}}><Plus size={14}/></button>}</div>
+   <div className="flex flex-wrap gap-1.5">{list.map(t=><button key={t.id} type="button" onClick={()=>setSelected(t.id)} className={'border rounded-lg px-2 py-1.5 text-xs text-left '+(traitAvailable(q,t)?'border-white/10 bg-white/5 '+color:'border-white/5 bg-white/[.025] text-white/40')} title={t.active?(traitAvailable(q,t)?'Consultar efeito':'Fonte indisponível'):'Inativa'}>{t.name}{!traitAvailable(q,t)&&' · inativa'}</button>)}</div>
+  </div>})}
   <Modal isOpen={!!t} onClose={()=>setSelected(null)} title={t?.name} theme={t?.kind==='defeito'?'rose':t?.kind==='qualidade'?'emerald':'violet'}>{t&&<div className="space-y-3">
-   <p className="text-sm text-slate-200">{t.description}</p>
-   <p className="text-xs text-white/50">Fonte: {q.facilities.find(f=>f.id===t.facilityId)?.name||t.source||HQ_TRAIT_CATALOG.find(c=>c.name===t.name)?.source||'Estrutura / evento'}</p>
-   <p className="text-xs text-white/50">Qualidade mínima: {t.minQuality??HQ_TRAIT_CATALOG.find(c=>c.name===t.name)?.minQuality??1}</p>
-   {editing&&<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={t.active} onChange={e=>change({...q,traits:q.traits.map(x=>x.id===t.id?{...x,active:e.target.checked,minQuality:x.minQuality??HQ_TRAIT_CATALOG.find(c=>c.name===x.name)?.minQuality}:x)})}/> Confirmado pelo mestre</label>}
-   {editing&&<button className={btn+' w-full'} onClick={()=>{change({...q,traits:q.traits.filter(x=>x.id!==t.id)});setSelected(null)}}>Remover registro</button>}
+   <p className="text-sm text-slate-200">{t.description}</p><p className="text-xs text-white/50">Fonte: {t.source||q.facilities.find(f=>f.id===t.facilityId)?.name||HQ_TRAIT_CATALOG.find(c=>c.name===t.name)?.source||'Core / estrutura'}</p>
+   {t.skill&&<p className="text-xs text-white/50">Perícia vinculada: {t.skill}</p>}<p className="text-xs text-white/50">Qualidade mínima: {t.minQuality??HQ_TRAIT_CATALOG.find(c=>c.name===t.name)?.minQuality??1}</p>
+   {editing&&<><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={t.active} onChange={e=>change({...q,traits:q.traits.map(x=>x.id===t.id?{...x,active:e.target.checked,minQuality:x.minQuality??HQ_TRAIT_CATALOG.find(c=>c.name===x.name)?.minQuality??1}:x)})}/> Ativa</label><label className="text-xs text-white/60">Vínculo<select className={input} aria-label="Fonte da característica" value={t.facilityId??''} onChange={e=>{change({...q,traits:q.traits.map(x=>x.id===t.id?{...x,facilityId:e.target.value||undefined,skill:undefined}:x)});setSelected(null)}}><option value="">Core / estrutura</option>{q.facilities.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
+   <button className={btn+' w-full'} onClick={()=>{change({...q,traits:q.traits.filter(x=>x.id!==t.id)});setSelected(null)}}>Remover registro</button></>}
   </div>}</Modal>
-  <Modal isOpen={!!adding} onClose={()=>setAdding(null)} title={'Adicionar '+(adding??'')} theme="violet"><div className="space-y-3">
+  <Modal isOpen={!!adding} onClose={()=>setAdding(null)} title={'Adicionar '+(adding??'')} subtitle={q.facilities.find(f=>f.id===facilityId)?.name??'Core / estrutura'} theme="violet"><div className="space-y-3">
    <select className={input} aria-label="Catálogo de características" value={choice} onChange={e=>{setChoice(e.target.value);const c=catalog.find(t=>t.name===e.target.value);if(c){setName(c.name);setDesc(c.description);setSource(c.source);setQuality(c.minQuality)}}}><option value="">Personalizada / catálogo</option>{catalog.filter(c=>!q.traits.some(t=>t.name===c.name)).map(c=><option key={c.name}>{c.name}</option>)}</select>
-   <input className={input} placeholder="Nome" value={name} onChange={e=>setName(e.target.value)}/><textarea className={input} placeholder="Efeito, requisitos e custo/consumo" rows={3} value={desc} onChange={e=>setDesc(e.target.value)}/><input className={input} placeholder="Origem / condição" value={source} onChange={e=>setSource(e.target.value)}/><select className={input} aria-label="Instalação de origem" value={facility} onChange={e=>setFacility(e.target.value)}><option value="">Estrutura / evento</option>{q.facilities.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select><label className="text-xs text-white/60">Qualidade mínima<input className={input} type="number" min={1} max={7} value={quality} onChange={e=>setQuality(Math.max(1,Math.min(7,Math.floor(Number(e.target.value)||1))))}/></label><button className={primary+' w-full'} disabled={!name.trim()||!desc.trim()||q.traits.some(t=>t.name.toLowerCase()===name.trim().toLowerCase())} onClick={add}>Registrar para confirmação</button>
+   <input className={input} placeholder="Nome" value={name} onChange={e=>setName(e.target.value)}/><textarea className={input} placeholder="Efeito, requisitos e custo/consumo" rows={3} value={desc} onChange={e=>setDesc(e.target.value)}/><input className={input} placeholder="Origem / condição" value={source} onChange={e=>setSource(e.target.value)}/><label className="text-xs text-white/60">Qualidade mínima<input className={input} type="number" min={1} max={7} value={quality} onChange={e=>setQuality(Math.max(1,Math.min(7,Math.floor(Number(e.target.value)||1))))}/></label><button className={primary+' w-full'} disabled={!name.trim()||!desc.trim()||q.traits.some(t=>t.name.toLowerCase()===name.trim().toLowerCase())} onClick={add}>Adicionar característica</button>
   </div></Modal>
- </>
+ </div>
 }
-export function Specializations({q,grow,canEdit}:{q:Headquarters;grow:(u:Upgrade)=>void;canEdit:boolean}){
- const fs=q.facilities.filter(f=>specializationSlots(f)>0);
- return <BentoBox title="Especializações" icon={<BookOpen size={16}/>} padding="compact" titleClassName="text-cyan-300">
-  {fs.map(f=><div key={f.id} className="p-2 border-b border-white/5 last:border-0">
-   <div className="flex items-center justify-between gap-2"><span className="text-xs text-white/65">{f.name}</span><span className="text-xs font-mono text-white/45">{f.specializations.length}/{specializationSlots(f)} {canEdit&&f.specializations.length<specializationSlots(f)&&<button className="ml-2 text-amber-300" aria-label={'Evoluir especialização '+f.name} onClick={()=>grow({kind:'specialization',id:f.id,name:''})}><Plus size={14}/></button>}</span></div>
-   {f.specializations.length?<div className="flex flex-wrap gap-1 mt-2">{f.specializations.map(s=><span key={s} className="rounded-md px-2 py-1 text-xs bg-cyan-500/10 text-cyan-200">{s}{!availableStation(f)&&' · suspensa'}</span>)}</div>:<p className="text-xs text-white/35 mt-1">Vaga disponível</p>}
-  </div>)}{!fs.length&&<p className="text-xs text-white/40">Sem vagas</p>}
- </BentoBox>
-}
-export function StationPanel({q,actor,gm,locked,operate}:{q:Headquarters;actor:AuthSession;gm:boolean;locked:boolean;operate:(action:HQStationAction)=>Promise<void>}){
- const [selection,setSelection]=useState<{facilityId:string;slot:number}|null>(null),[activity,setActivity]=useState(''),[operator,setOperator]=useState('');
- const assignments=q.assignments??[],capacity=q.facilities.filter(availableStation).reduce((n,f)=>n+stations(f),0);
- return <BentoBox title="Estações de trabalho" icon={<Users size={16}/>} accentColor={accent} padding="compact" rightContent={<span className="text-xs font-mono text-amber-200">{assignments.length}/{capacity}</span>}>
-   <div className="space-y-3">{q.facilities.map(f=><div key={f.id} className="rounded-xl bg-white/[.025] border border-white/5 p-3">
-    <div className="flex justify-between gap-2 mb-2"><span className="text-sm font-medium">{f.name}</span><span className="text-xs text-white/45">{assignments.filter(a=>a.facilityId===f.id).length}/{stations(f)}</span></div>
-    <div className="grid grid-cols-2 gap-2">{Array.from({length:stations(f)},(_,i)=>{const a=assignments.find(a=>a.facilityId===f.id&&a.slot===i+1),enabled=availableStation(f)&&integrityPenalty(q)!==null;
-     return <div key={i} className={'min-w-0 rounded-xl border p-2 '+(a?'border-amber-400/25 bg-amber-500/5':'border-white/10 bg-black/15')}><p className="text-[10px] text-white/40 mb-1">Estação {i+1}</p>{a?<><p className="text-xs font-semibold break-words">{a.operator}</p><p className="text-xs text-white/50 break-words">{a.activity}</p><p className={'text-[10px] mt-1 '+(a.used?'text-white/35':'text-emerald-300')}>{!enabled?'Indisponível':a.used?'Apoio utilizado':'Ocupada'}</p>{(gm||a.owner===actor.username)&&<button type="button" disabled={locked} className={btn+' w-full mt-2 !min-h-8'} onClick={()=>void operate({kind:'release',facilityId:f.id,slot:i+1}).catch(()=>{})}>Liberar</button>}</>:<button type="button" disabled={locked||!enabled||(!gm&&assignments.some(a=>a.owner===actor.username))} className={btn+' w-full !min-h-8'} onClick={()=>{setSelection({facilityId:f.id,slot:i+1});setActivity('');setOperator('')}}>{enabled?'Ocupar':'Fechada'}</button>}</div>
+export type HQOperatorPreset={name:string;username?:string;avatarUrl?:string};
+export function StationPanel({q,facility:f,actor,gm,locked,operate,operators,roll}:{q:Headquarters;facility:Headquarters['facilities'][number];actor:AuthSession;gm:boolean;locked:boolean;operate:(action:HQStationAction)=>Promise<void>;operators:HQOperatorPreset[];roll?:(skill:HQSkill,facilityId:string,assignmentId:string)=>void}){
+ const [selection,setSelection]=useState<number|null>(null),[activity,setActivity]=useState(''),[operator,setOperator]=useState(''),[operatorUsername,setOperatorUsername]=useState<string|undefined>(),[error,setError]=useState('');
+ const assignments=q.assignments??[],occupations=assignments.filter(a=>a.facilityId===f.id),enabled=availableStation(f)&&integrityPenalty(q)!==null;
+ const presets=gm?operators:[{name:actor.name||actor.username,username:actor.username}];
+ const occupied=(p:HQOperatorPreset)=>assignments.some(a=>a.operator.toLowerCase()===p.name.toLowerCase()||p.username!==undefined&&a.owner===p.username);
+ const c=facilityType(f);
+ const begin=(slot:number)=>{setSelection(slot);setActivity('');setOperator(gm?'':actor.name||actor.username);setOperatorUsername(gm?undefined:actor.username);setError('')};
+ return <div className="space-y-2">
+   <div className="flex items-center gap-2"><Users size={13} className="text-amber-300"/><span className="text-[10px] uppercase tracking-wider text-white/55">Estações</span><span className="ml-auto text-xs font-mono text-amber-200">{occupations.length}/{stations(f)}</span></div>
+   <div className={'grid gap-2 '+(stations(f)===1?'grid-cols-1':'grid-cols-2')}>{Array.from({length:stations(f)},(_,i)=>{const a=occupations.find(a=>a.slot===i+1);
+     return <div key={i} className={'min-w-0 rounded-xl border p-2 '+(a?'border-amber-400/25 bg-amber-500/5':'border-white/10 bg-black/15')}><p className="text-[10px] text-white/40 mb-1">Estação {i+1}</p>{a?<><p className="text-xs font-semibold break-words">{a.operator}</p><p className="text-xs text-white/50 break-words">{a.activity}</p><p className={'text-[10px] mt-1 '+(a.used?'text-white/35':'text-emerald-300')}>{!enabled?'Indisponível':a.used?'Apoio utilizado':'Ocupada'}</p>{(gm||a.owner===actor.username)&&<div className="space-y-1.5 mt-2">{!a.used&&enabled&&roll&&<div className="flex flex-wrap gap-1">{[c.primary,c.secondary].filter(s=>facilitySkill(f,s)>0).map(s=><button type="button" key={s} className="rounded-lg border border-cyan-400/25 bg-cyan-500/10 text-cyan-200 text-[10px] px-2 py-1.5" disabled={locked} onClick={()=>roll(s,f.id,a.id)}>{s}</button>)}</div>}<button type="button" disabled={locked} className={btn+' w-full !min-h-8'} onClick={()=>void operate({kind:'release',facilityId:f.id,slot:i+1}).catch(e=>setError(e instanceof Error?e.message:'Não foi possível liberar.'))}>Liberar</button></div>}</>:<button type="button" disabled={locked||!enabled||(!gm&&assignments.some(a=>a.owner===actor.username))} className={btn+' w-full !min-h-8'} onClick={()=>begin(i+1)}>{enabled?'Ocupar':'Fechada'}</button>}</div>
     })}</div>
-   </div>)}</div>
-   {!q.facilities.length&&<p className="text-xs text-white/45">Nenhuma estação disponível</p>}
-   <Modal isOpen={!!selection} onClose={()=>setSelection(null)} title="Ocupar estação" subtitle={q.facilities.find(f=>f.id===selection?.facilityId)?.name} icon={<Users size={18}/>} theme="amber"><div className="space-y-3">{gm&&<input className={input} aria-label="Operador" placeholder="Operador / NPC (opcional)" value={operator} onChange={e=>setOperator(e.target.value)}/>}<input className={input} aria-label="Atividade" placeholder="Atividade" maxLength={150} value={activity} onChange={e=>setActivity(e.target.value)}/><button className={primary+' w-full'} disabled={!activity.trim()||locked} onClick={async()=>{if(selection)try{await operate({kind:'occupy',...selection,activity,operator});setSelection(null)}catch{setSelection(null)}}}>Ocupar estação</button></div></Modal>
- </BentoBox>
+   {error&&!selection&&<p role="alert" className="text-xs text-rose-300">{error}</p>}
+   <Modal isOpen={selection!==null} onClose={()=>{setSelection(null);setError('')}} title="Ocupar estação" subtitle={f.name+' · Estação '+selection} icon={<Users size={18}/>} theme="amber">
+    <div className="space-y-3">
+     <div className="grid grid-cols-2 gap-2">{presets.map(p=><button type="button" key={p.username??p.name} aria-label={p.name} disabled={occupied(p)||locked} aria-pressed={operator===p.name&&operatorUsername===p.username} onClick={()=>{setOperator(p.name);setOperatorUsername(p.username)}} className={'rounded-xl flex items-center text-left gap-2 p-2 border min-w-0 '+(operator===p.name&&operatorUsername===p.username?'border-amber-400/60 bg-amber-500/10':'border-white/10 bg-white/[.025]')+' disabled:opacity-40'}>{p.avatarUrl?<img className="size-8 rounded-full object-cover" src={p.avatarUrl} alt=""/>:<div aria-hidden="true" className="size-8 rounded-full grid place-items-center bg-white/5 text-xs text-white/50 shrink-0">{p.name.slice(0,1)}</div>}<span className="text-xs min-w-0 break-words">{p.name}{occupied(p)&&<span className="block text-[10px] text-amber-300">Ocupado</span>}</span></button>)}</div>
+     {gm&&<input className={input} aria-label="Nome do operador" placeholder="Outro personagem ou NPC…" maxLength={80} value={operator} onChange={e=>{setOperator(e.target.value);setOperatorUsername(operators.find(p=>p.name.toLocaleLowerCase()===e.target.value.trim().toLocaleLowerCase())?.username)}}/>}
+     <input className={input} aria-label="Atividade" placeholder="Atividade" maxLength={150} value={activity} onChange={e=>setActivity(e.target.value)}/>
+     {error&&<p role="alert" className="text-xs text-rose-300">{error}</p>}
+     <button className={primary+' w-full'} disabled={!operator.trim()||!activity.trim()||locked} onClick={async()=>{if(selection!==null)try{await operate({kind:'occupy',facilityId:f.id,slot:selection,activity,operator,operatorUsername});setSelection(null)}catch(e){setError(e instanceof Error?e.message:'Não foi possível ocupar.')}}}>Ocupar estação</button>
+    </div>
+   </Modal>
+ </div>
 }
 export function Inventory({q,editing,change}:EditProps){
  const [name,setName]=useState(''),[quantity,setQuantity]=useState(1),[unit,setUnit]=useState('un.');

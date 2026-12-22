@@ -557,6 +557,8 @@ export interface ExpDistributionEntry {
 export interface CampaignWorkspaceState {
   /** Shared headquarters snapshots, keyed by immutable campaign ID. Unknown versions are preserved. */
   headquarters?: Record<string, unknown>;
+  /** Independent campaign clocks; preserve unknown schemas without rewriting them. */
+  clocks?: Record<string, unknown>;
   campaigns: Campaign[];
   expHistory: ExpDistributionEntry[];
   updatedAt: string;
