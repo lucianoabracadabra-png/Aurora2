@@ -115,9 +115,9 @@ test('legacy clocks migrate by year ordinal without modifying elapsed time, revi
 });
 
 test('calendar launcher separates the seven apps and never substitutes a hidden calendar',()=>{
- assert.equal(calendarLauncherApps(true).length,7);
- assert.deepEqual(calendarLauncherApps(false).map(app=>app.id),['tormenta','civil','luz','lagrima','chronologies']);
- assert.equal(new Set(calendarLauncherApps(true).map(app=>app.layout)).size,7);
+ assert.equal(calendarLauncherApps(true).length,9);
+ assert.deepEqual(calendarLauncherApps(false).map(app=>app.id),['tormenta','civil','luz','lagrima','almanaque-tormenta','ehim-erim','chronologies']);
+ assert.equal(new Set(calendarLauncherApps(true).map(app=>app.layout)).size,9);
  const clock=createCampaignClock('main');
  assert.deepEqual(calendarsForApp(clock,'tormenta',false).map(cal=>cal.id),['tormenta']);
  assert.deepEqual(calendarsForApp(clock,'universal',false),[]);
@@ -331,4 +331,13 @@ test('celestial displays follow calendar phases and independent orbital scales w
  assert.match(lunar,/data-orbit="yacy"/);assert.match(lunar,/data-orbit="uyara"/);
  assert.match(lunar,/Dia da lunação/);assert.match(lunar,/Reproduzir consulta/);
  assert.equal(JSON.stringify(c),before);
+});
+
+test('Ehim Erim opens with five Babsin days and 72 five-day regencies',()=>{
+ assert.equal(calendarPeriods('stellar',540).length,73);
+ assert.equal(dayNumber({year:541,month:0,day:1},'stellar')-dayNumber({year:540,month:0,day:1},'stellar'),365);
+ assert.deepEqual(dateFromDay(dayNumber({year:540,month:72,day:5},'stellar')+1,'stellar'),{year:541,month:0,day:1});
+ const c=createCampaignClock('main');assert.equal(calendarSystem('tormenta'),'accord');
+ assert.equal(calendarDate(c,c.calendars.find(x=>x.id==='almanaque-tormenta')!)?.year,540);
+ assert.equal(calendarDate(c,c.calendars.find(x=>x.id==='ehim-erim')!),null);
 });
