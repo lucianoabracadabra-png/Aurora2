@@ -1,7 +1,7 @@
 import {createClient,type SupabaseClient} from '@supabase/supabase-js';
 import {SUPABASE_URL,SUPABASE_ANON_KEY} from './storageApi';
-export type LinkRequest={user_id:string;username:string;email:string;requested_at:string};
-export type AccountLink={email:string;membership:{username:string;role:'player'|'gamemaster'}|null;request:{username:string;status:'pending'|'approved'|'rejected'}|null;pending:LinkRequest[]};
+export type LinkRequest={request_id:string;username:string;requested_at:string};
+export type AccountLink={email:string;membership:{username:string;role:'player'|'gamemaster'}|null;request:{request_id:string;username:string;status:'pending'|'approved'|'rejected'}|null;pending:LinkRequest[]};
 let client:SupabaseClient|undefined;
 // Separate storage: signing in here must not change the legacy sheet session.
 function authClient(){
@@ -21,7 +21,7 @@ export async function readAccountLink():Promise<AccountLink|null>{
  if(error||!user?.email||!user.email_confirmed_at)throw Error('Confirme seu e-mail e entre novamente.');
  const [membership,claim]=await Promise.all([
   api.from('aurora_memberships').select('username,role').eq('user_id',user.id).eq('campaign_id','main').maybeSingle(),
-  api.from('aurora_link_requests').select('username,status').eq('user_id',user.id).maybeSingle()
+  api.from('aurora_link_requests').select('request_id,username,status').eq('user_id',user.id).maybeSingle()
  ]);
  if(membership.error||claim.error)throw failure(membership.error??claim.error);
  const member=membership.data as AccountLink['membership'];
@@ -50,7 +50,7 @@ export async function requestAccountLink(username:string){
  return readAccountLink();
 }
 export async function decideAccountLink(request:LinkRequest,approve:boolean){
- const {error}=await authClient().rpc('aurora_decide_link',{request_user:request.user_id,expected_username:request.username,expected_requested_at:request.requested_at,approve});
+ const {error}=await authClient().rpc('aurora_decide_link',{link_id:request.request_id,expected_username:request.username,expected_requested_at:request.requested_at,approve});
  if(error)throw failure(error);
  return readAccountLink();
 }

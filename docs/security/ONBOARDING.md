@@ -8,8 +8,8 @@ INSERT INTO public.aurora_memberships(user_id,campaign_id,username,role)
 SELECT id,'main','gm','gamemaster' FROM auth.users
 WHERE id = 'UUID_CONFIRMADO_DO_MESTRE'::uuid AND email_confirmed_at IS NOT NULL;
 ```
-Substituir o UUID com o valor conferido; confirmar exatamente uma linha inserida. O mestre aprova as solicitações no app mediante verificação de identidade.
+Substituir o UUID com o valor conferido; confirmar exatamente uma linha inserida. O mestre aprova as solicitações no app conferindo o código aleatório que o jogador envia por um canal conhecido.
 4. **Cutover**: só depois de testar o transporte autenticado para TODAS as operações e estabelecer vínculos suficientes. A versão `rls-cutover.STAGING.sql` continua exclusiva para homologação, com guard e rollback. Não executá-la em produção. O depósito atômico, escrita de ficha, dados do mestre e combate exigem as RPCs e o fim das permissões anônimas. Não liberar transferência parcial. 
 5. **Migração final**: trocar RLS/grants, sincronização segura, auditar rollout e rotacionar/remover senhas antigas. O teste de segurança legado deve permanecer vermelho até a correção real.
 
-A aprovação de vínculo não concede acesso de mestre. Não há alterações em dinheiro, ficha, QG ou relógios por esse fluxo. E-mail é acessível apenas pelo próprio usuário e pelo mestre confirmado na lista de solicitações. A sessão de pré-cadastro tem storage próprio, sem confiar em credenciais legadas. Não armazenar credenciais Auth no Git.
+A aprovação de vínculo não concede acesso de mestre. Não há alterações em dinheiro, ficha, QG ou relógios por esse fluxo. O e-mail Auth e o UUID do usuário não são expostos ao mestre na lista: somente ficha, código aleatório e horário do pedido. A sessão de pré-cadastro tem storage próprio, sem confiar em credenciais legadas. Não armazenar credenciais Auth no Git.
