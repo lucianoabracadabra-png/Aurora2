@@ -1,9 +1,9 @@
 import React,{useEffect,useState} from 'react';
 import {CalendarCorrespondences} from './CalendarCorrespondences';
-import {ChevronLeft,ChevronRight,Orbit,RotateCcw,Play,Pause} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Orbit,RotateCcw} from 'lucide-react';
 import {LunarDial,MoonDisc,SolarDial} from './CelestialDials';
-import {calendarPeriods,dateFromDay,dayNumber,daysInMonth,formatGameDate,MAX_YEAR,shiftCalendarPeriod,translateCalendarDate,doramCorpusCycle,LIGHT_REFERENCE,referenceTearDate,type CalendarDefinition,type GameDate,type CampaignClock} from '../../utils/campaignClock';
-import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_MEANINGS,TEAR_PHASES,TEAR_LEAP_POSITIONS,celestialPhase,phaseWindows,tearCyclePosition,tearIntercalary,doramPosition,solarDialAngles,moonDialPhase,lunarPrecession,MEAN_SOLAR_YEAR,LUNAR_PRECESSION_YEARS,LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR} from '../../utils/celestialCalendar';
+import {calendarPeriods,dayNumber,daysInMonth,formatGameDate,MAX_YEAR,shiftCalendarPeriod,translateCalendarDate,doramCorpusCycle,LIGHT_REFERENCE,referenceTearDate,type CalendarDefinition,type GameDate,type CampaignClock} from '../../utils/campaignClock';
+import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_MEANINGS,TEAR_PHASES,TEAR_LEAP_POSITIONS,celestialPhase,phaseWindows,tearCyclePosition,tearIntercalary,doramPosition,solarDialAngles,moonDialPhase,lunarPrecession,LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR} from '../../utils/celestialCalendar';
 
 type Props={system:'light'|'tears';calendar:CalendarDefinition;date:GameDate|null;clock?:CampaignClock;gm?:boolean};
 const panel='rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4';
@@ -15,11 +15,9 @@ export function CelestialCalendarApp({system,calendar,date,clock,gm}:Props){
  const solar=system==='light', accent=solar?'#fcd34d':'#c4b5fd';
  const sample:GameDate=solar?{...LIGHT_REFERENCE}:{year:3,month:1,day:1};
  const [browse,setBrowse]=useState<GameDate|null>(null);
- const [playing,setPlaying]=useState(false);
- const [previewMode,setPreviewMode]=useState<'days'|'doram'|'precession'>('days');
  const display=browse??date??sample;
  const [yearDraft,setYearDraft]=useState(String(display.year));
- useEffect(()=>{setBrowse(null);setPlaying(false);setPreviewMode('days')},[calendar.id,date?.year,date?.month,date?.day]);
+ useEffect(()=>{setBrowse(null)},[calendar.id,date?.year,date?.month,date?.day]);
  useEffect(()=>setYearDraft(String(display.year)),[display.year]);
  const phase=celestialPhase(display.year,display.month,display.day,system);
  const phases=solar?LIGHT_PHASES:TEAR_PHASES;
@@ -31,7 +29,7 @@ export function CelestialCalendarApp({system,calendar,date,clock,gm}:Props){
  const dayInYear=ordinal-dayNumber({year:display.year,month:1,day:1},system)+1;
  const yearLength=periods.reduce((sum,m)=>sum+daysInMonth(display.year,m,system),0);
  const next=shiftCalendarPeriod(display,1,system),previous=shiftCalendarPeriod(display,-1,system);
- const consult=(d:GameDate)=>{setPlaying(false);setBrowse(d)};
+ const consult=(d:GameDate)=>{setBrowse(d)};
  const selectPeriod=(m:number)=>consult({year:display.year,month:m,day:1});
  const selectYear=(y:number)=>{if(Number.isSafeInteger(y)&&y>=0&&y<=MAX_YEAR){const month=Math.min(display.month,calendarPeriods(system,y).length);consult({year:y,month,day:Math.min(display.day,daysInMonth(y,month,system))})}};
  const chooseDay=(d:number)=>consult({...display,day:d});
@@ -54,42 +52,12 @@ export function CelestialCalendarApp({system,calendar,date,clock,gm}:Props){
  const corpusYearDay=corpusDate?dayNumber(corpusDate,'corpus')-dayNumber({year:corpusDate.year,month:1,day:1},'corpus'):0;
  const corpusYearLength=corpusDate?calendarPeriods('corpus',corpusDate.year).reduce((sum,m)=>sum+daysInMonth(corpusDate.year,m,'corpus'),0):1;
  const angles=solarDialAngles(display.month,display.day,count,cyclePosition,corpusDate?(corpusYearDay+.5)/corpusYearLength:(dayInYear-.5)/yearLength);
- const doramPreview=solar&&previewMode==='doram';
  // Use the synchronized Light date when available, otherwise the documented
  // working lunar epoch. No unpublished calendar date is exposed in the UI.
  const lightDate=!solar&&clock&&clock.calendars.some(c=>c.id==='luz'&&(c.visible||gm))?translateCalendarDate(clock,calendar.id,display,'luz'):null;
  const precessionLightEpoch=dayNumber({year:LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR,month:1,day:1},'light');
  const precessionEpoch=lightDate?ordinal-dayNumber(lightDate,'light')+precessionLightEpoch:dayNumber(referenceTearDate(),'tears')+precessionLightEpoch-dayNumber(LIGHT_REFERENCE,'light');
  const inclination=lunarPrecession(ordinal-precessionEpoch);
- const precessionPreview=!solar&&previewMode==='precession';
- const precessionCycleStart=precessionEpoch+inclination.cycle*LUNAR_PRECESSION_YEARS*MEAN_SOLAR_YEAR;
- const lastTearMonth=calendarPeriods('tears',MAX_YEAR).length;
- const lastTearOrdinal=dayNumber({year:MAX_YEAR,month:lastTearMonth,day:daysInMonth(MAX_YEAR,lastTearMonth,'tears')},'tears');
- const previewValue=doramPreview?cyclePosition:precessionPreview?inclination.position:solar?dayInYear:display.day;
- const previewMin=doramPreview?Math.max(1,1-cycleStart):precessionPreview?Math.max(1,Math.ceil(-precessionCycleStart/MEAN_SOLAR_YEAR)+1):1;
- const previewMax=doramPreview?Math.min(32,MAX_YEAR-cycleStart+1):precessionPreview?Math.min(LUNAR_PRECESSION_YEARS,Math.floor((lastTearOrdinal-precessionCycleStart)/MEAN_SOLAR_YEAR)+1):solar?yearLength:count;
- const previewTarget=(index:number):GameDate|null=>{
-  if(index<previewMin||index>previewMax)return null;
-  if(doramPreview)return cycleTarget(cycleYear(index-1));
-  if(precessionPreview){
-   try{return dateFromDay(Math.ceil(precessionCycleStart+(index-1)*MEAN_SOLAR_YEAR),'tears')}catch{return null}
-  }
-  if(!solar)return {...display,day:index};
-  return dateFromDay(dayNumber({year:display.year,month:1,day:1},system)+index-1,system);
- };
- const movePreview=(index:number)=>{const target=previewTarget(index);if(target)consult(target)};
- const upcoming=playing?previewTarget(previewValue+1):null;
- useEffect(()=>{
-  if(!playing)return;
-  if(!upcoming){setPlaying(false);return}
-  const timer=window.setTimeout(()=>setBrowse(upcoming),doramPreview||precessionPreview?650:360);
-  return ()=>window.clearTimeout(timer);
- },[playing,upcoming?.year,upcoming?.month,upcoming?.day,doramPreview,precessionPreview]);
- const togglePlayback=()=>{
-  if(playing){setPlaying(false);return}
-  if(previewValue===previewMax){const first=previewTarget(previewMin);if(!first)return;setBrowse(first)}
-  setPlaying(true);
- };
  const label=solar?LIGHT_ARCS[display.month-1].name:TEAR_MONTHS[display.month-1];
  const currentLabel=date?formatGameDate(date,system):'Época não sincronizada';
  const activeStyle={borderColor:accent,color:accent,background:accent+'20'};
@@ -97,31 +65,13 @@ export function CelestialCalendarApp({system,calendar,date,clock,gm}:Props){
  return <div data-calendar-app={solar?'luz':'lagrima'} className="space-y-3" style={{'--calendar-accent':accent} as React.CSSProperties}>
   <section className={panel+' overflow-hidden space-y-3'} style={{background:solar?'radial-gradient(ellipse at 50% 0%, #a76b242f, transparent 70%), #120e12':'radial-gradient(ellipse at 48% 0%, #5b408c4a, transparent 75%), #0d0b1c'}}>
    <div className="flex justify-between gap-2 items-start"><div className="min-w-0">
-    <div className="text-[11px] text-slate-400">{!date?'Época não sincronizada':browse&&!isCurrent?'Data em consulta':calendar.provisional?'Referência':solar?'Ano da Luz':'Ano das Lágrimas'}</div>
+    <div className="text-[11px] text-slate-400">{!date?'Época não sincronizada':browse&&!isCurrent?'Data em consulta':solar?'Ano da Luz':'Ano das Lágrimas'}</div>
     <div className="font-light text-xl sm:text-2xl tracking-tight break-words" style={{color:accent}}>{yearFormat(display.year)} <span className="text-sm">{solar?'da Luz':'das Lágrimas'}</span></div>
     <div className="text-sm text-white font-medium">{display.day} {label} · {phases[phase].name}</div>
     <div className="text-xs text-slate-400">{phases[phase].meaning}{!solar?' · '+TEAR_PHASES[phase].phase:''}</div>
    </div></div>
    {solar?<SolarDial arc={display.month} annualAngle={angles.babsin} secondAngle={angles.second} dayInYear={dayInYear} yearLength={yearLength} cyclePosition={cyclePosition} onSelect={selectPeriod}/>:<LunarDial ordinal={ordinal} phase={moonDialPhase(display.year,display.month,display.day)} inclination={inclination}/>}
-   <div className="space-y-2 rounded-xl border border-white/10 bg-black/25 p-2.5">
-    <div className="flex justify-between items-center gap-2">
-     <div className="text-[11px] font-medium text-slate-300">Explorar o céu</div>
-     <div className="flex items-center rounded-lg border border-white/15 p-0.5 gap-0.5" role="group" aria-label="Escala da consulta">
-      {(solar?(['days','doram'] as const):(['days','precession'] as const)).map(mode=><button type="button" key={mode} aria-pressed={previewMode===mode} aria-label={mode==='days'?'Percorrer dias':mode==='doram'?'Percorrer Doram':'Percorrer inclinação'} onClick={()=>{setPlaying(false);setPreviewMode(mode)}} className="min-h-8 rounded-md px-2 text-[11px] hover:bg-white/10" style={previewMode===mode?{color:accent,background:accent+'18'}:undefined}>{mode==='days'?(solar?'Ano solar':'Lunação'):mode==='doram'?'Doram':'Inclinação'}</button>)}
-     </div>
-    </div>
-    <div className="flex items-center gap-1.5">
-     <button type="button" aria-label={doramPreview||precessionPreview?'Ano anterior na consulta':'Dia anterior na consulta'} disabled={previewValue<=previewMin} onClick={()=>movePreview(previewValue-1)} className={control}><ChevronLeft size={17}/></button>
-     <button type="button" aria-label={playing?'Pausar consulta':'Reproduzir consulta'} aria-pressed={playing} onClick={togglePlayback} className={control} style={playing?activeStyle:{color:accent}}>{playing?<Pause size={17}/>:<Play size={17}/>}</button>
-     <div className="flex-1 min-w-0">
-      <input type="range" min={previewMin} max={previewMax} step={1} value={previewValue} onChange={e=>movePreview(Number(e.target.value))} aria-label={doramPreview?'Ano do ciclo Doram':precessionPreview?'Ano do ciclo de inclinação':solar?'Dia do ano solar':'Dia da lunação'} className="w-full h-6 cursor-pointer block" style={{accentColor:accent}}/>
-      <div className="text-[10px] text-slate-400 tabular-nums text-center">{previewValue} / {previewMax}</div>
-     </div>
-     <button type="button" aria-label={doramPreview||precessionPreview?'Próximo ano na consulta':'Próximo dia na consulta'} disabled={previewValue>=previewMax} onClick={()=>movePreview(previewValue+1)} className={control}><ChevronRight size={17}/></button>
-    </div>
-    {precessionPreview?<div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] text-slate-400"><span>Alinhamentos do ciclo</span>{[1,17].map(i=><button key={i} type="button" disabled={i<previewMin||i>previewMax} onClick={()=>movePreview(i)} aria-label={'Consultar alinhamento '+i} className="min-h-8 rounded-md border border-violet-200/20 px-2 text-violet-200 hover:bg-violet-300/10 disabled:opacity-30">Ano {i}</button>)}</div>:<div className="text-[10px] text-slate-400 text-center">{solar?(doram?'Doram · conjunção em '+doram.conjunctionYear+' E.A. (ano de referência)':'Doram · posição teórica sem referência civil'):'Posições orbitais esquemáticas · sem previsão de eclipses'}</div>}
-   </div>
-   <div className="flex items-center justify-between gap-2 text-xs border-t border-white/10 pt-3"><span className="text-slate-400">{!date?'Exemplo de calendário':browse&&!isCurrent?'Hoje: '+currentLabel:solar?'8 Arcos · 24 fases':'Pôr do sol'}</span>{browse&&<button type="button" onClick={()=>{setPlaying(false);setBrowse(null)}} className="shrink-0 flex gap-1 items-center border border-white/10 rounded-lg px-2 py-1.5 text-xs hover:bg-white/10"><RotateCcw size={12}/>{date?'Hoje':'Exemplo'}</button>}</div>
+   {browse&&<div className="flex items-center justify-between gap-2 text-xs border-t border-white/10 pt-3"><span className="text-slate-400">{date&&!isCurrent?'Hoje: '+currentLabel:''}</span><button type="button" onClick={()=>setBrowse(null)} className="shrink-0 flex gap-1 items-center border border-white/10 rounded-lg px-2 py-1.5 text-xs hover:bg-white/10"><RotateCcw size={12}/>{date?'Hoje':'Exemplo'}</button></div>}
   </section>
 
   <section className={panel+' space-y-3'}>
