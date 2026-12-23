@@ -204,7 +204,7 @@ REVOKE ALL ON FUNCTION public.aurora_combat_action(text,timestamptz,text,numeric
 GRANT EXECUTE ON FUNCTION public.aurora_combat_action(text,timestamptz,text,numeric,boolean,boolean,text) TO authenticated;
 
 -- Atomic wallet -> HQ transfer; no anon execution or caller-provided balance.
-CREATE TABLE public.aurora_hq_deposits(
+CREATE TABLE IF NOT EXISTS public.aurora_hq_deposits(
  request_id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES auth.users(id), campaign_id text NOT NULL,
  username text NOT NULL, amount_copper bigint NOT NULL CHECK(amount_copper>0)
 );
@@ -218,6 +218,17 @@ DECLARE g public.gamemaster%ROWTYPE; c public.characters%ROWTYPE; prior public.a
  wallet_total numeric; hq_total numeric; wallet_after bigint; hq_after bigint; now_ms bigint;
 BEGIN
  IF campaign IS DISTINCT FROM 'main' OR NOT public.aurora_owns_sheet(target) THEN RAISE EXCEPTION 'Not authorized' USING ERRCODE='42501'; END IF;
+ -- Fail closed until the legacy grants are gone and both revision triggers are installed.
+ IF EXISTS(SELECT 1 FROM unnest(ARRAY['anon','authenticated']) AS r
+  CROSS JOIN unnest(ARRAY['public.characters','public.gamemaster','public.battle']) AS t
+  WHERE has_any_column_privilege(r,t,'INSERT,UPDATE') OR has_table_privilege(r,t,'DELETE,TRUNCATE'))
+  OR EXISTS(SELECT 1 FROM unnest(ARRAY['public.characters','public.gamemaster','public.battle']) AS t WHERE has_any_column_privilege('anon',t,'SELECT'))
+  OR has_column_privilege('authenticated','public.characters','password','SELECT')
+  OR has_column_privilege('authenticated','public.gamemaster','password','SELECT')
+  OR NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.characters'::regclass AND tgname='aurora_sheet_revision' AND tgenabled IN ('O','A'))
+  OR NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.gamemaster'::regclass AND tgname='aurora_gm_revision' AND tgenabled IN ('O','A')) THEN
+  RAISE EXCEPTION 'A transferência está bloqueada até a migração segura da mesa' USING ERRCODE='42501';
+ END IF;
  IF expected_hq IS NULL OR expected_hq<0 OR expected_sheet IS NULL OR amount_copper IS NULL OR amount_copper<1 OR amount_copper>9007199254740991 OR request_id IS NULL OR reason_text IS NULL OR length(reason_text)>200 THEN RAISE EXCEPTION 'Invalid transfer' USING ERRCODE='22023'; END IF;
  -- One locking order for all transfers: shared HQ first, then wallet.
  SELECT * INTO g FROM public.gamemaster WHERE id='gm' FOR UPDATE;

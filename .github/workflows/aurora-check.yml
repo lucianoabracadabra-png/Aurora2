@@ -67,6 +67,8 @@ jobs:
           psql_test < tests/security/onboarding.sql
           psql_test < docs/security/03-roll-ledger.sql
           psql_test < tests/security/roll-ledger.sql
+          psql_test < docs/security/04-deposit-gated.sql
+          psql_test < tests/security/deposit-gated.sql
           if psql_test < docs/security/rls-cutover.STAGING.sql; then
             echo "ERROR: cutover guard did not reject missing staging flag"; exit 1
           fi
