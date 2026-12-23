@@ -152,7 +152,7 @@ export function validateHeadquarters(q:unknown):q is Headquarters {
  if(x.identity!==undefined&&(!x.identity||!['history','purpose','owners','portrait','plan'].every(k=>typeof x.identity![k as keyof HQIdentity]==='string')||!validMedia(x.identity.portrait)||!validMedia(x.identity.plan)))return false;
  if(x.treasuryRemainder!==undefined&&(!whole(x.treasuryRemainder,0,9999)||x.gold===null&&x.treasuryRemainder!==0))return false;
  if(!validCopper(headquartersCopper(x)))return false;
- if(x.treasuryHistory!==undefined&&(!Array.isArray(x.treasuryHistory)||x.treasuryHistory.length>200||!x.treasuryHistory.every(t=>t&&typeof t.id==='string'&&['income','expense'].includes(t.type)&&whole(t.actualCopper,1)&&whole(t.amount,1)&&t.coin==='copper'&&whole(t.timestamp)&&typeof t.reason==='string'&&(t.actorName===undefined||typeof t.actorName==='string')&&(t.actorUsername===undefined||typeof t.actorUsername==='string'))))return false;
+ if(x.treasuryHistory!==undefined&&(!Array.isArray(x.treasuryHistory)||!x.treasuryHistory.every(t=>t&&typeof t.id==='string'&&['income','expense'].includes(t.type)&&whole(t.actualCopper,1)&&whole(t.amount,1)&&t.coin==='copper'&&whole(t.timestamp)&&typeof t.reason==='string'&&(t.actorName===undefined||typeof t.actorName==='string')&&(t.actorUsername===undefined||typeof t.actorUsername==='string'))))return false;
  const occupied=new Set<string>(),operators=new Set<string>(),assignmentIds=new Set<string>();
  if(x.assignments!==undefined&&(!Array.isArray(x.assignments)||!x.assignments.every(a=>{
   const f=a&&x.facilities.find(f=>f.id===a.facilityId);
@@ -242,7 +242,7 @@ function treasuryEntry(q:Headquarters,delta:number,reason:string,actorName?:stri
  if(!delta)return q;
  const id=crypto.randomUUID(),timestamp=Date.now(),amount=Math.abs(delta);
  const tx:CurrencyTransaction={id,timestamp,type:delta>0?'income':'expense',coin:'copper',amount,actualCopper:amount,requestedCopper:amount,reason,actorName,actorUsername};
- return {...q,treasuryHistory:[tx,...(q.treasuryHistory??[])].slice(0,200)};
+ return {...q,treasuryHistory:[tx,...(q.treasuryHistory??[])]};
 }
 /** The legacy whole-gold field stays authoritative for construction costs; smaller coins are retained. */
 export function moveHeadquartersMoney(q:Headquarters,delta:number,reason:string,actorName:string,actorUsername:string):Headquarters{

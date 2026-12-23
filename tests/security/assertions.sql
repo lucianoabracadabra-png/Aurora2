@@ -110,6 +110,38 @@ DROP TRIGGER fixture_reject_hq_write ON public.gamemaster;
 DROP FUNCTION public.test_reject_hq_write();
 SELECT test_assert((SELECT count(*) FROM aurora_hq_deposits)=1,'failed transfer did not create a request record');
 
+
+-- Scoped campaign data is separate from the private GM envelope.
+UPDATE public.gamemaster SET campaign_notes=campaign_notes::text WHERE id='gm';
+UPDATE public.gamemaster SET campaign_notes='private fixture'||E'\n\n---AURORA_CAMPAIGNS_V1---\n'||'{"campaigns":[{"id":"main","characterUsernames":["alice","bob"]}],"headquarters":{"main":{"schemaVersion":1,"revision":5,"gold":2}},"clocks":{"main":{"schemaVersion":3,"revision":1,"elapsedDay":3,"minute":480,"calendars":[{"id":"tormenta","visible":true},{"id":"universal","visible":false}],"history":[{"recordedAt":"private"}]}}}' WHERE id='gm';
+SET ROLE anon;
+DO $$ BEGIN
+ BEGIN PERFORM aurora_read_campaign_context('main'); RAISE EXCEPTION 'anon context permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: anonymous context denied'; END;
+ BEGIN PERFORM aurora_record_roll('main','fixture-1','{"testTitle":"Test"}'); RAISE EXCEPTION 'anon roll permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: anonymous roll denied'; END;
+END $$;
+RESET ROLE;
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+DO $$ DECLARE r jsonb; BEGIN
+ r:=aurora_read_campaign_context('main');
+ PERFORM test_assert(r#>>'{headquarters,gold}'='2' AND NOT (r::text LIKE '%private fixture%'),'player gets HQ without private notes');
+ PERFORM test_assert(jsonb_array_length(r#>'{clock,calendars}')=1 AND NOT ((r->'clock') ? 'history'),'player gets only visible calendars');
+ r:=aurora_record_roll('main','fixture-1','{"testTitle":"Test","rollerUsername":"bob","isGm":true,"createdAt":"fake"}');
+ PERFORM test_assert(r->>'rollerUsername'='alice' AND r->>'isGm'='false' AND r->>'createdAt'<>'fake','roll identity and time are server controlled');
+ r:=aurora_record_roll('main','fixture-1','{"testTitle":"Retry"}');
+ PERFORM test_assert(r->>'testTitle'='Test','roll retries idempotent');
+ BEGIN PERFORM aurora_set_roll_config('main','["alice"]'); RAISE EXCEPTION 'player config permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: player config denied'; END;
+ BEGIN DELETE FROM aurora_roll_events; RAISE EXCEPTION 'roll deletion permitted'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: direct roll deletion denied'; END;
+END $$;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+SELECT test_assert((SELECT count(event_id) FROM aurora_roll_events)=1,'other campaign member reads durable roll');
+DO $$ BEGIN BEGIN PERFORM aurora_record_roll('main','fixture-1','{"testTitle":"Spoof"}'); RAISE EXCEPTION 'roll id hijack'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign roll id denied'; END; END $$;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+SELECT aurora_set_roll_config('main','["alice"]');
+SELECT test_assert((SELECT visible_sheet_keys FROM aurora_roll_config)='["alice"]'::jsonb,'GM roll config durable');
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
+SELECT test_assert((SELECT count(event_id) FROM aurora_roll_events)=0,'unlinked user cannot read rolls');
+RESET ROLE;
 DELETE FROM aurora_memberships WHERE username='alice';
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);

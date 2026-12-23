@@ -54,8 +54,8 @@ export async function changeHeadquartersResources(campaignId:string,actor:AuthSe
 /** No two-request debit/credit fallback: the verified RPC must commit both or neither. */
 export async function depositHeadquartersMoney(campaignId:string,actor:AuthSession,amount:number,reason:string,expectedRevision:number,requestId:string):Promise<HeadquartersSnapshot>{
  if(actor.role!=='player'||!Number.isSafeInteger(amount)||amount<=0)throw Error('Depósito inválido.');
- const {data:session}=await supabase.auth.getSession();
- if(!session.session)throw Error('Depósitos reais requerem autenticação verificada e a transferência atômica habilitada. Nenhuma moeda foi movimentada.');
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user)throw Error('Depósitos reais requerem autenticação verificada e a transferência atômica habilitada. Nenhuma moeda foi movimentada.');
  const {data:sheet,error:readError}=await supabase.from('characters').select('updated_at').eq('username',actor.username).single();
  if(readError||!sheet?.updated_at)throw Error('Não foi possível confirmar a revisão da bolsa. Nenhuma moeda foi movimentada.');
  const {data,error}=await supabase.rpc('aurora_deposit_hq',{campaign:campaignId,target:actor.username,expected_hq:expectedRevision,expected_sheet:sheet.updated_at,amount_copper:amount,reason_text:reason,request_id:requestId});

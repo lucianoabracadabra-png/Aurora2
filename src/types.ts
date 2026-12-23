@@ -344,6 +344,8 @@ export type Inventory = {
   accessories: AccessoryItem[];
   generalItems: GeneralItem[];
   currency: Currency;
+  /** Per-character custom warehouse destinations, stored with the sheet. */
+  storageLocations?: string[];
 };
 
 export type FlowPatronData = {
@@ -498,6 +500,7 @@ export type CharacterData = {
   gmModifiers?: GmModifiersMap;
   notes?: CharacterNote[];
   notifications?: SheetNotification[];
+  combatSkillKit?: string[];
 };
 
 export interface RollBucketEntry {

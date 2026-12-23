@@ -4,10 +4,27 @@ const mapItems=(inventory:Inventory,fn:(item:AnyItem)=>AnyItem):Inventory=>({
  ...inventory,weapons:(inventory.weapons||[]).map(x=>fn(x) as typeof x),armors:(inventory.armors||[]).map(x=>fn(x) as typeof x),projectiles:(inventory.projectiles||[]).map(x=>fn(x) as typeof x),accessories:(inventory.accessories||[]).map(x=>fn(x) as typeof x),generalItems:(inventory.generalItems||[]).map(x=>fn(x) as typeof x)
 });
 const items=(i:Inventory):AnyItem[]=>[...(i.weapons||[]),...(i.armors||[]),...(i.projectiles||[]),...(i.accessories||[]),...(i.generalItems||[])];
+export const DEFAULT_STORAGE_LOCATIONS=['Carroça','Estalagem','Cofre','Esconderijo','Base / Torre','QG'];
+export function inventoryStorageLocations(i:Inventory):string[]{
+ const names=Array.isArray(i.storageLocations)?i.storageLocations:DEFAULT_STORAGE_LOCATIONS;
+ const result:string[]=[];
+ for(const name of [...names,'QG'])if(typeof name==='string'&&name.trim()&&!result.some(x=>x.toLowerCase()===name.trim().toLowerCase()))result.push(name.trim());
+ return result;
+}
+export function rememberStorageLocation(i:Inventory,location:string):Inventory{
+ const name=location.trim();if(!name)return i;
+ const locations=inventoryStorageLocations(i);
+ if(locations.some(x=>x.toLowerCase()===name.toLowerCase()))return i;
+ return {...i,storageLocations:[...locations,name]};
+}
+export function forgetStorageLocation(i:Inventory,location:string):Inventory{
+ if(location.trim().toLowerCase()==='qg')return i;
+ return {...i,storageLocations:inventoryStorageLocations(i).filter(x=>x.toLowerCase()!==location.trim().toLowerCase())};
+}
 const patch=(i:Inventory,id:string,changes:Partial<AnyItem>)=>mapItems(i,x=>x.id===id?{...x,...changes} as AnyItem:x);
-export const sendToStorage=(i:Inventory,id:string,location:string)=>patch(i,id,{stored:true,storageLocation:location,location,equipped:false});
+export const sendToStorage=(i:Inventory,id:string,location:string)=>rememberStorageLocation(patch(i,id,{stored:true,storageLocation:location,location,equipped:false}),location);
 export const retrieveFromStorage=(i:Inventory,id:string)=>patch(i,id,{stored:false,equipped:false,storageLocation:undefined,location:'Mochila'});
-export const relocateStoredItem=(i:Inventory,id:string,location:string)=>patch(i,id,{storageLocation:location,location});
+export const relocateStoredItem=(i:Inventory,id:string,location:string)=>rememberStorageLocation(patch(i,id,{storageLocation:location,location}),location);
 export const unequipInventoryItem=(i:Inventory,id:string)=>patch(i,id,{equipped:false,location:'Mochila',stored:false,storageLocation:undefined});
 export function equipInventoryItem(i:Inventory,id:string,slots:EquipmentSlot[]):Inventory{
  if(!slots.length||!items(i).some(x=>x.id===id))return i;
@@ -40,5 +57,5 @@ export function applyMoneyMovement(i:Inventory,m:MoneyMovement):Inventory{
  if(!Number.isSafeInteger(total)||total===before.totalCopper)return i;
  const after=normalizeCurrency(0,0,total);
  const tx:CurrencyTransaction={id:m.id,type:m.type,amount:m.amount??(m.gold||m.silver||m.copper),coin:m.coin??(m.gold?'gold':m.silver?'silver':'copper'),reason:m.reason,timestamp:m.timestamp,actualCopper:Math.abs(total-before.totalCopper),requestedCopper:requested};
- return {...i,currency:{...cur,gold:after.gold,silver:after.silver,copper:after.copper,history:[tx,...(cur.history||[])].slice(0,30)}};
+ return {...i,currency:{...cur,gold:after.gold,silver:after.silver,copper:after.copper,history:[tx,...(cur.history||[])]}};
 }

@@ -35,3 +35,6 @@ Cada app preserva a mesma revisão, hora e tempo decorrido da campanha; muda ape
 O controle compartilhado do mestre está recolhido em **Tempo e data**. Rascunhos continuam exigindo publicação explícita; troca de campanha, atualização e fechamento com alterações pendentes usam o modal de confirmação do próprio Aurora.
 
 As pastas Aurora e Calendários compartilham um módulo carregado sob demanda (`AppFolderGrid`), preservando as chaves de reordenação existentes e evitando carregar os ícones e metadados dos calendários na abertura da aplicação.
+
+## Avanço por dia e trilha de publicação (23/12/2026)
+Os controles do mestre avançam dias inteiros; a interface não mostra hora fictícia. O minuto antigo permanece compatível. Todas as âncoras compartilham elapsedDay; a conversão exige duas âncoras publicadas. Cada publicação registra revisão, ator, instante real ISO UTC, dia anterior/novo e datas calibradas em history no mesmo envelope versionado. O timestamp é do cliente neste fluxo legado, não uma prova de tempo confiável; não há avanço automático por tempo real.

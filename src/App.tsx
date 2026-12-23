@@ -176,6 +176,7 @@ const NotificationHistoryModal = lazyWithRetry(
   'NotificationHistoryModal'
 );
 
+const CampaignDateBadge=lazyWithRetry(()=>import('./components/calendars/CampaignDateBadge'),'/src/components/calendars/CampaignDateBadge.tsx','CampaignDateBadge');
 const CampaignCalendarModal = lazyWithRetry(
   () => import('./components/CampaignCalendarModal').then(m=>({default:m.CampaignCalendarModal})),
   '/src/components/CampaignCalendarModal.tsx','CampaignCalendarModal'
@@ -1380,6 +1381,8 @@ export default function App() {
           characterAvatar={data.identity.avatarUrl}
           isGmView={isGmView}
           activeCharacterData={data}
+          characterHandle={activeCharacterId.replace(/^char-/,'')}
+          onUpdateSkillKit={canEditActiveCharacter?keys=>applySheetMutation(prev=>({...prev,combatSkillKit:keys})):undefined}
           onUpdateCharacterHealth={(nextHealth: BodyHealth) => {if(canEditActiveCharacter)applySheetMutation(prev=>({...prev,health:nextHealth}))}}
           loggedUsername={authSession?.username}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
@@ -1467,6 +1470,7 @@ export default function App() {
                     </div>
                   }
                 >
+                  {authSession&&(()=>{const campaign=campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)));return campaign?<Suspense fallback={null}><CampaignDateBadge key={authSession.username+':'+campaign.id} actor={authSession} campaignId={campaign.id}/></Suspense>:null})()}
                   <Identity
                     data={data.identity}
                     update={updateIdentity}

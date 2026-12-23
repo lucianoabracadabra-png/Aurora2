@@ -49,5 +49,30 @@ export function createStagingAuth(config:{enabled:boolean;url:string;anonKey:str
   if(!await getVerifiedProfile())throw Error('Sessão não verificada.');
   const {data,error}=await client.rpc('aurora_combat_action',{target,expected,operation:action.operation,delay_ap:action.delay??null,defense:action.defense??false,reset_chain:action.resetChain??false,condition_label:action.condition??null});if(error)throw Error('Ação não autorizada ou inválida.');return data as {success:boolean;conflict?:boolean;revision?:string;version?:number};
  }
- return {getVerifiedProfile,signInVerified,signOutVerified,readSheet,saveSheet,saveBattle,saveGm,patchVerifiedHealth,submitVerifiedInitiative,combatAction};
+ async function readCampaignContext(){
+  const profile=await getVerifiedProfile();if(!profile)throw Error('Sessão não verificada.');
+  const {data,error}=await client.rpc('aurora_read_campaign_context',{campaign:profile.campaignId});
+  if(error)throw Error('Campanha indisponível.');return data;
+ }
+ async function recordRoll(entry:import('../types').RollBucketEntry){
+  const profile=await getVerifiedProfile();if(!profile)throw Error('Sessão não verificada.');
+  const {data,error}=await client.rpc('aurora_record_roll',{campaign:profile.campaignId,event_id:entry.id,entry});
+  if(error)throw Error('Rolagem não confirmada no banco.');return data as import('../types').RollBucketEntry;
+ }
+ async function readRecentRolls(){
+  const profile=await getVerifiedProfile();if(!profile)throw Error('Sessão não verificada.');
+  const {data,error}=await client.from('aurora_roll_events').select('payload').eq('campaign_id',profile.campaignId).order('created_at',{ascending:false}).limit(80);
+  if(error)throw Error('Histórico de rolagens indisponível.');return (data??[]).map(row=>row.payload as import('../types').RollBucketEntry);
+ }
+ async function setRollConfig(keys:string[]|null){
+  const profile=await getVerifiedProfile();if(profile?.role!=='gamemaster')throw Error('Sessão de mestre necessária.');
+  const {error}=await client.rpc('aurora_set_roll_config',{campaign:profile.campaignId,keys});
+  if(error)throw Error('Configuração não confirmada.');
+ }
+ async function depositHq(expectedHq:number,expectedSheet:string,amount:number,reason:string,requestId:string){
+  const profile=await getVerifiedProfile();if(profile?.role!=='player')throw Error('Sessão de jogador necessária.');
+  const {data,error}=await client.rpc('aurora_deposit_hq',{campaign:profile.campaignId,target:profile.username,expected_hq:expectedHq,expected_sheet:expectedSheet,amount_copper:amount,reason_text:reason,request_id:requestId});
+  if(error)throw Error('Transferência não confirmada.');return data;
+ }
+ return {getVerifiedProfile,signInVerified,signOutVerified,readSheet,saveSheet,saveBattle,saveGm,patchVerifiedHealth,submitVerifiedInitiative,combatAction,readCampaignContext,recordRoll,readRecentRolls,setRollConfig,depositHq};
 }

@@ -23,3 +23,6 @@ O SQL candidato revoga UPDATE direto das três tabelas e exige RPCs aurora_save_
 
 ## Rodada 02.4
 RPC candidata aurora_combat_action cobre avanço AP, undo e condição com revisão e ownership; tipo player obrigatório nas operações de jogador. 45 assertions em PostgreSQL descartável, adapter staging não ativado. Identidade de combatente legado exige associação explícita. Migração de Auth/API/Realtime ainda pendente, sem banco de produção alterado.
+
+## Rodada 02.5 — auditoria de persistência
+A candidata inclui leitura restrita de projeção HQ/calendários (sem notas GM, sem calendários privados publicados para jogador), aurora_record_roll e aurora_set_roll_config com identidade verificada e horário do servidor. O depósito mantém trilhas de transações e verifica Auth no cliente. O adapter staging expõe contratos, não está ativado no login legado. Ver [auditoria de persistência](../supabase/AUDITORIA_PERSISTENCIA.md). Não executar o schema legado nem a candidata em produção.

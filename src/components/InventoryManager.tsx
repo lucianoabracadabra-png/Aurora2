@@ -12,7 +12,7 @@ import {useDialogFocus} from '../utils/useDialogFocus';
 import {DeferredDialog,DeferredContent} from './ui/DeferredDialog';
 import {EquipmentPanel} from './inventory/EquipmentPanel';
 import {CurrencyPanel} from './inventory/CurrencyPanel';
-import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement} from '../utils/inventoryOperations';
+import {sendToStorage,retrieveFromStorage,relocateStoredItem,equipInventoryItem,unequipInventoryItem,removeInventoryItem,changeQuantity,changeDurability,clampDurability,applyMoneyMovement,inventoryStorageLocations,forgetStorageLocation,rememberStorageLocation} from '../utils/inventoryOperations';
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
@@ -212,39 +212,9 @@ const InventoryManagerInstance: React.FC<Props> = ({
   const [storageDialogItem, setStorageDialogItem] = useState<AnyItem | null>(null);
   const [storageLocationInput, setStorageLocationInput] = useState<string>('Carroça');
 
-  // Locais de armazenamento salvos e persistentes com histórico
-  const [savedStorageLocations, setSavedStorageLocations] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('arcana_storage_locations');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return Array.from(new Set<string>([...parsed.filter((v:unknown)=>typeof v==='string'),'QG']));
-      }
-    } catch (e) {}
-    return ['Carroça', 'Estalagem', 'Cofre', 'Esconderijo', 'Base / Torre', 'QG'];
-  });
-
-  const persistStorageLocations = (locs: string[]) => {
-    setSavedStorageLocations(locs);
-    try {
-      localStorage.setItem('arcana_storage_locations', JSON.stringify(locs));
-    } catch (e) {}
-  };
-
-  const addStorageLocation = (loc: string) => {
-    const trimmed = loc.trim();
-    if (!trimmed) return;
-    if (!savedStorageLocations.some(l => l.toLowerCase() === trimmed.toLowerCase())) {
-      const updated = [...savedStorageLocations, trimmed];
-      persistStorageLocations(updated);
-    }
-  };
-
-  const removeStorageLocation = (locToRemove: string) => {
-    if(locToRemove==='QG')return;
-    const updated = savedStorageLocations.filter(l => l.toLowerCase() !== locToRemove.toLowerCase());
-    persistStorageLocations(updated.length > 0 ? updated : ['Carroça']);
-  };
+  // Suggestions are part of the character's confirmed inventory, not a global browser key.
+  const savedStorageLocations=useMemo(()=>inventoryStorageLocations(inventory),[inventory.storageLocations]);
+  const removeStorageLocation=(loc:string)=>onUpdateInventory(prev=>forgetStorageLocation(prev,loc));
 
   const requestRemoveStorageLocation = (locToRemove: string) => {
     setConfirmDialog({
@@ -405,7 +375,6 @@ const InventoryManagerInstance: React.FC<Props> = ({
   const sendItemToStorage = (item: AnyItem, targetLocation: string = 'Carroça') => {
     if(readonly)return;
     const finalLocation = targetLocation.trim() || 'Carroça';
-    addStorageLocation(finalLocation);
     onUpdateInventory(prev => sendToStorage(prev,item.id,finalLocation));
 
     if (selectedItem?.id === item.id) {
@@ -440,7 +409,6 @@ const InventoryManagerInstance: React.FC<Props> = ({
   const updateItemStorageLocation = (item: AnyItem, newLoc: string) => {
     if(readonly)return;
     const finalLocation = newLoc.trim() || 'Armazém';
-    addStorageLocation(finalLocation);
     onUpdateInventory(prev => relocateStoredItem(prev,item.id,finalLocation));
 
     if (selectedItem?.id === item.id) {
@@ -857,10 +825,9 @@ const InventoryManagerInstance: React.FC<Props> = ({
     const item=buildInventoryItem({newCategory,newGeneralItemType,newItemName,newItemSlot,newItemSlots,newItemWeight,newItemMechanicalWeight,newItemSize,newItemDestination,newItemStorageLocation,newItemQuantity,newItemExtras,newItemMagicalEffect,newItemDesc,newItemImageUrl,newItemStars,newItemCustomValues,weaponThrustDmg,weaponThrustType,weaponThrustAP,weaponThrustPre,weaponSwingDmg,weaponSwingType,weaponSwingAP,weaponSwingPre,weaponReach,weaponResistance,weaponDurability,armorSlashing,armorBludgeoning,armorPiercing,armorCoverage,armorResistance,armorDurability,projDmg,projType,projAP,projPre},id,equippedBySlot);
     const existing=currentInventoryItem(inventory,id);
     if(existing&&itemFingerprint(existing)!==itemFingerprint(item)){setCreationConflict('Já existe um item com a identidade deste rascunho, mas os dados são diferentes. Exporte o rascunho antes de descartá-lo ou editar o item existente.');return}
-    if(item.stored&&item.storageLocation)addStorageLocation(item.storageLocation);
     inventoryDraftJournal.writeCreate(preferenceScope,forms.creationSnapshot);
     setPendingCreate(item);setCreationConflict('');
-    onUpdateInventory(prev=>commitInventoryItem(prev,item,false));
+    onUpdateInventory(prev=>{const next=commitInventoryItem(prev,item,false);return next!==prev&&item.stored&&item.storageLocation?rememberStorageLocation(next,item.storageLocation):next});
   };
   useEffect(()=>{
     if(!pendingCreate)return;
@@ -898,9 +865,8 @@ const InventoryManagerInstance: React.FC<Props> = ({
       setFormConflict('O item foi alterado ou removido. Seu rascunho foi preservado; nenhuma alteração foi aplicada.');return;
     }
     const normalizedItem=normalizeEditedItem(editingItem,equippedBySlot);
-    if(normalizedItem.stored&&normalizedItem.storageLocation)addStorageLocation(normalizedItem.storageLocation);
     setPendingEdit({item:normalizedItem,base:base.base});
-    onUpdateInventory(prev=>canApplyEdit(prev,normalizedItem.id,base.base)?commitInventoryItem(prev,normalizedItem,true):prev);
+    onUpdateInventory(prev=>{if(!canApplyEdit(prev,normalizedItem.id,base.base))return prev;const next=commitInventoryItem(prev,normalizedItem,true);return normalizedItem.stored&&normalizedItem.storageLocation?rememberStorageLocation(next,normalizedItem.storageLocation):next});
   };
 
   // ---------------------------------------------------------------------------
