@@ -37,3 +37,9 @@ Testes: `node --import tsx --test tests/campaign-clock.test.ts` (limites, grande
 ## Consolidação do Corpus e referências correntes
 
 O Corpus foi ratificado e os quatro calendários da campanha principal têm referências operacionais no mesmo eixo diário, conforme [Era da Ascensão e sincronização](corpus-calendar.md). As regras matemáticas próprias de cada calendário e a compatibilidade do schema 3 permanecem. Horários não são apresentados.
+
+## Mostradores e exploração visual
+
+- Luz: Babsin percorre o anel dos oito Arcos, enquanto o segundo sol percorre um anel interno com escala própria de 32 anos. O setor de referência do Doram corresponde ao **ano** da conjunção, 1543 E.A. e seus múltiplos de 32 anos; a posição dentro de cada ano é apenas uma interpolação visual, não uma data de conjunção observada. Sem correspondência civil disponível, o mostrador usa o ciclo teórico e o identifica como tal.
+- Lágrimas: Lúnasa tem terminador contínuo ilustrando a progressão dentro da fase; Yacy e Uyara são cristais em órbitas elípticas opostas, com seus períodos já estabelecidos. As posições seguem os mesmos raios das órbitas desenhadas. Não há previsão de eclipse ou de influência concreta.
+- Ambos: consulta local por controle deslizante, avanço/retrocesso e reprodução pausável. Luz percorre o ano solar ou o Doram, Lágrimas percorre a lunação. A animação das posições acompanha a seleção, respeita a preferência por movimento reduzido e não altera o relógio compartilhado nem publica datas. Os ciclos também continuam disponíveis pela navegação anterior.
