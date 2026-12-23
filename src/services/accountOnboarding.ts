@@ -40,7 +40,7 @@ export async function signInAccount(email:string,password:string){
  return readAccountLink();
 }
 export async function registerAccount(email:string,password:string){
- const {error}=await authClient().auth.signUp({email:email.trim(),password,options:{emailRedirectTo:window.location.origin}});
+ const {error}=await authClient().auth.signUp({email:email.trim(),password,options:{emailRedirectTo:new URL('/conta-segura',window.location.origin).href}});
  if(error)throw Error('Não foi possível criar a conta. Confira o e-mail e use uma senha forte e exclusiva.');
 }
 export async function signOutAccount(){const {error}=await authClient().auth.signOut({scope:'local'});if(error)throw failure(error)}
