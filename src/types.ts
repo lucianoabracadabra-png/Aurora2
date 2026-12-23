@@ -321,6 +321,8 @@ export type CurrencyTransaction = {
   amount: number;
   coin: 'gold' | 'silver' | 'copper';
   /** Optional audit fields; existing transaction history remains compatible. */
+  actorName?: string;
+  actorUsername?: string;
   actualCopper?: number;
   requestedCopper?: number;
   reason?: string;

@@ -88,12 +88,12 @@ import {prepareHeadquartersStationChange} from '../src/utils/headquartersWorkspa
 test('stations are shared, exclusive, revision-guarded and support is consumed once',()=>{
  const ws=createDefaultCampaignWorkspace(['alice','bob']),gm={role:'gamemaster',username:'gm'} as const,alice={role:'player',username:'alice',name:'Ariana'} as const,bob={role:'player',username:'bob',name:'Teso'} as const;
  const created=prepareHeadquartersSave(ws,'main',gm,true,funded(),0,'now');
- const occupy={kind:'occupy',facilityId:'library',slot:1,activity:'Pesquisa',operator:'Impostor'} as const;
+ const occupy={kind:'occupy',facilityId:'library',slot:1,activity:'Pesquisa',operator:'Ariana',operatorUsername:'alice'} as const;
  const occupied=prepareHeadquartersStationChange(created.workspace,'main',alice,false,occupy,1,'later');
  const a=occupied.headquarters.assignments![0];assert.equal(a.operator,'Ariana');assert.equal(a.owner,'alice');
  assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',bob,false,occupy,2,'later'));
  assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',alice,false,{...occupy,facilityId:'kitchen'},2,'later'));
- assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',bob,false,{kind:'release',facilityId:'library',slot:1},2,'later'));
+ assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',{role:'player',username:'intruso'},false,{kind:'release',facilityId:'library',slot:1},2,'later'));
  assert.throws(()=>prepareHeadquartersStationChange(occupied.workspace,'main',alice,false,{kind:'release',facilityId:'library',slot:1},1,'later'));
  assert.equal(headquartersSkillRequest(occupied.headquarters,'Pesquisa',undefined,{username:'alice',gm:false})?.headquarters?.sources?.[0].assignments[0].id,a.id);
  assert.equal(headquartersSkillRequest(occupied.headquarters,'Pesquisa',undefined,{username:'bob',gm:false})?.headquarters?.sources?.[0].assignments.length,0);
@@ -237,4 +237,36 @@ test('partial recovery is tracked and remaining capacity cannot be used twice',(
  // Existing campaigns with unattributed reserve are still able to reclaim it.
  const generic={...q,damagedStructures:[]};assert.equal(unassignedReservedArea(generic),7);
  assert.equal(previewUpgrade(generic,{kind:'build',type:'guard',reclaim:true}).ok,true);
+});
+
+import {prepareHeadquartersResourceChange} from '../src/utils/headquartersWorkspace';
+import {headquartersCopper} from '../src/utils/headquarters';
+test('shared coffer preserves lower coins, author, resource history and GM-only EXP',()=>{
+ const ws=createDefaultCampaignWorkspace(['alice','bob']),gm={role:'gamemaster',username:'gm'} as const,alice={role:'player',username:'alice'} as const;
+ const created=prepareHeadquartersSave(ws,'main',gm,true,funded(),0,'now');
+ const action={kind:'money',delta:342523,reason:'Aporte de Mara',name:'Mara'} as const;
+ assert.throws(()=>prepareHeadquartersResourceChange(created.workspace,'main',alice,false,action,1,'later'));
+ const received=prepareHeadquartersResourceChange(created.workspace,'main',gm,true,action,1,'later');
+ assert.equal(headquartersCopper(received.headquarters),10342523);assert.equal(received.headquarters.treasuryHistory![0].actorName,'Mara');
+ const spent=prepareHeadquartersResourceChange(received.workspace,'main',gm,true,{kind:'money',delta:-125,reason:'Compra'},2,'later');
+ assert.equal(headquartersCopper(spent.headquarters),10342398);
+ assert.throws(()=>prepareHeadquartersResourceChange(spent.workspace,'main',gm,true,{kind:'money',delta:-10342399,reason:''},3,'later'));
+ assert.throws(()=>prepareHeadquartersResourceChange(spent.workspace,'main',alice,false,{kind:'xp',amount:15,reason:''},3,'later'));
+ const xp=prepareHeadquartersResourceChange(spent.workspace,'main',gm,true,{kind:'xp',amount:15,reason:'Sessão'},3,'later');
+ assert.equal(xp.headquarters.xp,115);assert.equal(xp.headquarters.log[0].xp,15);
+ assert.throws(()=>prepareHeadquartersResourceChange(xp.workspace,'main',gm,true,action,3,'later'));
+ const upgraded=applyUpgrade(xp.headquarters,{kind:'core'},'Obra');
+ assert.equal(upgraded.treasuryRemainder,2398);assert.equal(upgraded.treasuryHistory![0].actualCopper,1700000);
+ assert.ok(validateHeadquarters(upgraded));
+});
+test('campaign members organize other PCs and NPCs, but cannot consume another PC support',()=>{
+ const ws=createDefaultCampaignWorkspace(['alice','bob']),alice={role:'player',username:'alice',name:'Ariana'} as const,bob={role:'player',username:'bob'} as const;
+ const first=prepareHeadquartersStationChange(ws,'main',alice,false,{kind:'occupy',facilityId:'library',slot:1,operator:'Bob',operatorUsername:'bob',activity:'Pesquisa'},0,'now');
+ assert.equal(first.headquarters.assignments![0].owner,'bob');
+ assert.throws(()=>prepareHeadquartersStationChange(first.workspace,'main',alice,false,{kind:'consume',facilityId:'library',assignmentId:first.headquarters.assignments![0].id,skill:'Pesquisa'},1,'now'));
+ const npc=prepareHeadquartersStationChange(first.workspace,'main',alice,false,{kind:'occupy',facilityId:'kitchen',slot:1,operator:'Mara',activity:'Cozinhar'},1,'now');
+ assert.equal(npc.headquarters.assignments!.length,2);
+ const released=prepareHeadquartersStationChange(npc.workspace,'main',bob,false,{kind:'release',facilityId:'kitchen',slot:1},2,'now');
+ assert.equal(released.headquarters.assignments!.length,1);
+ assert.throws(()=>prepareHeadquartersStationChange(released.workspace,'main',alice,false,{kind:'occupy',facilityId:'kitchen',slot:1,operator:'Intruso',operatorUsername:'intruso',activity:'Cozinhar'},3,'now'));
 });

@@ -137,7 +137,7 @@ export const StorageLocationModal: React.FC<StorageLocationModalProps> = ({
                   >
                     {sug}
                   </button>
-                  <button
+                  {sug!=='QG'&&<button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -147,7 +147,7 @@ export const StorageLocationModal: React.FC<StorageLocationModalProps> = ({
                     title={`Remover "${sug}" dos locais salvos`}
                   >
                     <X size={10} />
-                  </button>
+                  </button>}
                 </div>
               ))}
             </div>
