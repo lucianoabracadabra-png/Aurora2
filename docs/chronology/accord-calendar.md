@@ -14,7 +14,9 @@ Referência editorial: [documentação canônica, 22/12/2026](https://app.notion
 - Ano zero permanece uma convenção interna de compatibilidade (365 dias, sem intercalário); não representa uma afirmação histórica. Não pode ser sincronizado como âncora definitiva do Acordo.
 - As outras escalas conservam suas âncoras e regras antigas de software. Não há sincronização automática entre Corpus, Luz, Lágrimas ou Acordo.
 
-## Migração schema 1 → 2
+## Migração histórica schema 1 → 2
+
+A partir da V3, a publicação grava schema 3; veja [Calendários celestes](celestial-calendars.md). As regras do Acordo não mudaram.
 
 Na leitura de um relógio salvo em schema 1, o antigo mês/dia gregoriano do calendário `tormenta` é convertido pelo ordinal dentro do ano da âncora (ex.: 6 de maio de 537 → 18 Khalen, ano 537). A referência a um 366º dia num ano do Acordo de 365 dias passa para 1 Aren do ano seguinte. A âncora antiga é preservada em `legacyAnchor` e a nova marcada provisória. O instante da âncora (`elapsedDay`), o tempo já decorrido, a hora, a revisão, os demais calendários e os demais dados da campanha são preservados. Uma leitura não grava o banco.
 
@@ -28,7 +30,7 @@ O mestre deve revisar e clicar em **Publicar tempo** para gravar a versão 2; o 
 
 O menu flutuante abre a pasta Calendários, reaproveitando o AppGrid, as animações, o gesto de reorganização e uma chave de preferência independente por conta. Acordo, Corpus, Luz e Lágrimas são apps dedicados; Universo e Terceiro Templo têm acessos próprios no modo mestre. Outras cronologias concentra os calendários personalizados, e torna acessíveis aos jogadores apenas referências adicionais que o mestre publicou como visíveis.
 
-Cada app preserva a mesma revisão, hora e tempo decorrido da campanha; muda apenas a visualização e a referência calendárica. O Acordo tem grade 6 × 6 e Entreanos. Corpus tem grade civil. Luz tem roda de progresso do ano e seletor de meses. Lágrimas tem uma sequência de dias em grupos, sem simular fases lunares inexistentes. Universo e Templo usam visualizações cronológicas anuais. Os modelos não concluídos conservam as regras gregorianas provisórias (365/366 dias) e a ausência de âncora: ano 1 é somente exemplo navegável enquanto não houver sincronização. Nenhum dado de campanha é criado pela navegação.
+Cada app preserva a mesma revisão, hora e tempo decorrido da campanha; muda apenas a visualização e a referência calendárica. O Acordo tem grade 6 × 6 e Entreanos. Corpus tem grade civil. Luz tem a roda dos oito Arcos, 24 fases e o ciclo Doram; Lágrimas tem lunações, oito fases nomeadas, ciclo de 19 anos e um modelo orbital ilustrativo. Veja [Calendários celestes](celestial-calendars.md). Universo e Templo usam visualizações cronológicas anuais. Corpus e as escalas não concluídas conservam as regras gregorianas provisórias; sem âncora, as datas de exemplo são apenas consultas, não datas da campanha. Nenhum dado de campanha é criado pela navegação.
 
 O controle compartilhado do mestre está recolhido em **Tempo e data**. Rascunhos continuam exigindo publicação explícita; troca de campanha, atualização e fechamento com alterações pendentes usam o modal de confirmação do próprio Aurora.
 
