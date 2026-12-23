@@ -1044,7 +1044,7 @@ export const StorageApi = {
   // -------------------------------------------------------------------
   // BALDE DE ROLAGEM COMPARTILHADO (Jogadores & GM)
   // -------------------------------------------------------------------
-  async getRollBucket(): Promise<RollBucketEntry[]> {
+  async getRollBucket(actor?:string|null): Promise<RollBucketEntry[]> {
     const cacheKey = 'arcana_roll_bucket_cache';
     const readCache = (): RollBucketEntry[] => {
       if (typeof window === 'undefined') return [];
@@ -1057,6 +1057,20 @@ export const StorageApi = {
       }
     };
 
+    if(actor&&!hasLocalExpressBackend()){
+      try{
+        const verified=await (await import('./accountOnboarding')).getVerifiedRollClient(actor);
+        if(verified){
+          const {data,error}=await verified.api.from('aurora_roll_events').select('payload').eq('campaign_id','main').order('created_at',{ascending:false}).limit(80);
+          if(!error){
+            const confirmed=(data??[]).map(row=>({...row.payload,persistence:'confirmed'} as RollBucketEntry));
+            const local=readCache().map(entry=>({...entry,persistence:'local'} as RollBucketEntry));
+            const {mergeRollEntries}=await import('../utils/rollBucketEntries');
+            return mergeRollEntries(confirmed,local);
+          }
+        }
+      }catch{/* unconfirmed local history remains visible, not represented as durable */}
+    }
     if (hasLocalExpressBackend()) {
       try {
         const res = await fetch('/api/rolls');
@@ -1072,18 +1086,28 @@ export const StorageApi = {
       } catch {}
     }
 
-    return readCache();
+    return readCache().map(entry=>({...entry,persistence:'local'}));
   },
 
   async addRollToBucket(
     entry: Omit<RollBucketEntry, 'id' | 'createdAt'> & { id?: string; createdAt?: string }
   ): Promise<RollBucketEntry> {
-    const fullEntry: RollBucketEntry = {
+    let fullEntry: RollBucketEntry = {
       ...entry,
+      persistence:'local',
       id: entry.id || `roll_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       createdAt: entry.createdAt || new Date().toISOString(),
     };
 
+    if(!hasLocalExpressBackend()){
+      try{
+        const verified=await (await import('./accountOnboarding')).getVerifiedRollClient(fullEntry.rollerUsername);
+        if(verified){
+          const {data,error}=await verified.api.rpc('aurora_record_roll',{campaign:'main',event_id:fullEntry.id,entry:fullEntry});
+          if(!error&&data?.id===fullEntry.id)fullEntry={...data,persistence:'confirmed'};
+        }
+      }catch{/* Preserve the roll as explicitly local; do not claim a durable write. */}
+    }
     if (typeof window !== 'undefined') {
       const cacheKey = 'arcana_roll_bucket_cache';
       try {
@@ -1116,7 +1140,7 @@ export const StorageApi = {
     return fullEntry;
   },
 
-  async getRollBucketConfig(): Promise<string[] | null> {
+  async getRollBucketConfig(actor?:string|null): Promise<string[] | null> {
     const cacheKey = 'arcana_roll_bucket_config';
     const readCache = (): string[] | null => {
       if (typeof window === 'undefined') return null;
@@ -1131,6 +1155,15 @@ export const StorageApi = {
       }
     };
 
+    if(actor&&!hasLocalExpressBackend()){
+      try{
+        const verified=await (await import('./accountOnboarding')).getVerifiedRollClient(actor);
+        if(verified){
+          const {data,error}=await verified.api.from('aurora_roll_config').select('visible_sheet_keys').eq('campaign_id','main').maybeSingle();
+          if(!error)return data?.visible_sheet_keys??null;
+        }
+      }catch{/* preserve local config if offline */}
+    }
     if (hasLocalExpressBackend()) {
       try {
         const res = await fetch('/api/rolls-config');
@@ -1150,12 +1183,20 @@ export const StorageApi = {
     return readCache();
   },
 
-  async saveRollBucketConfig(visibleSheetKeys: string[] | null): Promise<void> {
+  async saveRollBucketConfig(visibleSheetKeys: string[] | null,actor?:string): Promise<void> {
     const normalized =
       visibleSheetKeys === null
         ? null
         : Array.from(new Set(visibleSheetKeys.map((k) => k.toLowerCase().trim()).filter(Boolean)));
 
+    if(actor&&!hasLocalExpressBackend()){
+      const verified=await (await import('./accountOnboarding')).getVerifiedRollClient(actor);
+      if(verified){
+        if(verified.role!=='gamemaster')throw Error('Mestre confirmado necessário.');
+        const {error}=await verified.api.rpc('aurora_set_roll_config',{campaign:'main',keys:normalized});
+        if(error)throw Error('A configuração não foi confirmada no Supabase.');
+      }
+    }
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('arcana_roll_bucket_config', JSON.stringify(normalized));

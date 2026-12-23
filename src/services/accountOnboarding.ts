@@ -54,3 +54,16 @@ export async function decideAccountLink(request:LinkRequest,approve:boolean){
  if(error)throw failure(error);
  return readAccountLink();
 }
+
+/** Only the confirmed membership matching the on-screen actor may use the ledger. */
+export async function getVerifiedRollClient(actor:string|null|undefined):Promise<{api:SupabaseClient;role:'player'|'gamemaster'}|null>{
+ if(!actor)return null;
+ const api=authClient();
+ const {data:{session}}=await api.auth.getSession();if(!session)return null;
+ const {data:{user},error}=await api.auth.getUser();if(error||!user?.email_confirmed_at)return null;
+ const {data:member,error:membershipError}=await api.from('aurora_memberships').select('username,role').eq('user_id',user.id).eq('campaign_id','main').maybeSingle();
+ if(membershipError||!member)return null;
+ if(member.role==='gamemaster'&&actor==='gamemaster')return {api,role:'gamemaster'};
+ if(member.role==='player'&&member.username===actor)return {api,role:'player'};
+ return null;
+}

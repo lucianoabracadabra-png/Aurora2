@@ -12,13 +12,15 @@ export function useRollBucket(actor:string|null){
   if(!actor)return;
   const append=(entry:RollBucketEntry)=>{if(active&&entry?.id)setRollBucketEntries(prev=>mergeRollEntries([entry],prev))};
   const config=(keys:string[]|null)=>{if(active){configEpoch++;setRollBucketVisibleSheets(keys)}};
-  const offAdded=realtimeSync.onRollAdded(append),offConfig=realtimeSync.onRollConfigUpdate(config);
+  const offAdded=realtimeSync.onRollAdded(entry=>append({...entry,persistence:'local'})),offConfig=realtimeSync.onRollConfigUpdate(config);
   const localAdded=(ev:Event)=>append((ev as CustomEvent<RollBucketEntry>).detail);
   const localConfig=(ev:Event)=>config((ev as CustomEvent<string[]|null>).detail??null);
   window.addEventListener('aurora:roll-added',localAdded);window.addEventListener('aurora:roll-config-updated',localConfig);
-  StorageApi.getRollBucket().then(entries=>{if(active&&Array.isArray(entries))setRollBucketEntries(prev=>mergeRollEntries(prev,entries))}).catch(()=>{});
-  const epoch=configEpoch;StorageApi.getRollBucketConfig().then(keys=>{if(active&&epoch===configEpoch)setRollBucketVisibleSheets(keys)}).catch(()=>{});
-  return()=>{active=false;offAdded();offConfig();window.removeEventListener('aurora:roll-added',localAdded);window.removeEventListener('aurora:roll-config-updated',localConfig)};
+  const refresh=()=>{StorageApi.getRollBucket(actor).then(entries=>{if(active&&Array.isArray(entries))setRollBucketEntries(prev=>mergeRollEntries(entries,prev))}).catch(()=>{});
+   const epoch=configEpoch;StorageApi.getRollBucketConfig(actor).then(keys=>{if(active&&epoch===configEpoch)setRollBucketVisibleSheets(keys)}).catch(()=>{});};
+  refresh();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')refresh()},15000);
+  window.addEventListener('focus',refresh);
+  return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh);offAdded();offConfig();window.removeEventListener('aurora:roll-added',localAdded);window.removeEventListener('aurora:roll-config-updated',localConfig)};
  },[actor]);
  return {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets};
 }
