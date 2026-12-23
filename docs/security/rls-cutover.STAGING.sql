@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS public.aurora_memberships(
 ALTER TABLE public.aurora_memberships ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.aurora_memberships FROM PUBLIC,anon,authenticated;
 GRANT SELECT ON public.aurora_memberships TO authenticated;
+DROP POLICY IF EXISTS aurora_membership_self ON public.aurora_memberships;
 CREATE POLICY aurora_membership_self ON public.aurora_memberships FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
 CREATE OR REPLACE FUNCTION public.aurora_is_member() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
  SELECT EXISTS(SELECT 1 FROM public.aurora_memberships m WHERE m.user_id=auth.uid() AND m.campaign_id='main')
