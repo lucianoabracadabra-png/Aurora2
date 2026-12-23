@@ -2,11 +2,12 @@
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
 CREATE SCHEMA auth;
-CREATE TABLE auth.users(id uuid PRIMARY KEY);
+CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 GRANT USAGE ON SCHEMA auth TO authenticated,anon;
 GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated,anon;
-INSERT INTO auth.users VALUES ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),('00000000-0000-0000-0000-000000000003'),('00000000-0000-0000-0000-000000000004');
+INSERT INTO auth.users(id,email,email_confirmed_at)
+ SELECT ('00000000-0000-0000-0000-00000000000'||n)::uuid,'fixture-'||n||'@example.test',CASE WHEN n<5 THEN now() ELSE NULL END FROM generate_series(1,5) n;
 CREATE TABLE public.characters(username text PRIMARY KEY,name text,color text,character jsonb,password text,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now());
 CREATE TABLE public.gamemaster(id text PRIMARY KEY,name text,password text,connected_characters text[],campaign_notes text,updated_at timestamptz DEFAULT now());
 CREATE TABLE public.battle(id text PRIMARY KEY,data jsonb,version bigint DEFAULT 1,updated_at timestamptz DEFAULT now());

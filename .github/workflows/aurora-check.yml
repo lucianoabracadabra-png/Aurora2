@@ -61,6 +61,10 @@ jobs:
           set -euo pipefail
           psql_test() { docker exec -i "$CONTAINER_ID" psql -X -v ON_ERROR_STOP=1 -U postgres -d aurora_test; }
           psql_test < tests/security/fixture.sql
+          psql_test < docs/security/02-legacy-safety-net.sql
+          psql_test < tests/security/safety-net.sql
+          psql_test < docs/security/01-auth-onboarding.sql
+          psql_test < tests/security/onboarding.sql
           if psql_test < docs/security/rls-cutover.STAGING.sql; then
             echo "ERROR: cutover guard did not reject missing staging flag"; exit 1
           fi
