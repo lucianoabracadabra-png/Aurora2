@@ -105,6 +105,7 @@ function HistoryRow({ entry }: { entry: RollBucketEntry }) {
           <span className="text-white/80 break-words">{entry.rollerName || 'Sem identificação'}</span>
           {entry.isGm && entry.rollerName !== 'Mestre' && <span className="text-amber-300">Mestre</span>}
           <span>{formatTime(entry.createdAt, true)}</span>
+          <span className={entry.persistence==='confirmed'?'text-emerald-300':'text-amber-300'}>{entry.persistence==='confirmed'?'Salvo no Supabase':'Sem confirmação no Supabase'}</span>
           <span>{KIND_LABELS[entry.rollKind]}</span>
           {entry.condition && entry.condition !== 'normal' && <span>{CONDITIONS[entry.condition]}</span>}
           {typeof entry.modifier === 'number' && entry.modifier !== 0 && <span>Mod {entry.modifier > 0 ? '+' : ''}{entry.modifier}</span>}

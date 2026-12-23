@@ -2047,8 +2047,7 @@ export default function App() {
         }}
         onUpdateVisibleSheetKeys={(next) => {
           if (authSession?.role !== 'gamemaster' || !isGmView) return;
-          setRollBucketVisibleSheets(next);
-          void StorageApi.saveRollBucketConfig(next);
+          void StorageApi.saveRollBucketConfig(next,authSession.username).then(()=>setRollBucketVisibleSheets(next)).catch(()=>{setNavToast({label:'Configuração não confirmada',badgeClass:'bg-rose-950 border-rose-400/50 text-rose-200'});if(navToastTimeoutRef.current)clearTimeout(navToastTimeoutRef.current);navToastTimeoutRef.current=setTimeout(()=>setNavToast(null),3500)});
         }}
       /></DeferredDialog></DockReturnContext.Provider>
 

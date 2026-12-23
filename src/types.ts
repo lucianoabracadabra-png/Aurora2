@@ -504,6 +504,8 @@ export type CharacterData = {
 };
 
 export interface RollBucketEntry {
+  /** Only the database response may assert a durable write. */
+  persistence?: 'confirmed'|'local';
   id: string;
   createdAt: string;
   rollerName: string;

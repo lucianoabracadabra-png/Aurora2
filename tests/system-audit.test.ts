@@ -1062,3 +1062,5 @@ test('Aurora install manifest and platform detection keep one online app identit
   assert.equal(isAppleMobile({userAgent:'Macintosh',platform:'MacIntel',maxTouchPoints:5}),true);
   assert.equal(isAppleMobile({userAgent:'Android',platform:'Linux',maxTouchPoints:5}),false);
 });
+
+test('A roll from broadcast cannot overwrite a confirmed server entry',()=>{const event={id:'same',createdAt:new Date(1000).toISOString(),persistence:'confirmed',testTitle:'Server'} as import('../src/types').RollBucketEntry;const local={...event,persistence:'local' as const,testTitle:'Peer'};assert.equal(mergeRollEntries([local],[event])[0].testTitle,'Server');assert.equal(mergeRollEntries([event],[local])[0].testTitle,'Server')});
