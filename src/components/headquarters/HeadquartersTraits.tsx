@@ -1,3 +1,4 @@
+import {HQTag,TaggedHQText} from './HQTags';
 import React, {useState} from 'react';
 import type {Ability,Trait} from '../../types';
 import {Traits as CharacterTraits} from '../Traits';
@@ -25,8 +26,8 @@ function RecordDetails({q,t}:{q:Headquarters;t:HQRecord}){
    <div className="flex justify-between gap-2"><span className="text-white/50">Estado</span><span className={traitAvailable(q,t)?'text-emerald-300':'text-amber-300'}>{availability(q,t)??'Ativa'}</span></div>
    <div className="flex justify-between gap-2"><span className="text-white/50">Vínculo</span><span className="text-right break-words">{q.facilities.find(f=>f.id===t.facilityId)?.name??'Core / estrutura'}</span></div>
    <div className="flex justify-between gap-2"><span className="text-white/50">Qualidade mínima</span><span>{t.minQuality??catalogEntry(t)?.minQuality??1}</span></div>
-   {t.skill&&<div className="flex justify-between gap-2"><span className="text-white/50">Perícia</span><span>{t.skill}</span></div>}
-   {(t.source||catalogEntry(t)?.source)&&<div className="pt-1"><span className="text-white/50">Origem / condição</span><p className="mt-1 text-white/75 break-words">{t.source||catalogEntry(t)?.source}</p></div>}
+   {t.skill&&<div className="flex justify-between gap-2"><span className="text-white/50">Perícia</span><HQTag kind="skill">{t.skill}</HQTag></div>}
+   {(t.source||catalogEntry(t)?.source)&&<div className="pt-1"><span className="text-white/50">Origem / condição</span><p className="mt-1 text-white/75 break-words"><TaggedHQText text={t.source||catalogEntry(t)?.source||''}/></p></div>}
  </div>;
 }
 

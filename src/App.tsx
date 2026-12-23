@@ -1370,7 +1370,8 @@ export default function App() {
           <HeadquartersEnvironment key={authSession.username} ref={headquartersRef}
             campaigns={authSession.role==='gamemaster' ? campaignWorkspace.campaigns : campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
             preferredCampaignId={gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id}
-            characters={campaignCharacters} actor={authSession} isGmView={isGmView} onRoll={setDiceRollRequest} onState={setHqEditState}/>
+            characters={campaignCharacters} actor={authSession} isGmView={isGmView} onRoll={setDiceRollRequest} onState={setHqEditState}
+            canDeposit={()=>actorRef.current===authSession.username&&!isEditingRef.current&&!hasDraft(authSession.username)} onDeposited={()=>{void loadCharactersFromFileSystem(true,sessionRef.current)}}/>
         </Suspense>
       ) : switching || (rosterLoading&&!loadedCharacterIdRef.current) ? <WorkspaceSkeleton variant={activeEnvironment === 'battleTracker' ? 'battle' : 'sheet'} title="Carregando ficha selecionada" accentColor={activeChar?.color}/> : loadedCharacterIdRef.current!==activeCharacterId ? <main className="max-w-lg mx-auto p-4"><FeedbackState kind="error" title="Ficha ainda não carregada" detail={sheetReadError||'Aguarde a confirmação dos dados no servidor.'} onRetry={()=>void (isGmView?loadCharactersFromFileSystem(false):selectAndLoadCharacter(activeCharacterId.replace(/^char-/,'')))}/></main> : activeEnvironment === 'battleTracker' ? (
         <Suspense fallback={<WorkspaceSkeleton variant="battle" accentColor={activeChar?.color}/>}><BattleTrackerEnvironment key={authSession?.username??'guest'}

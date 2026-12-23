@@ -218,10 +218,10 @@ const InventoryManagerInstance: React.FC<Props> = ({
       const raw = localStorage.getItem('arcana_storage_locations');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return Array.from(new Set<string>([...parsed.filter((v:unknown)=>typeof v==='string'),'QG']));
       }
     } catch (e) {}
-    return ['Carroça', 'Estalagem', 'Cofre', 'Esconderijo', 'Base / Torre'];
+    return ['Carroça', 'Estalagem', 'Cofre', 'Esconderijo', 'Base / Torre', 'QG'];
   });
 
   const persistStorageLocations = (locs: string[]) => {
@@ -241,6 +241,7 @@ const InventoryManagerInstance: React.FC<Props> = ({
   };
 
   const removeStorageLocation = (locToRemove: string) => {
+    if(locToRemove==='QG')return;
     const updated = savedStorageLocations.filter(l => l.toLowerCase() !== locToRemove.toLowerCase());
     persistStorageLocations(updated.length > 0 ? updated : ['Carroça']);
   };

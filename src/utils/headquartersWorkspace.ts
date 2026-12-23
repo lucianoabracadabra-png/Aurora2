@@ -1,5 +1,5 @@
 import type {CampaignWorkspaceState} from '../types';
-import {createHeadquarters,validateHeadquarters,normalizeHeadquarters,availableStation,stations,facilitySkill,integrityPenalty,recordHQ,type HQSkill,type Headquarters} from './headquarters';
+import {createHeadquarters,validateHeadquarters,normalizeHeadquarters,availableStation,stations,facilitySkill,integrityPenalty,recordHQ,moveHeadquartersMoney,type HQSkill,type Headquarters} from './headquarters';
 export type HQActor={role:'gamemaster'|'player'|'guest';username:string;name?:string};
 export interface HeadquartersSnapshot {headquarters:Headquarters; persisted:boolean}
 export function resolveHeadquarters(workspace:CampaignWorkspaceState,campaignId:string,actor:HQActor):HeadquartersSnapshot{
@@ -29,21 +29,42 @@ export function prepareHeadquartersStationChange(workspace:CampaignWorkspaceStat
  let assignments=[...(q.assignments??[])],description='';
  if(action.kind==='occupy'){
   if(integrityPenalty(q)===null||!availableStation(f)||!Number.isInteger(action.slot)||action.slot<1||action.slot>stations(f))throw Error('Estação indisponível.');
-  const operator=(gm&&action.operator?.trim()||actor.name||actor.username).trim(),activity=action.activity.trim();
-  const owner=gm&&action.operatorUsername?action.operatorUsername:actor.username;
-  if(gm&&action.operatorUsername&&!workspace.campaigns.find(c=>c.id===campaignId)?.characterUsernames.includes(action.operatorUsername))throw Error('Personagem não pertence a esta campanha.');
+  const operator=(action.operator?.trim()||actor.name||actor.username).trim(),activity=action.activity.trim();
+  const operatorUsername=action.operatorUsername??(!action.operator?.trim()&&actor.role==='player'?actor.username:undefined);
+  const owner=operatorUsername||actor.username;
+  if(action.operatorUsername&&!workspace.campaigns.find(c=>c.id===campaignId)?.characterUsernames.includes(action.operatorUsername))throw Error('Personagem não pertence a esta campanha.');
   if(!activity||activity.length>150||operator.length>80)throw Error('Informe uma atividade e um operador válidos.');
-  if(assignments.some(a=>a.facilityId===f.id&&a.slot===action.slot||a.operator.toLowerCase()===operator.toLowerCase()||(!gm||!!action.operatorUsername)&&a.owner===owner))throw Error('Estação ou operador já ocupado.');
-  assignments.push({id:crypto.randomUUID(),facilityId:f.id,slot:action.slot,operator,owner,operatorUsername:gm?action.operatorUsername:actor.username,activity,used:false});description=operator+' ocupou '+f.name+' — '+activity;
+  if(assignments.some(a=>a.facilityId===f.id&&a.slot===action.slot||a.operator.toLowerCase()===operator.toLowerCase()||!!operatorUsername&&a.operatorUsername===operatorUsername))throw Error('Estação ou operador já ocupado.');
+  assignments.push({id:crypto.randomUUID(),facilityId:f.id,slot:action.slot,operator,owner,operatorUsername,activity,used:false});description=operator+' ocupou '+f.name+' — '+activity+' · por '+(actor.name||actor.username);
  }else{
   const a=assignments.find(a=>a.facilityId===f.id&&(action.kind==='release'?a.slot===action.slot:a.id===action.assignmentId));
-  if(!a||!gm&&a.owner!==actor.username)throw Error('Estação não pertence a este operador.');
+  if(!a||action.kind==='consume'&&!gm&&a.owner!==actor.username)throw Error('Estação não pertence a este operador.');
   if(action.kind==='consume'){
    if(a.used||integrityPenalty(q)===null||facilitySkill(f,action.skill)<=0)throw Error('Apoio indisponível ou já utilizado nesta ocupação.');
    assignments=assignments.map(x=>x.id===a.id?{...x,used:true}:x);description=a.operator+' utilizou apoio de '+f.name+' · '+action.skill;
-  }else{assignments=assignments.filter(x=>x.id!==a.id);description=a.operator+' liberou '+f.name;}
+  }else{assignments=assignments.filter(x=>x.id!==a.id);description=a.operator+' liberou '+f.name+' · por '+(actor.name||actor.username);}
  }
  const headquarters=recordHQ({...q,assignments,revision:q.revision+1},description);
  if(!validateHeadquarters(headquarters))throw Error('Ocupação inválida.');
+ return {headquarters,workspace:{...workspace,updatedAt,headquarters:{...workspace.headquarters,[campaignId]:headquarters}}};
+}
+
+export type HQResourceAction={kind:'money';delta:number;reason:string;name?:string}|{kind:'xp';amount:number;reason:string};
+export function prepareHeadquartersResourceChange(workspace:CampaignWorkspaceState,campaignId:string,actor:HQActor,gmView:boolean,action:HQResourceAction,expectedRevision:number,updatedAt:string){
+ if(actor.role!=='gamemaster'||!gmView)throw Error('Apenas o mestre pode realizar esta operação.');
+ const current=resolveHeadquarters(workspace,campaignId,actor),q=current.headquarters;
+ if(q.revision!==expectedRevision)throw Error('O QG mudou; recarregue antes de confirmar.');
+ const reason=action.reason.trim();
+ if(reason.length>200)throw Error('Motivo muito longo.');
+ let next:Headquarters;
+ if(action.kind==='money'){
+  const name=(action.name?.trim()||actor.name||actor.username);
+  next=moveHeadquartersMoney(q,action.delta,reason||(action.delta>0?'Entrada externa':'Despesa do QG'),name,actor.username);
+ }else{
+  if(!Number.isSafeInteger(action.amount)||action.amount<=0||!Number.isSafeInteger((q.xp??0)+action.amount))throw Error('EXP inválido.');
+  next=recordHQ({...q,xp:(q.xp??0)+action.amount},'EXP concedido por '+(actor.name||actor.username)+(reason?' — '+reason:''),action.amount);
+ }
+ const headquarters={...next,revision:q.revision+1};
+ if(!validateHeadquarters(headquarters))throw Error('Recursos inválidos.');
  return {headquarters,workspace:{...workspace,updatedAt,headquarters:{...workspace.headquarters,[campaignId]:headquarters}}};
 }

@@ -52,14 +52,7 @@ export function BagPanel({activeCategoryFilter,setActiveCategoryFilter,searchQue
             </h3>
           </div>
 
-          <div className="bg-black/50 border border-white/10 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 flex flex-col items-end shrink-0">
-            <span className="text-[9px] uppercase font-bold text-white/40 whitespace-nowrap">
-              Carga na Mochila
-            </span>
-            <span className="text-xs font-mono font-bold text-sky-300 whitespace-nowrap">
-              {formatWeight(storedWeightG)}
-            </span>
-          </div>
+
 
           {!readonly && (
             <button
@@ -372,6 +365,7 @@ export function BagPanel({activeCategoryFilter,setActiveCategoryFilter,searchQue
           </div>
         )}
 
+        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-xs"><span className="flex items-center gap-2 text-white/55"><Scale size={15}/>Carga na mochila</span><strong className="font-mono text-sky-300">{formatWeight(storedWeightG)}</strong></div>
         {/* ========================================================================= */}
         {/* BOTÃO ARMAZÉM: ABAIXO DAS CAIXAS DO INVENTÁRIO (ESTÉTICA UNIFICADA)       */}
         {/* ========================================================================= */}
