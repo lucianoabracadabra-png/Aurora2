@@ -1424,7 +1424,7 @@ export default function App() {
                       target.closest('textarea') ||
                       target.closest('button') ||
                       target.closest('.language-selector-container') ||
-                      (isEditing && target.closest('.alignment-container')) ||
+                      target.closest('.alignment-container') ||
                       target.closest('.identity-image-container')
                     ) {
                       return;
@@ -1470,7 +1470,7 @@ export default function App() {
                     </div>
                   }
                 >
-                  {authSession&&(()=>{const campaign=campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)));return campaign?<Suspense fallback={null}><CampaignDateBadge key={authSession.username+':'+campaign.id} actor={authSession} campaignId={campaign.id}/></Suspense>:null})()}
+
                   <Identity
                     data={data.identity}
                     update={updateIdentity}

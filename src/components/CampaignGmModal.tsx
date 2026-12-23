@@ -2,6 +2,7 @@ import {ProgressiveMedia} from './ui/ProgressiveMedia';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Orbit,
+  Clock,
   Plus,
   Trash2,
   Award,
@@ -55,7 +56,7 @@ interface CampaignGmModalProps {
   characters: CampaignCharacter[];
   onSaveWorkspace: (next: CampaignWorkspaceState) => Promise<void>;
   onDistributeExp: (params: {
-    scope: 'campaign' | 'character';
+    scope: 'campaign' | 'character' | 'session';
     campaignId?: string;
     campaignName?: string;
     targetUsernames: string[];
@@ -99,7 +100,8 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
   const [editCampColor, setEditCampColor] = useState('#a855f7');
 
   // EXP Distribution state
-  const [expScope, setExpScope] = useState<'campaign' | 'character'>('campaign');
+  const [expScope, setExpScope] = useState<'campaign' | 'session' | 'character'>('campaign');
+  const [expSelectedSessions, setExpSelectedSessions] = useState<string[]>(['Sessão Atual']);
   const [expCampaignId, setExpCampaignId] = useState<string>(
     () => getMainCampaign(workspace.campaigns)?.id || 'main'
   );
@@ -160,7 +162,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
   );
 
   const effectiveExpTargets = useMemo(() => {
-    if (expScope === 'campaign') {
+    if (expScope === 'campaign' || expScope === 'session') {
       const members = new Set((expCampaign?.characterUsernames || []).map(cleanCharacterHandle));
       return characters.filter((c) =>
         members.has(cleanCharacterHandle(c.username || c.id.replace(/^char-/, '')))
@@ -170,7 +172,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
     return characters.filter((c) =>
       selectedSet.has(cleanCharacterHandle(c.username || c.id.replace(/^char-/, '')))
     );
-  }, [expScope, expCampaign, expSelectedUsers, characters]);
+  }, [expScope, expCampaign, expSelectedUsers, expSelectedSessions, characters]);
 
   const filteredHistory = useMemo(() => {
     const q = historySearch.trim().toLowerCase();
@@ -799,7 +801,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
         {tab === 'distribute' && (
           <form onSubmit={handleSubmitDistributeExp} className="flex flex-col gap-4">
             {/* Scope Toggle */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setExpScope('campaign')}
@@ -814,7 +816,25 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                   <span>Por Campanha</span>
                 </div>
                 <p className="text-[11px] text-white/50 mt-0.5">
-                  Entrega EXP simultaneamente para todo o grupo vinculado.
+                  Grupo vinculado.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setExpScope('session')}
+                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  expScope === 'session'
+                    ? 'bg-amber-500/15 border-amber-400/60 text-white'
+                    : 'bg-white/[0.02] border-white/10 text-white/65 hover:text-white'
+                }`}
+              >
+                <div className="text-xs font-bold flex items-center gap-1.5">
+                  <Clock size={14} className="text-amber-300" />
+                  <span>Por Sessão</span>
+                </div>
+                <p className="text-[11px] text-white/50 mt-0.5">
+                  Sessões específicas.
                 </p>
               </button>
 
@@ -832,7 +852,7 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                   <span>Por Personagem</span>
                 </div>
                 <p className="text-[11px] text-white/50 mt-0.5">
-                  Escolha um ou mais personagens específicos.
+                  Seleção manual.
                 </p>
               </button>
             </div>
@@ -865,6 +885,44 @@ export const CampaignGmModal: React.FC<CampaignGmModalProps> = ({
                       </span>
                     </button>
                   ))}
+                </div>
+              </div>
+            ) : expScope === 'session' ? (
+              <div className="cosmic-section-c border p-3.5 flex flex-col gap-2">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-white/70">
+                  Selecionar Sessões ({expSelectedSessions.length})
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {['Sessão Atual', 'Sessão Anterior', 'Sessão de Aventura', 'Marco Histórico'].map((sessionName) => {
+                    const checked = expSelectedSessions.includes(sessionName);
+                    return (
+                      <button
+                        key={sessionName}
+                        type="button"
+                        onClick={() =>
+                          setExpSelectedSessions((prev) =>
+                            checked ? prev.filter((s) => s !== sessionName) : [...prev, sessionName]
+                          )
+                        }
+                        className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all ${
+                          checked
+                            ? 'bg-amber-500/20 border-amber-400 text-amber-100'
+                            : 'bg-white/[0.03] border-white/10 text-white/70 hover:text-white'
+                        }`}
+                      >
+                        <span
+                          className={`w-4 h-4 rounded flex items-center justify-center border ${
+                            checked
+                              ? 'bg-amber-400 border-amber-300 text-black'
+                              : 'border-white/25'
+                          }`}
+                        >
+                          {checked && <Check size={11} className="stroke-[3]" />}
+                        </span>
+                        <span>{sessionName}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ) : (

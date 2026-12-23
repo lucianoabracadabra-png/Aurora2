@@ -548,7 +548,7 @@ export interface ExpDistributionTargetEntry {
 export interface ExpDistributionEntry {
   id: string;
   timestamp: string;
-  scope: 'campaign' | 'character';
+  scope: 'campaign' | 'character' | 'session';
   campaignId?: string;
   campaignName?: string;
   bucket: 'campaign' | 'initial';

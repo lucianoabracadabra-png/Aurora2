@@ -33,7 +33,6 @@ const format=(n:number|null)=>n===null?'—':n.toLocaleString('pt-BR');
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Não foi possível concluir a operação.';
 const tracks=[['wear','Desgaste','bg-blue-500'],['compromise','Comprometimento','bg-orange-500'],['rupture','Ruptura','bg-red-600']] as const;
 const statuses:FacilityStatus[]=['operacional','restrito','interditado','em obras'];
-const statusTone:Record<FacilityStatus,string>={'operacional':'text-emerald-300','restrito':'text-amber-300','interditado':'text-rose-300','em obras':'text-cyan-300'};
 const noop=()=>{};
 export type HqEditState={editing:boolean;canEdit:boolean};
 export type HeadquartersHandle={canLeave:()=>Promise<boolean>;toggleEdit:()=>void;refresh:()=>void;openExp:(u?:Upgrade,restore?:()=>void)=>void;getCampaignId:()=>string|undefined;prepareSupport:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>};
@@ -236,20 +235,44 @@ function FacilityCard({f,q,editing,change,roll,grow,expanded,onToggle,canRoll,ac
  const occupations=(q.assignments??[]).filter(a=>a.facilityId===f.id);
  const records=traitsForSource(q,f.id);
  const enabled=availableStation(f)&&integrityPenalty(q)!==null;
- const ready=enabled?occupations.filter(a=>!a.used).length:0;
- const free=enabled?stations(f)-occupations.length:0;
  const sourceSkills=[c.primary,c.secondary].map(skill=>({skill,value:skillSources(q,skill).find(x=>x.facility.id===f.id)?.value??0}));
  const patch=(next:Partial<HQFacility>)=>change({...q,facilities:q.facilities.map(x=>x.id===f.id?{...x,...next}:x)});
  return <div className="rounded-2xl border border-white/10 bg-white/[.025] overflow-hidden">
   <button type="button" className="flex items-center gap-3 w-full text-left p-3 cursor-pointer hover:bg-white/5" aria-expanded={expanded} onClick={onToggle}>
    <div className="size-12 shrink-0 rounded-2xl bg-amber-500/5 border border-dashed border-amber-400/40 flex items-center justify-center text-amber-300 font-mono text-xl">{f.quality}</div>
-   <div className="flex-1 min-w-0 space-y-1">
-    <div className="text-sm font-semibold text-amber-200 break-words">{f.name}</div>
-    <div className="text-[10px] flex flex-wrap gap-x-2 gap-y-0.5"><span className={statusTone[f.status]}>{f.status}</span><span className="text-white/50">{f.area} UE · {occupations.length}/{stations(f)} ocupadas</span></div>
-    {!expanded&&<div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-white/60">{sourceSkills.map(({skill,value})=><HQTag key={skill} kind="skill">{skill} {value}</HQTag>)}</div>}
-    {!expanded&&(records.length>0||f.specializations.length>0)&&<div className="flex flex-wrap gap-1">{records.map(r=><HQTag key={r.id} kind={r.kind==='habilidade'?'ability':r.kind==='qualidade'?'quality':'defect'}>{r.name}</HQTag>)}{f.specializations.map(x=><HQTag key={x} kind="specialization">{x}</HQTag>)}</div>}
-    {!expanded&&occupations.length>0&&<div className="text-[10px] text-white/60 break-words">{occupations.map(a=>a.operator+(a.used?' (apoio usado)':'')).join(' · ')}</div>}
-    {!expanded&&enabled&&<div className="text-[10px] text-emerald-300/80">{free>0?free+' '+(free===1?'estação livre':'estações livres'): 'Sem estação livre'}{ready>0?' · '+ready+' '+(ready===1?'apoio pronto':'apoios prontos'):''}</div>}
+   <div className="flex-1 min-w-0 space-y-1.5">
+    <div className="flex items-center gap-2 flex-wrap">
+     <span className="text-sm font-semibold text-amber-200 break-words">{f.name}</span>
+     {f.status!=='operacional'&&<HQTag kind={f.status==='interditado'?'defect':f.status==='restrito'?'gold':'cyan'}>{f.status}</HQTag>}
+    </div>
+    {!expanded&&<>
+     <div className="flex flex-wrap gap-1.5">
+      {sourceSkills.map(({skill,value})=>{
+       const axis=HQ_AXES.find(a=>(a.skills as readonly string[]).includes(skill));
+       const theme=axis?.theme==='rose'?'rose':axis?.theme==='emerald'?'emerald':'cyan';
+       return <HQTag key={skill} kind={theme}>{skill} {value}</HQTag>;
+      })}
+     </div>
+     {(records.length>0||f.specializations.length>0)&&<div className="flex flex-wrap gap-1.5">
+      {records.map(r=><HQTag key={r.id} kind={r.kind==='habilidade'?'ability':r.kind==='qualidade'?'quality':'defect'}>{r.name}</HQTag>)}
+      {f.specializations.map(x=><HQTag key={x} kind="specialization">{x}</HQTag>)}
+     </div>}
+     <div className="flex flex-wrap gap-1.5">
+      {Array.from({length:stations(f)},(_,i)=>{
+       const a=occupations.find(x=>x.slot===i+1);
+       if(!a){
+        return enabled
+         ?<HQTag key={`slot-${i}`} kind="emerald" className="border-dashed" title={`Estação ${i+1} livre`}><span className="size-1.5 rounded-full border border-emerald-300/80 shrink-0"/>Livre</HQTag>
+         :<HQTag key={`slot-${i}`} kind="gray" className="opacity-60" title={`Estação ${i+1} fechada`}>Fechada</HQTag>;
+       }
+       const isPlayer=Boolean(a.operatorUsername)||operators.some(p=>Boolean(p.username)&&p.name.toLowerCase()===a.operator.toLowerCase());
+       return <HQTag key={a.id} kind={isPlayer?'gold':'gray'} className={a.used?'opacity-70':''} title={`${a.operator}${a.activity?` · ${a.activity}`:''}${!enabled?' · Indisponível':a.used?' · Apoio utilizado':' · Apoio pronto'}`}>
+        {enabled&&<span className={`size-1.5 rounded-full shrink-0 ${a.used?'bg-white/30':'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'}`}/>}
+        {a.operator}
+       </HQTag>;
+      })}
+     </div>
+    </>}
    </div>
    <ChevronDown size={16} className={'shrink-0 text-white/40 transition-transform '+(expanded?'rotate-180':'')}/>
   </button>
@@ -264,8 +287,8 @@ function FacilityCard({f,q,editing,change,roll,grow,expanded,onToggle,canRoll,ac
      <div className="flex flex-wrap gap-1.5 mt-1.5">{f.specializations.map(x=><HQTag key={x} kind="specialization">{x}</HQTag>)}{!f.specializations.length&&<span className="text-xs text-white/35">Vaga livre</span>}</div></div>}
   </div>
   </>}
-  {expanded&&(editing||f.condition||gm)&&<div className="border-t border-white/5 p-3 space-y-3">
-   {editing&&<p className="text-xs text-white/45">{c.profile} · {f.area} UE</p>}
+  {expanded&&<div className="border-t border-white/5 p-3 space-y-3">
+   <p className="text-xs text-white/45">{c.profile} · {f.area} UE</p>
    {editing?<div className="space-y-2"><input className={input} aria-label="Nome da instalação" value={f.name} onChange={e=>patch({name:e.target.value})}/><select className={input} aria-label="Condição" value={f.status} onChange={e=>patch({status:e.target.value as FacilityStatus,availableSkills:[]})}>{statuses.map(s=><option key={s}>{s}</option>)}</select>
     {f.status==='restrito'&&<div className="text-xs text-slate-300">Usos autorizados{[c.primary,c.secondary].map(s=><label key={s} className="flex items-center gap-2 py-1"><input type="checkbox" checked={f.availableSkills.includes(s)} onChange={e=>patch({availableSkills:e.target.checked?[...f.availableSkills,s]:f.availableSkills.filter(x=>x!==s)})}/>{s}</label>)}</div>}
     <textarea rows={2} aria-label="Condição e observações" placeholder="Observações" value={f.condition} className={input} onChange={e=>patch({condition:e.target.value})}/>
@@ -306,10 +329,10 @@ function GrowthPanel({q,editing,upgrade,select,change,startEdit,canEdit,expActio
      })}
     </div>
    </>}
-   {(type==='facility'||type==='station'||type==='specialization')&&<select className={input} aria-label="Instalação" value={upgrade.id} onChange={e=>select({...upgrade,id:e.target.value})}><option value="">Selecione a instalação</option>{q.facilities.map(f=><option key={f.id} value={f.id}>{f.name} · {f.quality}</option>)}</select>}
+   {(type==='facility'||type==='station'||type==='specialization')&&<select className={input} aria-label="Instalação" value={upgrade.id} onChange={e=>select({...upgrade,id:e.target.value})}><option value="">Selecione a instalação</option>{q.facilities.map(f=><option key={f.id} value={f.id}>{f.name} · Nv. {f.quality} · {f.area} UE</option>)}</select>}
    {type==='specialization'&&<><input className={input} aria-label="Tema da especialização" list="hq-specialization-suggestions" placeholder="Tema da especialização" value={upgrade.name} onChange={e=>select({...upgrade,name:e.target.value})}/><datalist id="hq-specialization-suggestions">{(HQ_SPECIALIZATION_SUGGESTIONS[facilityType(q.facilities.find(f=>f.id===upgrade.id)??{type:""} as HQFacility)?.name]??[]).map(s=><option key={s} value={s}/>)}</datalist></>}
    {type==='space'&&<label><span className={label}>UE a construir</span><input className={input} type="number" min={1} max={100} value={upgrade.amount} onChange={e=>select({...upgrade,amount:Number(e.target.value)})}/></label>}
-   {p.ok===true?<div className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-3"><p className="font-medium text-amber-100">{p.description}</p><div className="grid grid-cols-2 gap-2 mt-2"><div><p className="text-[10px] text-slate-400">EXP</p><strong className="font-mono text-xl text-violet-200">{p.xp}</strong></div><div><p className="text-[10px] text-slate-400">OURO BASE</p><strong className="font-mono text-xl text-amber-200">{p.gold}</strong></div></div><p className="text-xs text-slate-400 mt-2">Espaço livre após: {freeArea(p.next)} UE · {p.next.facilities.length}/{CORE_LIMITS[p.next.core]} instalações</p>{type==='build'&&<p className="text-xs text-slate-400 mt-1">Reserva: {q.reservedArea} → {p.next.reservedArea} UE{upgrade.damagedStructureId?' · '+(q.damagedStructures??[]).find(d=>d.id===upgrade.damagedStructureId)?.name:''}</p>}{!enough&&<p className="text-xs text-amber-300 mt-1">Recursos não definidos ou insuficientes.</p>}</div>:<p className="text-xs text-amber-300 border border-amber-400/20 rounded-xl p-3">{p.error}</p>}
+   {p.ok===true?<div className="rounded-xl border border-amber-400/20 bg-amber-500/5 p-3"><p className="font-medium text-amber-100">{p.description}</p><div className="grid grid-cols-2 gap-2 mt-2"><div><p className="text-[10px] text-slate-400">EXP</p><strong className="font-mono text-xl text-violet-200">{p.xp}</strong></div><div><p className="text-[10px] text-slate-400">OURO BASE</p><strong className="font-mono text-xl text-amber-200">{p.gold}</strong></div></div>{(type==='facility'||type==='station'||type==='specialization')&&(()=>{const sel=q.facilities.find(f=>f.id===upgrade.id),nextSel=p.next.facilities.find(f=>f.id===upgrade.id);return sel?<p className="text-xs text-slate-300 mt-2">Instalação: {facilityType(sel).profile} · {nextSel&&nextSel.area!==sel.area?`${sel.area} → ${nextSel.area}`:sel.area} UE</p>:null})()}<p className="text-xs text-slate-400 mt-1">Espaço livre após: {freeArea(p.next)} UE · {p.next.facilities.length}/{CORE_LIMITS[p.next.core]} instalações</p>{type==='build'&&<p className="text-xs text-slate-400 mt-1">Reserva: {q.reservedArea} → {p.next.reservedArea} UE{upgrade.damagedStructureId?' · '+(q.damagedStructures??[]).find(d=>d.id===upgrade.damagedStructureId)?.name:''}</p>}{!enough&&<p className="text-xs text-amber-300 mt-1">Recursos não definidos ou insuficientes.</p>}</div>:<p className="text-xs text-amber-300 border border-amber-400/20 rounded-xl p-3">{p.error}</p>}
    {editing?<><textarea rows={2} className={input} placeholder="Motivo / obra realizada" aria-label="Justificativa da melhoria" value={reason} onChange={e=>setReason(e.target.value)}/><button type="button" className={primary+' w-full'} disabled={!p.ok||!enough||!reason.trim()} onClick={()=>{try{change(applyUpgrade(q,upgrade,reason));setReason('');setUpgradeError('')}catch(e){setUpgradeError(errorText(e))}}}>Aplicar melhoria</button></>:canEdit?<button type="button" className={btn+' w-full'} onClick={startEdit}>Evoluir</button>:null}
    </div>
    {upgradeError&&<p role="alert" className="text-xs text-rose-300">{upgradeError}</p>}

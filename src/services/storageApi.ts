@@ -1577,7 +1577,7 @@ export const StorageApi = {
   },
 
   async distributeExpByGm(params: {
-    scope: 'campaign' | 'character';
+    scope: 'campaign' | 'character' | 'session';
     campaignId?: string;
     campaignName?: string;
     targetUsernames: string[];
