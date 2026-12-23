@@ -29,8 +29,8 @@
     {
       "id": "civil",
       "name": "Datação universal da sociedade",
-      "epoch": "T3 247340 (fonte antiga)",
-      "epochStatus": "legado, em reconstrução; não implica sincronização com Tormenta",
+      "epoch": "T3 247348 (referência anual de trabalho); T3 247340 preservado como fonte antiga",
+      "epochStatus": "referência anual, sem equivalência de dia ou sincronização com Tormenta",
       "thirdTempleEndYear": 1537,
       "thirdTempleEndStatus": "confirmado-03/12/2026",
       "continuesAfterThirdTemple": true
@@ -48,14 +48,14 @@
     {
       "id": "luz",
       "name": "Anos da Luz",
-      "epoch": "despertar da consciência de Babsin e organização da energia caótica",
-      "epochStatus": "conceito autoral; início numérico pendente"
+      "epoch": "Babsin, idade solar; oito Arcos e 24 fases",
+      "epochStatus": "modelo anual definido; âncora intra-anual e fase do segundo sol pendentes"
     },
     {
       "id": "lagrima",
-      "name": "Anos de Lágrima",
-      "epoch": "choro da Lua",
-      "epochStatus": "conceito sugerido pelo autor; episódio específico e data pendentes"
+      "name": "Anos das Lágrimas",
+      "epoch": "choro de Uyara associado ao Último Ferimento do Sol",
+      "epochStatus": "modelo lunissolar definido; âncora intra-anual e configuração orbital pendentes"
     }
   ],
   "timeRate": {
@@ -79,6 +79,8 @@
     "cosmogene": "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0",
     "contos": "https://app.notion.com/p/c0463396123c4786b19a6d43224f4d87",
     "sheets": "https://docs.google.com/spreadsheets/d/10yDfBmSjoJd9IEeSW0CCtGKvo0s_af8StbChxtF3V2M/edit",
-    "accord": "https://app.notion.com/p/43eda6a3ee2b8190a7d8c03381445b19"
+    "accord": "https://app.notion.com/p/43eda6a3ee2b8190a7d8c03381445b19",
+    "luz": "https://app.notion.com/p/43fda6a3ee2b81219504cfc185e3b552",
+    "lagrima": "https://app.notion.com/p/43fda6a3ee2b81d6a523d025ba151b70"
   }
 }

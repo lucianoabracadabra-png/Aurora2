@@ -4,7 +4,8 @@ import {CalendarAppView} from '../src/components/calendars/CalendarAppView';
 import {calendarAppForId,calendarLauncherApps,calendarsForApp} from '../src/utils/calendarApps';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime} from '../src/utils/campaignClock';
+import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime} from '../src/utils/campaignClock';
+import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS} from '../src/utils/celestialCalendar';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 test('confirmed year 537, working civil date and clock frozen until advanced; uncalibrated epochs are not invented',()=>{
  const c=createCampaignClock('main');assert.equal(c.minute,480);assert.deepEqual(calendarDate(c,c.calendars[0]),{year:537,month:1,day:1});
@@ -93,7 +94,7 @@ test('legacy clocks migrate by year ordinal without modifying elapsed time, revi
  const before=JSON.stringify(ws);
  const {clock,persisted,needsMigration}=resolveCampaignClock(ws,'main',gm);
  assert.equal(JSON.stringify(ws),before);
- assert.equal(clock.schemaVersion,2);assert.equal(clock.revision,9);assert.equal(clock.elapsedDay,12);assert.equal(clock.minute,915);
+ assert.equal(clock.schemaVersion,3);assert.equal(clock.revision,9);assert.equal(clock.elapsedDay,12);assert.equal(clock.minute,915);
  assert.equal(clock.calendars[0].name,'Calendário do Acordo');
  assert.deepEqual(clock.calendars[0].anchor,{date:{year:537,month:4,day:18},elapsedDay:2});
  assert.deepEqual(clock.calendars[0].legacyAnchor,old.calendars[0].anchor);
@@ -142,7 +143,87 @@ test('each calendar app renders its own view and remaining calendars have no inv
    assert.match(html,/Época não sincronizada/);assert.match(html,/Exemplo de calendário/);
    assert.doesNotMatch(html,/537 do Acordo/);
   }
-  if(entry.id==='luz')assert.match(html,/Meses do ano/);
+  if(entry.id==='luz'){assert.match(html,/Roda dos oito Arcos/);assert.match(html,/Esh/);assert.match(html,/Doram/);assert.doesNotMatch(html,/Janeiro/)};
   if(entry.id==='lagrima')assert.match(html,/Sequência dos dias do mês/);
  }
+});
+
+test('Luz has eight distinct arcs and 24 contiguous phases, rounded mean-motion boundaries and no weekdays',()=>{
+ assert.equal(calendarSystem('luz'),'light');
+ assert.deepEqual(LIGHT_ARCS.map(x=>x.name),['Esh','Aeth','Zahir','Khem','Ezir','Urem','Nem','Thar']);
+ assert.deepEqual(LIGHT_PHASES.map(x=>x.name),['En','Reth','Un']);
+ for(const year of [0,1,128,4_603_218_472,20_000_000_000]){
+  const periods=calendarPeriods('light',year);assert.equal(periods.length,8);
+  const lengths=periods.map(month=>daysInMonth(year,month,'light'));
+  assert.ok([365,366].includes(lengths.reduce((a,b)=>a+b,0)));
+  for(const month of periods){
+   const windows=phaseWindows(year,month,'light');assert.equal(windows.length,3);
+   assert.equal(windows[0].first,1);assert.equal(windows[2].last,lengths[month-1]);
+   for(let i=0;i<3;i++){assert.ok([15,16].includes(windows[i].last-windows[i].first+1));if(i)assert.equal(windows[i].first,windows[i-1].last+1);}
+   const d={year,month,day:lengths[month-1]};assert.equal(weekdayIndex(d,'light'),null);assert.deepEqual(dateFromDay(dayNumber(d,'light'),'light'),d);
+  }
+ }
+ assert.deepEqual(shiftCalendarPeriod({year:9,month:8},1,'light'),{year:10,month:1});
+ assert.deepEqual(shiftCalendarPeriod({year:10,month:1},-1,'light'),{year:9,month:8});
+ assert.equal(validGameDate({year:10,month:9,day:1},'light'),false);
+ assert.match(formatGameDate({year:4_603_218_472,month:1,day:1},'light'),/Esh · En · 4\.603\.218\.472 da Luz/);
+});
+test('Lágrimas uses a 19-year, 235-moon cycle with eight phases, Yanduré and safe navigation across leap years',()=>{
+ assert.equal(calendarSystem('lagrima'),'tears');
+ assert.equal(TEAR_MONTHS[12],'Yanduré');assert.equal(TEAR_PHASES[0].meaning,'Sofrimento de Uyara');
+ assert.deepEqual(Array.from({length:19},(_,i)=>i+1).filter(tearIntercalary),[...TEAR_LEAP_POSITIONS]);
+ assert.equal(tearMonthsBeforeYear(20)-tearMonthsBeforeYear(1),235);
+ assert.equal(tearMonthsBeforeYear(39)-tearMonthsBeforeYear(20),235);
+ assert.equal(tearCyclePosition(20),1);
+ for(const year of [0,1,3,19,20,248_885,20_000_000_000]){
+  const months=calendarPeriods('tears',year);
+  assert.equal(months.length,tearIntercalary(year)?13:12);
+  for(const month of months){
+   const length=daysInMonth(year,month,'tears');assert.ok([29,30].includes(length));
+   const windows=phaseWindows(year,month,'tears');assert.equal(windows.length,8);
+   assert.equal(windows[0].first,1);assert.equal(windows[7].last,length);
+   for(let i=0;i<8;i++){assert.ok([3,4].includes(windows[i].last-windows[i].first+1));if(i)assert.equal(windows[i].first,windows[i-1].last+1);}
+   for(const day of [1,length]){const d={year,month,day};assert.deepEqual(dateFromDay(dayNumber(d,'tears'),'tears'),d);assert.equal(weekdayIndex(d,'tears'),null);}
+   assert.equal(celestialPhase(year,month,1,'tears'),0);
+  }
+ }
+ assert.deepEqual(shiftCalendarPeriod({year:3,month:12},1,'tears'),{year:3,month:13});
+ assert.deepEqual(shiftCalendarPeriod({year:3,month:13},1,'tears'),{year:4,month:1});
+ assert.deepEqual(shiftCalendarPeriod({year:4,month:1},-1,'tears'),{year:3,month:13});
+ assert.deepEqual(shiftCalendarPeriod({year:3,month:1},-1,'tears'),{year:2,month:12});
+ assert.equal(validGameDate({year:4,month:13,day:1},'tears'),false);
+ assert.equal(TEAR_CONFIGURATION_DAYS,273);assert.ok(Math.abs(TEAR_ALIGNMENT_DAYS-8.02941176)<1e-6);
+ // Exhaustively check every day of a full intercalary cycle.
+ const start=dayNumber({year:1,month:1,day:1},'tears'),end=dayNumber({year:20,month:1,day:1},'tears');
+ for(let i=start;i<end;i++)assert.equal(dayNumber(dateFromDay(i,'tears'),'tears'),i);
+});
+test('Lágrimas rolls at reference sunset while Luz, Corpus and Accord roll at midnight; anchors set after sunset stay stable',()=>{
+ let c=createCampaignClock('main');
+ c=advanceClock(c,599);
+ c=setCalendarDate(c,'lagrima',{year:3,month:12,day:daysInMonth(3,12,'tears')},true);
+ c=setCalendarDate(c,'luz',{year:4_603_218_472,month:8,day:daysInMonth(4_603_218_472,8,'light')},true);
+ c=setCalendarDate(c,'civil',{year:1537,month:12,day:31},true);
+ c=advanceClock(c,1);assert.equal(formatGameTime(c.minute),'18:00');
+ assert.deepEqual(calendarDate(c,c.calendars[4]),{year:3,month:13,day:1});
+ assert.equal(calendarDate(c,c.calendars[1])?.year,1537);assert.equal(calendarDate(c,c.calendars[3])?.month,8);
+ c=setCalendarDate(c,'lagrima',{year:3,month:13,day:1},true);
+ assert.deepEqual(calendarDate(c,c.calendars[4]),{year:3,month:13,day:1});
+ c=advanceClock(c,360);assert.equal(formatGameTime(c.minute),'00:00');
+ assert.deepEqual(calendarDate(c,c.calendars[4]),{year:3,month:13,day:1});
+ assert.deepEqual(calendarDate(c,c.calendars[3]),{year:4_603_218_473,month:1,day:1});
+ assert.deepEqual(calendarDate(c,c.calendars[1]),{year:1538,month:1,day:1});
+ c=advanceClock(c,-361);assert.deepEqual(calendarDate(c,c.calendars[4]),{year:3,month:12,day:daysInMonth(3,12,'tears')});
+});
+test('V2 placeholders migrate current ordinal only, preserve prior anchors, Accord and Corpus, and never invent unset dates',()=>{
+ const current=createCampaignClock('main');
+ const before={...current,schemaVersion:2,revision:7,minute:1140,elapsedDay:13,calendars:current.calendars.map(cal=>cal.id==='luz'||cal.id==='lagrima'?{...cal,provisional:false,anchor:{date:{year:2024,month:12,day:20},elapsedDay:2}}:cal)};
+ const snapshot=JSON.stringify(before);
+ const after=migrateCampaignClock(before);
+ assert.equal(JSON.stringify(before),snapshot);
+ assert.equal(after.schemaVersion,3);assert.equal(after.minute,1140);assert.equal(after.elapsedDay,13);assert.equal(after.revision,7);
+ assert.deepEqual(after.calendars[0],before.calendars[0]);
+ assert.deepEqual(after.calendars[1],before.calendars[1]);
+ for(const i of [3,4]){assert.deepEqual(after.calendars[i].legacyAnchor,before.calendars[i].anchor);assert.equal(after.calendars[i].provisional,true);const system=calendarSystem(after.calendars[i].id);const oldDate=dateFromDay(dayNumber(before.calendars[i].anchor!.date)+11);const ordinal=dayNumber(oldDate)-dayNumber({year:oldDate.year,month:1,day:1});assert.deepEqual(calendarDate(after,after.calendars[i]),dateFromDay(dayNumber({year:oldDate.year,month:1,day:1},system)+ordinal,system));}
+ assert.equal(after.calendars[2].anchor,null);
+ assert.deepEqual(migrateCampaignClock(after),after);
 });
