@@ -1,3 +1,4 @@
+import type {DockTool} from './ui/DockReturn';
 import {AppGrid} from './AppGrid';
 import type {CalendarAppId} from '../utils/calendarApps';
 import {lazyWithRetry} from '../utils/lazyWithRetry';
@@ -262,7 +263,8 @@ export interface BottomNavProps {
   isEditing: boolean;
   onToggleEdit: () => void;
   onOpenRest: () => void;
-  onOpenFocusExp: () => void;
+  onOpenFocusExp: (restore?:()=>void) => void;
+  onDockLaunch: (tool:DockTool,restore:()=>void)=>void;
   onOpenGuide: () => void;
   onOpenAtlas?: () => void;
   onOpenPartyViewer?: () => void;
@@ -483,6 +485,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onToggleEdit,
   onOpenRest,
   onOpenFocusExp,
+  onDockLaunch,
   onOpenGuide,
   onOpenAtlas,
   onOpenPartyViewer,
@@ -541,25 +544,27 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const openFolder = () => setFolder('aurora');
   const openCalendarFolder = () => setFolder('calendars');
   const launch = (action: () => void) => { if (action !== openFolder && action !== openCalendarFolder) setIsMainMenuOpen(false); action(); };
+  const restoreDock = () => { setFolder(folder); setIsMainMenuOpen(true); };
+  const dockApp = (tool:DockTool,action?:()=>void) => action?()=>{onDockLaunch(tool,restoreDock);action()}:undefined;
   const apps = [
     { id: 'edit', label: isEditing ? 'Concluir' : 'Evoluir', name: inHQ ? (isEditing?'Salvar QG':'Editar QG') : isEditing ? 'Encerrar edição' : 'Editar ficha', Icon: TrendingUp, color: isEditing ? 'bg-amber-500/20 border-amber-400/60 text-amber-200' : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300', run: onToggleEdit, disabled: !canEdit, title: isEditing ? 'Encerrar edição' : 'Travada (clique para editar)' },
-    { id: 'exp', label: 'EXP', name: inHQ?'Experiência e melhorias do QG':'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: onOpenFocusExp },
-    { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: onOpenRest },
-    { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenRollBucket },
-    { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: onOpenPartyViewer },
+    { id: 'exp', label: 'EXP', name: inHQ?'Experiência e melhorias do QG':'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: inHQ?()=>onOpenFocusExp(restoreDock):dockApp('exp',onOpenFocusExp) },
+    { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: dockApp('rest',onOpenRest) },
+    { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: dockApp('dice',onOpenRollBucket) },
+    { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: dockApp('party',onOpenPartyViewer) },
     { id: 'headquarters', label: 'QG', name: 'Quartel-general da campanha', Icon: Castle, color: 'bg-amber-500/15 border-amber-400/35 text-amber-200', run: onOpenHeadquarters, disabled:inHQ },
     { id: 'calendar', label: 'Calendários', name:'Pasta de calendários', Icon:CalendarDays, color:'bg-cyan-500/15 border-cyan-400/35 text-cyan-200', run:onOpenCalendar?openCalendarFolder:undefined },
-    { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: onOpenNotes, count: notesCount },
-    { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: onOpenAtlas },
-    { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: onOpenGuide },
+    { id: 'notes', label: 'Notas', name: 'Anotações', Icon: NotebookPen, color: 'bg-violet-500/10 border-violet-400/30 text-slate-300', run: dockApp('notes',onOpenNotes), count: notesCount },
+    { id: 'atlas', label: 'Atlas', Icon: Compass, color: 'bg-orange-500/15 border-orange-500/35 text-orange-300', run: dockApp('atlas',onOpenAtlas) },
+    { id: 'guide', label: 'Guia', name: 'Guia e Regras', Icon: HelpCircle, color: 'bg-white/[0.06] border-white/20 text-cyan-300', run: dockApp('guide',onOpenGuide) },
     {id:'aurora',label:'Aurora',Icon:Sparkles,color:'bg-fuchsia-500/15 border-fuchsia-500/35 text-fuchsia-300',run:openFolder},
     {id:'environment',label:activeEnvironment === 'sheet' ? 'Combate' : 'Ficha',name:activeEnvironment === 'sheet' ? 'Battle Tracker' : 'Ficha',
       Icon:activeEnvironment === 'sheet' ? Swords : FileText,color:activeEnvironment==='sheet'?'bg-amber-500/15 border-amber-400/35 text-amber-300':'bg-sky-500/15 border-sky-400/35 text-sky-300',
       run:()=>onToggleEnvironment(activeEnvironment==='sheet'?'battleTracker':'sheet')},
     ...(inHQ?[{id:'battle-environment',label:'Combate',name:'Battle Tracker',Icon:Swords,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:()=>onToggleEnvironment('battleTracker')}]:[]),
-    {id:'notifications',label:'Avisos',name:'Notificações',Icon:Bell,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:onOpenNotifications,count:unreadCount},
-    {id:'settings',label:'Ajustes',name:'Configurações',Icon:Settings2,color:'bg-white/5 border-white/20 text-slate-200',run:onOpenSettings},
-    { id: 'recovery', label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onOpenFormRecovery },
+    {id:'notifications',label:'Avisos',name:'Notificações',Icon:Bell,color:'bg-amber-500/15 border-amber-400/35 text-amber-300',run:dockApp('notifications',onOpenNotifications),count:unreadCount},
+    {id:'settings',label:'Ajustes',name:'Configurações',Icon:Settings2,color:'bg-white/5 border-white/20 text-slate-200',run:dockApp('settings',onOpenSettings)},
+    { id: 'recovery', label: 'Recuperar', name: 'Central de recuperação local', Icon: HardDrive, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: dockApp('recovery',onOpenFormRecovery) },
     ...(authSession?.role === 'gamemaster' ? [{ id: 'gm', label: isGmView ? 'Sair do GM' : 'Mestre', name: 'Modo Mestre', Icon: Crown, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: onToggleGmView }] : []),
   ].filter(app=>!inHQ||!['rest','notes','headquarters','recovery'].includes(app.id));
   const drawerAction = 'size-11 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 flex items-center justify-center shrink-0 cursor-pointer';
@@ -586,14 +591,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <button type="button" className="cosmic-close cursor-pointer" onClick={() => setIsMainMenuOpen(false)} aria-label="Fechar menu"><X size={17}/></button>
           </div>
           {!folder && <div className="flex items-center gap-2">
-            <button type="button" aria-label="Configurar ficha" title={accountLabel} onClick={() => launch(onOpenAuth)} className="min-w-0 flex-1 cursor-pointer rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold"
+            <button type="button" aria-label="Configurar ficha" title={accountLabel} onClick={() => launch(()=>{onDockLaunch('auth',restoreDock);onOpenAuth()})} className="min-w-0 flex-1 cursor-pointer rounded-full border h-11 flex items-center px-3 gap-2 text-sm font-semibold"
               style={{background:"var(--sheet-fill)",borderColor:"var(--sheet-edge)",color:"white",boxShadow:"0 0 18px var(--sheet-glow)"}}>
               <User size={16} className="shrink-0"/><span className="truncate">{accountLabel}</span>
             </button>
             <button type="button" className={drawerAction+' text-rose-300'} aria-label="Sair da conta" title="Sair da ficha" onClick={() => launch(onLogout)}><LogOut size={17}/></button>
           </div>}
           <div key={folder??'home'} className={folder?'aurora-folder':'aurora-apps'}>
-            {folder?<React.Suspense fallback={<div className="h-20 animate-pulse rounded-xl bg-white/5" aria-label="Carregando apps"/>}><AppFolderGrid folder={folder} gm={isGmView} username={authSession?.username} onOpen={onOpenCalendar} onOpenAurora={onOpenAurora} launch={launch}/></React.Suspense>:<AppGrid apps={apps} storageKey={'aurora.apps.v1.'+authSession?.username} launch={launch}/>}
+            {folder?<React.Suspense fallback={<div className="h-20 animate-pulse rounded-xl bg-white/5" aria-label="Carregando apps"/>}><AppFolderGrid folder={folder} gm={isGmView} username={authSession?.username} onOpen={onOpenCalendar?entry=>{onDockLaunch('calendar',restoreDock);onOpenCalendar(entry)}:undefined} onOpenAurora={entry=>{onDockLaunch('aurora',restoreDock);onOpenAurora(entry)}} launch={launch}/></React.Suspense>:<AppGrid apps={apps} storageKey={'aurora.apps.v1.'+authSession?.username} launch={launch}/>}
           </div>
         </div>
       )}

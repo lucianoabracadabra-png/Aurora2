@@ -1,3 +1,4 @@
+import {DockBackButton,DockReturnContext} from './ui/DockReturn';
 import {DialogLoading} from './ui/LoadingSkeletons';
 import {sheetAccent} from '../utils/sheetAccent';
 import {createPortal} from 'react-dom';
@@ -255,6 +256,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-white/10">
         <div className="flex items-center gap-3">
+          {!isInitialScreen&&<DockBackButton onClose={onClose}/>}
           <div className="sheet-panel size-10 rounded-2xl border flex items-center justify-center text-[color:var(--sheet-ink)] shrink-0">
             <HardDrive size={18} />
           </div>
@@ -646,13 +648,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <>
         {cardContent}
         {isNewSheetModalOpen && (
-          <Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>setIsNewSheetModalOpen(false)}/>}>
+          <DockReturnContext.Provider value={null}><Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>setIsNewSheetModalOpen(false)}/>}>
             <NewSheetRegistrationModal
               isOpen={isNewSheetModalOpen}
               onClose={() => setIsNewSheetModalOpen(false)}
               onRegistrationComplete={handleNewSheetComplete}
             />
-          </Suspense>
+          </Suspense></DockReturnContext.Provider>
         )}
       </>
     );
@@ -671,13 +673,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>,document.body
       )}
       {isNewSheetModalOpen && (
-        <Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>setIsNewSheetModalOpen(false)}/>}>
+        <DockReturnContext.Provider value={null}><Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>setIsNewSheetModalOpen(false)}/>}>
           <NewSheetRegistrationModal
             isOpen={isNewSheetModalOpen}
             onClose={() => setIsNewSheetModalOpen(false)}
             onRegistrationComplete={handleNewSheetComplete}
           />
-        </Suspense>
+        </Suspense></DockReturnContext.Provider>
       )}
     </>
   );

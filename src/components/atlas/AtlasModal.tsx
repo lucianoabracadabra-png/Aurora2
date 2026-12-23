@@ -1,3 +1,4 @@
+import {DockBackButton} from '../ui/DockReturn';
 import {useAtlasCamera} from '../../hooks/useAtlasCamera';
 import {DECODED_ATLAS_IMAGES,FAILED_ATLAS_IMAGES,preloadAndDecodeAtlasImage} from './atlasImageLoader';
 import {useDialogFocus} from '../../utils/useDialogFocus';
@@ -343,6 +344,7 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
         {/* Header */}
         <div className="cosmic-dialog-header px-4 py-3 sm:px-6 sm:py-3.5 border-b border-white/10 bg-gradient-to-r from-amber-500/10 via-violet-500/5 to-transparent flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
+            <DockBackButton onClose={()=>{if(view==='map')saveCamera();onClose()}}/>
             <div className="cosmic-dialog-icon w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
               <Compass size={18} />
             </div>

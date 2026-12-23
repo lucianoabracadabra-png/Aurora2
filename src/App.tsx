@@ -1,3 +1,4 @@
+import {DockReturnContext,type DockTool} from './components/ui/DockReturn';
 import {LoginPageSkeleton, WorkspaceSkeleton, DialogLoading} from './components/ui/LoadingSkeletons';
 const InterfaceSettings = lazyWithRetry(() => import('./components/InterfaceSettings').then(m=>({default:m.InterfaceSettings})), '/src/components/InterfaceSettings.tsx', 'InterfaceSettings');
 import {createCoalescedTasks,isOlderRevision} from './utils/coalescedTasks';
@@ -890,6 +891,11 @@ export default function App() {
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
   useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false);setCalendarOpen(false)},[authSession?.username,activeCharacterId]);
+  const [dockOrigin,setDockOrigin]=useState<{tool:DockTool;restore:()=>void}|null>(null);
+  const dockOpen=dockOrigin&&({auth:isAuthModalOpen,exp:isFocusExpModalOpen,rest:isRestModalOpen,dice:isRollBucketOpen,party:isPeerViewerOpen,notes:isNotesModalOpen,atlas:isAtlasOpen,guide:isGuideOpen,notifications:alertsOpen,settings:settingsOpen,recovery:isFormRecoveryOpen,calendar:calendarOpen,aurora:isAuroraOpen})[dockOrigin.tool];
+  useEffect(()=>{if(dockOrigin&&!dockOpen)setDockOrigin(null)},[dockOrigin,dockOpen]);
+  useEffect(()=>setDockOrigin(null),[authSession?.username,activeCharacterId,activeEnvironment]);
+  const dockBack=(tool:DockTool)=>dockOrigin?.tool===tool&&dockOpen?()=>{const restore=dockOrigin.restore;setDockOrigin(null);restore()}:null;
   const {rollBucketEntries,rollBucketVisibleSheets,setRollBucketVisibleSheets}=useRollBucket(authSession?.username??null);
 
   const partyViewerInfo = useMemo(() => {
@@ -1699,11 +1705,11 @@ export default function App() {
 
 
 
-      {authSession&&<DeferredDialog key={'calendar:'+authSession.username+':'+calendarEntry} open={calendarOpen} title="Calendários" theme="cyan" onClose={()=>setCalendarOpen(false)}>
+      {authSession&&<DockReturnContext.Provider value={dockBack('calendar')}><DeferredDialog key={'calendar:'+authSession.username+':'+calendarEntry} open={calendarOpen} title="Calendários" theme="cyan" onClose={()=>setCalendarOpen(false)}>
         <CampaignCalendarModal entry={calendarEntry} isOpen={calendarOpen} onClose={()=>setCalendarOpen(false)} actor={authSession} gm={authSession.role==='gamemaster'&&isGmView}
          campaigns={authSession.role==='gamemaster'?campaignWorkspace.campaigns:campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
          preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)}/>
-      </DeferredDialog>}
+      </DeferredDialog></DockReturnContext.Provider>}
       {/* Dice Roller Tool */}
       <DeferredDialog key={JSON.stringify(['dice',authSession?.username,activeCharacterId])} open={Boolean(diceRollRequest)} title="Rolador de dados" onClose={()=>setDiceRollRequest(null)}>
       <DiceRollerModal 
@@ -1723,16 +1729,16 @@ export default function App() {
       /></DeferredDialog>
 
       {/* Guia de Ferramentas & Usabilidade (?) */}
-      <DeferredDialog key={JSON.stringify(['isGuideOpen',authSession?.username,activeCharacterId])} open={isGuideOpen} title="Guia de ferramentas" onClose={()=>setIsGuideOpen(false)}>
+      <DockReturnContext.Provider value={dockBack('guide')}><DeferredDialog key={JSON.stringify(['isGuideOpen',authSession?.username,activeCharacterId])} open={isGuideOpen} title="Guia de ferramentas" onClose={()=>setIsGuideOpen(false)}>
       <UserGuideModal
         isOpen={isGuideOpen}
         onClose={() => setIsGuideOpen(false)}
         characterData={data}
         initialTab={guideInitialTab}
-      /></DeferredDialog>
+      /></DeferredDialog></DockReturnContext.Provider>
 
       {/* Focos & Calculadora de EXP */}
-      <DeferredDialog key={JSON.stringify(['isFocusExpModalOpen',authSession?.username,activeCharacterId])} open={isFocusExpModalOpen} title="Focos e experiência" onClose={()=>setIsFocusExpModalOpen(false)}>
+      <DockReturnContext.Provider value={dockBack('exp')}><DeferredDialog key={JSON.stringify(['isFocusExpModalOpen',authSession?.username,activeCharacterId])} open={isFocusExpModalOpen} title="Focos e experiência" onClose={()=>setIsFocusExpModalOpen(false)}>
       <FocusExpModal
         isOpen={isFocusExpModalOpen}
         onClose={() => setIsFocusExpModalOpen(false)}
@@ -1756,7 +1762,7 @@ export default function App() {
         expReadonly={!canEditActiveCharacter}
         isLevelUp={isEditing}
         onToggleLevelUp={finishEditing}
-      /></DeferredDialog>
+      /></DeferredDialog></DockReturnContext.Provider>
 
       {isExpAddModalOpen && (
         <Suspense fallback={<DialogLoading title="Adicionar EXP" onClose={()=>setIsExpAddModalOpen(false)} theme="amber"/>}>
@@ -1782,7 +1788,7 @@ export default function App() {
         onClose={() => setLevelUpReviewOpen(false)} onConfirm={handleConfirmLevelUp}/>
 
       {/* Atlas */}
-      <LazyAtlasModal
+      <DockReturnContext.Provider value={dockBack('atlas')}><LazyAtlasModal
         isOpen={isAtlasOpen}
         onClose={() => setIsAtlasOpen(false)}
         initialZoneId={atlasInitialZone}
@@ -1796,7 +1802,7 @@ export default function App() {
             current.includes(lang) ? current.filter((x) => x !== lang) : [...current, lang]
           );
         }}
-      />
+      /></DockReturnContext.Provider>
 
       {isCreationWizardOpen && creationWizardSeed && (
         <Suspense fallback={<DialogLoading title="Criação de ficha" onClose={()=>{setIsCreationWizardOpen(false);setCreationWizardSeed(null)}} accentColor={activeChar?.color}/>}>
@@ -1825,7 +1831,7 @@ export default function App() {
 
       {/* Autenticação & Troca de Conta / Ficha File-System */}
       {isAuthModalOpen && (
-        <Suspense fallback={<DialogLoading title="Conta" onClose={()=>setIsAuthModalOpen(false)} accentColor={activeChar?.color}/>}>
+        <DockReturnContext.Provider value={dockBack('auth')}><Suspense fallback={<DialogLoading title="Conta" onClose={()=>setIsAuthModalOpen(false)} accentColor={activeChar?.color}/>}>
           <AuthModal
             isOpen={true}
             onClose={() => setIsAuthModalOpen(false)}
@@ -1845,7 +1851,7 @@ export default function App() {
             } : undefined}
             onLogout={handleLogout}
           />
-        </Suspense>
+        </Suspense></DockReturnContext.Provider>
       )}
 
       {/* Confirmação de Exclusão de Ficha pelo Game Master */}
@@ -1907,17 +1913,17 @@ export default function App() {
 
       {/* Visualizador Reduzido de Companheiros da Campanha */}
       {isPeerViewerOpen && (
-        <Suspense fallback={<DialogLoading title="Grupo" onClose={()=>setIsPeerViewerOpen(false)} accentColor={activeChar?.color}/>}>
+        <DockReturnContext.Provider value={dockBack('party')}><Suspense fallback={<DialogLoading title="Grupo" onClose={()=>setIsPeerViewerOpen(false)} accentColor={activeChar?.color}/>}>
           <CampaignPeerModal
             isOpen={true}
             onClose={() => setIsPeerViewerOpen(false)}
             peers={partyViewerInfo.peers}
           />
-        </Suspense>
+        </Suspense></DockReturnContext.Provider>
       )}
 
-      <DeferredDialog open={settingsOpen} title="Configurações" onClose={()=>setSettingsOpen(false)}>{settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}</DeferredDialog>
-      <DeferredDialog open={alertsOpen} title="Notificações" onClose={()=>setAlertsOpen(false)}>
+      <DockReturnContext.Provider value={dockBack('settings')}><DeferredDialog open={settingsOpen} title="Configurações" onClose={()=>setSettingsOpen(false)}>{settingsOpen && <InterfaceSettings onClose={()=>setSettingsOpen(false)}/>}</DeferredDialog></DockReturnContext.Provider>
+      <DockReturnContext.Provider value={dockBack('notifications')}><DeferredDialog open={alertsOpen} title="Notificações" onClose={()=>setAlertsOpen(false)}>
         <NotificationHistoryModal isOpen={alertsOpen} onClose={()=>setAlertsOpen(false)}
           notifications={[...(data.notifications || [])].sort((a,b)=>b.createdAt-a.createdAt)}
           accentColor={activeChar?.color} readonly={!canEditActiveCharacter}
@@ -1925,8 +1931,8 @@ export default function App() {
           onMarkAllAsRead={()=>handleUpdateNotifications(markAllNotificationsRead(data.notifications || []))}
           onDeleteNotification={id=>handleUpdateNotifications(removeNotification(data.notifications || [],id))}
           onClearAll={()=>handleUpdateNotifications(clearNotifications())}/>
-      </DeferredDialog>
-      <DeferredDialog key={JSON.stringify(['isAuroraOpen',authSession?.username,activeCharacterId])} open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
+      </DeferredDialog></DockReturnContext.Provider>
+      <DockReturnContext.Provider value={dockBack('aurora')}><DeferredDialog key={JSON.stringify(['isAuroraOpen',authSession?.username,activeCharacterId])} open={isAuroraOpen} title="Aurora" onClose={()=>setIsAuroraOpen(false)}>
       <AuroraAssistant entry={auroraEntry} key={auroraEntry}
         preferenceScope={JSON.stringify([authSession?.username,activeCharacterId])}
         readonly={!canEditActiveCharacter}
@@ -1937,7 +1943,7 @@ export default function App() {
           if(canEditActiveCharacter)applySheetMutation(updater);
         }}
         accentColor={activeChar?.color || '#a855f7'}
-      /></DeferredDialog>
+      /></DeferredDialog></DockReturnContext.Provider>
 
       {/* Modal de Modificador do GM (Bônus & Vantagem/Desvantagem) */}
       <DeferredDialog open={!!gmModifierTarget && isGmView} title="Modificador do GM" theme="amber" onClose={()=>setGmModifierTarget(null)}><GmModifierModal
@@ -1951,7 +1957,7 @@ export default function App() {
       /></DeferredDialog>
 
       {/* Modal de Anotações Dinâmicas (Caderno de Notas) */}
-      <DeferredDialog key={JSON.stringify(['isNotesModalOpen',authSession?.username,activeCharacterId])} open={isNotesModalOpen} title="Anotações" onClose={()=>setIsNotesModalOpen(false)}>
+      <DockReturnContext.Provider value={dockBack('notes')}><DeferredDialog key={JSON.stringify(['isNotesModalOpen',authSession?.username,activeCharacterId])} open={isNotesModalOpen} title="Anotações" onClose={()=>setIsNotesModalOpen(false)}>
       <NotesModal
         isOpen={isNotesModalOpen}
         onClose={() => {
@@ -1965,7 +1971,7 @@ export default function App() {
         pinnedOnScreenNoteId={pinnedOnScreenNoteId}
         onTogglePinOnScreen={handleTogglePinOnScreen}
         initialNoteId={modalInitialNoteId}
-      /></DeferredDialog>
+      /></DeferredDialog></DockReturnContext.Provider>
 
       {/* Floating Pinned Notes Widget */}
       <FloatingNotesWidget
@@ -1996,14 +2002,14 @@ export default function App() {
       /></DeferredDialog>
 
       {/* Modal de Descanso Parcial / Total (0 a 10) */}
-      <DeferredDialog key={JSON.stringify(['isRestModalOpen',authSession?.username,activeCharacterId])} open={isRestModalOpen} title="Descanso" onClose={()=>setIsRestModalOpen(false)}>
+      <DockReturnContext.Provider value={dockBack('rest')}><DeferredDialog key={JSON.stringify(['isRestModalOpen',authSession?.username,activeCharacterId])} open={isRestModalOpen} title="Descanso" onClose={()=>setIsRestModalOpen(false)}>
       <RestModal
         isOpen={isRestModalOpen}
         onClose={() => setIsRestModalOpen(false)}
         characterData={data}
         onApplyRest={handleApplyRest}
         readonly={!canEditActiveCharacter}
-      /></DeferredDialog>
+      /></DeferredDialog></DockReturnContext.Provider>
 
       {/* Pop-up global de chamada de Iniciativa única solicitada pelo Mestre */}
       <InitiativePromptModal
@@ -2016,7 +2022,7 @@ export default function App() {
       />
 
       {/* Balde de Rolagem Compartilhado da Mesa */}
-      <DeferredDialog key={JSON.stringify(['isRollBucketOpen',authSession?.username,activeCharacterId])} open={isRollBucketOpen} title="Balde de rolagens" onClose={()=>setIsRollBucketOpen(false)}>
+      <DockReturnContext.Provider value={dockBack('dice')}><DeferredDialog key={JSON.stringify(['isRollBucketOpen',authSession?.username,activeCharacterId])} open={isRollBucketOpen} title="Balde de rolagens" onClose={()=>setIsRollBucketOpen(false)}>
       <RollBucketModal
         isOpen={isRollBucketOpen}
         onClose={() => setIsRollBucketOpen(false)}
@@ -2039,10 +2045,10 @@ export default function App() {
           setRollBucketVisibleSheets(next);
           void StorageApi.saveRollBucketConfig(next);
         }}
-      /></DeferredDialog>
+      /></DeferredDialog></DockReturnContext.Provider>
 
       {/* Floating Bottom Navigation & Main Menu Drawer */}
-      <FormRecoveryCenter key={recoveryScope??'unavailable'} open={isFormRecoveryOpen&&Boolean(recoveryScope)} onClose={()=>setIsFormRecoveryOpen(false)} scope={recoveryScope}/>
+      <DockReturnContext.Provider value={dockBack('recovery')}><FormRecoveryCenter key={recoveryScope??'unavailable'} open={isFormRecoveryOpen&&Boolean(recoveryScope)} onClose={()=>setIsFormRecoveryOpen(false)} scope={recoveryScope}/></DockReturnContext.Provider>
       <BottomNav
         activeEnvironment={activeEnvironment}
         hqNav={hqNav} onSelectHqTab={handleSelectHqTab}
@@ -2056,6 +2062,7 @@ export default function App() {
         activeToast={navToast}
         notesCount={data.notes?.length || 0}
         unreadCount={unreadNotificationsCount}
+        onDockLaunch={(tool,restore)=>setDockOrigin({tool,restore})}
         onOpenNotifications={()=>setAlertsOpen(true)}
         onOpenSettings={()=>setSettingsOpen(true)}
         onOpenNotes={() => setIsNotesModalOpen(true)}
@@ -2075,7 +2082,7 @@ export default function App() {
         isEditing={activeEnvironment==='headquarters'?hqEditState.editing:isEditing}
         onToggleEdit={activeEnvironment==='headquarters'?()=>headquartersRef.current?.toggleEdit():finishEditing}
         onOpenRest={() => setIsRestModalOpen(true)}
-        onOpenFocusExp={() => activeEnvironment==='headquarters'?headquartersRef.current?.openExp():setIsFocusExpModalOpen(true)}
+        onOpenFocusExp={restore => activeEnvironment==='headquarters'?headquartersRef.current?.openExp(undefined,restore):setIsFocusExpModalOpen(true)}
         onOpenGuide={() => setIsGuideOpen(true)}
         onOpenAtlas={() => {
           setAtlasInitialZone('3');

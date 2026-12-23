@@ -1,3 +1,4 @@
+import {DockReturnContext} from './ui/DockReturn';
 import React, {useState} from 'react';
 import {Users} from 'lucide-react';
 import type {CampaignCharacter} from '../types';
@@ -41,9 +42,9 @@ export function CampaignPeerModal({isOpen,onClose,peers}:Props) {
         {shortName(p.data.identity.name || p.name)}
       </button>)}
     </div>}/>
-    {healthPeer && <BodyHealthModal isOpen={isOpen} onClose={()=>setHealthPeerId(null)}
+    {healthPeer && <DockReturnContext.Provider value={null}><BodyHealthModal isOpen={isOpen} onClose={()=>setHealthPeerId(null)}
       targetName={healthPeer.data.identity.name || healthPeer.name}
       targetColor={healthPeer.color || '#a855f7'}
-      targetHealth={healthPeer.data.health || DEFAULT_BODY_HEALTH}/>}
+      targetHealth={healthPeer.data.health || DEFAULT_BODY_HEALTH}/></DockReturnContext.Provider>}
   </>
 }
