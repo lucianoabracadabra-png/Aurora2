@@ -654,6 +654,11 @@ async function actualApp(browser){
   },{appOrigin,data});
   rows.set('alice',{username:'alice',name:'Fixture Alice',color:'#a855f7',character:data,updated_at:'2026-01-01T00:00:00.000Z'});
   const initialRead=page.waitForResponse(res=>new URL(res.url()).pathname==='/rest/v1/characters'&&res.request().method()==='GET');
+  await page.goto(appOrigin+'/conta-segura');
+  await page.getByRole('heading',{name:'Conta segura'}).waitFor();
+  await page.getByRole('button',{name:'Criar conta',exact:true}).click();
+  await page.getByRole('button',{name:'Cadastrar',exact:true}).waitFor();
+  assert.equal(await page.locator('[data-aurora-loading=sheet]').count(),0,'direct account route must bypass legacy sheet');
   await page.goto(appOrigin+'/');
   await page.locator('[data-aurora-loading=sheet]').waitFor();
   assert.equal(await page.locator('#identidade').count(),0);
