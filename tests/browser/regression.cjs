@@ -8,6 +8,7 @@ const check=async(label,fn)=>{await fn();console.log('PASS:',label)};
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
   fs.mkdirSync('tests/browser/screenshots',{recursive:true});
+  await celestialCalendars(browser);
   await skeletonLoading(browser);
   await loginMotion(browser);
   const context=await browser.newContext({acceptDownloads:true,reducedMotion:'reduce'});
@@ -905,3 +906,45 @@ async function actualApp(browser){
 
 
 async function aScreenshot(page,name){await page.screenshot({path:'tests/browser/screenshots/'+name,fullPage:false})}
+
+async function celestialCalendars(browser){
+ const context=await browser.newContext({reducedMotion:'reduce'});
+ try{
+  await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort('blockedbyclient'));
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  for(const width of [360,768])await check('Celestial calendar navigation and shared clock at '+width+'px',async()=>{
+   await page.setViewportSize({width,height:850});await page.goto(path+'?celestial-calendar');
+   const dialog=page.getByRole('dialog',{name:'Calendário sintético'});
+   const luz=dialog.locator('[data-calendar-app=luz]');await luz.waitFor();
+   const fits=async()=>assert.ok(await dialog.locator('.cosmic-dialog-panel').first().evaluate(el=>el.scrollWidth<=el.clientWidth+1),'calendar modal horizontal overflow');
+   await fits();
+   await luz.getByRole('button',{name:'Arco Aeth · Abertura',exact:true}).click();
+   assert.equal(await luz.getByRole('button',{name:'Arco Aeth · Abertura',exact:true}).getAttribute('aria-pressed'),'true');
+   await luz.getByRole('button',{name:/^Dia 2 ·/}).click();
+   assert.equal(await luz.getByRole('button',{name:/^Dia 2 ·/}).getAttribute('aria-pressed'),'true');
+   assert.equal(await dialog.getByTestId('calendar-clock').innerText(),'0:480');
+   await luz.getByRole('button',{name:'Hoje',exact:true}).click();
+   await page.screenshot({path:'tests/browser/screenshots/calendar-light-'+width+'.png'});
+   await dialog.getByRole('button',{name:'Abrir Lágrimas',exact:true}).click();
+   const tears=dialog.locator('[data-calendar-app=lagrima]');await tears.waitFor();
+   await fits();
+   await tears.getByRole('button',{name:'Yanduré +',exact:true}).click();
+   const year=tears.getByRole('spinbutton',{name:'Consultar ano'});await year.fill('4');await tears.getByRole('button',{name:'Ir',exact:true}).click();
+   assert.equal(await tears.getByRole('button',{name:'Yanduré +',exact:true}).count(),0);
+   assert.equal(await tears.getByRole('button',{name:'Orumã',exact:true}).getAttribute('aria-pressed'),'true');
+   await tears.getByRole('button',{name:'Hoje',exact:true}).click();
+   await dialog.getByRole('button',{name:'Avançar relógio',exact:true}).click();
+   assert.equal(await dialog.getByTestId('calendar-clock').innerText(),'0:1080');
+   assert.equal(await tears.getByRole('button',{name:/^Dia 2 ·/}).getAttribute('aria-current'),'date');
+   await page.screenshot({path:'tests/browser/screenshots/calendar-tears-'+width+'.png'});
+   await dialog.getByRole('button',{name:'Abrir Acordo',exact:true}).click();
+   await dialog.locator('[data-calendar-app=tormenta]').waitFor();
+   await dialog.getByRole('button',{name:'Dias de Acerto',exact:true}).click();
+   await dialog.getByText('Entreanos · fora dos meses e semanas').waitFor();await fits();
+   await dialog.getByRole('button',{name:'Abrir Corpus',exact:true}).click();
+   await dialog.locator('[data-calendar-app=civil]').waitFor();await fits();
+   assert.deepEqual(errors,[]);
+  });
+ }finally{await context.close()}
+}

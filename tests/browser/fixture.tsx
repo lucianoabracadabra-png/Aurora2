@@ -1,3 +1,5 @@
+import {CalendarAppView} from '../../src/components/calendars/CalendarAppView';
+import {createCampaignClock,calendarDate,setCalendarDate,advanceClock} from '../../src/utils/campaignClock';
 import {CampaignLoginScreen} from '../../src/components/CampaignLoginScreen';
 import {IdentityBackgroundSection} from '../../src/components/Identity';
 import {Traits} from '../../src/components/Traits';
@@ -114,4 +116,11 @@ function LoginMotionFixture(){
  if(login)return <main data-testid="login-success">Ficha aberta: {login}</main>;
  return <CampaignLoginScreen characters={phase==='ready'?characters:[]} campaigns={phase==='ready'?campaigns:[]} isLoading={phase==='loading'} loadError={phase==='error'?'Falha sintética':undefined} onRetry={()=>setPhase('loading')} onLoginSuccess={session=>setLogin(session.username)}/>;
 }
-createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('login-motion')?<LoginMotionFixture/>:<Fixture/>);
+function CelestialCalendarFixture(){
+ const [entry,setEntry]=useState<'luz'|'lagrima'|'tormenta'|'civil'>('luz');
+ const [clock,setClock]=useState(()=>setCalendarDate(setCalendarDate(setCalendarDate(createCampaignClock('main'),'luz',{year:4_603_218_472,month:1,day:1},true),'lagrima',{year:3,month:12,day:1},true),'civil',{year:1537,month:3,day:15},true));
+ const cal=clock.calendars.find(c=>c.id===entry)!;
+ return <main className="text-white p-2"><Modal isOpen onClose={()=>{}} title="Calendário sintético" theme="violet"><div className="mb-2 flex flex-wrap gap-2"><button onClick={()=>setEntry('luz')}>Abrir Luz</button><button onClick={()=>setEntry('lagrima')}>Abrir Lágrimas</button><button onClick={()=>setEntry('tormenta')}>Abrir Acordo</button><button onClick={()=>setEntry('civil')}>Abrir Corpus</button><button onClick={()=>setClock(c=>advanceClock(c,600))}>Avançar relógio</button><output data-testid="calendar-clock">{clock.elapsedDay}:{clock.minute}</output></div><CalendarAppView key={entry} entry={entry} calendar={cal} date={calendarDate(clock,cal)} minute={clock.minute}/></Modal></main>
+}
+const fixtureParams=new URLSearchParams(location.search);
+createRoot(document.getElementById('root')!).render(fixtureParams.has('celestial-calendar')?<CelestialCalendarFixture/>:fixtureParams.has('login-motion')?<LoginMotionFixture/>:<Fixture/>);
