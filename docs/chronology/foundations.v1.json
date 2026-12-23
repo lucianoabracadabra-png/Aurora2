@@ -16,30 +16,33 @@
     "Reconstruir a escala universal a partir dos eventos cosmológicos; não ratificar as escalas antigas de 13 ou 23 bilhões.",
     "07 B — Evolução científica como referência, com intervalos próprios para o Bruxo.",
     "08 A — Templos normalmente são intervalos entre filtros; exceção autoral: T3 foi rompido sem terminar o filtro III.",
-    "13 C — O mistério é cosmológico: o filtro não terminou; a limitação imposta por Babsin persiste. O Terceiro Templo foi rompido em civil 1537; nova Era da Tormenta no Corpus, com guerras, pragas e aparições de criaturas do Vazio. O calendário civil continua e o da Tormenta é distinto."
+    "13 C — O mistério é cosmológico: o filtro não terminou; a limitação imposta por Babsin persiste. O Terceiro Templo foi rompido em civil 1537; nova Era da Tormenta no Corpus, com guerras, pragas e aparições de criaturas do Vazio. O calendário civil continua e o da Tormenta é distinto.",
+    "Corpus: Era da Ascensão, primeiro dia do ano zero; 17/07/1540 E.A. é o presente oficial da consolidação autoral, 1537 é o ano da ruptura.",
+    "Próxima conjunção do segundo sol: 1543 E.A., ciclo nominal de 32 anos; observatório ancestral no hemisfério sul."
   ],
   "calendars": [
     {
       "id": "universal",
       "name": "Datação universal do universo",
       "epoch": "Garças / manifestação equivalente ao Big Bang",
-      "epochStatus": "proposta de operacionalização",
+      "epochStatus": "Idade aproximada de 13,8 bilhões de anos; referência cosmológica, não data civil corrente",
       "audience": "referência cosmológica/editorial; não conhecida por sociedade comum"
     },
     {
       "id": "civil",
-      "name": "Datação universal da sociedade",
-      "epoch": "T3 247348 (referência anual de trabalho); T3 247340 preservado como fonte antiga",
-      "epochStatus": "referência anual, sem equivalência de dia ou sincronização com Tormenta",
+      "name": "Calendário do Corpus — Era da Ascensão",
+      "epoch": "Ascensão em 1 Ianuar, 0 E.A. (T3 247348 como referência anual)",
+      "epochStatus": "Datação autoral; referência de campanha 17/07/1540 E.A.",
       "thirdTempleEndYear": 1537,
       "thirdTempleEndStatus": "confirmado-03/12/2026",
-      "continuesAfterThirdTemple": true
+      "continuesAfterThirdTemple": true,
+      "currentYear": 1540
     },
     {
       "id": "tormenta",
       "name": "Calendário do Acordo",
       "epoch": "Instituição do Acordo; a referência histórica à primeira documentação externa permanece sem sincronização confirmada",
-      "epochStatus": "Natureza administrativa confirmada; marco absoluto em reconciliação",
+      "epochStatus": "Regulamentação da Tormenta; referência operacional 1 Aren 537 junto de 17/07/1540 E.A.; assinatura e dia histórico pendentes",
       "currentYear": 537,
       "playerElapsedYears": 3,
       "playerArrivalYearApprox": 534,
@@ -49,13 +52,13 @@
       "id": "luz",
       "name": "Anos da Luz",
       "epoch": "Babsin, idade solar; oito Arcos e 24 fases",
-      "epochStatus": "modelo anual definido; âncora intra-anual e fase do segundo sol pendentes"
+      "epochStatus": "Oito Arcos; referência operacional 27 Esh 4.603.218.475; próximo Doram 1543 E.A.; dia de conjunção pendente"
     },
     {
       "id": "lagrima",
       "name": "Anos das Lágrimas",
       "epoch": "choro de Uyara associado ao Último Ferimento do Sol",
-      "epochStatus": "modelo lunissolar definido; âncora intra-anual e configuração orbital pendentes"
+      "epochStatus": "Modelo lunissolar; referência calculada 17 Avirã 248.889; época diária histórica e posições orbitais pendentes"
     }
   ],
   "timeRate": {
@@ -81,6 +84,7 @@
     "sheets": "https://docs.google.com/spreadsheets/d/10yDfBmSjoJd9IEeSW0CCtGKvo0s_af8StbChxtF3V2M/edit",
     "accord": "https://app.notion.com/p/43eda6a3ee2b8190a7d8c03381445b19",
     "luz": "https://app.notion.com/p/43fda6a3ee2b81219504cfc185e3b552",
-    "lagrima": "https://app.notion.com/p/43fda6a3ee2b81d6a523d025ba151b70"
+    "lagrima": "https://app.notion.com/p/43fda6a3ee2b81d6a523d025ba151b70",
+    "corpus": "https://app.notion.com/p/43fda6a3ee2b81e29fc8fa079cbebd30"
   }
 }

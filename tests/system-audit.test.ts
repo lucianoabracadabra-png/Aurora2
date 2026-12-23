@@ -781,7 +781,7 @@ import { WORLD_EVENT_SCALE, THIRD_TEMPLE_END_CIVIL_YEAR } from '../src/data/worl
 test('Ciclo 06: decisões, escala experimental, perfis e referências',()=>{
   assert.equal(THIRD_TEMPLE_END_CIVIL_YEAR,1537);
   assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='presente')?.scenarioYear,null);
-  assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='fim-t3')?.date,'Civil 1537');
+  assert.equal(WORLD_EVENT_SCALE.events.find(e=>e.id==='fim-t3')?.date,'1537 E.A.');
   assert.equal(new Set(WORLD_EVENT_SCALE.events.map(e=>e.id)).size,WORLD_EVENT_SCALE.events.length);
   assert.equal(MEREEN_LOCALITY_PROFILES.length,50);
   assert.equal(new Set(MEREEN_LOCALITY_PROFILES.map(p=>p.id)).size,50);

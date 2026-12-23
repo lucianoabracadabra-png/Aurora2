@@ -1,9 +1,10 @@
 import React,{useEffect,useState} from 'react';
+import {CalendarCorrespondences} from './CalendarCorrespondences';
 import {ChevronLeft,ChevronRight,Orbit,Sun,RotateCcw} from 'lucide-react';
-import {calendarPeriods,dayNumber,daysInMonth,formatGameDate,MAX_YEAR,shiftCalendarPeriod,type CalendarDefinition,type GameDate} from '../../utils/campaignClock';
+import {calendarPeriods,dayNumber,daysInMonth,formatGameDate,MAX_YEAR,shiftCalendarPeriod,translateCalendarDate,doramCorpusCycle,LIGHT_REFERENCE,type CalendarDefinition,type GameDate,type CampaignClock} from '../../utils/campaignClock';
 import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_MEANINGS,TEAR_PHASES,TEAR_LEAP_POSITIONS,celestialPhase,phaseWindows,simulatedCrystalAngles,tearCyclePosition,tearIntercalary,doramPosition} from '../../utils/celestialCalendar';
 
-type Props={system:'light'|'tears';calendar:CalendarDefinition;date:GameDate|null};
+type Props={system:'light'|'tears';calendar:CalendarDefinition;date:GameDate|null;clock?:CampaignClock;gm?:boolean};
 const panel='rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4';
 const control='min-h-11 min-w-11 rounded-xl border border-white/10 bg-white/[.04] hover:bg-white/10 disabled:opacity-25 grid place-items-center cursor-pointer';
 const yearFormat=(n:number)=>n.toLocaleString('pt-BR');
@@ -30,9 +31,9 @@ function OrbitalScene({ordinal,phase,fraction}:{ordinal:number;phase:number;frac
  </div>;
 }
 
-export function CelestialCalendarApp({system,calendar,date}:Props){
+export function CelestialCalendarApp({system,calendar,date,clock,gm}:Props){
  const solar=system==='light', accent=solar?'#fcd34d':'#c4b5fd';
- const sample:GameDate=solar?{year:4_603_218_472,month:1,day:1}:{year:3,month:1,day:1};
+ const sample:GameDate=solar?{...LIGHT_REFERENCE}:{year:3,month:1,day:1};
  const [browse,setBrowse]=useState<GameDate|null>(null);
  const display=browse??date??sample;
  const [yearDraft,setYearDraft]=useState(String(display.year));
@@ -52,9 +53,18 @@ export function CelestialCalendarApp({system,calendar,date}:Props){
  const selectYear=(y:number)=>{if(Number.isSafeInteger(y)&&y>=0&&y<=MAX_YEAR){const month=Math.min(display.month,calendarPeriods(system,y).length);setBrowse({year:y,month,day:Math.min(display.day,daysInMonth(y,month,system))})}};
  const chooseDay=(d:number)=>setBrowse({...display,day:d});
  const isCurrent=!browse&&!!date||sameDate(date,display);
- const cyclePosition=solar?doramPosition(display.year):tearCyclePosition(display.year);
+ const corpusDate=solar&&clock&&clock.calendars.some(c=>c.id==='civil'&&(c.visible||gm))?translateCalendarDate(clock,calendar.id,display,'civil'):null;
+ const doram=corpusDate?doramCorpusCycle(corpusDate.year):null;
+ const cyclePosition=solar?(doram?.position??doramPosition(display.year)):tearCyclePosition(display.year);
  const cycleSize=solar?32:19;
- const cycleStart=display.year-cyclePosition+1;
+ const cycleStart=doram?.start??display.year-cyclePosition+1;
+ const cycleYear=(i:number)=>cycleStart+i;
+ const selectCycleYear=(y:number)=>{
+  if(doram&&clock&&corpusDate){
+   const target=translateCalendarDate(clock,'civil',{year:y,month:corpusDate.month,day:Math.min(corpusDate.day,daysInMonth(y,corpusDate.month,'corpus'))},calendar.id);
+   if(target)setBrowse(target);
+  }else selectYear(y);
+ };
  const lunarFraction=.5;
  const label=solar?LIGHT_ARCS[display.month-1].name:TEAR_MONTHS[display.month-1];
  const currentLabel=date?formatGameDate(date,system):'Época não sincronizada';
@@ -71,7 +81,7 @@ export function CelestialCalendarApp({system,calendar,date}:Props){
    {solar?<div className="mx-auto relative w-full max-w-[260px] aspect-square select-none" aria-label="Roda dos oito Arcos">
     <div className="absolute inset-[14%] rounded-full border border-amber-200/20" style={{background:'conic-gradient(from -22.5deg,'+LIGHT_ARCS.map((_,i)=>(i===display.month-1?'#e6b451bb':i<4?'#99641b40':'#79513a40')+' '+i*45+'deg '+(i+1)*45+'deg').join(',')+')'}}/>
     <div className="absolute inset-[23%] rounded-full border border-amber-200/20 bg-[#161017] grid place-items-center">
-     <div className="absolute inset-[7%] rounded-full border border-dashed border-orange-300/25"/><div className="text-center"><Sun size={40} strokeWidth={1.2} className="mx-auto text-amber-300 drop-shadow-[0_0_15px_#fbbf24aa]"/><div className="text-xs text-amber-100 mt-2">Babsin</div><div className="text-[10px] text-slate-400">{dayInYear} / {yearLength}</div></div>
+     <div className="absolute inset-[7%] rounded-full border border-dashed border-orange-300/25"/><div className="text-center"><div className="flex items-center justify-center gap-1.5"><Sun size={40} strokeWidth={1.2} className="text-amber-300 drop-shadow-[0_0_15px_#fbbf24aa]"/><Sun size={17} strokeWidth={1.5} className="text-orange-300" aria-label="Segundo sol"/></div><div className="text-xs text-amber-100 mt-2">Babsin</div><div className="text-[10px] text-slate-400">{dayInYear} / {yearLength}</div></div>
     </div>
     {LIGHT_ARCS.map((arc,i)=>{const q=i*Math.PI/4;return <button type="button" key={arc.name} onClick={()=>selectPeriod(i+1)} aria-label={'Arco '+arc.name+' · '+arc.meaning} aria-pressed={display.month===i+1} className="absolute -translate-x-1/2 -translate-y-1/2 min-w-11 min-h-10 px-1.5 rounded-xl border border-amber-200/15 bg-[#211815] text-[11px] font-medium hover:bg-amber-900" style={{left:(50+39*Math.sin(q))+'%',top:(50-39*Math.cos(q))+'%',...(display.month===i+1?activeStyle:{})}}>{arc.name}</button>})}
    </div>:<><OrbitalScene ordinal={ordinal} phase={phase} fraction={lunarFraction}/>
@@ -100,8 +110,9 @@ export function CelestialCalendarApp({system,calendar,date}:Props){
 
   <section className={panel+' space-y-3'}>
    <div className="flex items-center gap-2"><Orbit size={18} style={{color:accent}}/><div className="flex-1"><div className="font-semibold text-sm">{solar?'Doram · ciclo de 32 anos':'Ciclo lunissolar · 19 anos'}</div><div className="text-xs text-slate-400">{solar?'Ano '+cyclePosition+' de 32':tearIntercalary(display.year)?'Ano intercalar · 13 lunações':'Ano comum · 12 lunações'}</div></div></div>
-   <div className={'grid gap-1.5 '+(solar?'grid-cols-8':'grid-cols-5')} aria-label={solar?'Anos do Doram teórico':'Anos do ciclo lunissolar'}>
-    {Array.from({length:cycleSize},(_,i)=>{const y=cycleStart+i,leap=!solar&&TEAR_LEAP_POSITIONS.some(p=>p===i+1);return <button key={i} type="button" disabled={y<0||y>MAX_YEAR} onClick={()=>selectYear(y)} aria-pressed={i+1===cyclePosition} aria-label={'Ano '+yearFormat(y)+(leap?' · intercalar':'')} className="min-h-10 rounded-lg border border-white/10 bg-white/[.025] disabled:opacity-25 text-xs tabular-nums hover:bg-white/10" style={i+1===cyclePosition?activeStyle:leap?{background:'#a78bfa13',borderColor:'#a78bfa50',color:'#ddd6fe'}:undefined}>{i+1}{leap&&<span className="block text-[9px]">+1</span>}</button>})}
+   {doram&&<div className="rounded-xl border border-amber-300/20 bg-amber-300/5 px-3 py-2 flex items-center justify-between gap-2 text-sm"><span className="text-amber-100">Conjunção solar</span><strong className="text-amber-300 tabular-nums">{doram.conjunctionYear} E.A.</strong></div>}
+   <div className={'grid gap-1.5 '+(solar?'grid-cols-4 sm:grid-cols-8':'grid-cols-5')} aria-label={solar?'Anos do Doram':'Anos do ciclo lunissolar'}>
+    {Array.from({length:cycleSize},(_,i)=>{const y=cycleYear(i),leap=!solar&&TEAR_LEAP_POSITIONS.some(p=>p===i+1);return <button key={i} type="button" disabled={y<0||y>MAX_YEAR} onClick={()=>selectCycleYear(y)} aria-pressed={i+1===cyclePosition} aria-label={'Ano '+yearFormat(y)+(doram?' E.A.':'')+(leap?' · intercalar':'')} className="min-h-10 rounded-lg border border-white/10 bg-white/[.025] disabled:opacity-25 text-xs tabular-nums hover:bg-white/10" style={i+1===cyclePosition?activeStyle:leap?{background:'#a78bfa13',borderColor:'#a78bfa50',color:'#ddd6fe'}:undefined}>{doram?y:i+1}{leap&&<span className="block text-[9px]">+1</span>}</button>})}
    </div>
    <form className="flex gap-2" onSubmit={e=>{e.preventDefault();if(yearDraft.trim())selectYear(Number(yearDraft))}}>
     <button type="button" aria-label="Ano anterior" className={control} disabled={display.year===0} onClick={()=>selectYear(display.year-1)}><ChevronLeft size={16}/></button>
@@ -110,5 +121,6 @@ export function CelestialCalendarApp({system,calendar,date}:Props){
     <button type="button" aria-label="Próximo ano" className={control} disabled={display.year===MAX_YEAR} onClick={()=>selectYear(display.year+1)}><ChevronRight size={16}/></button>
    </form>
   </section>
+  <CalendarCorrespondences clock={clock} fromId={calendar.id} date={date?display:null} gm={gm}/>
  </div>;
 }
