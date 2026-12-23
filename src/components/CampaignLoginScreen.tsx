@@ -20,7 +20,6 @@ import {
 import { Campaign, CampaignCharacter } from '../types';
 import { GalaxyAuroraBackground } from './GalaxyAuroraBackground';
 import { LoginAppActions } from './LoginAppActions';
-import { AccountOnboardingModal } from './AccountOnboardingModal';
 import { useLoginCarousel } from '../hooks/useLoginCarousel';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
@@ -223,13 +222,12 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
 
   const [isNewSheetModalOpen, setIsNewSheetModalOpen] = useState(false);
   const [isInstallHelpOpen, setIsInstallHelpOpen] = useState(false);
-  const [accountOpen,setAccountOpen]=useState(false);
   const [selection, setSelection] = useState<CharacterSelection | null>(null);
   const selectionRef = useRef<CharacterSelection | null>(null);
   const sourceCardRef = useRef<HTMLButtonElement | null>(null);
   const pendingLoginRef = useRef<{ session: Parameters<CampaignLoginScreenProps['onLoginSuccess']>[0]; characterData: any } | null>(null);
   const submittingRef = useRef(false);
-  const carouselBlocked = Boolean(selection || selectedChar || isGmModalOpen || isNewSheetModalOpen || isInstallHelpOpen || accountOpen);
+  const carouselBlocked = Boolean(selection || selectedChar || isGmModalOpen || isNewSheetModalOpen || isInstallHelpOpen);
   const carousel = useLoginCarousel(visibleCharacters.length > 0, JSON.stringify([selectedCampaignId, ...visibleCharacters.map(char => char.id)]), carouselBlocked);
 
   const openCharacterPrompt = useCallback((char: CampaignCharacter) => {
@@ -405,7 +403,7 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
       <div className="fixed top-[42%] left-[6%] w-[320px] h-[320px] bg-fuchsia-600/8 rounded-full blur-[100px] pointer-events-none" />
 
       {/* Main Constellation Workspace */}
-      <main inert={Boolean(selection || selectedChar || isInstallHelpOpen || accountOpen)} data-login-phase={selection ? "animating" : selectedChar ? "prompt" : "idle"} className="aurora-login-main relative z-10 flex-1 w-full min-w-0 flex flex-col items-center">
+      <main inert={Boolean(selection || selectedChar || isInstallHelpOpen)} data-login-phase={selection ? "animating" : selectedChar ? "prompt" : "idle"} className="aurora-login-main relative z-10 flex-1 w-full min-w-0 flex flex-col items-center">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center">
         {/* Title & Subtitle — Logo icon opens GM login */}
         <div className="aurora-login-brand flex flex-col justify-center items-center text-center animate-in fade-in duration-300">
@@ -590,11 +588,9 @@ export const CampaignLoginScreen: React.FC<CampaignLoginScreenProps> = ({
 
           </div>
         )}
-        <button type="button" onClick={()=>{carousel.interact();setAccountOpen(true)}} className="cosmic-dialog-action inline-flex min-h-10 mt-3 items-center gap-2 rounded-xl border border-white/12 bg-[#06040f]/45 px-3 text-xs font-semibold text-violet-200/75 hover:text-white focus-visible:outline-2 focus-visible:outline-violet-300"><ShieldCheck size={15}/> Conta segura</button>
         <LoginAppActions helpOpen={isInstallHelpOpen} onHelpOpenChange={setIsInstallHelpOpen} onInteract={carousel.interact} />
       </main>
 
-      {accountOpen&&<AccountOnboardingModal open={accountOpen} onClose={()=>setAccountOpen(false)} characters={characters.map(c=>({username:c.username||c.id.replace(/^char-/,'') ,name:c.data?.identity?.name||c.name}))}/>}
       {selection && <CharacterSelectionAnimation selection={selection} onComplete={() => finishSelection()} />}
 
       {/* Character Card Password Modal (No username shown on landing) */}
