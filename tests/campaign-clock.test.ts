@@ -5,7 +5,7 @@ import {calendarAppForId,calendarLauncherApps,calendarsForApp} from '../src/util
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate,CORPUS_REFERENCE,LIGHT_REFERENCE,referenceTearDate,doramCorpusCycle,advanceCalendarDays,goToCalendarDate,CORPUS_ORIGINAL_MONTHS} from '../src/utils/campaignClock';
-import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS,solarDialAngles,moonDialPhase,dialOrbitPoint,shortestOrbitDelta,simulatedCrystalAngles} from '../src/utils/celestialCalendar';
+import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS,solarDialAngles,moonDialPhase,dialOrbitPoint,shortestOrbitDelta,simulatedCrystalAngles,lunarPrecession,MEAN_SOLAR_YEAR,LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR} from '../src/utils/celestialCalendar';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 test('canonical present and operational anchors are initialized only in the main campaign',()=>{
  const c=createCampaignClock('main');assert.equal(c.minute,480);assert.deepEqual(calendarDate(c,c.calendars[0]),{year:537,month:1,day:1});
@@ -331,4 +331,33 @@ test('celestial displays follow calendar phases and independent orbital scales w
  assert.match(lunar,/data-orbit="yacy"/);assert.match(lunar,/data-orbit="uyara"/);
  assert.match(lunar,/Dia da lunação/);assert.match(lunar,/Reproduzir consulta/);
  assert.equal(JSON.stringify(c),before);
+});
+
+test('lunar plane inclination precesses every 32 solar years and aligns twice without changing lunations',()=>{
+ const at=(years:number)=>lunarPrecession(years*MEAN_SOLAR_YEAR);
+ assert.ok(at(0).aligned);
+ assert.equal(at(0).position,1);
+ assert.ok(at(16).aligned);
+ assert.equal(at(16).position,17);
+ assert.ok(at(32).aligned);
+ assert.equal(at(32).position,1);
+ assert.ok(at(-16).aligned);
+ assert.equal(at(8).separation,28);
+ assert.ok(Math.abs(at(24).separation-28)<1e-9);
+ assert.ok(at(8).yacy<at(8).uyara);
+ assert.ok(at(24).yacy>at(24).uyara);
+ assert.ok(Math.abs(at(16).yacy-at(0).yacy)>1);
+ assert.ok(Math.abs(at(4).separation-at(36).separation)<1e-9);
+ const clock=createCampaignClock('main');
+ const snapshot=JSON.stringify(clock);
+ const elapsed=dayNumber(LIGHT_REFERENCE,'light')-dayNumber({year:LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR,month:1,day:1},'light');
+ const initial=lunarPrecession(elapsed);
+ assert.ok(initial.yacy<0&&initial.uyara>0);
+ assert.ok(initial.yearsUntilAlignment>12&&initial.yearsUntilAlignment<13);
+ const view=renderToStaticMarkup(createElement(CalendarAppView,{entry:'lagrima',calendar:clock.calendars[4],date:calendarDate(clock,clock.calendars[4]),clock}));
+ assert.match(view,/data-lunar-plane="yacy"/);
+ assert.match(view,/data-lunar-plane="uyara"/);
+ assert.match(view,/Inclinação relativa/);
+ assert.match(view,/Percorrer inclinação/);
+ assert.equal(JSON.stringify(clock),snapshot);
 });

@@ -80,3 +80,25 @@ export function dialOrbitPoint(degrees:number,rx:number,ry=rx){
 export function shortestOrbitDelta(from:number,to:number){
  return ((to-from+180)%360+360)%360-180;
 }
+
+// Nodal precession of the two tilted crystalline moons: a full 32 solar
+// years, with equal inclinations at the two crossings, 16 years apart.
+// The initial epoch is an illustrative reference (Esh of the Light year
+// associated with 1537 E.A.), NOT an observed eclipse or ritual date.
+export const MEAN_SOLAR_YEAR=Number(SOLAR_NUM)/Number(SOLAR_DEN);
+export const LUNAR_PRECESSION_YEARS=32;
+export const LUNAR_ALIGNMENT_YEARS=16;
+export const LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR=4_603_218_472;
+export function lunarPrecession(elapsedDays:number){
+ const cycleDays=LUNAR_PRECESSION_YEARS*MEAN_SOLAR_YEAR;
+ const cycle=Math.floor(elapsedDays/cycleDays);
+ const within=elapsedDays-cycle*cycleDays;
+ const years=Math.max(0,Math.min(LUNAR_PRECESSION_YEARS-1e-9,within/MEAN_SOLAR_YEAR));
+ const radians=years*2*Math.PI/LUNAR_PRECESSION_YEARS;
+ const shared=-2+3*Math.cos(radians);
+ const spread=14*Math.sin(radians);
+ const yacy=shared-spread,uyara=shared+spread;
+ const separation=Math.abs(yacy-uyara);
+ const position=Math.min(LUNAR_PRECESSION_YEARS,Math.floor(years+1e-9)+1);
+ return {cycle,position,yacy,uyara,separation,aligned:separation<.1,yearsUntilAlignment:(LUNAR_ALIGNMENT_YEARS-years%LUNAR_ALIGNMENT_YEARS)%LUNAR_ALIGNMENT_YEARS};
+}
