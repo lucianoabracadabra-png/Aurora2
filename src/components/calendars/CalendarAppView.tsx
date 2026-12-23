@@ -1,15 +1,17 @@
 import React,{useEffect,useState} from 'react';
 import {CalendarDays,ChevronLeft,ChevronRight,Landmark,LibraryBig,MoonStar,Sun,Orbit,Hourglass} from 'lucide-react';
+import {TormentaEhimApp} from './TormentaEhimApp';
 import {CelestialCalendarApp} from './CelestialCalendarApp';
 import {CalendarCorrespondences} from './CalendarCorrespondences';
 import {calendarAppProfile,type CalendarAppId} from '../../utils/calendarApps';
 import {ACCORD_SETTLEMENT_DAYS,ACCORD_WEEKDAYS,CORPUS_ORIGINAL_MONTHS,CORPUS_REFERENCE,MAX_YEAR,calendarPeriods,calendarSystem,daysInMonth,formatGameDate,periodName,shiftCalendarPeriod,weekdayIndex,type CalendarDefinition,type GameDate,type CampaignClock} from '../../utils/campaignClock';
 
-export const CALENDAR_ICONS={tormenta:CalendarDays,civil:Landmark,luz:Sun,lagrima:MoonStar,universal:Orbit,'terceiro-templo':Hourglass,chronologies:LibraryBig};
+export const CALENDAR_ICONS={tormenta:CalendarDays,civil:Landmark,luz:Sun,lagrima:MoonStar,universal:Orbit,'terceiro-templo':Hourglass,chronologies:LibraryBig,'almanaque-tormenta':Hourglass,'ehim-erim':MoonStar};
 const control='min-h-11 min-w-11 rounded-xl border border-white/10 bg-white/[.04] hover:bg-white/10 disabled:opacity-30 grid place-items-center cursor-pointer';
 const panel='rounded-2xl border border-white/10 bg-black/20 p-3 sm:p-4';
 type Props={entry:CalendarAppId;calendar:CalendarDefinition;date:GameDate|null;minute?:number;clock?:CampaignClock;gm?:boolean};
 export function CalendarAppView(props:Props){
+ if(props.entry==='almanaque-tormenta'||props.entry==='ehim-erim')return <TormentaEhimApp {...props}/>;
  if(props.entry==='luz'||props.entry==='lagrima')return <CelestialCalendarApp system={props.entry==='luz'?'light':'tears'} calendar={props.calendar} date={props.date} clock={props.clock} gm={props.gm}/>;
  return <ConventionalCalendarApp {...props}/>;
 }
