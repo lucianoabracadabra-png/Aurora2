@@ -5,11 +5,10 @@ const label=(slot:string)=>slot==='inventory:create'?'Criação de item':slot===
 function summary(record:ScopedDraftExport){try{const x=JSON.parse(record.raw)?.value;return String(x?.newItemName??x?.item?.name??x?.fields?.name??'').slice(0,160)}catch{return 'Registro não interpretável'}}
 export function FormRecoveryCenter({open,onClose,scope}:{open:boolean;onClose:()=>void;scope:string|undefined}){
  const [entries,setEntries]=useState<ScopedDraftExport[]>([]);
- useEffect(()=>{if(!open)return;const refresh=()=>setEntries(formDraftJournal.listScope(scope));refresh();const onStorage=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith(FORM_DRAFT_PREFIX))refresh()};window.addEventListener('storage',onStorage);return()=>window.removeEventListener('storage',onStorage)},[open,scope]);
+ useEffect(()=>{if(!open)return;const refresh=()=>setEntries(formDraftJournal.listScope(scope));refresh();const onStorage=(e:StorageEvent)=>{if(e.key===null||e.key.startsWith(FORM_DRAFT_PREFIX))refresh()};window.addEventListener('storage',onStorage);const timer=window.setInterval(refresh,1000);return()=>{window.removeEventListener('storage',onStorage);window.clearInterval(timer)}},[open,scope]);
  return <Modal isOpen={open} onClose={onClose} title="Central de recuperação local" subtitle="Rascunhos de formulários desta conta e ficha" theme="amber">
  <div className="flex flex-col gap-3 text-xs">
  <p className="text-slate-300">Nenhum registro desta lista é aplicado automaticamente à ficha. Os arquivos exportados são cópias locais para revisão, inclusive de itens ou habilidades que deixaram de existir.</p>
- <button type="button" className="rounded-lg border border-white/15 px-3 py-2 text-amber-200" onClick={()=>setEntries(formDraftJournal.listScope(scope))}>Atualizar lista</button>
  {entries.length===0?<p role="status" className="text-slate-400">Nenhum rascunho local encontrado para esta ficha.</p>:<>
  <button type="button" className="rounded-lg border border-amber-500/30 px-3 py-2 text-amber-200" onClick={()=>downloadFormDraft({version:1,records:entries},'aurora-formularios-recuperacao.json')}>Exportar todos os rascunhos</button>
  {entries.map(e=><article key={e.key} className="rounded-xl border border-white/10 p-3 flex flex-col gap-1">

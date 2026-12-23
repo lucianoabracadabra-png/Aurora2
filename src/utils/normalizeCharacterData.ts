@@ -1,6 +1,7 @@
 import { CharacterData } from '../types';
 import { createEmptyCharacterData } from '../initialState';
 import { BODY_PART_LIMITS } from './healthEvolution';
+import {copperValue,splitCopper,validCopper} from './currency';
 
 export function normalizeCharacterData(parsed: any): CharacterData {
   if (!parsed || typeof parsed !== 'object') return createEmptyCharacterData();
@@ -201,8 +202,10 @@ export function normalizeCharacterData(parsed: any): CharacterData {
         history: [],
       };
     } else {
-      if (parsed.inventory.currency.silver > 100) parsed.inventory.currency.silver = 100;
-      if (parsed.inventory.currency.copper > 100) parsed.inventory.currency.copper = 100;
+      // Carry denominations without destroying value in legacy balances.
+      const cur=parsed.inventory.currency;
+      const parts={gold:cur.gold??0,silver:cur.silver??0,copper:cur.copper??0};
+      if(Object.values(parts).every((n)=>typeof n==='number'&&validCopper(n))&&validCopper(copperValue(parts)))Object.assign(cur,splitCopper(copperValue(parts)));
       if (!Array.isArray(parsed.inventory.currency.history)) {
         parsed.inventory.currency.history = [];
       }

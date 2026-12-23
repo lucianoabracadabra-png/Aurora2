@@ -79,6 +79,8 @@ interface BattleTrackerEnvironmentProps {
   characterAvatar?: string;
   isGmView?: boolean;
   activeCharacterData?: CharacterData;
+  onUpdateSkillKit?: (keys:string[])=>void;
+  characterHandle?:string;
   onUpdateCharacterHealth?: (health: BodyHealth) => void;
   loggedUsername?: string;
   currentRole?: 'gamemaster' | 'player' | 'guest';
@@ -109,6 +111,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   isGmView:requestedGmView = false,
   currentRole,
   activeCharacterData,
+  onUpdateSkillKit,characterHandle,
   onUpdateCharacterHealth,
   loggedUsername,
   onOpenRollBucket,
@@ -153,51 +156,17 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   const lastModifiedLocalTimeRef = useRef<number>(0);
 
-  const activeSkillKitHandle = useMemo(
-    () => normalizeEntityHandle(loggedUsername || characterName) || 'default',
-    [loggedUsername, characterName]
-  );
-
-  const [skillKitKeys, setSkillKitKeys] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(`arcana_bt_skill_kit_${activeSkillKitHandle}`);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // ignore storage failure
+  const skillKitKeys=useMemo(()=>{
+    const saved=activeCharacterData?.combatSkillKit;
+    if(Array.isArray(saved)&&saved.length&&saved.every(k=>typeof k==='string'))return saved;
+    // Old keys belonged to the login, so do not import another character's configuration.
+    if(characterHandle&&normalizeEntityHandle(characterHandle)===normalizeEntityHandle(loggedUsername||'')){
+      try{const local=JSON.parse(localStorage.getItem('arcana_bt_skill_kit_'+normalizeEntityHandle(characterHandle))||'null');if(Array.isArray(local)&&local.length&&local.every(k=>typeof k==='string'))return local as string[]}catch{}
     }
     return [...DEFAULT_ATTACK_SKILL_KIT];
-  });
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(`arcana_bt_skill_kit_${activeSkillKitHandle}`);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setSkillKitKeys(parsed);
-          return;
-        }
-      }
-    } catch {
-      // ignore storage failure
-    }
-    setSkillKitKeys([...DEFAULT_ATTACK_SKILL_KIT]);
-  }, [activeSkillKitHandle]);
-
-  const handleUpdateSkillKit = (nextKeys: string[]) => {
-    const cleanKeys = nextKeys.length > 0 ? nextKeys : [...DEFAULT_ATTACK_SKILL_KIT];
-    setSkillKitKeys(cleanKeys);
-    try {
-      localStorage.setItem(
-        `arcana_bt_skill_kit_${activeSkillKitHandle}`,
-        JSON.stringify(cleanKeys)
-      );
-    } catch {
-      // ignore storage failure
-    }
+  },[activeCharacterData?.combatSkillKit,characterHandle,loggedUsername]);
+  const handleUpdateSkillKit=(nextKeys:string[])=>{
+    onUpdateSkillKit?.(nextKeys.length?Array.from(new Set(nextKeys)):[...DEFAULT_ATTACK_SKILL_KIT]);
   };
 
   const combatProfile = useMemo(

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {equipInventoryItem,sendToStorage,retrieveFromStorage,changeQuantity,changeDurability,applyMoneyMovement} from '../src/utils/inventoryOperations';
+import {equipInventoryItem,sendToStorage,retrieveFromStorage,changeQuantity,changeDurability,applyMoneyMovement,inventoryStorageLocations,forgetStorageLocation} from '../src/utils/inventoryOperations';
 import {advanceBattleTick,nextBattleEntity,advanceCombatAction,undoCombatAction,resetBattleTimeline,patchHealthTrack,toggleCombatCondition,ownsCombatEntity,type LocalBattleState} from '../src/utils/battleOperations';
 import {createEmptyCharacterData} from '../src/initialState';
 import {DEFAULT_BODY_HEALTH} from '../src/utils/combatTrackerHelpers';
@@ -48,3 +48,20 @@ test('sheet regeneration preserves active flux, patron and GM constitution bonus
 import {beginAtlasGesture,clampAtlasZoom,computeAtlasGesture} from '../src/utils/atlasCameraMath';
 test('atlas camera clamps invalid and out of range zoom',()=>{assert.equal(clampAtlasZoom(NaN),1);assert.equal(clampAtlasZoom(-2),1);assert.equal(clampAtlasZoom(9),5)});
 test('atlas pinch and one-finger continuation rebase without jumping',()=>{const camera={zoom:2,left:100,top:80};const pinch=beginAtlasGesture([{x:10,y:10},{x:30,y:10}],camera)!;assert.equal(computeAtlasGesture(pinch,[{x:0,y:10},{x:40,y:10}])?.zoom,4);const pan=beginAtlasGesture([{x:40,y:10}],{...camera,zoom:4},true)!;assert.deepEqual(computeAtlasGesture(pan,[{x:40,y:10}]),{zoom:4,left:100,top:80});assert.equal(computeAtlasGesture(pan,[{x:50,y:10}])?.left,90);assert.equal(computeAtlasGesture(beginAtlasGesture([{x:0,y:0}],camera)!,[{x:2,y:2}]),null)});
+
+import {normalizeCharacterData} from '../src/utils/normalizeCharacterData';
+test('warehouse destinations persist in sheet JSON, independent per character, QG mandatory',()=>{
+ const before=inv(),after=sendToStorage(before,'a','Baú da Torre');
+ assert.ok(inventoryStorageLocations(after).includes('Baú da Torre'));
+ assert.ok(!inventoryStorageLocations(before).includes('Baú da Torre'));
+ const snapshot=normalizeCharacterData(JSON.parse(JSON.stringify({...createEmptyCharacterData('Fixture'),inventory:after})));
+ assert.ok(inventoryStorageLocations(snapshot.inventory).includes('Baú da Torre'));
+ assert.ok(inventoryStorageLocations(forgetStorageLocation(snapshot.inventory,'qg')).includes('QG'));
+ assert.ok(!inventoryStorageLocations(forgetStorageLocation(snapshot.inventory,'Baú da Torre')).includes('Baú da Torre'));
+});
+test('legacy monetary balances are carried without losing value and history no longer drops entries at 30',()=>{
+ const data=createEmptyCharacterData('Fixture');data.inventory.currency={gold:1,silver:200,copper:250,history:[]};
+ const n=normalizeCharacterData(data);assert.equal(n.inventory.currency.gold,3);assert.equal(n.inventory.currency.silver,2);assert.equal(n.inventory.currency.copper,50);
+ let i=n.inventory;for(let j=0;j<35;j++)i=applyMoneyMovement(i,{gold:0,silver:0,copper:1,type:'income',reason:'fixture',id:String(j),timestamp:j});
+ assert.equal(i.currency.history?.length,35);
+});

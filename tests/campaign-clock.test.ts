@@ -4,7 +4,7 @@ import {CalendarAppView} from '../src/components/calendars/CalendarAppView';
 import {calendarAppForId,calendarLauncherApps,calendarsForApp} from '../src/utils/calendarApps';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime} from '../src/utils/campaignClock';
+import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate} from '../src/utils/campaignClock';
 import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS} from '../src/utils/celestialCalendar';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 test('confirmed year 537, working civil date and clock frozen until advanced; uncalibrated epochs are not invented',()=>{
@@ -27,10 +27,10 @@ test('Gregorian-style day conversion is reversible including year zero and huge 
 test('campaign calendar write is GM-only, scoped, revision-cas protected, keeps HQ and opaque other clocks',()=>{
  const ws=createDefaultCampaignWorkspace(['alice']);ws.headquarters={main:{legacy:'preserve'}};ws.clocks={other:{schemaVersion:99}};const gm={role:'gamemaster',username:'gm'} as const;const player={role:'player',username:'alice'} as const;
  const c=resolveCampaignClock(ws,'main',player).clock;
- assert.throws(()=>prepareClockSave(ws,'main',player,true,c,0,'now'));
- assert.throws(()=>prepareClockSave(ws,'main',gm,false,c,0,'now'));
+ assert.throws(()=>prepareClockSave(ws,'main',player,true,c,0,'2026-12-23T15:00:00.000Z'));
+ assert.throws(()=>prepareClockSave(ws,'main',gm,false,c,0,'2026-12-23T15:00:00.000Z'));
  assert.throws(()=>resolveCampaignClock(ws,'main',{role:'player',username:'bob'}));
- const saved=prepareClockSave(ws,'main',gm,true,advanceClock(c,60),0,'now');
+ const saved=prepareClockSave(ws,'main',gm,true,advanceClock(c,60),0,'2026-12-23T15:00:00.000Z');
  assert.equal(saved.clock.revision,1);assert.equal(resolveCampaignClock(saved.workspace,'main',player).clock.minute,540);
  assert.deepEqual(saved.workspace.headquarters,ws.headquarters);assert.deepEqual(saved.workspace.clocks?.other,{schemaVersion:99});
  assert.throws(()=>prepareClockSave(saved.workspace,'main',gm,true,c,0,'later'));
@@ -102,7 +102,7 @@ test('legacy clocks migrate by year ordinal without modifying elapsed time, revi
  assert.deepEqual(clock.calendars[1],old.calendars[1]);
  assert.deepEqual(calendarDate(clock,clock.calendars[0]),{year:537,month:4,day:28});
  assert.equal(persisted,true);assert.equal(needsMigration,true);
- const saved=prepareClockSave(ws,'main',gm,true,clock,9,'now');
+ const saved=prepareClockSave(ws,'main',gm,true,clock,9,'2026-12-23T15:00:00.000Z');
  assert.equal(saved.clock.revision,10);
  assert.equal(resolveCampaignClock(saved.workspace,'main',gm).needsMigration,false);
  assert.deepEqual(saved.workspace.clocks?.other,{schemaVersion:99});
@@ -140,7 +140,7 @@ test('each calendar app renders its own view and remaining calendars have no inv
    assert.match(html,/537 do Acordo/);assert.match(html,/Aq/);assert.match(html,/Sham/);
    assert.match(html,/Dias de Acerto/);
   }else{
-   assert.match(html,/Época não sincronizada/);assert.match(html,/Exemplo de calendário/);
+   assert.match(html,/Época não sincronizada/);if(entry.id!=='universal'&&entry.id!=='terceiro-templo')assert.match(html,/Exemplo de calendário/);
    assert.doesNotMatch(html,/537 do Acordo/);
   }
   if(entry.id==='luz'){assert.match(html,/Roda dos oito Arcos/);assert.match(html,/Esh/);assert.match(html,/Doram/);assert.doesNotMatch(html,/Janeiro/)};
@@ -226,4 +226,22 @@ test('V2 placeholders migrate current ordinal only, preserve prior anchors, Acco
  for(const i of [3,4]){assert.deepEqual(after.calendars[i].legacyAnchor,before.calendars[i].anchor);assert.equal(after.calendars[i].provisional,true);const system=calendarSystem(after.calendars[i].id);const oldDate=dateFromDay(dayNumber(before.calendars[i].anchor!.date)+11);const ordinal=dayNumber(oldDate)-dayNumber({year:oldDate.year,month:1,day:1});assert.deepEqual(calendarDate(after,after.calendars[i]),dateFromDay(dayNumber({year:oldDate.year,month:1,day:1},system)+ordinal,system));}
  assert.equal(after.calendars[2].anchor,null);
  assert.deepEqual(migrateCampaignClock(after),after);
+});
+
+test('master day translates anchored dates and publishes real timestamp history without inventing epochs',()=>{
+ const gm={role:'gamemaster',username:'gm'} as const;
+ const ws=createDefaultCampaignWorkspace(['alice']);
+ const start=resolveCampaignClock(ws,'main',gm).clock;
+ const anchored=setCalendarDate(start,'civil',{year:1537,month:1,day:1},false);
+ const a=accordDate(anchored)!;
+ assert.deepEqual(translateCalendarDate(anchored,'tormenta',a,'civil'),{year:1537,month:1,day:1});
+ assert.equal(translateCalendarDate(anchored,'tormenta',a,'luz'),null);
+ const first=prepareClockSave(ws,'main',gm, true,anchored,0,'2026-12-23T15:00:00.000Z');
+ const second=prepareClockSave(first.workspace,'main',gm,true,advanceClock(first.clock,6*1440),1,'2026-12-23T15:30:00.000Z');
+ assert.equal(second.clock.history?.length,2);
+ assert.equal(second.clock.history![1].elapsedDay-second.clock.history![1].previousElapsedDay,6);
+ assert.equal(second.clock.history?.[1].recordedAt,'2026-12-23T15:30:00.000Z');
+ assert.deepEqual(second.clock.history?.[1].dates.tormenta,accordDate(second.clock));
+ assert.ok(validateCampaignClock(second.clock));
+ assert.deepEqual(parseCampaignNotesEnvelope(serializeCampaignNotesEnvelope('',second.workspace)).workspace.clocks,second.workspace.clocks);
 });

@@ -4,7 +4,7 @@ import {copperValue,splitCopper,validCopper} from '../../utils/currency';
 import {HQTag,TaggedHQText} from './HQTags';
 import {DockReturnContext} from '../ui/DockReturn';
 import React,{forwardRef,useCallback,useEffect,useImperativeHandle,useRef,useState} from 'react';
-import {Castle,Building2,HeartPulse,BookOpen,Coins,Save,RefreshCw,ArrowUp,ScrollText,Plus,Shield,Users,ChevronDown,PenLine,X,Brain,Crown} from 'lucide-react';
+import {Castle,Building2,HeartPulse,BookOpen,Coins,Save,ArrowUp,ScrollText,Plus,Shield,Users,ChevronDown,PenLine,X,Brain,Crown} from 'lucide-react';
 import {Modal} from '../ui/Modal';
 import {ConfirmModal} from '../ui/ConfirmModal';
 import {Identity,Traits,StationPanel,Inventory,Projects,type HQOperatorPreset} from './HeadquartersDetails';
@@ -162,11 +162,10 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
  return <>
   <AnimatedSection id="hq-overview" index={0} className="flex flex-col gap-4">
    <Identity q={q} editing={editing} change={change} right={<div className="flex gap-1">
-    <button type="button" className={btn+' !min-h-8 !p-2'} title="Recarregar" aria-label="Recarregar QG" disabled={saving} onClick={requestRefresh}><RefreshCw size={15}/></button>
     {canEdit&&!editing&&<button type="button" className={primary+' !min-h-8 !py-1 flex items-center gap-1'} disabled={stale} onClick={startEdit}><PenLine size={13}/>Editar</button>}
    </div>}/>
    {snapshot&&!snapshot.persisted&&!stale&&<p role="status" className="text-xs text-amber-200/80 px-1">Ficha inicial · ainda não gravada no Supabase</p>}
-   {(error||stale)&&<div role="alert" className="rounded-xl border border-amber-400/35 bg-amber-500/10 text-amber-200 p-3 text-sm">{error||'Revisão desatualizada. Recarregue o QG.'}</div>}
+   {(error||stale)&&<div role="alert" className="rounded-xl border border-amber-400/35 bg-amber-500/10 text-amber-200 p-3 text-sm">{error||'Revisão desatualizada. Descarte o rascunho para acompanhar a versão atual.'}</div>}
   </AnimatedSection>
   {editing&&<div className="sticky top-2 z-30 rounded-2xl bg-[#090616]/95 backdrop-blur-xl border border-amber-400/40 p-2 flex gap-2 items-center">
    <div className="flex-1 min-w-0 px-1 text-[11px] text-white/60 font-mono">{format(q.xp)} EXP · {format(q.gold)} ouro</div>

@@ -5,7 +5,9 @@ import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_SUNSET_MINUTE,lightBoundary,tea
 export type GameDate={year:number;month:number;day:number};
 type Anchor={date:GameDate;elapsedDay:number};
 export type CalendarDefinition={id:string;name:string;visible:boolean;anchor:Anchor|null;provisional:boolean;legacyAnchor?:Anchor};
-export type CampaignClock={schemaVersion:3;revision:number;elapsedDay:number;minute:number;calendars:CalendarDefinition[]};
+/** Game chronology is measured in elapsed days; minute remains solely for legacy compatibility. */
+export type ClockPublication={revision:number;recordedAt:string;actor:string;previousElapsedDay:number;elapsedDay:number;dates:Record<string,GameDate|null>};
+export type CampaignClock={schemaVersion:3;revision:number;elapsedDay:number;minute:number;calendars:CalendarDefinition[];history?:ClockPublication[]};
 type LegacyClock=Omit<CampaignClock,'schemaVersion'>&{schemaVersion:1|2};
 export type ClockActor={role:'gamemaster'|'player'|'guest';username:string};
 export type CalendarSystem='gregorian'|'accord'|'light'|'tears';
@@ -84,6 +86,17 @@ function dateAtElapsed(clock:ClockInstant,calendar:CalendarDefinition,system:Cal
 export function calendarDate(clock:CampaignClock,calendar:CalendarDefinition):GameDate|null{
  return dateAtElapsed(clock,calendar,calendarSystem(calendar.id));
 }
+/** Translate through the common elapsed-day index, never assume an unpublished epoch. */
+export function translateCalendarDate(clock:CampaignClock,fromId:string,date:GameDate,toId:string):GameDate|null{
+ const from=clock.calendars.find(c=>c.id===fromId),to=clock.calendars.find(c=>c.id===toId);
+ if(!from?.anchor||!to?.anchor)return null;
+ const system=calendarSystem(from.id),offset=calendarElapsed(clock,system)-clock.elapsedDay;
+ const elapsedDay=from.anchor.elapsedDay+dayNumber(date,system)-dayNumber(from.anchor.date,system)-offset;
+ return calendarDate({...clock,elapsedDay},to);
+}
+export function accordDate(clock:CampaignClock):GameDate|null{
+ const accord=clock.calendars.find(c=>c.id==='tormenta');return accord?calendarDate(clock,accord):null;
+}
 export function createCampaignClock(campaignId:string):CampaignClock{
  const main=campaignId==='main';
  const labels=[['tormenta',ACCORD_NAME],['civil','Civil / Corpus'],['universal','Datação universal do universo'],['luz','Anos da Luz'],['lagrima','Anos das Lágrimas'],['terceiro-templo','Terceiro Templo']];
@@ -102,6 +115,7 @@ function validateClock(value:unknown,version:1|2|3):value is CampaignClock|Legac
    if(cal.legacyAnchor!==undefined&&!validAnchor(cal.legacyAnchor,'gregorian'))return false;
    ids.add(cal.id);dateAtElapsed(c,cal,system,version<3);
   }
+  if(c.history!==undefined&&(!Array.isArray(c.history)||!c.history.every((event,i)=>event&&whole(event.revision,1,c.revision)&&(!i||event.revision>c.history![i-1].revision)&&typeof event.actor==='string'&&typeof event.recordedAt==='string'&&Number.isFinite(Date.parse(event.recordedAt))&&whole(event.previousElapsedDay,-7_400_000_000_000,7_400_000_000_000)&&whole(event.elapsedDay,-7_400_000_000_000,7_400_000_000_000)&&event.dates&&typeof event.dates==='object'&&!Array.isArray(event.dates)&&Object.entries(event.dates).every(([id,d])=>d===null||validGameDate(d,calendarSystem(id))))))return false;
   return true;
  }catch{return false}
 }
@@ -168,6 +182,7 @@ export function prepareClockSave(workspace:CampaignWorkspaceState,campaignId:str
  const current=resolveCampaignClock(workspace,campaignId,actor);
  if(current.clock.revision!==expectedRevision||clock.revision!==expectedRevision)throw Error('O tempo foi alterado por outra sessão. Recarregue antes de salvar.');
  if(!validateCampaignClock(clock))throw Error('Datação inválida.');
- const next={...clock,revision:expectedRevision+1};
+ if(!Number.isFinite(Date.parse(updatedAt)))throw Error('Data real de publicação inválida.');
+ const next:CampaignClock={...clock,revision:expectedRevision+1,history:[...(current.clock.history??[]),{revision:expectedRevision+1,recordedAt:updatedAt,actor:actor.username,previousElapsedDay:current.clock.elapsedDay,elapsedDay:clock.elapsedDay,dates:Object.fromEntries(clock.calendars.map(c=>[c.id,calendarDate(clock,c)]))}]};
  return {clock:next,workspace:{...workspace,updatedAt,clocks:{...workspace.clocks,[campaignId]:next}}};
 }
