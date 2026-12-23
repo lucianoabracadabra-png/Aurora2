@@ -23,7 +23,7 @@ export function CampaignCalendarModal({entry,isOpen,onClose,campaigns,preferredC
  const campaign=campaigns.find(c=>c.id===selected)??campaigns[0];
  useEffect(()=>{if(isOpen){setSelected(preferredCampaignId??campaigns[0]?.id??'');setPending(null)}else{setDirty(false);setPending(null)}},[isOpen,preferredCampaignId]);
  return <>
-  <Modal isOpen={isOpen} onClose={close} theme={profile.theme} title={profile.title} icon={<Icon size={20}/>} maxWidth="lg">
+  <Modal isOpen={isOpen} onClose={close} onDockBack={restore=>requestDiscard(()=>{setDirty(false);onClose();restore()})} theme={profile.theme} title={profile.title} icon={<Icon size={20}/>} maxWidth="lg">
    {campaigns.length>1&&<select className={input+' mb-3'} aria-label="Campanha do calendário" value={campaign?.id??''} onChange={e=>{const next=e.target.value;requestDiscard(()=>{setDirty(false);setSelected(next)})}}>{campaigns.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
    {isOpen&&campaign?<ClockContent key={actor.username+':'+campaign.id+':'+gm+':'+entry} entry={entry} campaignId={campaign.id} actor={actor} gm={gm} onDirty={setDirty} requestDiscard={requestDiscard}/>:isOpen?<FeedbackState kind="empty" title="Sem campanha"/>:null}
   </Modal>

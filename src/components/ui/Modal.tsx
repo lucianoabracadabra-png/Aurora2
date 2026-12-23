@@ -3,6 +3,7 @@ import {useDialogFocus} from '../../utils/useDialogFocus';
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import {DockBackButton,DockReturnContext} from './DockReturn';
 import { smoothScrollToElement } from '../../utils/smoothScroll';
 import { useModalLayer } from '../../utils/modalStack';
 
@@ -14,6 +15,8 @@ export interface ModalAnchor {
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Guarded return, for dialogs that need to confirm discarding changes. */
+  onDockBack?: (restore:()=>void)=>void;
   /** Optional lifecycle callback once the retained exit layer is removed. */
   onExited?: () => void;
   title?: React.ReactNode;
@@ -56,6 +59,7 @@ const widthClasses = {
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
+  onDockBack,
   onExited,
   title,
   subtitle,
@@ -138,6 +142,7 @@ export const Modal: React.FC<ModalProps> = ({
         {/* Modal Header */}
         <div className="cosmic-dialog-header flex items-center justify-between relative z-10 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
+            {isOpen&&<DockBackButton onClose={onClose} onBack={onDockBack}/>}
             {icon && (
               <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center shrink-0">
                 {icon}
@@ -193,13 +198,13 @@ export const Modal: React.FC<ModalProps> = ({
           ref={bodyRef}
           className={`cosmic-dialog-body cosmic-dialog-body-standard flex-1 min-h-0 overflow-y-auto scroll-smooth scrollbar-thin scrollbar-thumb-white/10 relative z-10 ${bodyClassName}`}
         >
-          {children}
+          <DockReturnContext.Provider value={null}>{children}</DockReturnContext.Provider>
         </div>
 
         {/* Modal Footer */}
         {footer && (
           <div className="cosmic-dialog-footer flex items-center justify-between relative z-10 shrink-0">
-            {footer}
+            <DockReturnContext.Provider value={null}>{footer}</DockReturnContext.Provider>
           </div>
         )}
       </div>

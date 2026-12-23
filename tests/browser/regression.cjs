@@ -710,11 +710,57 @@ async function actualApp(browser){
    assert.equal(await page.locator('[data-app="account"]').count(),0);
    await page.getByRole('button',{name:'Configurar ficha',exact:true}).click();await closePanel('Autenticação e conta');
   });
+  await check('real App: dock Back restores root or exact folder; X and Escape dismiss it',async()=>{
+   const menu=page.getByRole('button',{name:'Menu principal',exact:true}).last();
+   const drawer=page.getByRole('dialog',{name:'Menu principal',exact:true});
+   const backName='Voltar ao menu de apps';
+   const openApp=async id=>{await page.locator('[data-app="'+id+'"]').click()};
+   const back=async panel=>{
+     await panel.getByRole('button',{name:backName,exact:true}).click();
+     await panel.waitFor({state:'detached'});
+     await drawer.waitFor();
+   };
+   const close=async panel=>{
+     await panel.getByRole('button',{name:'Fechar',exact:true}).click();
+     await panel.waitFor({state:'detached'});
+     assert.equal(await drawer.count(),0);
+   };
+   await menu.click();
+   await openApp('settings');
+   await back(page.getByRole('dialog',{name:'Configurações',exact:true}));
+   assert.equal(await drawer.locator('[data-app="settings"]').count(),1);
+   await openApp('notes');
+   await back(page.getByRole('dialog',{name:'Anotações',exact:true}));
+   await openApp('dice');
+   await back(page.getByRole('dialog',{name:'Balde de Rolagem',exact:true}));
+   await openApp('notifications');
+   await close(page.getByRole('dialog',{name:'Notificações da Ficha',exact:true}));
+   await menu.click();await openApp('aurora');await openApp('gemini');
+   await page.getByLabel('Mensagem',{exact:true}).waitFor();
+   await back(page.getByRole('dialog',{name:'Aurora · Gemini',exact:true}));
+   await drawer.locator('[data-app="groq"]').waitFor();
+   assert.equal(await drawer.locator('[data-app="settings"]').count(),0);
+   await openApp('groq');await page.getByLabel('Mensagem',{exact:true}).waitFor();
+   await close(page.getByRole('dialog',{name:'Aurora · Groq',exact:true}));
+   await menu.click();await openApp('calendar');await openApp('calendar-civil');
+   await back(page.getByRole('dialog',{name:'Calendário do Corpus',exact:true}));
+   await drawer.locator('[data-app="calendar-tormenta"]').waitFor();
+   assert.equal(await drawer.locator('[data-app="gemini"]').count(),0);
+   await openApp('calendar-tormenta');
+   const accord=page.getByRole('dialog',{name:'Calendário do Acordo',exact:true});
+   await accord.waitFor();await page.keyboard.press('Escape');await accord.waitFor({state:'detached'});
+   assert.equal(await drawer.count(),0);
+   await menu.click();await drawer.getByRole('button',{name:'Configurar ficha',exact:true}).click();
+   await back(page.getByRole('dialog',{name:'Autenticação e conta',exact:true}));
+   await drawer.getByRole('button',{name:'Fechar menu',exact:true}).click();
+   assert.equal(await drawer.count(),0);
+  });
   await check('real App: keyboard opens deferred dice and recovery center without mutation',async()=>{
    const before=patches;
    const roll=page.locator('#fisico').getByRole('button',{name:'Rolar Força',exact:true});
    await roll.focus();await page.keyboard.press('Enter');
    const dice=page.getByRole('dialog',{name:'Rolador de dados',exact:true});await dice.waitFor();await dice.getByText('Força',{exact:true}).first().waitFor();
+   assert.equal(await dice.getByRole('button',{name:'Voltar ao menu de apps',exact:true}).count(),0);
    await page.keyboard.press('Escape');await dice.waitFor({state:'detached'});
    await page.getByRole('button',{name:'Menu principal',exact:true}).last().click();await page.getByRole('button',{name:'Central de recuperação local',exact:true}).click();
    const recovery=page.getByRole('dialog',{name:'Central de recuperação local',exact:true});await recovery.waitFor();await recovery.getByText('Nenhum rascunho local encontrado para esta ficha.',{exact:true}).waitFor();

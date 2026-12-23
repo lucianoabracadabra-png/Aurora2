@@ -1,3 +1,4 @@
+import {DockReturnContext} from '../ui/DockReturn';
 import React,{forwardRef,useCallback,useEffect,useImperativeHandle,useRef,useState} from 'react';
 import {Castle,Building2,HeartPulse,BookOpen,Coins,Save,RefreshCw,ArrowUp,ScrollText,Plus,Shield,Users,ChevronDown,PenLine,X,Brain,Crown} from 'lucide-react';
 import {Modal} from '../ui/Modal';
@@ -31,7 +32,7 @@ const statuses:FacilityStatus[]=['operacional','restrito','interditado','em obra
 const statusTone:Record<FacilityStatus,string>={'operacional':'text-emerald-300','restrito':'text-amber-300','interditado':'text-rose-300','em obras':'text-cyan-300'};
 const noop=()=>{};
 export type HqEditState={editing:boolean;canEdit:boolean};
-export type HeadquartersHandle={canLeave:()=>Promise<boolean>;toggleEdit:()=>void;refresh:()=>void;openExp:(u?:Upgrade)=>void;getCampaignId:()=>string|undefined;prepareSupport:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>};
+export type HeadquartersHandle={canLeave:()=>Promise<boolean>;toggleEdit:()=>void;refresh:()=>void;openExp:(u?:Upgrade,restore?:()=>void)=>void;getCampaignId:()=>string|undefined;prepareSupport:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>};
 type HeadquartersContentHandle=Omit<HeadquartersHandle,'canLeave'>;
 type ContentProps={campaignId:string;operators:HQOperatorPreset[];actor:AuthSession;canEdit:boolean;onBusy:(v:boolean)=>void;onDirty:(v:boolean)=>void;onRoll:(r:DiceRollRequest)=>void;onState:(state:HqEditState)=>void};
 type Props={campaigns:Campaign[];characters?:CampaignCharacter[];preferredCampaignId?:string;actor:AuthSession;isGmView:boolean;onRoll:(r:DiceRollRequest)=>void;onState:(state:HqEditState)=>void};
@@ -51,7 +52,7 @@ export const HeadquartersEnvironment=forwardRef<HeadquartersHandle,Props>(functi
   return new Promise(resolve=>{leaveDecision.current=resolve;setLeaveOpen(true)});
  };
  useEffect(()=>()=>{leaveDecision.current?.(false);leaveDecision.current=null},[]);
- useImperativeHandle(ref,()=>({canLeave:confirmLeave,toggleEdit:()=>content.current?.toggleEdit(),refresh:()=>content.current?.refresh(),openExp:u=>content.current?.openExp(u),getCampaignId:()=>campaign?.id,prepareSupport:async(f,a,s)=>{if(!content.current)throw Error("QG indisponível.");await content.current.prepareSupport(f,a,s)}}));
+ useImperativeHandle(ref,()=>({canLeave:confirmLeave,toggleEdit:()=>content.current?.toggleEdit(),refresh:()=>content.current?.refresh(),openExp:(u,restore)=>content.current?.openExp(u,restore),getCampaignId:()=>campaign?.id,prepareSupport:async(f,a,s)=>{if(!content.current)throw Error("QG indisponível.");await content.current.prepareSupport(f,a,s)}}));
  const onBusy=useCallback((v:boolean)=>{busy.current=v},[]);
  const onDirty=useCallback((v:boolean)=>{dirty.current=v},[]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty.current||busy.current){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[]);
@@ -71,6 +72,8 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
  const [saving,setSaving]=useState(false);
  const [upgrade,setUpgrade]=useState<Upgrade>({kind:'core'});
  const [expOpen,setExpOpen]=useState(false);
+ const [expDockReturn,setExpDockReturn]=useState<(()=>void)|null>(null);
+ const closeExp=()=>{setExpOpen(false);setExpDockReturn(null)};
  const [expanded,setExpanded]=useState<string|null>(null);
  const [discardAction,setDiscardAction]=useState<'discard'|'refresh'|null>(null);
  const mounted=useRef(true),readSeq=useRef(0),savingRef=useRef(false),draftRef=useRef<Headquarters|null>(null);
@@ -124,9 +127,9 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
  const discard=()=>{if(!savingRef.current)setDiscardAction('discard')};
  const requestRefresh=()=>{if(savingRef.current)return;if(draftRef.current)setDiscardAction('refresh');else void refresh(true)};
  const confirmDiscard=()=>{if(savingRef.current)return;if(discardAction==='refresh'){void refresh(true)}else if(discardAction==='discard'){draftRef.current=null;setDraft(null);onDirty(false);void refresh()}};
- useImperativeHandle(ref,()=>({toggleEdit:()=>{if(editing)void save();else startEdit()},refresh:requestRefresh,openExp:u=>{if(u)setUpgrade(u);setExpOpen(true)},getCampaignId:()=>campaignId,prepareSupport:(facilityId,assignmentId,skill)=>stationChange({kind:'consume',facilityId,assignmentId,skill})}));
+ useImperativeHandle(ref,()=>({toggleEdit:()=>{if(editing)void save();else startEdit()},refresh:requestRefresh,openExp:(u,restore)=>{if(u)setUpgrade(u);setExpDockReturn(()=>restore??null);setExpOpen(true)},getCampaignId:()=>campaignId,prepareSupport:(facilityId,assignmentId,skill)=>stationChange({kind:'consume',facilityId,assignmentId,skill})}));
  useEffect(()=>{onState({editing,canEdit:canEdit&&!!snapshot&&!stale&&!saving})},[editing,canEdit,snapshot,stale,saving,onState]);
- const beginUpgrade=(u:Upgrade)=>{setUpgrade(u);setExpOpen(true)};
+ const beginUpgrade=(u:Upgrade)=>{setExpDockReturn(null);setUpgrade(u);setExpOpen(true)};
  if(!q)return <div id="hq-overview"><FeedbackState kind={error?'error':'loading'} title={error?'QG indisponível':'Carregando QG'} detail={error||undefined} onRetry={error?()=>void refresh():undefined} skeleton/></div>;
  const canRoll=!editing;
  const stationLocked=editing||saving||stale;
@@ -179,11 +182,11 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
    </BentoBox>
   </AnimatedSection>
   <AnimatedSection id="hq-inventory" index={6}><Inventory q={q} editing={editing&&!saving} change={change}/></AnimatedSection>
-  <Modal isOpen={expOpen} onClose={()=>setExpOpen(false)} title="Experiência do QG" icon={<ArrowUp size={20}/>} theme="violet" maxWidth="2xl" footer={editing?<button type="button" disabled={saving||stale} className={primary+' w-full'} onClick={()=>void save()}>Salvar QG</button>:undefined}>
+  <DockReturnContext.Provider value={expDockReturn}><Modal isOpen={expOpen} onClose={closeExp} title="Experiência do QG" icon={<ArrowUp size={20}/>} theme="violet" maxWidth="2xl" footer={editing?<button type="button" disabled={saving||stale} className={primary+' w-full'} onClick={()=>void save()}>Salvar QG</button>:undefined}>
    <GrowthPanel q={q} editing={editing&&!saving} upgrade={upgrade} select={setUpgrade} change={change} startEdit={startEdit} canEdit={canEdit&&!stale}/>
    <div className="mt-3"><Projects q={q} editing={editing&&!saving} change={change}/></div>
    {(error||stale)&&<p role="alert" className="mt-2 text-xs text-rose-300">{error||'Recarregue o QG.'}</p>}
-  </Modal>
+  </Modal></DockReturnContext.Provider>
   <ConfirmModal isOpen={discardAction!==null} onClose={()=>setDiscardAction(null)} onConfirm={confirmDiscard} title="Descartar rascunho?" message={discardAction==='refresh'?'A recarga substituirá as alterações não salvas se for bem-sucedida.':'As alterações não salvas serão descartadas.'} confirmLabel="Descartar" tone="warning"/>
  </>
 });

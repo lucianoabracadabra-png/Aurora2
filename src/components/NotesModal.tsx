@@ -1,3 +1,4 @@
+import {DockBackButton,DockReturnContext} from './ui/DockReturn';
 import React, { useState, useMemo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { 
@@ -139,13 +140,14 @@ export const NotesModal: React.FC<Props> = ({
   onTogglePinOnScreen,
   initialNoteId,
 }) => {
+  const dockReturn=React.useContext(DockReturnContext);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(initialNoteId || null);
 
   React.useEffect(() => {
-    if (initialNoteId !== undefined) {
+    if (isOpen && initialNoteId !== undefined) {
       setEditingNoteId(initialNoteId);
     }
-  }, [initialNoteId]);
+  }, [initialNoteId,isOpen]);
 
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -290,14 +292,17 @@ export const NotesModal: React.FC<Props> = ({
 
           {/* Top Header: Voltar para lista & Fechar */}
           <div className="cosmic-dialog-header relative z-10 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+            <DockBackButton onClose={onClose}/>
             <button
               type="button"
               onClick={() => setEditingNoteId(null)}
               className="cosmic-dialog-action text-white/70 hover:text-white px-2.5 py-1.5 hover:bg-white/5 cursor-pointer"
             >
-              <ArrowLeft size={16} />
+              {dockReturn?<NotebookPen size={16}/>:<ArrowLeft size={16}/>}
               <span className="cosmic-dialog-title">Anotações</span>
             </button>
+            </div>
 
             <div className="flex items-center gap-2">
               <button 
@@ -452,6 +457,7 @@ export const NotesModal: React.FC<Props> = ({
         {/* Top Header: Título sem contador + Nova Nota */}
         <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
+            <DockBackButton onClose={onClose}/>
             <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><NotebookPen size={18} /></div>
             <span className="cosmic-dialog-title cosmic-dialog-title-nowrap text-slate-100">Anotações</span>
           </div>

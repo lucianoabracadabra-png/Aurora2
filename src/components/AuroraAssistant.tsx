@@ -1,3 +1,4 @@
+import {DockReturnContext} from './ui/DockReturn';
 import {Modal} from './ui/Modal';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {useRequestSlot} from '../hooks/useRequestSlot';
@@ -747,10 +748,10 @@ export const AuroraAssistant: React.FC<AuroraAssistantProps> = ({
       </Modal>}
 
       {/* Mini Guia Popup Modal para Chaves Gratuitas (Gemini / Groq / NLP) */}
-      <AuroraApiKeyGuideModal
+      <DockReturnContext.Provider value={null}><AuroraApiKeyGuideModal
         type={guideModalType}
         onClose={() => setGuideModalType(null)}
-      />
+      /></DockReturnContext.Provider>
 
       <ConfirmModal
         isOpen={showConfirmClear}

@@ -1,3 +1,4 @@
+import {DockBackButton} from './ui/DockReturn';
 import {Button} from './ui/Button';
 import {AttributeRollConfig} from './dice/AttributeRollConfig';
 import {SkillRollConfig} from './dice/SkillRollConfig';
@@ -719,6 +720,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         {/* Header */}
         <div className={`cosmic-dialog-header bg-gradient-to-r ${themeColors.bgGlow} to-transparent relative flex items-center justify-between shrink-0`}>
           <div className="flex items-center min-w-0 gap-2">
+            {freeRoll&&<DockBackButton onClose={onClose}/>}
             <div className={`cosmic-dialog-icon border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center`}>
               <Dices size={18} className={themeColors.text} />
             </div>
