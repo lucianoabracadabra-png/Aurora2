@@ -93,28 +93,45 @@ export function MoonDisc({phase,size=26}: {phase:number;size?:number}){
  </span>;
 }
 
-function Crystal({voidCrystal=false}:{voidCrystal?:boolean}){
- return <span className="block" style={{filter:voidCrystal?'drop-shadow(0 0 6px #a78bfa)':'drop-shadow(0 0 7px #67e8f9)'}}><span className={voidCrystal?'block size-5':'block size-4'} style={{
-  clipPath:'polygon(50% 0%, 91% 28%, 79% 76%, 50% 100%, 16% 70%, 8% 28%)',
-  background:voidCrystal?'conic-gradient(from 40deg, #171326, #8e70cd, #271b3d, #c0a4f9, #43315e, #171326)':'conic-gradient(from 40deg, #effdff, #4aa4b6, #bdffff, #4198af, #f2ffff)'
- }}/></span>;
+// The two crystalline moons retain the small, luminous sphere appearance.
+function LunarSphere({voidMoon=false,scale=1}:{voidMoon?:boolean;scale?:number}){
+ return <span className={'block rounded-full border '+(voidMoon?'size-5 border-violet-300/85':'size-4 border-cyan-100/85')} style={{
+  transform:'scale('+scale+')',
+  background:voidMoon?'radial-gradient(circle at 34% 29%, #68518f 0%, #3a2d56 42%, #1e172e 85%)':'radial-gradient(circle at 33% 30%, #edffff 0%, #b5f8ff 48%, #58c8dd 100%)',
+  boxShadow:voidMoon?'0 0 3px #ceb7ff70, 0 0 12px #9370db75':'0 0 4px #d6fdffcc, 0 0 16px #67e8f9bc'
+ }}/>;
 }
 
-export function LunarDial({ordinal,phase}:{ordinal:number;phase:number}){
+// Rotate the complete plane (ellipse AND its body) together. The body's
+// own movement follows the ellipse exactly even while its plane precesses.
+function LunarOrbit({id,angle,tilt,outer=false}:{id:string;angle:number;tilt:number;outer?:boolean}){
+ const animatedTilt=useOrbitAngle(tilt);
+ const animatedAngle=useOrbitAngle(angle);
+ const point=dialOrbitPoint(animatedAngle,outer?44:34,outer?37:27);
+ const scale=1-.12*Math.cos(animatedAngle*Math.PI/180);
+ return <div data-lunar-plane={id} data-tilt={tilt.toFixed(5)} className="absolute inset-0 pointer-events-none" style={{transform:'rotate('+animatedTilt+'deg)'}} aria-hidden="true">
+  <div className={'absolute rounded-[50%] border '+(outer?'inset-x-[6%] inset-y-[13%] border-violet-300/35 border-dashed':'inset-x-[16%] inset-y-[23%] border-cyan-100/30')}/>
+  <div data-orbit={id} data-angle={angle.toFixed(5)} className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{left:point.left+'%',top:point.top+'%'}}><LunarSphere voidMoon={outer} scale={scale}/></div>
+ </div>;
+}
+
+export function LunarDial({ordinal,phase,inclination}:{ordinal:number;phase:number;inclination:{yacy:number;uyara:number;aligned:boolean;separation:number;yearsUntilAlignment:number}}){
  const angles=simulatedCrystalAngles(ordinal,.5);
  return <>
-  <div className="relative mx-auto w-full max-w-[310px] aspect-[1.65] select-none" role="img" aria-label="Simulação de Lúnasa, Yacy e Uyara em órbitas opostas">
+  <div className="relative mx-auto w-full max-w-[310px] aspect-[1.65] select-none" role="img" aria-label="Simulação das órbitas inclinadas de Lúnasa, Yacy e Uyara">
    <StarField/>
-   <div className="absolute inset-x-[16%] inset-y-[23%] rounded-[50%] border border-cyan-200/30"/>
-   <div className="absolute inset-x-[6%] inset-y-[13%] rounded-[50%] border border-violet-300/35 border-dashed"/>
    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><MoonDisc phase={phase} size={76}/></div>
-   <OrbitMarker angle={angles.yacy} rx={34} ry={27} id="yacy"><Crystal/></OrbitMarker>
-   <OrbitMarker angle={angles.uyara} rx={44} ry={37} id="uyara"><Crystal voidCrystal/></OrbitMarker>
+   <LunarOrbit id="uyara" outer angle={angles.uyara} tilt={inclination.uyara}/>
+   <LunarOrbit id="yacy" angle={angles.yacy} tilt={inclination.yacy}/>
   </div>
   <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
-   <div className="text-cyan-200"><span className="inline-block size-2 rotate-45 bg-cyan-200 mr-1"/>Yacy <div className="text-slate-400">13 dias</div></div>
+   <div className="text-cyan-200"><span className="inline-block size-2 rounded-full bg-cyan-200 mr-1"/>Yacy <div className="text-slate-400">13 dias</div></div>
    <div className="text-violet-100">Lúnasa <div className="text-slate-400">29,53 dias</div></div>
-   <div className="text-violet-300"><span className="inline-block size-2 rotate-45 bg-violet-500 mr-1"/>Uyara <div className="text-slate-400">21 dias</div></div>
+   <div className="text-violet-300"><span className="inline-block size-2 rounded-full bg-violet-500 mr-1"/>Uyara <div className="text-slate-400">21 dias</div></div>
+  </div>
+  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] tabular-nums" data-testid="lunar-inclination">
+   <span className={inclination.aligned?'text-violet-100 font-medium':'text-violet-200/90'}>{inclination.aligned?'Anéis alinhados':'Inclinação relativa · '+inclination.separation.toFixed(1).replace('.',',')+'°'}</span>
+   {!inclination.aligned&&<span className="text-slate-400">Alinhamento em ~{inclination.yearsUntilAlignment.toFixed(1).replace('.',',')} anos</span>}
   </div>
  </>;
 }
