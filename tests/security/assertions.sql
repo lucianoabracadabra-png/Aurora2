@@ -79,11 +79,11 @@ RESET ROLE;
 UPDATE public.characters SET character='{"identity":{"name":"Alice"},"inventory":{"currency":{"gold":2,"silver":3,"copper":4,"history":[]}}}'::jsonb WHERE username='alice';
 UPDATE public.gamemaster SET campaign_notes='fixture private note'||E'\n\n---AURORA_CAMPAIGNS_V1---\n'||'{"campaigns":[{"id":"main","characterUsernames":["alice","bob"]}],"headquarters":{"main":{"schemaVersion":1,"revision":4,"gold":1,"treasuryRemainder":25}}}' WHERE id='gm';
 SET ROLE anon;
-DO $ BEGIN BEGIN PERFORM aurora_deposit_hq('main','alice',4,now(),100,'','10000000-0000-0000-0000-000000000001'); RAISE EXCEPTION 'anonymous deposit'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: anonymous deposit denied'; END; END $;
+DO $$ BEGIN BEGIN PERFORM aurora_deposit_hq('main','alice',4,now(),100,'','10000000-0000-0000-0000-000000000001'); RAISE EXCEPTION 'anonymous deposit'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: anonymous deposit denied'; END; END $$;
 RESET ROLE;
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-DO $ DECLARE rev timestamptz; r jsonb;
+DO $$ DECLARE rev timestamptz; r jsonb;
 BEGIN
  SELECT updated_at INTO rev FROM characters WHERE username='alice';
  BEGIN PERFORM aurora_deposit_hq('main','bob',4,rev,100,'','10000000-0000-0000-0000-000000000002'); RAISE EXCEPTION 'foreign deposit'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS: foreign wallet deposit denied'; END;
@@ -92,7 +92,7 @@ BEGIN
  PERFORM test_assert((SELECT character#>>'{inventory,currency,gold}' FROM characters WHERE username='alice')='0' AND (SELECT character#>>'{inventory,currency,silver}' FROM characters WHERE username='alice')='79' AND (SELECT character#>>'{inventory,currency,copper}' FROM characters WHERE username='alice')='59','deposit debits exact copper');
  r:=aurora_deposit_hq('main','alice',4,rev,12345,'Contribuição','10000000-0000-0000-0000-000000000001'); PERFORM test_assert((r->>'duplicate')::boolean,'retry does not debit twice');
  r:=aurora_deposit_hq('main','alice',4,rev,1,'','10000000-0000-0000-0000-000000000004'); PERFORM test_assert(NOT (r->>'success')::boolean,'stale HQ revision denied');
-END $;
+END $$;
 RESET ROLE;
 SELECT test_assert((SELECT campaign_notes LIKE 'fixture private note%' FROM gamemaster WHERE id='gm'),'deposit preserves private GM notes');
 SELECT test_assert((SELECT count(*) FROM aurora_hq_deposits)=1,'single idempotency record committed');

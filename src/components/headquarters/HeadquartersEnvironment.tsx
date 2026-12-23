@@ -248,7 +248,7 @@ function FacilityCard({f,q,editing,change,roll,grow,expanded,onToggle,canRoll,ac
     <div className="text-sm font-semibold text-amber-200 break-words">{f.name}</div>
     <div className="text-[10px] flex flex-wrap gap-x-2 gap-y-0.5"><span className={statusTone[f.status]}>{f.status}</span><span className="text-white/50">{f.area} UE · {occupations.length}/{stations(f)} ocupadas</span></div>
     {!expanded&&<div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-white/60">{sourceSkills.map(({skill,value})=><HQTag key={skill} kind="skill">{skill} {value}</HQTag>)}</div>}
-    {!expanded&&(records.length>0||f.specializations.length>0)&&<div className="flex flex-wrap gap-1">{records.map(r=><HQTag key={r.id} kind={r.kind==='habilidade'?'ability':r.kind==='qualidade'?'quality':'defect'}>{r.name}</HQTag>)}{f.specializations.map(x=><HQTag key={x} kind="specialization">{x}</HQTag>)}</div>
+    {!expanded&&(records.length>0||f.specializations.length>0)&&<div className="flex flex-wrap gap-1">{records.map(r=><HQTag key={r.id} kind={r.kind==='habilidade'?'ability':r.kind==='qualidade'?'quality':'defect'}>{r.name}</HQTag>)}{f.specializations.map(x=><HQTag key={x} kind="specialization">{x}</HQTag>)}</div>}
     {!expanded&&occupations.length>0&&<div className="text-[10px] text-white/60 break-words">{occupations.map(a=>a.operator+(a.used?' (apoio usado)':'')).join(' · ')}</div>}
     {!expanded&&enabled&&<div className="text-[10px] text-emerald-300/80">{free>0?free+' '+(free===1?'estação livre':'estações livres'): 'Sem estação livre'}{ready>0?' · '+ready+' '+(ready===1?'apoio pronto':'apoios prontos'):''}</div>}
    </div>

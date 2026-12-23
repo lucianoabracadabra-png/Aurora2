@@ -210,7 +210,7 @@ CREATE TABLE public.aurora_hq_deposits(
 ALTER TABLE public.aurora_hq_deposits ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.aurora_hq_deposits FROM PUBLIC,anon,authenticated;
 CREATE OR REPLACE FUNCTION public.aurora_deposit_hq(campaign text,target text,expected_hq bigint,expected_sheet timestamptz,amount_copper bigint,reason_text text,request_id uuid)
- RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE g public.gamemaster%ROWTYPE; c public.characters%ROWTYPE; prior public.aurora_hq_deposits%ROWTYPE;
  marker constant text:=E'\n\n---AURORA_CAMPAIGNS_V1---\n'; marker_at integer;
  ws jsonb; hq jsonb; purse jsonb; hist jsonb; tx jsonb; debit jsonb; reason_clean text;
@@ -263,7 +263,7 @@ ROLLBACK;
  UPDATE public.gamemaster SET campaign_notes=substr(g.campaign_notes,1,marker_at-1)||marker||ws::text WHERE id='gm';
  INSERT INTO public.aurora_hq_deposits VALUES(request_id,auth.uid(),campaign,target,amount_copper);
  RETURN jsonb_build_object('success',true,'headquarters',hq);
-END $;
+END $$;
 REVOKE ALL ON FUNCTION public.aurora_deposit_hq(text,text,bigint,timestamptz,bigint,text,uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.aurora_deposit_hq(text,text,bigint,timestamptz,bigint,text,uuid) TO authenticated;
 
