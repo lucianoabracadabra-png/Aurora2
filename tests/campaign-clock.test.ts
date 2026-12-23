@@ -5,7 +5,7 @@ import {calendarAppForId,calendarLauncherApps,calendarsForApp} from '../src/util
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate,CORPUS_REFERENCE,LIGHT_REFERENCE,referenceTearDate,doramCorpusCycle,advanceCalendarDays,goToCalendarDate,CORPUS_ORIGINAL_MONTHS} from '../src/utils/campaignClock';
-import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS} from '../src/utils/celestialCalendar';
+import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS,solarDialAngles,moonDialPhase,dialOrbitPoint,shortestOrbitDelta,simulatedCrystalAngles} from '../src/utils/celestialCalendar';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 test('canonical present and operational anchors are initialized only in the main campaign',()=>{
  const c=createCampaignClock('main');assert.equal(c.minute,480);assert.deepEqual(calendarDate(c,c.calendars[0]),{year:537,month:1,day:1});
@@ -296,4 +296,39 @@ test('Doram annual phase follows canonical Corpus conjunction, not the solar epo
  const c=createCampaignClock('main');
  const lunar=renderToStaticMarkup(createElement(CalendarAppView,{entry:'luz',calendar:c.calendars[3],date:calendarDate(c,c.calendars[3]),clock:c}));
  assert.match(lunar,/1543 E.A./);assert.match(lunar,/Ano 30 de 32/);assert.match(lunar,/Correspondências/);
+});
+
+
+test('celestial displays follow calendar phases and independent orbital scales without changing the shared clock',()=>{
+ const c=createCampaignClock('main'),before=JSON.stringify(c);
+ const d=calendarDate(c,c.calendars[3])!;
+ const a=solarDialAngles(d.month,d.day,daysInMonth(d.year,d.month,'light'),30,.5);
+ const next=solarDialAngles(d.month,d.day+1,daysInMonth(d.year,d.month,'light'),30,.5+1/366);
+ const year=solarDialAngles(d.month,d.day,daysInMonth(d.year,d.month,'light'),31,.5);
+ assert.ok(next.babsin>a.babsin);
+ assert.ok(next.second>a.second&&next.second-a.second<.04);
+ assert.equal(year.babsin,a.babsin);
+ assert.equal(year.second-a.second,360/32);
+ assert.ok(solarDialAngles(1,1,46,1,0).babsin>-22.5);
+ assert.ok(solarDialAngles(8,46,46,32,.999).babsin<337.5);
+ assert.equal(solarDialAngles(1,1,46,1,0).second,0);
+ assert.equal(shortestOrbitDelta(359,1),2);
+ assert.equal(shortestOrbitDelta(1,359),-2);
+ assert.deepEqual(dialOrbitPoint(0,34,27),{left:50,top:23});
+ assert.ok(Math.abs(dialOrbitPoint(90,34,27).left-84)<1e-8);
+ const m=calendarDate(c,c.calendars[4])!;
+ const ordinal=dayNumber(m,'tears'),p=simulatedCrystalAngles(ordinal,.5),q=simulatedCrystalAngles(ordinal+1,.5);
+ assert.ok(shortestOrbitDelta(p.yacy,q.yacy)>0);
+ assert.ok(shortestOrbitDelta(p.uyara,q.uyara)<0);
+ for(const w of phaseWindows(m.year,m.month,'tears')){
+  assert.equal(moonDialPhase(m.year,m.month,w.first),w.index);
+  assert.ok(moonDialPhase(m.year,m.month,w.last)<w.index+1);
+ }
+ const solar=renderToStaticMarkup(createElement(CalendarAppView,{entry:'luz',calendar:c.calendars[3],date:d,clock:c}));
+ const lunar=renderToStaticMarkup(createElement(CalendarAppView,{entry:'lagrima',calendar:c.calendars[4],date:m,clock:c}));
+ assert.match(solar,/data-orbit="babsin"/);assert.match(solar,/data-orbit="second-sun"/);
+ assert.match(solar,/Ano solar/);assert.match(solar,/Reproduzir consulta/);
+ assert.match(lunar,/data-orbit="yacy"/);assert.match(lunar,/data-orbit="uyara"/);
+ assert.match(lunar,/Dia da lunação/);assert.match(lunar,/Reproduzir consulta/);
+ assert.equal(JSON.stringify(c),before);
 });

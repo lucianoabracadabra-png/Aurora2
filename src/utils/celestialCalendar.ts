@@ -57,3 +57,26 @@ export function simulatedCrystalAngles(dayOrdinal:number,dayFraction=0){
  return {yacy,uyara};
 }
 export const doramPosition=(year:number)=>year%DORAM_YEARS+1;
+
+// Positions in the decorative dial, not predicted celestial coordinates.
+// The solar marker stays inside its actual Arc even in 45/46-day years;
+// the Doram track has a separate 32-year scale, anchored only by year.
+export function solarDialAngles(arc:number,day:number,arcLength:number,cyclePosition:number,cycleYearFraction:number){
+ return {
+  babsin:((arc-1)+(day-.5)/arcLength)*45-22.5,
+  second:((cyclePosition-1)+cycleYearFraction)*360/DORAM_YEARS,
+ };
+}
+// Continuous illustration inside the calendrical phase window. The phase
+// classification remains the exact rational calendar's classification.
+export function moonDialPhase(year:number,month:number,day:number){
+ const window=phaseWindows(year,month,'tears').find(w=>day>=w.first&&day<=w.last);
+ return window?window.index+(day-window.first)/(window.last-window.first+1):0;
+}
+export function dialOrbitPoint(degrees:number,rx:number,ry=rx){
+ const radians=degrees*Math.PI/180;
+ return {left:50+rx*Math.sin(radians),top:50-ry*Math.cos(radians)};
+}
+export function shortestOrbitDelta(from:number,to:number){
+ return ((to-from+180)%360+360)%360-180;
+}
