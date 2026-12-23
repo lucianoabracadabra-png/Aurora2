@@ -96,6 +96,20 @@ END $$;
 RESET ROLE;
 SELECT test_assert((SELECT campaign_notes LIKE 'fixture private note%' FROM gamemaster WHERE id='gm'),'deposit preserves private GM notes');
 SELECT test_assert((SELECT count(*) FROM aurora_hq_deposits)=1,'single idempotency record committed');
+CREATE FUNCTION public.test_reject_hq_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture rejection' USING ERRCODE='23514'; END $$;
+CREATE TRIGGER fixture_reject_hq_write BEFORE UPDATE ON public.gamemaster FOR EACH ROW EXECUTE FUNCTION public.test_reject_hq_write();
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+DO $$ DECLARE rev timestamptz; BEGIN
+ SELECT updated_at INTO rev FROM characters WHERE username='alice';
+ BEGIN PERFORM aurora_deposit_hq('main','alice',5,rev,100,'Rollback','10000000-0000-0000-0000-000000000005'); RAISE EXCEPTION 'expected rejected HQ write'; EXCEPTION WHEN check_violation THEN RAISE NOTICE 'PASS: forced HQ write failure'; END;
+ PERFORM test_assert((SELECT character#>>'{inventory,currency,silver}' FROM characters WHERE username='alice')='79','wallet debit rolled back when HQ write fails');
+END $$;
+RESET ROLE;
+DROP TRIGGER fixture_reject_hq_write ON public.gamemaster;
+DROP FUNCTION public.test_reject_hq_write();
+SELECT test_assert((SELECT count(*) FROM aurora_hq_deposits)=1,'failed transfer did not create a request record');
+
 DELETE FROM aurora_memberships WHERE username='alice';
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);

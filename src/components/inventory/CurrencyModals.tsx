@@ -55,6 +55,7 @@ export function CurrencyMoveModal({isOpen,onClose,normalizedCurrency,moveOpType,
      <input disabled={busy} placeholder="Opcional" maxLength={200} value={moveReason} onChange={e=>setMoveReason(e.target.value)} className="bg-black/40 border border-white/10 rounded-xl p-2.5 text-slate-200"/>
     </label>
     {!valid&&total>0&&<p className="text-xs text-rose-300">Valor fora do limite disponível.</p>}
+    {!active&&maxAmount===undefined&&total>copperValue(normalizedCurrency)&&<p className="text-xs text-amber-300">Saldo insuficiente: apenas o saldo disponível será debitado.</p>}
     {error&&<p role="alert" className="text-xs text-rose-300">{error}</p>}
    </div>
    <div className="cosmic-dialog-footer flex gap-2 justify-end shrink-0"><button type="button" disabled={busy} onClick={onClose} className="px-4 py-2 rounded-xl bg-white/5 text-slate-300">Cancelar</button><button type="button" disabled={!valid||busy||confirmDisabled} onClick={onConfirm} className={'px-5 py-2 rounded-xl font-bold disabled:opacity-40 '+(active?'bg-emerald-500 text-black':'bg-rose-500 text-white')}>{busy?'Aguarde…':'Confirmar'}</button></div>

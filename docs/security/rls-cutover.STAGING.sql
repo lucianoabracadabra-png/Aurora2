@@ -237,13 +237,7 @@ BEGIN
  IF NOT FOUND OR c.updated_at IS DISTINCT FROM expected_sheet THEN RETURN jsonb_build_object('success',false,'message','A bolsa mudou; recarregue.'); END IF;
  purse:=c.character#>'{inventory,currency}';
  IF jsonb_typeof(purse) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Bolsa inválida' USING ERRCODE='22023'; END IF;
- IF EXISTS(SELECT 1 FROM unnest(ARRAY['gold','silver','copper']) AS k WHERE coalesce(purse->>k,'0') !~ '^[0-9]+ review, test and build verified clients/API first.
-ROLLBACK;
-) OR coalesce(hq->>'gold','0') !~ '^[0-9]+ review, test and build verified clients/API first.
-ROLLBACK;
- OR coalesce(hq->>'treasuryRemainder','0') !~ '^[0-9]+ review, test and build verified clients/API first.
-ROLLBACK;
- THEN RAISE EXCEPTION 'Saldo inválido' USING ERRCODE='22023'; END IF;
+ IF EXISTS(SELECT 1 FROM unnest(ARRAY['gold','silver','copper']) AS k WHERE coalesce(purse->>k,'0') !~ '^[0-9]+$') OR coalesce(hq->>'gold','0') !~ '^[0-9]+$' OR coalesce(hq->>'treasuryRemainder','0') !~ '^[0-9]+$' THEN RAISE EXCEPTION 'Saldo inválido' USING ERRCODE='22023'; END IF;
  wallet_total:=coalesce((purse->>'gold')::numeric,0)*10000+coalesce((purse->>'silver')::numeric,0)*100+coalesce((purse->>'copper')::numeric,0);
  hq_total:=coalesce((hq->>'gold')::numeric,0)*10000+coalesce((hq->>'treasuryRemainder')::numeric,0);
  IF wallet_total>9007199254740991 OR hq_total+amount_copper>9007199254740991 OR wallet_total<amount_copper OR coalesce((hq->>'treasuryRemainder')::numeric,0)>9999 THEN RETURN jsonb_build_object('success',false,'message','Saldo insuficiente ou inválido.'); END IF;
