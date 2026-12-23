@@ -10,7 +10,7 @@ import {readCampaignClock,saveCampaignClock} from '../services/campaignClockApi'
 import type {Campaign} from '../types';
 import type {AuthSession} from '../services/storageApi';
 import {calendarAppForId,calendarAppProfile,calendarsForApp,type CalendarAppId} from '../utils/calendarApps';
-import {ACCORD_SETTLEMENT_DAYS,accordDate,advanceClock,calendarDate,calendarPeriods,calendarSystem,daysInMonth,formatGameDate,MAX_YEAR,periodName,setCalendarDate,validGameDate,type CampaignClock} from '../utils/campaignClock';
+import {ACCORD_SETTLEMENT_DAYS,accordDate,advanceCalendarDays,goToCalendarDate,calendarDate,calendarPeriods,calendarSystem,daysInMonth,formatGameDate,MAX_YEAR,periodName,setCalendarDate,validGameDate,type CampaignClock} from '../utils/campaignClock';
 const input='w-full min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/35 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-white/40';
 const small='rounded-xl min-h-11 border border-white/10 bg-white/5 px-2 py-2 text-xs hover:bg-white/10 disabled:opacity-40';
 type Props={entry:CalendarAppId;isOpen:boolean;onClose:()=>void;campaigns:Campaign[];preferredCampaignId?:string;actor:AuthSession;gm:boolean};
@@ -62,14 +62,14 @@ function ClockContent({entry,campaignId,actor,gm,onDirty,requestDiscard}:{entry:
  if(!clock)return <FeedbackState kind={error?'error':'loading'} title={error?'Calendário indisponível':'Carregando calendário'} detail={error||undefined} onRetry={error?()=>void refresh(true):undefined} skeleton/>;
  const dateInput={year:Number(year),month,day};
  const dayLimit=daysInMonth(Number(year),month,system);
- const advanceOptions:[number,string][]=[[-1440,'−1 dia'],[1440,'+1 dia'],[8640,'+6 dias'],[43200,'+30 dias']];
+ const advanceOptions:[number,string][]=[[-1,'−1 dia'],[1,'+1 dia'],[6,'+6 dias'],[30,'+30 dias']];
  function changePeriod(next:number){setMonth(next);setDay(v=>Math.min(Math.max(1,v),daysInMonth(Number(year),next,system)))}
  function changeYear(next:string){setYear(next);const y=Number(next);if(next.trim()&&Number.isSafeInteger(y)&&y>=0&&y<=MAX_YEAR){const allowed=calendarPeriods(system,y);const newMonth=allowed.includes(month)?month:allowed[allowed.length-1];setMonth(newMonth);setDay(v=>Math.min(Math.max(1,v),daysInMonth(y,newMonth,system)))}}
  const masterDate=accordDate(clock);
  const canSave=gm&&(!!draft||!snapshot?.persisted||!!snapshot?.needsMigration);
  return <div className="space-y-3">
   {archive&&c&&<button type="button" className={small+' flex gap-2 items-center'} onClick={()=>setSelected('')}><ArrowLeft size={16}/> Cronologias</button>}
-  {c?<CalendarAppView key={c.id} entry={archive?calendarAppForId(c.id):entry} calendar={c} date={d}/>:archive?<div className="space-y-2">
+  {c?<CalendarAppView key={c.id} entry={archive?calendarAppForId(c.id):entry} calendar={c} date={d} clock={clock} gm={gm}/>:archive?<div className="space-y-2">
    {calendars.map(item=>{const date=calendarDate(clock,item);return <button type="button" key={item.id} className="min-h-14 w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-white/10 bg-white/[.035] hover:bg-white/[.075] p-3" onClick={()=>setSelected(item.id)}>
      <div className="min-w-0"><div className="text-sm font-medium text-slate-100 break-words">{item.name}</div><div className="text-xs text-slate-400">{date?formatGameDate(date,calendarSystem(item.id)):'Sem época definida'}{gm&&!item.visible?' · Somente mestre':''}</div></div><ChevronRight size={16} className="text-slate-400 shrink-0"/>
    </button>})}
@@ -80,14 +80,15 @@ function ClockContent({entry,campaignId,actor,gm,onDirty,requestDiscard}:{entry:
    <button type="button" className="w-full min-h-12 px-3 flex items-center gap-2 text-sm font-medium text-slate-200 hover:bg-white/5" aria-expanded={controls} onClick={()=>setControls(v=>!v)}><Settings2 size={16} style={{color:profile.accent}}/> Tempo e data <ChevronDown size={16} className={'ml-auto transition-transform '+(controls?'rotate-180':'')}/></button>
    {controls&&<div className="p-3 border-t border-white/10 space-y-3">
     {masterDate&&<div className="text-sm font-medium text-cyan-200">{formatGameDate(masterDate,'accord')}</div>}
-    <div className="grid grid-cols-4 gap-1.5">{advanceOptions.map(([n,label])=><button key={label} type="button" disabled={busy||stale} className={small} onClick={()=>modify(v=>advanceClock(v,n))}>{label}</button>)}{accord&&<button type="button" className={small+' col-span-4'} disabled={busy||stale} onClick={()=>modify(v=>advanceClock(v,36*1440))}>+36 dias</button>}</div>
+    <div className="grid grid-cols-4 gap-1.5">{advanceOptions.map(([n,label])=><button key={label} type="button" disabled={busy||stale} className={small} onClick={()=>modify(v=>advanceCalendarDays(v,n))}>{label}</button>)}{accord&&<button type="button" className={small+' col-span-4'} disabled={busy||stale} onClick={()=>modify(v=>advanceCalendarDays(v,36))}>+36 dias</button>}</div>
     {c&&<div className="border-t border-white/10 pt-3 space-y-2"><p className="text-xs text-slate-300">Data de {c.name}</p>
      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2"><input className={input} aria-label="Ano" type="number" min={0} max={MAX_YEAR} value={year} placeholder="Ano" onChange={e=>changeYear(e.target.value)}/><select className={input} aria-label={system==='light'?'Arco':system==='tears'?'Lunação':'Mês ou período'} value={month} onChange={e=>changePeriod(Number(e.target.value))}>{calendarPeriods(system,Number(year)).map(m=><option key={m} value={m}>{periodName(m,system)}</option>)}</select>{accord&&month===0?<select className={input+' col-span-2 sm:col-span-1'} aria-label="Dia de Acerto" value={day} onChange={e=>setDay(Number(e.target.value))}>{ACCORD_SETTLEMENT_DAYS.slice(0,dayLimit).map((item,i)=><option value={i+1} key={item.name}>{item.name}</option>)}</select>:<input className={input+' col-span-2 sm:col-span-1'} aria-label="Dia" type="number" min={1} max={dayLimit} value={day} onChange={e=>setDay(Number(e.target.value))}/>}</div>
+     {c.anchor&&<button className={small+' w-full font-semibold'} disabled={!year.trim()||!validGameDate(dateInput,system)||busy||stale} onClick={()=>modify(v=>goToCalendarDate(v,c.id,dateInput))}>Ir para esta data · todos os calendários</button>}
      <label className="flex gap-2 items-center min-h-10 text-xs text-slate-300"><input type="checkbox" checked={provisional} onChange={e=>setProvisional(e.target.checked)}/> Âncora provisória</label>
-     <button className={small+' w-full'} disabled={!year.trim()||!validGameDate(dateInput,system)||(accord&&dateInput.year===0&&!provisional)||busy||stale} onClick={()=>modify(v=>setCalendarDate(v,c.id,dateInput,provisional))}>Sincronizar data neste calendário</button>
+     <button className={small+' w-full'} disabled={!year.trim()||!validGameDate(dateInput,system)||(accord&&dateInput.year===0&&!provisional)||busy||stale} onClick={()=>modify(v=>setCalendarDate(v,c.id,dateInput,provisional))}>{c.anchor?'Ajustar referência deste calendário':'Sincronizar calendário'}</button>
      <label className="flex gap-2 items-center min-h-10 text-xs text-slate-300"><input type="checkbox" checked={c.visible} disabled={busy||stale} onChange={e=>modify(v=>({...v,calendars:v.calendars.map(x=>x.id===c.id?{...x,visible:e.target.checked}:x)}))}/> Visível aos jogadores</label>
     </div>}
-    {clock.calendars.some(item=>item.anchor&&item.id!=='tormenta')&&<section className="border-t border-white/10 pt-3 space-y-1.5"><h3 className="text-xs font-medium text-slate-300">Correspondências</h3>{clock.calendars.filter(item=>item.anchor&&item.id!=='tormenta').map(item=>{const date=calendarDate(clock,item);return <div key={item.id} className="flex flex-wrap justify-between gap-1 text-xs"><span className="text-slate-400">{item.name}</span><span>{date?formatGameDate(date,calendarSystem(item.id)):'—'}</span></div>})}</section>}
+    {clock.calendars.some(item=>item.anchor&&item.id!=='tormenta')&&<section className="border-t border-white/10 pt-3 space-y-1.5"><h3 className="text-xs font-medium text-slate-300">Correspondências</h3>{clock.calendars.filter(item=>item.anchor&&item.id!=='tormenta').map(item=>{const date=calendarDate(clock,item);return <div key={item.id} className="flex flex-wrap justify-between gap-1 text-xs"><span className="text-slate-400">{item.name}</span><span>{date?(item.provisional?'≈ ':'')+formatGameDate(date,calendarSystem(item.id)):'—'}</span></div>})}</section>}
    </div>}
   </section>}
   {gm&&canSave&&<div className="space-y-2">

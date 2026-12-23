@@ -1,6 +1,6 @@
 {
   "status": "cenario-editorial-nao-homologado",
-  "note": "Cenário B experimental, 14,1 bilhões até a ruptura de T3. A regra ordinária dos Templos é o intervalo entre filtros; T3 foi rompido, não encerrado por um novo filtro. A limitação de Babsin não terminou. Civil 1537 inicia a Era da Tormenta no Corpus, calendário civil continua; o zero da contagem da Tormenta permanece independente. Datas universais não homologadas.",
+  "note": "Cenário B experimental, 14,1 bilhões até a ruptura de T3. A regra ordinária dos Templos é o intervalo entre filtros; T3 foi rompido, não encerrado por um novo filtro. A limitação de Babsin não terminou. Civil 1537 inicia a Era da Tormenta no Corpus, calendário civil continua; o zero da contagem da Tormenta permanece independente. Datas universais não homologadas. Cenário numérico B é legado de trabalho, não prevalece sobre a escala posterior de aproximadamente 13,8 bilhões. A data de referência atual é 17/07/1540 E.A.; ver corpus-calendar.md.",
   "eras": [
     {
       "id": "primordial",
@@ -117,9 +117,9 @@
       "title": "Choro da Lua",
       "era": "indefinida",
       "kind": "cosmologia",
-      "date": "Anos de Lágrima 0 (conceito)",
+      "date": "Último Ferimento do Sol, antes de T3",
       "scenarioYear": null,
-      "description": "Episódio específico e posição na sequência não identificados.",
+      "description": "Choro de Uyara, no mesmo ano da Luz do Terceiro Filtro; marco das Lágrimas.",
       "status": "sequencia-documental-ou-proposta"
     },
     {
@@ -174,20 +174,20 @@
     },
     {
       "id": "civil-zero",
-      "title": "Marco zero civil",
+      "title": "Ascensão — início da E.A.",
       "era": "t3",
       "kind": "sociedade",
-      "date": "Civil 0",
+      "date": "1 Ianuar, 0 E.A.",
       "scenarioYear": 14099998463,
-      "description": "Âncora civil experimental, assumindo anos de mesma duração; antigo T3 247340 preservado como legado, não ratificado.",
-      "status": "sequencia-documental-ou-proposta"
+      "description": "Ano zero da Era da Ascensão; T3 247348 como referência anual; 247340 preservado apenas como legado.",
+      "status": "referencia-confirmada"
     },
     {
       "id": "fim-t3",
       "title": "Ruptura do Terceiro Templo e início da Era da Tormenta",
       "era": "t3",
       "kind": "ruptura",
-      "date": "Civil 1537",
+      "date": "1537 E.A.",
       "scenarioYear": 14100000000,
       "description": "Civil 1537: o Templo foi rompido, o filtro não terminou. O calendário civil continua. No Corpus inicia a era de guerras, pragas e manifestações do Vazio; não equivale ao zero do calendário da Tormenta.",
       "status": "referencia-confirmada"
@@ -214,13 +214,13 @@
     },
     {
       "id": "tormenta-zero",
-      "title": "Primeira documentação externa da Tormenta",
+      "title": "Instituição do Acordo",
       "era": "tormenta",
       "kind": "sociedade",
-      "date": "Tormenta 0",
+      "date": "Marco histórico sem dia ratificado",
       "scenarioYear": null,
-      "description": "Época do calendário, não origem física do fenômeno.",
-      "status": "referencia-confirmada"
+      "description": "Calendário administrativo instituído séculos antes da ruptura; a primeira documentação externa da Tormenta não é automaticamente a assinatura.",
+      "status": "sequencia-documental-ou-proposta"
     },
     {
       "id": "chegada",
@@ -237,9 +237,9 @@
       "title": "Presente da campanha",
       "era": "tormenta",
       "kind": "campanha",
-      "date": "Tormenta 537",
+      "date": "17 Iular, 1540 E.A. / 537 do Acordo",
       "scenarioYear": null,
-      "description": "Ano atual confirmado; relação com 1537 civil não estabelecida.",
+      "description": "Presente oficial na consolidação; dia do Acordo segue referência operacional.",
       "status": "referencia-confirmada"
     }
   ],

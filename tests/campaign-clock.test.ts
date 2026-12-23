@@ -4,13 +4,16 @@ import {CalendarAppView} from '../src/components/calendars/CalendarAppView';
 import {calendarAppForId,calendarLauncherApps,calendarsForApp} from '../src/utils/calendarApps';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate} from '../src/utils/campaignClock';
+import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate,CORPUS_REFERENCE,LIGHT_REFERENCE,referenceTearDate,doramCorpusCycle,advanceCalendarDays,goToCalendarDate,CORPUS_ORIGINAL_MONTHS} from '../src/utils/campaignClock';
 import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS} from '../src/utils/celestialCalendar';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
-test('confirmed year 537, working civil date and clock frozen until advanced; uncalibrated epochs are not invented',()=>{
+test('canonical present and operational anchors are initialized only in the main campaign',()=>{
  const c=createCampaignClock('main');assert.equal(c.minute,480);assert.deepEqual(calendarDate(c,c.calendars[0]),{year:537,month:1,day:1});
- assert.ok(c.calendars[0].provisional);assert.ok(c.calendars.slice(1).every(x=>calendarDate(c,x)===null));assert.ok(validateCampaignClock(c));
- assert.equal(calendarDate(createCampaignClock('other'),createCampaignClock('other').calendars[0]),null);
+ assert.ok(c.calendars[0].provisional);assert.deepEqual(calendarDate(c,c.calendars[1]),CORPUS_REFERENCE);assert.equal(c.calendars[1].provisional,false);
+ assert.deepEqual(calendarDate(c,c.calendars[3]),LIGHT_REFERENCE);assert.ok(c.calendars[3].provisional);
+ assert.deepEqual(calendarDate(c,c.calendars[4]),referenceTearDate());assert.ok(c.calendars[4].provisional);
+ assert.ok([c.calendars[2],c.calendars[5]].every(x=>calendarDate(c,x)===null));assert.ok(validateCampaignClock(c));
+ assert.ok(createCampaignClock('other').calendars.every(x=>x.anchor===null));
 });
 test('all calibrated calendars follow the same elapsed time across midnight; different epoch and large year supported',()=>{
  let c=createCampaignClock('main');c=setCalendarDate(c,'civil',{year:1600,month:2,day:28},true);c=setCalendarDate(c,'universal',{year:13_000_248_877,month:12,day:31},true);
@@ -139,8 +142,14 @@ test('each calendar app renders its own view and remaining calendars have no inv
   if(entry.id==='tormenta'){
    assert.match(html,/537 do Acordo/);assert.match(html,/Aq/);assert.match(html,/Sham/);
    assert.match(html,/Dias de Acerto/);
+  }else if(entry.id==='civil'){
+   assert.match(html,/17 de Julho de 1540 E.A./);assert.match(html,/17 Iular/);
+  }else if(entry.id==='universal'){
+   assert.match(html,/13,8 bilhões/);
+  }else if(entry.id==='terceiro-templo'){
+   assert.match(html,/1537 E.A./);
   }else{
-   assert.match(html,/Época não sincronizada/);if(entry.id!=='universal'&&entry.id!=='terceiro-templo')assert.match(html,/Exemplo de calendário/);
+   assert.match(html,/Referência/);
    assert.doesNotMatch(html,/537 do Acordo/);
   }
   if(entry.id==='luz'){assert.match(html,/Roda dos oito Arcos/);assert.match(html,/Esh/);assert.match(html,/Doram/);assert.doesNotMatch(html,/Janeiro/)};
@@ -235,7 +244,7 @@ test('master day translates anchored dates and publishes real timestamp history 
  const anchored=setCalendarDate(start,'civil',{year:1537,month:1,day:1},false);
  const a=accordDate(anchored)!;
  assert.deepEqual(translateCalendarDate(anchored,'tormenta',a,'civil'),{year:1537,month:1,day:1});
- assert.equal(translateCalendarDate(anchored,'tormenta',a,'luz'),null);
+ assert.deepEqual(translateCalendarDate(anchored,'tormenta',a,'luz'),LIGHT_REFERENCE);assert.equal(translateCalendarDate(anchored,'tormenta',a,'universal'),null);
  const first=prepareClockSave(ws,'main',gm, true,anchored,0,'2026-12-23T15:00:00.000Z');
  const second=prepareClockSave(first.workspace,'main',gm,true,advanceClock(first.clock,6*1440),1,'2026-12-23T15:30:00.000Z');
  assert.equal(second.clock.history?.length,2);
@@ -244,4 +253,47 @@ test('master day translates anchored dates and publishes real timestamp history 
  assert.deepEqual(second.clock.history?.[1].dates.tormenta,accordDate(second.clock));
  assert.ok(validateCampaignClock(second.clock));
  assert.deepEqual(parseCampaignNotesEnvelope(serializeCampaignNotesEnvelope('',second.workspace)).workspace.clocks,second.workspace.clocks);
+});
+
+test('Corpus is Gregorian with an astronomical year zero, dual month names and Monday-first week',()=>{
+ assert.equal(calendarSystem('civil'),'corpus');
+ assert.equal(daysInMonth(1540,2,'corpus'),29);
+ assert.equal(daysInMonth(1500,2,'corpus'),28);
+ assert.equal(daysInMonth(1600,2,'corpus'),29);
+ assert.equal(daysInMonth(0,2,'corpus'),29);
+ assert.equal(weekdayIndex({year:0,month:1,day:1},'corpus'),5);
+ assert.equal(weekdayIndex(CORPUS_REFERENCE,'corpus'),2);
+ assert.equal(CORPUS_ORIGINAL_MONTHS[6],'Iular');
+ assert.equal(formatGameDate(CORPUS_REFERENCE,'corpus'),'17 de Julho de 1540 E.A.');
+ assert.equal(formatGameDate(CORPUS_REFERENCE,'gregorian'),'17 de Julho de 1540');
+});
+test('all four main calendars convert one continuous axis across days, leap years, intercalation and date jumps',()=>{
+ const c=createCampaignClock('main');
+ const anchored=c.calendars.filter(cal=>cal.anchor);
+ for(const offset of [-10000,-365,-1,0,1,30,365,10000]){
+  const advanced=advanceCalendarDays(c,offset);
+  assert.equal(advanced.minute,c.minute);
+  for(const from of anchored){
+   const sd=calendarDate(advanced,from)!;
+   for(const to of anchored){
+    const td=calendarDate(advanced,to)!;
+    assert.deepEqual(translateCalendarDate(c,from.id,sd,to.id),td);
+    assert.deepEqual(translateCalendarDate(c,to.id,td,from.id),sd);
+   }
+   assert.deepEqual(goToCalendarDate(c,from.id,sd),advanced);
+  }
+ }
+ const before=JSON.stringify(c);
+ assert.equal(translateCalendarDate(c,'civil',{year:0,month:1,day:1},'tormenta'),null);
+ assert.equal(translateCalendarDate(c,'civil',CORPUS_REFERENCE,'universal'),null);
+ assert.equal(JSON.stringify(c),before);
+});
+test('Doram annual phase follows canonical Corpus conjunction, not the solar epoch',()=>{
+ assert.deepEqual(doramCorpusCycle(1540),{position:30,start:1511,conjunctionYear:1543});
+ assert.deepEqual(doramCorpusCycle(1543),{position:1,start:1543,conjunctionYear:1543});
+ assert.deepEqual(doramCorpusCycle(1544),{position:2,start:1543,conjunctionYear:1575});
+ assert.equal(doramCorpusCycle(1575).position,1);
+ const c=createCampaignClock('main');
+ const lunar=renderToStaticMarkup(createElement(CalendarAppView,{entry:'luz',calendar:c.calendars[3],date:calendarDate(c,c.calendars[3]),clock:c}));
+ assert.match(lunar,/1543 E.A./);assert.match(lunar,/Ano 30 de 32/);assert.match(lunar,/Correspondências/);
 });

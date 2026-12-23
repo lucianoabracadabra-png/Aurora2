@@ -925,6 +925,9 @@ async function celestialCalendars(browser){
    assert.equal(await luz.getByRole('button',{name:/^Dia 2 ·/}).getAttribute('aria-pressed'),'true');
    assert.equal(await dialog.getByTestId('calendar-clock').innerText(),'0:480');
    await luz.getByRole('button',{name:'Hoje',exact:true}).click();
+   await luz.getByText('1543 E.A.',{exact:true}).first().waitFor();
+   await luz.getByRole('button',{name:'Correspondências',exact:true}).click();
+   await luz.getByLabel('Datas correspondentes').getByText(/15 de Março de 1537 E.A./).waitFor();
    await page.screenshot({path:'tests/browser/screenshots/calendar-light-'+width+'.png'});
    await dialog.getByRole('button',{name:'Abrir Lágrimas',exact:true}).click();
    const tears=dialog.locator('[data-calendar-app=lagrima]');await tears.waitFor();
@@ -943,7 +946,16 @@ async function celestialCalendars(browser){
    await dialog.getByRole('button',{name:'Dias de Acerto',exact:true}).click();
    await dialog.getByText('Entreanos · fora dos meses e semanas').waitFor();await fits();
    await dialog.getByRole('button',{name:'Abrir Corpus',exact:true}).click();
-   await dialog.locator('[data-calendar-app=civil]').waitFor();await fits();
+   const corpus=dialog.locator('[data-calendar-app=civil]');await corpus.waitFor();await fits();
+   await corpus.getByText('15 Martis, 1537 E.A.',{exact:true}).waitFor();
+   await corpus.getByRole('button',{name:'Dia 16',exact:true}).click();
+   await corpus.getByText('16 Martis, 1537 E.A.',{exact:true}).waitFor();
+   await corpus.getByRole('button',{name:'Correspondências',exact:true}).click();
+   await corpus.getByLabel('Datas correspondentes').getByText(/2 Aren, 537 do Acordo/).waitFor();
+   assert.equal(await dialog.getByTestId('calendar-clock').innerText(),'0:1080');
+   await corpus.getByRole('button',{name:'Voltar à data atual',exact:true}).click();
+   await corpus.getByText('15 Martis, 1537 E.A.',{exact:true}).waitFor();
+   await page.screenshot({path:'tests/browser/screenshots/calendar-corpus-'+width+'.png'});
    assert.deepEqual(errors,[]);
   });
  }finally{await context.close()}

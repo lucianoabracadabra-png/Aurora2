@@ -10,8 +10,21 @@ export type ClockPublication={revision:number;recordedAt:string;actor:string;pre
 export type CampaignClock={schemaVersion:3;revision:number;elapsedDay:number;minute:number;calendars:CalendarDefinition[];history?:ClockPublication[]};
 type LegacyClock=Omit<CampaignClock,'schemaVersion'>&{schemaVersion:1|2};
 export type ClockActor={role:'gamemaster'|'player'|'guest';username:string};
-export type CalendarSystem='gregorian'|'accord'|'light'|'tears';
+export type CalendarSystem='gregorian'|'corpus'|'accord'|'light'|'tears';
 export const ACCORD_NAME='Calendário do Acordo';
+export const CORPUS_NAME='Calendário do Corpus';
+export const CORPUS_ORIGINAL_MONTHS=['Ianuar','Februa','Martis','Aperis','Maia','Iunor','Iular','Augusta','Septem','Octem','Novem','Decem'] as const;
+export const CORPUS_REFERENCE:Readonly<GameDate>={year:1540,month:7,day:17};
+export const LIGHT_REFERENCE:Readonly<GameDate>={year:4_603_218_475,month:1,day:27};
+export const LIGHT_TEAR_EPOCH_YEAR=4_602_969_587;
+export const TEAR_EPOCH_AFTER_SOLSTICE=27;
+export const DORAM_REFERENCE_CORPUS_YEAR=1543;
+/** Only an annual reference: no day of a conjunction is inferred. */
+export function doramCorpusCycle(year:number){
+ const position=((year-DORAM_REFERENCE_CORPUS_YEAR)%32+32)%32+1;
+ const start=year-position+1;
+ return {position,start,conjunctionYear:position===1?year:start+32};
+}
 export const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 export const ACCORD_MONTHS=['Aren','Doven','Tiren','Khalen','Varen','Suren','Zayen','Eshen','Naven','Othren'];
 export const ACCORD_WEEKDAYS=['Aq','Tem','Khem','Rem','Zem','Sham'];
@@ -25,7 +38,7 @@ export const ACCORD_SETTLEMENT_DAYS=[
 ];
 export const MAX_YEAR=20_000_000_000;
 const whole=(n:unknown,lo:number,hi:number):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=lo&&n<=hi;
-export const calendarSystem=(id?:string):CalendarSystem=>id==='tormenta'?'accord':id==='luz'?'light':id==='lagrima'?'tears':'gregorian';
+export const calendarSystem=(id?:string):CalendarSystem=>id==='tormenta'?'accord':id==='civil'?'corpus':id==='luz'?'light':id==='lagrima'?'tears':'gregorian';
 const gregorianLeap=(y:number)=>y%4===0&&(y%100!==0||y%400===0);
 export const leapYear=(y:number,system:CalendarSystem='gregorian')=>system==='accord'
  ? y>0&&y%4===0&&y%128!==0
@@ -45,7 +58,7 @@ export function validGameDate(d:unknown,system:CalendarSystem='gregorian'):d is 
  const x=d as GameDate;
  return !!x&&whole(x.year,0,MAX_YEAR)&&calendarPeriods(system,x.year).includes(x.month)&&whole(x.day,1,daysInMonth(x.year,x.month,system));
 }
-// Year zero is retained for software compatibility, not a new canonical date.
+// Corpus year zero is canonical; other systems retain their individual epoch conventions.
 const yearStart=(y:number,system:CalendarSystem)=>system==='accord'
  ? 365*y+(y===0?0:Math.floor((y-1)/4)-Math.floor((y-1)/128))
  : system==='light'?lightBoundary(y,1):system==='tears'?tearBoundary(y,1)
@@ -68,7 +81,7 @@ export function weekdayIndex(date:GameDate,system:CalendarSystem='gregorian'):nu
  if(!validGameDate(date,system))throw Error('Data inválida.');
  if(system==='accord')return date.month===0?null:(date.day-1)%6;
  if(system==='light'||system==='tears')return null;
- return dayNumber(date)%7; // retain the previous generic calendar's weekday convention
+ return (dayNumber(date,system)+(system==='corpus'?5:0))%7; // proleptic Gregorian Monday-first for Corpus; generic legacy unchanged
 }
 export function shiftCalendarPeriod(date:Pick<GameDate,'month'|'year'>,delta:-1|1,system:CalendarSystem='gregorian'):Pick<GameDate,'month'|'year'>|null{
  const periods=calendarPeriods(system,date.year);let index=periods.indexOf(date.month)+delta,year=date.year;
@@ -90,17 +103,27 @@ export function calendarDate(clock:CampaignClock,calendar:CalendarDefinition):Ga
 export function translateCalendarDate(clock:CampaignClock,fromId:string,date:GameDate,toId:string):GameDate|null{
  const from=clock.calendars.find(c=>c.id===fromId),to=clock.calendars.find(c=>c.id===toId);
  if(!from?.anchor||!to?.anchor)return null;
- const system=calendarSystem(from.id),offset=calendarElapsed(clock,system)-clock.elapsedDay;
- const elapsedDay=from.anchor.elapsedDay+dayNumber(date,system)-dayNumber(from.anchor.date,system)-offset;
- return calendarDate({...clock,elapsedDay},to);
+ try{
+  const system=calendarSystem(from.id),offset=calendarElapsed(clock,system)-clock.elapsedDay;
+  const elapsedDay=from.anchor.elapsedDay+dayNumber(date,system)-dayNumber(from.anchor.date,system)-offset;
+  return calendarDate({...clock,elapsedDay},to);
+ }catch{return null} // queried date falls outside the target epoch
 }
 export function accordDate(clock:CampaignClock):GameDate|null{
  const accord=clock.calendars.find(c=>c.id==='tormenta');return accord?calendarDate(clock,accord):null;
 }
+// The mean-motion tear epoch starts cycle year 1, 27 days after the
+// reference solstice in the year of Uyara's choro. Not an observed historical date.
+export function referenceTearDate():GameDate{
+ const base=dayNumber({year:1,month:1,day:1},'tears');
+ const elapsed=dayNumber(LIGHT_REFERENCE,'light')-dayNumber({year:LIGHT_TEAR_EPOCH_YEAR,month:1,day:1},'light')-TEAR_EPOCH_AFTER_SOLSTICE;
+ return dateFromDay(base+elapsed,'tears');
+}
 export function createCampaignClock(campaignId:string):CampaignClock{
  const main=campaignId==='main';
- const labels=[['tormenta',ACCORD_NAME],['civil','Civil / Corpus'],['universal','Datação universal do universo'],['luz','Anos da Luz'],['lagrima','Anos das Lágrimas'],['terceiro-templo','Terceiro Templo']];
- return {schemaVersion:3,revision:0,elapsedDay:0,minute:480,calendars:labels.map(([id,name])=>({id,name,visible:!['universal','terceiro-templo'].includes(id),anchor:main&&id==='tormenta'?{date:{year:537,month:1,day:1},elapsedDay:0}:null,provisional:true}))};
+ const labels=[['tormenta',ACCORD_NAME],['civil',CORPUS_NAME],['universal','Datação universal do universo'],['luz','Anos da Luz'],['lagrima','Anos das Lágrimas'],['terceiro-templo','Terceiro Templo']];
+ const references:Record<string,GameDate>={tormenta:{year:537,month:1,day:1},civil:{...CORPUS_REFERENCE},luz:{...LIGHT_REFERENCE},lagrima:referenceTearDate()};
+ return {schemaVersion:3,revision:0,elapsedDay:0,minute:480,calendars:labels.map(([id,name])=>({id,name,visible:!['universal','terceiro-templo'].includes(id),anchor:main&&references[id]?{date:references[id],elapsedDay:0}:null,provisional:!(main&&id==='civil')}))};
 }
 const validAnchor=(a:unknown,system:CalendarSystem):a is Anchor=>{const x=a as Anchor;return !!x&&validGameDate(x.date,system)&&whole(x.elapsedDay,-7_400_000_000_000,7_400_000_000_000)};
 function validateClock(value:unknown,version:1|2|3):value is CampaignClock|LegacyClock{
@@ -153,6 +176,21 @@ export function advanceClock(clock:CampaignClock,minutes:number):CampaignClock{
  const next={...clock,elapsedDay:clock.elapsedDay+Math.floor(total/1440),minute:((total%1440)+1440)%1440};
  if(!validateCampaignClock(next))throw Error('Avanço ultrapassa a datação de um calendário.');return next;
 }
+/** Advance by whole narrative days without touching the legacy minute. */
+export function advanceCalendarDays(clock:CampaignClock,days:number):CampaignClock{
+ if(!whole(days,-7_400_000_000_000,7_400_000_000_000))throw Error('Intervalo inválido.');
+ const next={...clock,elapsedDay:clock.elapsedDay+days};
+ if(!validateCampaignClock(next))throw Error('Avanço ultrapassa a datação de um calendário.');
+ return next;
+}
+/** Navigate the shared day axis rather than recalibrating the calendar. */
+export function goToCalendarDate(clock:CampaignClock,id:string,date:GameDate):CampaignClock{
+ const cal=clock.calendars.find(c=>c.id===id);
+ const system=calendarSystem(id);
+ if(!cal?.anchor||!validGameDate(date,system))throw Error('Data ou calendário inválido.');
+ const current=calendarDate(clock,cal)!;
+ return advanceCalendarDays(clock,dayNumber(date,system)-dayNumber(current,system));
+}
 export function setCalendarDate(clock:CampaignClock,id:string,date:GameDate,provisional:boolean):CampaignClock{
  const system=calendarSystem(id);
  if(!validGameDate(date,system)||!clock.calendars.some(c=>c.id===id))throw Error('Data ou calendário inválido.');
@@ -168,7 +206,7 @@ export function formatGameDate(d:GameDate,system:CalendarSystem='gregorian'):str
  }
  if(system==='light')return d.day+' '+periodName(d.month,system)+' · '+LIGHT_PHASES[celestialPhase(d.year,d.month,d.day,'light')].name+' · '+d.year.toLocaleString('pt-BR')+' da Luz';
  if(system==='tears')return d.day+' de '+periodName(d.month,system)+' · '+year+' das Lágrimas';
- return d.day+' de '+periodName(d.month,system)+' de '+year;
+ return d.day+' de '+periodName(d.month,system)+' de '+year+(system==='corpus'?' E.A.':'');
 }
 export function resolveCampaignClock(workspace:CampaignWorkspaceState,campaignId:string,actor:ClockActor){
  const campaign=workspace.campaigns.find(c=>c.id===campaignId);

@@ -33,3 +33,7 @@ O segundo sol tem ciclo de 32 anos. A roda e a tabela Doram apresentam uma posi�
 Schema V3 lê tanto V1 quanto V2. Os calendários da Luz e das Lágrimas anteriormente gregorianos são convertidos pelo ordinal do **ano da data corrente**, preservando o instante da campanha e a âncora antiga em `legacyAnchor`; a nova referência fica provisória. Se o ordinal ultrapassa o ano mais curto das Lágrimas, passa naturalmente ao ano seguinte. A conversão não inventa âncoras ausentes. A migração V1 de Acordo conserva sua semântica. Revisão, hora, tempo decorrido, outros calendários, permissões e demais dados não são alterados pela leitura. A publicação explícita do mestre grava a nova versão; versões desconhecidas são rejeitadas.
 
 Testes: `node --import tsx --test tests/campaign-clock.test.ts` (limites, grandes anos, ciclos completos, navegação variável, referência de pôr do sol, migração, renderização e autorização).
+
+## Consolidação do Corpus e referências correntes
+
+O Corpus foi ratificado e os quatro calendários da campanha principal têm referências operacionais no mesmo eixo diário, conforme [Era da Ascensão e sincronização](corpus-calendar.md). As regras matemáticas próprias de cada calendário e a compatibilidade do schema 3 permanecem. Horários não são apresentados.

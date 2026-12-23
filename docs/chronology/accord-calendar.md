@@ -38,3 +38,7 @@ As pastas Aurora e Calendários compartilham um módulo carregado sob demanda (`
 
 ## Avanço por dia e trilha de publicação (23/12/2026)
 Os controles do mestre avançam dias inteiros; a interface não mostra hora fictícia. O minuto antigo permanece compatível. Todas as âncoras compartilham elapsedDay; a conversão exige duas âncoras publicadas. Cada publicação registra revisão, ator, instante real ISO UTC, dia anterior/novo e datas calibradas em history no mesmo envelope versionado. O timestamp é do cliente neste fluxo legado, não uma prova de tempo confiável; não há avanço automático por tempo real.
+
+## Consolidação do Corpus e referências correntes
+
+O Corpus foi ratificado e os quatro calendários da campanha principal têm referências operacionais no mesmo eixo diário, conforme [Era da Ascensão e sincronização](corpus-calendar.md). As regras matemáticas próprias de cada calendário e a compatibilidade do schema 3 permanecem. Horários não são apresentados.
