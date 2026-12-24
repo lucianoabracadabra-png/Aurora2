@@ -1,18 +1,20 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Maximize2,X} from 'lucide-react';
+import {ConstellationGlyph} from './EhimSky';
+import type {Constellation} from '../../data/ehimErimSky';
 import {CardBack} from './CardBack';
 
 /** Nome do arquivo da arte: o título sem acentos, em minúsculas e com hífens. Coringas: coringa-fogo etc. */
 export const cardSlug=(title:string,region:string)=>(title==='?'?'coringa '+region:title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
-type Props={title:string;region:string;card:string;color:string};
-function Face({title,region,card,color}:Props){
+type Props={title:string;region:string;card:string;color:string;stars?:Constellation|null};
+function Face({title,region,card,color,stars}:Props){
  const [missing,setMissing]=useState(false);
  if(!missing)return <img src={`/ehim-erim/${cardSlug(title,region)}.webp`} alt={title==='?'?'Coringa':title} onError={()=>setMissing(true)} className="h-full w-full object-cover"/>;
  return <span className="absolute inset-0 flex flex-col items-center justify-between p-4 text-center" style={{background:`radial-gradient(circle at 50% 42%,${color}40,#0b1020 70%)`}}>
   <span className="absolute inset-2 rounded-xl border border-[#d9bd7c]/45"/><span className="absolute inset-3.5 rounded-lg border border-[#d9bd7c]/15"/>
   <span className="mt-3 font-serif text-sm tracking-[.3em] text-[#d9bd7c]">{card}</span>
-  <span className="grid h-24 w-24 place-items-center rounded-full border border-[#d9bd7c]/30 font-serif text-4xl" style={{color}}>✦</span>
+  <span className="grid h-24 w-24 place-items-center rounded-full border border-[#d9bd7c]/30 font-serif text-4xl" style={{color}}>{stars?<ConstellationGlyph data={stars} color={color} className="h-full w-full"/>:'✦'}</span>
   <span className="mb-3 px-2 font-serif text-lg leading-tight text-[#fbf4e2]">{title==='?'?'Coringa':title}</span>
  </span>;
 }

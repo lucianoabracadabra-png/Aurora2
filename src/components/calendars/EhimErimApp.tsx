@@ -1,5 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {ChevronLeft,ChevronRight,ChevronDown,RotateCcw} from 'lucide-react';
+import {EhimSky,ConstellationGlyph,skyKey} from './EhimSky';
+import {SKY,RELATIONS} from '../../data/ehimErimSky';
 import {RegencyCard} from './RegencyCard';
 import {REGENCIES} from '../../data/ehimErimCards';
 import {regencyOfDay} from '../../utils/ehimErim';
@@ -27,6 +29,10 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
  const index=picked??today??0;
  const [region,title,card,element,effective]=REGENCIES[index];
  const color=COLORS[region],joker=title==='?',arc=Math.floor(index/9);
+ const sky=skyKey(index),stars=sky?SKY[sky]:null;
+ const links=RELATIONS.filter(([a,b])=>a===sky||b===sky).map(([a,b,type])=>({type,i:REGENCIES.findIndex((_,n)=>skyKey(n)===(a===sky?b:a))}));
+ const details=useRef<HTMLElement>(null);
+ const [mode,setMode]=useState<'anel'|'ceu'>('anel');
  const step=(d:number)=>setPicked(prev=>(((prev??today??0)+d)%72+72)%72);
  const mid=index*5+2.5;
 
@@ -65,7 +71,7 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
   };
   el.addEventListener('wheel',onWheel,{passive:false});
   return()=>el.removeEventListener('wheel',onWheel);
- },[today]);
+ },[today,mode]);
 
  const pointerAngle=(clientX:number,clientY:number)=>{
   const rect=dialRef.current?.getBoundingClientRect();
@@ -103,7 +109,10 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
  };
 
  return <div data-calendar-app="ehim-erim" className="mx-auto max-w-md space-y-4">
-  <div ref={dialRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} className="relative rounded-[2rem] border border-[#d9bd7c]/15 p-2 select-none touch-none cursor-grab active:cursor-grabbing" style={{background:'radial-gradient(circle at 50% 45%,#18233f,#0a0f1e 68%,#070a14)'}}>
+  <div className="flex justify-center gap-2" role="group" aria-label="Visualização">
+   {([['anel','Anel'],['ceu','Céu']] as const).map(([m,t])=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>setMode(m)} className={'min-h-11 cursor-pointer rounded-full border border-[#d9bd7c]/30 px-6 text-sm '+(mode===m?'bg-[#d9bd7c] text-[#0b1020]':'text-[#d9bd7c]')}>{t}</button>)}
+  </div>
+  {mode==='ceu'?<EhimSky index={index} colors={COLORS} onPick={setPicked} onDetails={()=>details.current?.scrollIntoView({behavior:'smooth'})}/>:<div ref={dialRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} className="relative rounded-[2rem] border border-[#d9bd7c]/15 p-2 select-none touch-none cursor-grab active:cursor-grabbing" style={{background:'radial-gradient(circle at 50% 45%,#18233f,#0a0f1e 68%,#070a14)'}}>
   <svg viewBox="0 0 400 400" className="block w-full" role="img" aria-label={`Anel das 72 regências. Selecionada: ${title}`}>
    <defs><radialGradient id="ehim-halo"><stop offset="0" stopColor={color} stopOpacity=".38"/><stop offset="1" stopColor={color} stopOpacity="0"/></radialGradient></defs>
    {[197,157,131,112].map(r=><circle key={r} cx="200" cy="200" r={r} fill="none" stroke={GOLD} strokeOpacity=".22" strokeWidth=".7"/>)}
@@ -129,10 +138,10 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
    </g>
   </svg>
   <p className="text-center text-[10px] tracking-wide text-[#d9bd7c]/60 pb-1">Role ou arraste o disco para girar</p>
-  </div>
+  </div>}
 
-  <section className="overflow-hidden rounded-3xl border border-[#d9bd7c]/15 bg-white/[.025]" style={{borderTopColor:color}} aria-live="polite">
-   <div className="mx-auto w-3/5 pt-4"><RegencyCard key={index} title={title} region={region} card={card} color={color}/></div>
+  <section ref={details} className="overflow-hidden rounded-3xl border border-[#d9bd7c]/15 bg-white/[.025]" style={{borderTopColor:color}} aria-live="polite">
+   <div className="mx-auto w-3/5 pt-4"><RegencyCard key={index} title={title} region={region} card={card} color={color} stars={stars}/></div>
    <div className="flex items-center gap-2 p-3">
     <button type="button" className={round} aria-label="Regência anterior" onClick={()=>step(-1)}><ChevronLeft size={20}/></button>
     <label className="relative min-w-0 flex-1 cursor-pointer rounded-xl py-1 text-center focus-within:outline focus-within:outline-2 focus-within:outline-[#d9bd7c]">
@@ -144,6 +153,14 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
     </label>
     <button type="button" className={round} aria-label="Próxima regência" onClick={()=>step(1)}><ChevronRight size={20}/></button>
    </div>
+   {stars&&<div className="flex items-center gap-3 border-t border-[#d9bd7c]/10 px-4 py-3">
+    <button type="button" onClick={()=>setMode('ceu')} aria-label={`Ver ${stars.nome} no céu`} className="shrink-0 cursor-pointer rounded-xl border border-[#d9bd7c]/20"><ConstellationGlyph data={stars} color={color} className="h-20 w-20"/></button>
+    <div className="min-w-0 text-left text-xs text-slate-400">
+     <p className="font-serif text-base text-[#fbf4e2]">{stars.nome}</p>
+     <p>Grandeza {stars.g}, {stars.s.length} estrelas</p>
+     <div className="mt-1 flex flex-wrap gap-1">{links.map(l=><button key={l.i+l.type} type="button" onClick={()=>setPicked(l.i)} className="min-h-9 cursor-pointer rounded-full border border-[#d9bd7c]/20 px-3 text-[#d9bd7c]">{REGENCIES[l.i][1]} ({l.type})</button>)}</div>
+    </div>
+   </div>}
    <div className="border-t border-[#d9bd7c]/10 px-4 py-4 text-center">
     <h4 className="text-xs text-slate-400">Favorece</h4>
     {effective?<ul className="mt-2 flex flex-wrap justify-center gap-2">{effective.split(/[,;]/).map(x=>x.trim()).filter(Boolean).map(x=><li key={x} className="rounded-full border border-[#d9bd7c]/20 bg-[#d9bd7c]/[.06] px-3 py-1 text-sm text-slate-100 first-letter:uppercase">{x}</li>)}</ul>:<p className="mt-1 text-sm text-slate-300">A definir</p>}
