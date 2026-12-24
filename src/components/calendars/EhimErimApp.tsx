@@ -1,14 +1,19 @@
 import React,{useState} from 'react';
-import {ChevronLeft,ChevronRight} from 'lucide-react';
+import {ChevronLeft,ChevronRight,RotateCcw} from 'lucide-react';
 import {REGENCIES} from '../../data/ehimErimCards';
 import {regencyOfDay} from '../../utils/ehimErim';
 import {LIGHT_ARCS} from '../../utils/celestialCalendar';
 import {calendarPeriods,dayNumber,daysInMonth,type GameDate} from '../../utils/campaignClock';
 
-const COLORS={'Fogo':'#c4785a','Água':'#6b9ac4','Terra':'#8fa876','Ar':'#a58cc4'};
-const point=(r:number,deg:number)=>{const a=(deg-90)*Math.PI/180;return (200+r*Math.cos(a)).toFixed(2)+' '+(200+r*Math.sin(a)).toFixed(2)};
-const wedge=(from:number,to:number,outer:number,inner:number)=>`M${point(outer,from)}A${outer} ${outer} 0 0 1 ${point(outer,to)}L${point(inner,to)}A${inner} ${inner} 0 0 0 ${point(inner,from)}Z`;
-const button='min-h-11 min-w-11 rounded-xl border border-white/10 bg-white/[.04] grid place-items-center cursor-pointer';
+const REGIONS=['Fogo','Água','Terra','Ar'] as const;
+const COLORS={'Fogo':'#e08a63','Água':'#69a8dc','Terra':'#93b877','Ar':'#b196dc'};
+const GOLD='#d9bd7c';
+const xy=(r:number,deg:number)=>{const a=(deg-90)*Math.PI/180;return [+(200+r*Math.cos(a)).toFixed(2),+(200+r*Math.sin(a)).toFixed(2)]};
+const wedge=(from:number,to:number,outer:number,inner:number)=>`M${xy(outer,from)}A${outer} ${outer} 0 0 1 ${xy(outer,to)}L${xy(inner,to)}A${inner} ${inner} 0 0 0 ${xy(inner,from)}Z`;
+/** Arco de texto; na metade de baixo corre ao contrário para não ficar de cabeça para baixo. */
+const label=(from:number,to:number,r:number)=>{const flip=(from+to)/2>90&&(from+to)/2<270;const R=flip?r+3:r-3;return `M${xy(R,flip?to:from)}A${R} ${R} 0 0 ${flip?0:1} ${xy(R,flip?from:to)}`};
+const STARS=Array.from({length:70},(_,i)=>[...xy(14+(i*47)%92,(i*137.5)%360),i%9===0?1.3:.6]);
+const round='h-12 w-12 shrink-0 rounded-full border border-[#d9bd7c]/25 bg-white/[.03] text-[#d9bd7c] grid place-items-center cursor-pointer transition-colors hover:bg-[#d9bd7c]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d9bd7c]';
 
 export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:boolean}){
  let today:number|null=null,day=0;
@@ -20,27 +25,54 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
  const [picked,setPicked]=useState<number|null>(null);
  const index=picked??today??0;
  const [region,title,card,element,effective]=REGENCIES[index];
+ const color=COLORS[region],joker=title==='?',arc=Math.floor(index/9);
  const step=(d:number)=>setPicked((index+d+72)%72);
- return <div data-calendar-app="ehim-erim" className="space-y-3">
-  <svg viewBox="0 0 400 400" className="w-full max-w-md mx-auto touch-manipulation" role="img" aria-label="Anel das 72 regências">
-   {REGENCIES.map(([r,t],i)=><path key={i} d={wedge(i*5+.5,i*5+4.5,i===index?198:192,160)} fill={COLORS[r]} fillOpacity={i===index?1:t==='?'?.18:.55} stroke={i===today?'#fcd34d':'none'} strokeWidth={3} className="cursor-pointer" onClick={()=>setPicked(i)}><title>{t}</title></path>)}
-   {LIGHT_ARCS.map((a,i)=><g key={a.name}><path d={wedge(i*45+.5,i*45+44.5,152,128)} fill="#fff" fillOpacity={Math.floor(index/9)===i?.16:.05}/><text x={point(140,i*45+22.5).split(' ')[0]} y={point(140,i*45+22.5).split(' ')[1]} textAnchor="middle" dominantBaseline="middle" fontSize="11" fill="#e2e8f0">{a.name}</text></g>)}
-   <text x="200" y="182" textAnchor="middle" fontSize="15" fill="#94a3b8">{region}</text>
-   <text x="200" y="218" textAnchor="middle" fontSize="38" fontFamily="Georgia,serif" fill="#f8fafc">{card}</text>
+ const mid=index*5+2.5;
+ return <div data-calendar-app="ehim-erim" className="mx-auto max-w-md space-y-4">
+  <div className="rounded-[2rem] border border-[#d9bd7c]/15 p-2" style={{background:'radial-gradient(circle at 50% 45%,#18233f,#0a0f1e 68%,#070a14)'}}>
+  <svg viewBox="0 0 400 400" className="block w-full touch-manipulation" role="img" aria-label={`Anel das 72 regências. Selecionada: ${title}`}>
+   <defs><radialGradient id="ehim-halo"><stop offset="0" stopColor={color} stopOpacity=".38"/><stop offset="1" stopColor={color} stopOpacity="0"/></radialGradient></defs>
+   {[197,157,131,112].map(r=><circle key={r} cx="200" cy="200" r={r} fill="none" stroke={GOLD} strokeOpacity=".22" strokeWidth=".7"/>)}
+   {Array.from({length:72},(_,i)=>{const [a,b]=xy(197,i*5),[c,d]=xy(i%9===0?188:193,i*5);return <line key={i} x1={a} y1={b} x2={c} y2={d} stroke={GOLD} strokeOpacity={i%9===0?.8:.3} strokeWidth=".8"/>})}
+   {STARS.map(([x,y,r],i)=><circle key={i} cx={x} cy={y} r={r} fill="#e8edff" opacity={.18+(i%5)*.09}/>)}
+   <circle cx="200" cy="200" r="100" fill="url(#ehim-halo)"/>
+   {REGIONS.map((r,i)=><g key={r}><path d={wedge(i*90+1,i*90+89,161,159)} fill={COLORS[r]}/><path id={'ehim-region-'+i} d={label(i*90+10,i*90+80,121.5)} fill="none"/><text fontSize="9.5" letterSpacing="5" fill={COLORS[r]} opacity={r===region?1:.55}><textPath href={'#ehim-region-'+i} startOffset="50%" textAnchor="middle">{r.toUpperCase()}</textPath></text></g>)}
+   {REGENCIES.map(([r,t],i)=>{const on=i===index;return <g key={i} className="cursor-pointer" onClick={()=>setPicked(i)}><title>{t}</title>
+    <path d={wedge(i*5,i*5+5,197,160)} fill="transparent"/>
+    <path d={wedge(i*5+.9,i*5+4.1,on?190:184,166)} fill={COLORS[r]} fillOpacity={on?1:t==='?'?.04:Math.floor(i/9)===arc?.55:.26} stroke={on?'#fff7df':COLORS[r]} strokeOpacity={on?1:.55} strokeWidth={on?1.2:.6} strokeDasharray={t==='?'&&!on?'2 1.6':undefined} style={{transition:'fill-opacity .25s'}}/>
+   </g>})}
+   {LIGHT_ARCS.map((a,i)=><g key={a.name} className="cursor-pointer" onClick={()=>setPicked(i*9)}><path d={wedge(i*45+.6,i*45+44.4,155,133)} fill={GOLD} fillOpacity={i===arc?.17:.035}/><path id={'ehim-arc-'+i} d={label(i*45+2,i*45+43,144)} fill="none"/><text fontSize="10.5" fontFamily="Georgia,serif" letterSpacing="1.2" fill={i===arc?'#fff2cf':'#aeb6cd'}><textPath href={'#ehim-arc-'+i} startOffset="50%" textAnchor="middle">{a.name}</textPath></text></g>)}
+   <g style={{transform:`rotate(${mid}deg)`,transformOrigin:'200px 200px',transition:'transform .5s cubic-bezier(.2,.8,.2,1)'}}><circle cx="200" cy="88" r="2.6" fill="#fff2cf"/></g>
+   {today!==null&&(()=>{const [x,y]=xy(194,today*5+2.5);return <g pointerEvents="none"><circle cx={x} cy={y} r="7" fill="#ffd36b" opacity=".25"/><circle cx={x} cy={y} r="3.2" fill="#ffdf8f"/></g>})()}
+   <g textAnchor="middle" fontFamily="Georgia,serif" pointerEvents="none">
+    <text x="200" y="167" fontSize="9" letterSpacing="4" fill="#97a0bb">REGÊNCIA</text>
+    <text x="200" y="216" fontSize="50" fill="#fbf4e2">{card}</text>
+    <text x="200" y="240" fontSize="11" fill={GOLD}>{index+1} de 72</text>
+   </g>
   </svg>
-  <div className="flex items-center gap-2">
-   <button type="button" className={button} aria-label="Regência anterior" onClick={()=>step(-1)}><ChevronLeft size={18}/></button>
-   <select aria-label="Regência" className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-2 text-sm" value={index} onChange={e=>setPicked(Number(e.target.value))}>
-    {REGENCIES.map(([r,t],i)=><option key={i} value={i}>{i+1}. {t} ({r})</option>)}
-   </select>
-   <button type="button" className={button} aria-label="Próxima regência" onClick={()=>step(1)}><ChevronRight size={18}/></button>
   </div>
-  <section className="rounded-2xl border border-white/10 bg-black/20 p-4" style={{borderColor:COLORS[region]}} aria-live="polite">
-   <h3 className="text-xl text-slate-100 font-serif">{title}</h3>
-   <p className="text-sm text-slate-400">{element}, dias {index*5+1} a {index*5+5} depois de Babsin</p>
-   {effective&&<p className="text-sm text-slate-200 mt-2">Bônus sugerido: {effective}. O mestre decide se aplica.</p>}
-  </section>
-  <p className="text-xs text-slate-400">{!date?'Sem data publicada no calendário da Luz.':today===null?`Hoje é o dia ${day} de Babsin.`:`Hoje rege: ${REGENCIES[today][1]}.`} {date&&provisional?' Data de Referência.':''} A ordem das regências é provisória.</p>
-  {picked!==null&&<button type="button" className={button+' w-full text-sm'} onClick={()=>setPicked(null)}>Voltar a hoje</button>}
+
+  <div className="flex items-center gap-3">
+   <button type="button" className={round} aria-label="Regência anterior" onClick={()=>step(-1)}><ChevronLeft size={20}/></button>
+   <section className="min-w-0 flex-1 text-center" aria-live="polite">
+    <h3 className="font-serif text-2xl leading-tight text-[#fbf4e2] text-balance">{joker?'Coringa sem nome':title}</h3>
+    <p className="mt-1 text-xs tracking-wide" style={{color}}>{joker?region:element.split(', ').join(' · ')}</p>
+   </section>
+   <button type="button" className={round} aria-label="Próxima regência" onClick={()=>step(1)}><ChevronRight size={20}/></button>
+  </div>
+
+  <dl className="grid grid-cols-2 divide-x divide-[#d9bd7c]/15 rounded-2xl border border-[#d9bd7c]/15 bg-white/[.025] text-center">
+   <div className="p-3"><dt className="text-xs text-slate-400">Bônus sugerido</dt><dd className="mt-1 font-serif text-base text-slate-100">{effective||'A definir'}</dd></div>
+   <div className="p-3"><dt className="text-xs text-slate-400">Arco {LIGHT_ARCS[arc].name}</dt><dd className="mt-1 font-serif text-base text-slate-100">Dias {index*5+1} a {index*5+5}</dd></div>
+  </dl>
+
+  <label className="block"><span className="sr-only">Regência</span>
+   <select className="min-h-11 w-full rounded-full border border-[#d9bd7c]/20 bg-[#0a0f1e] px-4 text-sm text-slate-200" value={index} onChange={e=>setPicked(Number(e.target.value))}>
+    {REGIONS.map((r,q)=><optgroup key={r} label={r}>{REGENCIES.slice(q*18,q*18+18).map(([,t],i)=><option key={i} value={q*18+i}>{q*18+i+1}. {t==='?'?'Coringa':t}</option>)}</optgroup>)}
+   </select>
+  </label>
+
+  {picked!==null&&picked!==today&&today!==null&&<button type="button" onClick={()=>setPicked(null)} className="mx-auto flex min-h-11 items-center gap-2 px-4 text-sm text-[#d9bd7c] cursor-pointer"><RotateCcw size={15}/>Voltar à regência de hoje</button>}
+  <p className="text-center text-xs text-slate-500">{!date?'Sem data publicada no calendário da Luz.':today===null?`Hoje é o dia ${day} de Babsin.`:`Hoje: ${REGENCIES[today][1]==='?'?'Coringa':REGENCIES[today][1]}.`}{date&&provisional?' Data de Referência.':''} Ordem provisória.</p>
  </div>
 }
