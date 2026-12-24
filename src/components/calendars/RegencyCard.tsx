@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {X} from 'lucide-react';
+import {Maximize2,X} from 'lucide-react';
+import {CardBack} from './CardBack';
 
 /** Nome do arquivo da arte: o título sem acentos, em minúsculas e com hífens. Coringas: coringa-fogo etc. */
 export const cardSlug=(title:string,region:string)=>(title==='?'?'coringa '+region:title).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -17,15 +18,26 @@ function Face({title,region,card,color}:Props){
 }
 
 export function RegencyCard(props:Props){
+ const [flipped,setFlipped]=useState(false);
  const [open,setOpen]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null);
  useEffect(()=>{if(open&&!dialog.current?.open)dialog.current?.showModal()},[open]);
- const frame='relative block aspect-[7/12] overflow-hidden rounded-2xl border border-[#d9bd7c]/50 bg-[#0b1020] shadow-2xl shadow-black/60';
- return <>
-  <button type="button" onClick={()=>setOpen(true)} aria-label={`Ampliar carta: ${props.title==='?'?'Coringa':props.title}`} className={frame+' w-full cursor-zoom-in'}><Face key={props.title+props.region} {...props}/></button>
+ const name=props.title==='?'?'Coringa':props.title;
+ const frame='block aspect-[7/12] overflow-hidden rounded-2xl border border-[#d9bd7c]/50 bg-[#0b1020]';
+ const side=frame+' absolute inset-0 h-full w-full shadow-2xl shadow-black/60 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]';
+ return <div>
+  <button type="button" onClick={()=>setFlipped(f=>!f)} aria-pressed={flipped} aria-label={flipped?`Virar para o verso: ${name}`:`Revelar a carta: ${name}`} className="block w-full cursor-pointer rounded-2xl [perspective:1100px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d9bd7c]">
+   <span className="relative block aspect-[7/12] transition-transform duration-700 ease-[cubic-bezier(.35,.1,.25,1)] [transform-style:preserve-3d] motion-reduce:transition-none" style={{transform:flipped?'rotateY(180deg)':'rotateY(0deg)'}}>
+    <span className={side}><CardBack/></span>
+    <span className={side} style={{transform:'rotateY(180deg)'}} aria-hidden={!flipped}><Face {...props}/></span>
+   </span>
+  </button>
+  <div className="mt-2 flex min-h-11 items-center justify-center text-xs text-slate-400">
+   {flipped?<button type="button" onClick={()=>setOpen(true)} className="flex min-h-11 items-center gap-2 px-4 text-[#d9bd7c] cursor-pointer"><Maximize2 size={14}/>Ampliar</button>:'Toque para revelar'}
+  </div>
   {open&&<dialog ref={dialog} onClose={()=>setOpen(false)} onCancel={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==='Escape')e.stopPropagation()}} onClick={()=>dialog.current?.close()} className="m-auto bg-transparent p-0 backdrop:bg-black/90">
-   <span className={frame} style={{width:'min(86vw,46dvh)'}}><Face key={props.title+props.region} {...props}/></span>
+   <span className={frame+' relative'} style={{width:'min(86vw,46dvh)'}}><Face {...props}/></span>
    <button type="button" aria-label="Fechar carta" className="mx-auto mt-3 grid h-12 w-12 place-items-center rounded-full border border-white/20 text-white cursor-pointer"><X size={20}/></button>
   </dialog>}
- </>;
+ </div>;
 }
