@@ -114,9 +114,9 @@ test('legacy clocks migrate by year ordinal without modifying elapsed time, revi
  assert.deepEqual(migrateCampaignClock(special).calendars[0].anchor?.date,{year:513,month:1,day:1});
 });
 
-test('calendar launcher separates the seven apps and never substitutes a hidden calendar',()=>{
- assert.equal(calendarLauncherApps(true).length,7);
- assert.deepEqual(calendarLauncherApps(false).map(app=>app.id),['tormenta','civil','luz','lagrima','chronologies']);
+test('calendar launcher separates the eight apps and never substitutes a hidden calendar',()=>{
+ assert.equal(calendarLauncherApps(true).length,8);
+ assert.deepEqual(calendarLauncherApps(false).map(app=>app.id),['tormenta','civil','luz','ehim-erim','lagrima','chronologies']);
  assert.equal(new Set(calendarLauncherApps(true).map(app=>app.layout)).size,7);
  const clock=createCampaignClock('main');
  assert.deepEqual(calendarsForApp(clock,'tormenta',false).map(cal=>cal.id),['tormenta']);
