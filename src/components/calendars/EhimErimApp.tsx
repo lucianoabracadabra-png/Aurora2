@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {ChevronLeft,ChevronRight,RotateCcw} from 'lucide-react';
+import {ChevronLeft,ChevronRight,ChevronDown,RotateCcw} from 'lucide-react';
 import {REGENCIES} from '../../data/ehimErimCards';
 import {regencyOfDay} from '../../utils/ehimErim';
 import {LIGHT_ARCS} from '../../utils/celestialCalendar';
@@ -52,25 +52,24 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
   </svg>
   </div>
 
-  <div className="flex items-center gap-3">
-   <button type="button" className={round} aria-label="Regência anterior" onClick={()=>step(-1)}><ChevronLeft size={20}/></button>
-   <section className="min-w-0 flex-1 text-center" aria-live="polite">
-    <h3 className="font-serif text-2xl leading-tight text-[#fbf4e2] text-balance">{joker?'Coringa sem nome':title}</h3>
-    <p className="mt-1 text-xs tracking-wide" style={{color}}>{joker?region:element.split(', ').join(' · ')}</p>
-   </section>
-   <button type="button" className={round} aria-label="Próxima regência" onClick={()=>step(1)}><ChevronRight size={20}/></button>
-  </div>
-
-  <dl className="grid grid-cols-2 divide-x divide-[#d9bd7c]/15 rounded-2xl border border-[#d9bd7c]/15 bg-white/[.025] text-center">
-   <div className="p-3"><dt className="text-xs text-slate-400">Bônus sugerido</dt><dd className="mt-1 font-serif text-base text-slate-100">{effective||'A definir'}</dd></div>
-   <div className="p-3"><dt className="text-xs text-slate-400">Arco {LIGHT_ARCS[arc].name}</dt><dd className="mt-1 font-serif text-base text-slate-100">Dias {index*5+1} a {index*5+5}</dd></div>
-  </dl>
-
-  <label className="block"><span className="sr-only">Regência</span>
-   <select className="min-h-11 w-full rounded-full border border-[#d9bd7c]/20 bg-[#0a0f1e] px-4 text-sm text-slate-200" value={index} onChange={e=>setPicked(Number(e.target.value))}>
-    {REGIONS.map((r,q)=><optgroup key={r} label={r}>{REGENCIES.slice(q*18,q*18+18).map(([,t],i)=><option key={i} value={q*18+i}>{q*18+i+1}. {t==='?'?'Coringa':t}</option>)}</optgroup>)}
-   </select>
-  </label>
+  <section className="overflow-hidden rounded-3xl border border-[#d9bd7c]/15 bg-white/[.025]" style={{borderTopColor:color}} aria-live="polite">
+   <div className="flex items-center gap-2 p-3">
+    <button type="button" className={round} aria-label="Regência anterior" onClick={()=>step(-1)}><ChevronLeft size={20}/></button>
+    <label className="relative min-w-0 flex-1 cursor-pointer rounded-xl py-1 text-center focus-within:outline focus-within:outline-2 focus-within:outline-[#d9bd7c]">
+     <h3 className="font-serif text-2xl leading-tight text-[#fbf4e2] text-balance">{joker?'Coringa sem nome':title}</h3>
+     <span className="mt-1 flex items-center justify-center gap-1 text-xs tracking-wide" style={{color}}>{joker?region:element.split(', ').join(' · ')}<ChevronDown size={13} aria-hidden="true"/></span>
+     <select aria-label="Escolher regência" className="absolute inset-0 h-full w-full cursor-pointer bg-[#0a0f1e] text-base text-slate-200 opacity-0" value={index} onChange={e=>setPicked(Number(e.target.value))}>
+      {REGIONS.map((r,q)=><optgroup key={r} label={r}>{REGENCIES.slice(q*18,q*18+18).map(([,t],i)=><option key={i} value={q*18+i}>{q*18+i+1}. {t==='?'?'Coringa':t}</option>)}</optgroup>)}
+     </select>
+    </label>
+    <button type="button" className={round} aria-label="Próxima regência" onClick={()=>step(1)}><ChevronRight size={20}/></button>
+   </div>
+   <div className="border-t border-[#d9bd7c]/10 px-4 py-4 text-center">
+    <h4 className="text-xs text-slate-400">Favorece</h4>
+    {effective?<ul className="mt-2 flex flex-wrap justify-center gap-2">{effective.split(/[,;]/).map(x=>x.trim()).filter(Boolean).map(x=><li key={x} className="rounded-full border border-[#d9bd7c]/20 bg-[#d9bd7c]/[.06] px-3 py-1 text-sm text-slate-100 first-letter:uppercase">{x}</li>)}</ul>:<p className="mt-1 text-sm text-slate-300">A definir</p>}
+   </div>
+   <p className="border-t border-[#d9bd7c]/10 px-4 py-3 text-center font-serif text-sm text-slate-300">Arco {LIGHT_ARCS[arc].name}, fase {['En','Reth','Un'][Math.floor(index%9/3)]} <span className="block mt-1 text-xs text-slate-400">Dias {index*5+1} a {index*5+5} depois de Babsin</span></p>
+  </section>
 
   {picked!==null&&picked!==today&&today!==null&&<button type="button" onClick={()=>setPicked(null)} className="mx-auto flex min-h-11 items-center gap-2 px-4 text-sm text-[#d9bd7c] cursor-pointer"><RotateCcw size={15}/>Voltar à regência de hoje</button>}
   <p className="text-center text-xs text-slate-500">{!date?'Sem data publicada no calendário da Luz.':today===null?`Hoje é o dia ${day} de Babsin.`:`Hoje: ${REGENCIES[today][1]==='?'?'Coringa':REGENCIES[today][1]}.`}{date&&provisional?' Data de Referência.':''} Ordem provisória.</p>
