@@ -17,7 +17,7 @@ export function ConstellationGlyph({data,color,className}:{data:Constellation;co
  const k=42/Math.max(...pts.map(p=>Math.hypot(p.x,p.y)),.001);
  return <svg viewBox="-50 -50 100 100" className={className} aria-hidden="true">
   {data.l.map((line,i)=><polyline key={i} points={line.map(n=>`${pts[n].x*k},${pts[n].y*k}`).join(' ')} fill="none" stroke={color} strokeWidth="1.4" strokeOpacity=".7"/>)}
-  {pts.map((p,i)=><circle key={i} cx={p.x*k} cy={p.y*k} r={starRadius(data.s[i][2])*1.7} fill="#fbf4e2"/>)}
+  {pts.map((p,i)=><circle key={i} cx={p.x*k} cy={p.y*k} r={starRadius(data.s[i][2])*1.7+1.6} fill="#fbf4e2"/>)}
  </svg>;
 }
 
@@ -78,10 +78,11 @@ export function EhimSky({index,colors,onPick,onDetails}:{onDetails:()=>void;inde
  const at=(lon:number,lat:number)=>{const p=project(lon,lat,view.lon,view.lat);return {x:200+p.x*R,y:200+p.y*R,z:p.z}};
  const sky=skyKey(index),chosen=sky?SKY[sky]:null;
  const related=sky?RELATIONS.filter(([a,b])=>a===sky||b===sky).map(([a,b])=>a===sky?b:a):[];
- const chip='min-h-11 cursor-pointer rounded-full border px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d9bd7c]';
+ const chip='min-h-11 cursor-pointer rounded-xl border text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300';
+ const off=' border-white/10 bg-white/[.04] text-slate-300 hover:bg-white/10';
 
  return <div className="space-y-2">
-  <div className="relative overflow-hidden rounded-[2rem] border border-[#d9bd7c]/15 bg-[#060a17]">
+  <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/20">
    <svg ref={svg} viewBox="0 0 400 400" className="block aspect-square w-full touch-none select-none cursor-grab" role="group" aria-label="Céu de Ehim Erim. Arraste para girar, pince ou role para aproximar."
     onPointerDown={e=>{if(!pointers.current.size)moved.current=0;pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY})}} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
     <circle cx="200" cy="200" r={R} fill="#0b1230" stroke="#d9bd7c" strokeOpacity=".2"/>
@@ -98,21 +99,21 @@ export function EhimSky({index,colors,onPick,onDetails}:{onDetails:()=>void;inde
       <circle cx={c.x} cy={c.y} r={Math.max(14,R*.1)} fill={color} fillOpacity={on?.16:0}/>
       {data.l.map((line,n)=><polyline key={n} points={line.map(m=>`${pts[m].x},${pts[m].y}`).join(' ')} fill="none" stroke={on?'#fff2cf':color} strokeOpacity={on?1:.6} strokeWidth={on?1.6:.9}/>)}
       {pts.map((p,n)=><circle key={n} cx={p.x} cy={p.y} r={starRadius(data.s[n][2])*Math.sqrt(view.zoom)*.8} fill="#fbf4e2"/>)}
-      {(on||related.includes(k)||view.zoom>=1.5)&&<text x={c.x} y={c.y+R*.12+8} textAnchor="middle" fontFamily="Georgia,serif" fontSize={on?13:11} fill={on?'#fff2cf':'#aab2cc'}>{data.nome}</text>}
+      {(on||related.includes(k)||view.zoom>=1.5)&&<text x={c.x} y={c.y+R*.12+8} textAnchor="middle" fontSize={on?13:11} fill={on?'#fff2cf':'#aab2cc'}>{data.nome}</text>}
      </g>;
     })}
    </svg>
-   {chosen&&<button type="button" onClick={onDetails} className="absolute bottom-2 left-2 flex max-w-[calc(100%-4.5rem)] cursor-pointer items-center gap-2 rounded-2xl border border-[#d9bd7c]/30 bg-[#0b1020]/90 p-2 pr-3 text-left" aria-live="polite">
+   {chosen&&<button type="button" onClick={onDetails} className="absolute bottom-2 left-2 flex max-w-[calc(100%-4.5rem)] cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-[#0a0916]/90 p-2 pr-3 text-left" aria-live="polite">
     <ConstellationGlyph data={chosen} color={colors[REGENCIES[index][0]]} className="h-11 w-11 shrink-0"/>
-    <span className="min-w-0"><span className="block font-serif text-sm leading-tight text-[#fbf4e2]">{REGENCIES[index][1]}</span><span className="block text-xs text-slate-400">{REGENCIES[index][2]}, ver carta e detalhes</span></span>
+    <span className="min-w-0"><span className="block font-semibold text-sm leading-tight text-[#fbf4e2]">{REGENCIES[index][1]}</span><span className="block text-xs text-slate-400">{REGENCIES[index][2]}, ver detalhes</span></span>
    </button>}
    <div className="absolute bottom-2 right-2 flex flex-col gap-1">
-    {[['+',1.4,'Aproximar'],['−',1/1.4,'Afastar']].map(([t,f,l])=><button key={l} type="button" aria-label={String(l)} onClick={()=>zoomBy(Number(f))} className="h-11 w-11 cursor-pointer rounded-full border border-[#d9bd7c]/30 bg-[#0b1020]/80 text-xl text-[#d9bd7c]">{t}</button>)}
+    {[['+',1.4,'Aproximar'],['−',1/1.4,'Afastar']].map(([t,f,l])=><button key={l} type="button" aria-label={String(l)} onClick={()=>zoomBy(Number(f))} className="h-11 w-11 cursor-pointer rounded-xl border border-white/10 bg-[#0a0916]/90 text-xl text-slate-200">{t}</button>)}
    </div>
   </div>
-  <div className="flex flex-wrap justify-center gap-2">
-   <button type="button" aria-pressed={!region} onClick={()=>focus(null)} className={chip+' border-[#d9bd7c]/30 text-[#d9bd7c]'}>Céu todo</button>
-   {REGIONS.map(r=><button key={r} type="button" aria-pressed={region===r} onClick={()=>focus(r)} className={chip} style={{color:colors[r],borderColor:colors[r],background:region===r?colors[r]+'26':'transparent'}}>{r}</button>)}
+  <div className="grid grid-cols-5 gap-1.5">
+   <button type="button" aria-pressed={!region} onClick={()=>focus(null)} className={chip+(region?off:' border-amber-300/50 bg-amber-300/15 text-amber-200')}>Tudo</button>
+   {REGIONS.map(r=><button key={r} type="button" aria-pressed={region===r} onClick={()=>focus(r)} className={chip+(region===r?' text-white':off)} style={region===r?{borderColor:colors[r],background:colors[r]+'33'}:undefined}><span className="mr-1 inline-block size-1.5 rounded-full align-middle" style={{background:colors[r]}}/>{r}</button>)}
   </div>
  </div>;
 }
