@@ -35,7 +35,6 @@ function ConventionalCalendarApp({entry,calendar,date,clock,gm}:Props){
  const go=(delta:-1|1)=>{const next=shiftCalendarPeriod(display,delta,system);if(next)setBrowse({...next,day:1})};
  const count=daysInMonth(display.year,display.month,system);
  const first=weekdayIndex({...display,day:1},system)??0;
- const dateNote=date&&calendar.provisional?<span className="text-xs text-amber-200">Referência</span>:null;
  const currentDate=<div className="text-sm text-slate-100 font-medium break-words">{browse?formatGameDate(display,system):dailyLabel}{corpus&&(date||browse)&&<div className="text-xs text-emerald-200/90 mt-1">{display.day} {CORPUS_ORIGINAL_MONTHS[display.month-1]}, {yearLabel} E.A.</div>}</div>;
  const monthNav=<div className="flex items-center gap-2">
    <button type="button" className={control} aria-label="Período anterior" disabled={!shiftCalendarPeriod(display,-1,system)} onClick={()=>go(-1)}><ChevronLeft size={18}/></button>
@@ -53,11 +52,11 @@ function ConventionalCalendarApp({entry,calendar,date,clock,gm}:Props){
   {(cosmic||eras)?<section className={panel+' space-y-3'} style={{background:`radial-gradient(ellipse at 100% 0%,${accent}24,transparent 65%),#0a0916`}}>
     <div className="flex items-center gap-3"><div className="size-14 shrink-0 rounded-full border border-white/10 bg-white/5 grid place-items-center"><Icon size={28} style={{color:accent}}/></div><div className="min-w-0"><div className="text-xs text-slate-400">{cosmic?'Datação universal':'Ano do Terceiro Templo'}</div><div className="text-2xl sm:text-3xl font-light text-slate-100 tabular-nums break-words">{date?.year.toLocaleString('pt-BR',{useGrouping:false})??(cosmic?'≈ 13,8 bilhões':'1537 E.A.')}</div></div></div>
     {!date&&<div className="text-xs text-slate-400">{cosmic?'Idade do universo · estimativa':'Ruptura do Terceiro Templo'}</div>}
-    {dateNote}
+    
     {cosmic?<div className="grid gap-1.5 text-sm text-slate-300">{['Garças do Passado Infinito','Primeiro Templo','Segundo Templo','Terceiro Templo','Era da Tormenta'].map(name=><div key={name} className="rounded-lg border border-white/5 bg-white/[.035] px-3 py-2">{name}</div>)}</div>:<div className="rounded-xl border border-white/10 p-3 text-sm text-slate-200">Ruptura do Terceiro Templo · Corpus 1537</div>}
   </section>:<section className={panel+' flex gap-3 items-center'} style={{background:`linear-gradient(145deg,${accent}14,transparent 60%),#0b0a16`}}>
     <div className="size-[70px] shrink-0 rounded-2xl border border-white/10 grid place-items-center bg-white/[.04]"><div className="text-center">{archive?<LibraryBig size={29} style={{color:accent}}/>:(date||browse)&&display.month!==0?<div className="text-3xl font-light tabular-nums" style={{color:accent}}>{display.day}</div>:<Icon size={27} style={{color:accent}}/>}{(date||browse)&&display.month!==0&&!archive&&<div className="text-[10px] uppercase text-slate-400">{periodName(display.month,system).slice(0,3)}</div>}</div></div>
-    <div className="min-w-0 flex-1">{currentDate}{dateNote}
+    <div className="min-w-0 flex-1">{currentDate}
     {accord&&(date||browse)&&<div className="mt-1 text-xs text-cyan-200/80">{display.month===0?'Entreanos · fora das semanas':ACCORD_WEEKDAYS[(display.day-1)%6]+' · Semana '+Math.ceil(display.day/6)+' de 6'}</div>}
     </div>
   </section>}

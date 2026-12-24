@@ -3,10 +3,10 @@ import type {CalendarDefinition,CampaignClock} from './campaignClock';
 // Folder entries are distinct apps; the underlying campaign time is shared.
 export const CALENDAR_APPS=[
  {id:'tormenta',label:'Acordo',title:'Calendário do Acordo',theme:'cyan',accent:'#67e8f9',layout:'accord'},
- {id:'civil',label:'Corpus',title:'Calendário do Corpus',theme:'emerald',accent:'#6ee7b7',layout:'civil'},
- {id:'luz',label:'Luz',title:'Anos da Luz',theme:'amber',accent:'#fcd34d',layout:'solar'},
+ {id:'civil',label:'Corpus',title:'Calendário do Corpus · E.A.',theme:'emerald',accent:'#6ee7b7',layout:'civil'},
+ {id:'luz',label:'Luz',title:'Calendário da Luz',theme:'amber',accent:'#fcd34d',layout:'solar'},
  {id:'ehim-erim',label:'Ehim Erim',title:'Ehim Erim',theme:'amber',accent:'#fcd34d',layout:'solar'},
- {id:'lagrima',label:'Lágrimas',title:'Anos das Lágrimas',theme:'violet',accent:'#c4b5fd',layout:'lunar'},
+ {id:'lagrima',label:'Lágrimas',title:'Calendário das Lágrimas',theme:'violet',accent:'#c4b5fd',layout:'lunar'},
  {id:'universal',label:'Universo',title:'Cronologia universal',theme:'violet',accent:'#93c5fd',layout:'cosmic'},
  {id:'terceiro-templo',label:'Templos',title:'Terceiro Templo',theme:'rose',accent:'#fda4af',layout:'eras'},
  {id:'chronologies',label:'Outros',title:'Outras cronologias',theme:'violet',accent:'#a5b4fc',layout:'archive'},
