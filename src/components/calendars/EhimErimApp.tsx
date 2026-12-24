@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {ChevronLeft,ChevronRight,ChevronDown,RotateCcw} from 'lucide-react';
+import {RegencyCard} from './RegencyCard';
 import {REGENCIES} from '../../data/ehimErimCards';
 import {regencyOfDay} from '../../utils/ehimErim';
 import {LIGHT_ARCS} from '../../utils/celestialCalendar';
@@ -53,6 +54,7 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
   </div>
 
   <section className="overflow-hidden rounded-3xl border border-[#d9bd7c]/15 bg-white/[.025]" style={{borderTopColor:color}} aria-live="polite">
+   <div className="mx-auto w-3/5 pt-4"><RegencyCard title={title} region={region} card={card} color={color}/></div>
    <div className="flex items-center gap-2 p-3">
     <button type="button" className={round} aria-label="Regência anterior" onClick={()=>step(-1)}><ChevronLeft size={20}/></button>
     <label className="relative min-w-0 flex-1 cursor-pointer rounded-xl py-1 text-center focus-within:outline focus-within:outline-2 focus-within:outline-[#d9bd7c]">

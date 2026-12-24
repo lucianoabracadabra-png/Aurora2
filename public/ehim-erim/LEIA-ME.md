@@ -1,0 +1,76 @@
+# Artes das cartas
+
+WEBP em pé, proporção 7:12 (ex.: 700 x 1200). Use exatamente estes nomes:
+
+- `a-queimada.webp`: A queimada
+- `o-ariete-de-xarxin.webp`: O ariéte de Xarxin
+- `as-vestes-de-seda-purpura-de-marin.webp`: As vestes de seda púrpura de Marin
+- `mirha-a-papisa.webp`: Mirha, a papisa
+- `o-orangotango-e-a-preguica.webp`: O orangotango e a preguiça
+- `o-saco-de-parnassim.webp`: O saco de Parnassim
+- `o-monoculo-verdadeiro.webp`: O monóculo verdadeiro
+- `flecha-norte.webp`: Flecha norte
+- `as-tres-irmas.webp`: As três irmãs
+- `o-mago.webp`: O mago
+- `o-guerreiro.webp`: O guerreiro
+- `o-pajem.webp`: O pajem
+- `o-louco.webp`: O louco
+- `a-escudeira.webp`: A escudeira
+- `fogo.webp`: Fogo
+- `o-cometa.webp`: O cometa
+- `o-rio.webp`: O rio
+- `coringa-fogo.webp`: Coringa Fogo
+- `shuria-a-dama-da-cachoeira.webp`: Shuria, A dama da cachoeira
+- `a-chuva.webp`: A chuva
+- `o-monasterio-invertido-de-as-nahom.webp`: O monastério invertido de As Nahom
+- `flecha-sul.webp`: Flecha sul
+- `a-negociante.webp`: A negociante
+- `lamir-a-cacadora.webp`: Lamir, A caçadora
+- `a-banqueta-de-pedra.webp`: A banqueta de pedra
+- `a-luz-do-vermin.webp`: A luz do Vermin
+- `o-joalheiro.webp`: O joalheiro
+- `os-empanos-de-uiara.webp`: Os empanos de Uiara
+- `os-brincos-de-gota-dos-irmaos-azagari.webp`: Os brincos de gota dos irmãos Azagari
+- `o-cego.webp`: O cego
+- `o-sapateiro.webp`: O sapateiro
+- `o-amante.webp`: O amante
+- `agua.webp`: Água
+- `o-sol.webp`: O sol
+- `a-lua.webp`: A lua
+- `coringa-agua.webp`: Coringa Água
+- `as-botas-de-martelliar.webp`: As botas de Martelliar
+- `atabaque-kokedamas.webp`: Atabaque Kokedamas
+- `o-livro-cinza-de-emerin.webp`: O livro cinza de Emerin
+- `o-lider.webp`: O líder
+- `flecha-leste.webp`: Flecha leste
+- `o-tremor-de-baston.webp`: O tremor de Baston
+- `o-senhor-do-castelo.webp`: O senhor do castelo
+- `o-taurotomo-vulcao.webp`: O taurotomo vulcão
+- `o-ferreiro.webp`: O ferreiro
+- `o-enxadrista.webp`: O enxadrista
+- `as-duas-moedas-da-lua.webp`: As duas moedas da lua
+- `o-cansado.webp`: O cansado
+- `o-preguicoso.webp`: O preguiçoso
+- `o-mudo.webp`: O mudo
+- `terra.webp`: Terra
+- `a-montanha.webp`: A montanha
+- `a-estrela.webp`: A estrela
+- `coringa-terra.webp`: Coringa Terra
+- `a-moradora-da-falha.webp`: A moradora da falha
+- `mug-ruith-o-chariote-do-sol-do-general-balator.webp`: Mug Ruith, O chariote do sol do general Balator
+- `flecha-oeste.webp`: Flecha oeste
+- `a-moncao-iakare.webp`: A monção Iakaré
+- `o-pavao-do-olhar-arco-iris.webp`: O pavão do olhar arco-íris
+- `a-assassina.webp`: A assassina
+- `murat-murat-ashura-o-espelho-de-cristal.webp`: Murat, Murat, Ashura, O espelho de cristal
+- `o-mistico.webp`: O místico
+- `a-luva-de-cetim-de-oniramir.webp`: A luva de cetim de Oniramir
+- `o-espelho-de-cristal.webp`: O espelho de cristal
+- `o-sabio.webp`: O sábio
+- `o-gordo.webp`: O gordo
+- `o-romantico.webp`: O romântico
+- `o-infante.webp`: O infante
+- `ar.webp`: Ar
+- `o-mar.webp`: O mar
+- `o-olho.webp`: O olho
+- `coringa-ar.webp`: Coringa Ar
