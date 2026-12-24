@@ -270,3 +270,32 @@ test('campaign members organize other PCs and NPCs, but cannot consume another P
  assert.equal(released.headquarters.assignments!.length,1);
  assert.throws(()=>prepareHeadquartersStationChange(released.workspace,'main',alice,false,{kind:'occupy',facilityId:'kitchen',slot:1,operator:'Intruso',operatorUsername:'intruso',activity:'Cozinhar'},3,'now'));
 });
+
+test('stations support project tracking, elapsed start day, edit updates and field validation',()=>{
+ const ws=createDefaultCampaignWorkspace(['alice','bob']),gm={role:'gamemaster',username:'gm'} as const,alice={role:'player',username:'alice',name:'Ariana'} as const;
+ const base=funded();
+ base.projects=[{id:'proj-1',name:'Catálogo Astral',status:'em andamento'}];
+ const saved=prepareHeadquartersSave(ws,'main',gm,true,base,0,'2026-12-23T15:00:00.000Z');
+ const occupied=prepareHeadquartersStationChange(saved.workspace,'main',alice,false,{kind:'occupy',facilityId:'library',slot:1,activity:'Catalogar estrelas',operator:'Ariana',operatorUsername:'alice',projectId:'proj-1',startedDay:4},1,'2026-12-24T10:00:00.000Z');
+ const a=occupied.headquarters.assignments![0];
+ assert.equal(a.projectId,'proj-1');
+ assert.equal(a.startedDay,4);
+ assert.equal(a.startedAt,'2026-12-24T10:00:00.000Z');
+ const consumed=prepareHeadquartersStationChange(occupied.workspace,'main',alice,false,{kind:'consume',facilityId:'library',assignmentId:a.id,skill:'Pesquisa'},2,'2026-12-24T11:00:00.000Z');
+ assert.equal(consumed.headquarters.assignments![0].used,true);
+ // Editing same operator keeps startedAt and used state while updating activity/project/day.
+ const editedSame=prepareHeadquartersStationChange(consumed.workspace,'main',alice,false,{kind:'edit',facilityId:'library',slot:1,activity:'Revisar atlas',operator:'Ariana',operatorUsername:'alice',projectId:'proj-1',startedDay:2},3,'2026-12-24T12:00:00.000Z');
+ assert.equal(editedSame.headquarters.assignments![0].activity,'Revisar atlas');
+ assert.equal(editedSame.headquarters.assignments![0].startedDay,2);
+ assert.equal(editedSame.headquarters.assignments![0].startedAt,'2026-12-24T10:00:00.000Z');
+ assert.equal(editedSame.headquarters.assignments![0].used,true);
+ // Editing to another operator resets used and records new startedAt.
+ const editedOther=prepareHeadquartersStationChange(editedSame.workspace,'main',alice,false,{kind:'edit',facilityId:'library',slot:1,activity:'Organizar estantes',operator:'Mara'},4,'2026-12-24T13:00:00.000Z');
+ assert.equal(editedOther.headquarters.assignments![0].operator,'Mara');
+ assert.equal(editedOther.headquarters.assignments![0].used,false);
+ assert.equal(editedOther.headquarters.assignments![0].startedAt,'2026-12-24T13:00:00.000Z');
+ // Invalid startedDay, startedAt or empty projectId fail validation.
+ assert.equal(validateHeadquarters({...editedOther.headquarters,assignments:[{...editedOther.headquarters.assignments![0],startedDay:-1}]}),false);
+ assert.equal(validateHeadquarters({...editedOther.headquarters,assignments:[{...editedOther.headquarters.assignments![0],startedAt:'not-a-date'}]}),false);
+ assert.equal(validateHeadquarters({...editedOther.headquarters,assignments:[{...editedOther.headquarters.assignments![0],projectId:''}]}),false);
+});

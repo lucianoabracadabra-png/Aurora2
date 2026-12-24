@@ -47,7 +47,7 @@ const entries: [string,string,HQSkill,HQSkill,Profile,1|2][] = [
 export const HQ_CATALOG:CatalogEntry[]=entries.map(([id,name,primary,secondary,profile,extra])=>({id,name,primary,secondary,profile,extra}));
 export interface HQFacility {id:string;type:string;name:string;quality:number;area:number;status:FacilityStatus;condition:string;availableSkills:HQSkill[];specializations:string[]}
 export interface HQIdentity {history:string;purpose:string;owners:string;portrait:string;plan:string}
-export interface HQAssignment {id:string;facilityId:string;slot:number;owner:string;operator:string;activity:string;used:boolean;operatorUsername?:string}
+export interface HQAssignment {id:string;facilityId:string;slot:number;owner:string;operator:string;activity:string;used:boolean;operatorUsername?:string;startedDay?:number;startedAt?:string;projectId?:string}
 export interface HQInventoryItem {id:string;name:string;quantity:number;unit:string}
 export interface HQProject {id:string;name:string;status:'planejado'|'em andamento'|'concluído'}
 export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean;minQuality?:number;source?:string;skill?:HQSkill}
@@ -156,7 +156,7 @@ export function validateHeadquarters(q:unknown):q is Headquarters {
  const occupied=new Set<string>(),operators=new Set<string>(),assignmentIds=new Set<string>();
  if(x.assignments!==undefined&&(!Array.isArray(x.assignments)||!x.assignments.every(a=>{
   const f=a&&x.facilities.find(f=>f.id===a.facilityId);
-  if(!f||!whole(a.slot,1,stations(f))||typeof a.id!=='string'||!a.id||assignmentIds.has(a.id)||typeof a.owner!=='string'||!a.owner||typeof a.operator!=='string'||!a.operator.trim()||typeof a.activity!=='string'||!a.activity.trim()||typeof a.used!=='boolean'||(a.operatorUsername!==undefined&&(typeof a.operatorUsername!=='string'||!a.operatorUsername||a.owner!==a.operatorUsername)))return false;
+  if(!f||!whole(a.slot,1,stations(f))||typeof a.id!=='string'||!a.id||assignmentIds.has(a.id)||typeof a.owner!=='string'||!a.owner||typeof a.operator!=='string'||!a.operator.trim()||typeof a.activity!=='string'||!a.activity.trim()||typeof a.used!=='boolean'||(a.operatorUsername!==undefined&&(typeof a.operatorUsername!=='string'||!a.operatorUsername||a.owner!==a.operatorUsername))||(a.startedDay!==undefined&&!whole(a.startedDay,0,7_400_000_000_000))||(a.startedAt!==undefined&&(typeof a.startedAt!=='string'||!Number.isFinite(Date.parse(a.startedAt))))||(a.projectId!==undefined&&(typeof a.projectId!=='string'||!a.projectId.trim())))return false;
   const key=a.facilityId+':'+a.slot,operator=a.operator.trim().toLocaleLowerCase('pt-BR');
   if(occupied.has(key)||operators.has(operator))return false;occupied.add(key);operators.add(operator);assignmentIds.add(a.id);return true;
  })))return false;

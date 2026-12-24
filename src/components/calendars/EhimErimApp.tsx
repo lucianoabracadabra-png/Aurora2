@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {ChevronLeft,ChevronRight,ChevronDown,RotateCcw} from 'lucide-react';
 import {RegencyCard} from './RegencyCard';
 import {REGENCIES} from '../../data/ehimErimCards';
@@ -27,23 +27,100 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
  const index=picked??today??0;
  const [region,title,card,element,effective]=REGENCIES[index];
  const color=COLORS[region],joker=title==='?',arc=Math.floor(index/9);
- const step=(d:number)=>setPicked((index+d+72)%72);
+ const step=(d:number)=>setPicked(prev=>(((prev??today??0)+d)%72+72)%72);
  const mid=index*5+2.5;
+
+ // Continuous rotation angle so wrap-around (71 -> 0) turns smoothly like a vault dial.
+ const [dialDeg,setDialDeg]=useState(mid);
+ const dialDegRef=useRef(mid);
+ useEffect(()=>{
+  const prev=dialDegRef.current;
+  const mod=((prev%360)+360)%360;
+  const delta=((mid-mod+540)%360)-180;
+  const next=prev+delta;
+  dialDegRef.current=next;
+  setDialDeg(next);
+ },[mid]);
+
+ const dialRef=useRef<HTMLDivElement>(null);
+ const wheelAcc=useRef(0);
+ const dragRef=useRef<{active:boolean;moved:boolean;lastAngle:number;accDeg:number;startIdx:number}>({active:false,moved:false,lastAngle:0,accDeg:0,startIdx:0});
+ const suppressClick=useRef(false);
+
+ useEffect(()=>{
+  const el=dialRef.current;
+  if(!el)return;
+  const onWheel=(e:WheelEvent)=>{
+   e.preventDefault();
+   const raw=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+   if(!raw)return;
+   wheelAcc.current+=raw;
+   const threshold=42;
+   if(Math.abs(wheelAcc.current)>=threshold){
+    const steps=Math.trunc(wheelAcc.current/threshold);
+    wheelAcc.current-=steps*threshold;
+    const clamped=Math.max(-4,Math.min(4,steps));
+    if(clamped)step(clamped);
+   }
+  };
+  el.addEventListener('wheel',onWheel,{passive:false});
+  return()=>el.removeEventListener('wheel',onWheel);
+ },[today]);
+
+ const pointerAngle=(clientX:number,clientY:number)=>{
+  const rect=dialRef.current?.getBoundingClientRect();
+  if(!rect)return 0;
+  return Math.atan2(clientY-(rect.top+rect.height/2),clientX-(rect.left+rect.width/2))*180/Math.PI;
+ };
+
+ const onPointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{
+  if(e.button!==0&&e.pointerType==='mouse')return;
+  dragRef.current={active:true,moved:false,lastAngle:pointerAngle(e.clientX,e.clientY),accDeg:0,startIdx:index};
+ };
+ const onPointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{
+  const d=dragRef.current;
+  if(!d.active)return;
+  const a=pointerAngle(e.clientX,e.clientY);
+  let delta=((a-d.lastAngle+540)%360)-180;
+  d.lastAngle=a;
+  d.accDeg+=delta;
+  if(!d.moved&&Math.abs(d.accDeg)>3.5){
+   d.moved=true;
+   suppressClick.current=true;
+   try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
+  }
+  if(d.moved){
+   const offset=Math.round(d.accDeg/5);
+   setPicked((((d.startIdx+offset)%72)+72)%72);
+  }
+ };
+ const endDrag=(e:React.PointerEvent<HTMLDivElement>)=>{
+  if(dragRef.current.moved){
+   try{e.currentTarget.releasePointerCapture(e.pointerId)}catch{}
+   window.setTimeout(()=>{suppressClick.current=false},40);
+  }
+  dragRef.current.active=false;
+ };
+
  return <div data-calendar-app="ehim-erim" className="mx-auto max-w-md space-y-4">
-  <div className="rounded-[2rem] border border-[#d9bd7c]/15 p-2" style={{background:'radial-gradient(circle at 50% 45%,#18233f,#0a0f1e 68%,#070a14)'}}>
-  <svg viewBox="0 0 400 400" className="block w-full touch-manipulation" role="img" aria-label={`Anel das 72 regências. Selecionada: ${title}`}>
+  <div ref={dialRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} className="relative rounded-[2rem] border border-[#d9bd7c]/15 p-2 select-none touch-none cursor-grab active:cursor-grabbing" style={{background:'radial-gradient(circle at 50% 45%,#18233f,#0a0f1e 68%,#070a14)'}}>
+  <svg viewBox="0 0 400 400" className="block w-full" role="img" aria-label={`Anel das 72 regências. Selecionada: ${title}`}>
    <defs><radialGradient id="ehim-halo"><stop offset="0" stopColor={color} stopOpacity=".38"/><stop offset="1" stopColor={color} stopOpacity="0"/></radialGradient></defs>
    {[197,157,131,112].map(r=><circle key={r} cx="200" cy="200" r={r} fill="none" stroke={GOLD} strokeOpacity=".22" strokeWidth=".7"/>)}
    {Array.from({length:72},(_,i)=>{const [a,b]=xy(197,i*5),[c,d]=xy(i%9===0?188:193,i*5);return <line key={i} x1={a} y1={b} x2={c} y2={d} stroke={GOLD} strokeOpacity={i%9===0?.8:.3} strokeWidth=".8"/>})}
    {STARS.map(([x,y,r],i)=><circle key={i} cx={x} cy={y} r={r} fill="#e8edff" opacity={.18+(i%5)*.09}/>)}
    <circle cx="200" cy="200" r="100" fill="url(#ehim-halo)"/>
    {REGIONS.map((r,i)=><g key={r}><path d={wedge(i*90+1,i*90+89,161,159)} fill={COLORS[r]}/><path id={'ehim-region-'+i} d={label(i*90+10,i*90+80,121.5)} fill="none"/><text fontSize="9.5" letterSpacing="5" fill={COLORS[r]} opacity={r===region?1:.55}><textPath href={'#ehim-region-'+i} startOffset="50%" textAnchor="middle">{r.toUpperCase()}</textPath></text></g>)}
-   {REGENCIES.map(([r,t],i)=>{const on=i===index;return <g key={i} className="cursor-pointer" onClick={()=>setPicked(i)}><title>{t}</title>
+   {REGENCIES.map(([r,t],i)=>{const on=i===index;return <g key={i} className="cursor-pointer" onClick={()=>{if(!suppressClick.current)setPicked(i)}}><title>{t}</title>
     <path d={wedge(i*5,i*5+5,197,160)} fill="transparent"/>
-    <path d={wedge(i*5+.9,i*5+4.1,on?190:184,166)} fill={COLORS[r]} fillOpacity={on?1:t==='?'?.04:Math.floor(i/9)===arc?.55:.26} stroke={on?'#fff7df':COLORS[r]} strokeOpacity={on?1:.55} strokeWidth={on?1.2:.6} strokeDasharray={t==='?'&&!on?'2 1.6':undefined} style={{transition:'fill-opacity .25s'}}/>
+    <path d={wedge(i*5+.9,i*5+4.1,on?190:184,166)} fill={COLORS[r]} fillOpacity={on?1:t==='?'?.04:Math.floor(i/9)===arc?.55:.26} stroke={on?'#fff7df':COLORS[r]} strokeOpacity={on?1:.55} strokeWidth={on?1.2:.6} strokeDasharray={t==='?'&&!on?'2 1.6':undefined} style={{transition:'fill-opacity .2s'}}/>
    </g>})}
-   {LIGHT_ARCS.map((a,i)=><g key={a.name} className="cursor-pointer" onClick={()=>setPicked(i*9)}><path d={wedge(i*45+.6,i*45+44.4,155,133)} fill={GOLD} fillOpacity={i===arc?.17:.035}/><path id={'ehim-arc-'+i} d={label(i*45+2,i*45+43,144)} fill="none"/><text fontSize="10.5" fontFamily="Georgia,serif" letterSpacing="1.2" fill={i===arc?'#fff2cf':'#aeb6cd'}><textPath href={'#ehim-arc-'+i} startOffset="50%" textAnchor="middle">{a.name}</textPath></text></g>)}
-   <g style={{transform:`rotate(${mid}deg)`,transformOrigin:'200px 200px',transition:'transform .5s cubic-bezier(.2,.8,.2,1)'}}><circle cx="200" cy="88" r="2.6" fill="#fff2cf"/></g>
+   {LIGHT_ARCS.map((a,i)=><g key={a.name} className="cursor-pointer" onClick={()=>{if(!suppressClick.current)setPicked(i*9)}}><path d={wedge(i*45+.6,i*45+44.4,155,133)} fill={GOLD} fillOpacity={i===arc?.17:.035}/><path id={'ehim-arc-'+i} d={label(i*45+2,i*45+43,144)} fill="none"/><text fontSize="10.5" fontFamily="Georgia,serif" letterSpacing="1.2" fill={i===arc?'#fff2cf':'#aeb6cd'}><textPath href={'#ehim-arc-'+i} startOffset="50%" textAnchor="middle">{a.name}</textPath></text></g>)}
+   <g style={{transform:`rotate(${dialDeg}deg)`,transformOrigin:'200px 200px',transition:'transform .18s cubic-bezier(.2,.8,.2,1)'}} pointerEvents="none">
+    <circle cx="200" cy="200" r="106" fill="none" stroke={GOLD} strokeOpacity=".22" strokeWidth="1" strokeDasharray="2 7.25"/>
+    <line x1="200" y1="88" x2="200" y2="105" stroke="#fff2cf" strokeWidth="1.4" strokeOpacity=".75"/>
+    <circle cx="200" cy="88" r="2.8" fill="#fff2cf"/>
+   </g>
    {today!==null&&(()=>{const [x,y]=xy(194,today*5+2.5);return <g pointerEvents="none"><circle cx={x} cy={y} r="7" fill="#ffd36b" opacity=".25"/><circle cx={x} cy={y} r="3.2" fill="#ffdf8f"/></g>})()}
    <g textAnchor="middle" fontFamily="Georgia,serif" pointerEvents="none">
     <text x="200" y="167" fontSize="9" letterSpacing="4" fill="#97a0bb">REGÊNCIA</text>
@@ -51,6 +128,7 @@ export function EhimErimApp({date,provisional}:{date:GameDate|null;provisional?:
     <text x="200" y="240" fontSize="11" fill={GOLD}>{index+1} de 72</text>
    </g>
   </svg>
+  <p className="text-center text-[10px] tracking-wide text-[#d9bd7c]/60 pb-1">Role ou arraste o disco para girar</p>
   </div>
 
   <section className="overflow-hidden rounded-3xl border border-[#d9bd7c]/15 bg-white/[.025]" style={{borderTopColor:color}} aria-live="polite">

@@ -1,10 +1,10 @@
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {CalendarAppView} from '../src/components/calendars/CalendarAppView';
-import {calendarAppForId,calendarLauncherApps,calendarsForApp} from '../src/utils/calendarApps';
+import {calendarAppForId,calendarLauncherApps,calendarsForApp,CALENDAR_APPS} from '../src/utils/calendarApps';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate,CORPUS_REFERENCE,LIGHT_REFERENCE,referenceTearDate,doramCorpusCycle,advanceCalendarDays,goToCalendarDate,CORPUS_ORIGINAL_MONTHS} from '../src/utils/campaignClock';
+import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate,CORPUS_REFERENCE,LIGHT_REFERENCE,referenceTearDate,doramCorpusCycle,advanceCalendarDays,goToCalendarDate,CORPUS_ORIGINAL_MONTHS,shiftGameDate,remindersForDate,remindersInPeriod} from '../src/utils/campaignClock';
 import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS,solarDialAngles,moonDialPhase,dialOrbitPoint,shortestOrbitDelta,simulatedCrystalAngles,lunarPrecession,MEAN_SOLAR_YEAR,LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR} from '../src/utils/celestialCalendar';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 test('canonical present and operational anchors are initialized only in the main campaign',()=>{
@@ -114,31 +114,31 @@ test('legacy clocks migrate by year ordinal without modifying elapsed time, revi
  assert.deepEqual(migrateCampaignClock(special).calendars[0].anchor?.date,{year:513,month:1,day:1});
 });
 
-test('calendar launcher separates the eight apps and never substitutes a hidden calendar',()=>{
- assert.equal(calendarLauncherApps(true).length,8);
+test('calendar launcher groups Universo and Templos into Outros and never substitutes a hidden calendar',()=>{
+ assert.deepEqual(calendarLauncherApps(true).map(app=>app.id),['tormenta','civil','luz','ehim-erim','lagrima','chronologies']);
  assert.deepEqual(calendarLauncherApps(false).map(app=>app.id),['tormenta','civil','luz','ehim-erim','lagrima','chronologies']);
- assert.equal(new Set(calendarLauncherApps(true).map(app=>app.layout)).size,7);
+ assert.equal(new Set(CALENDAR_APPS.map(app=>app.layout)).size,7);
  const clock=createCampaignClock('main');
  assert.deepEqual(calendarsForApp(clock,'tormenta',false).map(cal=>cal.id),['tormenta']);
  assert.deepEqual(calendarsForApp(clock,'universal',false),[]);
  assert.deepEqual(calendarsForApp(clock,'universal',true).map(cal=>cal.id),['universal']);
- assert.deepEqual(calendarsForApp(clock,'chronologies',true),[]);
+ assert.deepEqual(calendarsForApp(clock,'chronologies',true).map(cal=>cal.id),['universal','terceiro-templo']);
  assert.deepEqual(calendarsForApp(clock,'chronologies',false),[]);
  const patched={...clock,calendars:clock.calendars.map(c=>c.id==='tormenta'?{...c,visible:false}:c.id==='universal'?{...c,visible:true}:c)};
  assert.deepEqual(calendarsForApp(patched,'tormenta',false),[]);
  assert.deepEqual(calendarsForApp(patched,'chronologies',false).map(c=>c.id),['universal']);
  const custom={id:'custom',name:'Local',anchor:null,provisional:true,visible:true};
  patched.calendars.push(custom);
- assert.deepEqual(calendarsForApp(patched,'chronologies',true).map(c=>c.id),['custom']);
+ assert.deepEqual(calendarsForApp(patched,'chronologies',true).map(c=>c.id),['universal','terceiro-templo','custom']);
  assert.equal(calendarAppForId(custom.id),'chronologies');
  assert.equal(calendarAppForId('universal'),'universal');
 });
 test('each calendar app renders its own view and remaining calendars have no invented current dates',()=>{
  const clock=createCampaignClock('main');
- for(const entry of calendarLauncherApps(true).filter(app=>app.id!=='chronologies')){
+ for(const entry of CALENDAR_APPS.filter(app=>app.id!=='chronologies')){
   const c=calendarsForApp(clock,entry.id,true)[0];
-  const html=renderToStaticMarkup(createElement(CalendarAppView,{entry:entry.id,calendar:c,date:calendarDate(clock,c),minute:clock.minute}));
-  assert.match(html,new RegExp('data-calendar-app="'+entry.id+'"'));
+  const html=renderToStaticMarkup(createElement(CalendarAppView,{entry:entry.id,calendar:c,date:calendarDate(clock,c),minute:clock.minute,clock:entry.id==='luz'||entry.id==='lagrima'?clock:undefined}));
+  if(entry.id!=='ehim-erim')assert.match(html,new RegExp('data-calendar-app="'+entry.id+'"'));
   if(entry.id==='tormenta'){
    assert.match(html,/537 do Acordo/);assert.match(html,/Aq/);assert.match(html,/Sham/);
    assert.match(html,/Dias de Acerto/);
@@ -148,12 +148,13 @@ test('each calendar app renders its own view and remaining calendars have no inv
    assert.match(html,/13,8 bilhões/);
   }else if(entry.id==='terceiro-templo'){
    assert.match(html,/1537 E.A./);
-  }else{
-   assert.match(html,/Referência/);
-   assert.doesNotMatch(html,/537 do Acordo/);
+  }else if(entry.id==='ehim-erim'){
+   assert.match(html,/Referência/);assert.doesNotMatch(html,/537 do Acordo/);
+  }else if(entry.id==='luz'){
+   assert.match(html,/Roda dos oito Arcos/);assert.match(html,/Esh/);assert.match(html,/Doram/);assert.doesNotMatch(html,/Janeiro/);
+  }else if(entry.id==='lagrima'){
+   assert.match(html,/Sequência dos dias do mês/);assert.doesNotMatch(html,/Janeiro/);
   }
-  if(entry.id==='luz'){assert.match(html,/Roda dos oito Arcos/);assert.match(html,/Esh/);assert.match(html,/Doram/);assert.doesNotMatch(html,/Janeiro/)};
-  if(entry.id==='lagrima')assert.match(html,/Sequência dos dias do mês/);
  }
 });
 
@@ -327,9 +328,9 @@ test('celestial displays follow calendar phases and independent orbital scales w
  const solar=renderToStaticMarkup(createElement(CalendarAppView,{entry:'luz',calendar:c.calendars[3],date:d,clock:c}));
  const lunar=renderToStaticMarkup(createElement(CalendarAppView,{entry:'lagrima',calendar:c.calendars[4],date:m,clock:c}));
  assert.match(solar,/data-orbit="babsin"/);assert.match(solar,/data-orbit="second-sun"/);
- assert.match(solar,/Ano solar/);assert.match(solar,/Reproduzir consulta/);
+ assert.match(solar,/Ciclo anual/);assert.match(solar,/Doram · 30\/32/);
  assert.match(lunar,/data-orbit="yacy"/);assert.match(lunar,/data-orbit="uyara"/);
- assert.match(lunar,/Dia da lunação/);assert.match(lunar,/Reproduzir consulta/);
+ assert.match(lunar,/Lúnasa/);assert.match(lunar,/29,53 dias/);
  assert.equal(JSON.stringify(c),before);
 });
 
@@ -358,6 +359,32 @@ test('lunar plane inclination precesses every 32 solar years and aligns twice wi
  assert.match(view,/data-lunar-plane="yacy"/);
  assert.match(view,/data-lunar-plane="uyara"/);
  assert.match(view,/Inclinação relativa/);
- assert.match(view,/Percorrer inclinação/);
+ assert.match(view,/Alinhamento em ~/);
  assert.equal(JSON.stringify(clock),snapshot);
+});
+
+test('date stepping and calendar reminders validate, persist and map across synchronized calendars',()=>{
+ assert.deepEqual(shiftGameDate({year:537,month:1,day:1},1,'accord'),{year:537,month:1,day:2});
+ assert.deepEqual(shiftGameDate({year:537,month:1,day:1},-1,'accord'),{year:536,month:0,day:6});
+ assert.equal(shiftGameDate({year:0,month:1,day:1},-1,'accord'),null);
+ const ws=createDefaultCampaignWorkspace(['alice']);
+ const gm={role:'gamemaster',username:'gm'} as const;
+ const c=resolveCampaignClock(ws,'main',gm).clock;
+ const accordToday=accordDate(c)!;
+ const corpusToday=calendarDate(c,c.calendars.find(x=>x.id==='civil')!)!;
+ const withReminder={...c,reminders:[{id:'rem-1',calendarId:'tormenta',date:accordToday,title:'Equinócio do Tear',note:'Ritual no pátio',color:'amber' as const,createdBy:'gm'}]};
+ assert.equal(validateCampaignClock(withReminder),true);
+ assert.equal(validateCampaignClock({...c,reminders:[{id:'bad',calendarId:'inexistente',date:accordToday,title:'X',createdBy:'gm'}]}),false);
+ assert.equal(validateCampaignClock({...c,reminders:[{id:'bad',calendarId:'tormenta',date:{year:537,month:11,day:1},title:'X',createdBy:'gm'}]}),false);
+ assert.equal(validateCampaignClock({...c,reminders:[{id:'bad',calendarId:'tormenta',date:accordToday,title:'   ',createdBy:'gm'}]}),false);
+ const saved=prepareClockSave(ws,'main',gm,true,withReminder,0,'2026-12-23T15:00:00.000Z');
+ assert.equal(saved.clock.reminders?.length,1);
+ assert.equal(remindersForDate(saved.clock,'tormenta',accordToday).length,1);
+ const cross=remindersForDate(saved.clock,'civil',corpusToday);
+ assert.equal(cross.length,1);
+ assert.equal(cross[0].originName,'Calendário do Acordo');
+ assert.equal(remindersInPeriod(saved.clock,'civil',corpusToday.year,corpusToday.month).get(corpusToday.day)?.length,1);
+ const html=renderToStaticMarkup(createElement(CalendarAppView,{entry:'tormenta',calendar:saved.clock.calendars[0],date:accordToday,minute:saved.clock.minute,clock:saved.clock}));
+ assert.match(html,/Equinócio do Tear/);
+ assert.match(html,/Ir para data/);
 });

@@ -7,7 +7,9 @@ type Anchor={date:GameDate;elapsedDay:number};
 export type CalendarDefinition={id:string;name:string;visible:boolean;anchor:Anchor|null;provisional:boolean;legacyAnchor?:Anchor};
 /** Game chronology is measured in elapsed days; minute remains solely for legacy compatibility. */
 export type ClockPublication={revision:number;recordedAt:string;actor:string;previousElapsedDay:number;elapsedDay:number;dates:Record<string,GameDate|null>};
-export type CampaignClock={schemaVersion:3;revision:number;elapsedDay:number;minute:number;calendars:CalendarDefinition[];history?:ClockPublication[]};
+export type CalendarReminderColor='amber'|'cyan'|'emerald'|'violet'|'rose';
+export type CalendarReminder={id:string;calendarId:string;date:GameDate;title:string;note?:string;color?:CalendarReminderColor;createdBy:string};
+export type CampaignClock={schemaVersion:3;revision:number;elapsedDay:number;minute:number;calendars:CalendarDefinition[];history?:ClockPublication[];reminders?:CalendarReminder[]};
 type LegacyClock=Omit<CampaignClock,'schemaVersion'>&{schemaVersion:1|2};
 export type ClockActor={role:'gamemaster'|'player'|'guest';username:string};
 export type CalendarSystem='gregorian'|'corpus'|'accord'|'light'|'tears';
@@ -139,6 +141,14 @@ function validateClock(value:unknown,version:1|2|3):value is CampaignClock|Legac
    ids.add(cal.id);dateAtElapsed(c,cal,system,version<3);
   }
   if(c.history!==undefined&&(!Array.isArray(c.history)||!c.history.every((event,i)=>event&&whole(event.revision,1,c.revision)&&(!i||event.revision>c.history![i-1].revision)&&typeof event.actor==='string'&&typeof event.recordedAt==='string'&&Number.isFinite(Date.parse(event.recordedAt))&&whole(event.previousElapsedDay,-7_400_000_000_000,7_400_000_000_000)&&whole(event.elapsedDay,-7_400_000_000_000,7_400_000_000_000)&&event.dates&&typeof event.dates==='object'&&!Array.isArray(event.dates)&&Object.entries(event.dates).every(([id,d])=>d===null||validGameDate(d,calendarSystem(id))))))return false;
+  if(version===3&&'reminders' in c&&c.reminders!==undefined){
+   if(!Array.isArray(c.reminders)||c.reminders.length>200)return false;
+   const remIds=new Set<string>();
+   for(const r of c.reminders){
+    if(!r||typeof r.id!=='string'||!r.id||remIds.has(r.id)||typeof r.calendarId!=='string'||!ids.has(r.calendarId)||!validGameDate(r.date,calendarSystem(r.calendarId))||typeof r.title!=='string'||!r.title.trim()||r.title.length>120||(r.note!==undefined&&(typeof r.note!=='string'||r.note.length>500))||(r.color!==undefined&&!['amber','cyan','emerald','violet','rose'].includes(r.color))||typeof r.createdBy!=='string'||!r.createdBy)return false;
+    remIds.add(r.id);
+   }
+  }
   return true;
  }catch{return false}
 }
@@ -223,4 +233,36 @@ export function prepareClockSave(workspace:CampaignWorkspaceState,campaignId:str
  if(!Number.isFinite(Date.parse(updatedAt)))throw Error('Data real de publicação inválida.');
  const next:CampaignClock={...clock,revision:expectedRevision+1,history:[...(current.clock.history??[]),{revision:expectedRevision+1,recordedAt:updatedAt,actor:actor.username,previousElapsedDay:current.clock.elapsedDay,elapsedDay:clock.elapsedDay,dates:Object.fromEntries(clock.calendars.map(c=>[c.id,calendarDate(clock,c)]))}]};
  return {clock:next,workspace:{...workspace,updatedAt,clocks:{...workspace.clocks,[campaignId]:next}}};
+}
+export function shiftGameDate(date:GameDate,delta:number,system:CalendarSystem='gregorian'):GameDate|null{
+ try{return dateFromDay(dayNumber(date,system)+delta,system)}catch{return null}
+}
+export function resolveReminderDate(clock:CampaignClock|undefined,reminder:CalendarReminder,targetCalendarId:string):GameDate|null{
+ if(reminder.calendarId===targetCalendarId)return reminder.date;
+ if(!clock)return null;
+ return translateCalendarDate(clock,reminder.calendarId,reminder.date,targetCalendarId);
+}
+export function remindersForDate(clock:CampaignClock|undefined,calendarId:string,date:GameDate|null):Array<CalendarReminder&{originName?:string}>{
+ if(!clock?.reminders?.length||!date)return [];
+ const out:Array<CalendarReminder&{originName?:string}>=[];
+ for(const r of clock.reminders){
+  const mapped=resolveReminderDate(clock,r,calendarId);
+  if(mapped&&mapped.year===date.year&&mapped.month===date.month&&mapped.day===date.day){
+   out.push(r.calendarId===calendarId?r:{...r,originName:clock.calendars.find(c=>c.id===r.calendarId)?.name});
+  }
+ }
+ return out;
+}
+export function remindersInPeriod(clock:CampaignClock|undefined,calendarId:string,year:number,month:number):Map<number,CalendarReminder[]>{
+ const map=new Map<number,CalendarReminder[]>();
+ if(!clock?.reminders?.length)return map;
+ for(const r of clock.reminders){
+  const mapped=resolveReminderDate(clock,r,calendarId);
+  if(mapped&&mapped.year===year&&mapped.month===month){
+   const list=map.get(mapped.day)??[];
+   list.push(r);
+   map.set(mapped.day,list);
+  }
+ }
+ return map;
 }

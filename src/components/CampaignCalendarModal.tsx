@@ -67,35 +67,43 @@ function ClockContent({entry,campaignId,actor,gm,onDirty,requestDiscard}:{entry:
  function changeYear(next:string){setYear(next);const y=Number(next);if(next.trim()&&Number.isSafeInteger(y)&&y>=0&&y<=MAX_YEAR){const allowed=calendarPeriods(system,y);const newMonth=allowed.includes(month)?month:allowed[allowed.length-1];setMonth(newMonth);setDay(v=>Math.min(Math.max(1,v),daysInMonth(y,newMonth,system)))}}
  const masterDate=accordDate(clock);
  const canSave=gm&&(!!draft||!snapshot?.persisted||!!snapshot?.needsMigration);
- return <div className="space-y-3">
-  {archive&&c&&<button type="button" className={small+' flex gap-2 items-center'} onClick={()=>setSelected('')}><ArrowLeft size={16}/> Cronologias</button>}
-  {c?<CalendarAppView key={c.id} entry={archive?calendarAppForId(c.id):entry} calendar={c} date={d} clock={clock} gm={gm}/>:archive?<div className="space-y-2">
-   {calendars.map(item=>{const date=calendarDate(clock,item);return <button type="button" key={item.id} className="min-h-14 w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-white/10 bg-white/[.035] hover:bg-white/[.075] p-3" onClick={()=>setSelected(item.id)}>
-     <div className="min-w-0"><div className="text-sm font-medium text-slate-100 break-words">{item.name}</div><div className="text-xs text-slate-400">{date?formatGameDate(date,calendarSystem(item.id)):'Sem época definida'}{gm&&!item.visible?' · Somente mestre':''}</div></div><ChevronRight size={16} className="text-slate-400 shrink-0"/>
-   </button>})}
-   {!calendars.length&&<FeedbackState kind="empty" title="Nenhuma outra cronologia disponível"/>}
-   {gm&&<div className="flex gap-2"><input className={input} placeholder="Novo calendário" aria-label="Nome do novo calendário" maxLength={100} value={newName} onChange={e=>setNewName(e.target.value)}/><button className={small+' min-w-11 grid place-items-center'} aria-label="Criar calendário" disabled={!newName.trim()||busy||stale||clock.calendars.length>=24} onClick={()=>{const id=crypto.randomUUID();modify(v=>({...v,calendars:[...v.calendars,{id,name:newName.trim(),visible:true,anchor:null,provisional:true}]}));setSelected(id);setNewName('');setControls(true)}}><Plus size={18}/></button></div>}
-  </div>:<FeedbackState kind="empty" title="Calendário não disponível nesta campanha"/>}
-  {gm&&<section className="rounded-2xl border border-white/10 bg-white/[.025] overflow-hidden">
-   <button type="button" className="w-full min-h-12 px-3 flex items-center gap-2 text-sm font-medium text-slate-200 hover:bg-white/5" aria-expanded={controls} onClick={()=>setControls(v=>!v)}><Settings2 size={16} style={{color:profile.accent}}/> Tempo e data <ChevronDown size={16} className={'ml-auto transition-transform '+(controls?'rotate-180':'')}/></button>
-   {controls&&<div className="p-3 border-t border-white/10 space-y-3">
-    {masterDate&&<div className="text-sm font-medium text-cyan-200">{formatGameDate(masterDate,'accord')}</div>}
-    <div className="grid grid-cols-4 gap-1.5">{advanceOptions.map(([n,label])=><button key={label} type="button" disabled={busy||stale} className={small} onClick={()=>modify(v=>advanceCalendarDays(v,n))}>{label}</button>)}{accord&&<button type="button" className={small+' col-span-4'} disabled={busy||stale} onClick={()=>modify(v=>advanceCalendarDays(v,36))}>+36 dias</button>}</div>
-    {c&&<div className="border-t border-white/10 pt-3 space-y-2"><p className="text-xs text-slate-300">Data de {c.name}</p>
-     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2"><input className={input} aria-label="Ano" type="number" min={0} max={MAX_YEAR} value={year} placeholder="Ano" onChange={e=>changeYear(e.target.value)}/><select className={input} aria-label={system==='light'?'Arco':system==='tears'?'Lunação':'Mês ou período'} value={month} onChange={e=>changePeriod(Number(e.target.value))}>{calendarPeriods(system,Number(year)).map(m=><option key={m} value={m}>{periodName(m,system)}</option>)}</select>{accord&&month===0?<select className={input+' col-span-2 sm:col-span-1'} aria-label="Dia de Acerto" value={day} onChange={e=>setDay(Number(e.target.value))}>{ACCORD_SETTLEMENT_DAYS.slice(0,dayLimit).map((item,i)=><option value={i+1} key={item.name}>{item.name}</option>)}</select>:<input className={input+' col-span-2 sm:col-span-1'} aria-label="Dia" type="number" min={1} max={dayLimit} value={day} onChange={e=>setDay(Number(e.target.value))}/>}</div>
-     {c.anchor&&<button className={small+' w-full font-semibold'} disabled={!year.trim()||!validGameDate(dateInput,system)||busy||stale} onClick={()=>modify(v=>goToCalendarDate(v,c.id,dateInput))}>Ir para esta data · todos os calendários</button>}
-     <label className="flex gap-2 items-center min-h-10 text-xs text-slate-300"><input type="checkbox" checked={provisional} onChange={e=>setProvisional(e.target.checked)}/> Âncora provisória</label>
-     <button className={small+' w-full'} disabled={!year.trim()||!validGameDate(dateInput,system)||(accord&&dateInput.year===0&&!provisional)||busy||stale} onClick={()=>modify(v=>setCalendarDate(v,c.id,dateInput,provisional))}>{c.anchor?'Ajustar referência deste calendário':'Sincronizar calendário'}</button>
-     <label className="flex gap-2 items-center min-h-10 text-xs text-slate-300"><input type="checkbox" checked={c.visible} disabled={busy||stale} onChange={e=>modify(v=>({...v,calendars:v.calendars.map(x=>x.id===c.id?{...x,visible:e.target.checked}:x)}))}/> Visível aos jogadores</label>
-    </div>}
-    {clock.calendars.some(item=>item.anchor&&item.id!=='tormenta')&&<section className="border-t border-white/10 pt-3 space-y-1.5"><h3 className="text-xs font-medium text-slate-300">Correspondências</h3>{clock.calendars.filter(item=>item.anchor&&item.id!=='tormenta').map(item=>{const date=calendarDate(clock,item);return <div key={item.id} className="flex flex-wrap justify-between gap-1 text-xs"><span className="text-slate-400">{item.name}</span><span>{date?(item.provisional?'≈ ':'')+formatGameDate(date,calendarSystem(item.id)):'—'}</span></div>})}</section>}
+  return <div className="space-y-3">
+   {archive&&c&&<button type="button" className={small+' flex gap-2 items-center'} onClick={()=>setSelected('')}><ArrowLeft size={16}/> Cronologias</button>}
+   {gm&&<div className="flex items-center gap-1.5 rounded-2xl border border-white/10 bg-white/[.03] p-1.5">
+    <button type="button" disabled={busy||stale} className={small+' !min-h-9 px-3 cursor-pointer'} onClick={()=>modify(v=>advanceCalendarDays(v,-1))}>−1 dia</button>
+    <div className="flex-1 min-w-0 text-center text-xs text-slate-300 truncate">{d?formatGameDate(d,system):masterDate?formatGameDate(masterDate,'accord'):'Dia da campanha'}</div>
+    <button type="button" disabled={busy||stale} className={small+' !min-h-9 px-3 cursor-pointer'} onClick={()=>modify(v=>advanceCalendarDays(v,1))}>+1 dia</button>
    </div>}
-  </section>}
-  {gm&&canSave&&<div className="space-y-2">
-   {draft&&<p className="text-xs text-amber-300">Alterações ainda não publicadas.</p>}
-   <Button theme={profile.theme} className="w-full min-h-11" icon={<Save size={15}/>} isLoading={busy} disabled={busy||stale} onClick={()=>void save()}>{busy?'Salvando…':'Publicar tempo'}</Button>
-  </div>}
-  {(error||stale)&&<p role="alert" className="text-xs text-rose-300">{error||'O tempo mudou em outro dispositivo. Descarte o rascunho para acompanhar a versão atual.'}</p>}
-  {stale&&draft&&<Button theme={profile.theme} className="w-full" disabled={busy} onClick={()=>requestDiscard(()=>void refresh(true))}>Descartar rascunho</Button>}
- </div>
+   {c?<CalendarAppView key={c.id} entry={archive?calendarAppForId(c.id):entry} calendar={c} date={d} clock={clock} gm={gm}
+    onApplyCampaignDate={gm?(target=>modify(v=>goToCalendarDate(v,c.id,target))):undefined}
+    onAddReminder={gm?(rem=>modify(v=>({...v,reminders:[...(v.reminders??[]),{...rem,id:crypto.randomUUID(),createdBy:actor.username}]}))):undefined}
+    onRemoveReminder={gm?(id=>modify(v=>({...v,reminders:(v.reminders??[]).filter(r=>r.id!==id)}))):undefined}/>:archive?<div className="space-y-2">
+    {calendars.map(item=>{const date=calendarDate(clock,item);return <button type="button" key={item.id} className="min-h-14 w-full flex items-center justify-between gap-3 text-left rounded-2xl border border-white/10 bg-white/[.035] hover:bg-white/[.075] p-3" onClick={()=>setSelected(item.id)}>
+      <div className="min-w-0"><div className="text-sm font-medium text-slate-100 break-words">{item.name}</div><div className="text-xs text-slate-400">{date?formatGameDate(date,calendarSystem(item.id)):'Sem época definida'}{gm&&!item.visible?' · Somente mestre':''}</div></div><ChevronRight size={16} className="text-slate-400 shrink-0"/>
+    </button>})}
+    {!calendars.length&&<FeedbackState kind="empty" title="Nenhuma outra cronologia disponível"/>}
+    {gm&&<div className="flex gap-2"><input className={input} placeholder="Novo calendário" aria-label="Nome do novo calendário" maxLength={100} value={newName} onChange={e=>setNewName(e.target.value)}/><button className={small+' min-w-11 grid place-items-center'} aria-label="Criar calendário" disabled={!newName.trim()||busy||stale||clock.calendars.length>=24} onClick={()=>{const id=crypto.randomUUID();modify(v=>({...v,calendars:[...v.calendars,{id,name:newName.trim(),visible:true,anchor:null,provisional:true}]}));setSelected(id);setNewName('');setControls(true)}}><Plus size={18}/></button></div>}
+   </div>:<FeedbackState kind="empty" title="Calendário não disponível nesta campanha"/>}
+   {gm&&<section className="rounded-2xl border border-white/10 bg-white/[.025] overflow-hidden">
+    <button type="button" className="w-full min-h-12 px-3 flex items-center gap-2 text-sm font-medium text-slate-200 hover:bg-white/5" aria-expanded={controls} onClick={()=>setControls(v=>!v)}><Settings2 size={16} style={{color:profile.accent}}/> Tempo e data <ChevronDown size={16} className={'ml-auto transition-transform '+(controls?'rotate-180':'')}/></button>
+    {controls&&<div className="p-3 border-t border-white/10 space-y-3">
+     {masterDate&&<div className="text-sm font-medium text-cyan-200">{formatGameDate(masterDate,'accord')}</div>}
+     <div className="grid grid-cols-4 gap-1.5">{advanceOptions.map(([n,label])=><button key={label} type="button" disabled={busy||stale} className={small} onClick={()=>modify(v=>advanceCalendarDays(v,n))}>{label}</button>)}{accord&&<button type="button" className={small+' col-span-4'} disabled={busy||stale} onClick={()=>modify(v=>advanceCalendarDays(v,36))}>+36 dias</button>}</div>
+     {c&&<div className="border-t border-white/10 pt-3 space-y-2"><p className="text-xs text-slate-300">Data de {c.name}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2"><input className={input} aria-label="Ano" type="number" min={0} max={MAX_YEAR} value={year} placeholder="Ano" onChange={e=>changeYear(e.target.value)}/><select className={input} aria-label={system==='light'?'Arco':system==='tears'?'Lunação':'Mês ou período'} value={month} onChange={e=>changePeriod(Number(e.target.value))}>{calendarPeriods(system,Number(year)).map(m=><option key={m} value={m}>{periodName(m,system)}</option>)}</select>{accord&&month===0?<select className={input+' col-span-2 sm:col-span-1'} aria-label="Dia de Acerto" value={day} onChange={e=>setDay(Number(e.target.value))}>{ACCORD_SETTLEMENT_DAYS.slice(0,dayLimit).map((item,i)=><option value={i+1} key={item.name}>{item.name}</option>)}</select>:<input className={input+' col-span-2 sm:col-span-1'} aria-label="Dia" type="number" min={1} max={dayLimit} value={day} onChange={e=>setDay(Number(e.target.value))}/>}</div>
+      {c.anchor&&<button className={small+' w-full font-semibold'} disabled={!year.trim()||!validGameDate(dateInput,system)||busy||stale} onClick={()=>modify(v=>goToCalendarDate(v,c.id,dateInput))}>Ir para esta data · todos os calendários</button>}
+      <label className="flex gap-2 items-center min-h-10 text-xs text-slate-300"><input type="checkbox" checked={provisional} onChange={e=>setProvisional(e.target.checked)}/> Âncora provisória</label>
+      <button className={small+' w-full'} disabled={!year.trim()||!validGameDate(dateInput,system)||(accord&&dateInput.year===0&&!provisional)||busy||stale} onClick={()=>modify(v=>setCalendarDate(v,c.id,dateInput,provisional))}>{c.anchor?'Ajustar referência deste calendário':'Sincronizar calendário'}</button>
+      <label className="flex gap-2 items-center min-h-10 text-xs text-slate-300"><input type="checkbox" checked={c.visible} disabled={busy||stale} onChange={e=>modify(v=>({...v,calendars:v.calendars.map(x=>x.id===c.id?{...x,visible:e.target.checked}:x)}))}/> Visível aos jogadores</label>
+     </div>}
+     {clock.calendars.some(item=>item.anchor&&item.id!=='tormenta')&&<section className="border-t border-white/10 pt-3 space-y-1.5"><h3 className="text-xs font-medium text-slate-300">Correspondências</h3>{clock.calendars.filter(item=>item.anchor&&item.id!=='tormenta').map(item=>{const date=calendarDate(clock,item);return <div key={item.id} className="flex flex-wrap justify-between gap-1 text-xs"><span className="text-slate-400">{item.name}</span><span>{date?(item.provisional?'≈ ':'')+formatGameDate(date,calendarSystem(item.id)):'—'}</span></div>})}</section>}
+    </div>}
+   </section>}
+   {gm&&canSave&&<div className="space-y-2">
+    {draft&&<p className="text-xs text-amber-300">Alterações ainda não publicadas.</p>}
+    <Button theme={profile.theme} className="w-full min-h-11" icon={<Save size={15}/>} isLoading={busy} disabled={busy||stale} onClick={()=>void save()}>{busy?'Salvando…':'Publicar tempo'}</Button>
+   </div>}
+   {(error||stale)&&<p role="alert" className="text-xs text-rose-300">{error||'O tempo mudou em outro dispositivo. Descarte o rascunho para acompanhar a versão atual.'}</p>}
+   {stale&&draft&&<Button theme={profile.theme} className="w-full" disabled={busy} onClick={()=>requestDiscard(()=>void refresh(true))}>Descartar rascunho</Button>}
+  </div>
 }

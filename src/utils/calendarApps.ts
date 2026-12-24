@@ -17,7 +17,7 @@ export const calendarAppProfile=(id:CalendarAppId)=>CALENDAR_APPS.find(app=>app.
 const primaryIds=new Set<string>(['tormenta','civil','luz','lagrima']);
 const referenceIds=new Set<string>(['universal','terceiro-templo']);
 export const calendarAppForId=(id:string):CalendarAppId=>CALENDAR_APPS.find(app=>app.id===id)?.id??'chronologies';
-export const calendarLauncherApps=(gm:boolean)=>CALENDAR_APPS.filter(app=>gm||!referenceIds.has(app.id));
+export const calendarLauncherApps=(_gm?:boolean)=>CALENDAR_APPS.filter(app=>!referenceIds.has(app.id));
 export function calendarsForApp(clock:Pick<CampaignClock,'calendars'>,id:CalendarAppId,gm:boolean):CalendarDefinition[]{
- return clock.calendars.filter(cal=>(gm||cal.visible)&&(id==='chronologies'?!primaryIds.has(cal.id)&&(!gm||!referenceIds.has(cal.id)):cal.id===(id==='ehim-erim'?'luz':id)));
+ return clock.calendars.filter(cal=>(gm||cal.visible)&&(id==='chronologies'?!primaryIds.has(cal.id):cal.id===(id==='ehim-erim'?'luz':id)));
 }

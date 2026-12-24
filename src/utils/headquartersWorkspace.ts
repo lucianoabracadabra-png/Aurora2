@@ -19,7 +19,11 @@ export function prepareHeadquartersSave(workspace:CampaignWorkspaceState,campaig
  return {headquarters,workspace:{...workspace,updatedAt,headquarters:{...workspace.headquarters,[campaignId]:headquarters}}};
 }
 
-export type HQStationAction={kind:'occupy';facilityId:string;slot:number;activity:string;operator?:string;operatorUsername?:string}|{kind:'release';facilityId:string;slot:number}|{kind:'consume';facilityId:string;assignmentId:string;skill:HQSkill};
+export type HQStationAction=
+ |{kind:'occupy';facilityId:string;slot:number;activity:string;operator?:string;operatorUsername?:string;projectId?:string;startedDay?:number}
+ |{kind:'edit';facilityId:string;slot:number;activity:string;operator?:string;operatorUsername?:string;projectId?:string;startedDay?:number}
+ |{kind:'release';facilityId:string;slot:number}
+ |{kind:'consume';facilityId:string;assignmentId:string;skill:HQSkill};
 export function prepareHeadquartersStationChange(workspace:CampaignWorkspaceState,campaignId:string,actor:HQActor,gmView:boolean,action:HQStationAction,expectedRevision:number,updatedAt:string){
  const current=resolveHeadquarters(workspace,campaignId,actor);
  const q=current.headquarters,gm=actor.role==='gamemaster'&&gmView;
@@ -35,7 +39,26 @@ export function prepareHeadquartersStationChange(workspace:CampaignWorkspaceStat
   if(action.operatorUsername&&!workspace.campaigns.find(c=>c.id===campaignId)?.characterUsernames.includes(action.operatorUsername))throw Error('Personagem não pertence a esta campanha.');
   if(!activity||activity.length>150||operator.length>80)throw Error('Informe uma atividade e um operador válidos.');
   if(assignments.some(a=>a.facilityId===f.id&&a.slot===action.slot||a.operator.toLowerCase()===operator.toLowerCase()||!!operatorUsername&&a.operatorUsername===operatorUsername))throw Error('Estação ou operador já ocupado.');
-  assignments.push({id:crypto.randomUUID(),facilityId:f.id,slot:action.slot,operator,owner,operatorUsername,activity,used:false});description=operator+' ocupou '+f.name+' — '+activity+' · por '+(actor.name||actor.username);
+  const projectId=action.projectId?.trim()||undefined;
+  const startedDay=typeof action.startedDay==='number'&&Number.isSafeInteger(action.startedDay)?action.startedDay:undefined;
+  const startedAt=Number.isFinite(Date.parse(updatedAt))?updatedAt:undefined;
+  assignments.push({id:crypto.randomUUID(),facilityId:f.id,slot:action.slot,operator,owner,operatorUsername,activity,used:false,projectId,startedDay,startedAt});
+  description=operator+' ocupou '+f.name+' — '+activity+' · por '+(actor.name||actor.username);
+ }else if(action.kind==='edit'){
+  const existing=assignments.find(a=>a.facilityId===f.id&&a.slot===action.slot);
+  if(!existing)throw Error('Estação não está ocupada.');
+  const operator=(action.operator?.trim()||existing.operator).trim(),activity=action.activity.trim();
+  const operatorUsername=action.operatorUsername;
+  const owner=operatorUsername||(operator.toLowerCase()===existing.operator.toLowerCase()?existing.owner:actor.username);
+  if(operatorUsername&&!workspace.campaigns.find(c=>c.id===campaignId)?.characterUsernames.includes(operatorUsername))throw Error('Personagem não pertence a esta campanha.');
+  if(!activity||activity.length>150||operator.length>80)throw Error('Informe uma atividade e um operador válidos.');
+  if(assignments.some(a=>a.id!==existing.id&&(a.operator.toLowerCase()===operator.toLowerCase()||!!operatorUsername&&a.operatorUsername===operatorUsername)))throw Error('Operador já ocupado em outra estação.');
+  const sameOperator=operator.toLowerCase()===existing.operator.toLowerCase()&&operatorUsername===existing.operatorUsername;
+  const projectId=action.projectId?.trim()||undefined;
+  const startedDay=action.startedDay!==undefined&&Number.isSafeInteger(action.startedDay)?action.startedDay:existing.startedDay;
+  const startedAt=sameOperator?existing.startedAt:(Number.isFinite(Date.parse(updatedAt))?updatedAt:existing.startedAt);
+  assignments=assignments.map(x=>x.id===existing.id?{...x,operator,owner,operatorUsername,activity,used:sameOperator?x.used:false,projectId,startedDay,startedAt}:x);
+  description=operator+' atualizou '+f.name+' — '+activity+' · por '+(actor.name||actor.username);
  }else{
   const a=assignments.find(a=>a.facilityId===f.id&&(action.kind==='release'?a.slot===action.slot:a.id===action.assignmentId));
   if(!a||action.kind==='consume'&&!gm&&a.owner!==actor.username)throw Error('Estação não pertence a este operador.');

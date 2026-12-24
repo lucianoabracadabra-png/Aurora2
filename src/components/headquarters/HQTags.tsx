@@ -17,6 +17,18 @@ export function HQTag({kind,children,className='',title}:{kind:keyof typeof kind
  const tone = kinds[kind as keyof typeof kinds] || kinds.skill;
  return <span title={title} className={'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] leading-tight '+tone+(className?' '+className:'')}>{children}</span>;
 }
+const skillBoxes={
+ rose:{wrap:'border-rose-400/35 text-rose-100',left:'bg-rose-500/10',right:'bg-rose-500/25 border-rose-400/35 text-rose-200'},
+ cyan:{wrap:'border-cyan-400/35 text-cyan-100',left:'bg-cyan-500/10',right:'bg-cyan-500/25 border-cyan-400/35 text-cyan-200'},
+ emerald:{wrap:'border-emerald-400/35 text-emerald-100',left:'bg-emerald-500/10',right:'bg-emerald-500/25 border-emerald-400/35 text-emerald-200'},
+} as const;
+export function HQSkillTag({axis,skill,value}:{axis:'rose'|'cyan'|'emerald';skill:string;value:number}){
+ const tone=skillBoxes[axis];
+ return <span className={'inline-flex items-stretch rounded-md border overflow-hidden text-[10px] leading-none '+tone.wrap}>
+  <span className={'px-1.5 py-1 font-medium '+tone.left}>{skill}</span>
+  <span className={'px-1.5 py-1 border-l font-mono font-bold tabular-nums '+tone.right}>{value}</span>
+ </span>;
+}
 const names=[...HQ_ATTRIBUTES,...HQ_SKILLS].sort((a,b)=>b.length-a.length);
 const pattern=new RegExp('('+names.join('|')+')','gi');
 export function TaggedHQText({text}:{text:string}){
