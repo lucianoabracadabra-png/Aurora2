@@ -3,7 +3,7 @@ import {CurrencyAmounts} from '../inventory/CurrencyPanel';
 import {copperValue,splitCopper,validCopper} from '../../utils/currency';
 import {HQSkillTag,HQTag,TaggedHQText} from './HQTags';
 import {DockReturnContext} from '../ui/DockReturn';
-import React,{forwardRef,useCallback,useEffect,useImperativeHandle,useRef,useState} from 'react';
+import React,{forwardRef,useCallback,useEffect,useImperativeHandle,useMemo,useRef,useState} from 'react';
 import {Castle,Building2,HeartPulse,BookOpen,Coins,Save,ArrowUp,ScrollText,Plus,Shield,Users,ChevronDown,PenLine,X,Brain,Crown,Flame,Hammer,Wrench,Scissors,Utensils,Sprout,Package,Warehouse,Lock,Swords,FlaskRound,Target,ShieldAlert,Compass,Archive,FlaskConical,Microscope,Eye,Map,Sparkles,Anchor,PenTool,Binoculars,Languages,BedDouble,DoorOpen,Store,Scale,Handshake,Landmark,Mail,UserPlus,Frame,KeyRound,Feather,UtensilsCrossed,Tent,Clock} from 'lucide-react';
 import {Modal} from '../ui/Modal';
 import {ConfirmModal} from '../ui/ConfirmModal';
@@ -166,14 +166,7 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
  useImperativeHandle(ref,()=>({toggleEdit:()=>{if(editing)void save();else startEdit()},refresh:requestRefresh,openExp:(u,restore)=>{if(u)setUpgrade(u);setExpDockReturn(()=>restore??null);setExpOpen(true)},getCampaignId:()=>campaignId,prepareSupport:(facilityId,assignmentId,skill)=>stationChange({kind:'consume',facilityId,assignmentId,skill})}));
  useEffect(()=>{onState({editing,canEdit:canEdit&&!!snapshot&&!stale&&!saving})},[editing,canEdit,snapshot,stale,saving,onState]);
  const beginUpgrade=(u:Upgrade)=>{setExpDockReturn(null);setUpgrade(u);setExpOpen(true)};
- if(!q)return <div id="hq-overview"><FeedbackState kind={error?'error':'loading'} title={error?'QG indisponível':'Carregando QG'} detail={error||undefined} onRetry={error?()=>void refresh():undefined} skeleton/></div>;
- const canRoll=!editing;
- const stationLocked=editing||saving||stale;
- function sendRoll(r:DiceRollRequest|null,assignmentId?:string){
-  if(!r||editing)return;if(r.headquarters){if(stale)r.headquarters.unavailableReason='Ficha desatualizada. Recarregue para rolar.';if(assignmentId)r.headquarters.preferredAssignmentId=assignmentId}onRoll(r);
- }
- function beginRoll(skill:HQSkill,id?:string,assignmentId?:string){sendRoll(headquartersSkillRequest(q!,skill,assignmentId?id:undefined,{username:actor.username,gm:canEdit},true),assignmentId)}
- const allOperators=React.useMemo(()=>{
+ const allOperators=useMemo(()=>{
   const list=[...operators];
   if(q?.staff){
    const matches=q.staff.matchAll(/(?:^|[.\n])\s*([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,30})\s*:/g);
@@ -184,6 +177,13 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
   }
   return list;
  },[operators,q?.staff]);
+ if(!q)return <div id="hq-overview"><FeedbackState kind={error?'error':'loading'} title={error?'QG indisponível':'Carregando QG'} detail={error||undefined} onRetry={error?()=>void refresh():undefined} skeleton/></div>;
+ const canRoll=!editing;
+ const stationLocked=editing||saving||stale;
+ function sendRoll(r:DiceRollRequest|null,assignmentId?:string){
+  if(!r||editing)return;if(r.headquarters){if(stale)r.headquarters.unavailableReason='Ficha desatualizada. Recarregue para rolar.';if(assignmentId)r.headquarters.preferredAssignmentId=assignmentId}onRoll(r);
+ }
+ function beginRoll(skill:HQSkill,id?:string,assignmentId?:string){sendRoll(headquartersSkillRequest(q!,skill,assignmentId?id:undefined,{username:actor.username,gm:canEdit},true),assignmentId)}
  const coreUpgrade=()=>beginUpgrade({kind:'core'});
  return <>
   <AnimatedSection id="hq-overview" index={0} className="flex flex-col gap-4">

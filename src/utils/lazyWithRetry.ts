@@ -6,6 +6,18 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const RELOAD_GUARD_KEY = 'aurora:vite-dep-reload';
+
+function isOutdatedOptimizeDep(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : '';
+  return /Outdated Optimize Dep/i.test(message);
+}
+
 function isChunkFetchError(error: unknown): boolean {
   const message =
     error instanceof Error
@@ -25,7 +37,9 @@ export async function loadModuleWithRetry<P extends object>(
   delaysMs: readonly number[] = RETRY_DELAYS_MS
 ): Promise<{ default: ComponentType<P> }> {
   try {
-    return await importer();
+    const mod = await importer();
+    if (typeof window !== 'undefined') window.sessionStorage.removeItem(RELOAD_GUARD_KEY);
+    return mod;
   } catch (firstError) {
     let lastError: unknown = firstError;
 
@@ -33,7 +47,12 @@ export async function loadModuleWithRetry<P extends object>(
       if (!isChunkFetchError(lastError)) break;
       await wait(delay);
       try {
-        if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV && devModulePath) {
+        // Never cache-bust a single dev module on Outdated Optimize Dep, or React gets loaded twice under two ?v= hashes.
+        if (
+          !isOutdatedOptimizeDep(lastError) &&
+          (import.meta as { env?: { DEV?: boolean } }).env?.DEV &&
+          devModulePath
+        ) {
           const bust = `retry=${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
           const sep = devModulePath.includes('?') ? '&' : '?';
           const mod = (await import(/* @vite-ignore */ `${devModulePath}${sep}${bust}`)) as Record<
@@ -52,6 +71,16 @@ export async function loadModuleWithRetry<P extends object>(
       } catch (retryError) {
         lastError = retryError;
       }
+    }
+
+    if (
+      isOutdatedOptimizeDep(lastError) &&
+      typeof window !== 'undefined' &&
+      !window.sessionStorage.getItem(RELOAD_GUARD_KEY)
+    ) {
+      window.sessionStorage.setItem(RELOAD_GUARD_KEY, '1');
+      window.location.reload();
+      await wait(5000);
     }
 
     throw lastError;
