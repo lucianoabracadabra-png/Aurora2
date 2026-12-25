@@ -1,10 +1,11 @@
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {CalendarAppView} from '../src/components/calendars/CalendarAppView';
+import {CalendarRemindersPanel} from '../src/components/calendars/CalendarRemindersPanel';
 import {calendarAppForId,calendarLauncherApps,calendarsForApp,CALENDAR_APPS} from '../src/utils/calendarApps';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate,CORPUS_REFERENCE,LIGHT_REFERENCE,referenceTearDate,doramCorpusCycle,advanceCalendarDays,goToCalendarDate,CORPUS_ORIGINAL_MONTHS,shiftGameDate,remindersForDate,remindersInPeriod} from '../src/utils/campaignClock';
+import {calendarPeriods,calendarSystem,ACCORD_MONTHS,ACCORD_WEEKDAYS,daysInMonth,weekdayIndex,validGameDate,formatGameDate,shiftCalendarPeriod,migrateCampaignClock,advanceClock,calendarDate,createCampaignClock,dateFromDay,dayNumber,setCalendarDate,validateCampaignClock,resolveCampaignClock,prepareClockSave,formatGameTime,translateCalendarDate,accordDate,CORPUS_REFERENCE,LIGHT_REFERENCE,referenceTearDate,doramCorpusCycle,advanceCalendarDays,goToCalendarDate,CORPUS_ORIGINAL_MONTHS,shiftGameDate,stepCalendarScale,remindersForDate,remindersInPeriod} from '../src/utils/campaignClock';
 import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_PHASES,TEAR_LEAP_POSITIONS,phaseWindows,celestialPhase,tearCyclePosition,tearIntercalary,tearMonthsBeforeYear,TEAR_ALIGNMENT_DAYS,TEAR_CONFIGURATION_DAYS,solarDialAngles,moonDialPhase,dialOrbitPoint,shortestOrbitDelta,simulatedCrystalAngles,lunarPrecession,MEAN_SOLAR_YEAR,LUNAR_PRECESSION_REFERENCE_LIGHT_YEAR} from '../src/utils/celestialCalendar';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
 test('canonical present and operational anchors are initialized only in the main campaign',()=>{
@@ -387,4 +388,53 @@ test('date stepping and calendar reminders validate, persist and map across sync
  const html=renderToStaticMarkup(createElement(CalendarAppView,{entry:'tormenta',calendar:saved.clock.calendars[0],date:accordToday,minute:saved.clock.minute,clock:saved.clock}));
  assert.match(html,/Equinócio do Tear/);
  assert.match(html,/Ir para data/);
+});
+
+test('multi-scale stepping respects day, period and lunar/solar cycle scales across calendars',()=>{
+ assert.deepEqual(stepCalendarScale({year:537,month:1,day:36},'day',1,'accord'),{year:537,month:2,day:1});
+ assert.deepEqual(stepCalendarScale({year:537,month:10,day:20},'period',1,'accord'),{year:537,month:0,day:5});
+ assert.deepEqual(stepCalendarScale({year:537,month:1,day:10},'cycle',1,'accord'),{year:538,month:1,day:10});
+ assert.deepEqual(stepCalendarScale({year:1540,month:12,day:31},'period',1,'corpus'),{year:1541,month:1,day:31});
+ assert.deepEqual(stepCalendarScale({year:1540,month:2,day:29},'cycle',1,'corpus'),{year:1541,month:2,day:28});
+ const tearStart=referenceTearDate();
+ assert.deepEqual(stepCalendarScale(tearStart,'cycle',1,'tears')?.year,tearStart.year+19);
+ assert.deepEqual(stepCalendarScale(LIGHT_REFERENCE,'cycle',1,'light')?.year,LIGHT_REFERENCE.year+32);
+ assert.equal(stepCalendarScale({year:0,month:1,day:1},'cycle',-1,'accord'),null);
+});
+
+test('personal sheet reminders merge with campaign reminders and allow player/GM actions without duplicating date selectors',()=>{
+ const clock=createCampaignClock('main');
+ const accordToday=accordDate(clock)!;
+ const corpusToday=calendarDate(clock,clock.calendars[1])!;
+ const campaignWithRem={...clock,reminders:[{id:'camp-1',calendarId:'tormenta',date:accordToday,title:'Sessão na Taverna',color:'amber' as const,createdBy:'gm'}]};
+ const personal=[{id:'pers-1',calendarId:'civil',date:corpusToday,title:'Pagar dívida da guilda',color:'cyan' as const,createdBy:'alice'}];
+ const merged=remindersForDate(campaignWithRem,'tormenta',accordToday,personal);
+ assert.equal(merged.length,2);
+ assert.equal(merged.find(r=>r.id==='camp-1')?.scope,'campaign');
+ assert.equal(merged.find(r=>r.id==='pers-1')?.scope,'personal');
+ const periodMap=remindersInPeriod(campaignWithRem,'tormenta',accordToday.year,accordToday.month,personal);
+ assert.equal(periodMap.get(accordToday.day)?.length,2);
+ const playerHtml=renderToStaticMarkup(createElement(CalendarRemindersPanel,{
+  clock:campaignWithRem,
+  calendarId:'tormenta',
+  date:accordToday,
+  accent:'#22d3ee',
+  gm:false,
+  personalReminders:personal,
+  onAddPersonalReminder:()=>{},
+  onRemovePersonalReminder:()=>{},
+ }));
+ assert.match(playerHtml,/Marcar data/);
+ assert.match(playerHtml,/Pagar dívida da guilda/);
+ assert.match(playerHtml,/Sessão na Taverna/);
+ assert.match(playerHtml,/Ficha/);
+ const accordView=renderToStaticMarkup(createElement(CalendarAppView,{
+  entry:'tormenta',
+  calendar:campaignWithRem.calendars[0],
+  date:accordToday,
+  clock:campaignWithRem,
+  personalReminders:personal,
+  onAddPersonalReminder:()=>{},
+ }));
+ assert.equal((accordView.match(/aria-label="Navegação de data"/g)??[]).length,1);
 });

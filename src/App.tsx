@@ -176,6 +176,7 @@ const NotificationHistoryModal = lazyWithRetry(
   'NotificationHistoryModal'
 );
 
+import type { CalendarReminder } from './utils/campaignClock';
 const CampaignDateBadge=lazyWithRetry(()=>import('./components/calendars/CampaignDateBadge'),'/src/components/calendars/CampaignDateBadge.tsx','CampaignDateBadge');
 const CampaignCalendarModal = lazyWithRetry(
   () => import('./components/CampaignCalendarModal').then(m=>({default:m.CampaignCalendarModal})),
@@ -737,6 +738,57 @@ export default function App() {
   const handleDeleteExpEntry = async (entryId: string) => {
     const ws = await StorageApi.deleteExpHistoryEntry(entryId);
     setCampaignWorkspace(ws);
+  };
+
+  const handleDispatchCalendarReminder = async (
+    reminder: Omit<CalendarReminder, 'id' | 'createdBy'>,
+    usernames: string[]
+  ) => {
+    if (!authSession || authSession.role !== 'gamemaster' || !isGmView) {
+      throw new Error('Apenas o mestre ativo pode enviar lembretes às fichas.');
+    }
+    const targets = Array.from(new Set(usernames.map(cleanCharacterHandle).filter(Boolean)));
+    if (!targets.length) return;
+    let failed = 0;
+    for (const targetUser of targets) {
+      try {
+        const remote = await StorageApi.getCharacter(targetUser, true);
+        const existing = Array.isArray(remote.character?.calendarReminders)
+          ? remote.character.calendarReminders
+          : [];
+        const newReminder: CalendarReminder = {
+          ...reminder,
+          id: crypto.randomUUID(),
+          createdBy: authSession.username,
+        };
+        const nextChar: CharacterData = {
+          ...remote.character,
+          calendarReminders: [...existing, newReminder],
+        };
+        await StorageApi.saveCharacter(
+          targetUser,
+          nextChar,
+          remote.color,
+          remote.name,
+          authSession.username,
+          true,
+          remote.revision
+        );
+      } catch {
+        failed++;
+      }
+    }
+    await loadCharactersFromFileSystem(true, sessionRef.current);
+    const activeHandle = cleanCharacterHandle(loadedCharacterIdRef.current.replace(/^char-/, ''));
+    if (activeHandle && targets.includes(activeHandle)) {
+      await selectAndLoadCharacter(activeHandle);
+    }
+    if (failed === targets.length) {
+      throw new Error('Não foi possível enviar o lembrete para nenhuma ficha selecionada.');
+    }
+    if (failed > 0) {
+      throw new Error(`Lembrete enviado parcialmente (${targets.length - failed}/${targets.length} fichas).`);
+    }
   };
 
   // Toggle GM View - prompts for password 'saidaquiburro' if not yet authenticated as GM
@@ -1713,13 +1765,43 @@ export default function App() {
       {authSession&&<DockReturnContext.Provider value={dockBack('calendar')}><DeferredDialog key={'calendar:'+authSession.username+':'+calendarEntry} open={calendarOpen} title="Calendários" theme="cyan" onClose={()=>setCalendarOpen(false)}>
         <CampaignCalendarModal entry={calendarEntry} isOpen={calendarOpen} onClose={()=>setCalendarOpen(false)} actor={authSession} gm={authSession.role==='gamemaster'&&isGmView}
          campaigns={authSession.role==='gamemaster'?campaignWorkspace.campaigns:campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
-         preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)}/>
+         preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)}
+         personalReminders={canAccessActiveCharacter?data.calendarReminders??[]:[]}
+         onAddPersonalReminder={canEditActiveCharacter?(rem=>{
+           if(loadedCharacterIdRef.current!==activeCharacterId)return;
+           applySheetMutation(prev=>({...prev,calendarReminders:[...(prev.calendarReminders??[]),{...rem,id:crypto.randomUUID(),createdBy:authSession.username}]}));
+         }):undefined}
+         onRemovePersonalReminder={canEditActiveCharacter?(id=>{
+           if(loadedCharacterIdRef.current!==activeCharacterId)return;
+           applySheetMutation(prev=>({...prev,calendarReminders:(prev.calendarReminders??[]).filter(r=>r.id!==id)}));
+         }):undefined}
+         campaignCharacters={campaignCharacters.map(c=>({username:c.username,name:c.name}))}
+         onDispatchToCharacters={authSession.role==='gamemaster'&&isGmView?handleDispatchCalendarReminder:undefined}/>
       </DeferredDialog></DockReturnContext.Provider>}
       {/* Dice Roller Tool */}
       <DeferredDialog key={JSON.stringify(['dice',authSession?.username,activeCharacterId])} open={Boolean(diceRollRequest)} title="Rolador de dados" onClose={()=>setDiceRollRequest(null)}>
       <DiceRollerModal 
         request={diceRollRequest} 
         onPrepareHQSupport={async(f,id,skill)=>{if(!headquartersRef.current)throw Error('QG indisponível.');await headquartersRef.current.prepareSupport(f,id,skill)}}
+        onSkillRollCompleted={async(payload)=>{
+          const evalCtx=payload.request.projectEvaluation;
+          if(!evalCtx||!headquartersRef.current)return;
+          await headquartersRef.current.recordProjectEvaluationRoll({
+            projectId:evalCtx.projectId,
+            evaluationId:evalCtx.evaluationId,
+            netSuccesses:payload.netSuccesses,
+            grossHits:payload.grossHits,
+            baseOnes:payload.baseOnes,
+            formula:payload.formula,
+            rollModifier:payload.condition,
+            difficulty:payload.difficultyTarget,
+            attributeName:payload.attributeName,
+            skillName:payload.request.name,
+            characterName:evalCtx.characterName,
+            characterUsername:evalCtx.characterUsername,
+            facilityId:evalCtx.facilityId,
+          });
+        }}
         onClose={() => setDiceRollRequest(null)} 
         attributes={diceRollRequest?.headquarters?undefined:data.attributes}
         spiritus={diceRollRequest?.headquarters?undefined:data.spiritus}

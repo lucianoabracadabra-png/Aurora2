@@ -293,7 +293,6 @@ export const NotesModal: React.FC<Props> = ({
           {/* Top Header: Voltar para lista & Fechar */}
           <div className="cosmic-dialog-header relative z-10 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-            <DockBackButton onClose={onClose}/>
             <button
               type="button"
               onClick={() => setEditingNoteId(null)}
@@ -304,7 +303,8 @@ export const NotesModal: React.FC<Props> = ({
             </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 shrink-0">
+              <DockBackButton onClose={onClose}/>
               <button 
                 type="button" 
                 onClick={onClose} 
@@ -457,17 +457,16 @@ export const NotesModal: React.FC<Props> = ({
         {/* Top Header: Título sem contador + Nova Nota */}
         <div className="cosmic-dialog-header flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <DockBackButton onClose={onClose}/>
             <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center"><NotebookPen size={18} /></div>
             <span className="cosmic-dialog-title cosmic-dialog-title-nowrap text-slate-100">Anotações</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {!readonly && (
               <button
                 type="button"
                 onClick={handleCreateNewNote}
-                className="cosmic-dialog-action cosmic-action-accent px-2.5 sm:px-3 py-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                className="cosmic-dialog-action cosmic-action-accent px-2.5 sm:px-3 py-1.5 cursor-pointer shrink-0 whitespace-nowrap mr-0.5"
                 aria-label="Nova Nota"
                 title="Nova Nota"
               >
@@ -476,6 +475,7 @@ export const NotesModal: React.FC<Props> = ({
                 <span className="hidden min-[390px]:inline">Nova Nota</span>
               </button>
             )}
+            <DockBackButton onClose={onClose}/>
             <button 
               type="button" 
               onClick={onClose} 

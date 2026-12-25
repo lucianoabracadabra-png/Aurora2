@@ -270,5 +270,22 @@ export function normalizeCharacterData(parsed: any): CharacterData {
       .slice(0, 120);
   }
 
+  if (!Array.isArray(parsed.calendarReminders)) {
+    parsed.calendarReminders = [];
+  } else {
+    parsed.calendarReminders = parsed.calendarReminders
+      .filter((r: any) => r && typeof r === 'object' && typeof r.id === 'string' && r.id.trim() && typeof r.calendarId === 'string' && r.calendarId.trim() && r.date && typeof r.date === 'object' && Number.isSafeInteger(r.date.year) && Number.isSafeInteger(r.date.month) && Number.isSafeInteger(r.date.day) && typeof r.title === 'string' && r.title.trim())
+      .map((r: any) => ({
+        id: r.id.trim(),
+        calendarId: r.calendarId.trim(),
+        date: { year: Number(r.date.year), month: Number(r.date.month), day: Number(r.date.day) },
+        title: r.title.trim().slice(0, 120),
+        ...(typeof r.note === 'string' && r.note.trim() ? { note: r.note.trim().slice(0, 500) } : {}),
+        ...(typeof r.color === 'string' && ['amber', 'cyan', 'emerald', 'violet', 'rose'].includes(r.color) ? { color: r.color } : {}),
+        createdBy: typeof r.createdBy === 'string' && r.createdBy.trim() ? r.createdBy.trim() : 'player',
+      }))
+      .slice(0, 200);
+  }
+
   return parsed;
 }

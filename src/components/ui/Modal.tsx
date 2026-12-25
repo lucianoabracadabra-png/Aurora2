@@ -142,7 +142,6 @@ export const Modal: React.FC<ModalProps> = ({
         {/* Modal Header */}
         <div className="cosmic-dialog-header flex items-center justify-between relative z-10 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
-            {isOpen&&<DockBackButton onClose={onClose} onBack={onDockBack}/>}
             {icon && (
               <div className="cosmic-dialog-icon cosmic-theme-icon border flex items-center justify-center shrink-0">
                 {icon}
@@ -160,15 +159,18 @@ export const Modal: React.FC<ModalProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={()=>{if(isOpen)onClose()}}
-            className="cosmic-close cursor-pointer ml-1"
-            title="Fechar (Esc)"
-            aria-label="Fechar"
-          >
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            {isOpen&&<DockBackButton onClose={onClose} onBack={onDockBack}/>}
+            <button
+              type="button"
+              onClick={()=>{if(isOpen)onClose()}}
+              className="cosmic-close cursor-pointer"
+              title="Fechar (Esc)"
+              aria-label="Fechar"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         {/* Sticky Smooth Anchors Strip (optional) */}

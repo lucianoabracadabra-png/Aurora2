@@ -1,3 +1,5 @@
+import type { CalendarReminder } from './utils/campaignClock';
+
 export type Identity = {
   name: string;
   playerName?: string;
@@ -501,6 +503,7 @@ export type CharacterData = {
   notes?: CharacterNote[];
   notifications?: SheetNotification[];
   combatSkillKit?: string[];
+  calendarReminders?: CalendarReminder[];
 };
 
 export interface RollBucketEntry {

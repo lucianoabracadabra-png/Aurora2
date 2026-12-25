@@ -344,7 +344,6 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
         {/* Header */}
         <div className="cosmic-dialog-header px-4 py-3 sm:px-6 sm:py-3.5 border-b border-white/10 bg-gradient-to-r from-amber-500/10 via-violet-500/5 to-transparent flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <DockBackButton onClose={()=>{if(view==='map')saveCamera();onClose()}}/>
             <div className="cosmic-dialog-icon w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
               <Compass size={18} />
             </div>
@@ -358,14 +357,17 @@ export const AtlasModal: React.FC<AtlasModalProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={()=>{if(view==='map')saveCamera();onClose()}}
-            className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
-            title="Fechar Atlas" aria-label="Fechar Atlas"
-          >
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <DockBackButton onClose={()=>{if(view==='map')saveCamera();onClose()}}/>
+            <button
+              type="button"
+              onClick={()=>{if(view==='map')saveCamera();onClose()}}
+              className="cosmic-close w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
+              title="Fechar Atlas" aria-label="Fechar Atlas"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         <nav className="atlas-navigation" aria-label="Perspectivas do Atlas">{(['map','explore','article','chronology'] as const).map(v=><button type="button" key={v} aria-pressed={view===v} onClick={()=>{if(view==='map')saveCamera();setView(v);if(v!=='map')setFullMap(false);if(v==='map')restoreCamera(activeDetailedMapId||'world')}}>{v==='map'?'Mapa':v==='explore'?'Explorar':v==='chronology'?'Cronologia':'Verbete'}</button>)}</nav>

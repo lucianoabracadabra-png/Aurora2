@@ -3,7 +3,7 @@ import {supabase} from './storageApi';
 import {realtimeSync} from './realtimeSync';
 import {CAMPAIGN_WORKSPACE_MARKER,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../utils/campaignWorkspace';
 import {validateHeadquarters,type Headquarters} from '../utils/headquarters';
-import {resolveHeadquarters,prepareHeadquartersSave,prepareHeadquartersStationChange,prepareHeadquartersResourceChange,type HQResourceAction,type HQStationAction,type HeadquartersSnapshot} from '../utils/headquartersWorkspace';
+import {resolveHeadquarters,prepareHeadquartersSave,prepareHeadquartersStationChange,prepareHeadquartersResourceChange,prepareHeadquartersProjectChange,type HQResourceAction,type HQStationAction,type HQProjectAction,type HeadquartersSnapshot} from '../utils/headquartersWorkspace';
 export type {HeadquartersSnapshot} from '../utils/headquartersWorkspace';
 async function loadRow(campaignId:string,actor:AuthSession){
  const {data,error}=await supabase.from('gamemaster').select('campaign_notes,connected_characters,updated_at').eq('id','gm').single();
@@ -48,6 +48,16 @@ export async function changeHeadquartersResources(campaignId:string,actor:AuthSe
  const envelope=serializeCampaignNotesEnvelope(row.parsed.notesText,workspace);
  const {data,error}=await supabase.from('gamemaster').update({campaign_notes:envelope,updated_at:updatedAt}).eq('id','gm').eq('updated_at',row.data.updated_at).select('updated_at').maybeSingle();
  if(error||!data)throw Error('Movimentação não confirmada; recarregue o QG.');
+ try{realtimeSync.broadcastCampaignWorkspace(workspace)}catch{}
+ return {headquarters,persisted:true};
+}
+export async function changeHeadquartersProject(campaignId:string,actor:AuthSession,gmView:boolean,action:HQProjectAction,expectedRevision:number):Promise<HeadquartersSnapshot>{
+ const row=await loadRow(campaignId,actor);
+ const updatedAt=new Date(Math.max(Date.now(),Date.parse(row.data.updated_at)+1)).toISOString();
+ const {headquarters,workspace}=prepareHeadquartersProjectChange(row.parsed.workspace,campaignId,actor,gmView,action,expectedRevision,updatedAt);
+ const envelope=serializeCampaignNotesEnvelope(row.parsed.notesText,workspace);
+ const {data,error}=await supabase.from('gamemaster').update({campaign_notes:envelope,updated_at:updatedAt}).eq('id','gm').eq('updated_at',row.data.updated_at).select('updated_at').maybeSingle();
+ if(error||!data)throw Error('Projeto não confirmado; recarregue o QG.');
  try{realtimeSync.broadcastCampaignWorkspace(workspace)}catch{}
  return {headquarters,persisted:true};
 }

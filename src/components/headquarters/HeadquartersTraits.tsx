@@ -3,6 +3,7 @@ import React, {useState} from 'react';
 import type {Ability,Trait} from '../../types';
 import {Traits as CharacterTraits} from '../Traits';
 import {AbilityProfileCard,AbilityDetailModal,NewAbilityButton,AbilityEditorModal,AbilityNameField,AbilityMechanicField} from '../abilities/AbilityPresentation';
+import {AutoGrowTextarea} from '../ui/AutoGrowTextarea';
 import {Button} from '../ui/Button';
 import {ConfirmModal} from '../ui/ConfirmModal';
 import {HQ_TRAIT_CATALOG} from '../../utils/headquartersCatalog';
@@ -19,7 +20,7 @@ const metadata=(t:HQRecord|undefined,facilityId?:string):Metadata=>t?{
  facilityId:t.facilityId,active:t.active,source:t.source??catalogEntry(t)?.source??'',minQuality:t.minQuality??catalogEntry(t)?.minQuality??1,skill:t.skill
 }:{facilityId,active:true,source:'',minQuality:1};
 const asTrait=(t:HQRecord):Trait=>({id:t.id,name:t.name,description:t.description,type:t.kind==='qualidade'?'advantage':'disadvantage',value:0});
-const asAbility=(t:HQRecord):Ability=>({id:t.id,name:t.name,mechanic:t.description,description:'',cost:''});
+const asAbility=(t:HQRecord):Ability=>({id:t.id,name:t.name,mechanic:t.description,description:t.lore??'',cost:t.cost??'',tags:t.tags});
 
 function RecordDetails({q,t}:{q:Headquarters;t:HQRecord}){
  return <div className="cosmic-section-c border p-3 space-y-1.5 text-xs">
@@ -52,7 +53,7 @@ export function HeadquartersTraits({q,editing,change,facilityId}:Props){
  const traits=records.filter(t=>t.kind!=='habilidade');
  const abilities=records.filter(t=>t.kind==='habilidade');
  const [traitDraft,setTraitDraft]=useState<Metadata>(()=>metadata(undefined,facilityId));
- const [abilityDraft,setAbilityDraft]=useState<(Metadata&{id?:string;name:string;description:string})|null>(null);
+ const [abilityDraft,setAbilityDraft]=useState<(Metadata&{id?:string;name:string;description:string;cost:string;tagsText:string;lore:string})|null>(null);
  const [selected,setSelected]=useState<string|null>(null);
  const [confirm,setConfirm]=useState(false);
  const current=q.traits.find(t=>t.id===selected);
@@ -62,13 +63,18 @@ export function HeadquartersTraits({q,editing,change,facilityId}:Props){
  const saveTrait=(t:Omit<Trait,'id'>,id?:string)=>save({id:id??crypto.randomUUID(),name:t.name,description:t.description,kind:kindFor(t.type),...traitDraft});
  const openAbility=(t?:HQRecord)=>{
    setSelected(t?.id??null);
-   setAbilityDraft(editing?{id:t?.id,name:t?.name??'',description:t?.description??'',...metadata(t,facilityId)}:null);
+   setAbilityDraft(editing?{id:t?.id,name:t?.name??'',description:t?.description??'',cost:t?.cost??'',tagsText:(t?.tags??[]).join(', '),lore:t?.lore??'',...metadata(t,facilityId)}:null);
  };
  const close=()=>{setSelected(null);setAbilityDraft(null);setConfirm(false)};
  const abilityEditor=editing&&abilityDraft?<div className="flex flex-col gap-3">
    <RecordEditor q={q} value={abilityDraft} setValue={v=>setAbilityDraft(prev=>prev?{...prev,facilityId:v.facilityId,active:v.active,source:v.source,minQuality:v.minQuality,skill:v.skill}:prev)} kind="habilidade" id={abilityDraft.id} fill={(name,description)=>setAbilityDraft(prev=>prev?{...prev,name,description}:prev)}/>
    <AbilityNameField value={abilityDraft.name} onChange={name=>setAbilityDraft({...abilityDraft,name})}/>
+   <div className="grid grid-cols-2 gap-2">
+    <label className="flex flex-col gap-1"><span className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Custo / Requisito</span><input type="text" placeholder="Ex: 1 estação, Passiva..." value={abilityDraft.cost} onChange={e=>setAbilityDraft({...abilityDraft,cost:e.target.value})} className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"/></label>
+    <label className="flex flex-col gap-1"><span className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Tags (por vírgula)</span><input type="text" placeholder="Ex: Pesquisa, Ritual..." value={abilityDraft.tagsText} onChange={e=>setAbilityDraft({...abilityDraft,tagsText:e.target.value})} className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"/></label>
+   </div>
    <AbilityMechanicField value={abilityDraft.description} onChange={description=>setAbilityDraft({...abilityDraft,description})}/>
+   <label className="flex flex-col gap-1"><span className="text-[10px] uppercase tracking-wider text-white/45 font-semibold">Detalhes &amp; Lore</span><AutoGrowTextarea minRows={2} placeholder="Descrição narrativa, histórico ou efeitos adicionais..." value={abilityDraft.lore} onChange={e=>setAbilityDraft({...abilityDraft,lore:e.target.value})} className="bg-black/60 border border-white/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-fuchsia-500 transition-colors placeholder:text-white/25"/></label>
  </div>:undefined;
  if(!records.length&&!editing)return null;
  return <div className="space-y-3 min-w-0">
@@ -84,14 +90,15 @@ export function HeadquartersTraits({q,editing,change,facilityId}:Props){
     <div className="flex items-center justify-between gap-2 flex-wrap"><h3 className="text-[10px] uppercase tracking-widest font-bold text-fuchsia-400">Habilidades especiais</h3>{editing&&<NewAbilityButton onClick={()=>openAbility()}/>}</div>
     {abilities.map(t=><AbilityProfileCard key={t.id} ability={asAbility(t)} status={availability(q,t)} muted={!traitAvailable(q,t)} editable={editing} onOpen={()=>openAbility(t)}/>)}
    </div>}
-   <AbilityDetailModal ability={!editing&&current?asAbility(current):null} status={current?availability(q,current):undefined} onClose={close} details={current?<RecordDetails q={q} t={current}/>:undefined}/>
+   <AbilityDetailModal ability={!editing&&current?asAbility(current):null} status={current?availability(q,current):undefined} onClose={close} details={current?<RecordDetails q={q} t={current}/>:undefined} footer={<div className="cosmic-dialog-actions justify-end w-full"><Button type="button" size="sm" variant="secondary" onClick={close}>Fechar</Button></div>}/>
    <AbilityEditorModal isOpen={!!abilityEditor} onClose={close} title={current?'Editar: '+current.name:'Nova Habilidade Especial'}
     footer={abilityEditor&&abilityDraft?<div className="cosmic-dialog-actions justify-between w-full">
       {current&&<Button type="button" size="sm" theme="rose" variant="secondary" onClick={()=>setConfirm(true)}>Excluir</Button>}
       <div className="cosmic-dialog-actions ml-auto"><Button type="button" size="sm" variant="ghost" onClick={close}>Cancelar</Button>
-      <Button type="button" size="sm" disabled={!valid(abilityDraft.name,abilityDraft.description,abilityDraft.id)} onClick={()=>{const {id,name,description,...meta}=abilityDraft;save({id:id??crypto.randomUUID(),name:name.trim(),description:description.trim(),kind:'habilidade',...meta});close()}}>Salvar</Button></div>
+      <Button type="button" size="sm" disabled={!valid(abilityDraft.name,abilityDraft.description,abilityDraft.id)} onClick={()=>{const {id,name,description,cost,tagsText,lore,...meta}=abilityDraft;const parsedTags=tagsText.split(',').map(x=>x.trim()).filter(Boolean);save({id:id??crypto.randomUUID(),name:name.trim(),description:description.trim(),kind:'habilidade',...(cost.trim()?{cost:cost.trim()}:{}),...(parsedTags.length?{tags:parsedTags}:{}),...(lore.trim()?{lore:lore.trim()}:{}),...meta});close()}}>Salvar</Button></div>
     </div>:undefined}>{abilityEditor}</AbilityEditorModal>
    <ConfirmModal isOpen={confirm&&!!current} onClose={()=>setConfirm(false)} onConfirm={()=>{if(current)remove(current.id);close()}} title="Excluir habilidade" itemName={current?.name} message="Tem certeza que deseja excluir esta habilidade do QG?" confirmLabel="Excluir"/>
  </div>;
 }
+
 

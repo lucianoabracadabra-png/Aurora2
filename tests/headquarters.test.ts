@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHeadquarters,validateHeadquarters,freeArea,stations,skillLevel,skillSources,usedAttributes,attributeBudget,integrityCapacity,integrityPenalty,damageHQ,previewUpgrade,applyUpgrade,HQ_CATALOG} from '../src/utils/headquarters';
 import {createDefaultCampaignWorkspace,normalizeCampaignWorkspace,parseCampaignNotesEnvelope,serializeCampaignNotesEnvelope} from '../src/utils/campaignWorkspace';
-import {prepareHeadquartersSave,resolveHeadquarters} from '../src/utils/headquartersWorkspace';
+import {prepareHeadquartersSave,prepareHeadquartersProjectChange,resolveHeadquarters} from '../src/utils/headquartersWorkspace';
+import {projectTiming} from '../src/components/headquarters/HeadquartersDetails';
 const funded=()=>({...createHeadquarters('main'),xp:100,gold:1000});
 test('Casa do Tear Ano 3 follows the approved playtest profile, not fictional balances',()=>{
  const q=createHeadquarters('main');assert.ok(validateHeadquarters(q));assert.equal(q.core,3);assert.equal(q.facilities.length,6);assert.equal(freeArea(q),2);assert.equal(usedAttributes(q),41);assert.equal(attributeBudget(q),48);assert.equal(integrityCapacity(q),8);assert.equal(q.xp,null);assert.equal(q.gold,null);assert.equal(HQ_CATALOG.length,42);
@@ -298,4 +299,29 @@ test('stations support project tracking, elapsed start day, edit updates and fie
  assert.equal(validateHeadquarters({...editedOther.headquarters,assignments:[{...editedOther.headquarters.assignments![0],startedDay:-1}]}),false);
  assert.equal(validateHeadquarters({...editedOther.headquarters,assignments:[{...editedOther.headquarters.assignments![0],startedAt:'not-a-date'}]}),false);
  assert.equal(validateHeadquarters({...editedOther.headquarters,assignments:[{...editedOther.headquarters.assignments![0],projectId:''}]}),false);
+});
+
+test('facility projects support players/GM, reform/upgrade timelines, station clock rollup and cleanup on removal',()=>{
+ const ws=createDefaultCampaignWorkspace(['alice','bob']),gm={role:'gamemaster',username:'gm'} as const,alice={role:'player',username:'alice',name:'Ariana'} as const;
+ const saved=prepareHeadquartersSave(ws,'main',gm,true,funded(),0,'2026-12-23T15:00:00.000Z');
+ const created=prepareHeadquartersProjectChange(saved.workspace,'main',alice,false,{kind:'create',name:'Reforma da Ala Norte',projectKind:'reforma',facilityId:'library',targetDays:10,startedDay:5,notes:'Trocar vigas e prateleiras'},1,'2026-12-24T10:00:00.000Z');
+ const proj=created.headquarters.projects![0];
+ assert.equal(proj.kind,'reforma');
+ assert.equal(proj.facilityId,'library');
+ assert.equal(proj.targetDays,10);
+ assert.equal(proj.startedDay,5);
+ assert.equal(validateHeadquarters(created.headquarters),true);
+ const occupied=prepareHeadquartersStationChange(created.workspace,'main',alice,false,{kind:'occupy',facilityId:'library',slot:1,activity:'Reforçar estantes',operator:'Ariana',operatorUsername:'alice',projectId:proj.id,startedDay:6},2,'2026-12-24T11:00:00.000Z');
+ const timing=projectTiming(proj,occupied.headquarters.assignments!,9);
+ assert.equal(timing.startDay,5);
+ assert.equal(timing.elapsedDays,4);
+ assert.equal(timing.progressPct,40);
+ const updated=prepareHeadquartersProjectChange(occupied.workspace,'main',gm,true,{kind:'update',id:proj.id,status:'concluído',projectKind:'evolucao'},3,'2026-12-24T12:00:00.000Z');
+ assert.equal(updated.headquarters.projects![0].status,'concluído');
+ assert.equal(updated.headquarters.projects![0].kind,'evolucao');
+ const removed=prepareHeadquartersProjectChange(updated.workspace,'main',gm,true,{kind:'remove',id:proj.id},4,'2026-12-24T13:00:00.000Z');
+ assert.equal(removed.headquarters.projects!.length,0);
+ assert.equal(removed.headquarters.assignments![0].projectId,undefined);
+ assert.throws(()=>prepareHeadquartersProjectChange(removed.workspace,'main',alice,false,{kind:'create',name:'X',facilityId:'inexistente'},5,'later'));
+ assert.throws(()=>prepareHeadquartersProjectChange(removed.workspace,'main',alice,false,{kind:'create',name:'X',targetDays:0},5,'later'));
 });

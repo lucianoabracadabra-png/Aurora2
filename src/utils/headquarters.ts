@@ -49,8 +49,20 @@ export interface HQFacility {id:string;type:string;name:string;quality:number;ar
 export interface HQIdentity {history:string;purpose:string;owners:string;portrait:string;plan:string}
 export interface HQAssignment {id:string;facilityId:string;slot:number;owner:string;operator:string;activity:string;used:boolean;operatorUsername?:string;startedDay?:number;startedAt?:string;projectId?:string}
 export interface HQInventoryItem {id:string;name:string;quantity:number;unit:string}
-export interface HQProject {id:string;name:string;status:'planejado'|'em andamento'|'concluído'}
-export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean;minQuality?:number;source?:string;skill?:HQSkill}
+import {
+ HQ_PROJECT_KINDS,HQ_PROJECT_STATUSES,HQ_PROJECT_RARITIES,HQ_DEDICATION_VALUES,HQ_PROJECT_QUALITIES,HQ_PROJECT_OUTCOMES,
+ round2,
+ type HQProject,type HQProjectKind,type HQProjectStatus,type HQProjectRarity,type HQDedication,
+ type HQProjectQuality,type HQProjectOutcome,type HQProjectParticipant,type HQDedicationChangeEntry,
+ type HQProjectWorkPeriod,type HQProjectEvaluation,type HQProjectReport,type HQProjectSystemSettings,
+} from './headquartersProjects';
+export {
+ HQ_PROJECT_KINDS,HQ_PROJECT_STATUSES,HQ_PROJECT_RARITIES,HQ_DEDICATION_VALUES,HQ_PROJECT_QUALITIES,HQ_PROJECT_OUTCOMES,
+ type HQProject,type HQProjectKind,type HQProjectStatus,type HQProjectRarity,type HQDedication,
+ type HQProjectQuality,type HQProjectOutcome,type HQProjectParticipant,type HQDedicationChangeEntry,
+ type HQProjectWorkPeriod,type HQProjectEvaluation,type HQProjectReport,type HQProjectSystemSettings,
+};
+export interface HQRecord {id:string;name:string;description:string;kind:'qualidade'|'defeito'|'habilidade';facilityId?:string;active:boolean;minQuality?:number;source?:string;skill?:HQSkill;cost?:string;tags?:string[];lore?:string}
 export interface HQLog {id:string;at:string;description:string;xp:number;gold:number}
 export const HQ_DAMAGE_STATES=['danificada','interditada','destruída','restrita','em obras','recuperada'] as const;
 export type HQDamageState=typeof HQ_DAMAGE_STATES[number];
@@ -73,7 +85,7 @@ export const initialDamagedStructures=(campaignId:string):HQDamagedStructure[]=>
 export interface Headquarters {
   schemaVersion:1; revision:number; playtestSetup?:2; name:string; location:string; core:number; size:number; geography:number; reservedArea:number;
   attributes:Record<HQAttribute,number>; facilities:HQFacility[]; integrity:{wear:number;compromise:number;rupture:number};
-  xp:number|null; gold:number|null; treasuryRemainder?:number; treasuryHistory?:CurrencyTransaction[]; notes:string; staff:string; traits:HQRecord[]; log:HQLog[]; identity?:HQIdentity; assignments?:HQAssignment[]; inventory?:HQInventoryItem[]; projects?:HQProject[]; damagedStructures?:HQDamagedStructure[];
+  xp:number|null; gold:number|null; treasuryRemainder?:number; treasuryHistory?:CurrencyTransaction[]; notes:string; staff:string; traits:HQRecord[]; log:HQLog[]; identity?:HQIdentity; assignments?:HQAssignment[]; inventory?:HQInventoryItem[]; projects?:HQProject[]; damagedStructures?:HQDamagedStructure[]; projectSettings?:HQProjectSystemSettings; lastClockDay?:number;
 }
 export function headquartersIdentity(campaignId:string):HQIdentity {
  return campaignId==='main'?{history:'Reconstruída parcialmente ao longo de três anos, a Casa abriga o antigo laboratório de Adamastor.',purpose:'Residência e centro de pesquisa anímica do Tear.',owners:'',portrait:'/assets/images/qg-casa-do-tear.webp',plan:'/assets/images/qg-planta-casa-tear.webp'}:{history:'',purpose:'',owners:'',portrait:'',plan:''};
@@ -137,10 +149,63 @@ export const facilitySkill=(f:HQFacility,s:HQSkill)=>{
 export function skillSources(q:Headquarters,s:HQSkill){return q.facilities.map(f=>({facility:f,value:facilitySkill(f,s)})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value)}
 export function skillLevel(q:Headquarters,s:HQSkill){return skillSources(q,s)[0]?.value??0}
 const whole=(n:unknown,min=0,max=Number.MAX_SAFE_INTEGER):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max;
+const finiteNum=(n:unknown,min=0,max=Number.MAX_SAFE_INTEGER):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+function validProject(p:unknown,facilityIds:Set<string>):boolean{
+ if(!p||typeof p!=='object')return false;
+ const x=p as HQProject;
+ if(typeof x.id!=='string'||!x.id||typeof x.name!=='string'||!x.name.trim()||x.name.length>120||!HQ_PROJECT_STATUSES.includes(x.status))return false;
+ if(x.kind!==undefined&&!HQ_PROJECT_KINDS.includes(x.kind))return false;
+ if(x.rarity!==undefined&&!HQ_PROJECT_RARITIES.includes(x.rarity))return false;
+ if(x.objective!==undefined&&(typeof x.objective!=='string'||x.objective.length>600))return false;
+ if(x.facilityId!==undefined&&!facilityIds.has(x.facilityId))return false;
+ if(x.targetDays!==undefined&&!whole(x.targetDays,1,10000))return false;
+ if(x.targetJE!==undefined&&!finiteNum(x.targetJE,0.5,1000000))return false;
+ if(x.createdDay!==undefined&&!whole(x.createdDay,-7_400_000_000_000,7_400_000_000_000))return false;
+ if(x.startedDay!==undefined&&!whole(x.startedDay,0,7_400_000_000_000))return false;
+ if(x.completedDay!==undefined&&!whole(x.completedDay,-7_400_000_000_000,7_400_000_000_000))return false;
+ if(x.lastProcessedDay!==undefined&&!whole(x.lastProcessedDay,-7_400_000_000_000,7_400_000_000_000))return false;
+ if(x.accumulatedJE!==undefined&&!finiteNum(x.accumulatedJE,0,10000000))return false;
+ if(x.activeDays!==undefined&&!whole(x.activeDays,0,1000000))return false;
+ if(x.personDays!==undefined&&!whole(x.personDays,0,10000000))return false;
+ if(x.plannedCost!==undefined&&(typeof x.plannedCost!=='string'||x.plannedCost.length>200))return false;
+ if(x.actualCost!==undefined&&(typeof x.actualCost!=='string'||x.actualCost.length>200))return false;
+ if(x.plannedCostCopper!==undefined&&!whole(x.plannedCostCopper,0,Number.MAX_SAFE_INTEGER))return false;
+ if(x.actualCostCopper!==undefined&&!whole(x.actualCostCopper,0,Number.MAX_SAFE_INTEGER))return false;
+ if(x.notes!==undefined&&(typeof x.notes!=='string'||x.notes.length>800))return false;
+ if(x.participants!==undefined){
+  if(!Array.isArray(x.participants)||x.participants.length>100)return false;
+  const pIds=new Set<string>();
+  for(const part of x.participants){
+   if(!part||typeof part.id!=='string'||!part.id||pIds.has(part.id)||typeof part.name!=='string'||!part.name.trim()||part.name.length>80||!['player','recurring-npc','random-npc'].includes(part.kind)||!HQ_DEDICATION_VALUES.includes(part.dedication)||typeof part.active!=='boolean'||!finiteNum(part.accumulatedJE,0,10000000)||!whole(part.activeDays,0,1000000)||!whole(part.personDays,0,1000000))return false;
+   if(part.stationFacilityId!==undefined&&!facilityIds.has(part.stationFacilityId))return false;
+   pIds.add(part.id);
+  }
+ }
+ if(x.dedicationHistory!==undefined&&(!Array.isArray(x.dedicationHistory)||x.dedicationHistory.length>400))return false;
+ if(x.workHistory!==undefined&&(!Array.isArray(x.workHistory)||x.workHistory.length>300))return false;
+ if(x.evaluations!==undefined){
+  if(!Array.isArray(x.evaluations)||x.evaluations.length>100)return false;
+  const eIds=new Set<string>();
+  for(const ev of x.evaluations){
+   if(!ev||typeof ev.id!=='string'||!ev.id||eIds.has(ev.id)||typeof ev.title!=='string'||!ev.title.trim()||ev.title.length>140||!['pendente','realizado','anulado','substituido'].includes(ev.status)||!['sugerido','manual'].includes(ev.origin))return false;
+   if(ev.milestonePercent!==undefined&&!finiteNum(ev.milestonePercent,1,1000))return false;
+   if(ev.difficulty!==undefined&&!whole(ev.difficulty,1,50))return false;
+   if(ev.netSuccesses!==undefined&&(typeof ev.netSuccesses!=='number'||!Number.isFinite(ev.netSuccesses)||ev.netSuccesses<-50||ev.netSuccesses>100))return false;
+   eIds.add(ev.id);
+  }
+ }
+ if(x.completionReport!==undefined){
+  const r=x.completionReport;
+  if(!r||r.version!==1||r.projectId!==x.id||!HQ_PROJECT_OUTCOMES.includes(r.outcome)||!HQ_PROJECT_QUALITIES.includes(r.confirmedQuality)||!finiteNum(r.creditedExp,0,10000000)||typeof r.credited!=='boolean')return false;
+ }
+ return true;
+}
 export function validateHeadquarters(q:unknown):q is Headquarters {
  if(!q||typeof q!=='object')return false;
  const x=q as Headquarters;
- if(x.schemaVersion!==1||!whole(x.revision)||typeof x.name!=='string'||!x.name.trim()||typeof x.location!=='string'||!whole(x.core,1,7)||!whole(x.size,3,100000)||!whole(x.geography,x.size,100000)||!whole(x.reservedArea,0,x.size)||!x.attributes||!x.integrity||!Array.isArray(x.facilities)||x.facilities.length>CORE_LIMITS[x.core]||!Array.isArray(x.traits)||!Array.isArray(x.log)||typeof x.notes!=='string'||typeof x.staff!=='string'||(x.xp!==null&&!whole(x.xp))||(x.gold!==null&&!whole(x.gold,0,Math.floor(Number.MAX_SAFE_INTEGER/10000))))return false;
+ if(x.schemaVersion!==1||!whole(x.revision)||typeof x.name!=='string'||!x.name.trim()||typeof x.location!=='string'||!whole(x.core,1,7)||!whole(x.size,3,100000)||!whole(x.geography,x.size,100000)||!whole(x.reservedArea,0,x.size)||!x.attributes||!x.integrity||!Array.isArray(x.facilities)||x.facilities.length>CORE_LIMITS[x.core]||!Array.isArray(x.traits)||!Array.isArray(x.log)||typeof x.notes!=='string'||typeof x.staff!=='string'||(x.xp!==null&&!finiteNum(x.xp,0,Number.MAX_SAFE_INTEGER))||(x.gold!==null&&!whole(x.gold,0,Math.floor(Number.MAX_SAFE_INTEGER/10000))))return false;
+ if(x.projectSettings!==undefined&&(!x.projectSettings||!finiteNum(x.projectSettings.expDivisor,1,1000)))return false;
+ if(x.lastClockDay!==undefined&&!whole(x.lastClockDay,-7_400_000_000_000,7_400_000_000_000))return false;
  if(Object.keys(x.attributes).length!==HQ_ATTRIBUTES.length||!HQ_ATTRIBUTES.every(k=>whole(x.attributes[k],1,maxAttribute(x)))||usedAttributes(x)>attributeBudget(x))return false;
  if(!['wear','compromise','rupture'].every(k=>whole(x.integrity[k as keyof Headquarters['integrity']],0,integrityCapacity(x))))return false;
  const ids=new Set<string>();
@@ -161,7 +226,7 @@ export function validateHeadquarters(q:unknown):q is Headquarters {
   if(occupied.has(key)||operators.has(operator))return false;occupied.add(key);operators.add(operator);assignmentIds.add(a.id);return true;
  })))return false;
  if(x.inventory!==undefined&&(!Array.isArray(x.inventory)||!x.inventory.every(i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.name.trim()&&whole(i.quantity)&&typeof i.unit==='string')))return false;
- if(x.projects!==undefined&&(!Array.isArray(x.projects)||!x.projects.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.name.trim()&&['planejado','em andamento','concluído'].includes(p.status))))return false;
+ if(x.projects!==undefined&&(!Array.isArray(x.projects)||x.projects.length>200||!x.projects.every(p=>validProject(p,ids))))return false;
  const damageIds=new Set<string>(),recoveredFacilityIds=new Set<string>();
  if(x.damagedStructures!==undefined&&(!Array.isArray(x.damagedStructures)||!x.damagedStructures.every(d=>{
   if(!d||typeof d.id!=='string'||!d.id||damageIds.has(d.id)||typeof d.name!=='string'||!d.name.trim()||!whole(d.originalArea,1,100000)||!HQ_DAMAGE_STATES.includes(d.status)||typeof d.condition!=='string')return false;
@@ -173,7 +238,7 @@ export function validateHeadquarters(q:unknown):q is Headquarters {
   if(d.recovery?.length&&remainingDamageArea(d)===0&&d.status!=='recuperada')return false;
   damageIds.add(d.id);return true;
  })))return false;
- return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.minQuality===undefined||whole(t.minQuality,1,7))&&(t.source===undefined||typeof t.source==='string')&&(t.skill===undefined||HQ_SKILLS.includes(t.skill))&&(t.facilityId===undefined||ids.has(t.facilityId)))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&Number.isSafeInteger(l.xp)&&Number.isSafeInteger(l.gold));
+ return freeArea(x)>=0&&x.traits.every(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.description==='string'&&['qualidade','defeito','habilidade'].includes(t.kind)&&typeof t.active==='boolean'&&(t.minQuality===undefined||whole(t.minQuality,1,7))&&(t.source===undefined||typeof t.source==='string')&&(t.skill===undefined||HQ_SKILLS.includes(t.skill))&&(t.facilityId===undefined||ids.has(t.facilityId))&&(t.cost===undefined||typeof t.cost==='string')&&(t.lore===undefined||typeof t.lore==='string')&&(t.tags===undefined||(Array.isArray(t.tags)&&t.tags.every(g=>typeof g==='string'))))&&x.log.every(l=>l&&typeof l.id==='string'&&typeof l.at==='string'&&typeof l.description==='string'&&typeof l.xp==='number'&&Number.isFinite(l.xp)&&Math.abs(l.xp)<=Number.MAX_SAFE_INTEGER&&Number.isSafeInteger(l.gold));
 }
 export type Upgrade = {kind:'core'}|{kind:'attribute';key:HQAttribute}|{kind:'facility';id:string}|{kind:'station';id:string}|{kind:'build';type:string;reclaim?:boolean;damagedStructureId?:string}|{kind:'specialization';id:string;name:string}|{kind:'space';amount:number};
 export type UpgradePreview={ok:true;next:Headquarters;xp:number;gold:number;description:string}|{ok:false;error:string};
@@ -231,28 +296,28 @@ export function previewUpgrade(q:Headquarters,u:Upgrade):UpgradePreview {
  if(!validateHeadquarters(next))return reject('A melhoria conflita com a estrutura ou com estações ocupadas.');
  return {ok:true,next,xp,gold,description};
 }
-export function applyUpgrade(q:Headquarters,u:Upgrade,justification:string):Headquarters {
- const p=previewUpgrade(q,u);if(p.ok===false)throw Error(p.error);
- if(!justification.trim())throw Error('Registre a obra, material ou conhecimento adquirido.');
- if((p.xp>0&&(q.xp===null||q.xp<p.xp))||(p.gold>0&&(q.gold===null||q.gold<p.gold)))throw Error('Confirme recursos suficientes antes de executar a melhoria.');
- return recordHQ({...p.next,xp:q.xp===null?null:q.xp-p.xp,gold:q.gold===null?null:q.gold-p.gold},p.description+' — '+justification.trim(),-p.xp,-p.gold);
-}
-export const headquartersCopper=(q:Headquarters)=>(q.gold??0)*10000+(q.treasuryRemainder??0);
-function treasuryEntry(q:Headquarters,delta:number,reason:string,actorName?:string,actorUsername?:string):Headquarters{
- if(!delta)return q;
- const id=crypto.randomUUID(),timestamp=Date.now(),amount=Math.abs(delta);
- const tx:CurrencyTransaction={id,timestamp,type:delta>0?'income':'expense',coin:'copper',amount,actualCopper:amount,requestedCopper:amount,reason,actorName,actorUsername};
- return {...q,treasuryHistory:[tx,...(q.treasuryHistory??[])]};
-}
-/** The legacy whole-gold field stays authoritative for construction costs; smaller coins are retained. */
-export function moveHeadquartersMoney(q:Headquarters,delta:number,reason:string,actorName:string,actorUsername:string):Headquarters{
- const total=headquartersCopper(q)+delta;
- if(!Number.isSafeInteger(delta)||!delta||!validCopper(total)||!actorName.trim()||actorName.length>80||reason.length>200)throw Error('Valor inválido ou saldo insuficiente.');
- return treasuryEntry({...q,gold:Math.floor(total/10000),treasuryRemainder:total%10000},delta,reason,actorName,actorUsername);
-}
-export function recordHQ(q:Headquarters,description:string,xp=0,gold=0):Headquarters{
- return treasuryEntry({...q,log:[{id:crypto.randomUUID(),at:new Date().toISOString(),description,xp,gold},...q.log].slice(0,200)},gold*10000,description);
-}
+ export function applyUpgrade(q:Headquarters,u:Upgrade,justification:string):Headquarters {
+  const p=previewUpgrade(q,u);if(p.ok===false)throw Error(p.error);
+  if(!justification.trim())throw Error('Registre a obra, material ou conhecimento adquirido.');
+  if((p.xp>0&&(q.xp===null||q.xp<p.xp))||(p.gold>0&&(q.gold===null||q.gold<p.gold)))throw Error('Confirme recursos suficientes antes de executar a melhoria.');
+  return recordHQ({...p.next,xp:q.xp===null?null:round2(q.xp-p.xp),gold:q.gold===null?null:q.gold-p.gold},p.description+' — '+justification.trim(),-p.xp,-p.gold);
+ }
+ export const headquartersCopper=(q:Headquarters)=>(q.gold??0)*10000+(q.treasuryRemainder??0);
+ function treasuryEntry(q:Headquarters,delta:number,reason:string,actorName?:string,actorUsername?:string):Headquarters{
+  if(!delta)return q;
+  const id=crypto.randomUUID(),timestamp=Date.now(),amount=Math.abs(delta);
+  const tx:CurrencyTransaction={id,timestamp,type:delta>0?'income':'expense',coin:'copper',amount,actualCopper:amount,requestedCopper:amount,reason,actorName,actorUsername};
+  return {...q,treasuryHistory:[tx,...(q.treasuryHistory??[])]};
+ }
+ /** The legacy whole-gold field stays authoritative for construction costs; smaller coins are retained. */
+ export function moveHeadquartersMoney(q:Headquarters,delta:number,reason:string,actorName:string,actorUsername:string):Headquarters{
+  const total=headquartersCopper(q)+delta;
+  if(!Number.isSafeInteger(delta)||!delta||!validCopper(total)||!actorName.trim()||actorName.length>80||reason.length>200)throw Error('Valor inválido ou saldo insuficiente.');
+  return treasuryEntry({...q,gold:Math.floor(total/10000),treasuryRemainder:total%10000},delta,reason,actorName,actorUsername);
+ }
+ export function recordHQ(q:Headquarters,description:string,xp=0,gold=0):Headquarters{
+  return treasuryEntry({...q,log:[{id:crypto.randomUUID(),at:new Date().toISOString(),description,xp:round2(xp),gold},...q.log].slice(0,200)},gold*10000,description);
+ }
 export function damageHQ(q:Headquarters,track:keyof Headquarters['integrity']):Headquarters{
  const next=structuredClone(q),keys=['wear','compromise','rupture'] as const,h=integrityCapacity(q);
  for(let i=keys.indexOf(track);i<keys.length;i++)if(next.integrity[keys[i]]<h){next.integrity[keys[i]]++;return next}

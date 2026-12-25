@@ -2,6 +2,8 @@
 // Calendar IDs remain stable: "tormenta" is the persisted ID of the Calendário do Acordo.
 import type {CampaignWorkspaceState} from '../types';
 import {LIGHT_ARCS,LIGHT_PHASES,TEAR_MONTHS,TEAR_SUNSET_MINUTE,lightBoundary,tearBoundary,tearIntercalary,celestialPhase} from './celestialCalendar';
+import {validateHeadquarters,normalizeHeadquarters,type Headquarters} from './headquarters';
+import {advanceHeadquartersProjectsForClock} from './headquartersProjects';
 export type GameDate={year:number;month:number;day:number};
 type Anchor={date:GameDate;elapsedDay:number};
 export type CalendarDefinition={id:string;name:string;visible:boolean;anchor:Anchor|null;provisional:boolean;legacyAnchor?:Anchor};
@@ -91,6 +93,29 @@ export function shiftCalendarPeriod(date:Pick<GameDate,'month'|'year'>,delta:-1|
  if(index<0){year--;if(year<0)return null;index=calendarPeriods(system,year).length-1}
  else if(index>=periods.length){year++;index=0}
  return whole(year,0,MAX_YEAR)?{year,month:calendarPeriods(system,year)[index]}:null;
+}
+export type CalendarDateScale='day'|'period'|'cycle';
+export function calendarScaleLabels(system:CalendarSystem='gregorian'){
+ if(system==='tears')return {day:'dia',period:'lunação',cycle:'ciclo lunar (19 anos)'};
+ if(system==='light')return {day:'dia',period:'arco',cycle:'ciclo Doram (32 anos)'};
+ return {day:'dia',period:'mês',cycle:'ano'};
+}
+export function stepCalendarScale(date:GameDate,scale:CalendarDateScale,delta:-1|1,system:CalendarSystem='gregorian'):GameDate|null{
+ if(!validGameDate(date,system))return null;
+ if(scale==='day')return shiftGameDate(date,delta,system);
+ if(scale==='period'){
+  const next=shiftCalendarPeriod(date,delta,system);
+  if(!next)return null;
+  const maxDay=daysInMonth(next.year,next.month,system);
+  return {year:next.year,month:next.month,day:Math.min(date.day,maxDay)};
+ }
+ const cycleYears=system==='tears'?19:system==='light'?32:1;
+ const targetYear=date.year+cycleYears*delta;
+ if(!whole(targetYear,0,MAX_YEAR))return null;
+ const periods=calendarPeriods(system,targetYear);
+ const month=periods.includes(date.month)?date.month:periods[0];
+ const maxDay=daysInMonth(targetYear,month,system);
+ return {year:targetYear,month,day:Math.min(date.day,maxDay)};
 }
 type ClockInstant=Pick<CampaignClock,'elapsedDay'|'minute'>;
 const calendarElapsed=(clock:ClockInstant,system:CalendarSystem)=>clock.elapsedDay+(system==='tears'&&clock.minute>=TEAR_SUNSET_MINUTE?1:0);
@@ -232,7 +257,18 @@ export function prepareClockSave(workspace:CampaignWorkspaceState,campaignId:str
  if(!validateCampaignClock(clock))throw Error('Datação inválida.');
  if(!Number.isFinite(Date.parse(updatedAt)))throw Error('Data real de publicação inválida.');
  const next:CampaignClock={...clock,revision:expectedRevision+1,history:[...(current.clock.history??[]),{revision:expectedRevision+1,recordedAt:updatedAt,actor:actor.username,previousElapsedDay:current.clock.elapsedDay,elapsedDay:clock.elapsedDay,dates:Object.fromEntries(clock.calendars.map(c=>[c.id,calendarDate(clock,c)]))}]};
- return {clock:next,workspace:{...workspace,updatedAt,clocks:{...workspace.clocks,[campaignId]:next}}};
+ let nextHeadquarters=workspace.headquarters;
+ if(nextHeadquarters&&Object.hasOwn(nextHeadquarters,campaignId)&&clock.elapsedDay!==current.clock.elapsedDay){
+  const existingHq=nextHeadquarters[campaignId];
+  if(validateHeadquarters(existingHq)){
+   const normalized=normalizeHeadquarters(existingHq as Headquarters,campaignId);
+   const advanced=advanceHeadquartersProjectsForClock(normalized,current.clock.elapsedDay,clock.elapsedDay,updatedAt);
+   if(validateHeadquarters(advanced)){
+    nextHeadquarters={...nextHeadquarters,[campaignId]:advanced};
+   }
+  }
+ }
+ return {clock:next,workspace:{...workspace,updatedAt,clocks:{...workspace.clocks,[campaignId]:next},...(nextHeadquarters!==workspace.headquarters?{headquarters:nextHeadquarters}:{})}};
 }
 export function shiftGameDate(date:GameDate,delta:number,system:CalendarSystem='gregorian'):GameDate|null{
  try{return dateFromDay(dayNumber(date,system)+delta,system)}catch{return null}
@@ -242,27 +278,37 @@ export function resolveReminderDate(clock:CampaignClock|undefined,reminder:Calen
  if(!clock)return null;
  return translateCalendarDate(clock,reminder.calendarId,reminder.date,targetCalendarId);
 }
-export function remindersForDate(clock:CampaignClock|undefined,calendarId:string,date:GameDate|null):Array<CalendarReminder&{originName?:string}>{
- if(!clock?.reminders?.length||!date)return [];
- const out:Array<CalendarReminder&{originName?:string}>=[];
- for(const r of clock.reminders){
-  const mapped=resolveReminderDate(clock,r,calendarId);
-  if(mapped&&mapped.year===date.year&&mapped.month===date.month&&mapped.day===date.day){
-   out.push(r.calendarId===calendarId?r:{...r,originName:clock.calendars.find(c=>c.id===r.calendarId)?.name});
+export type ScopedCalendarReminder=CalendarReminder&{originName?:string;scope?:'campaign'|'personal'};
+export function remindersForDate(clock:CampaignClock|undefined,calendarId:string,date:GameDate|null,extraReminders?:CalendarReminder[]):ScopedCalendarReminder[]{
+ if(!date)return [];
+ const out:ScopedCalendarReminder[]=[];
+ const pushFrom=(list:CalendarReminder[]|undefined,scope:'campaign'|'personal')=>{
+  if(!list?.length)return;
+  for(const r of list){
+   const mapped=resolveReminderDate(clock,r,calendarId);
+   if(mapped&&mapped.year===date.year&&mapped.month===date.month&&mapped.day===date.day){
+    out.push(r.calendarId===calendarId?{...r,scope}:{...r,originName:clock?.calendars.find(c=>c.id===r.calendarId)?.name,scope});
+   }
   }
- }
+ };
+ pushFrom(clock?.reminders,'campaign');
+ pushFrom(extraReminders,'personal');
  return out;
 }
-export function remindersInPeriod(clock:CampaignClock|undefined,calendarId:string,year:number,month:number):Map<number,CalendarReminder[]>{
- const map=new Map<number,CalendarReminder[]>();
- if(!clock?.reminders?.length)return map;
- for(const r of clock.reminders){
-  const mapped=resolveReminderDate(clock,r,calendarId);
-  if(mapped&&mapped.year===year&&mapped.month===month){
-   const list=map.get(mapped.day)??[];
-   list.push(r);
-   map.set(mapped.day,list);
+export function remindersInPeriod(clock:CampaignClock|undefined,calendarId:string,year:number,month:number,extraReminders?:CalendarReminder[]):Map<number,ScopedCalendarReminder[]>{
+ const map=new Map<number,ScopedCalendarReminder[]>();
+ const pushFrom=(list:CalendarReminder[]|undefined,scope:'campaign'|'personal')=>{
+  if(!list?.length)return;
+  for(const r of list){
+   const mapped=resolveReminderDate(clock,r,calendarId);
+   if(mapped&&mapped.year===year&&mapped.month===month){
+    const bucket=map.get(mapped.day)??[];
+    bucket.push({...r,scope});
+    map.set(mapped.day,bucket);
+   }
   }
- }
+ };
+ pushFrom(clock?.reminders,'campaign');
+ pushFrom(extraReminders,'personal');
  return map;
 }

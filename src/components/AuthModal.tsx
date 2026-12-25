@@ -256,7 +256,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-white/10">
         <div className="flex items-center gap-3">
-          {!isInitialScreen&&<DockBackButton onClose={onClose}/>}
           <div className="sheet-panel size-10 rounded-2xl border flex items-center justify-center text-[color:var(--sheet-ink)] shrink-0">
             <HardDrive size={18} />
           </div>
@@ -267,13 +266,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         </div>
         {!isInitialScreen && onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="cosmic-close text-white/40 hover:text-white transition-colors cursor-pointer p-1" aria-label="Fechar"
-          >
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <DockBackButton onClose={onClose}/>
+            <button
+              type="button"
+              onClick={onClose}
+              className="cosmic-close text-white/40 hover:text-white transition-colors cursor-pointer p-1" aria-label="Fechar"
+            >
+              <X size={18} />
+            </button>
+          </div>
         )}
       </div>
 

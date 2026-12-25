@@ -29,6 +29,19 @@ export type ExtraManaAdvantage = {
 };
 
 export type DiceRollerIdentity = { name: string; username?: string; color?: string; isGm?: boolean };
+export type SkillRollCompletedPayload = {
+  request: DiceRollRequest;
+  netSuccesses: number;
+  grossHits: number;
+  baseOnes: number;
+  formula: string;
+  condition: RollModifier;
+  modifier: number;
+  attributeCode?: string;
+  attributeName?: string;
+  difficultyTarget: number;
+};
+
 type Props = {
   request: DiceRollRequest | null;
   onClose: () => void;
@@ -38,6 +51,7 @@ type Props = {
   gmModifiers?: Record<string, GmModifier>;
   rollerIdentity?: DiceRollerIdentity;
   onPrepareHQSupport?:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>;
+  onSkillRollCompleted?:(payload: SkillRollCompletedPayload) => void | Promise<void>;
   freeRoll?: { onChangeKind: (kind: 'skill' | 'attribute') => void; history: React.ReactNode };
 };
 
@@ -54,7 +68,9 @@ const DIE_SIDES: Record<DieType, number> = {
 
 
 
-export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, freeRoll,onPrepareHQSupport }) => {
+export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, freeRoll,onPrepareHQSupport, onSkillRollCompleted }) => {
+  const onSkillRollCompletedRef = useRef(onSkillRollCompleted);
+  onSkillRollCompletedRef.current = onSkillRollCompleted;
   const hq=request?.headquarters;
   const [hqMode,setHqMode]=useState<'institution'|'support'>('institution');
   const [hqSpecial,setHqSpecial]=useState('');
@@ -205,7 +221,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     setSkillResults([]);
     setNumericModifier(0);
     setFreeTarget(null);
-    setDifficultyTarget(10);
+    setDifficultyTarget(request.projectEvaluation?.suggestedDifficulty ?? 10);
     setIsRolling(false);
     setRollStage(request.type === 'damage' ? 'roll' : 'config');
 
@@ -428,7 +444,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           const numMod = numericAtStart;
           const totalModifier = attrSum + numMod;
           const diffTarget = difficultyAtStart;
-          const {netSuccesses}=countSkillSuccesses(finalRolls,totalModifier,diffTarget);
+          const {netSuccesses,grossHits,baseOnes}=countSkillSuccesses(finalRolls,totalModifier,diffTarget);
           const outcomeLabel =
             netSuccesses >= 1
               ? `${netSuccesses} Sucesso(s)`
@@ -441,7 +457,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
           void StorageApi.addRollToBucket({
             ...rollerAtStart,
             rollKind: request.type,
-            testTitle: (hq ? hq.name+' · ' : '')+(attrInfo ? request.name+' + '+attrInfo.code : request.name),
+            testTitle: (hq ? hq.name+' · ' : '')+(attrInfo ? request.name+' + '+attrInfo.code : request.name)+(request.projectEvaluation ? ' · '+request.projectEvaluation.projectName : ''),
             formula: `${initialDiceCount}d10`,
             condition: modifier,
             modifier: totalModifier,
@@ -454,7 +470,19 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             targetValue: diffTarget,
             outcomeLabel,
             outcomeTone,
-            details: hq ? [`Dif ${diffTarget}`,(hqSource?.name??hq.source),modeAtStart==='support'?'Apoio '+(hqAssignment?.operator??'')+' +'+headquartersSupportBonus(netSuccesses):'Casa',hq.integrity?'Integridade '+hq.integrity:'',specialAtStart].filter(Boolean).join(' · ') : manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
+            details: hq ? [`Dif ${diffTarget}`,(hqSource?.name??hq.source),modeAtStart==='support'?'Apoio '+(hqAssignment?.operator??'')+' +'+headquartersSupportBonus(netSuccesses):'Casa',hq.integrity?'Integridade '+hq.integrity:'',specialAtStart,request.projectEvaluation?.evaluationTitle].filter(Boolean).join(' · ') : manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
+          });
+          void onSkillRollCompletedRef.current?.({
+            request,
+            netSuccesses,
+            grossHits,
+            baseOnes,
+            formula: `${initialDiceCount}d10`,
+            condition: modifier,
+            modifier: totalModifier,
+            attributeCode: attrInfo?.code,
+            attributeName: attrInfo?.name,
+            difficultyTarget: diffTarget,
           });
         }
 
@@ -720,7 +748,6 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
         {/* Header */}
         <div className={`cosmic-dialog-header bg-gradient-to-r ${themeColors.bgGlow} to-transparent relative flex items-center justify-between shrink-0`}>
           <div className="flex items-center min-w-0 gap-2">
-            {freeRoll&&<DockBackButton onClose={onClose}/>}
             <div className={`cosmic-dialog-icon border ${themeColors.border} ${themeColors.bgGlow} flex items-center justify-center`}>
               <Dices size={18} className={themeColors.text} />
             </div>
@@ -748,6 +775,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             onClick={() => setBucketTab(bucketTab === 'roll' ? 'history' : 'roll')}>
             {bucketTab === 'roll' ? <List size={19}/> : <Dices size={19}/>}
           </button>}
+          {freeRoll&&<DockBackButton onClose={onClose}/>}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -798,6 +826,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
         {/* Content Body (sempre rolável no mobile/desktop) */}
         <div className="cosmic-dialog-body flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-5 flex flex-col gap-4">
+          {request.projectEvaluation&&<div className="rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-100 flex items-center justify-between gap-2"><span className="min-w-0 truncate"><strong className="text-amber-300">Avaliação:</strong> {request.projectEvaluation.projectName} · {request.projectEvaluation.evaluationTitle}</span>{request.projectEvaluation.characterName&&<span className="shrink-0 font-mono text-[10px] text-amber-200/80">{request.projectEvaluation.characterName}</span>}</div>}
           {hq?.unavailableReason&&<div role="alert" className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-200">{hq.unavailableReason}</div>}
           {freeRoll && <div hidden={bucketTab !== 'history'}>{freeRoll.history}</div>}
           {hq?.unavailableReason ? null : freeRoll && bucketTab === 'history' ? null : request.type === 'attribute' ? (

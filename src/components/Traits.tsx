@@ -297,7 +297,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                 <div className={showPoints ? "grid grid-cols-3 gap-3" : "grid grid-cols-1 gap-3"}>
                   <div className={(showPoints ? "col-span-2 " : "") + "flex flex-col gap-1"}>
                     <label className="cosmic-dialog-label uppercase tracking-wider">
-                      Título do Traço *
+                      {headquarters ? "Título *" : "Título do Traço *"}
                     </label>
                     <input
                       type="text"
@@ -393,7 +393,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                     Caixa de Detalhes:
                   </span>
                   <div className="cosmic-section-c border p-4 text-xs text-slate-200 leading-relaxed font-light whitespace-pre-wrap min-h-[90px] shadow-inner">
-                    {editingDesc ? editingDesc : <span className="text-white/30 italic">Sem descrição adicional registrada para este traço.</span>}
+                    {editingDesc ? editingDesc : <span className="text-white/30 italic">{headquarters ? "Sem descrição adicional registrada." : "Sem descrição adicional registrada para este traço."}</span>}
                   </div>
                 </div>
 
@@ -455,7 +455,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
               <div className={showPoints ? "grid grid-cols-3 gap-3" : "grid grid-cols-1 gap-3"}>
                 <div className={(showPoints ? "col-span-2 " : "") + "flex flex-col gap-1"}>
                   <label className="cosmic-dialog-label uppercase tracking-wider">
-                    Título do Traço *
+                    {headquarters ? "Título *" : "Título do Traço *"}
                   </label>
                   <input
                     type="text"
@@ -507,7 +507,7 @@ export const Traits: React.FC<Props> = ({ data, add, update, remove, readonly = 
                   disabled={headquarters?.valid?.(newTitle, newDesc) === false}
                   size="sm"
                 >
-                  Criar Traço
+                  {headquarters ? (newType === 'advantage' ? 'Adicionar Qualidade' : 'Adicionar Defeito') : 'Criar Traço'}
                 </Button>
               </div>
             </form>
