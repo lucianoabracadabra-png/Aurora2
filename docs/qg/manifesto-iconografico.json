@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "status": "planned_not_generated",
+  "fallback": "existing facility icon",
+  "style": "baixa fantasia pós-renascentista; materiais naturais; sem texto; iluminação dramática; composição consistente",
+  "facilities": {
+    "library": {
+      "facilityType": "library",
+      "artDirection": "Estantes altas, códice aberto e luz de janela",
+      "icon": "/assets/images/hq/library/icon.webp",
+      "thumbnail": "/assets/images/hq/library/thumbnail.webp",
+      "illustration": "/assets/images/hq/library/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "archive": {
+      "facilityType": "archive",
+      "artDirection": "Gavetas de madeira, maços selados e livro de registro",
+      "icon": "/assets/images/hq/archive/icon.webp",
+      "thumbnail": "/assets/images/hq/archive/thumbnail.webp",
+      "illustration": "/assets/images/hq/archive/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "lab": {
+      "facilityType": "lab",
+      "artDirection": "Bancada de alquimia, retortas e cristal anímico em suporte",
+      "icon": "/assets/images/hq/lab/icon.webp",
+      "thumbnail": "/assets/images/hq/lab/thumbnail.webp",
+      "illustration": "/assets/images/hq/lab/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "analysis": {
+      "facilityType": "analysis",
+      "artDirection": "Mesa de amostras, balança fina e lente",
+      "icon": "/assets/images/hq/analysis/icon.webp",
+      "thumbnail": "/assets/images/hq/analysis/thumbnail.webp",
+      "illustration": "/assets/images/hq/analysis/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "study": {
+      "facilityType": "study",
+      "artDirection": "Escrivaninha, notas ligadas por fios e vela",
+      "icon": "/assets/images/hq/study/icon.webp",
+      "thumbnail": "/assets/images/hq/study/thumbnail.webp",
+      "illustration": "/assets/images/hq/study/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "translation": {
+      "facilityType": "translation",
+      "artDirection": "Dois manuscritos paralelos, léxico e pena",
+      "icon": "/assets/images/hq/translation/icon.webp",
+      "thumbnail": "/assets/images/hq/translation/thumbnail.webp",
+      "illustration": "/assets/images/hq/translation/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "observatory": {
+      "facilityType": "observatory",
+      "artDirection": "Esfera armilar, quadrante e céu de dois sóis",
+      "icon": "/assets/images/hq/observatory/icon.webp",
+      "thumbnail": "/assets/images/hq/observatory/thumbnail.webp",
+      "illustration": "/assets/images/hq/observatory/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "maps": {
+      "facilityType": "maps",
+      "artDirection": "Mapas enrolados, gavetas largas e carta territorial",
+      "icon": "/assets/images/hq/maps/icon.webp",
+      "thumbnail": "/assets/images/hq/maps/thumbnail.webp",
+      "illustration": "/assets/images/hq/maps/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "cartography": {
+      "facilityType": "cartography",
+      "artDirection": "Prancheta, compasso e mapa em construção",
+      "icon": "/assets/images/hq/cartography/icon.webp",
+      "thumbnail": "/assets/images/hq/cartography/thumbnail.webp",
+      "illustration": "/assets/images/hq/cartography/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "ritual": {
+      "facilityType": "ritual",
+      "artDirection": "Câmara de pedra, círculo inscrito e recipientes cerimoniais",
+      "icon": "/assets/images/hq/ritual/icon.webp",
+      "thumbnail": "/assets/images/hq/ritual/thumbnail.webp",
+      "illustration": "/assets/images/hq/ritual/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "anchor": {
+      "facilityType": "anchor",
+      "artDirection": "Pilares de pedra, suportes de cristal e linhas geométricas",
+      "icon": "/assets/images/hq/anchor/icon.webp",
+      "thumbnail": "/assets/images/hq/anchor/thumbnail.webp",
+      "illustration": "/assets/images/hq/anchor/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "forge": {
+      "facilityType": "forge",
+      "artDirection": "Bigorna e fornalha",
+      "icon": "/assets/images/hq/forge/icon.webp",
+      "thumbnail": "/assets/images/hq/forge/thumbnail.webp",
+      "illustration": "/assets/images/hq/forge/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "carpentry": {
+      "facilityType": "carpentry",
+      "artDirection": "Plaina e bancada de madeira",
+      "icon": "/assets/images/hq/carpentry/icon.webp",
+      "thumbnail": "/assets/images/hq/carpentry/thumbnail.webp",
+      "illustration": "/assets/images/hq/carpentry/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "mechanical": {
+      "facilityType": "mechanical",
+      "artDirection": "Engrenagens e torno manual",
+      "icon": "/assets/images/hq/mechanical/icon.webp",
+      "thumbnail": "/assets/images/hq/mechanical/thumbnail.webp",
+      "illustration": "/assets/images/hq/mechanical/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "sewing": {
+      "facilityType": "sewing",
+      "artDirection": "Tesoura e tecido",
+      "icon": "/assets/images/hq/sewing/icon.webp",
+      "thumbnail": "/assets/images/hq/sewing/thumbnail.webp",
+      "illustration": "/assets/images/hq/sewing/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "kitchen": {
+      "facilityType": "kitchen",
+      "artDirection": "Caldeirão e fogão de pedra",
+      "icon": "/assets/images/hq/kitchen/icon.webp",
+      "thumbnail": "/assets/images/hq/kitchen/thumbnail.webp",
+      "illustration": "/assets/images/hq/kitchen/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "garden": {
+      "facilityType": "garden",
+      "artDirection": "Canteiros e muda",
+      "icon": "/assets/images/hq/garden/icon.webp",
+      "thumbnail": "/assets/images/hq/garden/thumbnail.webp",
+      "illustration": "/assets/images/hq/garden/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "pantry": {
+      "facilityType": "pantry",
+      "artDirection": "Potes selados e prateleiras",
+      "icon": "/assets/images/hq/pantry/icon.webp",
+      "thumbnail": "/assets/images/hq/pantry/thumbnail.webp",
+      "illustration": "/assets/images/hq/pantry/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "warehouse": {
+      "facilityType": "warehouse",
+      "artDirection": "Caixas e balança de carga",
+      "icon": "/assets/images/hq/warehouse/icon.webp",
+      "thumbnail": "/assets/images/hq/warehouse/thumbnail.webp",
+      "illustration": "/assets/images/hq/warehouse/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "stable": {
+      "facilityType": "stable",
+      "artDirection": "Arreios e baia",
+      "icon": "/assets/images/hq/stable/icon.webp",
+      "thumbnail": "/assets/images/hq/stable/thumbnail.webp",
+      "illustration": "/assets/images/hq/stable/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "infirmary": {
+      "facilityType": "infirmary",
+      "artDirection": "Leito e bacia",
+      "icon": "/assets/images/hq/infirmary/icon.webp",
+      "thumbnail": "/assets/images/hq/infirmary/thumbnail.webp",
+      "illustration": "/assets/images/hq/infirmary/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "apothecary": {
+      "facilityType": "apothecary",
+      "artDirection": "Almofariz e frascos",
+      "icon": "/assets/images/hq/apothecary/icon.webp",
+      "thumbnail": "/assets/images/hq/apothecary/thumbnail.webp",
+      "illustration": "/assets/images/hq/apothecary/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "lodging": {
+      "facilityType": "lodging",
+      "artDirection": "Cama e baú",
+      "icon": "/assets/images/hq/lodging/icon.webp",
+      "thumbnail": "/assets/images/hq/lodging/thumbnail.webp",
+      "illustration": "/assets/images/hq/lodging/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "guard": {
+      "facilityType": "guard",
+      "artDirection": "Portão e lanterna",
+      "icon": "/assets/images/hq/guard/icon.webp",
+      "thumbnail": "/assets/images/hq/guard/thumbnail.webp",
+      "illustration": "/assets/images/hq/guard/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "armory": {
+      "facilityType": "armory",
+      "artDirection": "Suportes de armas",
+      "icon": "/assets/images/hq/armory/icon.webp",
+      "thumbnail": "/assets/images/hq/armory/thumbnail.webp",
+      "illustration": "/assets/images/hq/armory/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "training": {
+      "facilityType": "training",
+      "artDirection": "Pátio e boneco de treino",
+      "icon": "/assets/images/hq/training/icon.webp",
+      "thumbnail": "/assets/images/hq/training/thumbnail.webp",
+      "illustration": "/assets/images/hq/training/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "tower": {
+      "facilityType": "tower",
+      "artDirection": "Torre e horizonte",
+      "icon": "/assets/images/hq/tower/icon.webp",
+      "thumbnail": "/assets/images/hq/tower/thumbnail.webp",
+      "illustration": "/assets/images/hq/tower/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "vault": {
+      "facilityType": "vault",
+      "artDirection": "Porta reforçada e cofre",
+      "icon": "/assets/images/hq/vault/icon.webp",
+      "thumbnail": "/assets/images/hq/vault/thumbnail.webp",
+      "illustration": "/assets/images/hq/vault/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "containment": {
+      "facilityType": "containment",
+      "artDirection": "Recinto isolado e barreira",
+      "icon": "/assets/images/hq/containment/icon.webp",
+      "thumbnail": "/assets/images/hq/containment/thumbnail.webp",
+      "illustration": "/assets/images/hq/containment/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "shop": {
+      "facilityType": "shop",
+      "artDirection": "Balcão e mercadorias",
+      "icon": "/assets/images/hq/shop/icon.webp",
+      "thumbnail": "/assets/images/hq/shop/thumbnail.webp",
+      "illustration": "/assets/images/hq/shop/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "trade": {
+      "facilityType": "trade",
+      "artDirection": "Fardos e balança",
+      "icon": "/assets/images/hq/trade/icon.webp",
+      "thumbnail": "/assets/images/hq/trade/thumbnail.webp",
+      "illustration": "/assets/images/hq/trade/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "negotiation": {
+      "facilityType": "negotiation",
+      "artDirection": "Mesa e contrato",
+      "icon": "/assets/images/hq/negotiation/icon.webp",
+      "thumbnail": "/assets/images/hq/negotiation/thumbnail.webp",
+      "illustration": "/assets/images/hq/negotiation/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "reception": {
+      "facilityType": "reception",
+      "artDirection": "Salão e assentos",
+      "icon": "/assets/images/hq/reception/icon.webp",
+      "thumbnail": "/assets/images/hq/reception/thumbnail.webp",
+      "illustration": "/assets/images/hq/reception/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "council": {
+      "facilityType": "council",
+      "artDirection": "Mesa de conselho",
+      "icon": "/assets/images/hq/council/icon.webp",
+      "thumbnail": "/assets/images/hq/council/thumbnail.webp",
+      "illustration": "/assets/images/hq/council/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "messages": {
+      "facilityType": "messages",
+      "artDirection": "Cartas e selo",
+      "icon": "/assets/images/hq/messages/icon.webp",
+      "thumbnail": "/assets/images/hq/messages/thumbnail.webp",
+      "illustration": "/assets/images/hq/messages/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "admissions": {
+      "facilityType": "admissions",
+      "artDirection": "Livro de admissões",
+      "icon": "/assets/images/hq/admissions/icon.webp",
+      "thumbnail": "/assets/images/hq/admissions/thumbnail.webp",
+      "illustration": "/assets/images/hq/admissions/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "private": {
+      "facilityType": "private",
+      "artDirection": "Porta fechada e mesa",
+      "icon": "/assets/images/hq/private/icon.webp",
+      "thumbnail": "/assets/images/hq/private/thumbnail.webp",
+      "illustration": "/assets/images/hq/private/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "press": {
+      "facilityType": "press",
+      "artDirection": "Prensa e tipos móveis",
+      "icon": "/assets/images/hq/press/icon.webp",
+      "thumbnail": "/assets/images/hq/press/thumbnail.webp",
+      "illustration": "/assets/images/hq/press/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "auditorium": {
+      "facilityType": "auditorium",
+      "artDirection": "Estrado e bancos",
+      "icon": "/assets/images/hq/auditorium/icon.webp",
+      "thumbnail": "/assets/images/hq/auditorium/thumbnail.webp",
+      "illustration": "/assets/images/hq/auditorium/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "gallery": {
+      "facilityType": "gallery",
+      "artDirection": "Molduras e pedestais",
+      "icon": "/assets/images/hq/gallery/icon.webp",
+      "thumbnail": "/assets/images/hq/gallery/thumbnail.webp",
+      "illustration": "/assets/images/hq/gallery/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "dining": {
+      "facilityType": "dining",
+      "artDirection": "Mesa coletiva",
+      "icon": "/assets/images/hq/dining/icon.webp",
+      "thumbnail": "/assets/images/hq/dining/thumbnail.webp",
+      "illustration": "/assets/images/hq/dining/illustration.webp",
+      "status": "planned_not_generated"
+    },
+    "events": {
+      "facilityType": "events",
+      "artDirection": "Pátio e estandartes",
+      "icon": "/assets/images/hq/events/icon.webp",
+      "thumbnail": "/assets/images/hq/events/thumbnail.webp",
+      "illustration": "/assets/images/hq/events/illustration.webp",
+      "status": "planned_not_generated"
+    }
+  }
+}

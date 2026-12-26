@@ -1,0 +1,31 @@
+{
+ "entries": 2940,
+ "projectCount": 504,
+ "changedTests": 144,
+ "skillCorrections": [],
+ "rarityCounts": {
+  "2": 129,
+  "3": 215,
+  "4": 113,
+  "5": 23,
+  "1": 19,
+  "6": 5
+ },
+ "distribution": {
+  "min": 0.2,
+  "median": 4.0,
+  "max": 144.0,
+  "atLeast16": 33,
+  "atLeast16Primoroso": 140
+ },
+ "byType": {
+  "specialization": 672,
+  "project": 504,
+  "quality": 336,
+  "defect": 252,
+  "ability": 336,
+  "occupation": 252,
+  "equipment": 420,
+  "evolution": 168
+ }
+}
