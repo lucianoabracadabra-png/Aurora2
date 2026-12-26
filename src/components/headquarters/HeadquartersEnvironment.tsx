@@ -9,6 +9,7 @@ import {Modal} from '../ui/Modal';
 import {ConfirmModal} from '../ui/ConfirmModal';
 import {Identity,Traits,StationPanel,Inventory,Projects,operatorKind,operatorDotClass,type HQOperatorPreset} from './HeadquartersDetails';
 import {formatExpValue} from '../../utils/headquartersProjects';
+import {LivroDaCasa} from './LivroDaCasa';
 import {DamagedStructures} from './DamagedStructures';
 import {HQ_SPECIALIZATION_SUGGESTIONS} from '../../utils/headquartersCatalog';
 import type {HQStationAction,HQResourceAction,HQProjectAction} from '../../utils/headquartersWorkspace';
@@ -94,6 +95,7 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
  const [expDockReturn,setExpDockReturn]=useState<(()=>void)|null>(null);
  const closeExp=()=>{setExpOpen(false);setExpDockReturn(null)};
  const [expanded,setExpanded]=useState<string|null>(null);
+ const [book,setBook]=useState<string|null>(null);
  const [discardAction,setDiscardAction]=useState<'discard'|'refresh'|null>(null);
  const mounted=useRef(true),readSeq=useRef(0),savingRef=useRef(false),draftRef=useRef<Headquarters|null>(null);
  const snapshotRef=useRef<HeadquartersSnapshot|null>(null),actorRef=useRef(actor);actorRef.current=actor;
@@ -242,14 +244,16 @@ const HeadquartersContent=forwardRef<HeadquartersContentHandle,ContentProps>(fun
     <div className="flex h-2 rounded-full overflow-hidden bg-white/5">{[q.core+2,q.facilities.reduce((s,f)=>s+f.area,0),q.reservedArea,Math.max(0,freeArea(q))].map((n,i)=><div key={i} style={{width:100*n/q.size+'%',background:['#64748b','#b89258','#9b6952','#33313b'][i]}}/>)}</div>
     <div className="grid grid-cols-4 gap-1 mt-2.5 text-[10px] text-white/45">{[['Core',q.core+2],['Salas',q.facilities.reduce((s,f)=>s+f.area,0)],['Reserva',q.reservedArea],['Livre',freeArea(q)]].map(([name,n])=><div key={name} className="text-center"><div className="text-sm font-mono text-white/80">{n}</div>{name}</div>)}</div>
     {editing&&<div className="grid grid-cols-3 gap-2 mt-3">{([['size','Área'],['geography','Limite'],['reservedArea','Reserva']] as const).map(([key,name])=><label key={key}><span className={label}>{name}</span><input type="number" min={0} max={100000} className={input+' !px-2'} value={q[key]} onChange={e=>change({...q,[key]:Number(e.target.value)})}/></label>)}</div>}
-    <div className="space-y-3 mt-4">{q.facilities.map(f=><FacilityCard key={f.id} f={f} q={q} editing={editing&&!saving} change={change} roll={beginRoll} onRoll={canRoll?onRoll:undefined} grow={beginUpgrade} expanded={expanded===f.id} onToggle={()=>setExpanded(expanded===f.id?null:f.id)} canRoll={canRoll} actor={actor} gm={canEdit} stationLocked={stationLocked} operate={stationChange} projectChange={projectChange} operators={allOperators} campaignElapsedDay={campaignElapsedDay}/>)}</div>
+    <div className="space-y-3 mt-4">{q.facilities.map(f=><FacilityCard key={f.id} onBook={()=>setBook(f.type)} f={f} q={q} editing={editing&&!saving} change={change} roll={beginRoll} onRoll={canRoll?onRoll:undefined} grow={beginUpgrade} expanded={expanded===f.id} onToggle={()=>setExpanded(expanded===f.id?null:f.id)} canRoll={canRoll} actor={actor} gm={canEdit} stationLocked={stationLocked} operate={stationChange} projectChange={projectChange} operators={allOperators} campaignElapsedDay={campaignElapsedDay}/>)}</div>
     {canEdit&&!saving&&!stale&&<button type="button" className={primary+' w-full flex items-center justify-center gap-2 mt-3'} onClick={()=>beginUpgrade({kind:'build',type:'guard'})}><Plus size={16}/> Instalação</button>}
     {!q.facilities.length&&!editing&&<p className="text-xs text-white/45 mt-2">Nenhuma instalação</p>}
+    <button type="button" className={btn+' w-full flex items-center justify-center gap-2 mt-3'} onClick={()=>setBook('')}><BookOpen size={16}/> Livro da Casa</button>
     <DamagedStructures q={q} editing={editing&&!saving} canEdit={canEdit&&!saving&&!stale} change={change} grow={beginUpgrade}/>
    </BentoBox>
    <Projects q={q} editing={editing&&!saving} change={change} projectChange={projectChange} canManageProjects={!stationLocked&&(actor.role==='player'||canEdit)} campaignElapsedDay={campaignElapsedDay} gm={canEdit} actor={actor} operators={allOperators} onRoll={canRoll?onRoll:undefined}/>
   </AnimatedSection>
   <AnimatedSection id="hq-inventory" index={6} className="flex flex-col gap-4"><HeadquartersTreasury q={q} actor={actor} gm={canEdit} locked={stationLocked} persisted={!!snapshot?.persisted} wallet={wallet} move={resourceMutation} deposit={deposit}/><Inventory q={q} editing={editing&&!saving} change={change}/></AnimatedSection>
+  <LivroDaCasa isOpen={book!==null} facility={book??''} onClose={()=>setBook(null)} house={q} storageKey={'aurora:livro:compras:'+campaignId+':'+actor.username} start={!stationLocked&&(actor.role==='player'||canEdit)?projectChange:undefined}/>
   <DockReturnContext.Provider value={expDockReturn}><Modal isOpen={expOpen} onClose={closeExp} title="Experiência do QG" icon={<ArrowUp size={20}/>} theme="violet" maxWidth="2xl" footer={editing?<button type="button" disabled={saving||stale} className={primary+' w-full'} onClick={()=>void save()}>Salvar QG</button>:undefined}>
    <GrowthPanel q={q} editing={editing&&!saving} upgrade={upgrade} select={setUpgrade} change={change} startEdit={startEdit} canEdit={canEdit&&!stale} expAction={canEdit?<HQGrantExp q={q} locked={stationLocked} grant={resourceMutation}/>:undefined}/>
    <div className="mt-4"><Projects q={q} editing={editing&&!saving} change={change} projectChange={projectChange} canManageProjects={!stationLocked&&(actor.role==='player'||canEdit)} campaignElapsedDay={campaignElapsedDay} gm={canEdit} actor={actor} operators={allOperators} onRoll={canRoll?onRoll:undefined}/></div>
@@ -310,7 +314,7 @@ function IntegrityPanel({q,editing,change}:{q:Headquarters;editing:boolean;chang
    </Modal>
  </BentoBox>
 }
-function FacilityCard({f,q,editing,change,roll,onRoll,grow,expanded,onToggle,canRoll,actor,gm,stationLocked,operate,projectChange,operators,campaignElapsedDay}:{f:HQFacility;q:Headquarters;editing:boolean;change:(q:Headquarters)=>void;roll:(s:HQSkill,id?:string,assignmentId?:string)=>void;onRoll?:(r:DiceRollRequest)=>void;grow:(u:Upgrade)=>void;expanded:boolean;onToggle:()=>void;canRoll:boolean;actor:AuthSession;gm:boolean;stationLocked:boolean;operate:(action:HQStationAction)=>Promise<void>;projectChange:(action:HQProjectAction)=>Promise<void>;operators:HQOperatorPreset[];campaignElapsedDay?:number}){
+function FacilityCard({onBook,f,q,editing,change,roll,onRoll,grow,expanded,onToggle,canRoll,actor,gm,stationLocked,operate,projectChange,operators,campaignElapsedDay}:{onBook:()=>void;f:HQFacility;q:Headquarters;editing:boolean;change:(q:Headquarters)=>void;roll:(s:HQSkill,id?:string,assignmentId?:string)=>void;onRoll?:(r:DiceRollRequest)=>void;grow:(u:Upgrade)=>void;expanded:boolean;onToggle:()=>void;canRoll:boolean;actor:AuthSession;gm:boolean;stationLocked:boolean;operate:(action:HQStationAction)=>Promise<void>;projectChange:(action:HQProjectAction)=>Promise<void>;operators:HQOperatorPreset[];campaignElapsedDay?:number}){
  const c=facilityType(f);
  const FacilityIcon=FACILITY_ICONS[f.type]??Building2;
  const occupations=(q.assignments??[]).filter(a=>a.facilityId===f.id);
@@ -372,6 +376,7 @@ function FacilityCard({f,q,editing,change,roll,onRoll,grow,expanded,onToggle,can
   </>}
   {expanded&&<div className="border-t border-white/5 p-3.5 space-y-3">
    <p className="text-xs text-white/45">{c.profile} · {f.area} UE</p>
+   <button type="button" className={btn+' w-full flex items-center justify-center gap-2'} onClick={onBook}><BookOpen size={14}/> Ver esta sala no Livro</button>
    {editing?<div className="space-y-2"><input className={input} aria-label="Nome da instalação" value={f.name} onChange={e=>patch({name:e.target.value})}/><select className={input} aria-label="Condição" value={f.status} onChange={e=>patch({status:e.target.value as FacilityStatus,availableSkills:[]})}>{statuses.map(s=><option key={s}>{s}</option>)}</select>
     {f.status==='restrito'&&<div className="text-xs text-slate-300">Usos autorizados{[c.primary,c.secondary].map(s=><label key={s} className="flex items-center gap-2 py-1"><input type="checkbox" checked={f.availableSkills.includes(s)} onChange={e=>patch({availableSkills:e.target.checked?[...f.availableSkills,s]:f.availableSkills.filter(x=>x!==s)})}/>{s}</label>)}</div>}
     <textarea rows={2} aria-label="Condição e observações" placeholder="Observações" value={f.condition} className={input} onChange={e=>patch({condition:e.target.value})}/>

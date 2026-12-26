@@ -1101,7 +1101,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "forge.evolution.02",
@@ -1112,7 +1112,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "forge.evolution.03",
@@ -1123,7 +1123,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "forge.evolution.04",
@@ -1134,7 +1134,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "carpentry.specialization.01",
@@ -2235,7 +2235,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "carpentry.evolution.02",
@@ -2246,7 +2246,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "carpentry.evolution.03",
@@ -2257,7 +2257,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "carpentry.evolution.04",
@@ -2268,7 +2268,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "mechanical.specialization.01",
@@ -3369,7 +3369,7 @@
    "skill": "Manutenção",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "mechanical.evolution.02",
@@ -3380,7 +3380,7 @@
    "skill": "Manutenção",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "mechanical.evolution.03",
@@ -3391,7 +3391,7 @@
    "skill": "Manutenção",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "mechanical.evolution.04",
@@ -3402,7 +3402,7 @@
    "skill": "Manutenção",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "sewing.specialization.01",
@@ -4503,7 +4503,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "sewing.evolution.02",
@@ -4514,7 +4514,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "sewing.evolution.03",
@@ -4525,7 +4525,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "sewing.evolution.04",
@@ -4536,7 +4536,7 @@
    "skill": "Manufatura",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "kitchen.specialization.01",
@@ -5637,7 +5637,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "kitchen.evolution.02",
@@ -5648,7 +5648,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "kitchen.evolution.03",
@@ -5659,7 +5659,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "kitchen.evolution.04",
@@ -5670,7 +5670,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "garden.specialization.01",
@@ -6771,7 +6771,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "garden.evolution.02",
@@ -6782,7 +6782,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "garden.evolution.03",
@@ -6793,7 +6793,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "garden.evolution.04",
@@ -6804,7 +6804,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "pantry.specialization.01",
@@ -7905,7 +7905,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "pantry.evolution.02",
@@ -7916,7 +7916,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "pantry.evolution.03",
@@ -7927,7 +7927,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "pantry.evolution.04",
@@ -7938,7 +7938,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "warehouse.specialization.01",
@@ -9039,7 +9039,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "warehouse.evolution.02",
@@ -9050,7 +9050,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "warehouse.evolution.03",
@@ -9061,7 +9061,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "warehouse.evolution.04",
@@ -9072,7 +9072,7 @@
    "skill": "Armazenamento",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "stable.specialization.01",
@@ -10173,7 +10173,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "stable.evolution.02",
@@ -10184,7 +10184,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "stable.evolution.03",
@@ -10195,7 +10195,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "stable.evolution.04",
@@ -10206,7 +10206,7 @@
    "skill": "Subsistência",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "infirmary.specialization.01",
@@ -11307,7 +11307,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "infirmary.evolution.02",
@@ -11318,7 +11318,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "infirmary.evolution.03",
@@ -11329,7 +11329,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "infirmary.evolution.04",
@@ -11340,7 +11340,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "apothecary.specialization.01",
@@ -12441,7 +12441,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "apothecary.evolution.02",
@@ -12452,7 +12452,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "apothecary.evolution.03",
@@ -12463,7 +12463,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "apothecary.evolution.04",
@@ -12474,7 +12474,7 @@
    "skill": "Recuperação",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "lodging.specialization.01",
@@ -13575,7 +13575,7 @@
    "skill": "Hospitalidade",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "lodging.evolution.02",
@@ -13586,7 +13586,7 @@
    "skill": "Hospitalidade",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "lodging.evolution.03",
@@ -13597,7 +13597,7 @@
    "skill": "Hospitalidade",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "lodging.evolution.04",
@@ -13608,7 +13608,7 @@
    "skill": "Hospitalidade",
    "requiresGMReview": true,
    "minimumFacilityQuality": 3,
-   "effect": "Orçar obra e validar impacto em UE e estações no previewUpgrade."
+   "effect": "Orçar a obra e conferir o impacto em espaço e estações."
   },
   {
    "id": "library.specialization.01",
@@ -26404,7 +26404,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Controle de portões — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.02",
@@ -26418,7 +26418,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Registro de visitantes — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.03",
@@ -26432,7 +26432,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Vigilância noturna — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.04",
@@ -26446,7 +26446,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Turnos de sentinela — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.05",
@@ -26460,7 +26460,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Inspeção de credenciais — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.06",
@@ -26474,7 +26474,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Reconhecimento de moradores — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.07",
@@ -26488,7 +26488,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Sinalização de emergência — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.08",
@@ -26502,7 +26502,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Proteção de entregas — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.09",
@@ -26516,7 +26516,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Custódia de chaves — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.10",
@@ -26530,7 +26530,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Vigilância em neblina — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.11",
@@ -26544,7 +26544,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Proteção de testemunhas — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.12",
@@ -26558,7 +26558,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Controle de aglomerações — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.13",
@@ -26572,7 +26572,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Recepção de mensageiros — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.14",
@@ -26586,7 +26586,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Perímetro de pátio — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.15",
@@ -26600,7 +26600,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Resposta a incidentes — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.specialization.16",
@@ -26614,7 +26614,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Identificação de manifestações anímicas — Posto de controle de acesso, não uma fortaleza ou rede de inteligência.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "guard.quality.01",
@@ -27137,7 +27137,7 @@
    "minimumFacilityQuality": 3,
    "description": "Posto coberto — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "guard.evolution.02",
@@ -27150,7 +27150,7 @@
    "minimumFacilityQuality": 3,
    "description": "Portaria de visitantes — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "guard.evolution.03",
@@ -27163,7 +27163,7 @@
    "minimumFacilityQuality": 3,
    "description": "Central de turnos — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "guard.evolution.04",
@@ -27176,7 +27176,7 @@
    "minimumFacilityQuality": 3,
    "description": "Guarita de observação anímica — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "guard.project.01",
@@ -27694,7 +27694,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Inventário de armas — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.02",
@@ -27708,7 +27708,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Conservação de lâminas — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.03",
@@ -27722,7 +27722,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Conservação de armaduras — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.04",
@@ -27736,7 +27736,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Ajuste de equipamento — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.05",
@@ -27750,7 +27750,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Controle de empréstimos — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.06",
@@ -27764,7 +27764,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Identificação de danos — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.07",
@@ -27778,7 +27778,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Armazenamento de escudos — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.08",
@@ -27792,7 +27792,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Custódia de peças cerimoniais — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.09",
@@ -27806,7 +27806,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Distribuição de equipamento — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.10",
@@ -27820,7 +27820,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Rastreio de proveniência — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.11",
@@ -27834,7 +27834,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Ergonomia de suportes — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.12",
@@ -27848,7 +27848,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Prontidão de expedição — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.13",
@@ -27862,7 +27862,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Avaliação de qualidade — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.14",
@@ -27876,7 +27876,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Manutenção de couro — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.15",
@@ -27890,7 +27890,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Segregação de peças frágeis — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.specialization.16",
@@ -27904,7 +27904,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Custódia de artefatos defensivos — Custódia e prontidão de equipamento defensivo; fabricar pertence à forja.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "armory.quality.01",
@@ -28427,7 +28427,7 @@
    "minimumFacilityQuality": 3,
    "description": "Ala de manutenção — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "armory.evolution.02",
@@ -28440,7 +28440,7 @@
    "minimumFacilityQuality": 3,
    "description": "Reserva de expedição — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "armory.evolution.03",
@@ -28453,7 +28453,7 @@
    "minimumFacilityQuality": 3,
    "description": "Depósito de peças cerimoniais — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "armory.evolution.04",
@@ -28466,7 +28466,7 @@
    "minimumFacilityQuality": 3,
    "description": "Custódia de equipamento arcano — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "armory.project.01",
@@ -28984,7 +28984,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Condicionamento — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.02",
@@ -28998,7 +28998,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Disciplina de grupo — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.03",
@@ -29012,7 +29012,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Treino de escudos — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.04",
@@ -29026,7 +29026,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Equilíbrio — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.05",
@@ -29040,7 +29040,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Coordenação — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.06",
@@ -29054,7 +29054,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Simulações de resgate — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.07",
@@ -29068,7 +29068,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Primeiros socorros ficcionais — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.08",
@@ -29082,7 +29082,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Formação de instrutores — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.09",
@@ -29096,7 +29096,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Marcha — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.10",
@@ -29110,7 +29110,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Recuperação pós-esforço — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.11",
@@ -29124,7 +29124,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Leitura de terreno — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.12",
@@ -29138,7 +29138,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Sinalização — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.13",
@@ -29152,7 +29152,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Mediação de conflitos — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.14",
@@ -29166,7 +29166,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Manuseio seguro — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.15",
@@ -29180,7 +29180,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Treino de apoio — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.specialization.16",
@@ -29194,7 +29194,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Adaptação a ambientes anímicos — Ensino supervisionado e prática segura; não substitui experiência pessoal ou níveis de perícia.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "training.quality.01",
@@ -29717,7 +29717,7 @@
    "minimumFacilityQuality": 3,
    "description": "Pátio de exercícios — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "training.evolution.02",
@@ -29730,7 +29730,7 @@
    "minimumFacilityQuality": 3,
    "description": "Sala de instrução — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "training.evolution.03",
@@ -29743,7 +29743,7 @@
    "minimumFacilityQuality": 3,
    "description": "Área de simulação — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "training.evolution.04",
@@ -29756,7 +29756,7 @@
    "minimumFacilityQuality": 3,
    "description": "Academia de formação — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "training.project.01",
@@ -30274,7 +30274,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Observação meteorológica — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.02",
@@ -30288,7 +30288,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Horizonte urbano — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.03",
@@ -30302,7 +30302,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Observação de caravanas — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.04",
@@ -30316,7 +30316,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Neblina — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.05",
@@ -30330,7 +30330,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Sinais ópticos — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.06",
@@ -30344,7 +30344,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Cartografia de visibilidade — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.07",
@@ -30358,7 +30358,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Monitoramento de telhados — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.08",
@@ -30372,7 +30372,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Vigília diurna — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.09",
@@ -30386,7 +30386,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Vigília noturna — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.10",
@@ -30400,7 +30400,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Contagem de tráfego — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.11",
@@ -30414,7 +30414,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Localização de fenômenos — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.12",
@@ -30428,7 +30428,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Identificação de bandeiras — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.13",
@@ -30442,7 +30442,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Registro de mudanças — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.14",
@@ -30456,7 +30456,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Orientação de viajantes — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.15",
@@ -30470,7 +30470,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Observação de fauna — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.specialization.16",
@@ -30484,7 +30484,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Bruma atmosférica — Observação de entorno e comunicação de alertas; não gera informação sobre o que não pode ser visto.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "tower.quality.01",
@@ -31007,7 +31007,7 @@
    "minimumFacilityQuality": 3,
    "description": "Plataforma protegida — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "tower.evolution.02",
@@ -31020,7 +31020,7 @@
    "minimumFacilityQuality": 3,
    "description": "Estação de sinais — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "tower.evolution.03",
@@ -31033,7 +31033,7 @@
    "minimumFacilityQuality": 3,
    "description": "Observação prolongada — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "tower.evolution.04",
@@ -31046,7 +31046,7 @@
    "minimumFacilityQuality": 3,
    "description": "Posto de fenômenos da Tormenta — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "tower.project.01",
@@ -31564,7 +31564,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Inventário de valores — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.02",
@@ -31578,7 +31578,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Joalheria de custódia — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.03",
@@ -31592,7 +31592,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Moedas estrangeiras — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.04",
@@ -31606,7 +31606,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Selos de custódia — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.05",
@@ -31620,7 +31620,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Registros de retirada — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.06",
@@ -31634,7 +31634,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Documentos reservados — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.07",
@@ -31648,7 +31648,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Avaliação patrimonial — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.08",
@@ -31662,7 +31662,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Depósitos de terceiros — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.09",
@@ -31676,7 +31676,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Separação de fundos — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.10",
@@ -31690,7 +31690,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Revisão de contas — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.11",
@@ -31704,7 +31704,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Acesso delegado — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.12",
@@ -31718,7 +31718,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Custódia sucessória — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.13",
@@ -31732,7 +31732,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Conservação de metais — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.14",
@@ -31746,7 +31746,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Controle de chaves — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.15",
@@ -31760,7 +31760,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Objetos de valor frágil — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.specialization.16",
@@ -31774,7 +31774,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Custódia de artefatos inertes — Custódia patrimonial e auditoria de acesso; não produz dinheiro passivamente.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "vault.quality.01",
@@ -32297,7 +32297,7 @@
    "minimumFacilityQuality": 3,
    "description": "Câmara de valores — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "vault.evolution.02",
@@ -32310,7 +32310,7 @@
    "minimumFacilityQuality": 3,
    "description": "Arquivo reservado de títulos — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "vault.evolution.03",
@@ -32323,7 +32323,7 @@
    "minimumFacilityQuality": 3,
    "description": "Compartimento de custódia de terceiros — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "vault.evolution.04",
@@ -32336,7 +32336,7 @@
    "minimumFacilityQuality": 3,
    "description": "Reserva institucional segregada — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "vault.project.01",
@@ -32854,7 +32854,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Quarentena de objetos — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.02",
@@ -32868,7 +32868,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Contenção de amostras — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.03",
@@ -32882,7 +32882,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Observação de entidades — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.04",
@@ -32896,7 +32896,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Estabilidade de barreiras — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.05",
@@ -32910,7 +32910,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Isolamento de resíduos — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.06",
@@ -32924,7 +32924,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Contenção temporária — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.07",
@@ -32938,7 +32938,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Monitoramento de ruptura — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.08",
@@ -32952,7 +32952,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Proveniência de espécimes — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.09",
@@ -32966,7 +32966,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Interação de materiais — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.10",
@@ -32980,7 +32980,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Bruma fragmentada — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.11",
@@ -32994,7 +32994,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Artefatos instáveis — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.12",
@@ -33008,7 +33008,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Contenção não invasiva — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.13",
@@ -33022,7 +33022,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Transferência supervisionada — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.14",
@@ -33036,7 +33036,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Descontaminação ficcional — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.15",
@@ -33050,7 +33050,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Inspeção de selos — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.specialization.16",
@@ -33064,7 +33064,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Limites de capacidade — Confinar e monitorar fenômenos ficcionais com limites claros, sem supor invulnerabilidade.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "containment.quality.01",
@@ -33587,7 +33587,7 @@
    "minimumFacilityQuality": 3,
    "description": "Antecâmara de quarentena — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "containment.evolution.02",
@@ -33600,7 +33600,7 @@
    "minimumFacilityQuality": 3,
    "description": "Módulo de amostras inertes — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "containment.evolution.03",
@@ -33613,7 +33613,7 @@
    "minimumFacilityQuality": 3,
    "description": "Recinto de observação — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "containment.evolution.04",
@@ -33626,7 +33626,7 @@
    "minimumFacilityQuality": 3,
    "description": "Célula de instabilidade anímica — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "containment.project.01",
@@ -34144,7 +34144,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Varejo — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.02",
@@ -34158,7 +34158,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Precificação local — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.03",
@@ -34172,7 +34172,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Avaliação de mercadorias — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.04",
@@ -34186,7 +34186,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Atendimento — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.05",
@@ -34200,7 +34200,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Vitrines — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.06",
@@ -34214,7 +34214,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Consignação — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.07",
@@ -34228,7 +34228,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Produtos de ofício — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.08",
@@ -34242,7 +34242,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Mercadorias raras — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.09",
@@ -34256,7 +34256,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Fidelização — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.10",
@@ -34270,7 +34270,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Gestão de caixa — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.11",
@@ -34284,7 +34284,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Garantias — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.12",
@@ -34298,7 +34298,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Sazonalidade — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.13",
@@ -34312,7 +34312,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Comércio de usados — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.14",
@@ -34326,7 +34326,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Origem de produtos — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.15",
@@ -34340,7 +34340,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Catálogos de venda — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.specialization.16",
@@ -34354,7 +34354,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Comércio regulamentado de artefatos — Venda ao público, reputação comercial e apresentação de bens; produção e armazenamento em outras instalações.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "shop.quality.01",
@@ -34877,7 +34877,7 @@
    "minimumFacilityQuality": 3,
    "description": "Loja de ofícios — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "shop.evolution.02",
@@ -34890,7 +34890,7 @@
    "minimumFacilityQuality": 3,
    "description": "Mostruário especializado — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "shop.evolution.03",
@@ -34903,7 +34903,7 @@
    "minimumFacilityQuality": 3,
    "description": "Casa de encomendas — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "shop.evolution.04",
@@ -34916,7 +34916,7 @@
    "minimumFacilityQuality": 3,
    "description": "Galeria comercial regulamentada — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "shop.project.01",
@@ -35434,7 +35434,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Comércio interurbano — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.02",
@@ -35448,7 +35448,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Contratos de fornecimento — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.03",
@@ -35462,7 +35462,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Frete — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.04",
@@ -35476,7 +35476,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Rota de caravanas — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.05",
@@ -35490,7 +35490,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Consolidação de remessas — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.06",
@@ -35504,7 +35504,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Pesos e medidas — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.07",
@@ -35518,7 +35518,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Arbitragem regional — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.08",
@@ -35532,7 +35532,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Crédito mercantil — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.09",
@@ -35546,7 +35546,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Consignação atacadista — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.10",
@@ -35560,7 +35560,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Mercadorias sazonais — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.11",
@@ -35574,7 +35574,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Intermediação — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.12",
@@ -35588,7 +35588,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Riscos de trânsito — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.13",
@@ -35602,7 +35602,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Feiras — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.14",
@@ -35616,7 +35616,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Alfândega — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.15",
@@ -35630,7 +35630,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Abastecimento de emergência — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.specialization.16",
@@ -35644,7 +35644,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Comércio entre planos autorizado — Atacado, trânsito entre mercados e acordos de fornecimento; não confundir patrimônio guardado com receita.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "trade.quality.01",
@@ -36167,7 +36167,7 @@
    "minimumFacilityQuality": 3,
    "description": "Doca mercantil — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "trade.evolution.02",
@@ -36180,7 +36180,7 @@
    "minimumFacilityQuality": 3,
    "description": "Central de abastecimento — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "trade.evolution.03",
@@ -36193,7 +36193,7 @@
    "minimumFacilityQuality": 3,
    "description": "Ala de consignação — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "trade.evolution.04",
@@ -36206,7 +36206,7 @@
    "minimumFacilityQuality": 3,
    "description": "Entreposto de intercâmbio planar — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "trade.project.01",
@@ -36724,7 +36724,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Contratos — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.02",
@@ -36738,7 +36738,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Mediação — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.03",
@@ -36752,7 +36752,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Acordos comerciais — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.04",
@@ -36766,7 +36766,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Arbitragem — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.05",
@@ -36780,7 +36780,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Acordos de passagem — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.06",
@@ -36794,7 +36794,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Representação diplomática — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.07",
@@ -36808,7 +36808,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Relações com autoridades — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.08",
@@ -36822,7 +36822,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Reconciliação — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.09",
@@ -36836,7 +36836,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Direitos de pesquisa — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.10",
@@ -36850,7 +36850,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Patrocínio — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.11",
@@ -36864,7 +36864,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Tributos — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.12",
@@ -36878,7 +36878,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Pactos comunitários — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.13",
@@ -36892,7 +36892,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Reciprocidade — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.14",
@@ -36906,7 +36906,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Comunicação intercultural — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.15",
@@ -36920,7 +36920,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Cláusulas de confidencialidade — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.specialization.16",
@@ -36934,7 +36934,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Negociação interplanar — Acordos específicos e representação; preserva autonomia dos interlocutores e suas agendas.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "negotiation.quality.01",
@@ -37457,7 +37457,7 @@
    "minimumFacilityQuality": 3,
    "description": "Sala de mediação — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "negotiation.evolution.02",
@@ -37470,7 +37470,7 @@
    "minimumFacilityQuality": 3,
    "description": "Gabinete de contratos — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "negotiation.evolution.03",
@@ -37483,7 +37483,7 @@
    "minimumFacilityQuality": 3,
    "description": "Delegação diplomática — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "negotiation.evolution.04",
@@ -37496,7 +37496,7 @@
    "minimumFacilityQuality": 3,
    "description": "Arquivo reservado de pactos — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "negotiation.project.01",
@@ -38014,7 +38014,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Protocolo de visitas — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.02",
@@ -38028,7 +38028,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Apresentações formais — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.03",
@@ -38042,7 +38042,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Hospitalidade diplomática — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.04",
@@ -38056,7 +38056,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Cerimonial local — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.05",
@@ -38070,7 +38070,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Acolhimento multicultural — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.06",
@@ -38084,7 +38084,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Recepção de patronos — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.07",
@@ -38098,7 +38098,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Acessibilidade — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.08",
@@ -38112,7 +38112,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Intérpretes — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.09",
@@ -38126,7 +38126,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Etiqueta — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.10",
@@ -38140,7 +38140,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Gestão de espera — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.11",
@@ -38154,7 +38154,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Recepção de expedições — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.12",
@@ -38168,7 +38168,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Rituais de boas-vindas — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.13",
@@ -38182,7 +38182,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Recepção de testemunhas — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.14",
@@ -38196,7 +38196,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Privacidade de convidados — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.15",
@@ -38210,7 +38210,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Conforto — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.specialization.16",
@@ -38224,7 +38224,7 @@
    "acquisition": "existing_specialization_upgrade",
    "scope": "Prestígio institucional — Acolhimento e apresentação institucional; não substitui negociação formal, alojamento ou eventos coletivos.",
    "effect": "Vantagem contextual apenas quando o teste trata diretamente deste escopo; sem nível adicional ou acúmulo automático.",
-   "costReference": "previewUpgrade(specialization), qualidade e vaga disponíveis"
+   "costReference": "Qualidade da sala e vaga livre. EXP e ouro aparecem em Experiência do QG"
   },
   {
    "id": "reception.quality.01",
@@ -38747,7 +38747,7 @@
    "minimumFacilityQuality": 3,
    "description": "Ante-sala — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "reception.evolution.02",
@@ -38760,7 +38760,7 @@
    "minimumFacilityQuality": 3,
    "description": "Salão diplomático — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "reception.evolution.03",
@@ -38773,7 +38773,7 @@
    "minimumFacilityQuality": 3,
    "description": "Sala de visitantes reservados — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "reception.evolution.04",
@@ -38786,7 +38786,7 @@
    "minimumFacilityQuality": 3,
    "description": "Recepção de delegações — ampliação funcional compatível com o escopo da instalação.",
    "effect": "Proposta de capacidade a validar; não concede perícia, vagas ou UE automaticamente.",
-   "costReference": "previewUpgrade e orçamento de obra; confirmar Core, área e estação"
+   "costReference": "Orçamento de obra. Confirmar Core, área e estação"
   },
   {
    "id": "reception.project.01",
