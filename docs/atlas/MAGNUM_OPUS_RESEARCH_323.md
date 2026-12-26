@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 323
+
+18/12/2026 · rodada das 13h BRT (16h UTC). Retomada: [322](MAGNUM_OPUS_RESEARCH_322.md). Mundus/Nexus: três registros de cometa e limites de identificação.
+
+- [O cometa](https://app.notion.com/p/c1b4473d883949f7b25cb328c69dc250) é carta 10♦ de [Ehim Erim](https://app.notion.com/p/b576228e5fc5431fb44bd0f6bd453924), com Elemento Anima, observação Pilar superior, tipos Lugares/Os contos e anotação «o sol > futuro». O índice confirma o papel no baralho, não uma profecia homologada, astro determinado ou localidade. O rótulo Lugares não fixa natureza cartográfica.
+- [Os contos](https://app.notion.com/p/c0463396123c4786b19a6d43224f4d87) usa «O conto do cometa que feriu a lua» e remete à estrutura narrativa de 22/03/2022 (arquivo de conversa, linhas 32132–32158); essa referência à estrutura foi conferida no verbete, não relida no arquivo bruto nesta rodada. [Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43) aproxima a expressão dos Sábios do Silêncio, mas a linha abreviada não fixa se é título individual, descrição do astro ou justaposição de temas. A nota não consolida o nascimento da instituição.
+- [ANOTAÇÕES, 18/07](https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a) menciona o cometa do solstício ao lado da observação estelar de [Spix Caiman](https://app.notion.com/p/431da6a3ee2b81078dbefa469639318a) e da montanha de gelo. É material de planejamento sem observação efetivamente ocorrida, data diegética ou nome do vulcão. As três referências não permitem ligar a carta, o ferimento da Lua e o solstício ao mesmo evento. Tampouco datam a passagem cosmológica conhecida como Último Ferimento do Sol.
+- Integrada nota curta à carta existente, antes sem corpo. Pós-leitura confirmou o parágrafo e todas as propriedades originais; sem mudanças no índice, no cânone, nas regras, no código ou na agenda. Nenhum detalhe reservado de enredo foi reproduzido.
+
+Retomada: procurar registro datado de passagem celeste efetivamente observada; separar calendário, carta e conto antes de qualquer relação espacial.

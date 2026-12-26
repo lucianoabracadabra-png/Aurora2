@@ -1,0 +1,8 @@
+# Magnum Opus — Varredura 275
+
+16/12/2026 · 13h BRT. Retomada: [274](MAGNUM_OPUS_RESEARCH_274.md). Nexus / Mechanica: grau de pesquisa, título institucional e perícia.
+
+- A [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35) registra 14 integrantes históricos do Grande Círculo (quatro Gran Meister, dez Meister), com áreas como Exatas, pesca ou Água e biologia marítima. Os títulos e áreas não registram número ou metal de aros, nem estabelecem uma escala quantitativa de habilidade. A expressão legada “colares da sabedoria”, em [Coisas que aconteceram](https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a), tampouco atribui insígnias a integrantes.
+- A [crônica da Sessão 02](https://app.notion.com/p/438da6a3ee2b81d0a19cfcb5f23357d5) mostra dois aros dourados de Anselmo como reconhecimento de pesquisa religiosa. A decisão autoral de 16/12 já incorporada em [Os Meister](https://app.notion.com/p/431da6a3ee2b81f4ac86edc635a09fc8) documenta distinções de prata e ouro em sete aros. Não confundir a referência extradiegética ao Nobel com fórmula de conversão para a perícia Acadêmicos, bônus, titulação do Grande Círculo ou autoridade clerical.
+- Integrei a distinção nas seções existentes de [O grande círculo](https://app.notion.com/p/425da6a3ee2b8157bf24c447c7de81c3) e de [Estrutura das fichas — Acadêmicos](https://app.notion.com/p/28eda6a3ee2b80a3ac67fa045662cba5). Exemplo editorial: registrar «Gran Meister; água e biologia marítima» para Leto, sem lhe inventar aros ou nível de perícia. Textos e propriedades relidos. Sem mudar grau de personagem, regra, banco, código, produção ou agenda.
+- Retomar se houver fonte que nomeie insígnias individuais, processo de concessão ou eventual regra de interação com Acadêmicos.

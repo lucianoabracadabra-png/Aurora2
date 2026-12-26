@@ -1,0 +1,538 @@
+{
+  "date": "2026-12-09",
+  "source": "collection://e64dc2d8-d301-4eaf-87d3-c7b2810dd09c",
+  "rows": [
+    {
+      "Subitem": "[\"https://app.notion.com/p/1f2be55471c642c38f562aa2b08736e5\",\"https://app.notion.com/p/6f2cec6a44fd4a4bb2a063ceeaaa11c5\",\"https://app.notion.com/p/431da6a3ee2b81ce9e49ea42e4d6ffdc\",\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\",\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\",\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\",\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\",\"https://app.notion.com/p/431da6a3ee2b81e8a499df8fb59ca192\",\"https://app.notion.com/p/431da6a3ee2b814db43be052d2c5c205\",\"https://app.notion.com/p/431da6a3ee2b811c9a34c9f2c65d7ad0\",\"https://app.notion.com/p/431da6a3ee2b818c94a7ebcf0b706a0e\",\"https://app.notion.com/p/431da6a3ee2b8154b0d7efae350d1923\",\"https://app.notion.com/p/431da6a3ee2b81b9a551dff062333c0d\",\"https://app.notion.com/p/431da6a3ee2b81fab423c5cd6db4ecc8\",\"https://app.notion.com/p/431da6a3ee2b8191a927d61a9553420b\",\"https://app.notion.com/p/431da6a3ee2b81ce9d18d37a1b09b189\"]",
+      "Classificação": "[\"Continente\"]",
+      "Tipo Atlas": "Continente",
+      "ID Atlas": "3",
+      "Nome": "Mereen",
+      "url": "https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Zimun",
+      "url": "https://app.notion.com/p/8acc5b79bfdc4be5ad0fc5a077a70769"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Abudonga",
+      "url": "https://app.notion.com/p/c818ddb933504b3e83ec2bba496007cf"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Tobokata",
+      "url": "https://app.notion.com/p/b42e25a2e7b641258aef7946f56626b2"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Ma’Isha",
+      "url": "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Tantumá",
+      "url": "https://app.notion.com/p/c5ff70f6499c4e278b91315e68f41e52"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Mei-Huon",
+      "url": "https://app.notion.com/p/9f9c4af81d534d768e6bd6dc310d3353"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Ra’Kama",
+      "url": "https://app.notion.com/p/c57c75acb34c4971b235ef9b5729c5c1"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/ee83a15469ac41938f26b4036d32efa6\",\"https://app.notion.com/p/fa90eb0d657f4444958f8249fc87a036\"]",
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Ailaor",
+      "url": "https://app.notion.com/p/17d888b97eb54b1186fd5e1df97ffb75"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Ari-Ka-Uè",
+      "url": "https://app.notion.com/p/669ce5efdff1439fa3aa29cfc6dac6b5"
+    },
+    {
+      "Classificação": "[\"Continente\"]",
+      "ID Atlas": "",
+      "Nome": "Kuzde",
+      "url": "https://app.notion.com/p/957066c0273a45e2bbc64b0cd3db9cfb"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "Barco do Balaur ",
+      "url": "https://app.notion.com/p/5da3e57071024bea9c985952a79127a7"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "A ilha Iakaré",
+      "url": "https://app.notion.com/p/83e1e16b4542429b8674201c28e3dbd9"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "A cidade da ravina",
+      "url": "https://app.notion.com/p/b878f149d9064b6da746ed117a0ea1d9"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "Biblioteca do sonhar",
+      "url": "https://app.notion.com/p/8bd7c854d72445628806a88dee4e5488"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "Vale dos gigantes mortos",
+      "url": "https://app.notion.com/p/a98742f65a6e48258fcdaa0f336d9318"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "A base da ravina",
+      "url": "https://app.notion.com/p/6be8cb551e7c49bc949f7833d8235741"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "A vila da árvore papatuk",
+      "url": "https://app.notion.com/p/245c8cbd6b8b4db99f713d783dc71b48"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "A vila do sol eterno",
+      "url": "https://app.notion.com/p/377193c318354cff96fc55841d9a1541"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "A floresta de cristal",
+      "url": "https://app.notion.com/p/983cb846397e4a949dd29a6a9b4986b7"
+    },
+    {
+      "ID Atlas": "",
+      "Nome": "Jardins do 2o templo",
+      "url": "https://app.notion.com/p/6744158b667844ff87705d584ee4984f"
+    },
+    {
+      "Tipo Atlas": "Formação",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-evora",
+      "Nome": "Évora",
+      "url": "https://app.notion.com/p/431da6a3ee2b81119b7fda7415f59b35"
+    },
+    {
+      "Tipo Atlas": "Formação",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-comonare",
+      "Nome": "Comonare",
+      "url": "https://app.notion.com/p/431da6a3ee2b81209e09d4b959151802"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-casa-velha-druida",
+      "Nome": "Ermida das Raízes",
+      "url": "https://app.notion.com/p/431da6a3ee2b8179a5bddeb77485f413"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-jardins-aran",
+      "Nome": "Jardins de Aran",
+      "url": "https://app.notion.com/p/431da6a3ee2b81ce9d18d37a1b09b189"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-parsir",
+      "Nome": "Parsir",
+      "url": "https://app.notion.com/p/431da6a3ee2b810cad3ed10f136e0b89"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-travessa",
+      "Nome": "Travessa",
+      "url": "https://app.notion.com/p/431da6a3ee2b810d8474ede7e24734a5"
+    },
+    {
+      "Tipo Atlas": "Posto",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\"]",
+      "ID Atlas": "mereen-pa-baixo",
+      "Nome": "Porta Baixa",
+      "url": "https://app.notion.com/p/431da6a3ee2b812cb7daecc9b1a470b3"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-naseth",
+      "Nome": "Naseth",
+      "url": "https://app.notion.com/p/431da6a3ee2b814f95e4c6a490561b3a"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-marfel",
+      "Nome": "Marfél",
+      "url": "https://app.notion.com/p/431da6a3ee2b8154b0d7efae350d1923"
+    },
+    {
+      "Tipo Atlas": "Cidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\"]",
+      "ID Atlas": "kana",
+      "Nome": "Kana",
+      "url": "https://app.notion.com/p/431da6a3ee2b8169b632ebf1df6add91"
+    },
+    {
+      "Tipo Atlas": "Cidade",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-khal-doren",
+      "Nome": "Khal Doren",
+      "url": "https://app.notion.com/p/431da6a3ee2b818c94a7ebcf0b706a0e"
+    },
+    {
+      "Tipo Atlas": "Formação",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-montanha-kanta",
+      "Nome": "Montanha de Kanta",
+      "url": "https://app.notion.com/p/431da6a3ee2b8191a927d61a9553420b"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81e8a499df8fb59ca192\"]",
+      "ID Atlas": "mereen-papatuk",
+      "Nome": "Papatuk",
+      "url": "https://app.notion.com/p/431da6a3ee2b8194a8fde910cb1282c2"
+    },
+    {
+      "Tipo Atlas": "Formação",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-floresta-de-pedra",
+      "Nome": "Floresta de Pedra",
+      "url": "https://app.notion.com/p/431da6a3ee2b81b9a551dff062333c0d"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-cidade-das-tribos",
+      "Nome": "Confluência de Évora",
+      "url": "https://app.notion.com/p/431da6a3ee2b81c09289dc88bc01c3bc"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\"]",
+      "ID Atlas": "mereen-lasos",
+      "Nome": "Lasos",
+      "url": "https://app.notion.com/p/431da6a3ee2b81c79a2fdd36d733ecb1"
+    },
+    {
+      "Tipo Atlas": "Formação",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-moth",
+      "Nome": "Vulcão de Moth",
+      "url": "https://app.notion.com/p/431da6a3ee2b81f98ce9d0f4c5463a45"
+    },
+    {
+      "Tipo Atlas": "Formação",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-grande-rachadura",
+      "Nome": "Grande Rachadura",
+      "url": "https://app.notion.com/p/431da6a3ee2b81fab423c5cd6db4ecc8"
+    },
+    {
+      "Tipo Atlas": "Posto",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\"]",
+      "ID Atlas": "mereen-pa-cima",
+      "Nome": "Vigia Alta",
+      "url": "https://app.notion.com/p/431da6a3ee2b81fabb9fe01e850a012c"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\"]",
+      "ID Atlas": "mereen-syndria",
+      "Nome": "Syndria",
+      "url": "https://app.notion.com/p/431da6a3ee2b810aab3cd9c9bfd5b44c"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-borsat",
+      "Nome": "Borsat",
+      "url": "https://app.notion.com/p/431da6a3ee2b810db5facfa96a045187"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-elasim",
+      "Nome": "Elasim",
+      "url": "https://app.notion.com/p/431da6a3ee2b8114882fecfdab398abb"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-iakare",
+      "Nome": "Iakaré",
+      "url": "https://app.notion.com/p/431da6a3ee2b811c9a34c9f2c65d7ad0"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b814db43be052d2c5c205\"]",
+      "ID Atlas": "mereen-basin",
+      "Nome": "Basin",
+      "url": "https://app.notion.com/p/431da6a3ee2b811d99a1d4bdc5cc4238"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81ce9e49ea42e4d6ffdc\"]",
+      "ID Atlas": "mereen-semona",
+      "Nome": "Semona",
+      "url": "https://app.notion.com/p/431da6a3ee2b81419af3db0888b06295"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-delphi",
+      "Nome": "Delphi",
+      "url": "https://app.notion.com/p/431da6a3ee2b814684baee4f62dd54ec"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81ce9e49ea42e4d6ffdc\"]",
+      "ID Atlas": "mereen-vermon",
+      "Nome": "Vermon",
+      "url": "https://app.notion.com/p/431da6a3ee2b814d85b7c6a50bb0b891"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-tuscam",
+      "Nome": "Tuscam",
+      "url": "https://app.notion.com/p/431da6a3ee2b8158b61dec8820c7d563"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-kotor",
+      "Nome": "Kotor",
+      "url": "https://app.notion.com/p/431da6a3ee2b817196bce473e1d07a42"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b814db43be052d2c5c205\"]",
+      "ID Atlas": "mereen-torin",
+      "Nome": "Torin",
+      "url": "https://app.notion.com/p/431da6a3ee2b819680cbd700197c621f"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b814db43be052d2c5c205\"]",
+      "ID Atlas": "mereen-kirin",
+      "Nome": "Kirin",
+      "url": "https://app.notion.com/p/431da6a3ee2b819da532ee2be9c6918b"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81ce9e49ea42e4d6ffdc\"]",
+      "ID Atlas": "mereen-elami",
+      "Nome": "Elami",
+      "url": "https://app.notion.com/p/431da6a3ee2b819eb575ec72269e8f24"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-panshaw",
+      "Nome": "Pansar",
+      "url": "https://app.notion.com/p/431da6a3ee2b81b8bf9cd52455ab8f36"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81e8a499df8fb59ca192\"]",
+      "ID Atlas": "mereen-taipo",
+      "Nome": "Taipó",
+      "url": "https://app.notion.com/p/431da6a3ee2b81d398faebb4da8f8e43"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-ziore",
+      "Nome": "Ziore",
+      "url": "https://app.notion.com/p/431da6a3ee2b81189c01c7ea00de6736"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-marrakati",
+      "Nome": "Marrakati",
+      "url": "https://app.notion.com/p/431da6a3ee2b81208f4fc4872ac66b7d"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81ce9e49ea42e4d6ffdc\"]",
+      "ID Atlas": "mereen-keipu",
+      "Nome": "Keipu",
+      "url": "https://app.notion.com/p/431da6a3ee2b8120b162c6a6f1b0c260"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-bristol",
+      "Nome": "Bristol",
+      "url": "https://app.notion.com/p/431da6a3ee2b8131b74bfc89b98709b5"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-azimar",
+      "Nome": "Azimar",
+      "url": "https://app.notion.com/p/431da6a3ee2b8144b522d62118f504c4"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9\"]",
+      "ID Atlas": "mereen-lamorra",
+      "Nome": "Lamorra",
+      "url": "https://app.notion.com/p/431da6a3ee2b816a8c1bf94dd85f8cb4"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-haran",
+      "Nome": "Haran",
+      "url": "https://app.notion.com/p/431da6a3ee2b8185af01c1cb1b875588"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\"]",
+      "ID Atlas": "mereen-porti",
+      "Nome": "Portel",
+      "url": "https://app.notion.com/p/431da6a3ee2b8190a48fca8893d5277b"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-grestin",
+      "Nome": "Gresta",
+      "url": "https://app.notion.com/p/431da6a3ee2b81979b39f588ac1016bd"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b8191b683df0419734038\"]",
+      "ID Atlas": "mereen-baogum",
+      "Nome": "Baogum",
+      "url": "https://app.notion.com/p/431da6a3ee2b81a1b30bd6a2a31112b3"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-tokau",
+      "Nome": "Tokau",
+      "url": "https://app.notion.com/p/431da6a3ee2b81afa9f9c8ac69311b34"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81ce9e49ea42e4d6ffdc\"]",
+      "ID Atlas": "mereen-eudora",
+      "Nome": "Eudora",
+      "url": "https://app.notion.com/p/431da6a3ee2b81b38374c745e7ba0b6b"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-bilierge",
+      "Nome": "Belierge",
+      "url": "https://app.notion.com/p/431da6a3ee2b81cc9b91f61ae74e3bee"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-as-mohan",
+      "Nome": "As'Mohan",
+      "url": "https://app.notion.com/p/431da6a3ee2b81d683d8deecf3deb522"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf\"]",
+      "ID Atlas": "mereen-aramoor",
+      "Nome": "Aramoor",
+      "url": "https://app.notion.com/p/431da6a3ee2b81df9336f6430dd25069"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/896e62efc7b84571bd566e257cd08894\",\"https://app.notion.com/p/431da6a3ee2b81d683d8deecf3deb522\",\"https://app.notion.com/p/431da6a3ee2b81cc9b91f61ae74e3bee\",\"https://app.notion.com/p/431da6a3ee2b81979b39f588ac1016bd\",\"https://app.notion.com/p/431da6a3ee2b81189c01c7ea00de6736\",\"https://app.notion.com/p/431da6a3ee2b814684baee4f62dd54ec\",\"https://app.notion.com/p/431da6a3ee2b81b8bf9cd52455ab8f36\",\"https://app.notion.com/p/431da6a3ee2b810d8474ede7e24734a5\"]",
+      "Classificação": "[\"Região\"]",
+      "Tipo Atlas": "Região",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-region-delphi",
+      "Nome": "Corredor de Delphi",
+      "url": "https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/431da6a3ee2b81208f4fc4872ac66b7d\",\"https://app.notion.com/p/431da6a3ee2b816a8c1bf94dd85f8cb4\",\"https://app.notion.com/p/431da6a3ee2b8158b61dec8820c7d563\",\"https://app.notion.com/p/431da6a3ee2b810db5facfa96a045187\",\"https://app.notion.com/p/431da6a3ee2b817196bce473e1d07a42\",\"https://app.notion.com/p/431da6a3ee2b8114882fecfdab398abb\",\"https://app.notion.com/p/431da6a3ee2b810cad3ed10f136e0b89\",\"https://app.notion.com/p/431da6a3ee2b814f95e4c6a490561b3a\",\"https://app.notion.com/p/431da6a3ee2b81f98ce9d0f4c5463a45\"]",
+      "Classificação": "[\"Região\"]",
+      "Tipo Atlas": "Região",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-region-moth",
+      "Nome": "Bacia de Moth",
+      "url": "https://app.notion.com/p/431da6a3ee2b8123883ecf087e852ec9"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/431da6a3ee2b819680cbd700197c621f\",\"https://app.notion.com/p/431da6a3ee2b811d99a1d4bdc5cc4238\",\"https://app.notion.com/p/431da6a3ee2b819da532ee2be9c6918b\"]",
+      "Classificação": "[\"Região\"]",
+      "Tipo Atlas": "Região",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-region-tres-marias",
+      "Nome": "Três Estrelas",
+      "url": "https://app.notion.com/p/431da6a3ee2b814db43be052d2c5c205"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/431da6a3ee2b81a1b30bd6a2a31112b3\",\"https://app.notion.com/p/431da6a3ee2b8190a48fca8893d5277b\",\"https://app.notion.com/p/431da6a3ee2b810aab3cd9c9bfd5b44c\",\"https://app.notion.com/p/431da6a3ee2b8169b632ebf1df6add91\",\"https://app.notion.com/p/431da6a3ee2b81c79a2fdd36d733ecb1\",\"https://app.notion.com/p/431da6a3ee2b81fabb9fe01e850a012c\",\"https://app.notion.com/p/431da6a3ee2b812cb7daecc9b1a470b3\"]",
+      "Classificação": "[\"Região\"]",
+      "Tipo Atlas": "Região",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-region-montanha-vermelha",
+      "Nome": "Cinturão da Montanha Vermelha",
+      "url": "https://app.notion.com/p/431da6a3ee2b8191b683df0419734038"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/431da6a3ee2b8120b162c6a6f1b0c260\",\"https://app.notion.com/p/431da6a3ee2b81b38374c745e7ba0b6b\",\"https://app.notion.com/p/431da6a3ee2b819eb575ec72269e8f24\",\"https://app.notion.com/p/431da6a3ee2b81419af3db0888b06295\",\"https://app.notion.com/p/431da6a3ee2b814d85b7c6a50bb0b891\"]",
+      "Classificação": "[\"Região\"]",
+      "Tipo Atlas": "Região",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-region-vermon",
+      "Nome": "Terras de Vermon",
+      "url": "https://app.notion.com/p/431da6a3ee2b81ce9e49ea42e4d6ffdc"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/431da6a3ee2b8144b522d62118f504c4\",\"https://app.notion.com/p/431da6a3ee2b81afa9f9c8ac69311b34\",\"https://app.notion.com/p/431da6a3ee2b81df9336f6430dd25069\",\"https://app.notion.com/p/431da6a3ee2b8131b74bfc89b98709b5\",\"https://app.notion.com/p/431da6a3ee2b8185af01c1cb1b875588\",\"https://app.notion.com/p/431da6a3ee2b81c09289dc88bc01c3bc\",\"https://app.notion.com/p/431da6a3ee2b8179a5bddeb77485f413\",\"https://app.notion.com/p/431da6a3ee2b81119b7fda7415f59b35\",\"https://app.notion.com/p/431da6a3ee2b81209e09d4b959151802\"]",
+      "Classificação": "[\"Região\"]",
+      "Tipo Atlas": "Região",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-region-evora",
+      "Nome": "Terras de Évora",
+      "url": "https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf"
+    },
+    {
+      "Subitem": "[\"https://app.notion.com/p/431da6a3ee2b81d398faebb4da8f8e43\",\"https://app.notion.com/p/431da6a3ee2b8194a8fde910cb1282c2\"]",
+      "Classificação": "[\"Região\"]",
+      "Tipo Atlas": "Região",
+      "item principal": "[\"https://app.notion.com/p/c1336b6c864146beaea659d9a1f8f415\"]",
+      "ID Atlas": "mereen-region-papatuk",
+      "Nome": "Territórios Papatuk",
+      "url": "https://app.notion.com/p/431da6a3ee2b81e8a499df8fb59ca192"
+    },
+    {
+      "Tipo Atlas": "Localidade",
+      "item principal": "[\"https://app.notion.com/p/431da6a3ee2b811b8482f799bef1c005\"]",
+      "ID Atlas": "mereen-onteori",
+      "Nome": "Onteori",
+      "url": "https://app.notion.com/p/896e62efc7b84571bd566e257cd08894"
+    }
+  ]
+}

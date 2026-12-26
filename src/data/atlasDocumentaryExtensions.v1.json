@@ -1,0 +1,681 @@
+{
+  "version": 1,
+  "date": "2026-12-09",
+  "scope": "Other territories and planes in the same flat Atlas DB; documentary register, not geometry or UI integration.",
+  "parentReferences": {
+    "7": {
+      "name": "Ma’isha",
+      "notionPage": "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c",
+      "source": "src/data/atlasMereenData.ts",
+      "note": "Existing legacy page; current macroregion code 7, no new page."
+    }
+  },
+  "entries": [
+    {
+      "id": "7.1",
+      "name": "Ofoá",
+      "atlasType": "Região",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7",
+      "regionId": null,
+      "relativeLocation": "Noroeste de Ma’isha; código atlas 7.1.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Região saheliana do cadastro geocultural: áreas de deserto, savana, oásis e circulação caravaneira. A biografia de Elias Iyanu registra a passagem do Circo Giramundo por Igbô e depois Ofoá, antes da chegada de Elias a Mereen. Não interpretar a sequência como traçado, escala ou travessia sem paradas. Referências culturais externas são matrizes estéticas, não geografia literal.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c",
+        "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit",
+        "https://app.notion.com/p/f885966853754f7f8c3130bffe39a82c"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8181a125d6edc64c444b"
+    },
+    {
+      "id": "7.3",
+      "name": "Igbô",
+      "atlasType": "Região",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7",
+      "regionId": null,
+      "relativeLocation": "Centro-sul de Ma’isha; código atlas 7.3.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Região de florestas, rios e ambientes de transição, segundo cadastro geocultural atual. Elias viajou com Circo Giramundo até Igbô e depois Ofoá, antes de chegar a Mereen. A biografia é evidência de circulação entre regiões, não prova de um Estado único ou de rota direta.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c",
+        "https://docs.google.com/document/d/1ncbRItO8aLCt5VVBhD71bnFw-SPvqseSnGRNO1LI4j0/edit"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c9aea9d84a691323ec"
+    },
+    {
+      "id": "7.2",
+      "name": "Bag’Batè",
+      "atlasType": "Região",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7",
+      "regionId": null,
+      "relativeLocation": "Nordeste de Ma’isha; vales, desertos e planaltos de Amuth; código atlas 7.2.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Já registrado no Atlas geocultural e na página de Ma’isha. O código 7.2 contém Fendas de Men-Aj e Planaltos de Amuth. Não confundir Men-Aj do Corpus com Menaj do Spiritus apenas pela grafia.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts",
+        "https://app.notion.com/p/558968f90ade4084be55a7384ec41c1c"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a"
+    },
+    {
+      "id": "spiritus-deserto-cristal",
+      "name": "Deserto de Cristal",
+      "atlasType": "Formação",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Em Nagaram (Spiritus), na área de travessia dos sobreviventes até Passo do Estilhaço.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Areia branca, montanhas cristalinas furta-cor, luz residual e tensão emocional. A Bruma arroxeada interfere na percepção e nas referências espaciais. A Bruma teve origem em acidente cataclísmico que pulverizou uma montanha de Anima; extração direta inviável nas condições observadas. Caminhantes de Anima filtram a Bruma como subproduto de sua existência. Não confundir o acidente com a origem do nome de Passo do Estilhaço. Extensão e localização absoluta não estabelecidas.\n\nVarredura 22 (10/12/2026): sessões preliminares de 2025 e CHARGEN #2 descrevem deserto de cristal, vila, passagem metálica subterrânea e The Dark. Coincidência nominal e travessia subterrânea não demonstram identidade com o Deserto de Cristal da Sessão #01 de 2026, nem plano ou acidente comum. Preservar definição atual; não atribuir ligação territorial automática a The Dark.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f",
+        "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298",
+        "https://app.notion.com/p/236da6a3ee2b8004a1dadaa8816cf573",
+        "https://app.notion.com/p/236da6a3ee2b819b92a0e7b2cb7cfa25"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81628f37c7d902cef3ea"
+    },
+    {
+      "id": "spiritus-fendas-menaj",
+      "name": "Fendas de Menaj",
+      "atlasType": "Rachadura",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Próximas ao local da queda, segundo Hadrun, no contexto de Nagaram.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "A sessão de 01/12/2026 e sua canonização de 03/12 confirmam a grafia Menaj. A referência indica proximidade com a queda, sem extensão, direção ou coordenadas. O cadastro global possui Fendas de Men-Aj (Bag’Batè, Corpus); conservar identidades separadas por plano até existir confirmação autoral de correspondência.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f",
+        "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81cb9966c32eb1816026"
+    },
+    {
+      "id": "spiritus-passo-estilhaco",
+      "name": "Passo do Estilhaço",
+      "atlasType": "Cidade",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Em Nagaram; alcançada por caravana a partir da região da queda no Deserto de Cristal.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": "Ativa",
+      "notes": "Cidade baixa entre cristais e ruínas ancestrais, com ruas escavadas, pontes, madeira, artefatos domésticos e palácios dourados. Chove areia; cristais refletem luz à noite. Nome associado a fragmentos de Anima cristalizado de entidade produtora de Anima primordial. Hadrun percorre rota de sete dias e traz vinho de seiva e hidromel de açúcar do norte. Exército Vermelho presta serviços ocasionais ao S11; guarda local distinta, subordinada à Coroa. O endereço Rua Alde, 1357, foi recuperado de um político morto; não atribuir proprietário atual. Casa do Tear reconstruída pelos jogadores ao longo de três anos. Estado habitado documentado, sem censo ou geometria.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f",
+        "https://app.notion.com/p/42bda6a3ee2b802f831adb0dde3ef298",
+        "https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b816fbcc3f9d648d9f1c3"
+    },
+    {
+      "id": "spiritus-grande-palacio-dourado",
+      "name": "Grande Palácio Dourado",
+      "atlasType": "Cidade",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Cidade errante de Nagaram (Spiritus); posição não fixa.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Cidade constituída ao redor de um palácio extraordinariamente suntuoso e rico; viajantes buscam auxílio e formam sociedade no entorno. Citada por Hadrun, não visitada na sessão. Origem cultural de intermediário de fretes residente em Passo do Estilhaço; história de transporte de bagagens e reparo de vestes. Mecanismo de deslocamento não definido, sem atribuição de trajetória, coordenadas ou área.",
+      "sources": [
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b819a96b4c54533a61af4"
+    },
+    {
+      "id": "men-aj",
+      "name": "Fendas de Men-Aj",
+      "atlasType": "Rachadura",
+      "plane": "Corpus",
+      "scope": "Ma’isha",
+      "territoryId": "7.2",
+      "regionId": "7.2",
+      "relativeLocation": "Nos desertos de Bag’Batè, Ma’isha (código 7.2).",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Identidade e ID já existentes no cadastro territorial do Git. A formação do Corpus é documentada no contexto dos desertos e planaltos de Bag’Batè. A semelhança com Fendas de Menaj, citadas na campanha em Nagaram, não demonstra identidade física nem correspondência entre planos. Manter duas referências documentais com planos distintos; relação cosmológica ainda não estabelecida.",
+      "sources": [
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b815eacc6f9c27a86a3e0"
+    },
+    {
+      "id": "spiritus-casa-tear",
+      "name": "Casa do Tear — Passo do Estilhaço",
+      "atlasType": "Estrutura",
+      "plane": "Spiritus",
+      "scope": "Nagaram",
+      "territoryId": "spiritus-passo-estilhaco",
+      "regionId": null,
+      "relativeLocation": "Em Passo do Estilhaço; Nagaram (Spiritus).",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": "Reocupada",
+      "notes": "Residência e sede da célula dos jogadores. Encontrada danificada no primeiro ano, recuperada ao longo de três anos: dormitórios, jardim, cozinha e despensa, laboratório, biblioteca e estrutura. Seis quartos fixos e quatro de visitantes ao fim do período. Térreo, primeiro andar, porão e jardim/pátio documentados. Adamastor e Odran contribuíram para a reconstrução; Adamastor saiu em missão sete dias antes da cena presente. A ficha de QG permanece fonte das instalações e regras, não duplicar números no Atlas. Organização Tear não equivale à casa física. Usar grafia Passo do Estilhaço conforme canonização posterior.",
+      "sources": [
+        "https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca",
+        "https://app.notion.com/p/42bda6a3ee2b815e9a0aecaf7a4d4e2f"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b815dad28f8269f85f0d6"
+    },
+    {
+      "id": "atlas-abertura-massome",
+      "name": "Abertura de Massomê",
+      "atlasType": "Formação",
+      "plane": null,
+      "scope": "Ayran — designação histórica",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "No continente chamado Ayran no Gênesi de 2021; identidade com a divisão territorial atual não estabelecida.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "O Gênesi de 2021 a descreve, ao lado do Vulcão de Moth, como uma das maiores montanhas do mundo que repousam nas costas do paquiderme colossal. A conciliação autoral de 01/12/2026 identifica esse ser com Taurotomo e preserva Moth e Massomê como exemplos históricos, não uma lista exaustiva nem posição atual. Não classificar automaticamente como vulcão ativo, nem equiparar Ayran a um continente atual, nem cartografar a representação cosmogônica como anatomia física.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703",
+        "https://app.notion.com/p/46da94cd050c49e78d1e69a207dfa4d0"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b813c9c4ee9ab5891b6d1"
+    },
+    {
+      "id": "atlas-ilha-mirha",
+      "name": "Ilha de Mirha",
+      "atlasType": "Ilha",
+      "plane": null,
+      "scope": "Jornada #0 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Plano e posição indeterminados; mencionada em registros da Jornada #0.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "PLOTS#Personagens associa a Uzu um pergaminho do fogo da ilha de Mirha e um espírito que se alimenta de sentimentos ruins. BUILD MATERIAL menciona «Mirha e a queda da ilha». São registros antigos de desenvolvimento e de campanha; não estabelecer data diegética, posição, plano, destruição física atual ou identidade com a cidade flutuante citada no recap. O título E05 — A queda de Mirha não contém corpo textual retornado. Não fundir com outras ilhas do Atlas.",
+      "sources": [
+        "https://app.notion.com/p/673933442c31428f898ccd7648a6c5b3",
+        "https://app.notion.com/p/212da6a3ee2b808f8b65ee8214692460",
+        "https://app.notion.com/p/e6b63d501aec43939373ab91cc47eb15"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81b19ea0db09df689870"
+    },
+    {
+      "id": "atlas-templo-mirha",
+      "name": "Templo de Mirha",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Jornada #0 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Referência a uma cidade flutuante no recap; posição e plano indeterminados.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "O recap da Jornada #0 relata ritual de M’Okta na cidade flutuante, associado ao templo de Mirha, e sua repetição ou adaptação posterior no deserto. E08 menciona o ritual para expurgar inimigos para o Vazio. Trata-se de referência narrativa a uma estrutura, não confirmação de localização atual, planta, funcionamento, religião organizada, domínio político ou mecânica de ritual. Relação territorial exata com a Ilha de Mirha não estabelecida; não igualar a outras cidades flutuantes ou errantes.\n\nAnotações aleatórias preserva uma notícia de campanha de 31/07/2023 (data do registro, não data diegética): uma das cidades carregadas pelos espíritos teria sido destruída por viajantes, com incêndio e queda de meteoros; a cidade era abençoada pela patrona da luz do sol da justiça. O texto não nomeia Mirha. A semelhança com o recap da cidade flutuante do templo é uma pista, não identificação confirmada. Não atribuir destruição, número de sobreviventes, plano ou localização ao templo ou à Ilha de Mirha com base nesta notícia.",
+      "sources": [
+        "https://app.notion.com/p/1bb2231d3f3b42b280f6119e2bde2ccb",
+        "https://app.notion.com/p/3443a6003b364839b37dff873e69bb27",
+        "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b810cba3bedf155c260ba"
+    },
+    {
+      "id": "atlas-borai",
+      "name": "Borai",
+      "atlasType": "Localidade",
+      "plane": null,
+      "scope": "Referência documental — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Território e plano indeterminados; referência de campanha no contexto dos caminhos dos espíritos.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "ANOTAÇÕES (30/08/2023, data de edição) registra Ibatim de Borai, Pocó & Peti, no relato da profeta paciente, e afirma que Volokum, Sakratanas e Sapuranas ainda vivem no Borai. A linha seguinte usa Borar e menciona Volokum protetores das redondezas adormecidos por um Yuune, levado a uma ilha. Não confirmar Borar como alias, nem identificar Borai como ilha, cidade ou plano específico. Relato de campanha e classificação de povos legada; não estabelecer população, ocupação atual ou coordenadas.",
+      "sources": [
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8136addefaf005b47110"
+    },
+    {
+      "id": "atlas-mares-ditenir",
+      "name": "Mares de Ditenir",
+      "atlasType": "Mar",
+      "plane": null,
+      "scope": "Referência documental — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Plano, extensão e posição indeterminados; referência histórica no Bestiário.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "A seção História de Fagulha de anima registra criaturas do primeiro templo que teriam ultrapassado a rachadura da vontade da lua através do reflexo das estrelas nas águas dos Mares de Ditenir. É uma referência textual a uma formação marítima e a uma travessia cosmogônica, não confirmação de coordenadas, rota navegável, ocorrência universal ou localização atual da espécie. A propriedade Plano da criatura indica Genki; não transferir automaticamente esse plano ao lugar. Identidade da rachadura e posição dos mares ainda abertas.",
+      "sources": [
+        "https://app.notion.com/p/0292feb9c449408d9f028b25279d3727"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b817ebfdefba5591e7d73"
+    },
+    {
+      "id": "atlas-dor-kazan",
+      "name": "Dor Kazan",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Referência cosmológica — templos dos caminhos",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Associado conjuntamente a Metaxo e Apeiron nos registros legados dos templos dos caminhos; pareamento individual indeterminado.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "As existências registra «Metaxo & Apeiron // Dor Kazan e Dur Antara», os templos dos caminhos e o grande rio do brilho das lágrimas. Coisas que aconteceram repete a associação. Nas ANOTAÇÕES de 18/07, Boa afirma ter origem em um dos filtros, Roaserê ou Roapirá, quando o Sol teria fechado Dor Kazan e Dur Antara. Relato de personagem, não prova de data ou estado atual. A cosmologia vigente distingue Metaxo (primeira ponte) e Apeiron (segunda ponte); a ordem da lista legada não basta para associar cada templo a uma ponte. Não identificar com Genki/Koukei ou portões do jardim sem decisão autoral.",
+      "sources": [
+        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede",
+        "https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a",
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81a4ab9be1a797883564"
+    },
+    {
+      "id": "atlas-dur-antara",
+      "name": "Dur Antara",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Referência cosmológica — templos dos caminhos",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Associado conjuntamente a Metaxo e Apeiron nos registros legados dos templos dos caminhos; pareamento individual indeterminado.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "As existências e Coisas que aconteceram registram Dor Kazan e Dur Antara em conjunto como templos dos caminhos, vinculados a Metaxo/Apeiron e ao grande rio do brilho das lágrimas. Coisas que aconteceram descreve a Guarda de Dur Antara como um exército mascarado que acompanha espíritos para não se perderem. ANOTAÇÕES de 18/07 atribui a Boa o relato de fechamento dos dois templos por Babsin, em filtro não identificado. Não converter esses registros legados em composição atual da guarda, cadeia de comando, sede física, fechamento datado ou pareamento individual com uma ponte. Não identificar com os guardiões Genki/Koukei.",
+      "sources": [
+        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede",
+        "https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a",
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8166b225d7c479089b2a"
+    },
+    {
+      "id": "atlas-jardim-vidro",
+      "name": "Jardim de Vidro",
+      "atlasType": "Ponto de interesse",
+      "plane": null,
+      "scope": "Jornada legada — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Referência de campanha de 27/06; plano, território e posição indeterminados.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "ANOTAÇÕES registra pedras que refletem outras pedras e fala da Profeta Paciente/Constância sobre entrada, baralho como chaves e caminhos dos espíritos. O Sentien legado cão/garota conduz espíritos perdidos; nome Doskon & Tsumi reservado à dupla orangotango/preguiça. Jardim dos Cristais é epíteto de Yokatai, não comprovadamente o mesmo lugar. Sem portal funcional, coordenadas ou estado presente. Complemento da varredura 17: diálogo de campanha de 01/08/2023 em Anotações aleatórias descreve o grande Jardim dos Cristais como deserto prateado/perolado, céu estrelado, montanhas e pilares de vidro que refletem realidades, luz de um ponto radiante com auroras, Anima e entidade gigante translúcida com Rukhs. Voh’Mun guia Lawny através de lâmina de vidro; Khorok é distinto do cão. Tempo percebido não equivale ao corporal. Forte correspondência documental Jardim de Vidro/Jardim dos Cristais, sem homologar alias, plano formal ou identidade de Yokatai.",
+      "sources": [
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/3c601e1f63da4f2b838e91eb038b0d37",
+        "https://app.notion.com/p/b5397c87cb304efb8e5742cc27e8eede",
+        "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43",
+        "https://app.notion.com/p/431da6a3ee2b81669296fead4dad880d"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8185bcf8cf55fbe3ef02"
+    },
+    {
+      "id": "atlas-biblioteca-movente",
+      "name": "Biblioteca Movente",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Jornada legada — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Referência de campanha nas notas de 18/07; mobilidade sugerida pelo nome, mecanismo e localização desconhecidos.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Zulubuiya procura biblioteca e dono da espada gigante da montanha após roubo de livro do céu do deserto e pequeninos Porãme; nota atribui ao homem da biblioteca captura de personagens e constelações na parede e diminuição de pessoas. Registro legado; não equiparar a Biblioteca do sonhar, dos Meister ou de As'Mohan. Sem sede, mecanismo, proprietário, plano ou estado atual. Varredura 17: Zulubuiya, Boa e Porãme receberam fichas independentes no Bestiário. Biblioteca Universal documentada no Recap de 11/10/2022, sem identidade comprovada.",
+      "sources": [
+        "https://app.notion.com/p/a4b6cb946a19443fbdd7837a7841d07a",
+        "https://app.notion.com/p/8bd7c854d72445628806a88dee4e5488",
+        "https://app.notion.com/p/431da6a3ee2b810e8b0ed6ceac093fa7",
+        "https://app.notion.com/p/431da6a3ee2b8129ae50c98a63072cab"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c688fae64a48248c6a"
+    },
+    {
+      "id": "atlas-biblioteca-universal",
+      "name": "Biblioteca Universal",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Campanha 2022 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Delphi é candidata forte à localização histórica por continuidade do Recap; identidade e localização atual não confirmadas.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Recap, parágrafos 1039–1049, registra Uzu encontrando Meister e decidindo ir ao caminho da luz na Biblioteca Universal; Agin esteve na biblioteca com Meister. Castelo, hospital e prefeitura são citados, cidade não nomeada no trecho. Não equiparar à Biblioteca dos Meister, Biblioteca Movente, Biblioteca do sonhar, Biblioteca de As'Mohan ou Catedral Universal. Sem localização, estado contemporâneo ou administração comprovados.\n\nVarredura 20 (10/12/2026): o Recap §979, de 13/09/2022, nomeia Delphi na chegada do grupo à casta alta e ao hospital. O recap de 11/10/2022 (§§1039–1049,1073–1074) retoma a chegada, atendimento hospitalar, Meister, Biblioteca Universal e prefeitura. A continuidade narrativa torna Delphi uma candidata forte à localização histórica, não identificação expressa no trecho da biblioteca. Sideseason #01 nomeia Biblioteca de Delphi e descreve Biblioteca Central, pagoda de sete andares, mas não comprova equivalência com Biblioteca Universal. Não fundir as bibliotecas, nem atribuir território, plano atual, posição ou funcionamento pós-Tormenta.",
+      "sources": [
+        "https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit",
+        "https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a",
+        "https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4",
+        "https://app.notion.com/p/431da6a3ee2b814684baee4f62dd54ec"
+      ],
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8135aa86ed23dd3224e5"
+    },
+    {
+      "id": "atlas-bota-brilhante",
+      "name": "Bota Brilhante",
+      "atlasType": "Estrutura",
+      "plane": null,
+      "scope": "Sideseason #01 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Contexto urbano da Sideseason #01, associado à Biblioteca de Delphi; localização histórica exata não confirmada.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Estabelecimento citado na Sideseason #01, ponto de encontro dos parceiros de Malkovich. O relato o descreve tanto como boteco inicial quanto como estabelecimento mais refinado, com madeira escura, iluminação de candelabros, música e especialidade denominada costela divina. Preservar a inconsistência de caracterização; não criar dois estabelecimentos pelo mesmo nome. A Baixada aparece como contraste urbano. A Biblioteca de Delphi é mencionada no mesmo episódio, mas não há localização expressa do bar. Não atribuir proprietário, coordenadas, território, plano, serviço atual, preço ou efeito mágico do prato. O relato de uma bênção é fala da garçonete, não regra.",
+      "sources": [
+        "https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b817bb5adf54c250f77d2"
+    },
+    {
+      "id": "atlas-the-dark",
+      "name": "The Dark",
+      "atlasType": "Localidade",
+      "plane": null,
+      "scope": "Campanha legada de 2025 — território indeterminado",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Ambiente subterrâneo acessado por alçapão sob o deserto de cristal nos relatos da campanha de 2025; relação com o Deserto de Cristal atual não estabelecida.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "A transcrição incorporada a CHARGEN #2 contém fala de mesa explícita «A gente tá em The Dark. The Dark», próxima da indicação de Lightspot. Teste de modelo chama o ambiente subterrâneo de Deadark; Gemini #2 e CHARGEN #2 usam The Dark. São versões da mesma sessão, não fontes independentes. Há areia, pouca luz, estruturas de metal, passagem por alçapão e tentativas de subir; relatos sobre o Grande Guardião e o peitoral aberto permanecem intradiegéticos e não definem natureza cosmológica.\n\nAdotar The Dark como nome documental prioritário nesta ficha, manter Deadark como variante de transcrição a verificar. Lightspot não cadastrado como local independente sem confirmação. Pré #01 e EP#01 registram construção metálica/porta no deserto; compatibilidade narrativa não prova que todo o complexo seja The Dark. Não identificar automaticamente com o Deserto de Cristal (Spiritus) da campanha atual, nem fixar plano, território, extensão, geometria ou ocupação.",
+      "sources": [
+        "https://app.notion.com/p/236da6a3ee2b819b92a0e7b2cb7cfa25",
+        "https://app.notion.com/p/27bda6a3ee2b8085a8cef5781246c2c4",
+        "https://app.notion.com/p/236da6a3ee2b81beacdeeb84207473b2"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81d3856eeb0423fc9ac9"
+    },
+    {
+      "id": "atlas-porto-tobata",
+      "name": "Porto Tobata",
+      "atlasType": "Localidade",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "8",
+      "regionId": "8.1",
+      "relativeLocation": "Tobata (8.1), núcleo insular de Tobokata (8). Posição específica não definida.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Centro de navegação e porto livre ligado às ligas autônomas de navegadores de Tobata. O registro geocultural descreve o intercâmbio com Mei-Huon e Abudonga e a circulação de tripulações. Não é capital universal de Tobokata. Produtos regionais documentados (embarcações, cordames, fibras vegetais, pescado e bens de redistribuição) não constituem estoque específico do porto. A classificação Localidade distingue o núcleo portuário de um cais ou edifício individual; tamanho, população, autoridade, instalações e localização exata não foram definidos. Fontes complementares: Atlas_Geocultural_Mereen.docx (19/11/2026, seção 8–9) e atlas_geocultural_linguistico_mereen_v2.json (23/11/2026).",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/431da6a3ee2b8133853bd0e6f470d917"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b813d8613c6c32cf02883"
+    },
+    {
+      "id": "atlas-deserto-dongi",
+      "name": "Deserto Dongi",
+      "atlasType": "Formação",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "9",
+      "regionId": "9.1",
+      "relativeLocation": "Interior de Dongi Continental (9.1), Abudonga (9); limites não individualizados.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Formação árida que domina o interior austral de Abudonga. O repertório geocultural associa as comunidades da região a caminhos específicos, orientação em áreas áridas, recursos sazonais, trabalho em madeira e fibras, manejo ecológico e intercâmbio terrestre. Não atribuir todas essas práticas a cada povo, nem delimitar extensão, relevo detalhado, fauna, flora específica ou equivalência com outros desertos. Fontes complementares: Atlas_Geocultural_Mereen.docx (19/11/2026, seção 8–9) e atlas_geocultural_linguistico_mereen_v2.json (23/11/2026).",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/431da6a3ee2b81a68b2cd31f6e3586cf"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81b7a023d1c9195f4ba9"
+    },
+    {
+      "id": "atlas-dongi-aba",
+      "name": "Dongi-Aba",
+      "atlasType": "Localidade",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "9",
+      "regionId": null,
+      "relativeLocation": "Ponto de contato externo de Abudonga (9), mencionado no contexto de Dongi Continental. Região e posição específica não confirmadas.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Ponto reconhecido de contato entre Abudonga e navegadores externos. A fonte descreve intercâmbio marítimo com Tobokata através de recifes e mares rasos, mas não define a implantação urbana de Dongi-Aba, porto construído, capital, governo, mercado ou sede. Classificação editorial Localidade, com vínculo territorial apenas a Abudonga; não atribuir automaticamente região 9.1, coordenadas ou soberania. Fontes complementares: Atlas_Geocultural_Mereen.docx (19/11/2026, seção 8–9) e atlas_geocultural_linguistico_mereen_v2.json (23/11/2026).",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts",
+        "https://app.notion.com/p/c818ddb933504b3e83ec2bba496007cf"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b8192991cd355bdc6a093"
+    },
+    {
+      "id": "amuth",
+      "name": "Planaltos de Amuth",
+      "atlasType": "Formação",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "7",
+      "regionId": "7.2",
+      "relativeLocation": "Leste de Bag’Batè (7.2), Ma’isha.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Leste de Bag’Batè (7.2), Ma’isha.\n\nFormação de planaltos ancestralmente associada aos Amuthine. O documento geocultural (seção 10) identifica a diáspora tardia rumo a Zimun e a língua histórica do planalto como origem da tradição amuthina, posteriormente influenciada por Bagi. O verbete legado menciona partida do sul de Bag’Batè: local de partida e origem ancestral não são necessariamente o mesmo. Não definir data, causa, religião ou itinerário da migração.",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://app.notion.com/p/8acc5b79bfdc4be5ad0fc5a077a70769",
+        "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a"
+      ],
+      "sourceDocuments": [
+        "Atlas_Geocultural_Mereen.docx / .md (19/11/2026), seção 10",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b8101b6ffc7f3d0105511"
+    },
+    {
+      "id": "atlas-geleiras-amuthine",
+      "name": "Geleiras Amuthine",
+      "atlasType": "Formação",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "10",
+      "regionId": null,
+      "relativeLocation": "Zimun (10), extremo sul do Corpus.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Zimun (10), extremo sul do Corpus.\n\nConjunto glacial que domina a paisagem polar meridional de Zimun, ao lado de montanhas geladas e raros vales geotérmicos. Não representa uma cidade, uma geleira única, entidade mágica ou região política. Limites, espessura e extensão desconhecidos.",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://app.notion.com/p/8acc5b79bfdc4be5ad0fc5a077a70769",
+        "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a"
+      ],
+      "sourceDocuments": [
+        "Atlas_Geocultural_Mereen.docx / .md (19/11/2026), seção 10",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81338ae0e34281096f70"
+    },
+    {
+      "id": "atlas-fogo-zimun",
+      "name": "Fogo de Zimun",
+      "atlasType": "Localidade",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "10",
+      "regionId": null,
+      "relativeLocation": "Zimun (10), associado a fontes térmicas.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Zimun (10), associado a fontes térmicas.\n\nPequeno assentamento documentado no Atlas geocultural, cuja sobrevivência está ligada a fontes térmicas e à gestão rigorosa de recursos. Não confundir o nome com chama sagrada, elemental ou artefato. Não atribuir capital, templo, população, ocupação contemporânea, capacidade econômica ou fonte térmica específica.",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://app.notion.com/p/8acc5b79bfdc4be5ad0fc5a077a70769",
+        "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a"
+      ],
+      "sourceDocuments": [
+        "Atlas_Geocultural_Mereen.docx / .md (19/11/2026), seção 10",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81759bcddf9acd6ae047"
+    },
+    {
+      "id": "atlas-rota-perdida",
+      "name": "Rota Perdida",
+      "atlasType": null,
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Ao sul de Ma’isha e Abudonga; acesso marítimo a Zimun.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Ao sul de Ma’isha e Abudonga; acesso marítimo a Zimun.\n\nVia marítima perigosa conhecida, ao sul de Ma’isha e Abudonga, associada ao acesso austral a Zimun. É uma rota, não um ponto ou assentamento. A fonte não indica porto inicial, escalas, extensão, sazonalidade ou que tenha sido usada pelos primeiros migrantes Amuthine. Tipo Atlas deixado vazio por falta de opção Rota; não inventar geometria linear.",
+      "sources": [
+        "https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6",
+        "https://app.notion.com/p/8acc5b79bfdc4be5ad0fc5a077a70769",
+        "https://app.notion.com/p/431da6a3ee2b811fad5bf633fc35c00a"
+      ],
+      "sourceDocuments": [
+        "Atlas_Geocultural_Mereen.docx / .md (19/11/2026), seção 10",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81968155d94eebaf4add",
+      "featureKind": "maritimeRoute"
+    },
+    {
+      "id": "kuzdine",
+      "name": "Montes Kuzdine",
+      "atlasType": "Montanha",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "2",
+      "regionId": null,
+      "relativeLocation": "Cordilheira de referência entre Kuzde e o conjunto oriental; Iseon a leste. Sem fronteira política ou geometria.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Cordilheira de referência entre Kuzde e o conjunto oriental; Iseon a leste. Sem fronteira política ou geometria.",
+      "sources": [
+        "https://app.notion.com/p/957066c0273a45e2bbc64b0cd3db9cfb",
+        "https://app.notion.com/p/431da6a3ee2b815abdabe6d3586dded3"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81a6bf54d505aebf54f4"
+    },
+    {
+      "id": "karak-iseon",
+      "name": "Karak-Iseon",
+      "atlasType": "Localidade",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "2",
+      "regionId": "2.2",
+      "relativeLocation": "Localidade citada nos contatos de Iseon, sem estatuto político, população ou função definida.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Localidade citada nos contatos de Iseon, sem estatuto político, população ou função definida.",
+      "sources": [
+        "https://app.notion.com/p/431da6a3ee2b815abdabe6d3586dded3"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b81a0b34fcfb794da15c4"
+    },
+    {
+      "id": "corredor-verde",
+      "name": "Corredor Verde",
+      "atlasType": null,
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": null,
+      "regionId": null,
+      "relativeLocation": "Eixo de circulação Iseon (2.2)–Ra’Kama (5.1), sem traçado documentado. Tipo Atlas vazio por falta de opção Rota.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Eixo de circulação Iseon (2.2)–Ra’Kama (5.1), sem traçado documentado. Tipo Atlas vazio por falta de opção Rota.",
+      "sources": [
+        "https://app.notion.com/p/431da6a3ee2b815abdabe6d3586dded3",
+        "https://app.notion.com/p/c57c75acb34c4971b235ef9b5729c5c1"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b810b9cdaf6b87b39f301",
+      "featureKind": "route"
+    },
+    {
+      "id": "volga-kuz",
+      "name": "Rio Volga-Kuz",
+      "atlasType": "Rio",
+      "plane": "Corpus",
+      "scope": "Referência geocultural documentada",
+      "territoryId": "2",
+      "regionId": "2.1",
+      "relativeLocation": "Rio nomeado em Orieth no contexto Voslank; curso, nascente, foz e navegabilidade indefinidos.",
+      "position": null,
+      "geometry": null,
+      "currentOccupation": null,
+      "notes": "Rio nomeado em Orieth no contexto Voslank; curso, nascente, foz e navegabilidade indefinidos.",
+      "sources": [
+        "https://app.notion.com/p/431da6a3ee2b814da804dcf05601f227"
+      ],
+      "sourceDocuments": [
+        "atlasTerritories.ts",
+        "atlas_geocultural_linguistico_mereen_v2.json (23/11/2026)"
+      ],
+      "notionPage": "https://app.notion.com/p/432da6a3ee2b812dbba2eef68cdc4613"
+    }
+  ]
+}

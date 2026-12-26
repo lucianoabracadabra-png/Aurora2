@@ -1,0 +1,26 @@
+# Magnum Opus — Varredura 334
+
+25/12/2026 · 17h BRT. Retomada: [333](MAGNUM_OPUS_RESEARCH_333.md), commit a0ce3e3954977fbb0a2107cac791351af76fb0d1. Ausência de 334 verificada por HTTP 404 e head inalterado antes da gravação. Mundus/Nexus — identidade individual de Doskon e Tsumi e relações com campanha.
+
+## Evidência autoral e precedência
+
+- [Conversa coletiva original, 23/06/2022, l30893](https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view): Luciano atribui explicitamente o macaco a Doskon e a preguiça a Tsumi. O arquivo de mídia seguinte não está disponível e não é evidência visual inspecionada. A frase autoral foi comunicada ao grupo da campanha; não estender conhecimento dos personagens daquela época aos atuais.
+- [Confirmação direta de 01/12/2026](https://chatgpt.com/c/6b0ed398-85e4-83e9-a4bf-40b38d67bf04?messageId=d8f699ff-fb4c-45dc-a925-3a2efbba1e10): Doskon & Tsumi são o orangotango e a preguiça. Não revoga a correspondência individual de 2022. Esta informação resolve por precedência a lacuna de nomenclatura **Doskon = orangotango; Tsumi = preguiça**, não a distribuição específica de poderes ou a identidade de Guina.
+- [Gênesi, §13](https://docs.google.com/document/d/1c9CWRTX28gNMqVxAFxUut6k5WdYilJNv00ioN6eLYgQ/edit) descreve orangotango sábio carregando a preguiça Guina; juntos plantam flora desde o primeiro broto. O nome Guina permanece histórico, sem confirmação de alias vigente de Tsumi. [Nomes, Doskon](https://app.notion.com/p/ced1c684107d4c0db3e9cb31efa05363) e [Tsumi](https://app.notion.com/p/39ae30843b854171ac1c8a922cfadd3a) são entradas nominais vazias, não fichas de dois outros personagens ou evidência autônoma.
+- [Recap de 13/07/2022, §§303 e 328](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit) e grupo l32079–83: mestre descreve aparição de Doskon junto a Jorge após ruptura de pérola, remoção da noite daquela pérola e liberação de energia. Jogador descreve orangotango retirando a casca e Jorge reconstituindo estrutura em torno da energia comparada a pequena estrela. Recap repete o mestre, não testemunho independente; §328 é versão complementar do jogador. Não confirmar Tsumi presente, parentesco com Jorge, domínio elemental, patronagem ou regra de purificação, receita universal ou propriedades de toda pérola.
+- [S.A.M. q43 §129](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit) e grupo l23195–96 registram Doskon como caçador de recompensas de contratos variados; a equivalência com orangotango primordial não estabelecida. [Inventário do Populírio](https://app.notion.com/p/425da6a3ee2b81a0bea9dca9713f5fd0) já preservava a ambiguidade; não criar nova ficha, não fundir.
+- [Sentien legado](https://app.notion.com/p/3c601e1f63da4f2b838e91eb038b0d37) identifica Doskon & Tsumi como cão e garota que guiam espíritos do Jardim de Vidro. [Panteão](https://app.notion.com/p/2bd88ffd34534e318f9647ca29ac8977), [Voh’Mun](https://app.notion.com/p/431da6a3ee2b81669296fead4dad880d) e [Jardim de Vidro](https://app.notion.com/p/431da6a3ee2b8185bcf8cf55fbe3ef02) já documentam a correspondência funcional candidata. Preservar a divergência do cão e garota sem renomear/fundir. Não confundir com Katosh, Khorok, O Preguiçoso (arquétipo) nem nomear o cão. [Carta O orangotango e a preguiça](https://app.notion.com/p/5040f4a5b57a49c1917eaae8b6ea94cb) preserva simbolismo Fogo/Coragem, não domínio exclusivo de ambos nem classe. Nenhum edit nas cartas ou calendários.
+
+## Escrita e releitura
+
+1. [Doskon & Tsumi — Bestiário](https://app.notion.com/p/e3e62ac092f947009013fcbc4c901b15): corrigida lacuna de identidade individual; preservada função compartilhada, antecedentes, variantes e parâmetros de rascunho; incluída manifestação de 2022 e distinção do caçador de recompensas.
+2. [Doskon & Tsumi — Sentien legado](https://app.notion.com/p/3c601e1f63da4f2b838e91eb038b0d37): fonte de 2022 reforça precedência, sem alterar propriedades ou identidade do conceito legado.
+3. [Panteão](https://app.notion.com/p/2bd88ffd34534e318f9647ca29ac8977): reconciliada linha da tabela das divergências.
+4. [Cosmogene](https://app.notion.com/p/6adc6eb97778410e80f00f8d4b49f8c0): incluído parágrafo no bloco vigente com atribuições explícitas e referências reversas; pendência Guina mantida.
+5. [Jorge](https://app.notion.com/p/425da6a3ee2b8183ac4be173cc716d87): caso de campanha integrado à seção de testemunhos, com vínculo a Doskon da dupla, sem confirmar presença de Tsumi.
+
+Releitura das cinco confirma as substituições e inserções, com rótulo de menção nativa normalizado em Cosmogene. Edição posterior pontual em Jorge para especificar que apenas Doskon apareceu, relida. Propriedades, imagens e corpos não alvo preservados. Sem nova regra, estatística, atributo, banco, fusão, código, main, produção ou agenda.
+
+## Próxima rodada
+
+Mundus: recuperar guardiões Genki/Gouki e os nomes de realidades de 23/03/2022, ou outras culturas/materiais conforme duplicidade; preservar planejamento reservado. Em Mechanica, separar cobertura e eficiência de Precisão ou investigar deslocamento/AP. Revisão autoral em lote: identidade de Guina, homônimo caçador de recompensas, nome/identidade da dupla cão e garota. A atribuição Doskon/Tsumi não exige decisão adicional pelas fontes disponíveis.

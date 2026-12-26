@@ -1,0 +1,8 @@
+# Magnum Opus — Varredura 274
+
+16/12/2026 · 12h BRT. Retomada: [273](MAGNUM_OPUS_RESEARCH_273.md). Mundus / Nexus: três relações entre flora e Lua.
+
+- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703), resposta à pergunta sobre fauna e flora mágica: a Flor-da-estrela segue a Lua; a fonte menciona energias, sem mecanismo, fase, geografia ou uso. Não é a [Flor de cristal](https://app.notion.com/p/432da6a3ee2b81198ce9dcdbacf8f5ac) por semelhança de nome; esta entra como exemplo vegetal + mineral numa lista diferente. Busca nominal e por variantes não localizou ficha própria para Flor-da-estrela; não criei outra.
+- [Serviço de Atendimento ao Mago](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3) distingue dois outros casos: [Seiva-da-meia-noite](https://app.notion.com/p/432da6a3ee2b8137b28bc2056a96afa6), cuja colheita depende de lua cheia à meia-noite; e jasmim-cidreira, cuja floração depende de chuva na lua cheia após o solstício de inverno. A fibra deste último entra em um bolinho tradicional associado ao Festival da Chuva de Lágrimas em [Bristol](https://app.notion.com/p/431da6a3ee2b8131b74bfc89b98709b5). A tradição não demonstra cultivo exclusivo ou disponibilidade atual. A menção a «lágrimas» não vincula o festival aos artefatos em [As marcas da lua](https://app.notion.com/p/a70f07bd95fd4b398c4aa7b2ba4555d6).
+- Integrei comportamento, floração e colheita na seção de flora da [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab), com ligação a Bristol. Reli a inserção, as propriedades e o conteúdo posterior. Nenhuma receita, cura, regra, propriedade, código, produção ou agenda foi alterada.
+- Retomar com fonte de região, efeito específico da flor ou observação em jogo.

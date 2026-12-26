@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 290
+
+17/12/2026 · 04h BRT. Retomada: [289](MAGNUM_OPUS_RESEARCH_289.md). Mundus/Guia: Ost-Orien e Volga-Kuz no mesmo circuito regional.
+
+- O [Atlas, seção Kuzde](https://app.notion.com/p/81c50b750edd4824867c83c0af53c5b6) destaca Ost-Orien como polo de poder de Orieth e descreve o Rio Volga-Kuz nas planícies a oeste dos Montes Kuzdine. São duas afirmações regionais, não uma afirmação de que Ost-Orien esteja à margem do rio.
+- O [cadastro de localidades, linhas 38 e 49](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts#L38) registra localidade e rio com o mesmo território 2.1, sem estatuto urbano específico para Ost-Orien. [atlasMereenData.ts, linhas 160–183](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts#L160-L183) os enumera no mesmo circuito, distingue Ylavik e Voslank e descreve uma região sem autoridade central única. Polo não equivale a capital ou soberania; coocorrência no circuito não é evidência de rota fluvial nem confirma que o comércio regional use esse segmento.
+- A Varredura 28 já separava o rio da cartografia não resolvida. Buscas Ost-Orien/Ost Orien no Notion localizaram menções, sem página autônoma identificada nessa amostra. Nenhum verbete criado: localizar uma fonte autoral própria para o estatuto e eliminar duplicidades antes de individualizar.
+- Integrei e reli [Orieth](https://app.notion.com/p/431da6a3ee2b814da804dcf05601f227) e [Rio Volga-Kuz](https://app.notion.com/p/432da6a3ee2b812dbba2eef68cdc4613), registrando a diferença entre nível geográfico, polo político e rota. Propriedades, geometria, agenda, código e produção inalterados.
+- Retomar com mapa/fonte específica que estabeleça a relação espacial entre Ost-Orien e o rio ou nomeie uma instituição governante. Nenhuma alteração de soberania presumida.

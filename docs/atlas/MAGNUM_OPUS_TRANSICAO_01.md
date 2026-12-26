@@ -1,0 +1,22 @@
+# MP-TRANSICAO-01 — Bestiário, economia, magia e fila histórica
+
+Data: 13/12/2026. Operação editorial, distinta da Varredura 29. Antecedentes: [MP-PILOTOS-01](MAGNUM_OPUS_PILOTOS_01.md), [MP-EDITORIAL-01](MAGNUM_OPUS_EDITORIAL_01.md) e [Varredura 28](MAGNUM_OPUS_RESEARCH_28.md).
+
+## Alterações realizadas e relidas
+
+- [Caminhantes de Anima](https://app.notion.com/p/435da6a3ee2b814a889eed3286679060): um verbete no Bestiário existente, após pesquisa de identidade e checagem imediatamente anterior à criação. Fonte: decisão autoral pós-Sessão 01, item 6, e registro consultável da travessia. Forma inglesa e designação descritiva registradas sem duplicar entidades. Ocorrência no Spiritus, sem estatísticas, habitats novos, materiais comerciais ou capacidades inventadas. Vínculos inversos em [Deserto de Cristal](https://app.notion.com/p/431da6a3ee2b81628f37c7d902cef3ea) e [Passo do Estilhaço](https://app.notion.com/p/431da6a3ee2b816fbcc3f9d648d9f1c3).
+- [Casa do Tear](https://app.notion.com/p/431da6a3ee2b815dad28f8269f85f0d6): quatro valores de linha lidos em sessão (18 madeira, 9 lona, 6 pregos, 8 óleo, em ouro). São valores de uma cobrança, não cotações unitárias. O handout textual de preparação recompõe subtotal 94 + saldo anterior 38 − pagamento 16 = 116; o detalhamento não lido ficou fora do Atlas. Não se recuperou original avulso assinado.
+- [Passo do Estilhaço](https://app.notion.com/p/431da6a3ee2b816fbcc3f9d648d9f1c3): o registro de um comparecimento obrigatório para avaliação complementar na Casa de Pesagem traz assinatura da Diretoria de Regulamentação Anímica. O caso não comprova competência universal ou equivalência com outros órgãos. A menção a Janete na cobrança não comprova cargo, parentesco nem identidade com a personagem legada.
+- [A Trindade do Ser](https://app.notion.com/p/28fda6a3ee2b8087aea1c213043a4cf6): cosmologia, ficha, implementação e histórico distinguidos. Nos registros autorais de 29/10, 31/10 e 01/12, Fluxo e Patrono têm usos na ficha e no universo; domínios foram tratados como perícias. O texto antigo foi preservado. [Aurora2](https://github.com/lucianoabracadabra-png/Aurora2/blob/4bbad5e8a33b4c9d100b7ef00e8846f1267b304a/src/types.ts#L347-L363) contém campos distintos, sem prova de conjuração, oposição ou regeneração em execução. Anatomia Mística foi reconhecida como obra interna ao cenário, não como manual de regras.
+- [Armazém](https://app.notion.com/p/d6ab1561386347caab52ec108dd20f4e) e [Organizações FONTE](https://app.notion.com/p/0fc93a3ccb6d46feb1ad2fcf599e5f9a): o S.A.M. histórico, §§31–33 e 556–559, distingue fabricação com Anima de imbuimento posterior e registra Bigorna de Madeira (construção, ferraria e marcenaria) e P.S. Post Scriptum (bibliotecários e escribas). Não vira regra, custo, localização, atividade atual ou procedência de artefato.
+
+## Investigações e decisões abertas
+
+- Economia: confirmar se existe fatura avulsa, cotejar itens narrados com o handout e identificar Janete por evidência além do nome. Buscar outros atos da Casa de Pesagem/Diretoria antes de generalizar o procedimento.
+- Nexus: separar fratura, Menaj e estilhaços do nome da cidade; manter em aberto a composição e o destino dos fragmentos desprendidos.
+- Mechanica: memória como atribuição de Alma ou Espírito, documentação de conjuração/oposição e eventual regeneração. Não confundir dado visível com motor executado. Permanecem em fila o elmo C4/C5, Precisão→Dano e 7+, e a tabela de melhorias do QG.
+- Fila da Varredura 28: Artefatos preserva a divergência de O Reino dos Aerie (quatro penas/espíritos, lista de cinco aves). Não corrigir sem fonte ou decisão. Pesquisar Goibnir, Grimório branco, Desfile e Esferas sem fundir categorias por nome. Katosh já tem antecedente documentado; Rash’la e Alan Ponte não obtiveram corroboração na busca dirigida. Próximas frentes territoriais: Ra’Kama/Mei-Huon e contatos Choson/Han Gul; nenhuma localização nova atribuída a instituições de ofício.
+
+## Limites e retomada
+
+Uma ficha nova e seis páginas existentes verificadas. Nenhuma nova propriedade ou banco. Nenhuma alteração nesta operação fora das fichas autorizadas e dos três checkpoints documentais em docs/atlas/ na branch atlas-consolidation-cycle-07. Sem código, main, merge, dados de produção ou recorrência. A próxima Varredura 29 deve retomar a fila original com as descobertas desta operação como ponto de partida, sem repetir as buscas já verificadas.

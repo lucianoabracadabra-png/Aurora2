@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 296
+
+17/12/2026 · 10h BRT. Retomada: [295](MAGNUM_OPUS_RESEARCH_295.md). Mundus/Nexus: potencial econômico, coocorrência e proveniência das seivas.
+
+- A [pergunta 4 do S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3) lista cinco grupos de materiais de potencial econômico, com nomes em desenvolvimento. «Pó de anjo e Seiva lustroforme» é um item conjunto dessa lista; não há ali receita, composição, ordenação de preços ou relação de transformação. Leitura feita na cópia do Notion; o original no Drive não retornou conteúdo nesta rodada. A referência legada ao §11 permanece.
+- [Materiais](https://app.notion.com/p/957fd6adddf348df8e663d6bf8e9f667) identifica a [Seiva original](https://app.notion.com/p/432da6a3ee2b8120995ff94922976509) pelas raízes e árvore Papatuk, não pelo uso de consumo. A [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab) preserva a distinção da Seiva-da-meia-noite. Não inferir mesma fonte, efeito ou categoria só pelo nome.
+- O registro de [Hadrun](https://app.notion.com/p/435da6a3ee2b81c090d3e9e841406b3f) relaciona vinho de seiva a um pedido de Adamastor e não especifica a origem das provisões. Não equiparar nome da bebida a ingrediente, receita, estoque ou mercado estabelecido de Seiva lustroforme. Não reescutei a sessão nesta rodada.
+- Integrei referências recíprocas e reli [Seiva lustroforme](https://app.notion.com/p/432da6a3ee2b8140b73ce1295e9e5f2e) e [Pó de anjo](https://app.notion.com/p/432da6a3ee2b819ab13de38dc63fe85c), preservando propriedades. Nenhum valor, mecanismo, fornecedor, estatística, agenda, código ou produção alterado.
+- Retomar com fonte que nomeie composição, receita, extração ou comerciante. Separar material potencial, planta documentada, bebida em cena e produto cuja oferta foi confirmada.

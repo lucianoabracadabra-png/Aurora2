@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 325
+
+18/12/2026 · rodada das 15h BRT (18h UTC). Retomada: [324](MAGNUM_OPUS_RESEARCH_324.md). Mechanica/Nexus: ferramenta de campo, requisito de colheita e oferta.
+
+- O [S.A.M. original](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), §70, distingue a [Seiva-da-meia-noite](https://app.notion.com/p/432da6a3ee2b8137b28bc2056a96afa6) pela colheita à meia-noite da lua cheia. É restrição documentada para essa planta, não regra geral de herbalismo, evento de floração, condição do Festival de Bristol ou requisito de todas as seivas. O efeito calmante é descrito na ficção; o registro não fixa dose, preparo, duração ou resultado de teste.
+- [Kit de herbalista](https://app.notion.com/p/427da6a3ee2b812baf9fdd61299edb26) identifica e manipula ervas no catálogo referencial; os instrumentos da descrição visual são ilustrativos. [Foicinha](https://app.notion.com/p/427da6a3ee2b8153b050d48f63060164) é ferramenta de corte com perfil de arma no referencial V2. Integrar esses itens ao mesmo contexto não cria bônus, requisito de ferramenta ou teste conjunto; os valores de ataque não se convertem em rendimento de colheita.
+- [Herbal Enrijecido](https://app.notion.com/p/431da6a3ee2b8155a7afd38aa2c7c451) é boticário histórico de Delphi ligado a Viktor Hanz, sem inventário de seivas, oferta ou funcionamento atual documentados. [QG V1](https://app.notion.com/p/429da6a3ee2b812eb824fea8bd05689f) separa capacidade da instalação e oferta da localidade; o exemplo de Herbalismo 3 versus erva de tier 5 não classifica a Seiva-da-meia-noite nem confirma importação ou preço acima da capacidade.
+- Kit de herbalista atualizado junto à descrição da função, antes do registro visual, com vínculos a Foicinha e Seiva-da-meia-noite. Pós-leitura confirmou propriedades, imagens, fonte e demais blocos preservados. Sem mudança de regra, disponibilidade, equipamento, código ou agenda.
+
+Retomada: procurar cena de colheita praticada ou inventário explícito antes de vincular recurso a ferramenta, boticário ou oferta regional.
