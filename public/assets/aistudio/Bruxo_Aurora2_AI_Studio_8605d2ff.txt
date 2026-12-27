@@ -1,0 +1,187 @@
+AURORA2 | SISTEMA BRUXO
+Calculadoras de magia e ritual, Mana adicional no dano e rolador genérico
+
+Implemente as quatro funcionalidades abaixo no projeto Aurora2. Trabalhe diretamente no código do projeto, preserve a identidade visual e integre as ferramentas à ficha, ao App Docker e ao histórico de rolagens. Entregue as funcionalidades operacionais e testadas.
+
+Antes de editar, examine a versão atual do projeto. Comece por estes arquivos ou seus equivalentes caso tenham mudado de lugar.
+
+  src/App.tsx
+  src/data/auroraRulesCompendium.ts
+  src/data/diceGrowth.ts
+  src/utils/diceEngine.ts
+  src/utils/diceRollOperations.ts
+  src/utils/sheetRollRequests.ts
+  src/components/DiceRollerModal.tsx
+  src/components/dice/DamageRollPanel.tsx
+  src/components/abilities/AbilityPresentation.tsx
+
+Localize também a resolução de dano no combate, os controles de recursos e as permissões da ficha. Reutilize os motores atuais. Se houver divergência com uma regra provisória abaixo, preserve a regra já implementada e descreva a divergência no relatório.
+
+REGRAS COMUNS
+
+Use o Teste Universal já implementado. Em testes de perícia, role tantos d10 quanto o nível da perícia e some o atributo a cada dado individualmente. Resultado igual ou superior à dificuldade é sucesso. O 10 natural explode e o 1 natural cancela sucesso. Preserve o tratamento atual de perícia zero, vantagem, desvantagem e modificadores. A escala usual de perícias é de 1 a 7 e a de atributos é de 1 a 15.
+
+Leia os valores atuais da ficha. Segundo o compêndio do Aurora2, a capacidade de Vigor é a soma dos quatro atributos físicos, Foco é a soma dos quatro mentais e Graça é a soma dos quatro sociais. Para Alma, utilize o cálculo da ficha. Respeite também os custos em Natureza de um elemento quando previstos pela habilidade.
+
+Regeneração = Domínio + Personalidade + Fluxo
+Margem segura = Domínio utilizado + Fluxo
+
+Exiba a margem ao lado do gasto projetado. Exemplo com Domínio de Fogo 3 e Fluxo 2, a margem é 5. Como referência provisória, compare o gasto total da ação com a margem e mostre o excedente. Não aplique dano, falha ou penalidade automática por excesso. Preserve a periodicidade de regeneração existente.
+
+Separe os valores oficiais da ficha, os parâmetros provisórios e os ajustes manuais do mestre. Identifique os provisórios na interface. Uma simulação nunca consome recursos, altera inventário ou publica rolagens reais.
+
+1. CALCULADORA DE MAGIAS
+
+Crie um aplicativo acessível pelo App Docker e pela ficha. Permita escolher uma magia cadastrada ou criar uma manifestação improvisada. Ao abrir uma habilidade existente, preencha os campos disponíveis e permita simular alterações sem sobrescrever a original.
+
+Entradas
+- Nome, descrição, conjurador e Domínio utilizado.
+- Atributo, perícia, dificuldade e modificadores circunstanciais.
+- Reserva de Mana ou Natureza, custo base, Mana adicional e tempo em Ticks.
+- Potência, alvos, área, duração, alcance em metros e natureza do efeito.
+- Fórmula de dano ou efeito e tipo de dano, quando aplicáveis.
+
+Pontos de Complexidade (PC)
+Use a tabela histórica do Arquiteto Arcano como referência editável. Selecione uma opção por grupo. Registre ajustes do mestre em uma linha separada.
+
+Potência          Leve 1 | Moderada 3 | Grave 6 | Massiva 10
+Alvos ou área     Único 0 | Múltiplos 2 | Área pequena 3 | Área grande 6
+Duração           Instantânea 0 | Cena 2 | Estendida 5 | Permanente 15
+Alcance           Toque 0 | Curto 1 | Longo 3 | Simpático 10
+Natureza          Convencional 0 | Sutil 3 | Alterar matéria 5 | Criar matéria 8
+
+PC total = potência + alvos ou área + duração + alcance + natureza + ajustes
+
+Exemplo de validação
+Explosão de fogo moderada, em área pequena, instantânea, de alcance curto e convencional = 3 + 3 + 0 + 1 + 0 = 7 PC.
+
+A conversão de PC em Mana, dificuldade e Ticks permanece em aberto. Mantenha os três campos independentes e editáveis. Use os valores cadastrados quando disponíveis. Um campo ausente deve aparecer como pendente, sem assumir que o custo é zero.
+
+Resolução
+Permita efeito direto, conjuração, acerto, teste resistido, conjuração seguida de acerto ou rolagem direta de dano/efeito. Execute apenas as etapas selecionadas. Registre separadamente sucessos de conjuração, acertos e dano. Uma magia sem dano deve funcionar normalmente.
+
+Exiba o cálculo discriminado de PC, os custos por recurso, o saldo atual e projetado, a margem segura, o excedente, o tempo, os dados do teste e a dificuldade. Quando houver dano, mostre a fórmula original e a final, com mínimo, média e máximo. Permita simular, salvar configuração, limpar, executar teste e encaminhar o resultado à resolução de dano da seção 3.
+
+2. CALCULADORA DE RITUAIS
+
+Crie um aplicativo que reutilize a definição de efeito e complexidade da calculadora de magia. Permita salvar o ritual em preparação e retomá-lo com os resultados já registrados.
+
+Fluxo sugerido
+Definir efeito e complexidade, escolher condutor e participantes, registrar preparações, selecionar componentes e infraestrutura, investir energia, conduzir e resolver o ritual.
+
+Para cada participante, registre personagem, função, atributo, perícia, nível, dificuldade, sucessos líquidos, multiplicador, bônus produzido e recursos investidos. Permita adicionar ou remover participantes e identificar o condutor. Aceite testes pelo rolador e lançamento manual de sucessos pelo mestre.
+
+Preparação ritual
+Aplique a tabela autoral de 29/10/2026 para cada teste de preparação.
+
+Nível da perícia    Multiplicador dos sucessos líquidos
+1 a 3               ×0,5
+4 a 5               ×1
+6                   ×2
+7                   ×4
+
+Bônus individual = sucessos líquidos × multiplicador da perícia usada
+
+Exemplo de validação
+Alquimia 5 com 3 sucessos produz 3.
+Ritualística 6 com 2 sucessos produz 4.
+Investigação 3 com 3 sucessos produz 1,5.
+Ritualística 7 com 3 sucessos produz 12.
+Total bruto das quatro preparações = 20,5.
+
+Preserve as frações. Mostre o total bruto separado do bônus efetivamente aplicado. O mestre define a acumulação, os limites, o arredondamento e onde aplicar o bônus. Até essa definição, exiba o bônus calculado e permita aplicação manual. Não transforme automaticamente 20,5 em dados, sucessos ou redução de dificuldade.
+
+Componentes e catalisadores
+Registre nome, quantidade, qualidade, raridade, valor, origem, efeito mecânico, modificador, disponibilidade e se o componente é consumível ou reutilizável. Integre ao inventário pessoal e ao armazenamento do QG onde houver suporte. Diferencie materiais reservados dos efetivamente consumidos.
+
+Infraestrutura
+Permita selecionar uma instalação existente do QG, como laboratório, biblioteca, sala ritualística, observatório ou santuário. Use as condições e benefícios cadastrados. Mantenha a assistência institucional separada do preparo individual. Preserve a regra própria do QG, sem aplicar a ela os multiplicadores de ritual.
+
+Resumo
+Mostre efeito, complexidade, participantes, preparações, bônus bruto e aplicado, materiais, energia por participante, dificuldade original e final, tempos de preparo e execução, sucessos necessários, obtidos e resultado. Permita ao mestre preencher os parâmetros ainda indefinidos. Retomar o ritual não deve repetir rolagens ou cobranças anteriores.
+
+3. RESOLUÇÃO DE DANO COM MANA EXTRA E DICE GROWTH
+
+Integre o investimento de Mana diretamente à resolução de dano existente, inclusive quando ela for aberta pela ficha ou pelo combate. Preserve a opção de rolagem rápida sem investimento. Nos fluxos que rolam imediatamente, ofereça a escolha de potencializar antes de sortear qualquer face.
+
+Use a tabela de 100 estágios de src/data/diceGrowth.ts e as funções existentes de seleção e progressão. Os níveis extrapolados seguem a tabela operacional do aplicativo. Não crie uma segunda tabela nem gere combinações com base apenas na divisibilidade do teto.
+
+Primeiros estágios para conferência
+
+Estágio    Teto    Variantes permitidas
+ 1           4     1d4
+ 2           6     1d6
+ 3           8     1d8
+ 4          10     1d10
+ 5          12     2d6 ou 1d12
+ 6          16     2d8
+ 7          18     3d6
+ 8          20     2d10 ou 1d20
+ 9          24     4d6 ou 2d12
+10          30     5d6 ou 3d10
+
+No teto 24, exclua 3d8 da seleção de crescimento. Essa restrição vale apenas para Dice Growth. O rolador genérico aceita 3d8 normalmente.
+
+REGRA PROVISÓRIA CONFIGURÁVEL
+Comece com 1 ponto de Mana adicional por 1 estágio de crescimento. Centralize essa taxa em uma configuração de balanceamento. Mostre quantos estágios serão adquiridos antes de confirmar.
+
+Estágio final = estágio original + estágios por Mana + outros ajustes de estágio
+
+Preserve o bônus fixo e o tipo de dano. Calcule sempre a partir da fórmula original. Reduzir o investimento a zero deve restaurar a variante original quando não houver outros ajustes. Não cobre por estágios acima do limite da tabela. Se a fórmula não tiver correspondência exata, peça confirmação do estágio base antes de cobrar qualquer recurso.
+
+Exemplo com dano original 1d8+3 e taxa provisória de 1 para 1
+
+Mana extra    Fórmula    Mínimo    Média    Máximo
+0             1d8+3         4       7,5       11
+1             1d10+3        4       8,5       13
+2             2d6+3         5      10         15
+2             1d12+3        4       9,5       15
+3             2d8+3         5      12         19
+4             3d6+3         6      13,5       21
+5             2d10+3        5      14         23
+5             1d20+3        4      13,5       23
+
+No painel “Investimento de Mana”, permita escolher a reserva, aumentar ou reduzir o gasto, selecionar a variante e restaurar o dano original. Para cada variante, exiba mínimo, média, máximo, probabilidade de atingir o máximo e variabilidade. Mostre lado a lado a fórmula base e a potencializada, os estágios, o saldo disponível e projetado e o aviso de margem segura.
+
+Mantenha o gasto para obter vantagem em testes separado do gasto para aumentar dano. Discrimine ambos no histórico. Ao receber uma magia já configurada, reconheça o investimento previamente incluído e os valores já pagos. Não aplique o crescimento nem cobre a mesma Mana duas vezes.
+
+Valide saldo e permissões na confirmação. Cancelar a prévia não cobra recursos. Proteja contra clique duplicado. Aplique o crescimento antes de rolar o dano e preserve o processamento de armadura, resistência, absorção, penetração e consequências já implementado.
+
+4. ROLADOR GENÉRICO
+
+Inclua “Genérico” ao lado de “Atributo” e “Perícia” no rolador atual. Preserve os fluxos de iniciativa, dano, QG e demais integrações. O modo genérico deve funcionar sem selecionar atributo ou perícia.
+
+Ofereça sete seletores independentes e simultâneos
+d4, d6, d8, d10, d12, d20 e d100.
+
+Cada seletor deve ter representação visual do dado, botões de menos e mais, quantidade inteira editável a partir de zero e opção de zerar. Permita combinar todos os tipos na mesma rolagem. Cada d100 retorna um inteiro de 1 a 100.
+
+Monte a fórmula em tempo real. Aceite também digitação manual e mantenha os controles sincronizados. Permita bônus e penalidades fixas. Valide a expressão com um parser seguro, sem eval(). Preserve a compatibilidade das fórmulas simples existentes. Indique erros de entrada antes de rolar.
+
+Exemplo de fórmula
+2d4 + 3d6 + 1d10 + 2d20 + 1d100 + 5
+
+Exemplo de resultado com faces controladas para teste
+2d4     3, 4        subtotal 7
+3d6     2, 5, 6     subtotal 13
+1d10    8           subtotal 8
+2d20    17, 12      subtotal 29
+1d100   73          subtotal 73
+Modificador fixo    +5
+Total final         135
+
+Use soma simples por padrão, sem explosões, cancelamento de sucessos ou dificuldade. Exiba as faces individuais, subtotais por tipo, modificador, total geral, quantidade de dados, mínimo, média e máximo possíveis. Destaque mínimos e máximos naturais. Anime cada tipo de dado e permita desativar animações.
+
+Inclua ações para rolar novamente a mesma fórmula, limpar, nomear, favoritar, copiar fórmula e copiar resultado. Integre ao histórico compartilhado e respeite as permissões de rolagens privadas. Registre o tipo de cada dado para que o histórico consiga reconstruir a rolagem mista.
+
+5. IMPLEMENTAÇÃO, TESTES E ENTREGA
+
+- Use TypeScript com tipagem explícita. Separe cálculos puros dos componentes React.
+- Reutilize componentes, estilos, permissões e persistência do projeto. Verifique desktop e celular.
+- Centralize taxas provisórias e mantenha os ajustes manuais identificáveis.
+- Preserve fichas existentes. Não altere políticas RLS nem execute migrações em produção.
+- Se faltar persistência para algum recurso, indique claramente o que ficou salvo apenas no dispositivo. Não simule confirmação de gravação remota.
+- Teste os exemplos numéricos deste pedido e os casos de saldo insuficiente, cancelamento, confirmação duplicada, teto da tabela, fórmulas inválidas, retornos a zero e retomada de ritual.
+- Verifique que o rolador genérico aceita os sete tipos juntos e que o Teste Universal continua funcionando como antes.
+- Execute os testes, a verificação de tipos e o build disponíveis no projeto.
+- Ao terminar, informe os arquivos alterados, como acessar cada ferramenta, os testes executados, os resultados e as pendências reais. Liste separadamente os parâmetros provisórios e onde editá-los.

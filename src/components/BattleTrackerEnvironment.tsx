@@ -45,6 +45,9 @@ import { ConfirmModal } from './ui/ConfirmModal';
 import { Modal } from './ui/Modal';
 import { NumericInput } from './ui/NumericInput';
 import { InitiativePromptModal } from './InitiativePromptModal';
+import { DamageManaGrowthPanel } from './dice/DamageManaGrowthPanel';
+import { computeDamageManaGrowthPreview, validateDamageGrowthCharge } from '../utils/damageManaGrowth';
+import { getPoolSnapshot, type ManaPoolKey } from '../utils/manaPools';
 import { PlayerSummaryBox } from './battle/PlayerSummaryBox';
 import {
   AttackAttrKey,
@@ -82,6 +85,8 @@ interface BattleTrackerEnvironmentProps {
   onUpdateSkillKit?: (keys:string[])=>void;
   characterHandle?:string;
   onUpdateCharacterHealth?: (health: BodyHealth) => void;
+  canEditCharacter?: boolean;
+  onSpendCharacterMana?: (poolKey: ManaPoolKey, amount: number) => { ok: boolean; error?: string };
   loggedUsername?: string;
   currentRole?: 'gamemaster' | 'player' | 'guest';
   onOpenRollBucket?: () => void;
@@ -113,6 +118,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   activeCharacterData,
   onUpdateSkillKit,characterHandle,
   onUpdateCharacterHealth,
+  canEditCharacter = true,
+  onSpendCharacterMana,
   loggedUsername,
   onOpenRollBucket,
   rollsCount = 0, quickPanel, onCloseQuickPanel,
@@ -150,6 +157,22 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     | { type: 'deleteEntity'; entityId: string; entityName: string }
     | null
   >(null);
+  const [pendingAttack, setPendingAttack] = useState<{
+    targetEntity: CombatEntity;
+    weaponName: string;
+    mode: 'Estocada' | 'Balanço';
+    apCost: number;
+    damageFormula: string;
+    basePrecision: number;
+    skillOverride?: AttackSkillKey;
+    extraMana: number;
+    poolKey: ManaPoolKey;
+    otherAdjustments: number;
+    selectedOptionDice: string;
+    confirmedBaseStage: number | null;
+    error: string;
+  } | null>(null);
+  const confirmingAttackRef = useRef(false);
 
   const chartScrollContainerRef = useRef<HTMLDivElement>(null);
   const currentTickLineRef = useRef<HTMLDivElement>(null);
@@ -465,16 +488,27 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     });
   };
 
-  const handleWeaponAttackAndRoll = (
-    targetEntity: CombatEntity,
-    weaponName: string,
-    mode: 'Estocada' | 'Balanço',
-    apCost: number,
-    damageFormula: string,
-    basePrecision: number,
-    skillOverride?: AttackSkillKey
+  const executeResolvedWeaponAttack = (
+    params: {
+      targetEntity: CombatEntity;
+      weaponName: string;
+      mode: 'Estocada' | 'Balanço';
+      apCost: number;
+      damageFormula: string;
+      basePrecision: number;
+      skillOverride?: AttackSkillKey;
+    },
+    growthMeta?: {
+      empoweredFormula: string;
+      extraMana: number;
+      poolLabel: string;
+      baseFormula: string;
+      baseStage: number;
+      finalStage: number;
+    }
   ) => {
-    if(!canActOn(targetEntity.id))return;
+    const { targetEntity, weaponName, mode, apCost, damageFormula, basePrecision, skillOverride } = params;
+    if (!canActOn(targetEntity.id)) return;
     const targetKey = skillOverride || attackSkillKey;
     const chosenSkill = skillCatalog.find((opt) => opt.key === targetKey) || {
       key: targetKey,
@@ -489,6 +523,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     };
 
     const chosenAttr = attrMap[attackAttrKey];
+    const finalDamageFormula = growthMeta ? growthMeta.empoweredFormula : damageFormula;
 
     const check = rollUniversalSkillCheck({
       skillValue: chosenSkill.value,
@@ -498,7 +533,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       targetCoverage,
     });
 
-    const dmgRoll = damageFormula ? rollDiceFormula(damageFormula) : null;
+    const dmgRoll = finalDamageFormula ? rollDiceFormula(finalDamageFormula) : null;
     setLastAttackFeedback({
       weaponName,
       mode,
@@ -506,12 +541,17 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       skillLabel: chosenSkill.label,
       attributeLabel: chosenAttr.label,
       check,
-      damageFormula: damageFormula || '—',
+      damageFormula: finalDamageFormula || '—',
       damageTotal: dmgRoll && dmgRoll.ok ? dmgRoll.total : null,
       damageRolls: dmgRoll && dmgRoll.ok ? dmgRoll.rolls : [],
     });
 
     advanceEntityAction(targetEntity.id, Math.max(1, apCost), { resetDefenseChain: true });
+
+    const hasManaGrowth = Boolean(growthMeta && growthMeta.extraMana > 0);
+    const manaSuffix = hasManaGrowth && growthMeta
+      ? ` · +${growthMeta.extraMana} Mana (${growthMeta.poolLabel}: ${growthMeta.baseFormula} → ${growthMeta.empoweredFormula})`
+      : '';
 
     void StorageApi.addRollToBucket({
       rollerName: targetEntity.name,
@@ -520,7 +560,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       isGm: targetEntity.type !== 'player' || isGmView,
       rollKind: 'attack',
       testTitle: `${weaponName} (${mode})`,
-      formula: `${chosenSkill.label} + ${chosenAttr.label}${damageFormula ? ` · ${damageFormula}` : ''}`,
+      formula: `${chosenSkill.label} + ${chosenAttr.label}${finalDamageFormula ? ` · ${finalDamageFormula}` : ''}`,
       condition:
         check.advantageDice > 0
           ? 'vantagem'
@@ -535,6 +575,14 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       ],
       totalValue: dmgRoll && dmgRoll.ok ? dmgRoll.total : check.netSuccesses,
       netSuccesses: check.netSuccesses,
+      manaDamageGrowthSpent: hasManaGrowth && growthMeta ? {
+        pool: growthMeta.poolLabel,
+        amount: growthMeta.extraMana,
+        baseFormula: growthMeta.baseFormula,
+        finalFormula: growthMeta.empoweredFormula,
+        baseStage: growthMeta.baseStage,
+        finalStage: growthMeta.finalStage,
+      } : undefined,
       outcomeLabel:
         dmgRoll && dmgRoll.ok
           ? `${check.outcomeLabel} · Dano ${dmgRoll.total}`
@@ -542,9 +590,122 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       outcomeTone: check.netSuccesses > 0 ? 'emerald' : check.netSuccesses < 0 ? 'rose' : 'slate',
       details:
         dmgRoll && dmgRoll.ok
-          ? `Dano [${dmgRoll.rolls.join(', ')}]${dmgRoll.spacedModifierStr} · Prec ${check.totalPrecision} · ${apCost} AP`
-          : `Prec ${check.totalPrecision} · ${apCost} AP`,
+          ? `Dano [${dmgRoll.rolls.join(', ')}]${dmgRoll.spacedModifierStr} · Prec ${check.totalPrecision} · ${apCost} AP${manaSuffix}`
+          : `Prec ${check.totalPrecision} · ${apCost} AP${manaSuffix}`,
     });
+  };
+
+  const handleWeaponAttackAndRoll = (
+    targetEntity: CombatEntity,
+    weaponName: string,
+    mode: 'Estocada' | 'Balanço',
+    apCost: number,
+    damageFormula: string,
+    basePrecision: number,
+    skillOverride?: AttackSkillKey
+  ) => {
+    if(!canActOn(targetEntity.id))return;
+    if (!damageFormula || !damageFormula.trim()) {
+      executeResolvedWeaponAttack({
+        targetEntity,
+        weaponName,
+        mode,
+        apCost,
+        damageFormula,
+        basePrecision,
+        skillOverride,
+      });
+      return;
+    }
+    setPendingAttack({
+      targetEntity,
+      weaponName,
+      mode,
+      apCost,
+      damageFormula: damageFormula.trim(),
+      basePrecision,
+      skillOverride,
+      extraMana: 0,
+      poolKey: 'vigor',
+      otherAdjustments: 0,
+      selectedOptionDice: '',
+      confirmedBaseStage: null,
+      error: '',
+    });
+  };
+
+  const handleConfirmPendingAttack = () => {
+    if (!pendingAttack || confirmingAttackRef.current) return;
+    const preview = computeDamageManaGrowthPreview({
+      baseFormula: pendingAttack.damageFormula,
+      extraMana: pendingAttack.extraMana,
+      otherStageAdjustments: pendingAttack.otherAdjustments,
+      selectedOptionDice: pendingAttack.selectedOptionDice,
+      confirmedBaseStage: pendingAttack.confirmedBaseStage,
+    });
+    if (!preview.ok) {
+      setPendingAttack((prev) =>
+        prev ? { ...prev, error: (preview as { error?: string }).error || 'Fórmula inválida.' } : null
+      );
+      return;
+    }
+
+    const poolSnap = activeCharacterData
+      ? getPoolSnapshot(activeCharacterData, pendingAttack.poolKey)
+      : null;
+
+    const validation = validateDamageGrowthCharge({
+      preview,
+      poolBalance: poolSnap?.current ?? 0,
+      canEditCharacter,
+    });
+
+    if (!validation.ok) {
+      setPendingAttack((prev) =>
+        prev
+          ? { ...prev, error: (validation as { error?: string }).error || 'Falha na validação.' }
+          : null
+      );
+      return;
+    }
+
+    confirmingAttackRef.current = true;
+    try {
+      if (pendingAttack.extraMana > 0) {
+        if (!onSpendCharacterMana) {
+          setPendingAttack((prev) =>
+            prev
+              ? { ...prev, error: 'Integração de reserva da ficha indisponível neste combate.' }
+              : null
+          );
+          confirmingAttackRef.current = false;
+          return;
+        }
+        const spendRes = onSpendCharacterMana(pendingAttack.poolKey, pendingAttack.extraMana);
+        if (!spendRes.ok) {
+          setPendingAttack((prev) =>
+            prev ? { ...prev, error: spendRes.error || 'Falha ao descontar Mana da ficha.' } : null
+          );
+          confirmingAttackRef.current = false;
+          return;
+        }
+      }
+
+      const snapshot = pendingAttack;
+      setPendingAttack(null);
+      executeResolvedWeaponAttack(snapshot, {
+        empoweredFormula: preview.empoweredStats.formula,
+        extraMana: snapshot.extraMana,
+        poolLabel: poolSnap?.shortLabel || snapshot.poolKey,
+        baseFormula: snapshot.damageFormula,
+        baseStage: preview.baseStage,
+        finalStage: preview.finalStage,
+      });
+    } finally {
+      setTimeout(() => {
+        confirmingAttackRef.current = false;
+      }, 250);
+    }
   };
 
   const updateCombatantHealth = (
@@ -1168,6 +1329,90 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
         combatProfile={combatProfile}
         playerEntity={playerEntity}
       />
+
+      {/* Pré-rolagem de ataque com opção rápida ou investimento de Mana Extra (Dice Growth) */}
+      <Modal
+        isOpen={Boolean(pendingAttack)}
+        onClose={() => setPendingAttack(null)}
+        theme="amber"
+        maxWidth="lg"
+        placement="center"
+        title={pendingAttack ? `${pendingAttack.weaponName} · ${pendingAttack.mode}` : 'Ataque'}
+        subtitle={pendingAttack ? `Base ${pendingAttack.damageFormula} · ${pendingAttack.apCost} AP · Dif ${attackDifficulty}` : undefined}
+        icon={<Swords size={18} className="text-amber-300" />}
+      >
+        {pendingAttack && (
+          <div className="flex flex-col gap-3 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                const snap = pendingAttack;
+                setPendingAttack(null);
+                executeResolvedWeaponAttack(snap);
+              }}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Dices size={15} />
+              <span>Rolagem rápida (sem Mana · {pendingAttack.damageFormula})</span>
+            </button>
+
+            <DamageManaGrowthPanel
+              baseFormula={pendingAttack.damageFormula}
+              characterData={activeCharacterData}
+              canEditCharacter={canEditCharacter}
+              extraMana={pendingAttack.extraMana}
+              onChangeExtraMana={(next) =>
+                setPendingAttack((prev) => (prev ? { ...prev, extraMana: next, error: '' } : null))
+              }
+              poolKey={pendingAttack.poolKey}
+              onChangePoolKey={(next) =>
+                setPendingAttack((prev) => (prev ? { ...prev, poolKey: next, error: '' } : null))
+              }
+              otherAdjustments={pendingAttack.otherAdjustments}
+              onChangeOtherAdjustments={(next) =>
+                setPendingAttack((prev) =>
+                  prev ? { ...prev, otherAdjustments: next, error: '' } : null
+                )
+              }
+              selectedOptionDice={pendingAttack.selectedOptionDice}
+              onChangeSelectedOptionDice={(next) =>
+                setPendingAttack((prev) => (prev ? { ...prev, selectedOptionDice: next } : null))
+              }
+              confirmedBaseStage={pendingAttack.confirmedBaseStage}
+              onChangeConfirmedBaseStage={(next) =>
+                setPendingAttack((prev) =>
+                  prev ? { ...prev, confirmedBaseStage: next, error: '' } : null
+                )
+              }
+            />
+
+            {pendingAttack.error && (
+              <p role="alert" className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+                {pendingAttack.error}
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setPendingAttack(null)}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/75 text-xs font-semibold cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPendingAttack}
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider cursor-pointer"
+              >
+                {pendingAttack.extraMana > 0
+                  ? `Confirmar Gasto (-${pendingAttack.extraMana} Mana) & Atacar`
+                  : 'Confirmar & Atacar'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </main>
   );
 };

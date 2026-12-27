@@ -4,7 +4,8 @@ import {AttributeRollConfig} from './dice/AttributeRollConfig';
 import {SkillRollConfig} from './dice/SkillRollConfig';
 import {AttributeRollResults} from './dice/AttributeRollResults';
 import {SkillRollResults} from './dice/SkillRollResults';
-import {DamageRollPanel} from './dice/DamageRollPanel';
+import {DamageRollPanel, type DamageRollConfirmPayload} from './dice/DamageRollPanel';
+import {GenericRollPanel} from './dice/GenericRollPanel';
 import {useRollAnimation} from '../hooks/useRollAnimation';
 import {rollAttributeDice,rollSkillDice,countSkillSuccesses,dieFace,type AttributeDieRoll,type SkillDieRoll} from '../utils/diceRollOperations';
 import {parseDiceFormula,rollDiceFormula} from '../utils/diceEngine';
@@ -12,7 +13,8 @@ import {useDialogFocus} from '../utils/useDialogFocus';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { List, X, Dices, RotateCcw, CheckCircle2, XCircle, Zap, Plus, Calculator, Shield, Brain, Crown, SlidersHorizontal, ChevronRight, Sparkles } from 'lucide-react';
-import { Attributes, SpiritusData, FocusConfig, ModifierCondition, GmModifier } from '../types';
+import { Attributes, SpiritusData, FocusConfig, ModifierCondition, GmModifier, CharacterData } from '../types';
+import type { ManaPoolKey } from '../utils/manaPools';
 import { StorageApi } from '../services/storageApi';
 import { useModalLayer } from '../utils/modalStack';
 
@@ -36,9 +38,12 @@ type Props = {
   spiritus?: SpiritusData;
   focusConfig?: FocusConfig;
   gmModifiers?: Record<string, GmModifier>;
+  characterData?: CharacterData;
+  canEditCharacter?: boolean;
+  onSpendCharacterMana?: (poolKey: ManaPoolKey, amount: number) => { ok: boolean; error?: string };
   rollerIdentity?: DiceRollerIdentity;
   onPrepareHQSupport?:(facilityId:string,assignmentId:string,skill:HQSkill)=>Promise<void>;
-  freeRoll?: { onChangeKind: (kind: 'skill' | 'attribute') => void; history: React.ReactNode };
+  freeRoll?: { onChangeKind: (kind: 'skill' | 'attribute' | 'generic') => void; history: React.ReactNode };
 };
 
 type DieType = 'd4' | 'd6' | 'd8' | 'd10' | 'd12' | 'd20';
@@ -54,7 +59,7 @@ const DIE_SIDES: Record<DieType, number> = {
 
 
 
-export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, freeRoll,onPrepareHQSupport }) => {
+export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes, spiritus, focusConfig, gmModifiers, characterData, canEditCharacter = true, onSpendCharacterMana, rollerIdentity, freeRoll,onPrepareHQSupport }) => {
   const hq=request?.headquarters;
   const [hqMode,setHqMode]=useState<'institution'|'support'>('institution');
   const [hqSpecial,setHqSpecial]=useState('');
@@ -221,8 +226,9 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     if (request.type === 'attribute') {
       setSelectedDie('d8');
     } else if (request.type === 'damage') {
-      executeDamageRoll(request.formula);
-    } else {
+      // Dano aguarda decisão pré-rolagem do jogador (Rolar Rápido vs Investir Mana Extra)
+      animation.cancel();
+    } else if (request.type !== 'generic') {
       const count = Math.max(1, request.dots);
       setSkillDiceCount(count);
     }
@@ -422,7 +428,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     setRollError('');setIsRolling(true);setSkillResults([]);
     animation.run(15,()=>setSkillResults(Array.from({length:initialDiceCount},(_,i)=>({id:'slot-'+i,val:dieFace(10),isExplosion:false,chainIndex:0}))),()=>{
       const finalRolls=rollSkillDice(baseCount,modifier);setSkillResults(finalRolls);setIsRolling(false);setLandedAnimationKey(Date.now());
-        if (request && request.type !== 'attribute' && request.type !== 'damage') {
+          if (request && request.type !== 'attribute' && request.type !== 'damage' && request.type !== 'generic') {
           const attrSum = selectedAtStart;
           const attrInfo = attrAtStart;
           const numMod = numericAtStart;
@@ -450,18 +456,19 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               isDiscarded: d.isDiscarded,
               isExplosion: d.isExplosion,
             })),
+            manaAdvantageSpent: manaAdvAtStart ? { pool: manaAdvAtStart.pool, amount: 1 } : undefined,
             netSuccesses,
             targetValue: diffTarget,
             outcomeLabel,
             outcomeTone,
-            details: hq ? [`Dif ${diffTarget}`,(hqSource?.name??hq.source),modeAtStart==='support'?'Apoio '+(hqAssignment?.operator??'')+' +'+headquartersSupportBonus(netSuccesses):'Casa',hq.integrity?'Integridade '+hq.integrity:'',specialAtStart].filter(Boolean).join(' · ') : manaAdvAtStart ? `Dif ${diffTarget} · Gasto Extra: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
+            details: hq ? [`Dif ${diffTarget}`,(hqSource?.name??hq.source),modeAtStart==='support'?'Apoio '+(hqAssignment?.operator??'')+' +'+headquartersSupportBonus(netSuccesses):'Casa',hq.integrity?'Integridade '+hq.integrity:'',specialAtStart].filter(Boolean).join(' · ') : manaAdvAtStart ? `Dif ${diffTarget} · Vantagem +Mana: ${manaAdvAtStart.pool}` : `Dif ${diffTarget}`,
           });
         }
 
     });
   };
 
-  const executeDamageRoll=(formula:string)=>{
+  const executeDamageRoll=(formula:string, growthMeta?: DamageRollConfirmPayload)=>{
     const parsed=parseDiceFormula(formula);animation.cancel();setDamageResults([]);
     if(parsed.ok===false){setRollError(parsed.error);setIsRolling(false);return}
     const {count,sides,modifier}=parsed,rollerAtStart=getRollerMeta();
@@ -469,7 +476,31 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
     animation.run(15,()=>setDamageResults(Array.from({length:count},(_,i)=>({dieIndex:i,sides,val:dieFace(sides)}))),()=>{
       const result=rollDiceFormula(formula);if(result.ok===false){setRollError(result.error);setIsRolling(false);return}
       const rolls=result.rolls.map((val,i)=>({dieIndex:i,sides,val}));setDamageResults(rolls);setIsRolling(false);setLandedAnimationKey(Date.now());
-      if(request?.type==='damage')void StorageApi.addRollToBucket({...rollerAtStart,rollKind:'damage',testTitle:`${request.name}${request.actionName?' · '+request.actionName:''}`,formula,diceFaces:rolls.map(r=>({val:r.val})),modifier,totalValue:result.total,outcomeLabel:`${result.total} Dano`,outcomeTone:'amber',details:request.damageType?.toUpperCase()});
+      const hasGrowth = Boolean(growthMeta && growthMeta.extraMana > 0);
+      const baseDetails = request?.type === 'damage' ? request.damageType?.toUpperCase() : undefined;
+      const growthDetails = hasGrowth && growthMeta
+        ? `+${growthMeta.extraMana} Mana (${growthMeta.poolLabel}: ${growthMeta.baseFormula} → ${growthMeta.formulaToRoll})`
+        : undefined;
+      if(request?.type==='damage')void StorageApi.addRollToBucket({
+        ...rollerAtStart,
+        rollKind:'damage',
+        testTitle:`${request.name}${request.actionName?' · '+request.actionName:''}`,
+        formula,
+        diceFaces:rolls.map(r=>({val:r.val, sides: r.sides, dieType: `d${r.sides}`})),
+        modifier,
+        totalValue:result.total,
+        outcomeLabel:`${result.total} Dano`,
+        outcomeTone:'amber',
+        manaDamageGrowthSpent: hasGrowth && growthMeta ? {
+          pool: growthMeta.poolLabel,
+          amount: growthMeta.extraMana,
+          baseFormula: growthMeta.baseFormula,
+          finalFormula: growthMeta.formulaToRoll,
+          baseStage: growthMeta.baseStage,
+          finalStage: growthMeta.finalStage,
+        } : undefined,
+        details:[baseDetails, growthDetails].filter(Boolean).join(' · ') || undefined,
+      });
     });
   };
 
@@ -734,7 +765,9 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
                       ? 'Domínio Elemental'
                       : request.type === 'damage'
                         ? `Dano • ${request.actionName || 'Balanço'}`
-                        : 'Perícia'}
+                        : request.type === 'generic'
+                          ? 'Rolador Genérico'
+                          : 'Perícia'}
               </span>
               <h3 className={`cosmic-dialog-title flex items-center gap-2 ${themeColors.text}`}>
                 {freeRoll ? bucketTab === 'history' ? 'Histórico' : 'Balde de Rolagem' : request.name}
@@ -762,11 +795,16 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
 
         {/* Barra de Etapas: Configuração > Rolar (para Atributo e Perícia/Domínio/Personalidade/Spiritus) */}
         {freeRoll && bucketTab === 'roll' && <div className="px-4 pt-3 shrink-0">
-          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de teste">
-            {(['skill','attribute'] as const).map(kind => <button key={kind} type="button" disabled={isRolling} aria-pressed={request.type === kind} onClick={() => freeRoll.onChangeKind(kind)} className={`rounded-xl min-h-11 border text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer ${request.type === kind ? 'border-amber-400/60 bg-amber-500/10 text-amber-300' : 'border-white/10 bg-white/5 text-white/65'}`}>{kind === 'skill' ? 'Perícia' : 'Atributo'} <span className="font-mono text-xs opacity-75">{kind === 'skill' ? 'Xd10' : '1dX'}</span></button>)}
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Tipo de teste">
+            {(['skill','attribute','generic'] as const).map(kind => (
+              <button key={kind} type="button" disabled={isRolling} aria-pressed={request.type === kind} onClick={() => freeRoll.onChangeKind(kind)} className={`rounded-xl min-h-11 border text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${request.type === kind ? 'border-amber-400/60 bg-amber-500/10 text-amber-300' : 'border-white/10 bg-white/5 text-white/65'}`}>
+                <span>{kind === 'skill' ? 'Perícia' : kind === 'attribute' ? 'Atributo' : 'Genérico'}</span>
+                <span className="font-mono text-[11px] opacity-75">{kind === 'skill' ? 'Xd10' : kind === 'attribute' ? '1dX' : 'Livre'}</span>
+              </button>
+            ))}
           </div>
         </div>}
-        {!freeRoll && request.type !== 'damage' && (
+        {!freeRoll && request.type !== 'damage' && request.type !== 'generic' && (
           <div className="px-4 sm:px-5 py-2 border-b border-white/10 bg-black/45 flex items-center gap-2 shrink-0 text-[11px]">
             <button
               type="button"
@@ -810,7 +848,38 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
               {rollStage === 'roll' && <AttributeRollResults request={request} attributeResult={attributeResult} attributeRolls={attributeRolls} selectedDie={selectedDie} rollModifier={rollModifier} numericModifier={numericModifier} isRolling={isRolling} landedAnimationKey={landedAnimationKey} themeColors={themeColors} onConfigure={()=>setRollStage('config')} onRoll={()=>executeAttributeRoll(selectedDie)} freeTarget={freeRoll ? freeTarget : undefined}/>} 
             </div>
           ) : request.type === 'damage' ? (
-            <DamageRollPanel request={request} rollError={rollError} damageResults={damageResults} landedAnimationKey={landedAnimationKey} isRolling={isRolling} damageModifier={damageModifier} executeDamageRoll={executeDamageRoll} themeColors={themeColors}/>
+            <DamageRollPanel request={request} rollError={rollError} damageResults={damageResults} landedAnimationKey={landedAnimationKey} isRolling={isRolling} damageModifier={damageModifier} executeDamageRoll={executeDamageRoll} themeColors={themeColors} characterData={characterData} canEditCharacter={canEditCharacter} onSpendMana={onSpendCharacterMana}/>
+          ) : request.type === 'generic' ? (
+            <GenericRollPanel
+              initialFormula={request.initialFormula}
+              onRecordRoll={({ rollName, formula, result }) => {
+                const rollerAtStart = getRollerMeta();
+                void StorageApi.addRollToBucket({
+                  ...rollerAtStart,
+                  rollKind: 'generic',
+                  testTitle: rollName,
+                  formula,
+                  modifier: result.modifier,
+                  diceFaces: result.flatFaces.map((f) => ({
+                    val: f.val,
+                    sides: f.sides,
+                    dieType: f.dieType,
+                    isNaturalMin: f.isNaturalMin,
+                    isNaturalMax: f.isNaturalMax,
+                  })),
+                  dieGroups: result.groups.map((g) => ({
+                    sides: g.sides,
+                    dieType: g.dieType,
+                    count: g.count,
+                    subtotal: g.subtotal,
+                  })),
+                  totalValue: result.grandTotal,
+                  outcomeLabel: `Total ${result.grandTotal}`,
+                  outcomeTone: 'amber',
+                  details: `${result.stats.totalDice} dado(s) · Mín ${result.stats.min} / Méd ${result.stats.mean} / Máx ${result.stats.max}`,
+                });
+              }}
+            />
           ) : (
             /* PERÍCIA ROLL UI (2 ETAPAS: CONFIGURAÇÃO > ROLAR) */
             <div className="flex flex-col gap-4">
@@ -834,7 +903,7 @@ export const DiceRollerModal: React.FC<Props> = ({ request, onClose, attributes,
             </div>
           )}
         </div>
-        {freeRoll && bucketTab === 'roll' && rollStage === 'config' && <div className="cosmic-dialog-footer shrink-0">
+        {freeRoll && bucketTab === 'roll' && rollStage === 'config' && request.type !== 'generic' && <div className="cosmic-dialog-footer shrink-0">
           <Button theme="amber" className="w-full" icon={<Dices size={16}/>} disabled={isRolling}
             onClick={() => { setRollStage('roll'); if(request.type === 'attribute') executeAttributeRoll(selectedDie); else executeSkillRoll(skillDiceCount); }}>Girar Dados</Button>
         </div>}

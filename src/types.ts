@@ -512,12 +512,30 @@ export interface RollBucketEntry {
   rollerUsername?: string;
   rollerColor?: string;
   isGm?: boolean;
-  rollKind: 'attribute' | 'skill' | 'personality' | 'domain' | 'spiritus' | 'damage' | 'initiative' | 'attack';
+  rollKind: 'attribute' | 'skill' | 'personality' | 'domain' | 'spiritus' | 'damage' | 'initiative' | 'attack' | 'generic';
   testTitle: string;
   formula?: string;
   condition?: ModifierCondition;
   modifier?: number;
-  diceFaces?: { val: number; isDiscarded?: boolean; isExplosion?: boolean }[];
+  diceFaces?: {
+    val: number;
+    isDiscarded?: boolean;
+    isExplosion?: boolean;
+    sides?: number;
+    dieType?: string;
+    isNaturalMin?: boolean;
+    isNaturalMax?: boolean;
+  }[];
+  dieGroups?: { sides: number; dieType?: string; count: number; subtotal: number }[];
+  manaAdvantageSpent?: { pool: string; amount: number };
+  manaDamageGrowthSpent?: {
+    pool: string;
+    amount: number;
+    baseStage?: number;
+    finalStage?: number;
+    baseFormula?: string;
+    finalFormula?: string;
+  };
   totalValue?: number;
   netSuccesses?: number;
   targetValue?: number;

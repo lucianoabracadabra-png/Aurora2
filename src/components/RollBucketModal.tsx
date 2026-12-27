@@ -33,7 +33,7 @@ const OUTCOME_TONE_CLASSES: Record<NonNullable<RollBucketEntry['outcomeTone']>, 
 };
 const KIND_LABELS: Record<RollBucketEntry['rollKind'], string> = {
   attribute: 'Atributo', skill: 'Perícia', personality: 'Personalidade', domain: 'Domínio',
-  spiritus: 'Spiritus', damage: 'Dano', initiative: 'Iniciativa', attack: 'Ataque',
+  spiritus: 'Spiritus', damage: 'Dano', initiative: 'Iniciativa', attack: 'Ataque', generic: 'Genérico',
 };
 const CONDITIONS: Record<ModifierCondition, string> = {
   normal: 'Normal', vantagem: 'Vantagem', desvantagem: 'Desvantagem',
@@ -53,16 +53,31 @@ function DiceFaces({ faces, explode }: { faces: RollBucketEntry['diceFaces']; ex
     <div className="flex flex-wrap items-center gap-1.5" aria-label="Faces dos dados">
       {faces.map((die, index) => {
         const explosive = !die.isDiscarded && (die.isExplosion || (explode && die.val === 10));
+        const label = die.dieType || (typeof die.sides === 'number' ? `d${die.sides}` : undefined);
+        const natMax = Boolean(die.isNaturalMax);
+        const natMin = Boolean(die.isNaturalMin);
         return (
           <span
             key={index}
-            title={die.isDiscarded ? 'Descartado' : explosive ? 'Explosão' : 'Dado'}
-            className={`inline-flex min-w-[30px] min-h-[30px] items-center justify-center gap-0.5 rounded-lg border px-1.5 py-1 font-mono text-sm font-semibold tabular-nums ${die.isDiscarded
+            title={
+              die.isDiscarded
+                ? 'Descartado'
+                : explosive
+                ? 'Explosão'
+                : label
+                ? `${label}: ${die.val}`
+                : 'Dado'
+            }
+            className={`inline-flex min-w-[30px] min-h-[30px] items-center justify-center gap-1 rounded-lg border px-1.5 py-1 font-mono text-sm font-semibold tabular-nums ${die.isDiscarded
               ? 'line-through opacity-50 border-rose-500/25 text-rose-300'
               : explosive ? 'bg-amber-500/15 border-amber-400/40 text-amber-300'
+              : natMax ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-200'
+              : natMin ? 'bg-rose-500/10 border-rose-400/35 text-rose-200'
               : 'bg-white/5 border-white/10 text-white/85'}`}
           >
-            {die.val}{explosive && <Zap size={10} aria-label="Explosão" />}
+            {label && <span className="text-[9px] uppercase text-white/45 font-sans">{label}</span>}
+            <span>{die.val}</span>
+            {explosive && <Zap size={10} aria-label="Explosão" />}
           </span>
         );
       })}
@@ -111,8 +126,34 @@ function HistoryRow({ entry }: { entry: RollBucketEntry }) {
           {typeof entry.modifier === 'number' && entry.modifier !== 0 && <span>Mod {entry.modifier > 0 ? '+' : ''}{entry.modifier}</span>}
           {typeof entry.targetValue === 'number' && <span>{entry.rollKind === 'attribute' ? 'Alvo' : 'Dif'} {entry.targetValue}</span>}
         </div>
+        {(entry.manaAdvantageSpent || entry.manaDamageGrowthSpent) && (
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+            {entry.manaAdvantageSpent && (
+              <span className="px-2 py-0.5 rounded border border-cyan-400/35 bg-cyan-500/10 text-cyan-200">
+                Vantagem (+Mana): {entry.manaAdvantageSpent.amount} ({entry.manaAdvantageSpent.pool})
+              </span>
+            )}
+            {entry.manaDamageGrowthSpent && (
+              <span className="px-2 py-0.5 rounded border border-amber-400/35 bg-amber-500/10 text-amber-200">
+                Dano (+Mana Growth): {entry.manaDamageGrowthSpent.amount} ({entry.manaDamageGrowthSpent.pool})
+                {entry.manaDamageGrowthSpent.baseFormula && entry.manaDamageGrowthSpent.finalFormula
+                  ? ` · ${entry.manaDamageGrowthSpent.baseFormula} → ${entry.manaDamageGrowthSpent.finalFormula}`
+                  : ''}
+              </span>
+            )}
+          </div>
+        )}
         <div className={`font-semibold ${tone}`}>{entry.outcomeLabel}</div>
-        <DiceFaces faces={entry.diceFaces} explode={!['attribute', 'damage'].includes(entry.rollKind)} />
+        {entry.dieGroups && entry.dieGroups.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-mono text-white/65">
+            {entry.dieGroups.map((g) => (
+              <span key={g.dieType || g.sides} className="px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                {g.count}{g.dieType || `d${g.sides}`}: {g.subtotal}
+              </span>
+            ))}
+          </div>
+        )}
+        <DiceFaces faces={entry.diceFaces} explode={!['attribute', 'damage', 'generic'].includes(entry.rollKind)} />
         {entry.details && <span className="text-white/55 break-words">{entry.details}</span>}
       </div>
     </details>
@@ -181,15 +222,29 @@ export function RollHistory({ rolls, availableSheets, isGmView = false, visibleS
   );
 }
 
-const FREE_REQUESTS: Record<'skill' | 'attribute', DiceRollRequest> = {
+const FREE_REQUESTS: Record<'skill' | 'attribute' | 'generic', DiceRollRequest> = {
   skill: { type: 'skill', name: 'Perícia livre', dots: 3, theme: 'amber' },
   attribute: { type: 'attribute', name: 'Atributo livre', value: 0, theme: 'amber' },
+  generic: { type: 'generic', name: 'Rolador Genérico', theme: 'amber' },
 };
 
 /** One roller: the bucket only adds a type switch and the shared history. */
-export function RollBucketModal({ isOpen, onClose, attributes, spiritus, focusConfig, gmModifiers, rollerIdentity, ...history }: RollBucketModalProps) {
-  const [kind, setKind] = useState<'skill' | 'attribute'>('skill');
-  useEffect(() => { if (!isOpen) setKind('skill'); }, [isOpen]);
+export function RollBucketModal({
+  isOpen,
+  onClose,
+  attributes,
+  spiritus,
+  focusConfig,
+  gmModifiers,
+  rollerIdentity,
+  initialKind = 'skill',
+  ...history
+}: RollBucketModalProps & { initialKind?: 'skill' | 'attribute' | 'generic' }) {
+  const [kind, setKind] = useState<'skill' | 'attribute' | 'generic'>(initialKind);
+  useEffect(() => {
+    if (!isOpen) setKind(initialKind);
+    else setKind(initialKind);
+  }, [isOpen, initialKind]);
   return <DiceRollerModal request={isOpen ? FREE_REQUESTS[kind] : null} onClose={onClose}
     attributes={attributes} spiritus={spiritus} focusConfig={focusConfig} gmModifiers={gmModifiers} rollerIdentity={rollerIdentity}
     freeRoll={{ onChangeKind: setKind, history: <RollHistory {...history}/> }}/>;

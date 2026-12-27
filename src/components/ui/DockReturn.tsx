@@ -1,7 +1,7 @@
 import React, {createContext, useContext} from 'react';
 import {ArrowLeft} from 'lucide-react';
 
-export type DockTool = 'auth'|'exp'|'rest'|'dice'|'party'|'notes'|'atlas'|'guide'|'notifications'|'settings'|'recovery'|'calendar'|'aurora';
+export type DockTool = 'auth'|'exp'|'rest'|'dice'|'party'|'notes'|'atlas'|'guide'|'notifications'|'settings'|'recovery'|'calendar'|'aurora'|'spells'|'rituals';
 export const DockReturnContext = createContext<(() => void)|null>(null);
 
 /** Only the root dialog opened by the launcher receives this context. */

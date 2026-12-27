@@ -69,6 +69,8 @@ type Props = {
   readonly?: boolean;
   characterData?: CharacterData;
   isGamemaster?: boolean;
+  onOpenSpellCalculator?: (ability?: Ability) => void;
+  onOpenRitualCalculator?: () => void;
 };
 
 const ARCHETYPE_CHIPS = [
@@ -100,7 +102,9 @@ export const Abilities: React.FC<Props> = ({
   readonly = false,
   characterData,
   isGamemaster = false,
-  preferenceScope
+  preferenceScope,
+  onOpenSpellCalculator,
+  onOpenRitualCalculator,
 }) => {
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [isAddingOpen, setIsAddingOpen] = useState(false);
@@ -449,10 +453,32 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* Top Action Bar (apenas criação / forja rápida quando editável) */}
-      {!readonly && (
+      {/* Top Action Bar (Calculadoras acessíveis sempre + criação / forja quando editável) */}
+      {(onOpenSpellCalculator || onOpenRitualCalculator || !readonly) && (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {isGamemaster && (
+          {onOpenSpellCalculator && (
+            <button
+              type="button"
+              onClick={() => onOpenSpellCalculator()}
+              className="px-3 py-1.5 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-fuchsia-200 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+              title="Abrir Calculadora de Magias (Arquiteto Arcano e Dice Growth)"
+            >
+              <Wand2 size={12} className="text-fuchsia-300" />
+              <span>Calc. Magias</span>
+            </button>
+          )}
+          {onOpenRitualCalculator && (
+            <button
+              type="button"
+              onClick={() => onOpenRitualCalculator()}
+              className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 font-bold text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+              title="Abrir Calculadora de Rituais (Tabela 29/10/2026)"
+            >
+              <Flame size={12} className="text-amber-300" />
+              <span>Calc. Rituais</span>
+            </button>
+          )}
+          {!readonly && isGamemaster && (
             <button
               type="button"
               onClick={() => {
@@ -468,7 +494,7 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
             </button>
           )}
 
-          <NewAbilityButton onClick={()=>openAbilityForm()}/>
+          {!readonly && <NewAbilityButton onClick={()=>openAbilityForm()}/>}
         </div>
       )}
 
@@ -515,25 +541,43 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
     {/* Special Ability Detail Modal */}
     {selectedAbility && <AbilityDetailModal ability={selectedAbility} isTraining={checkIsTraining(selectedAbility)} onClose={()=>setSelectedAbility(null)}
         footer={
-            !readonly ? (
-              <div className="flex items-center justify-between w-full">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRefiningAbility(selectedAbility);
-                    setForgePrompt(`Aprimorar e balancear: ${selectedAbility.name}`);
-                    setIsAiForgeOpen(true);
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600/30 to-fuchsia-600/30 hover:from-violet-600/50 hover:to-fuchsia-600/50 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
-                  title="Aprimorar formulação de regras e balancear custos com IA"
-                >
-                  <Sparkles size={13} className="text-fuchsia-300" />
-                  <span>Aprimorar com IA</span>
-                </button>
+            (!readonly || onOpenSpellCalculator) ? (
+              <div className="flex flex-wrap items-center justify-between w-full gap-2">
+                <div className="flex items-center gap-2">
+                  {onOpenSpellCalculator && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = selectedAbility;
+                        setSelectedAbility(null);
+                        onOpenSpellCalculator(target);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/45 text-fuchsia-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                    >
+                      <Wand2 size={13} className="text-fuchsia-300" />
+                      <span>Simular na Calc. Magias</span>
+                    </button>
+                  )}
+                  {!readonly && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRefiningAbility(selectedAbility);
+                        setForgePrompt(`Aprimorar e balancear: ${selectedAbility.name}`);
+                        setIsAiForgeOpen(true);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600/30 to-fuchsia-600/30 hover:from-violet-600/50 hover:to-fuchsia-600/50 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                      title="Aprimorar formulação de regras e balancear custos com IA"
+                    >
+                      <Sparkles size={13} className="text-fuchsia-300" />
+                      <span>Aprimorar com IA</span>
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setSelectedAbility(null)}
-                  className="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/75 text-xs font-semibold cursor-pointer transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/75 text-xs font-semibold cursor-pointer transition-colors ml-auto"
                 >
                   Fechar
                 </button>
@@ -992,6 +1036,20 @@ Fluxo: ${characterData.spiritus?.fluxo || 0}, Patrono: ${characterData.spiritus?
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {onOpenSpellCalculator && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsManagerOpen(false);
+                            onOpenSpellCalculator(ability);
+                          }}
+                          className="w-8 h-8 rounded-xl bg-white/5 hover:bg-fuchsia-500/20 text-white/50 hover:text-fuchsia-300 flex items-center justify-center transition-colors cursor-pointer"
+                          title="Abrir na Calculadora de Magias"
+                        >
+                          <Wand2 size={14} />
+                        </button>
+                      )}
                       {/* Selection Toggle Icon Button */}
                       <button
                         type="button"

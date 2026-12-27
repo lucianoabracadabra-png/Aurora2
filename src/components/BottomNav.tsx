@@ -27,7 +27,7 @@ import {
   LogOut,
   Dices,
   Compass,
-  Users, Castle, Building2, CalendarDays,
+  Users, Castle, Building2, CalendarDays, Flame,
 } from 'lucide-react';
 import { AuthSession } from '../services/storageApi';
 const AppFolderGrid=lazyWithRetry(()=>import('./AppFolderGrid'),'/src/components/AppFolderGrid.tsx','AppFolderGrid');
@@ -277,6 +277,8 @@ export interface BottomNavProps {
   isGmView: boolean;
   onToggleGmView: () => void;
   onOpenRollBucket?: () => void;
+  onOpenSpellCalculator?: () => void;
+  onOpenRitualCalculator?: () => void;
 }
 
 const PROFILE_STEP_THEMES = [
@@ -494,6 +496,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   isGmView,
   onToggleGmView,
   onOpenRollBucket,
+  onOpenSpellCalculator,
+  onOpenRitualCalculator,
 }) => {
   const [folder,setFolder] = useState<'aurora'|'calendars'|null>(null);
   const [isMainMenuOpen, setIsMainMenuOpen] = useState(false);
@@ -551,6 +555,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'exp', label: 'EXP', name: inHQ?'Experiência e melhorias do QG':'Focos e EXP', Icon: Calculator, color: 'bg-violet-500/15 border-violet-500/35 text-violet-300', run: inHQ?()=>onOpenFocusExp(restoreDock):dockApp('exp',onOpenFocusExp) },
     { id: 'rest', label: 'Descanso', Icon: Moon, color: 'bg-cyan-500/15 border-cyan-500/35 text-cyan-300', run: dockApp('rest',onOpenRest) },
     { id: 'dice', label: 'Dados', name: 'Balde de Rolagem', Icon: Dices, color: 'bg-amber-500/15 border-amber-500/35 text-amber-300', run: dockApp('dice',onOpenRollBucket) },
+    { id: 'spells', label: 'Magias', name: 'Calculadora de Magias', Icon: WandSparkles, color: 'bg-fuchsia-500/15 border-fuchsia-400/35 text-fuchsia-200', run: dockApp('spells',onOpenSpellCalculator) },
+    { id: 'rituals', label: 'Rituais', name: 'Calculadora de Rituais', Icon: Flame, color: 'bg-amber-500/15 border-amber-400/35 text-amber-200', run: dockApp('rituals',onOpenRitualCalculator) },
     { id: 'party', label: 'Grupo', name: 'Companheiros de Campanha', Icon: Users, color: 'bg-violet-500/12 border-violet-400/35 text-violet-200', run: dockApp('party',onOpenPartyViewer) },
     { id: 'headquarters', label: 'QG', name: 'Quartel-general da campanha', Icon: Castle, color: 'bg-amber-500/15 border-amber-400/35 text-amber-200', run: onOpenHeadquarters, disabled:inHQ },
     { id: 'calendar', label: 'Calendários', name:'Pasta de calendários', Icon:CalendarDays, color:'bg-cyan-500/15 border-cyan-400/35 text-cyan-200', run:onOpenCalendar?openCalendarFolder:undefined },

@@ -11,6 +11,7 @@ import {useGuardedSheetMutation} from './hooks/useGuardedSheetMutation';
 import {createSheetActions} from './utils/sheetActions';
 import {manaRegeneration,healthRegeneration} from './utils/sheetRegeneration';
 import {sheetAttributeRequest,sheetSkillRequest,sheetSpiritusRequest,sheetDamageRequest} from './utils/sheetRollRequests';
+import {trySpendManaFromCharacter, type ManaPoolKey} from './utils/manaPools';
 import {useEnvironmentPosition} from './hooks/useEnvironmentPosition';
 import type {Environment} from './utils/navigationContext';
 import type {CalendarAppId} from './utils/calendarApps';
@@ -186,6 +187,17 @@ const HeadquartersEnvironment = lazyWithRetry(
   '/src/components/headquarters/HeadquartersEnvironment.tsx',
   'HeadquartersEnvironment'
 );
+const SpellCalculatorModal = lazyWithRetry(
+  () => import('./components/bruxo/SpellCalculatorModal').then(m => ({default:m.SpellCalculatorModal})),
+  '/src/components/bruxo/SpellCalculatorModal.tsx',
+  'SpellCalculatorModal'
+);
+const RitualCalculatorModal = lazyWithRetry(
+  () => import('./components/bruxo/RitualCalculatorModal').then(m => ({default:m.RitualCalculatorModal})),
+  '/src/components/bruxo/RitualCalculatorModal.tsx',
+  'RitualCalculatorModal'
+);
+import type { SpellConfig } from './utils/spellCalculator';
 const CampaignPeerModal = lazyWithRetry(
   () => import('./components/CampaignPeerModal').then((m) => ({ default: m.CampaignPeerModal })),
   '/src/components/CampaignPeerModal.tsx',
@@ -890,10 +902,15 @@ export default function App() {
   const [atlasInitialZone, setAtlasInitialZone] = useState('3');
   const [isCreationWizardOpen, setIsCreationWizardOpen] = useState(false);
   const [creationWizardSeed, setCreationWizardSeed] = useState<CharacterData | null>(null);
+  const [isSpellCalcOpen, setIsSpellCalcOpen] = useState(false);
+  const [spellCalcAbility, setSpellCalcAbility] = useState<Ability | null>(null);
+  const [spellCalcSeed, setSpellCalcSeed] = useState<SpellConfig | undefined>(undefined);
+  const [isRitualCalcOpen, setIsRitualCalcOpen] = useState(false);
+  const [ritualSpellSeed, setRitualSpellSeed] = useState<SpellConfig | undefined>(undefined);
   const recoveryScope=authSession&&(isGmView||authSession.username===activeCharacterId.replace(/^char-/,''))?JSON.stringify([authSession.username,activeCharacterId]):undefined;
-  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false);setCalendarOpen(false)},[authSession?.username,activeCharacterId]);
+  useEffect(()=>{setIsGuideOpen(false);setIsFocusExpModalOpen(false);setIsExpAddModalOpen(false);setIsAtlasOpen(false);setPendingLevelUps([]);setLevelUpReviewOpen(false);setIsAuroraOpen(false);setSettingsOpen(false);setAlertsOpen(false);setIsNotesModalOpen(false);setModalInitialNoteId(null);setIsRestModalOpen(false);setIsRollBucketOpen(false);setDiceRollRequest(null);setIsFormRecoveryOpen(false);setGmModifierTarget(null);setActiveViewerModifier(null);setCharacterToDelete(null);setCharacterToChangePassword(null);setCharacterToRename(null);setIsCampaignGmModalOpen(false);setIsPeerViewerOpen(false);setCalendarOpen(false);setIsSpellCalcOpen(false);setSpellCalcAbility(null);setSpellCalcSeed(undefined);setIsRitualCalcOpen(false);setRitualSpellSeed(undefined)},[authSession?.username,activeCharacterId]);
   const [dockOrigin,setDockOrigin]=useState<{tool:DockTool;restore:()=>void}|null>(null);
-  const dockOpen=dockOrigin&&({auth:isAuthModalOpen,exp:isFocusExpModalOpen,rest:isRestModalOpen,dice:isRollBucketOpen,party:isPeerViewerOpen,notes:isNotesModalOpen,atlas:isAtlasOpen,guide:isGuideOpen,notifications:alertsOpen,settings:settingsOpen,recovery:isFormRecoveryOpen,calendar:calendarOpen,aurora:isAuroraOpen})[dockOrigin.tool];
+  const dockOpen=dockOrigin&&({auth:isAuthModalOpen,exp:isFocusExpModalOpen,rest:isRestModalOpen,dice:isRollBucketOpen,party:isPeerViewerOpen,notes:isNotesModalOpen,atlas:isAtlasOpen,guide:isGuideOpen,notifications:alertsOpen,settings:settingsOpen,recovery:isFormRecoveryOpen,calendar:calendarOpen,aurora:isAuroraOpen,spells:isSpellCalcOpen,rituals:isRitualCalcOpen})[dockOrigin.tool];
   useEffect(()=>{if(dockOrigin&&!dockOpen)setDockOrigin(null)},[dockOrigin,dockOpen]);
   useEffect(()=>setDockOrigin(null),[authSession?.username,activeCharacterId,activeEnvironment]);
   const dockBack=(tool:DockTool)=>dockOrigin?.tool===tool&&dockOpen?()=>{const restore=dockOrigin.restore;setDockOrigin(null);restore()}:null;
@@ -1108,6 +1125,64 @@ export default function App() {
   const rollFluxo=()=>{if(!isEditing)setDiceRollRequest(sheetSpiritusRequest(data,'Fluxo'))};
   const rollPatrono=()=>{if(!isEditing)setDiceRollRequest(sheetSpiritusRequest(data,'Patrono'))};
   const rollDamage=(name:string,actionName:string,formula:string,damageType:string,ap?:number,precision?:number)=>{if(!isEditing)setDiceRollRequest(sheetDamageRequest(name,actionName,formula,damageType,ap,precision))};
+  const spendCharacterMana = (poolKey: ManaPoolKey, amount: number): { ok: boolean; error?: string } => {
+    if (!Number.isInteger(amount) || amount < 0) {
+      return { ok: false, error: 'Quantidade de Mana inválida.' };
+    }
+    if (amount === 0) return { ok: true };
+    if (!canEditActiveCharacter) {
+      return { ok: false, error: 'Você não possui permissão para descontar Mana da ficha ativa.' };
+    }
+    const currentSnapshot = latestDataRef.current;
+    const preCheck = trySpendManaFromCharacter(currentSnapshot, poolKey, amount);
+    if (!preCheck.ok) {
+      return { ok: false, error: (preCheck as { error?: string }).error || 'Saldo insuficiente.' };
+    }
+    let mutationError: string | undefined;
+    applySheetMutation((prev) => {
+      const applied = trySpendManaFromCharacter(prev, poolKey, amount);
+      if (!applied.ok) {
+        mutationError = (applied as { error?: string }).error || 'Falha ao descontar Mana.';
+        return prev;
+      }
+      return applied.data;
+    });
+    if (mutationError) return { ok: false, error: mutationError };
+    return { ok: true };
+  };
+  const consumeCharacterInventoryItem = (itemId: string, qtyToConsume: number): { ok: boolean; error?: string } => {
+    const qty = Math.max(1, Math.trunc(qtyToConsume || 0));
+    if (!canEditActiveCharacter) {
+      return { ok: false, error: 'Você não possui permissão para consumir itens da ficha ativa.' };
+    }
+    const items = latestDataRef.current.inventory?.generalItems || [];
+    const target = items.find((i) => i.id === itemId);
+    if (!target) {
+      return { ok: false, error: 'Item não encontrado no inventário pessoal da ficha.' };
+    }
+    if ((target.quantity || 0) < qty) {
+      return {
+        ok: false,
+        error: `Quantidade insuficiente de "${target.name}" (disponível: ${target.quantity}, solicitado: ${qty}).`,
+      };
+    }
+    applySheetMutation((prev) => {
+      const currentItems = prev.inventory?.generalItems || [];
+      const found = currentItems.find((i) => i.id === itemId);
+      if (!found || (found.quantity || 0) < qty) return prev;
+      const nextItems = currentItems
+        .map((i) => (i.id === itemId ? { ...i, quantity: i.quantity - qty } : i))
+        .filter((i) => i.quantity > 0);
+      return {
+        ...prev,
+        inventory: {
+          ...prev.inventory,
+          generalItems: nextItems,
+        },
+      };
+    });
+    return { ok: true };
+  };
   // Save to local storage whenever data changes
   useEffect(() => {
     writeLocal('arcana_character_data',JSON.stringify(data));
@@ -1384,6 +1459,8 @@ export default function App() {
           characterHandle={activeCharacterId.replace(/^char-/,'')}
           onUpdateSkillKit={canEditActiveCharacter?keys=>applySheetMutation(prev=>({...prev,combatSkillKit:keys})):undefined}
           onUpdateCharacterHealth={(nextHealth: BodyHealth) => {if(canEditActiveCharacter)applySheetMutation(prev=>({...prev,health:nextHealth}))}}
+          canEditCharacter={canEditActiveCharacter}
+          onSpendCharacterMana={spendCharacterMana}
           loggedUsername={authSession?.username}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
           onOpenRollBucket={() => setIsRollBucketOpen(true)}
@@ -1702,6 +1779,15 @@ export default function App() {
                 readonly={!isEditing} 
                 characterData={data}
                 isGamemaster={authSession?.role === 'gamemaster' || isGmView}
+                onOpenSpellCalculator={(ab) => {
+                  setSpellCalcAbility(ab ?? null);
+                  setSpellCalcSeed(undefined);
+                  setIsSpellCalcOpen(true);
+                }}
+                onOpenRitualCalculator={() => {
+                  setRitualSpellSeed(undefined);
+                  setIsRitualCalcOpen(true);
+                }}
               /></Suspense>
             </BentoBox>
           </AnimatedSection>
@@ -1725,6 +1811,9 @@ export default function App() {
         spiritus={diceRollRequest?.headquarters?undefined:data.spiritus}
         focusConfig={diceRollRequest?.headquarters?undefined:data.focusConfig}
         gmModifiers={diceRollRequest?.headquarters?undefined:data.gmModifiers}
+        characterData={diceRollRequest?.headquarters?undefined:data}
+        canEditCharacter={canEditActiveCharacter}
+        onSpendCharacterMana={spendCharacterMana}
         rollerIdentity={{
           name: diceRollRequest?.headquarters?.name || data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
           username: authSession?.username,
@@ -2051,6 +2140,60 @@ export default function App() {
         }}
       /></DeferredDialog></DockReturnContext.Provider>
 
+      {/* Calculadora de Magias (Arquiteto Arcano + Reservas + Handoff para Dano) */}
+      <DockReturnContext.Provider value={dockBack('spells')}><DeferredDialog key={JSON.stringify(['isSpellCalcOpen',authSession?.username,activeCharacterId])} open={isSpellCalcOpen} title="Calculadora de Magias" theme="violet" onClose={()=>{setIsSpellCalcOpen(false);setSpellCalcAbility(null);setSpellCalcSeed(undefined)}}>
+        <SpellCalculatorModal
+          isOpen={isSpellCalcOpen}
+          onClose={()=>{setIsSpellCalcOpen(false);setSpellCalcAbility(null);setSpellCalcSeed(undefined)}}
+          characterData={data}
+          canEditCharacter={canEditActiveCharacter}
+          initialAbility={spellCalcAbility}
+          initialSpellSeed={spellCalcSeed}
+          rollerIdentity={{
+            name: data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
+            username: authSession?.username,
+            color: activeChar?.color || '#a855f7',
+            isGm: isGmView || authSession?.role === 'gamemaster',
+          }}
+          onSpendMana={spendCharacterMana}
+          onOpenDamageRoller={(req)=>setDiceRollRequest(req)}
+          onSendToRitual={(cfg)=>{
+            setIsSpellCalcOpen(false);
+            setRitualSpellSeed(cfg);
+            setIsRitualCalcOpen(true);
+          }}
+        />
+      </DeferredDialog></DockReturnContext.Provider>
+
+      {/* Calculadora de Rituais (Tabela 29/10/2026 + Participantes + Componentes + QG) */}
+      <DockReturnContext.Provider value={dockBack('rituals')}><DeferredDialog key={JSON.stringify(['isRitualCalcOpen',authSession?.username,activeCharacterId])} open={isRitualCalcOpen} title="Calculadora de Rituais" theme="amber" onClose={()=>{setIsRitualCalcOpen(false);setRitualSpellSeed(undefined)}}>
+        <RitualCalculatorModal
+          isOpen={isRitualCalcOpen}
+          onClose={()=>{setIsRitualCalcOpen(false);setRitualSpellSeed(undefined)}}
+          characterData={data}
+          canEditCharacter={canEditActiveCharacter}
+          initialSpellSeed={ritualSpellSeed}
+          rollerIdentity={{
+            name: data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
+            username: authSession?.username,
+            color: activeChar?.color || '#f59e0b',
+            isGm: isGmView || authSession?.role === 'gamemaster',
+          }}
+          authSession={authSession}
+          isGmView={isGmView}
+          campaigns={authSession.role==='gamemaster'?campaignWorkspace.campaigns:campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
+          preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)??campaignWorkspace.campaigns[0]?.id}
+          onSpendMana={spendCharacterMana}
+          onConsumeCharacterItem={consumeCharacterInventoryItem}
+          onOpenSpellCalculator={(seed)=>{
+            setIsRitualCalcOpen(false);
+            setSpellCalcAbility(null);
+            setSpellCalcSeed(seed);
+            setIsSpellCalcOpen(true);
+          }}
+        />
+      </DeferredDialog></DockReturnContext.Provider>
+
       {/* Floating Bottom Navigation & Main Menu Drawer */}
       <DockReturnContext.Provider value={dockBack('recovery')}><FormRecoveryCenter key={recoveryScope??'unavailable'} open={isFormRecoveryOpen&&Boolean(recoveryScope)} onClose={()=>setIsFormRecoveryOpen(false)} scope={recoveryScope}/></DockReturnContext.Provider>
       <BottomNav
@@ -2099,6 +2242,15 @@ export default function App() {
         isGmView={isGmView}
         onToggleGmView={handleToggleGmView}
         onOpenRollBucket={() => setIsRollBucketOpen(true)}
+        onOpenSpellCalculator={() => {
+          setSpellCalcAbility(null);
+          setSpellCalcSeed(undefined);
+          setIsSpellCalcOpen(true);
+        }}
+        onOpenRitualCalculator={() => {
+          setRitualSpellSeed(undefined);
+          setIsRitualCalcOpen(true);
+        }}
       />
     </div>
   );
