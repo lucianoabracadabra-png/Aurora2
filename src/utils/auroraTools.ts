@@ -1621,7 +1621,7 @@ export function executeAuroraTool(
             ? coerceNumber(bonusDice, 0, -10, 10)
             : 0;
 
-        // MODO INICIATIVA: floor(Velocidade/3) + 2 × sucessos(Prontidão d10 >= 7)
+        // MODO INICIATIVA V5: Velocidade (integral) + 2 × sucessos(Prontidão d10 >= 7)
         if (rollType === 'initiative' || normalizeArcanaKey(skill) === 'iniciativa' || normalizeArcanaKey(reason).includes('iniciativa')) {
           const agi = updatedData.attributes?.physical?.agility || 0;
           const exp = updatedData.attributes?.social?.expression || 0;
@@ -1664,7 +1664,7 @@ export function executeAuroraTool(
               netSuccesses: initRes.netSuccesses,
               totalInitiative: initRes.totalInitiative,
             },
-            message: `⚡ **Iniciativa RPG Bruxo**: Velocidade = ${agi} (AGI) + ${exp} (EXP) + ${rac} (RAC) = **${initRes.velocidade}** (base ⌊Vel/3⌋ = **${initRes.baseInit}**). Prontidão (${prontidao}) rolou [${keptList.join(', ')}]${expStr} com Dificuldade 7 → **${initRes.netSuccesses} sucesso(s)** (${initRes.hits} acertos - ${initRes.baseOnes} erro(s) base). **Iniciativa Total = ${initRes.baseInit} + 2×${initRes.netSuccesses} = ${initRes.totalInitiative}**!`,
+            message: `⚡ **Iniciativa RPG Bruxo V5**: Velocidade = ${agi} (AGI) + ${exp} (EXP) + ${rac} (RAC) = **${initRes.velocidade}** (base integral = **${initRes.baseInit}**). Prontidão (${prontidao}) rolou [${keptList.join(', ')}]${expStr} com Dificuldade 7 → **${initRes.netSuccesses} sucesso(s)** (${initRes.hits} acertos - ${initRes.baseOnes} erro(s) base). **Iniciativa Total = ${initRes.baseInit} + 2×${initRes.netSuccesses} = ${initRes.totalInitiative}**!`,
           };
         }
 

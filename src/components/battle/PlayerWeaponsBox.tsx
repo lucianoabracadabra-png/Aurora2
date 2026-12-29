@@ -11,6 +11,7 @@ import {
   getWeaponDefaultSkill,
 } from '../../utils/combatTrackerHelpers';
 import { UniversalSkillCheckResult } from '../../utils/diceEngine';
+import { computeHitDifficulty } from '../../utils/bruxoCombatEngine';
 
 export interface AttackRollFeedback {
   weaponName: string;
@@ -91,6 +92,22 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
   onRollWeaponAttack,
 }) => {
   const [showKitConfig, setShowKitConfig] = useState(false);
+  const [showV5TargetCalc, setShowV5TargetCalc] = useState(false);
+  const [targetVel, setTargetVel] = useState(4);
+  const [targetCombat, setTargetCombat] = useState(4);
+  const [sizeAdj, setSizeAdj] = useState(0);
+  const [sceneAdj, setSceneAdj] = useState(0);
+
+  const v5HitDif = useMemo(
+    () =>
+      computeHitDifficulty({
+        targetVelocidade: targetVel,
+        targetCombat,
+        sizeAdjustment: sizeAdj,
+        sceneAdjustment: sceneAdj,
+      }),
+    [sceneAdj, sizeAdj, targetCombat, targetVel],
+  );
 
   const kitSkillOptions = useMemo(() => {
     const validKeys = skillKitKeys.length > 0 ? skillKitKeys : [...DEFAULT_ATTACK_SKILL_KIT];
@@ -286,9 +303,22 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-semibold text-white/60">
-                  Dificuldade do Teste
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-white/60">
+                    Dificuldade do Teste
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowV5TargetCalc((v) => !v)}
+                    className={`min-h-[28px] px-2 rounded-lg border text-[10px] font-semibold cursor-pointer transition-colors ${
+                      showV5TargetCalc
+                        ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
+                        : 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white/65 hover:text-white'
+                    }`}
+                  >
+                    Calc. Alvo V5
+                  </button>
+                </div>
                 <div className="flex items-center justify-between gap-2 bg-white/[0.03] border border-white/10 rounded-xl p-1">
                   <button
                     type="button"
@@ -310,6 +340,58 @@ export const PlayerWeaponsBox: React.FC<PlayerWeaponsBoxProps> = ({
                     <Plus size={14} />
                   </button>
                 </div>
+                {showV5TargetCalc && (
+                  <div className="p-2.5 rounded-xl bg-[#070411]/90 border border-cyan-400/30 flex flex-col gap-2">
+                    <div className="text-[10px] text-cyan-200/85 font-mono">
+                      DIF V5 = Vel alvo + Combate alvo + Porte + M
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                        <span>Vel alvo</span>
+                        <input
+                          type="number"
+                          value={targetVel}
+                          onChange={(e) => setTargetVel(Number(e.target.value) || 0)}
+                          className="w-full rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                        <span>Combate</span>
+                        <input
+                          type="number"
+                          value={targetCombat}
+                          onChange={(e) => setTargetCombat(Number(e.target.value) || 0)}
+                          className="w-full rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                        <span>Porte</span>
+                        <input
+                          type="number"
+                          value={sizeAdj}
+                          onChange={(e) => setSizeAdj(Number(e.target.value) || 0)}
+                          className="w-full rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                        <span>Cena M</span>
+                        <input
+                          type="number"
+                          value={sceneAdj}
+                          onChange={(e) => setSceneAdj(Number(e.target.value) || 0)}
+                          className="w-full rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                        />
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onChangeDifficulty(v5HitDif)}
+                      className="min-h-[36px] w-full rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-100 text-xs font-bold font-mono cursor-pointer transition-colors"
+                    >
+                      Aplicar DIF {v5HitDif}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 

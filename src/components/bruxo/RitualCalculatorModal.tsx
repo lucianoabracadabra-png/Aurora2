@@ -1,15 +1,21 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Building2,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
   Crown,
   Dices,
   Flame,
+  Lock,
   Package,
   Plus,
   RotateCcw,
   Save,
+  Settings2,
+  ShieldAlert,
   Sparkles,
   Trash2,
   Users,
@@ -19,39 +25,55 @@ import type { DiceRollerIdentity } from '../DiceRollerModal';
 import { readHeadquarters, saveHeadquarters } from '../../services/headquartersApi';
 import { StorageApi, type AuthSession } from '../../services/storageApi';
 import type { Campaign, CharacterData, ModifierCondition } from '../../types';
-import { getBruxoConfig } from '../../utils/bruxoConfig';
+import {
+  OFFICIAL_BRUXO_V5_RULES,
+  getBruxoConfig,
+  resetBruxoConfigOverrides,
+  saveBruxoConfigOverrides,
+  type BruxoExperimentalBalanceConfig,
+} from '../../utils/bruxoConfig';
 import { getCharacterSkillCatalog } from '../../utils/combatTrackerHelpers';
 import type { Headquarters } from '../../utils/headquarters';
-import { getAllPoolSnapshots, type ManaPoolKey } from '../../utils/manaPools';
+import { ExtraManaLookupButton } from './ExtraManaReferenceModal';
+import { SpellStepEditor } from './SpellStepEditor';
 import {
   SPELL_ATTRIBUTE_OPTIONS,
   SPELL_DOMAIN_OPTIONS,
-  ARQUITETO_DURATION_OPTIONS,
-  ARQUITETO_NATURE_OPTIONS,
-  ARQUITETO_POTENCY_OPTIONS,
-  ARQUITETO_RANGE_OPTIONS,
-  ARQUITETO_TARGETS_OPTIONS,
-  calculateComplexityPoints,
   formatPendingNumber,
   importAbilityToSpellConfig,
   type SpellConfig,
 } from '../../utils/spellCalculator';
 import {
+  RITUAL_FOUNDATION_RISK_DEFAULTS,
+  activateStoredRitual,
   applyManualParticipantSuccesses,
   buildHqInfrastructureSelection,
   componentFromCharacterItem,
   componentFromHqItem,
+  computeRitualPrepCapacity,
+  computeRitualSabotageImpact,
+  computeRitualStepEstimate,
   createDefaultRitualDraft,
   createRitualParticipant,
   deleteSavedRitual,
+  getMissingFoundationsSummary,
+  getMissingPreparationChecklist,
+  getRitualFoundationDetail,
   loadSavedRituals,
+  normalizeResumedRitualDraft,
+  recordRitualAtmaPayment,
+  resolveRitualConductionParameters,
   rollParticipantPreparation,
   rollRitualConduction,
   saveRitualLocally,
   summarizeRitual,
   type RitualComponentItem,
   type RitualDraft,
+  type RitualFinalApproach,
+  type RitualFoundationKey,
+  type RitualFoundationStatus,
   type RitualParticipant,
+  type RitualTimeUnit,
 } from '../../utils/ritualCalculator';
 
 interface Props {
@@ -65,10 +87,23 @@ interface Props {
   isGmView?: boolean;
   campaigns?: Campaign[];
   preferredCampaignId?: string;
-  onSpendMana?: (poolKey: ManaPoolKey, amount: number) => { ok: boolean; error?: string };
   onConsumeCharacterItem?: (itemId: string, quantity: number) => { ok: boolean; error?: string };
   onOpenSpellCalculator?: (spellSeed?: SpellConfig) => void;
 }
+
+const TIME_UNITS: Array<{ value: RitualTimeUnit; label: string }> = [
+  { value: 'minutos', label: 'Minutos' },
+  { value: 'horas', label: 'Horas' },
+  { value: 'dias', label: 'Dias' },
+  { value: 'turnos', label: 'Turnos' },
+  { value: 'unidades', label: 'Unidades' },
+];
+
+const APPROACH_OPTIONS: Array<{ value: RitualFinalApproach; label: string; hint: string }> = [
+  { value: 'rituais', label: 'Rituais', hint: 'Perícia Rituais + Fluxo' },
+  { value: 'ocultismo', label: 'Ocultismo', hint: 'Perícia Ocultismo + Fluxo' },
+  { value: 'dominio', label: 'Domínio', hint: 'Domínio selecionado + Fluxo' },
+];
 
 const fieldClass =
   'cosmic-field w-full min-w-0 bg-black/55 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400';
@@ -79,12 +114,14 @@ function NullableNumberInput({
   onChange,
   placeholder = 'Pendente',
   allowNegative = false,
+  allowDecimal = false,
 }: {
   label: string;
   value: number | null;
   onChange: (next: number | null) => void;
   placeholder?: string;
   allowNegative?: boolean;
+  allowDecimal?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1">
@@ -106,6 +143,7 @@ function NullableNumberInput({
       </div>
       <input
         type="number"
+        step={allowDecimal ? '0.5' : '1'}
         min={allowNegative ? undefined : 0}
         placeholder={placeholder}
         value={value === null ? '' : value}
@@ -117,7 +155,8 @@ function NullableNumberInput({
           }
           const parsed = Number(raw);
           if (Number.isFinite(parsed)) {
-            onChange(allowNegative ? parsed : Math.max(0, Math.trunc(parsed)));
+            const next = allowDecimal ? parsed : Math.trunc(parsed);
+            onChange(allowNegative ? next : Math.max(0, next));
           }
         }}
         className={`${fieldClass} font-mono tabular-nums`}
@@ -130,14 +169,12 @@ export const RitualCalculatorModal: React.FC<Props> = ({
   isOpen,
   onClose,
   characterData,
-  canEditCharacter = true,
   initialSpellSeed,
   rollerIdentity,
   authSession,
   isGmView = false,
   campaigns = [],
   preferredCampaignId,
-  onSpendMana,
   onConsumeCharacterItem,
   onOpenSpellCalculator,
 }) => {
@@ -156,13 +193,22 @@ export const RitualCalculatorModal: React.FC<Props> = ({
     headquarters: Headquarters | null;
     persisted: boolean;
   }>({ loading: false, error: '', headquarters: null, persisted: false });
-  const spendingLockRef = useRef(false);
-
-  const cfg = getBruxoConfig();
+  const [showStoragePanel, setShowStoragePanel] = useState(false);
+  const [showTestConfigPanel, setShowTestConfigPanel] = useState(false);
+  const [testConfig, setTestConfig] = useState<BruxoExperimentalBalanceConfig>(() => getBruxoConfig());
+  const [configVersion, setConfigVersion] = useState(0);
+  const [paymentAmount, setPaymentAmount] = useState(1);
+  const [activationActor, setActivationActor] = useState(
+    characterData?.identity?.name || rollerIdentity?.name || '',
+  );
+  const [activationDateIso, setActivationDateIso] = useState(
+    () => new Date().toISOString().slice(0, 10),
+  );
 
   useEffect(() => {
     if (!isOpen) return;
     setSavedRituals(loadSavedRituals());
+    setTestConfig(getBruxoConfig());
     setStatusNotice('');
     setErrorNotice('');
     if (initialSpellSeed) {
@@ -200,16 +246,27 @@ export const RitualCalculatorModal: React.FC<Props> = ({
     };
   }, [isOpen, authSession?.username, selectedCampaignId]);
 
-  const pools = useMemo(
-    () => (characterData ? getAllPoolSnapshots(characterData) : []),
-    [characterData],
-  );
   const skillCatalog = useMemo(
     () => getCharacterSkillCatalog(characterData),
     [characterData],
   );
-  const summary = useMemo(() => summarizeRitual(draft), [draft]);
-  const complexity = useMemo(() => calculateComplexityPoints(draft.spell), [draft.spell]);
+  const summary = useMemo(() => summarizeRitual(draft), [draft, configVersion]);
+  const estimate = useMemo(() => computeRitualStepEstimate(draft), [draft, configVersion]);
+  const missingChecklist = useMemo(() => getMissingPreparationChecklist(draft), [draft, configVersion]);
+  const missingFoundationsSummary = useMemo(
+    () => getMissingFoundationsSummary(draft, Math.max(1, estimate.validatedStepsCount)),
+    [draft, estimate.validatedStepsCount, configVersion],
+  );
+  const prepCapacity = useMemo(
+    () => computeRitualPrepCapacity(draft, characterData),
+    [draft, characterData, configVersion],
+  );
+  const sabotageImpact = useMemo(() => computeRitualSabotageImpact(draft), [draft]);
+  const conductionParams = useMemo(
+    () => resolveRitualConductionParameters(draft, characterData),
+    [draft, characterData, configVersion],
+  );
+
   const canPersistHq = Boolean(
     isGmView && authSession?.role === 'gamemaster' && hqState.persisted && hqState.headquarters,
   );
@@ -270,90 +327,51 @@ export const RitualCalculatorModal: React.FC<Props> = ({
       formula: `${rolled.rollSummary?.diceCount || 1}d10`,
       condition: rolled.rollCondition,
       modifier: rolled.attributeValue + (rolled.circumstantialModifier || 0),
-      targetValue: rolled.difficulty ?? cfg.defaultCastDifficulty,
+      targetValue: rolled.difficulty ?? conductionParams.difficulty,
       diceFaces: (rolled.rollSummary?.rolls || []).map((r) => ({
         val: r.val,
         isDiscarded: r.isDiscarded,
         isExplosion: r.isExplosion,
       })),
       netSuccesses: rolled.netSuccesses ?? 0,
-      outcomeLabel: `${rolled.rollSummary?.outcomeLabel || ''} (×${rolled.multiplier} = +${rolled.bonusProduced})`,
+      outcomeLabel: rolled.failed
+        ? `${rolled.rollSummary?.outcomeLabel || 'Falha'} (registrada separadamente)`
+        : `${rolled.rollSummary?.outcomeLabel || ''} (×${rolled.multiplier} = +${rolled.bonusProduced})`,
       outcomeTone: (rolled.netSuccesses ?? 0) >= 1 ? 'emerald' : (rolled.netSuccesses ?? 0) === 0 ? 'slate' : 'rose',
       details: `Tabela 29/10/2026 · Perícia Nível ${rolled.skillLevel} (×${rolled.multiplier})`,
     });
 
     setStatusNotice(
-      `Preparo de "${target.characterName || target.role}" registrado: ${rolled.netSuccesses} sucesso(s) × ${rolled.multiplier} = +${rolled.bonusProduced}.`,
+      rolled.failed
+        ? `Preparo de "${target.characterName || target.role}" resultou em falha (${rolled.netSuccesses}) — registrada separadamente sem gerar bônus.`
+        : `Preparo de "${target.characterName || target.role}": ${rolled.netSuccesses} sucesso(s) × ${rolled.multiplier} = +${rolled.bonusProduced}.`,
     );
-  };
-
-  const handleDeductParticipantMana = (participantId: string) => {
-    if (spendingLockRef.current) return;
-    const target = draft.participants.find((p) => p.id === participantId);
-    if (!target) return;
-    if (target.manaDeducted) {
-      setStatusNotice('A Mana deste participante já foi descontada e não será cobrada novamente.');
-      return;
-    }
-    const amount = Math.max(0, Math.trunc(target.manaInvested || 0));
-    if (amount <= 0) {
-      setErrorNotice('Informe uma quantidade positiva de Mana antes de descontar.');
-      return;
-    }
-    if (!canEditCharacter) {
-      setErrorNotice('Sem permissão para editar e descontar reservas da ficha ativa.');
-      return;
-    }
-    if (!onSpendMana) {
-      setErrorNotice('Integração de reserva da ficha indisponível.');
-      return;
-    }
-    spendingLockRef.current = true;
-    try {
-      const res = onSpendMana(target.manaPoolKey, amount);
-      if (!res.ok) {
-        setErrorNotice(res.error || 'Falha ao descontar Mana.');
-        return;
-      }
-      updateDraft((prev) => ({
-        ...prev,
-        participants: prev.participants.map((p) =>
-          p.id === participantId ? { ...p, manaDeducted: true } : p,
-        ),
-      }));
-      const poolLabel = pools.find((p) => p.key === target.manaPoolKey)?.shortLabel || target.manaPoolKey;
-      setStatusNotice(`${amount} de ${poolLabel} descontado da ficha ativa e travado contra recobrança.`);
-    } finally {
-      setTimeout(() => {
-        spendingLockRef.current = false;
-      }, 250);
-    }
   };
 
   const handleSaveRitual = (markConcluded = false) => {
     const cleanTitle = draft.title.trim() || `Ritual: ${draft.spell.name || 'Sem nome'}`;
-    const toSave: RitualDraft = {
+    const toSave: RitualDraft = normalizeResumedRitualDraft({
       ...draft,
       title: cleanTitle,
       status: markConcluded ? 'concluido' : draft.status,
-    };
+    });
     const nextList = saveRitualLocally(toSave);
     setDraft(toSave);
     setSavedRituals(nextList);
     setStatusNotice(
       markConcluded
         ? `Ritual "${cleanTitle}" concluído e salvo localmente.`
-        : `Ritual "${cleanTitle}" salvo em preparação (${nextList.length} salvo(s) no dispositivo).`,
+        : `Ritual "${cleanTitle}" salvo em preparação (${nextList.length} salvo(s) neste navegador).`,
     );
   };
 
   const handleResumeSavedRitual = (id: string) => {
     const found = savedRituals.find((r) => r.id === id);
     if (!found) return;
-    setDraft(found);
+    setDraft(normalizeResumedRitualDraft(found));
     setErrorNotice('');
     setStatusNotice(
-      `Ritual "${found.title}" retomado no ponto exato: preparos gravados e recursos descontados foram preservados sem repetir rolagens ou cobranças.`,
+      `Ritual "${found.title}" retomado: preparos gravados foram preservados sem duplicação ou rerolagem.`,
     );
   };
 
@@ -362,7 +380,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
     if (!item) return;
     const comp = componentFromCharacterItem(item);
     updateDraft((prev) => ({ ...prev, components: [...prev.components, comp] }));
-    setStatusNotice(`Componente "${item.name}" vinculado ao inventário pessoal.`);
+    setStatusNotice(`Ingrediente "${item.name}" vinculado ao inventário pessoal.`);
   };
 
   const handleAddComponentFromHq = (itemId: string) => {
@@ -371,7 +389,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
     if (!item) return;
     const comp = componentFromHqItem(item, hqState.headquarters.name);
     updateDraft((prev) => ({ ...prev, components: [...prev.components, comp] }));
-    setStatusNotice(`Componente "${item.name}" vinculado ao estoque de ${hqState.headquarters.name}.`);
+    setStatusNotice(`Ingrediente "${item.name}" vinculado ao estoque de ${hqState.headquarters.name}.`);
   };
 
   const handleUpdateComponent = (compId: string, patch: Partial<RitualComponentItem>) => {
@@ -445,37 +463,35 @@ export const RitualCalculatorModal: React.FC<Props> = ({
     }
 
     handleUpdateComponent(comp.id, { state: 'consumed' });
-    setStatusNotice(`Componente "${comp.name}" marcado como consumido neste ritual.`);
+    setStatusNotice(`Ingrediente "${comp.name}" marcado como consumido neste ritual.`);
   };
 
   const handleConductRitual = () => {
-    const cond = rollRitualConduction(draft);
+    const cond = rollRitualConduction(draft, characterData);
     updateDraft((prev) => ({ ...prev, conduction: cond }));
     const conductor = draft.participants.find((p) => p.isConductor) || draft.participants[0];
-    if (conductor && cond.executed) {
-      void StorageApi.addRollToBucket({
-        rollerName: conductor.characterName || rollerIdentity?.name || 'Condutor',
-        rollerUsername: rollerIdentity?.username,
-        rollerColor: rollerIdentity?.color || '#f59e0b',
-        isGm: Boolean(rollerIdentity?.isGm),
-        rollKind: 'skill',
-        testTitle: `${draft.title || 'Ritual'} · Condução Final`,
-        formula: `${Math.max(1, conductor.skillLevel)}d10`,
-        condition: conductor.rollCondition,
-        modifier: conductor.attributeValue + (conductor.circumstantialModifier || 0),
-        targetValue: draft.finalDifficulty ?? draft.originalDifficulty ?? cfg.defaultCastDifficulty,
-        diceFaces: cond.rolls.map((r) => ({
-          val: r.val,
-          isDiscarded: r.isDiscarded,
-          isExplosion: r.isExplosion,
-        })),
-        netSuccesses: cond.netSuccesses ?? 0,
-        outcomeLabel: cond.outcomeLabel,
-        outcomeTone: (cond.netSuccesses ?? 0) >= 1 ? 'emerald' : (cond.netSuccesses ?? 0) === 0 ? 'slate' : 'rose',
-        details: `Bônus bruto ${summary.grossPrepBonus} · Aplicado Mestre ${summary.appliedBonus ?? 'Pendente'}`,
-      });
-    }
-    setStatusNotice(`Condução do ritual registrada: ${cond.outcomeLabel}.`);
+    void StorageApi.addRollToBucket({
+      rollerName: conductor?.characterName || rollerIdentity?.name || 'Condutor',
+      rollerUsername: rollerIdentity?.username,
+      rollerColor: rollerIdentity?.color || '#f59e0b',
+      isGm: Boolean(rollerIdentity?.isGm),
+      rollKind: 'skill',
+      testTitle: `${draft.title || 'Ritual'} · Condução Final (${cond.approachLabel})`,
+      formula: `${cond.baseDice}d10`,
+      condition: draft.conductionCondition,
+      modifier: cond.totalModifier,
+      targetValue: cond.difficulty,
+      diceFaces: cond.rolls.map((r) => ({
+        val: r.val,
+        isDiscarded: r.isDiscarded,
+        isExplosion: r.isExplosion,
+      })),
+      netSuccesses: cond.netSuccesses ?? 0,
+      outcomeLabel: cond.outcomeLabel,
+      outcomeTone: (cond.netSuccesses ?? 0) >= 1 ? 'emerald' : (cond.netSuccesses ?? 0) === 0 ? 'slate' : 'rose',
+      details: `${cond.approachLabel} + Fluxo (${cond.fluxoUsed}) + Bônus aprovado (${cond.approvedBonusUsed}) · Bruto ${summary.grossPrepBonus}`,
+    });
+    setStatusNotice(`Condução final registrada: ${cond.outcomeLabel}.`);
   };
 
   return (
@@ -486,29 +502,23 @@ export const RitualCalculatorModal: React.FC<Props> = ({
       maxWidth="4xl"
       placement="center"
       title="Calculadora de Rituais"
-      subtitle="Tabela de Preparo 29/10/2026, participantes, componentes, QG e retomada segura"
+      subtitle="Quatro fundamentos, operações simultâneas, Tabela 29/10/2026 e condução final"
       icon={<Flame size={20} className="text-amber-300" />}
       anchors={[
-        { id: 'ritual-saved', label: 'Rituais Salvos & PC' },
-        { id: 'ritual-participants', label: 'Condutor & Preparo' },
-        { id: 'ritual-components', label: 'Componentes & QG' },
-        { id: 'ritual-execution', label: 'Condução & Resumo' },
+        { id: 'ritual-saved', label: 'Fundamentos & Retomada' },
+        { id: 'ritual-steps', label: 'Operações & Pendências' },
+        { id: 'ritual-participants', label: 'Preparos (29/10/2026)' },
+        { id: 'ritual-components', label: 'Ingredientes & QG' },
+        { id: 'ritual-execution', label: 'Condução Final' },
       ]}
     >
       <div className="flex flex-col gap-5 text-xs">
-        {/* Aviso de retomada & persistência */}
-        <div className="rounded-xl border border-amber-400/30 bg-amber-950/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-100/85">
+        {/* Banner & Consulta passiva de Mana extra */}
+        <div className="rounded-xl border border-amber-400/30 bg-amber-950/20 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-100/90">
           <span>
-            Rituais em andamento ficam salvos em <code className="font-mono">localStorage</code>. Retomar preserva preparos e gastos sem repetir rolagens ou descontos.
+            Rituais salvos em <code className="font-mono">localStorage</code> preservam preparações sem repetir testes nem duplicar entradas. Nenhum débito automático de Mana é feito aqui.
           </span>
-          <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
-            <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-200">
-              Oficial 29/10/2026: ×0,5 / ×1 / ×2 / ×4
-            </span>
-            <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">
-              Fração residual preservada
-            </span>
-          </div>
+          <ExtraManaLookupButton defaultUseFilter="Ritual" />
         </div>
 
         {errorNotice && (
@@ -523,17 +533,17 @@ export const RitualCalculatorModal: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Seção 1: Rituais Salvos & Definição da Magia */}
+        {/* Seção 1: Retomada & Os Quatro Fundamentos */}
         <section id="ritual-saved" className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-[11px] uppercase tracking-wider font-bold text-amber-300">
-              1. Ritual, Definição Arcana & Retomada
+              1. Identificação, Retomada & Quatro Fundamentos do Bruxo
             </h4>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => handleSaveRitual(false)}
-                className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-100 font-semibold flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-100 font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <Save size={12} />
                 <span>Salvar em Preparação</span>
@@ -544,7 +554,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                   setDraft(createDefaultRitualDraft(undefined, characterData));
                   setStatusNotice('Novo rascunho de ritual iniciado.');
                 }}
-                className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-white/80 font-semibold flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-white/80 font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw size={12} />
                 <span>Novo Ritual</span>
@@ -553,10 +563,10 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => onOpenSpellCalculator(draft.spell)}
-                  className="px-2.5 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 font-semibold flex items-center gap-1 cursor-pointer"
+                  className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <Sparkles size={12} />
-                  <span>Editar na Calc. de Magias</span>
+                  <span>Abrir na Calc. de Magias</span>
                 </button>
               )}
             </div>
@@ -579,7 +589,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                   <option value="">Selecionar ritual salvo...</option>
                   {savedRituals.map((r) => (
                     <option key={r.id} value={r.id}>
-                      {r.title} ({r.status === 'concluido' ? 'Concluído' : 'Em preparação'} · Bruto {summarizeRitual(r).grossPrepBonus})
+                      {r.title} ({r.status === 'concluido' ? 'Concluído' : 'Em preparação'} · Bruto +{summarizeRitual(r).grossPrepBonus})
                     </option>
                   ))}
                 </select>
@@ -614,8 +624,8 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                     ...prev,
                     title: `Ritual: ${ab.name}`,
                     spell: imported,
-                    originalDifficulty: imported.difficulty,
-                    finalDifficulty: imported.difficulty,
+                    originalDifficulty: imported.realDifficulty,
+                    finalDifficulty: imported.realDifficulty,
                   }));
                   setStatusNotice(`Definição de "${ab.name}" importada sem modificar a ficha.`);
                 }}
@@ -623,9 +633,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
               >
                 <option value="">Escolher habilidade do Grimório...</option>
                 {(characterData?.abilities || []).map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
+                  <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
               </select>
             </div>
@@ -638,6 +646,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
               </label>
               <input
                 type="text"
+                placeholder="Ex: Proteção da Casa do Tear"
                 value={draft.title}
                 onChange={(e) => updateDraft((p) => ({ ...p, title: e.target.value }))}
                 className={fieldClass}
@@ -646,119 +655,391 @@ export const RitualCalculatorModal: React.FC<Props> = ({
 
             <div className="flex flex-col gap-1">
               <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
-                Domínio & Complexidade
+                Domínio predominante
               </label>
-              <div className="flex items-center gap-2">
-                <select
-                  value={draft.spell.domainKey}
-                  onChange={(e) =>
-                    updateDraft((p) => ({
-                      ...p,
-                      spell: { ...p.spell, domainKey: e.target.value as SpellConfig['domainKey'] },
-                    }))
-                  }
-                  className={fieldClass}
-                >
-                  {SPELL_DOMAIN_OPTIONS.map((d) => (
-                    <option key={d.key} value={d.key}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>
-                <span className="px-2.5 py-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 font-mono font-bold whitespace-nowrap">
-                  {complexity.totalPc} PC
-                </span>
-              </div>
+              <select
+                aria-label="Domínio do ritual"
+                value={draft.spell.domainKey}
+                onChange={(e) =>
+                  updateDraft((p) => ({
+                    ...p,
+                    spell: { ...p.spell, domainKey: e.target.value as SpellConfig['domainKey'] },
+                  }))
+                }
+                className={fieldClass}
+              >
+                {SPELL_DOMAIN_OPTIONS.map((d) => (
+                  <option key={d.key} value={d.key}>
+                    {d.label} ({characterData?.domains?.[d.key] ?? 0})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
-            <select
-              aria-label="Potência ritual"
-              value={draft.spell.potency}
-              onChange={(e) =>
-                updateDraft((p) => ({ ...p, spell: { ...p.spell, potency: e.target.value as SpellConfig['potency'] } }))
-              }
-              className={fieldClass}
-            >
-              {ARQUITETO_POTENCY_OPTIONS.map((o) => (
-                <option key={o.key} value={o.key}>{o.label} (+{o.pc})</option>
-              ))}
-            </select>
-            <select
-              aria-label="Alvos ritual"
-              value={draft.spell.targetsArea}
-              onChange={(e) =>
-                updateDraft((p) => ({ ...p, spell: { ...p.spell, targetsArea: e.target.value as SpellConfig['targetsArea'] } }))
-              }
-              className={fieldClass}
-            >
-              {ARQUITETO_TARGETS_OPTIONS.map((o) => (
-                <option key={o.key} value={o.key}>{o.label} (+{o.pc})</option>
-              ))}
-            </select>
-            <select
-              aria-label="Duração ritual"
-              value={draft.spell.duration}
-              onChange={(e) =>
-                updateDraft((p) => ({ ...p, spell: { ...p.spell, duration: e.target.value as SpellConfig['duration'] } }))
-              }
-              className={fieldClass}
-            >
-              {ARQUITETO_DURATION_OPTIONS.map((o) => (
-                <option key={o.key} value={o.key}>{o.label} (+{o.pc})</option>
-              ))}
-            </select>
-            <select
-              aria-label="Alcance ritual"
-              value={draft.spell.range}
-              onChange={(e) =>
-                updateDraft((p) => ({ ...p, spell: { ...p.spell, range: e.target.value as SpellConfig['range'] } }))
-              }
-              className={fieldClass}
-            >
-              {ARQUITETO_RANGE_OPTIONS.map((o) => (
-                <option key={o.key} value={o.key}>{o.label} (+{o.pc})</option>
-              ))}
-            </select>
-            <select
-              aria-label="Natureza ritual"
-              value={draft.spell.nature}
-              onChange={(e) =>
-                updateDraft((p) => ({ ...p, spell: { ...p.spell, nature: e.target.value as SpellConfig['nature'] } }))
-              }
-              className={fieldClass}
-            >
-              {ARQUITETO_NATURE_OPTIONS.map((o) => (
-                <option key={o.key} value={o.key}>{o.label} (+{o.pc})</option>
-              ))}
-            </select>
-            <input
-              type="number"
-              aria-label="Ajuste Mestre PC no ritual"
-              placeholder="Ajuste GM PC"
-              value={draft.spell.gmPcAdjustment}
-              onChange={(e) =>
-                updateDraft((p) => ({
-                  ...p,
-                  spell: { ...p.spell, gmPcAdjustment: Math.trunc(Number(e.target.value) || 0) },
-                }))
-              }
-              className={`${fieldClass} font-mono text-amber-200`}
-            />
+          {/* Quatro Fundamentos V5 (estado explícito/implícito/ausente, riscos, materiais, responsável) */}
+          <div className="rounded-xl border border-amber-400/25 bg-black/40 p-3 flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                Quatro Fundamentos do Ritual (não somam a P; cada ausente soma +{missingFoundationsSummary.penaltyPerMissing} DIF)
+              </span>
+              <span className="text-[10px] font-mono text-amber-200">
+                {missingFoundationsSummary.missingKeys.length} ausente(s) · Penalidade DIF: +{missingFoundationsSummary.totalPenalty}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {(
+                [
+                  {
+                    key: 'corpo',
+                    title: 'Corpo — espaço físico, geometria, materiais, desenho e posições',
+                    placeholder: 'Ex: Inscrições nas fundações e posições dos participantes',
+                  },
+                  {
+                    key: 'espirito',
+                    title: 'Espírito — origem, caminho, condução, canalizadores e destino',
+                    placeholder: 'Ex: Circulação de Ânima através dos canalizadores',
+                  },
+                  {
+                    key: 'alma',
+                    title: 'Alma — intenção, beneficiários, vínculos, limites e finalidade',
+                    placeholder: 'Ex: Reconhecimento dos moradores e limites da proteção',
+                  },
+                  {
+                    key: 'troca',
+                    title: 'Troca — oferta, condição, compromisso, contraparte e permanência',
+                    placeholder: 'Ex: Energia da Casa autorizada pelos responsáveis',
+                  },
+                ] as Array<{ key: RitualFoundationKey; title: string; placeholder: string }>
+              ).map(({ key, title, placeholder }) => {
+                const detail = getRitualFoundationDetail(draft, key);
+                const updateFoundation = (
+                  text: string,
+                  status: RitualFoundationStatus,
+                  extra?: Partial<{ responsible: string; materials: string; risks: string }>,
+                ) => {
+                  updateDraft((p) => {
+                    const prevDetail = getRitualFoundationDetail(p, key);
+                    return {
+                      ...p,
+                      foundations: { ...p.foundations, [key]: text },
+                      foundationDetails: {
+                        ...(p.foundationDetails || {
+                          corpo: getRitualFoundationDetail(p, 'corpo'),
+                          espirito: getRitualFoundationDetail(p, 'espirito'),
+                          alma: getRitualFoundationDetail(p, 'alma'),
+                          troca: getRitualFoundationDetail(p, 'troca'),
+                        }),
+                        [key]: {
+                          status,
+                          text,
+                          responsible: extra?.responsible ?? prevDetail.responsible,
+                          materials: extra?.materials ?? prevDetail.materials,
+                          risks:
+                            extra?.risks ??
+                            (prevDetail.risks || RITUAL_FOUNDATION_RISK_DEFAULTS[key]),
+                        },
+                      },
+                    };
+                  });
+                };
+
+                return (
+                  <div
+                    key={key}
+                    className={`rounded-xl border p-2.5 flex flex-col gap-1.5 ${
+                      detail.status === 'ausente'
+                        ? 'border-rose-400/35 bg-rose-950/15'
+                        : 'border-white/10 bg-black/35'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <label className="text-[10px] uppercase tracking-wider text-white/75 font-semibold">
+                        {title}
+                      </label>
+                      <select
+                        aria-label={`Estado do fundamento ${key}`}
+                        value={detail.status}
+                        onChange={(e) =>
+                          updateFoundation(
+                            draft.foundations[key],
+                            e.target.value as RitualFoundationStatus,
+                          )
+                        }
+                        className="bg-black/65 border border-white/15 rounded-lg px-2 py-0.5 text-[10px] font-semibold text-amber-200"
+                      >
+                        <option value="definido_explicito">Definido (explícito)</option>
+                        <option value="resolvido_implicito">Resolvido (implícito)</option>
+                        <option value="ausente">Ausente (+DIF e Risco)</option>
+                      </select>
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder={placeholder}
+                      value={draft.foundations[key]}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const nextStatus: RitualFoundationStatus = val.trim()
+                          ? detail.status === 'ausente'
+                            ? 'definido_explicito'
+                            : detail.status
+                          : detail.status === 'resolvido_implicito'
+                          ? 'resolvido_implicito'
+                          : 'ausente';
+                        updateFoundation(val, nextStatus);
+                      }}
+                      className={`${fieldClass} resize-y`}
+                    />
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input
+                        type="text"
+                        placeholder="Responsável"
+                        value={detail.responsible}
+                        onChange={(e) =>
+                          updateFoundation(draft.foundations[key], detail.status, {
+                            responsible: e.target.value,
+                          })
+                        }
+                        className={fieldClass}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Materiais / Base"
+                        value={detail.materials}
+                        onChange={(e) =>
+                          updateFoundation(draft.foundations[key], detail.status, {
+                            materials: e.target.value,
+                          })
+                        }
+                        className={fieldClass}
+                      />
+                    </div>
+                    {detail.status === 'ausente' && (
+                      <div className="text-[10px] text-rose-200 font-mono">
+                        Risco ativo: {detail.risks || RITUAL_FOUNDATION_RISK_DEFAULTS[key]}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        {/* Seção 2: Condutor, Participantes & Tabela 29/10/2026 */}
+        {/* Seção 2: Editor de Operações & Balanceamento V5 + O que falta preparar */}
+        <section id="ritual-steps" className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="text-[11px] uppercase tracking-wider font-bold text-cyan-300">
+                2. Operações Mágicas do Ritual, Cadeia L & Estimativa V5
+              </h4>
+              <p className="text-[11px] text-white/55">
+                DIF = 3 + P + faltas + M · Tempo = 3 + 2L · Atma = ⌈P/{testConfig.ritualCostDivisor}⌉ (&quot;em teste&quot;, sem taxa extra por perícia auxiliar).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-xs">
+              <span className="px-2.5 py-1 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-cyan-200 font-bold">
+                P = {estimate.validatedStepsCount}
+              </span>
+              <span className="px-2.5 py-1 rounded-xl border border-amber-400/35 bg-amber-500/10 text-amber-200 font-bold">
+                L = {estimate.longestChainLength}
+              </span>
+              {estimate.simultaneousStepsCount > 0 && (
+                <span className="px-2.5 py-1 rounded-xl border border-white/15 bg-black/40 text-white/80">
+                  {estimate.simultaneousStepsCount} simultânea(s)
+                </span>
+              )}
+            </div>
+          </div>
+
+          <SpellStepEditor
+            steps={draft.spell.steps}
+            isRitual
+            accent="amber"
+            onChange={(steps) =>
+              updateDraft((p) => ({ ...p, spell: { ...p.spell, steps } }))
+            }
+          />
+
+          {/* Ajuste justificado de P, M e Tempo + Unidade */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-1">
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
+                Ajuste de Operações (Mestre)
+              </label>
+              <input
+                type="number"
+                value={draft.stepsAdjustment}
+                onChange={(e) =>
+                  updateDraft((p) => ({
+                    ...p,
+                    stepsAdjustment: Math.trunc(Number(e.target.value) || 0),
+                  }))
+                }
+                className={`${fieldClass} font-mono tabular-nums`}
+              />
+            </div>
+            <div className="flex flex-col gap-1 sm:col-span-2">
+              <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
+                Justificativa do ajuste de P
+              </label>
+              <input
+                type="text"
+                placeholder="Obrigatória para aplicar ajuste em P"
+                value={draft.stepsAdjustmentReason}
+                onChange={(e) =>
+                  updateDraft((p) => ({ ...p, stepsAdjustmentReason: e.target.value }))
+                }
+                className={fieldClass}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">
+                Ajuste DIF do Mestre (M)
+              </label>
+              <input
+                type="number"
+                value={draft.difficultyAdjustment}
+                onChange={(e) =>
+                  updateDraft((p) => ({
+                    ...p,
+                    difficultyAdjustment: Math.trunc(Number(e.target.value) || 0),
+                  }))
+                }
+                className={`${fieldClass} font-mono tabular-nums`}
+              />
+            </div>
+          </div>
+
+          {estimate.stepsAdjustmentNeedsReason && (
+            <p className="text-[11px] text-amber-300 flex items-center gap-1.5">
+              <AlertTriangle size={13} />
+              <span>Informe uma justificativa para aplicar o ajuste manual no número de operações.</span>
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">
+                Executores disponíveis (paralelismo)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={draft.availableExecutors ?? 1}
+                onChange={(e) =>
+                  updateDraft((p) => ({
+                    ...p,
+                    availableExecutors: Math.max(1, Math.trunc(Number(e.target.value) || 1)),
+                  }))
+                }
+                className={`${fieldClass} font-mono tabular-nums`}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
+                Unidade de tempo (Mestre)
+              </label>
+              <select
+                aria-label="Unidade de tempo"
+                value={draft.timeUnit}
+                onChange={(e) =>
+                  updateDraft((p) => ({ ...p, timeUnit: e.target.value as RitualTimeUnit }))
+                }
+                className={fieldClass}
+              >
+                {TIME_UNITS.map((u) => (
+                  <option key={u.value} value={u.value}>{u.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1 sm:col-span-2">
+              <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
+                Redução por paralelismo / nota do Mestre
+              </label>
+              <input
+                type="text"
+                placeholder="Ex: 3 portas em paralelo com 3 executores reduzem L"
+                value={draft.parallelismNote}
+                onChange={(e) =>
+                  updateDraft((p) => ({ ...p, parallelismNote: e.target.value }))
+                }
+                className={fieldClass}
+              />
+            </div>
+          </div>
+
+          {/* Quadro V5 do Ritual */}
+          {estimate.incomplete ? (
+            <div className="rounded-xl border border-amber-400/35 bg-amber-950/20 px-3 py-2 text-xs text-amber-200">
+              Adicione ao menos 1 operação mágica para calcular DIF, Tempo e Atma sugeridos.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-black/45 border border-white/10 rounded-xl p-3 font-mono tabular-nums">
+              <div>
+                <span className="text-[10px] text-white/45 block uppercase">DIF Sugerida</span>
+                <strong className="text-base text-amber-200">{estimate.suggestedDifficulty}</strong>
+                <span className="text-[10px] text-white/50 block">
+                  3 + {estimate.validatedStepsCount} + {estimate.missingFoundationsPenalty} (faltas){' '}
+                  {estimate.difficultyAdjustment >= 0 ? '+' : ''}
+                  {estimate.difficultyAdjustment}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-white/45 block uppercase">Tempo Sugerido</span>
+                <strong className="text-base text-cyan-200">
+                  {estimate.suggestedTime} {draft.timeUnit}
+                </strong>
+                <span className="text-[10px] text-white/50 block">
+                  3 + 2 × {estimate.longestChainLength} (cadeia L)
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-white/45 block uppercase">Atma Base (&quot;em teste&quot;)</span>
+                <strong className="text-base text-fuchsia-200">
+                  {estimate.suggestedMana} + componentes
+                </strong>
+                <span className="text-[10px] text-white/50 block">
+                  ⌈{estimate.validatedStepsCount}/{testConfig.ritualCostDivisor}⌉ (sem taxa de perícia auxiliar)
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* O que falta preparar */}
+          <div className="rounded-xl border border-white/12 bg-black/40 p-3 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200 flex items-center gap-1.5">
+                <ClipboardCheck size={14} />
+                O que falta preparar ({missingChecklist.length})
+              </span>
+              {missingChecklist.length === 0 && (
+                <span className="text-[11px] text-emerald-300 font-semibold">
+                  Tudo pronto para condução!
+                </span>
+              )}
+            </div>
+            {missingChecklist.length > 0 && (
+              <ul className="list-disc list-inside text-xs text-amber-100/85 flex flex-col gap-0.5">
+                {missingChecklist.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* Seção 3: Condutor, Participantes & Tabela 29/10/2026 */}
         <section id="ritual-participants" className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-[11px] uppercase tracking-wider font-bold text-cyan-300 flex items-center gap-1.5">
                 <Users size={14} />
-                <span>2. Condutor & Participantes (Tabela 29/10/2026)</span>
+                <span>3. Condutor & Preparações Auxiliares (Tabela 29/10/2026)</span>
               </h4>
               <p className="text-[11px] text-white/55">
-                Nível 1–3 (×0,5) · Nível 4–5 (×1) · Nível 6 (×2) · Nível 7 (×4).
+                Apenas sucessos líquidos positivos somam: 1–3 (×0,5) · 4–5 (×1) · 6 (×2) · 7 (×4). Falhas são registradas separadamente.
               </p>
             </div>
             <button
@@ -769,11 +1050,33 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                   participants: [...prev.participants, createRitualParticipant()],
                 }))
               }
-              className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-100 font-bold flex items-center gap-1 cursor-pointer"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-100 font-bold flex items-center gap-1 cursor-pointer"
             >
               <Plus size={13} />
               <span>Adicionar Participante</span>
             </button>
+          </div>
+
+          {/* Barra de capacidade de preparo ("em teste") */}
+          <div
+            className={`rounded-xl border px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2 ${
+              prepCapacity.exceedsCapacity || prepCapacity.duplicateProblems.length > 0
+                ? 'border-amber-400/45 bg-amber-950/20 text-amber-100'
+                : 'border-white/10 bg-black/40 text-white/75'
+            }`}
+          >
+            <span>
+              <strong>Capacidade de preparos (&quot;em teste&quot;):</strong>{' '}
+              {prepCapacity.distinctProblemsCount} /{' '}
+              {prepCapacity.maxCapacity === null
+                ? 'Ilimitado'
+                : `${prepCapacity.maxCapacity} (Condução ${prepCapacity.conductionSkillLevel} + Fluxo ${prepCapacity.fluxoValue})`}
+            </span>
+            {prepCapacity.duplicateProblems.length > 0 && (
+              <span className="text-amber-300 font-mono">
+                Mesmo problema repetido: {prepCapacity.duplicateProblems.join(', ')}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-col gap-3">
@@ -787,7 +1090,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleSetConductor(p.id)}
@@ -800,10 +1103,15 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                       <Crown size={11} />
                       <span>{p.isConductor ? 'Condutor' : `Participante #${idx + 1}`}</span>
                     </button>
-                    <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-black/50 border border-white/10 text-cyan-200">
+                    <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-black/50 border border-white/10 text-cyan-200 tabular-nums">
                       Mult: ×{p.multiplier} · Bônus: +{p.bonusProduced}
                     </span>
-                    {p.netSuccessesSource !== 'pending' && (
+                    {p.failed && (
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-rose-200">
+                        Falha registrada ({p.netSuccesses})
+                      </span>
+                    )}
+                    {p.netSuccessesSource !== 'pending' && !p.failed && (
                       <span className="text-[10px] font-mono text-emerald-300">
                         [{p.netSuccessesSource === 'roller' ? 'Rolado' : 'Mestre'}]
                       </span>
@@ -829,7 +1137,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
                   <div className="flex flex-col gap-1">
                     <label className="text-[10px] text-white/45 uppercase">Nome</label>
                     <input
@@ -851,6 +1159,16 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
+                    <label className="text-[10px] text-white/45 uppercase">Problema resolvido</label>
+                    <input
+                      type="text"
+                      placeholder="Ex: geometria dos batentes"
+                      value={p.problemSolved || ''}
+                      onChange={(e) => updateParticipant(p.id, { problemSolved: e.target.value })}
+                      className={fieldClass}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
                     <label className="text-[10px] text-white/45 uppercase">Atributo & Valor</label>
                     <div className="flex gap-1">
                       <select
@@ -868,7 +1186,9 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                         max={15}
                         value={p.attributeValue}
                         onChange={(e) =>
-                          updateParticipant(p.id, { attributeValue: Math.max(0, Math.trunc(Number(e.target.value) || 0)) })
+                          updateParticipant(p.id, {
+                            attributeValue: Math.max(0, Math.trunc(Number(e.target.value) || 0)),
+                          })
                         }
                         className="w-14 bg-black/55 border border-white/15 rounded-xl px-2 py-2 font-mono text-xs text-center text-white"
                       />
@@ -909,7 +1229,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
                   <NullableNumberInput
                     label="Dificuldade (Dif)"
                     value={p.difficulty}
@@ -960,95 +1280,78 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                     }
                   />
 
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[10px] uppercase tracking-wider text-white/55 font-semibold">
-                      Mana Investida
-                    </label>
-                    <div className="flex gap-1">
-                      <select
-                        disabled={p.manaDeducted}
-                        value={p.manaPoolKey}
-                        onChange={(e) =>
-                          updateParticipant(p.id, { manaPoolKey: e.target.value as ManaPoolKey })
-                        }
-                        className={fieldClass}
-                      >
-                        {pools.map((pool) => (
-                          <option key={pool.key} value={pool.key}>
-                            {pool.shortLabel} ({pool.current})
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="number"
-                        min={0}
-                        disabled={p.manaDeducted}
-                        value={p.manaInvested}
-                        onChange={(e) =>
-                          updateParticipant(p.id, {
-                            manaInvested: Math.max(0, Math.trunc(Number(e.target.value) || 0)),
-                          })
-                        }
-                        className="w-14 bg-black/55 border border-white/15 rounded-xl px-2 py-2 font-mono text-xs text-center text-white disabled:opacity-60"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleRollParticipant(p.id)}
-                      className="px-2.5 py-2 rounded-xl border border-amber-400/50 bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 font-bold flex items-center justify-center gap-1 cursor-pointer"
-                    >
-                      <Dices size={12} />
-                      <span>{p.netSuccessesSource === 'pending' ? 'Rolar Preparo' : 'Rolar Novamente'}</span>
-                    </button>
-                    {p.manaInvested > 0 && (
-                      <button
-                        type="button"
-                        disabled={p.manaDeducted}
-                        onClick={() => handleDeductParticipantMana(p.id)}
-                        className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${
-                          p.manaDeducted
-                            ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200 cursor-default'
-                            : 'border-violet-400/45 bg-violet-500/20 hover:bg-violet-500/30 text-violet-100 cursor-pointer'
-                        }`}
-                      >
-                        {p.manaDeducted ? 'Mana Descontada' : 'Descontar da Ficha'}
-                      </button>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRollParticipant(p.id)}
+                    className="min-h-[38px] px-2.5 py-2 rounded-xl border border-amber-400/50 bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 font-bold flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Dices size={12} />
+                    <span>{p.netSuccessesSource === 'pending' ? 'Rolar Preparo' : 'Rolar Novamente'}</span>
+                  </button>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Bônus Bruto Acumulado vs Bônus Aplicado Manualmente (Mestre) */}
+          {/* Bônus Bruto Acumulado Integral V5 vs Bônus Efetivamente Autorizado */}
           <div className="rounded-xl border border-amber-400/35 bg-black/45 p-3.5 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="text-[10px] uppercase tracking-wider text-white/50 block">
-                  Total Bruto Acumulado (exato, sem conversão automática)
-                </span>
-                <strong className="text-lg font-mono tabular-nums text-amber-300">
-                  +{summary.grossPrepBonus}
-                </strong>
-                {summary.usesFractionPreserved && (
-                  <span className="ml-2 text-[11px] text-cyan-300 font-mono">
-                    (Fração preservada · RESIDUAL_DISCOUNT_RATIO = 0)
+              <div className="flex flex-wrap items-center gap-4">
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-white/50 block">
+                    Total Bruto Acumulado (fração preservada)
                   </span>
-                )}
+                  <strong className="text-lg font-mono tabular-nums text-amber-300">
+                    +{summary.grossPrepBonus}
+                  </strong>
+                  {summary.failedPreparationsCount > 0 && (
+                    <span className="ml-2 text-[11px] font-mono text-rose-300">
+                      · {summary.failedPreparationsCount} falha(s) separada(s)
+                    </span>
+                  )}
+                </div>
+
+                <div className="border-l border-white/10 pl-4">
+                  <span className="text-[10px] uppercase tracking-wider text-cyan-300/80 block">
+                    Bônus Integral V5 na Condução (entra 1× sem ÷2 nem teto +3)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <strong className="text-base font-mono tabular-nums text-cyan-200">
+                      +{summary.suggestedInterfaceBonus}
+                    </strong>
+                    {summary.grossPrepBonus > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateDraft((prev) => ({
+                            ...prev,
+                            gmAppliedBonus: {
+                              ...prev.gmAppliedBonus,
+                              amountApplied: summary.grossPrepBonus,
+                            },
+                          }))
+                        }
+                        className="px-2 py-0.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-100 text-[10px] font-bold cursor-pointer"
+                      >
+                        Aplicar +{summary.grossPrepBonus}
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[10px] font-bold uppercase">
-                Ajuste Manual do Mestre (separado do bruto)
+
+              <span className="text-[10px] font-mono text-white/55">
+                Entra 1× no atributo (nunca subtrai da DIF)
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <NullableNumberInput
-                label="Bônus Aplicado (Mestre)"
+                label="Bônus Efetivamente Autorizado (Mestre)"
                 value={draft.gmAppliedBonus.amountApplied}
                 allowNegative
+                allowDecimal
+                placeholder="Pendente"
                 onChange={(v) =>
                   updateDraft((prev) => ({
                     ...prev,
@@ -1062,7 +1365,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="Ex: Redução de Dif, +Sucessos, Escopo"
+                  placeholder="Ex: Modificador único na condução final"
                   value={draft.gmAppliedBonus.targetDescription}
                   onChange={(e) =>
                     updateDraft((prev) => ({
@@ -1079,7 +1382,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="Ex: 0,5 guardado ou descartado pelo GM"
+                  placeholder="Ex: Bruto 5,5 → Mestre autorizou +2"
                   value={draft.gmAppliedBonus.roundingAndLimitNote}
                   onChange={(e) =>
                     updateDraft((prev) => ({
@@ -1097,12 +1400,12 @@ export const RitualCalculatorModal: React.FC<Props> = ({
           </div>
         </section>
 
-        {/* Seção 3: Componentes & Assistência Institucional do QG */}
+        {/* Seção 4: Ingredientes Consumíveis e Reutilizáveis & QG */}
         <section id="ritual-components" className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-[11px] uppercase tracking-wider font-bold text-emerald-300 flex items-center gap-1.5">
               <Package size={14} />
-              <span>3. Componentes, Catalisadores & Infraestrutura do QG</span>
+              <span>4. Ingredientes (Consumíveis / Reutilizáveis) & Instalação do QG</span>
             </h4>
             <button
               type="button"
@@ -1113,7 +1416,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                     ...prev.components,
                     {
                       id: `comp-${crypto.randomUUID()}`,
-                      name: 'Novo Componente',
+                      name: 'Novo Ingrediente',
                       quantity: 1,
                       quality: 'Padrão',
                       rarity: 'Comum',
@@ -1129,14 +1432,13 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                   ],
                 }))
               }
-              className="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 font-bold flex items-center gap-1 cursor-pointer"
+              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 font-bold flex items-center gap-1 cursor-pointer"
             >
               <Plus size={13} />
-              <span>Componente Manual</span>
+              <span>Adicionar Ingrediente</span>
             </button>
           </div>
 
-          {/* Importar do Inventário do Personagem ou do QG */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="flex flex-col gap-1">
               <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
@@ -1188,10 +1490,9 @@ export const RitualCalculatorModal: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Lista de Componentes */}
           {draft.components.length === 0 ? (
             <div className="rounded-xl border border-dashed border-white/10 p-4 text-center text-white/45">
-              Nenhum componente ou catalisador adicionado ainda.
+              Nenhum ingrediente ou catalisador adicionado ainda.
             </div>
           ) : (
             <div className="flex flex-col gap-2.5">
@@ -1208,11 +1509,11 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-mono uppercase">
+                      <span className="font-mono text-[10px] uppercase text-white/60">
                         {comp.sourceType === 'character'
                           ? 'Inventário Pessoal'
                           : comp.sourceType === 'hq'
-                          ? 'Estoque do QG'
+                          ? 'Estoque QG'
                           : 'Manual'}
                       </span>
                       <span
@@ -1257,7 +1558,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                           onClick={() => handleUpdateComponent(comp.id, { state: 'available' })}
                           className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/75 text-[10px] cursor-pointer"
                         >
-                          Liberar Reserva
+                          Liberar
                         </button>
                       )}
                       <button
@@ -1304,7 +1605,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                     />
                     <input
                       type="text"
-                      placeholder="Raridade / Origem"
+                      placeholder="Origem / Raridade"
                       value={comp.rarity}
                       onChange={(e) => handleUpdateComponent(comp.id, { rarity: e.target.value })}
                       className={fieldClass}
@@ -1321,14 +1622,14 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                     />
                     <input
                       type="text"
-                      placeholder="Modificador (ex: +1d / -1 Dif)"
+                      placeholder="Modificador"
                       value={comp.modifier}
                       onChange={(e) => handleUpdateComponent(comp.id, { modifier: e.target.value })}
                       className={fieldClass}
                     />
                     <input
                       type="text"
-                      placeholder="Efeito mecânico"
+                      placeholder="Efeito"
                       value={comp.mechanicalEffect}
                       onChange={(e) =>
                         handleUpdateComponent(comp.id, { mechanicalEffect: e.target.value })
@@ -1352,12 +1653,12 @@ export const RitualCalculatorModal: React.FC<Props> = ({
             </div>
           )}
 
-          {/* Assistência Institucional do QG (regra separada) */}
+          {/* Assistência Institucional do QG (isolada da tabela 29/10/2026) */}
           <div className="rounded-xl border border-amber-400/25 bg-black/45 p-3.5 flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-amber-200 font-bold text-xs">
                 <Building2 size={14} />
-                <span>Assistência Institucional do QG (Regra própria — sem multiplicador ritual)</span>
+                <span>Assistência Institucional do QG (separada da Tabela 29/10/2026)</span>
               </div>
               {campaigns.length > 0 && (
                 <select
@@ -1419,18 +1720,6 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                       {draft.hqInfrastructure.specializations.length > 0 &&
                         ` · Especializações: ${draft.hqInfrastructure.specializations.join(', ')}`}
                     </div>
-                    {draft.hqInfrastructure.activeTraits.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {draft.hqInfrastructure.activeTraits.map((t) => (
-                          <span
-                            key={t.id}
-                            className="px-2 py-0.5 rounded bg-black/50 border border-white/15 text-[10px]"
-                          >
-                            [{t.kind}] {t.name}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 )}
               </div>
@@ -1438,21 +1727,52 @@ export const RitualCalculatorModal: React.FC<Props> = ({
           </div>
         </section>
 
-        {/* Seção 4: Condução Final & Resumo Completo */}
+        {/* Seção 5: Condução Final & Resumo Consolidado */}
         <section id="ritual-execution" className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 flex flex-col gap-3">
-          <h4 className="text-[11px] uppercase tracking-wider font-bold text-fuchsia-300">
-            4. Execução / Condução & Resumo Consolidado
-          </h4>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-[11px] uppercase tracking-wider font-bold text-fuchsia-300">
+              5. Condução Final (Rituais / Ocultismo / Domínio + Fluxo + Bônus Autorizado)
+            </h4>
+            <ExtraManaLookupButton defaultUseFilter="Ritual" />
+          </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {APPROACH_OPTIONS.map((opt) => {
+              const active = draft.finalApproach === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => updateDraft((p) => ({ ...p, finalApproach: opt.value }))}
+                  aria-pressed={active}
+                  className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                    active
+                      ? 'border-amber-400/60 bg-amber-500/20 text-amber-100'
+                      : 'border-white/10 bg-white/[0.03] text-white/70 hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <div className="font-bold text-xs">{opt.label}</div>
+                  <div className="text-[10px] opacity-75">{opt.hint}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
             <NullableNumberInput
               label="Dif Original"
               value={draft.originalDifficulty}
+              placeholder={
+                estimate.suggestedDifficulty !== null ? `Sug. ${estimate.suggestedDifficulty}` : 'Pendente'
+              }
               onChange={(v) => updateDraft((p) => ({ ...p, originalDifficulty: v }))}
             />
             <NullableNumberInput
               label="Dif Final"
               value={draft.finalDifficulty}
+              placeholder={
+                estimate.suggestedDifficulty !== null ? `Sug. ${estimate.suggestedDifficulty}` : 'Pendente'
+              }
               onChange={(v) => updateDraft((p) => ({ ...p, finalDifficulty: v }))}
             />
             <NullableNumberInput
@@ -1462,26 +1782,75 @@ export const RitualCalculatorModal: React.FC<Props> = ({
             />
             <div className="flex flex-col gap-1">
               <label className="text-[10px] uppercase tracking-wider text-white/55 font-semibold">
-                Tempo Preparo
+                Dados ({conductionParams.approachLabel})
               </label>
               <input
-                type="text"
-                value={draft.prepTime}
-                onChange={(e) => updateDraft((p) => ({ ...p, prepTime: e.target.value }))}
-                className={fieldClass}
+                type="number"
+                min={0}
+                placeholder={`Auto (${conductionParams.baseDice})`}
+                value={draft.conductionDiceOverride ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  updateDraft((p) => ({
+                    ...p,
+                    conductionDiceOverride:
+                      raw === '' ? null : Math.max(0, Math.trunc(Number(e.target.value) || 0)),
+                  }));
+                }}
+                className={`${fieldClass} font-mono tabular-nums`}
               />
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-[10px] uppercase tracking-wider text-white/55 font-semibold">
-                Tempo Execução
+                Fluxo aplicado
               </label>
               <input
-                type="text"
-                value={draft.executionTime}
-                onChange={(e) => updateDraft((p) => ({ ...p, executionTime: e.target.value }))}
-                className={fieldClass}
+                type="number"
+                placeholder={`Auto (${conductionParams.fluxoUsed})`}
+                value={draft.conductionFluxoOverride ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  updateDraft((p) => ({
+                    ...p,
+                    conductionFluxoOverride:
+                      raw === '' ? null : Math.trunc(Number(e.target.value) || 0),
+                  }));
+                }}
+                className={`${fieldClass} font-mono tabular-nums`}
               />
             </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] uppercase tracking-wider text-white/55 font-semibold">
+                Condição
+              </label>
+              <select
+                value={draft.conductionCondition}
+                onChange={(e) =>
+                  updateDraft((p) => ({
+                    ...p,
+                    conductionCondition: e.target.value as ModifierCondition,
+                  }))
+                }
+                className={fieldClass}
+              >
+                <option value="normal">Normal</option>
+                <option value="vantagem">Vantagem</option>
+                <option value="desvantagem">Desvantagem</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-black/40 px-3 py-2 font-mono text-[11px] text-white/80 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Fórmula de condução: <strong>{conductionParams.baseDice}d10</strong> ({conductionParams.approachLabel}) +{' '}
+              <strong>Fluxo {conductionParams.fluxoUsed}</strong> +{' '}
+              <strong>Bônus aprovado {conductionParams.approvedBonusUsed}</strong>
+              {conductionParams.circumstantial !== 0
+                ? ` ${conductionParams.circumstantial >= 0 ? '+' : ''}${conductionParams.circumstantial}`
+                : ''}{' '}
+              = Modificador <strong>{conductionParams.totalModifier >= 0 ? '+' : ''}{conductionParams.totalModifier}</strong> vs DIF{' '}
+              <strong>{conductionParams.difficulty}</strong>
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1491,7 +1860,7 @@ export const RitualCalculatorModal: React.FC<Props> = ({
               className="min-h-[44px] px-4 py-2 rounded-xl border border-amber-400/60 bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
             >
               <Dices size={14} />
-              <span>Conduzir Ritual (Rolador)</span>
+              <span>Rolar Condução Final</span>
             </button>
 
             <div className="flex items-center gap-2">
@@ -1508,12 +1877,12 @@ export const RitualCalculatorModal: React.FC<Props> = ({
                   updateDraft((prev) => ({
                     ...prev,
                     conduction: {
+                      ...prev.conduction,
                       executed: val !== null,
                       source: 'gm_manual',
                       netSuccesses: val,
                       outcomeLabel:
                         val === null ? 'Aguardando condução' : `${val} Sucesso(s) (Mestre)`,
-                      rolls: prev.conduction.rolls,
                     },
                   }));
                 }}
@@ -1534,19 +1903,16 @@ export const RitualCalculatorModal: React.FC<Props> = ({
           {/* Resumo Consolidado Final */}
           <div className="rounded-xl border border-white/15 bg-black/55 p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums text-[11px]">
             <div>
-              <span className="text-[10px] text-white/45 block uppercase">Magia & Complexidade</span>
-              <strong className="text-white">{draft.spell.name || draft.title || 'Sem nome'} · {summary.totalPc} PC</strong>
-            </div>
-            <div>
-              <span className="text-[10px] text-white/45 block uppercase">Bônus Bruto / Aplicado</span>
-              <strong className="text-amber-300">
-                +{summary.grossPrepBonus} / {summary.appliedBonus !== null ? `+${summary.appliedBonus}` : 'Pendente'}
+              <span className="text-[10px] text-white/45 block uppercase">Ritual & Operações</span>
+              <strong className="text-white">
+                {draft.title || 'Sem nome'} · P={summary.validatedStepsCount}
               </strong>
             </div>
             <div>
-              <span className="text-[10px] text-white/45 block uppercase">Mana (Invest. / Desc.)</span>
-              <strong className="text-violet-200">
-                {summary.totalManaInvested} / {summary.totalManaDeducted}
+              <span className="text-[10px] text-white/45 block uppercase">Bônus Bruto / Autorizado</span>
+              <strong className="text-amber-300">
+                +{summary.grossPrepBonus} /{' '}
+                {summary.appliedBonus !== null ? `+${summary.appliedBonus}` : 'Pendente'}
               </strong>
             </div>
             <div>
@@ -1558,13 +1924,9 @@ export const RitualCalculatorModal: React.FC<Props> = ({
             <div>
               <span className="text-[10px] text-white/45 block uppercase">Dif Orig. / Final / Meta</span>
               <strong className="text-white">
-                {formatPendingNumber(draft.originalDifficulty)} / {formatPendingNumber(draft.finalDifficulty)} / {formatPendingNumber(draft.requiredSuccesses)}
-              </strong>
-            </div>
-            <div>
-              <span className="text-[10px] text-white/45 block uppercase">Preparo / Execução</span>
-              <strong className="text-white">
-                {draft.prepTime || 'Pendente'} / {draft.executionTime || 'Pendente'}
+                {formatPendingNumber(draft.originalDifficulty ?? estimate.suggestedDifficulty)} /{' '}
+                {formatPendingNumber(draft.finalDifficulty ?? estimate.suggestedDifficulty)} /{' '}
+                {formatPendingNumber(draft.requiredSuccesses)}
               </strong>
             </div>
             <div>
@@ -1576,9 +1938,429 @@ export const RitualCalculatorModal: React.FC<Props> = ({
               </strong>
             </div>
             <div>
+              <span className="text-[10px] text-white/45 block uppercase">Tempo Sugerido</span>
+              <strong className="text-white">
+                {estimate.suggestedTime !== null
+                  ? `${estimate.suggestedTime} ${draft.timeUnit}`
+                  : 'Pendente'}
+              </strong>
+            </div>
+            <div className="sm:col-span-2">
               <span className="text-[10px] text-white/45 block uppercase">Resultado da Condução</span>
               <strong className="text-amber-200">{draft.conduction.outcomeLabel}</strong>
             </div>
+          </div>
+
+          {/* Armazenamento, Saldo Pago, Sabotagem & Ativação */}
+          <div className="rounded-xl border border-amber-400/25 bg-black/40">
+            <button
+              type="button"
+              onClick={() => setShowStoragePanel((v) => !v)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between text-[11px] font-bold text-amber-200 hover:text-white cursor-pointer"
+            >
+              <span className="flex items-center gap-1.5">
+                <Lock size={13} />
+                <span>
+                  Armazenamento, Saldo Pago ({draft.storageState?.paidAtmaBalance || 0}/
+                  {draft.storageState?.requiredAtmaTotal || draft.manaRealCost || estimate.suggestedMana || 0} Atma), Sabotagem & Ativação
+                </span>
+              </span>
+              {showStoragePanel ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {showStoragePanel && (
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-white/10 flex flex-col gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Recipiente / Inscrição"
+                    value={draft.storageState?.containerOrInscription || ''}
+                    onChange={(e) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        storageState: {
+                          ...(p.storageState || {
+                            storedPointLabel: '',
+                            containerOrInscription: '',
+                            containerOwner: '',
+                            thirdPartyAuthorized: [],
+                            triggerCondition: '',
+                            validUntil: '',
+                            maintenanceRule: '',
+                            paidAtmaBalance: 0,
+                            requiredAtmaTotal: p.manaRealCost ?? estimate.suggestedMana ?? 0,
+                            paidEventIds: [],
+                            sabotagedStepIds: [],
+                          }),
+                          containerOrInscription: e.target.value,
+                        },
+                      }))
+                    }
+                    className={fieldClass}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Titular do recipiente"
+                    value={draft.storageState?.containerOwner || ''}
+                    onChange={(e) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        storageState: {
+                          ...(p.storageState || {
+                            storedPointLabel: '',
+                            containerOrInscription: '',
+                            containerOwner: '',
+                            thirdPartyAuthorized: [],
+                            triggerCondition: '',
+                            validUntil: '',
+                            maintenanceRule: '',
+                            paidAtmaBalance: 0,
+                            requiredAtmaTotal: p.manaRealCost ?? estimate.suggestedMana ?? 0,
+                            paidEventIds: [],
+                            sabotagedStepIds: [],
+                          }),
+                          containerOwner: e.target.value,
+                        },
+                      }))
+                    }
+                    className={fieldClass}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Terceiros autorizados (vírgula)"
+                    value={(draft.storageState?.thirdPartyAuthorized || []).join(', ')}
+                    onChange={(e) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        storageState: {
+                          ...(p.storageState || {
+                            storedPointLabel: '',
+                            containerOrInscription: '',
+                            containerOwner: '',
+                            thirdPartyAuthorized: [],
+                            triggerCondition: '',
+                            validUntil: '',
+                            maintenanceRule: '',
+                            paidAtmaBalance: 0,
+                            requiredAtmaTotal: p.manaRealCost ?? estimate.suggestedMana ?? 0,
+                            paidEventIds: [],
+                            sabotagedStepIds: [],
+                          }),
+                          thirdPartyAuthorized: e.target.value
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
+                        },
+                      }))
+                    }
+                    className={fieldClass}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Gatilho de ativação"
+                    value={draft.storageState?.triggerCondition || ''}
+                    onChange={(e) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        storageState: {
+                          ...(p.storageState || {
+                            storedPointLabel: '',
+                            containerOrInscription: '',
+                            containerOwner: '',
+                            thirdPartyAuthorized: [],
+                            triggerCondition: '',
+                            validUntil: '',
+                            maintenanceRule: '',
+                            paidAtmaBalance: 0,
+                            requiredAtmaTotal: p.manaRealCost ?? estimate.suggestedMana ?? 0,
+                            paidEventIds: [],
+                            sabotagedStepIds: [],
+                          }),
+                          triggerCondition: e.target.value,
+                        },
+                      }))
+                    }
+                    className={fieldClass}
+                  />
+                  <input
+                    type="date"
+                    aria-label="Validade do rito armazenado"
+                    value={draft.storageState?.validUntil || ''}
+                    onChange={(e) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        storageState: {
+                          ...(p.storageState || {
+                            storedPointLabel: '',
+                            containerOrInscription: '',
+                            containerOwner: '',
+                            thirdPartyAuthorized: [],
+                            triggerCondition: '',
+                            validUntil: '',
+                            maintenanceRule: '',
+                            paidAtmaBalance: 0,
+                            requiredAtmaTotal: p.manaRealCost ?? estimate.suggestedMana ?? 0,
+                            paidEventIds: [],
+                            sabotagedStepIds: [],
+                          }),
+                          validUntil: e.target.value,
+                        },
+                      }))
+                    }
+                    className={fieldClass}
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min={1}
+                      value={paymentAmount}
+                      onChange={(e) =>
+                        setPaymentAmount(Math.max(1, Math.trunc(Number(e.target.value) || 1)))
+                      }
+                      className={`${fieldClass} font-mono w-20`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const res = recordRitualAtmaPayment(
+                          draft,
+                          paymentAmount,
+                          `pay-${crypto.randomUUID()}`,
+                        );
+                        setDraft(res.draft);
+                        setStatusNotice(
+                          `Pagamento de +${res.chargedAmount} Atma registrado no saldo do rito.`,
+                        );
+                      }}
+                      className="min-h-[36px] flex-1 px-2.5 py-1 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-100 font-bold text-[11px] cursor-pointer"
+                    >
+                      Registrar +Atma
+                    </button>
+                  </div>
+                </div>
+
+                {/* Marcação de sabotagem por etapa */}
+                {draft.spell.steps.length > 0 && (
+                  <div className="rounded-xl border border-rose-400/25 bg-black/45 p-2.5 flex flex-col gap-1.5">
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-rose-200 flex items-center gap-1">
+                      <ShieldAlert size={12} />
+                      Sabotagem por Etapa (invalida dependentes e preserva ramos independentes)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {draft.spell.steps.map((s, idx) => {
+                        const sabotaged = (draft.storageState?.sabotagedStepIds || []).includes(s.id);
+                        const invalidated = sabotageImpact.invalidatedStepIds.includes(s.id);
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() =>
+                              updateDraft((p) => {
+                                const current = p.storageState?.sabotagedStepIds || [];
+                                const nextSab = current.includes(s.id)
+                                  ? current.filter((x) => x !== s.id)
+                                  : [...current, s.id];
+                                return {
+                                  ...p,
+                                  storageState: {
+                                    ...(p.storageState || {
+                                      storedPointLabel: '',
+                                      containerOrInscription: '',
+                                      containerOwner: '',
+                                      thirdPartyAuthorized: [],
+                                      triggerCondition: '',
+                                      validUntil: '',
+                                      maintenanceRule: '',
+                                      paidAtmaBalance: 0,
+                                      requiredAtmaTotal:
+                                        p.manaRealCost ?? estimate.suggestedMana ?? 0,
+                                      paidEventIds: [],
+                                      sabotagedStepIds: [],
+                                    }),
+                                    sabotagedStepIds: nextSab,
+                                  },
+                                };
+                              })
+                            }
+                            className={`px-2 py-1 rounded-lg border text-[11px] cursor-pointer ${
+                              sabotaged
+                                ? 'border-rose-400 bg-rose-500/30 text-rose-100 font-bold'
+                                : invalidated
+                                ? 'border-amber-400/60 bg-amber-500/20 text-amber-100'
+                                : 'border-white/15 bg-white/5 text-white/75'
+                            }`}
+                          >
+                            #{idx + 1} {s.verb || 'Etapa'}{' '}
+                            {sabotaged ? '(Sabotada)' : invalidated ? '(Invalidada)' : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                  <input
+                    type="text"
+                    placeholder="Executor da ativação"
+                    value={activationActor}
+                    onChange={(e) => setActivationActor(e.target.value)}
+                    className={fieldClass}
+                  />
+                  <input
+                    type="date"
+                    value={activationDateIso}
+                    onChange={(e) => setActivationDateIso(e.target.value)}
+                    className={fieldClass}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const check = activateStoredRitual({
+                        draft,
+                        actorName: activationActor,
+                        currentIsoDate: activationDateIso,
+                        activationEventId: `act-${draft.id}-${activationDateIso}`,
+                      });
+                      if (!check.allowed || !check.activatedDraft) {
+                        setErrorNotice(check.reason);
+                        return;
+                      }
+                      setDraft(check.activatedDraft);
+                      setStatusNotice(
+                        `${check.reason} Saldo restante quitado: ${check.remainingAtmaToPay} Atma.`,
+                      );
+                    }}
+                    className="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-100 font-bold text-xs cursor-pointer"
+                  >
+                    Disparar Rito Armazenado
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Inspetor / Editor de Parâmetros "em teste" (V5) */}
+          <div className="rounded-xl border border-white/12 bg-black/40">
+            <button
+              type="button"
+              onClick={() => setShowTestConfigPanel((v) => !v)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between text-[11px] font-semibold text-white/75 hover:text-white cursor-pointer"
+            >
+              <span className="flex items-center gap-1.5">
+                <Settings2 size={13} className="text-cyan-300" />
+                <span>Regras Consolidadas V5 & Parâmetros &quot;em teste&quot;</span>
+              </span>
+              {showTestConfigPanel ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+            {showTestConfigPanel && (
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-white/10 flex flex-col gap-3">
+                <div className="rounded-lg border border-emerald-400/25 bg-emerald-950/15 p-2.5 text-[11px] font-mono text-emerald-100/90 flex flex-col gap-1">
+                  <strong>Leis Consolidadas V5 ({OFFICIAL_BRUXO_V5_RULES.version}) — imutáveis:</strong>
+                  <span>Velocidade = {OFFICIAL_BRUXO_V5_RULES.velocityFormula}</span>
+                  <span>Iniciativa = {OFFICIAL_BRUXO_V5_RULES.initiativeFormula}</span>
+                  <span>DIF Magia = 3 + 2P + M · DIF Ritual = 3 + P + faltas + M · Tempo Ritual = 3 + 2L</span>
+                  <span>Alma → Atma = 1:{OFFICIAL_BRUXO_V5_RULES.almaToAtmaRatio} · Divisores = /{OFFICIAL_BRUXO_V5_RULES.armorDivisors.join(' → /')}</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] text-white/55">Divisor Atma Ritual (em teste)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={10}
+                      value={testConfig.ritualCostDivisor}
+                      onChange={(e) => {
+                        const saved = saveBruxoConfigOverrides({
+                          ritualCostDivisor: Math.max(1, Math.trunc(Number(e.target.value) || 2)),
+                        });
+                        setTestConfig(saved);
+                        setConfigVersion((v) => v + 1);
+                      }}
+                      className={`${fieldClass} font-mono`}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] text-white/55">Capacidade Preparos (em teste)</label>
+                    <select
+                      value={testConfig.ritualPrepCapacityMode}
+                      onChange={(e) => {
+                        const saved = saveBruxoConfigOverrides({
+                          ritualPrepCapacityMode: e.target.value as 'skill_plus_fluxo' | 'unlimited',
+                        });
+                        setTestConfig(saved);
+                        setConfigVersion((v) => v + 1);
+                      }}
+                      className={fieldClass}
+                    >
+                      <option value="skill_plus_fluxo">Condução + Fluxo</option>
+                      <option value="unlimited">Sem teto</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] text-white/55">Base Falta Fundamento</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={20}
+                      value={testConfig.missingFoundationBasePenalty}
+                      onChange={(e) => {
+                        const saved = saveBruxoConfigOverrides({
+                          missingFoundationBasePenalty: Math.max(
+                            0,
+                            Math.trunc(Number(e.target.value) || 0),
+                          ),
+                        });
+                        setTestConfig(saved);
+                        setConfigVersion((v) => v + 1);
+                      }}
+                      className={`${fieldClass} font-mono`}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] text-white/55">Piso Contramagia (em teste)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={testConfig.dissipationFloorDiff}
+                      onChange={(e) => {
+                        const saved = saveBruxoConfigOverrides({
+                          dissipationFloorDiff: Math.max(
+                            1,
+                            Math.trunc(Number(e.target.value) || 7),
+                          ),
+                        });
+                        setTestConfig(saved);
+                        setConfigVersion((v) => v + 1);
+                      }}
+                      className={`${fieldClass} font-mono`}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-white/55">
+                  <span>
+                    Rascunhos e registros históricos já salvos permanecem intactos quando estes parâmetros são ajustados.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const reset = resetBruxoConfigOverrides();
+                      setTestConfig(reset);
+                      setConfigVersion((v) => v + 1);
+                      setStatusNotice('Parâmetros "em teste" restaurados ao padrão V5.');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-white/80 font-semibold cursor-pointer"
+                  >
+                    Restaurar Padrão V5
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </div>

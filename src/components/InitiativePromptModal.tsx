@@ -76,7 +76,7 @@ export const InitiativePromptModal: React.FC<InitiativePromptModalProps> = ({
             </span>
           </div>
           <div className="flex flex-col gap-0.5 border-l border-white/10">
-            <span className="text-[10px] text-white/45 uppercase tracking-wider">Base (÷3)</span>
+            <span className="text-[10px] text-white/45 uppercase tracking-wider">Base (Integral)</span>
             <span className="font-mono tabular-nums font-bold text-sm text-amber-300">
               {combatProfile.baseInitiative}
             </span>

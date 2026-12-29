@@ -1,0 +1,469 @@
+AURORA2 / BRUXO • ESPECIFICAÇÃO PARA O ANTIGRAVITY
+V5 consolidada • 29/12/2026
+Referência de mesa publicada no Grimório
+https://app.notion.com/p/445da6a3ee2b81ae8208c140c319b48c
+
+PEDIDO AO AGENTE
+
+Implemente no projeto Aurora2 aberto no IDE a revisão de magia por passos e ritualística, a integração com ficha e combate, o rolador genérico e a tabela consultiva de Mana extra. Use este arquivo como especificação autossuficiente. Leia até o fim antes de editar. Entregue código e testes. Não pare após produzir um plano.
+
+Ordem de leitura
+I. Manual de mesa, seções 01–14. Regras vigentes e propostas sinalizadas.
+II. Escopo técnico, dados, integração e verificação.
+III. Tabela de conferência dos 100 estágios, extraída do módulo do Aurora2.
+
+Se as calculadoras antigas divergirem deste documento, siga as decisões consolidadas. Preserve os registros anteriores e não recrie a cobrança automática de Mana extra. Parâmetros indicados como “em teste” devem poder ser inspecionados e alterados pelo mestre, sem substituir configurações vigentes silenciosamente. Não codifique números de simulação como regras gerais. Para uma lacuna de mesa, ofereça arbitragem explícita e registre o valor usado.
+
+I. MANUAL DE MESA
+
+Referência de mesa V5 · Projeto Bruxo
+
+Os Rukhs recebem ordens. O movimento e o agrupamento deles, a dança, produzem a manifestação. Uma maga pode ordenar o movimento da água com as mãos, um músico pode conduzi-lo pelo ritmo e um artesão pode inscrever a sequência em um objeto. Os três precisam resolver de onde vem a água, como ela se move e em que momento a ordem termina.
+
+Como ler. As regras sem ressalva registram as decisões da rodada. “Em teste” identifica os números usados nas baterias ou uma proposta de aplicação. “Mestre” identifica uma decisão contextual. A V5 encerra a rodada de testes e preserva essas diferenças.
+
+01 · Consulta rápida
+
+| Pergunta | Resposta |
+| --- | --- |
+| Quando começo? | Velocidade = Agilidade + Expressão + Raciocínio. Iniciativa = Velocidade + 2 por sucesso de Prontidão. O maior começa em AP 0. Os demais aguardam a diferença integral. |
+| Quanto custa uma magia? | Com P passos cobrados, DIF 3 + 2P, duração 3 + P AP, custo P Atma e mais 1 específico por perícia auxiliar aplicada no preparo. |
+| Quanto custa um ritual? | DIF 3 + P, tempo 3 + 2L, custo básico P/2 Atma mais componentes. Em teste, arredondar o custo para cima. |
+| Como executo? | Em geral, tantos d10 quanto o Domínio, somando Fluxo em cada face. Outros caminhos dependem da operação e da formação. |
+| Como acerto? | Teste independente contra Velocidade + Combate do alvo, com ajustes de porte e cena. A DIF básica não recebe +3. |
+| O que faço com os sucessos? | Registre a eficiência, distribua os refinamentos permitidos e só então role o acerto, se necessário. |
+| Quanto dano? | A referência ofensiva de três passos é 1d6. Cada Amplificar acrescenta um estágio. Cada par de sucessos investido em dano acrescenta outro. |
+| Como respondo à magia? | Deflexão disputa o direcionamento. Dissipação desgasta a eficiência. Reflexão exige habilidade. Proteção material depende do fenômeno. |
+
+P conta as operações que exigem execução depois das dispensas válidas. L conta as operações na cadeia dependente mais longa depois de considerar os executores disponíveis. Sem paralelismo, L = P. Operações simultâneas ainda consomem energia.
+
+02 · Testes, atributos e repertório
+
+Em um teste de perícia, role um d10 por nível. Some o atributo e os modificadores pertinentes a cada face. Cada resultado igual ou maior que a DIF gera um sucesso. Um 10 natural gera outro dado, que também pode explodir. Cada 1 natural dos dados-base conservados cancela um sucesso. Nas baterias, o 1 de uma explosão não cancela. Guarde o total líquido inclusive quando negativo.
+
+Vantagem acrescenta um dado e descarta o menor. Desvantagem acrescenta um e descarta o maior. Aplique a seleção antes de explosões e cancelamentos. Perícia zero usa um dado-base com desvantagem conforme o procedimento atual. Um teste puro de atributo usa um dado de dificuldade e procura resultado igual ou inferior ao atributo. A precedência da vantagem nesse teste puro precisa de revisão própria por causa do sentido invertido.
+
+| Grupo | Atributos | Uso da energia |
+| --- | --- | --- |
+| Físico | Força, Destreza, Agilidade, Constituição | Vigor |
+| Mental | Inteligência, Percepção, Raciocínio, Sabedoria | Foco |
+| Social | Empatia, Manipulação, Expressão, Resiliência | Graça |
+| Espiritual | Fluxo, Patrono | Escolha entre reservas elegíveis, salvo vínculo específico |
+
+Os atributos seguem normalmente a escala 1–15 e as perícias 1–7. Fluxo expressa movimento, projeção e direção do Spiritus individual. Patrono é a forma individual da Alma e orienta preservação, reconhecimento e integridade. Um desvio por corrente de ar pode usar Fluxo. Uma reconstrução de forma pode usar Patrono.
+
+Domínios — Fogo, Água, Terra, Ar e Anima funcionam como perícias mágicas. Personalidade — Coragem, Convicção e Serenidade são perícias espirituais com usos próprios e podem interagir com Fluxo ou Patrono. O paradigma pode justificar a substituição de um Domínio por Personalidade. O mestre verifica acesso ao fenômeno e pertinência da intenção.
+
+| Exemplo | Combinação ilustrativa |
+| --- | --- |
+| Projetar uma corrente | Água + Fluxo |
+| Preservar a forma de uma alma | Anima + Patrono |
+| Impor uma ordem pela vontade | Convicção + Fluxo |
+| Resistir à presença opressora | Coragem + Patrono |
+| Preservar o controle durante interferência | Serenidade + Patrono ou Fluxo, conforme a ameaça |
+
+Usar outra perícia como motor da conjuração exige treinamento específico. Um músico treinado pode conduzir por Música. Um médico pode contribuir com anatomia em um ritual sem saber conjurar por Medicina. O condutor pode usar Rituais, Ocultismo ou Domínio de acordo com o método. Não somar automaticamente os níveis de todas as perícias.
+
+Os auxiliares são referências contextuais. Potência orienta quantidade e intensidade, Precisão orienta geometria e seletividade, Velocidade orienta movimento, Resistência orienta permanência. Habilidades podem alterar a referência. Não criar um teste por auxiliar. A soma de Velocidade em combate tem uso próprio.
+
+03 · Alma, Anima, Atma e Mana
+
+Alma é a energia em estado puro na terminologia histórica. Anima designa também a energia posta em manifestação. Atma é a unidade distribuída pelos focos. A capacidade de cada reserva é a soma dos quatro atributos do grupo, respeitando modificadores da ficha.
+
+- Um passo pago consome 1 Atma. No custo genérico, o jogador escolhe de qual reserva tirar cada unidade. A recuperação de 1 Alma distribui 3 Atma. Essa conversão de recuperação não triplica o preço da magia.
+- Um custo específico acompanha o grupo do atributo empregado. O adicional por perícia de preparo de magia usa o foco correspondente. O acerto separado não cobra energia outra vez por si só.
+- Magia de três passos com preparo mental de uma perícia custa 3 livres e 1 Foco. É possível pagar os livres com 2 Vigor e 1 Graça. O preparo não reduz o atributo Inteligência.
+- Rituais dispensam o custo adicional por perícia auxiliar. Participantes, fontes externas e uma Troca válida podem financiar o rito. Registre a parcela de cada fonte e evite contar a mesma oferta duas vezes.
+- Custos cadastrados em Natureza elemental conservam a unidade própria. Não inventar taxa de câmbio com Atma. Como referência anterior, regeneração = Domínio + Personalidade + Fluxo e margem segura = Domínio usado + Fluxo. A periodicidade e a penalidade automática por excesso não foram fechadas nesta rodada.
+- O gasto opcional de Mana para outros benefícios permanece em uma tabela de consulta. Não compra automaticamente estágios de dano.
+
+04 · Construção de uma manifestação
+
+Comece pela intenção. Descreva o que existe na cena, a origem da energia, a transformação pretendida, os alvos e o resultado que deve permanecer. Para cada ordem, registre verbo, objeto, requisito, resultado, responsável, dependência e encerramento. Uma palavra pode condensar várias ordens. O número de palavras faladas não determina o custo.
+
+Catálogo de comandos
+
+| Família | Comandos de referência |
+| --- | --- |
+| Acesso e autoridade | Convocar, captar, atrair, despertar, controlar, dominar |
+| Movimento e direção | Impulsionar, mover, acelerar, frear, girar, acompanhar, arremessar |
+| Geometria | Moldar, alongar, comprimir, fragmentar, unir |
+| Escala e distribuição | Engrandecer, reduzir, expandir, dividir, reunir, multiplicar |
+| Intensidade | Amplificar, concentrar, enfraquecer, aquecer, resfriar |
+| Transformação | Gerar, materializar, solidificar, liquefazer, transmutar |
+| Conexão | Vincular, conectar, transmitir, sincronizar |
+| Permanência | Sustentar, manter, estabilizar, ancorar, selar |
+| Percepção | Detectar, distinguir, identificar, reconhecer |
+| Condição | Ativar, aguardar, comparar, repetir, condicionar |
+| Interferência e conclusão | Desviar, dissipar, romper, silenciar, inverter, liberar, interromper, encerrar |
+
+O catálogo admite novos verbos. Um comando complexo pode exigir vários passos, nível mínimo de Domínio ou conhecimento técnico. O mestre pergunta o que deixa de acontecer se aquela operação for retirada. Três correntes independentes podem exigir três controles. Cinquenta gotas obedecendo à mesma trajetória podem exigir um.
+
+Improviso e aprendizado. O jogador pode conceber soluções novas dentro do paradigma e dos Domínios acessíveis. Um molde pronto resolve um problema de forma enquanto estiver disponível. Uma técnica registrada pode dispensar mecanicamente a operação mesmo sem o molde. Reescrever a frase não concede essa dispensa.
+
+Operações inatas. Registre a ordem dispensada, o objeto, os Domínios abrangidos, a condição de uso e o limite. Moldagem Esférica de Fogo pode pular Moldar em uma esfera de fogo. Um arqueiro com Impulso Inato para flechas ainda precisa de flecha, trajetória e acerto. A técnica preserva o efeito estrutural e reduz os passos pagos. Registre também os passos estruturais para explicar a construção.
+
+Pesquisa e projeto. Entender uma operação, otimizar consumo, automatizar o gesto e sintetizar duas ordens são objetivos diferentes. Documente a sequência, o conhecimento necessário, o teste realizado e o ganho aprovado. Biblioteca, laboratório, professor ou projeto do QG podem sustentar uma descoberta. O mestre valida o benefício. Não liberar automaticamente todos os ganhos por conhecer Teoria da Magia.
+
+05 · Escala, porte e energia
+
+| Domínio | Dimensão natural | Com Engrandecer uma vez |
+| --- | --- | --- |
+| 1 | 0,5 m | 1 m |
+| 2 | 1 m | 2 m |
+| 3 | 2 m | 4 m |
+| 4 | 4 m | 8 m |
+| 5 | 8 m | 16 m |
+| 6 | 16 m | 32 m |
+| 7 | 32 m | 64 m |
+
+Cada categoria dobra a dimensão de referência. O Domínio orienta o tamanho e a energia que o personagem consegue organizar conforme o elemento. Engrandecer sobe uma categoria. Amplificar acrescenta um estágio de dano e pode repetir. Dividir distribui o que existe. Dobrar todas as dimensões de uma esfera de mesma densidade requer oito vezes o volume. A dimensão permitida não fornece sozinha matéria ou energia.
+
+No combate, cada categoria que o alvo supera o atacante reduz a dificuldade de acerto em 1. Cada categoria menor acrescenta 1. Porte também afeta alcance e deslocamento. Para área, o mestre considera a ocupação real e evita duplicar o mesmo benefício. Uma criatura grande pode sofrer vários impactos de partes distintas, com trajetórias e potência distribuídas. Não conceder vários ataques integrais pelo mesmo comando nem dispensar automaticamente o acerto.
+
+06 · Execução, eficiência e direcionamento
+
+1. Confirme a sequência, a fonte, o alvo e os passos pagos. Registre o custo e o AP de impacto.
+2. Role execução contra 3 + 2P, com ajustes explícitos. O teste padrão usa Domínio em d10 e Fluxo em cada face. Uma sequência ordinária exige uma execução conjunta.
+3. Com zero, a magia falha e o mestre aponta o passo comprometido. Abaixo de zero, preserve o resultado crítico ou agravado. Dissipação inicial, retorno intermediário e desvio final são exemplos de consequências, sem dano automático.
+4. Registre os sucessos líquidos positivos como eficiência original e atual. Não há teto de eficiência. Antes do acerto, escolha refinamentos permitidos pelo mestre.
+5. Quando houver direcionamento incerto, faça um segundo teste independente. Uma parede, iluminação ou arma criada não precisa acertar uma pessoa para existir. Um projétil exige acerto. A arma criada para uso posterior segue o perfil de ataque do portador.
+6. Resolva deflexão, localização, proteção e efeito. Registre o que continua ativo e suas condições de término.
+
+Refinamentos. Cada sucesso pode ser destinado a uma propriedade pertinente. Dois sucessos investidos em dano concedem um estágio de Dice Growth. Pode-se investir todos. Um sucesso ímpar restante pode ir para outro refinamento permitido. Duração, alcance, estabilidade, fidelidade e precisão dependem do efeito aprovado. Investir sucessos não apaga a eficiência original nem cria uma operação ausente. Desgaste posterior reduz a eficiência atual, sem redistribuição retroativa automática.
+
+Dano. O mestre define o perfil do fenômeno. Uma manifestação ofensiva convencional de três passos tem 1d6 de referência. Uma lâmina, uma cura e uma projeção de memória não recebem dano por ter três passos. Acrescentar identificação ou cor não aumenta potência. Uma habilidade inata preserva a base. Somar os estágios pertinentes de Amplificar, dos pares investidos e da faixa de seis acertos líquidos, preservando parcelas fixas. A variante deve existir na tabela. No teto 24, escolher 4d6 ou 2d12. A Mana extra consultiva fica fora do cálculo.
+
+Exemplo completo. Uma esfera de fogo usa Gerar, Moldar e Arremessar. P3, DIF 9, 6 AP e 3 Atma. Com Domínio 4 e Fluxo 4, faces 5, 6, 7 e 8 produzem quatro sucessos. Investir os quatro em dano leva 1d6 a 1d10. Contra um alvo de mesmo porte com Velocidade 9 e Combate 2, a DIF é 11. Um novo teste de 4d10+4 com 3, 5, 7 e 9 gera dois acertos. Se uma deflexão válida cancelar um, resta um acerto mágico com dano normal. Se cancelar ambos, a esfera ainda foi criada e o mestre determina seu destino. A eficiência original continua 4.
+
+07 · Combate em AP e proteção
+
+Role Prontidão em d10 contra 7, sem somar outro atributo nesse teste de iniciativa. Explosões e cancelamentos se aplicam. Use ao menos zero sucessos para a iniciativa. Some duas vezes os sucessos à Velocidade integral. Se A tem iniciativa 15 e B tem 11, A começa em AP 0 e B em AP 4. Antes da própria iniciativa, só uma habilidade explícita permite defesa. Velocidade não reduz automaticamente a duração de uma ação.
+
+A linha é contínua. O personagem fica comprometido com a ação iniciada. Não se defende enquanto se executa um ataque. A defesa ativa comum contra um ataque físico exige tempo e cancela sucessos. Defesas consecutivas acrescentam 1 AP cada. O piso de 2 AP para defesa foi testado e continua em avaliação. Impactos no mesmo AP se resolvem juntos. Como referência, uma espada 3★ tem Swing 1d6 em 6 AP e Thrust 1d4 em 5 AP. Uma adaga 3★ tem Swing 1d4 em 5 AP e Thrust 1d4 em 4 AP. Respeite o perfil, atributos e bônus efetivamente cadastrados.
+
+| Acertos líquidos | Efeito do ataque dirigido |
+| --- | --- |
+| 0 ou menos | Sem impacto efetivo no alvo |
+| 1 | Defensor escolhe membro. Dano físico mínimo pela faixa. Magia rola dano normal. |
+| 2 | Dano normal, defensor escolhe membro |
+| 3 | Dano normal, atacante escolhe membro |
+| 4 | Como 3, mais 1 de Precisão da faixa |
+| 5 | Atacante escolhe subdivisão, mais 2 de Precisão |
+| 6 | Ponto específico, mais 3 de Precisão e um estágio de dano |
+| 7 ou mais | Preservar os benefícios de 6 e arbitrar o extraordinário. A progressão exata além de 6 segue aberta. |
+
+A faixa é calculada depois das respostas válidas. Reduzir seis acertos para cinco remove o estágio da faixa. A Precisão do perfil, a Precisão da faixa e o auxiliar da ficha são grandezas distintas. Apenas a Precisão de faixa pode ser convertida em dano extra. A equivalência numérica segue em teste. Não converter em Penetração ou Rompimento.
+
+Proteções e ferimentos
+
+- A localização permitida e a existência de uma abertura real precedem a comparação de Precisão e Cobertura. Superar o número não cria uma fenda em uma superfície sólida. Uma abertura atingida evita absorção e desgaste daquela peça.
+- Use o divisor da região e do tipo Cortante, Perfurante ou Esmagamento. Absorção = piso(dano bruto ÷ divisor). Cada ponto de Penetração avança de /2 a /3, /4, /5 e sem absorção. Perfurante não concede Penetração por si. Por exemplo, 7 de dano em /3 perde 2 e entrega 5.
+- Desgaste é independente. Impacto estrutural = piso(dano bruto × Rompimento). Se ultrapassar a Resistência positiva, a perda de Durabilidade é o piso da razão. Na igualdade, a perda é zero. Não transferir Rompimento ao dano corporal.
+- Use o mapa corporal por região. O excesso não migra para outra região. A saturação simples penaliza, a letal desativa a região e a agravada pode destruí-la ou matar. Limiares regionais exatos ainda exigem validação. O modelo reduzido da bateria fica fora da ficha oficial.
+- Gelo lançado pode perfurar, rocha pode esmagar e um meteoro pode produzir impacto e calor. Efeitos térmicos, elétricos, corrosivos, espirituais e condições independentes ficam com o mestre. Não gerar automaticamente dano duplo, agravado ou imunidade.
+
+08 · Interrupção, deflexão e contramagia
+
+Interrupção. Qualquer dano corporal positivo recebido durante a execução exige teste. Absorção integral não exige teste por dano. A perda de uma condição indispensável interrompe a operação dependente mesmo sem ferimento. Uma conjuração iniciada no AP 10 com 7 AP termina no 17. Um impacto no AP 16 pode impedi-la. No 17, resolva ambos e depois reavalie a manutenção. Em teste, Serenidade + Patrono contra DIF 10, uma vez por impacto. O custo já comprometido continua gasto no ensaio.
+
+Deflexão. A magia não admite defesa convencional. Uma deflexão adequada, disponível a tempo, disputa os acertos de direcionamento. Ela pode mudar o destino de um efeito que continua potente. Refletir contra outra pessoa requer habilidade específica.
+
+Dissipação. Um personagem que reconhece a estrutura e possui conhecimento pertinente pode improvisar contramagia. A referência de interferência é 3 + eficiência atual. Cada sucesso positivo retira um ponto dessa eficiência, até zero. Recalcule na intervenção seguinte. Em teste, adote a maior entre a DIF própria da contramagia e a de interferência. Não somar as duas.
+
+Exemplo. Parede com eficiência 7, enfrentada por uma contramagia de dois passos, DIF própria 7. A primeira tentativa enfrenta DIF 10 e remove dois pontos. Restam 5, logo a segunda enfrenta DIF 8. Três sucessos deixam 2. A terceira enfrenta DIF 7 pelo piso do procedimento em teste. Dois sucessos desfazem a sustentação. O gelo que sobreviver pela temperatura ambiente permanece. Aquecer o gelo, quebrar a matéria e cortar a ancoragem são caminhos distintos.
+
+09 · Ritualística
+
+A magia e o ritual podem produzir o mesmo resultado. No rito, pessoas, instrumentos, local, ingredientes e compromissos assumem parte da execução. O condutor explica como as contribuições se conectam. Os quatro fundamentos orientam a montagem. Não são quatro passos nem quatro testes automáticos.
+
+| Fundamento | O que precisa ficar definido | Risco se faltar |
+| --- | --- | --- |
+| Corpo | Geometria, suporte, local, materiais e posições | Forma defeituosa, ruptura, lacunas |
+| Espírito | Origem, canais, circulação e destino da energia | Vazamento, retorno, caminho aberto |
+| Alma | Identidade, intenção, destinatários e limites | Alvo errado, padrão incorreto, ambiguidade |
+| Troca | Oferta, consumo, contrapartida e beneficiário | Dívida, consumo de outra fonte, cobrança posterior |
+
+É possível prosseguir com lacunas. A ausência aumenta a DIF e deixa consequências coerentes mesmo quando o teste passa. Em teste, cada fundamento ausente acrescenta 2 + piso((P − 1) ÷ 10) à DIF. Em P15 são três pontos por ausência. Sem Troca, uma convocação bem-sucedida ainda pode gerar dívida.
+
+Preparações auxiliares e condução
+
+Cada contribuição resolve um problema independente. Registre responsável, fundamento, atributo, perícia, DIF, sucessos líquidos, multiplicador e benefício. Não repetir a mesma solução para acumular bônus. O apoio institucional do QG é separado. Uma instalação pode viabilizar uma prática sem substituir a competência de quem a executa.
+
+| Nível da perícia de preparo | Multiplicador dos sucessos positivos |
+| --- | --- |
+| 1 a 3 | ×0,5 |
+| 4 e 5 | ×1 |
+| 6 | ×2 |
+| 7 | ×4 |
+
+Preserve frações. Some o bônus integral ao atributo do teste de condução uma única vez. Não dividir novamente, não limitar a +3 e não reduzir também a DIF. Falhas de preparação são registradas à parte. O nível 7 com quatro sucessos produz +16. O número de dados continua dependendo da competência do condutor.
+
+Capacidade em teste. Máximo de preparações independentes = nível da perícia de condução + Fluxo. O condutor coordena contribuições em movimento. Patrono preserva os vínculos armazenados. O limite conta soluções diferentes, não participantes, nem o valor total dos bônus. Um condutor com Ritualística 4 e Fluxo 5 comporta nove preparações no ensaio. Se houver só três problemas independentes, há três contribuições.
+
+Em sequência, cada passo depende do anterior. Em paralelo, os ramos só começam quando há executor ou circuito livre e as dependências estão prontas. O paralelismo reduz o tempo, não elimina trabalho ou energia. Declare a unidade ao montar o rito. Pode ser AP, minutos, horas ou outra unidade justificada. Não transformar horas em AP durante a cena.
+
+Exemplos de mesa
+
+Lança de gelo. Em magia, controlar a água, moldar, congelar e impulsionar custa quatro passos. Com Moldagem inata, são três. Em ritual, um molde de ferreiro pode fornecer a forma, os canais levam água ao molde, a intenção fixa a arma desejada e a Troca alimenta o processo. Conduzir água, congelar e liberar a arma custa P3, DIF 6 e, no arredondamento em teste, 2 Atma. L3 dá nove unidades. O portador ainda precisa atacar com ela.
+
+Proteção da Casa do Tear. Corpo nos batentes, Espírito nos condutores, Alma no reconhecimento de uma marca, Troca na energia cedida pela Casa. Sintonizar, vincular três portas, sincronizar e selar somam seis passos. Se os batentes já reconhecem e bloqueiam, P6, DIF 9, 3 Atma. Com três operadores, L4 e tempo 11. Sozinho, L6 e tempo 15. Se o circuito central precisar detectar e repelir, P8, L6 com equipe, DIF 11, tempo 15 e 4 Atma. Uma marca roubada ainda pode conceder passagem. Reconhecer a pessoa exigiria outro meio.
+
+Ritual de quinze passos. Ritualística 4 e Fluxo 5. Alquimia 4 com três sucessos produz 3. Música 3 com dois produz 1. Religião 6 com três produz 6. Bônus total 10, condução 4d10+15 contra 18. São 8 Atma no arredondamento de teste. Se faltarem Corpo e Troca, a DIF experimental passa a 24 e ambos os riscos continuam presentes.
+
+Chuva de Meteoros. Quatro bardos coordenam apresentação, chamado, conexões, contrato pelo fogo, condensação, divisão em cinco e outra divisão em cinco. Se os músicos sustentam juntos quinze ordens, são P15. Se nove ordens precisarem ser lançadas de forma independente por três músicos, são 6 + 9 × 3 = 33, DIF 36 e custo de teste 17. O arranjo determina L. Vinte e cinco fragmentos não recebem automaticamente a potência total do conjunto.
+
+10 · Sustentação, armazenamento e ativação
+
+Declare fonte, vigência, manutenção, responsável, condição de término e efeito da ruptura. A manutenção é própria de cada manifestação. Pode exigir concentração, pagamento periódico e fonte externa. Um efeito estabilizado fisicamente pode continuar sem comando.
+
+Em teste. Fluxo limita operações que precisam de direção contínua. Patrono limita vínculos ancorados à identidade. Três espadas obedecendo a ordens independentes ocupam três controles. Uma invocação vinculada e comandada pode ocupar ambos. Uma barreira pessoal de referência foi testada com 1 Atma por 12 AP completos. Não transformar isso em tarifa universal, reserva bloqueada ou redução automática de atributo.
+
+Um rito preparado pode ser armazenado, transferido, sabotado ou disparado por condição. Registre o ponto estável, o recipiente ou inscrição, a eficiência obtida, o saldo já pago, as operações restantes, o prazo, a manutenção e a autorização de terceiros.
+
+- Na montagem, teste a construção e preserve sua eficiência. Não recalcular um ritual de quinze passos como uma magia de um passo.
+- No disparo, resolva apenas a ativação incerta e o trabalho restante. Uma palavra consciente final de um passo foi testada em 4 AP. Um gatilho automático válido pode dispensar a ação do conjurador.
+- Se houver alvo, resolva o acerto. Não cobrar outra vez energia já paga. Um circuito deve ter meio de iniciar, agir e encerrar. Manter e repetir exigem fonte definida.
+- Se um ramo for sabotado, invalidar os trechos dependentes. Preserve as operações que ainda têm suporte. Permita reparar ou redesenhar antes de retomar.
+
+11 · Ficha rápida para uma criação
+
+- Nome, autor, intenção, paradigma, Domínio e fonte disponível.
+- Comandos estruturais em ordem, objeto de cada um, resultado entregue, dependências, responsáveis e condições indispensáveis.
+- Técnicas inatas e motivo de cada dispensa. P, L, escala, área, distância e alvos.
+- Recursos livres e vinculados, custo pago e pendente, fonte externa e Troca.
+- Corpo, Espírito, Alma, Troca, ausências, riscos e preparos, se ritual.
+- DIF, dados, atributo, bônus, início, impacto, eficiência original e atual.
+- Refinamentos declarados, acertos, deflexão, dano ou efeito, região e proteção.
+- Sustentação, validade, gatilho, contramedidas, interrupções e condição de encerramento.
+
+12 · Limites da V5
+
+O ensaio comparou 215 cenários com 30.000 duelos cada. No cenário-base, guerreiro e mago usaram 3d10+4, Velocidade 9, Combate 2 e Prontidão 2. O guerreiro se aproximou por 2 AP e repetiu Swing 1d6+3. O mago permaneceu parado, com 36 Atma. A versão comum venceu 21,3% e a de Moldagem inata 38,2%. Com espada sem bônus fixo, esses valores passaram a 36,0% e 66,3%. O experimento mede sensibilidade às hipóteses. Não estabelece a força relativa de todos os personagens.
+
+Não importar como regras oficiais os seis alvos corporais simplificados, limiares de incapacitação, bônus fixo universal de arma, duração máxima do duelo ou comportamento repetitivo do simulador. Também aguardam validação a concentração, o arredondamento do custo ritual, o limite exato de preparações, a escala de penalidade por fundamento, o piso da dissipação e o custo periódico de manutenção.
+
+Correções sobre registros anteriores. A iniciativa usa Velocidade integral. A DIF de acerto exclui o antigo +3. Cada magia tem uma execução conjunta e, se houver alvo, um teste independente de acerto. O preparo ritual entra integralmente no atributo. A antiga tabela de Pontos de Complexidade fica como documento histórico e não calcula passos, custo ou dificuldade.
+
+13 · Mana extra — consulta experimental
+
+Estas 26 sugestões são independentes do custo normal da ação. A escolha pertence à mesa. Consultar uma linha não gasta Mana, não altera a ficha e não aplica Dice Growth. O atributo indica a forma do esforço. O pagamento sai de Vigor, Foco ou Graça. As duas opções espirituais exigem que o mestre indique uma fonte elegível.
+
+Como referência de teste, escolher um benefício por ação antes da rolagem afetada, exceto uma reação explicitamente posterior. Evitar acumular com vantagem paga na mesma ação. Para dano, uma parcela, um alvo e uma ocorrência. Não ampliar todos os alvos ou pulsos. Se o estágio for desconhecido ou já estiver no limite, resolver antes de autorizar o gasto.
+
+| Atributo | Atma | Benefício | Uso e limite |
+| --- | --- | --- | --- |
+| FOR • Força | 2 | Golpe reforçado | Suba um estágio na tabela de Dice Growth para o dano de um golpe movido por força muscular. Declare antes do dano. Preserve o bônus fixo. |
+| FOR • Força | 1 | Abrir espaço | Após um acerto, empurre o alvo de porte semelhante por um passo se houver espaço livre. Escolha esse efeito antes do ataque. Se houver oposição relevante, use a disputa normal. |
+| DES • Destreza | 2 | Ponta da lâmina | Receba +1 de Precisão para verificar cobertura em um ataque dirigido. Não acrescente sucessos nem ignore resistência. |
+| DES • Destreza | 1 | Mão firme | Ignore uma penalidade circunstancial de até −1 causada por tremor, vibração ou superfície em movimento em uma tarefa de precisão. |
+| AGI • Agilidade | 2 | Acompanhar o golpe | Ao concluir uma defesa bem-sucedida, reposicione-se um passo em espaço livre ao alcance. Preserve o custo da defesa e as regras de ameaças e reações. |
+| AGI • Agilidade | 1 | Recuperar o eixo | Ignore até −1 por desequilíbrio na próxima ação imediata. Não permite levantar gratuitamente ou escapar de imobilização. |
+| CON • Constituição | 2 | Sustentar o esforço | Suprima até −1 de penalidade física de dor ou fadiga por uma ação. A lesão e a fadiga continuam. |
+| CON • Constituição | 3 | Manter a condução | Após sofrer dano durante uma canalização, repita uma única vez o teste de concentração perdido. Aceite o segundo resultado. O dano permanece. |
+| INT • Inteligência | 2 | Concentração de potência | Suba um estágio no dano de uma manifestação cuja forma você compreende. Escolha um alvo e uma ocorrência antes de rolar o dano. Preserve o bônus fixo. |
+| INT • Inteligência | 2 | Geometria seletiva | Deixe uma pequena abertura fixa em uma área moldável para poupar um aliado identificado. A abertura não acompanha o aliado. Exige domínio da forma e não atravessa obstáculos. |
+| PER • Percepção | 1 | Ler a trajetória | Antes de disparar, identifique qual obstáculo visível interfere na trajetória ou qual cobertura aparente protege o alvo. Não revela atributos ocultos. |
+| PER • Percepção | 2 | Isolar o sinal | Ignore até −2 de interferência sensorial de uma única fonte ao rastrear algo que já seria perceptível. Não concede um sentido novo. |
+| RAC • Raciocínio | 2 | Reordenar comandos | Antes do teste, troque a ordem de duas operações ainda não executadas para reagir à cena. Preserve dependências, quantidade de passos, custo e tempo já gasto. |
+| RAC • Raciocínio | 1 | Plano de contingência | Antes do lançamento, nomeie um segundo destino válido e visível. Se o primeiro ficar indisponível antes da rolagem, use o segundo, recalculando a dificuldade. Não permite trocar após errar. |
+| SAB • Sabedoria | 1 | Conferir o fundamento | Antes de iniciar um rito, o mestre aponta um dos quatro fundamentos com risco perceptível, se houver. Descobrir a correção ainda exige investigação. |
+| SAB • Sabedoria | 3 | Dissipação dirigida | Após uma falha intermediária comum, encerre o efeito e descarregue o retorno em um canalizador preparado e compatível, que se perde. Não salva o ritual, não devolve custos e não neutraliza falha crítica. |
+| EMP • Empatia | 1 | Ajustar o tom | Antes de uma abordagem, descubra se a reação emocional predominante e observável é medo, hostilidade, dúvida ou receptividade. O mestre pode informar que a leitura é inconclusiva. |
+| EMP • Empatia | 2 | Entrar no compasso | Em uma ação coordenada, remova até −2 de penalidade provocada exclusivamente por falta de sintonia com um aliado voluntário. Vale para um teste. |
+| MAN • Manipulação | 2 | Desviar a atenção | Ao criar uma distração plausível, imponha −1 à observação de um detalhe específico por um observador, em uma disputa. Não produz invisibilidade nem apaga memória. |
+| MAN • Manipulação | 1 | Testar uma oferta | Antes de fechar uma negociação, identifique qual de duas contrapartidas apresentadas desperta maior interesse aparente. O interlocutor conserva liberdade para recusar. |
+| EXP • Expressão | 2 | Marcar a entrada | Uma frase, batida ou gesto aprendido permite coordenar uma entrada simultânea apesar de até −2 de interferência de comunicação. Todos precisam perceber o sinal e conhecer sua função. |
+| EXP • Expressão | 1 | Projetar a voz | Faça uma instrução curta chegar a um aliado específico em ambiente ruidoso dentro do alcance plausível. Outros também podem ouvir. |
+| RES • Resiliência | 2 | Preservar a intenção | Ignore até −2 de pressão emocional externa em uma única negociação ou na condução de um rito. Não remove condições permanentes. |
+| RES • Resiliência | 3 | Sustentar a palavra | Após falhar por pressão social em manter um compromisso ritual, repita o teste uma vez e aceite o segundo resultado. A oferta continua devida. Não altera a vontade da contraparte. |
+| FLUX • Fluxo | 2 | Desviar o curso | Antes de liberar a manifestação, redirecione a energia para outro canalizador previamente vinculado e compatível. Preserve potência, distância permitida e custo. |
+| PATR • Patrono | 3 | Guardar o vínculo | Após a ruptura comum de uma conexão ritual, mantenha uma única ligação até a próxima ação do condutor. Ela precisa ser reparada nessa ação ou se rompe. Não recupera etapas perdidas nem cura Rachaduras. |
+
+14 · Referências e histórico
+
+- Regras de sistema — https://app.notion.com/p/28eda6a3ee2b80feb682eb5e42d2b54c
+- Sistema de Combate — https://app.notion.com/p/427da6a3ee2b81268104f87909e7cfec
+- Proteções, Regiões e Desgaste — https://app.notion.com/p/427da6a3ee2b81a799d6c51308486ec0
+- Sistema original — https://app.notion.com/p/616b4dee46aa4ccfb0adb17dfc23ba1f
+- A Física dos Passos — https://app.notion.com/p/28fda6a3ee2b80c8ac45fe467c1ed064
+- Grimório de Exemplos — https://app.notion.com/p/28fda6a3ee2b80538a6ed5ab41ea3241
+- Metamágicos — https://app.notion.com/p/422da6a3ee2b804b88e7fdf23acad59d
+- A Trindade do Ser — https://app.notion.com/p/28fda6a3ee2b8087aea1c213043a4cf6
+- Necromancia — https://app.notion.com/p/429da6a3ee2b81ccb140cd2cfd603337
+- [Conversas de 2021 — Alma, Anima e Atma](https://drive.google.com/file/d/1nNrW1gATC9cpXQBgB006KJ_nrpzzYfOJ/view)
+- [Conversas de mesa — passos, preparações e rituais](https://drive.google.com/file/d/1TC2Ldec1rSccQq7Fi_NIGxY2BnvBtSpZ/view)
+- [Manual de magia rúnica](https://drive.google.com/file/d/1JC_PcS-nlY3qq34IQLa60XCeGfqHHRmo/view)
+- [Tabela de Dice Growth do Aurora2](https://github.com/lucianoabracadabra-png/Aurora2/blob/main/src/data/diceGrowth.ts)
+
+II. ESCOPO TÉCNICO E ENTREGA
+
+A. Comece pelo estado real do projeto
+
+Leia AGENTS.md e instruções aplicáveis. Confira raiz, branch, git status, alterações locais, scripts e testes antes de editar. Preserve o trabalho local. Use uma branch de trabalho própria a partir do estado correto se houver Git disponível. Sem merge na main, deploy, aplicação de migrações em produção ou alterações de RLS. Se não houver Git, registre isso e trabalhe na árvore disponível. Não faça reset destrutivo.
+
+Procure pelo nome atual e pelos equivalentes destes componentes.
+- src/App.tsx e navegação do App Docker, ficha e atalhos.
+- src/utils/spellCalculator.ts e src/components/bruxo/SpellCalculatorModal.tsx.
+- src/utils/ritualCalculator.ts e src/components/bruxo/RitualCalculatorModal.tsx.
+- src/components/BattleTrackerEnvironment.tsx e motor da linha de AP.
+- src/components/DiceRollerModal.tsx, src/components/dice/DamageRollPanel.tsx, src/utils/diceEngine.ts, src/utils/diceRollOperations.ts e src/utils/sheetRollRequests.ts.
+- src/data/auroraRulesCompendium.ts, src/data/diceGrowth.ts, apresentação de habilidades, armazenamento, autorização e histórico.
+
+Na revisão anterior havia campos extraManaCost, extraManaAppliesToDamageGrowth e prepaidManaGrowth. Rastreie leitores e escritores, incluindo importação de habilidades, eventos e atalhos. Desative apenas a ponte automática de Mana extra para aumento de dano. Não replique débito antigo nem altere histórico ao ler dados legados. Preserve a vantagem por Mana preexistente, o crescimento manual e os benefícios legítimos da faixa de combate. Revise textos de ajuda, resumos e compêndio onde ainda aparecerem a média de Velocidade na iniciativa ou o +3 no alvo de ataque.
+
+B. Interfaces esperadas
+
+1. Magia — aplicativo e acesso pela ficha. Criar improvisada, carregar técnica e salvar cópia sem sobrescrever o original. Mostrar estado inicial, sequência numerada, resultado de cada linha e motivo das dispensas. Adicionar, duplicar, remover, reordenar, ligar dependências e desfazer. Catálogo pesquisável e texto livre. Mostrar lado a lado P estrutural, P pago, DIF, tempo, saldo por foco, fontes, impacto, eficiência, refinamentos e resultado.
+2. Ritual — mesma linguagem de comandos. Quatro fundamentos com estado, responsável, riscos e materiais. Diferenciar ausente, resolvido implicitamente e resolvido explicitamente. Participantes, condutor confirmado, canalizadores, fontes, inventário pessoal ou do QG, instalação, receitas, prazos, Troca, paralelismo e bônus discriminado. Permitir teste pelo motor e lançamento manual autorizado. Identificar se a operação já foi paga e se um componente é reservado, consumido ou reutilizável.
+3. Grimório e continuidade — salvar e retomar rascunho, versão aprendida, preparo incompleto, rito pronto, ativação, sustentação e encerramento. Registrar autor, executor, dono do recipiente, condições de terceiros e alterações do mestre. Não criar um catálogo fechado que impeça improviso. Preservar edição livre dos perfis.
+4. Combate — integrar seleção do alvo, início, impacto, interrupção, deflexão, proteção e dano. Exibir separadamente execução, acerto, cancelamentos, acertos líquidos, dano bruto, absorção, desgaste e dano entregue. Ajuste de área, diferenças de porte, alcance e condições sem tabela fechada ficam visíveis para decisão do mestre. Manter ações físicas e outros aplicativos operantes.
+5. Consulta de Mana extra — tabela pesquisável por foco, atributo, custo e benefício. Somente leitura. Abrir e fechar sem perder o estado de entrada. Não criar botão de compra, seleção executável, débito ou efeito automático. A lista aparece na seção 13.
+6. Rolador genérico — terceira opção junto de Atributo e Perícia. Preservar os demais fluxos. Permitir d4, d6, d8, d10, d12, d20 e d100 na mesma expressão, com quantidade inteira independente, +, −, zerar por tipo, limpar tudo e modificador fixo assinado. Aceitar fórmula digitada e sincronizar controles. Parser seguro sem eval, com limites técnicos explícitos. Não aplicar explosão, cancelamento, teste de sucesso ou restrição de variantes de Dice Growth por padrão. d100 vai de 1 a 100. Mostrar cada face com o tipo, subtotal, mínimo, média, máximo e total. Permitir repetir, nomear, copiar, favoritar, reduzir animações e registrar com privacidade compatível.
+7. Usabilidade — PT-BR, identidade visual existente, teclado, foco previsível, desktop e celular. Usar avanço progressivo e resumo fixo quando couber. Não exigir reentrada de dados da ficha nem apagar o que o jogador escreveu ao abrir o rolador.
+
+C. Regras de implementação
+
+- Mantenha funções de cálculo puras, tipagem explícita e uma configuração de regras compartilhada. Separe regra, dado da ficha, ajuste manual e valor experimental. Uma alteração de configuração não reescreve resultados passados.
+- Use identificadores estáveis para comandos, responsáveis e dependências. Rejeite ciclos acidentais, referências quebradas e uso simultâneo impossível do mesmo executor. Um comando Repetir com condição de término é uma instrução controlada e não um ciclo inválido de montagem. Calcule L com os recursos disponíveis. Para durações distintas ou agendas ambíguas, mostre a composição e permita correção autorizada.
+- Uma técnica com todas as operações dispensadas exige arbitragem de custo e tempo. Não aceitar uma sequência vazia como magia gratuita. Antes da ação, diferencie campos ausentes de custos realmente iguais a zero.
+- Exija alocação válida das parcelas livres e vinculadas antes de confirmar. Mostre custos e saldo projetado. Não altere nada ao simular ou cancelar a prévia. Em execução real, preserve autorização, consistência e confirmação persistida. Mantenha um identificador único por ação e etapa para que duplo clique, reabertura e repetição de eventos não cobrem duas vezes. Sem suporte seguro, deixe o acerto financeiro ou de inventário manual e explicitamente pendente.
+- A execução precisa anteceder a distribuição de refinamentos. Se falhar, não rolar o acerto. Se for funcional, salvar eficiência, guardar escolhas e só então sortear as faces independentes do direcionamento. Não reusar os mesmos dados nem rolar de novo ao renderizar. Não dar dano mínimo à magia com um acerto.
+- Trate efeitos sem dano, objetos criados agora e usados depois, manifestação direta, ataque dirigido, resistência contextual e áreas. Não transformar resistência espiritual em defesa física nem conceder esquiva comum contra magia. Controle o instante de impacto antes de atribuir uma interrupção.
+- Preserve original e atual separadamente para eficiência, matéria, fonte, vínculo e manutenção. Não apagar automaticamente a matéria que continuar estável. Não confundir desgaste estrutural da armadura com dissipação mágica.
+- Cada contribuição de preparo deve registrar problema resolvido, autor, resultado, nível, multiplicador e destino. Evite duplicação após reabrir. Em especial, revise gmAppliedBonus.amountApplied e rollRitualConduction. O bônus integral deve entrar de forma auditável uma vez no atributo de condução. Não somá-lo ao dado e também subtraí-lo da DIF. Preserve o caso legítimo de um sábio nível 7.
+- Permita ler rascunhos antigos da tabela de PC sem inventar sequências. Rascunho sem passos abre com indicação de revisão manual. Não destruir nem reprocessar resultados históricos. Configurações de manutenção, capacidades, arredondamento e custos pendentes precisam ficar explícitas. O rolador puro de atributo não deve ser alterado nesta tarefa apenas por divergências históricas de vantagem.
+- Não implemente um simulador de duelos no app. Os ensaios informam a calibração, não os limiares de vida, a inteligência de oponentes ou um sistema automático de condições energéticas.
+
+D. Testes obrigatórios de regressão e aceitação
+
+Use faces controladas e relógio determinístico nos testes. Execute os comandos de teste, verificação de tipos, lint e build disponíveis no projeto. Registre resultados reais.
+
+01. AGI 3, EXP 3, RAC 3 e Combate 2 resultam em Velocidade 9 e DIF 11. Com dois sucessos em Prontidão, iniciativa 13. Contra 9, o segundo começa em AP 4.
+02. Uma face 10 em 1d10+3 contra 14 não atinge por soma da explosão. Na competência normal, cada dado é avaliado separadamente. Conferir 1 inicial e 1 adicional.
+03. Uma sequência de três passos resulta em DIF 9, 6 AP e 3 Atma. Moldar inato reduz para DIF 7, 5 AP e 2 Atma. A base de 1d6 persiste. Um Amplificar posterior devolve o custo a três e eleva a base a 1d8.
+04. Preparar com uma perícia mental adiciona 1 Foco na magia. No rito não há esta cobrança. Recuperar 1 Alma distribui 3 Atma respeitando os máximos. Um gasto livre não se multiplica por três.
+05. Reproduzir o exemplo de faces da seção 06. Verificar que apenas a segunda rolagem perde sucessos por deflexão. Com zero de execução não existe ataque nem rolagem automática de dano.
+06. Quatro sucessos investidos levam 1d6+3 a 1d10+3. A eficiência original continua quatro. Com seis acertos líquidos, acrescentar uma única faixa. Se uma resposta reduzir seis para cinco, não aplicar essa faixa. O acréscimo da Mana extra consultiva continua zero.
+07. Confirmar as opções do teto 24 e preservar o bônus fixo. 3d8 é proibido como variante desse estágio e válido como expressão genérica.
+08. Verificar o ritual de quinze passos da seção 09. Para três sucessos de perícia 3, guardar 1,5. Para quatro de perícia 7, guardar 16. Testar fração, bônus maior que três, ausência e reabertura.
+09. Validar as três portas, P6 e L4 com três operadores ou L6 com um. Os quatro fundamentos não acrescentam quatro ordens. Testar perda de um ramo e preservação dos demais.
+10. Testar ativação posterior com saldo pago, validade, terceiro autorizado, tentativa de sabotagem e evento repetido. Não cobrar o rito duas vezes.
+11. Resolver o exemplo da parede da seção 08. Preservar a integridade da matéria após dissipar o vínculo. Comparar dano anterior e simultâneo ao AP de conclusão.
+12. Testar armadura com dano 7 e /3, líquido 5. Igualar Resistência não reduz Durabilidade. Não presumir abertura por atingir Cobertura.
+13. Rolagem genérica com 2d4 [3,4] + 3d6 [2,5,6] + 1d10 [8] + 2d20 [17,12] + 1d100 [73] + 5 resulta em 135. Testar também os sete tipos simultâneos, fórmula inválida e modificador negativo.
+14. Abrir a consulta em 1d8+3, filtrar por FOR e fechar. A fórmula, a ficha, o histórico e a reserva ficam idênticos. Alterar manualmente Dice Growth não consome recurso. Testar também cadastro antigo com a opção de Mana automática marcada.
+15. Testar integridade de permissões, histórico privado, leitura dos rascunhos antigos e navegação móvel. Registrar limitações de teste sem simular sucesso.
+
+E. Ao terminar
+
+Informe a branch, arquivos alterados, caminho de acesso a cada funcionalidade, comandos executados e resultados. Liste parâmetros de teste separados das regras consolidadas, migrações eventualmente necessárias sem aplicá-las e limitações. Inclua instruções mínimas para validar um ataque mágico e um ritual coletivo no IDE.
+
+III. DICE GROWTH • APÊNDICE DE CONFERÊNCIA
+
+Compare com src/data/diceGrowth.ts antes de editar. Reutilize a tabela existente como fonte única do aplicativo. Esta cópia documenta os 100 estágios disponíveis no momento da consolidação. A extensão operacional aos 100 níveis não torna cada nível extrapolado uma nova decisão autoral. A coluna de teto exclui bônus fixo.
+
+Nível  Teto    Variantes
+  1       4    1d4
+  2       6    1d6
+  3       8    1d8
+  4      10    1d10
+  5      12    2d6 ou 1d12
+  6      16    2d8
+  7      18    3d6
+  8      20    2d10 ou 1d20
+  9      24    4d6 ou 2d12
+ 10      30    5d6 ou 3d10
+ 11      32    4d8
+ 12      36    6d6 ou 3d12
+ 13      40    4d10 ou 2d20
+ 14      42    7d6
+ 15      48    8d6 ou 6d8 ou 4d12
+ 16      50    5d10
+ 17      54    9d6
+ 18      56    7d8
+ 19      60    10d6 ou 6d10 ou 5d12 ou 3d20
+ 20      64    8d8
+ 21      66    11d6
+ 22      70    7d10
+ 23      72    12d6 ou 9d8 ou 6d12
+ 24      80    10d8 ou 8d10 ou 4d20
+ 25      84    14d6 ou 7d12
+ 26      88    11d8
+ 27      90    15d6 ou 9d10
+ 28      96    16d6 ou 12d8 ou 8d12
+ 29     100    10d10 ou 5d20
+ 30     102    17d6
+ 31     104    13d8
+ 32     108    18d6 ou 9d12
+ 33     110    11d10
+ 34     112    14d8
+ 35     114    19d6
+ 36     120    20d6 ou 15d8 ou 12d10 ou 10d12 ou 6d20
+ 37     126    21d6
+ 38     128    16d8
+ 39     130    13d10
+ 40     132    22d6 ou 11d12
+ 41     136    17d8
+ 42     138    23d6
+ 43     140    14d10 ou 7d20
+ 44     144    24d6 ou 18d8 ou 12d12
+ 45     150    25d6 ou 15d10
+ 46     152    19d8
+ 47     156    26d6 ou 13d12
+ 48     160    20d8 ou 16d10 ou 8d20
+ 49     162    27d6
+ 50     168    28d6 ou 21d8 ou 14d12
+ 51     170    17d10
+ 52     174    29d6
+ 53     176    22d8
+ 54     180    30d6 ou 18d10 ou 15d12 ou 9d20
+ 55     184    23d8
+ 56     186    31d6
+ 57     190    19d10
+ 58     192    32d6 ou 24d8 ou 16d12
+ 59     198    33d6
+ 60     200    25d8 ou 20d10 ou 10d20
+ 61     204    34d6 ou 17d12
+ 62     208    26d8
+ 63     210    35d6 ou 21d10
+ 64     216    36d6 ou 27d8 ou 18d12
+ 65     220    22d10 ou 11d20
+ 66     222    37d6
+ 67     224    28d8
+ 68     228    38d6 ou 19d12
+ 69     230    23d10
+ 70     232    29d8
+ 71     234    39d6
+ 72     240    40d6 ou 30d8 ou 24d10 ou 20d12 ou 12d20
+ 73     246    41d6
+ 74     248    31d8
+ 75     250    25d10
+ 76     252    42d6 ou 21d12
+ 77     256    32d8
+ 78     258    43d6
+ 79     260    26d10 ou 13d20
+ 80     264    44d6 ou 33d8 ou 22d12
+ 81     270    45d6 ou 27d10
+ 82     272    34d8
+ 83     276    46d6 ou 23d12
+ 84     280    35d8 ou 28d10 ou 14d20
+ 85     282    47d6
+ 86     288    48d6 ou 36d8 ou 24d12
+ 87     290    29d10
+ 88     294    49d6
+ 89     296    37d8
+ 90     300    50d6 ou 30d10 ou 25d12 ou 15d20
+ 91     304    38d8
+ 92     306    51d6
+ 93     310    31d10
+ 94     312    52d6 ou 39d8 ou 26d12
+ 95     318    53d6
+ 96     320    40d8 ou 32d10 ou 16d20
+ 97     324    54d6 ou 27d12
+ 98     328    41d8
+ 99     330    55d6 ou 33d10
+100     336    56d6 ou 42d8 ou 28d12
+
+FIM DA ESPECIFICAÇÃO
+

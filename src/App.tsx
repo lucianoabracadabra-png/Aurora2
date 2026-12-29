@@ -11,7 +11,7 @@ import {useGuardedSheetMutation} from './hooks/useGuardedSheetMutation';
 import {createSheetActions} from './utils/sheetActions';
 import {manaRegeneration,healthRegeneration} from './utils/sheetRegeneration';
 import {sheetAttributeRequest,sheetSkillRequest,sheetSpiritusRequest,sheetDamageRequest} from './utils/sheetRollRequests';
-import {trySpendManaFromCharacter, type ManaPoolKey} from './utils/manaPools';
+import type {ManaPoolKey} from './utils/manaPools';
 import {useEnvironmentPosition} from './hooks/useEnvironmentPosition';
 import type {Environment} from './utils/navigationContext';
 import type {CalendarAppId} from './utils/calendarApps';
@@ -1125,31 +1125,6 @@ export default function App() {
   const rollFluxo=()=>{if(!isEditing)setDiceRollRequest(sheetSpiritusRequest(data,'Fluxo'))};
   const rollPatrono=()=>{if(!isEditing)setDiceRollRequest(sheetSpiritusRequest(data,'Patrono'))};
   const rollDamage=(name:string,actionName:string,formula:string,damageType:string,ap?:number,precision?:number)=>{if(!isEditing)setDiceRollRequest(sheetDamageRequest(name,actionName,formula,damageType,ap,precision))};
-  const spendCharacterMana = (poolKey: ManaPoolKey, amount: number): { ok: boolean; error?: string } => {
-    if (!Number.isInteger(amount) || amount < 0) {
-      return { ok: false, error: 'Quantidade de Mana inválida.' };
-    }
-    if (amount === 0) return { ok: true };
-    if (!canEditActiveCharacter) {
-      return { ok: false, error: 'Você não possui permissão para descontar Mana da ficha ativa.' };
-    }
-    const currentSnapshot = latestDataRef.current;
-    const preCheck = trySpendManaFromCharacter(currentSnapshot, poolKey, amount);
-    if (!preCheck.ok) {
-      return { ok: false, error: (preCheck as { error?: string }).error || 'Saldo insuficiente.' };
-    }
-    let mutationError: string | undefined;
-    applySheetMutation((prev) => {
-      const applied = trySpendManaFromCharacter(prev, poolKey, amount);
-      if (!applied.ok) {
-        mutationError = (applied as { error?: string }).error || 'Falha ao descontar Mana.';
-        return prev;
-      }
-      return applied.data;
-    });
-    if (mutationError) return { ok: false, error: mutationError };
-    return { ok: true };
-  };
   const consumeCharacterInventoryItem = (itemId: string, qtyToConsume: number): { ok: boolean; error?: string } => {
     const qty = Math.max(1, Math.trunc(qtyToConsume || 0));
     if (!canEditActiveCharacter) {
@@ -1180,6 +1155,73 @@ export default function App() {
           generalItems: nextItems,
         },
       };
+    });
+    return { ok: true };
+  };
+  const spellExecutedIdsRef = useRef<Set<string>>(new Set());
+  const bruxoCombatEngineRef = useRef<typeof import('./utils/bruxoCombatEngine') | null>(null);
+  useEffect(() => {
+    if (!isSpellCalcOpen || bruxoCombatEngineRef.current) return;
+    void import('./utils/bruxoCombatEngine').then((mod) => {
+      bruxoCombatEngineRef.current = mod;
+    });
+  }, [isSpellCalcOpen]);
+  const spendCharacterAtma = (
+    allocations: Partial<Record<Exclude<ManaPoolKey, 'alma'>, number>>,
+    actionExecutionId: string,
+  ): { ok: boolean; error?: string } => {
+    if (!canEditActiveCharacter) {
+      return { ok: false, error: 'Você não possui permissão para debitar Atma da ficha ativa.' };
+    }
+    const engine = bruxoCombatEngineRef.current;
+    if (!engine) {
+      void import('./utils/bruxoCombatEngine').then((mod) => {
+        bruxoCombatEngineRef.current = mod;
+      });
+      return { ok: false, error: 'Motor de gasto arcano carregando, tente confirmar novamente em instantes.' };
+    }
+    const dryCheck = engine.applyAtmaAllocationIdempotent(
+      latestDataRef.current,
+      { allocations, actionExecutionId },
+      new Set(spellExecutedIdsRef.current),
+    );
+    if ('error' in dryCheck) {
+      return { ok: false, error: dryCheck.error };
+    }
+    if (dryCheck.duplicateSkipped) {
+      return { ok: true };
+    }
+    applySheetMutation((prev) => {
+      const applied = engine.applyAtmaAllocationIdempotent(
+        prev,
+        { allocations, actionExecutionId },
+        spellExecutedIdsRef.current,
+      );
+      return applied.ok ? applied.data : prev;
+    });
+    return { ok: true };
+  };
+  const recoverCharacterAlma = (
+    almaAmount: number,
+    distribution: Partial<Record<Exclude<ManaPoolKey, 'alma'>, number>>,
+  ): { ok: boolean; error?: string } => {
+    if (!canEditActiveCharacter) {
+      return { ok: false, error: 'Você não possui permissão para converter Alma da ficha ativa.' };
+    }
+    const engine = bruxoCombatEngineRef.current;
+    if (!engine) {
+      void import('./utils/bruxoCombatEngine').then((mod) => {
+        bruxoCombatEngineRef.current = mod;
+      });
+      return { ok: false, error: 'Motor de conversão Alma → Atma carregando, tente confirmar novamente em instantes.' };
+    }
+    const dryCheck = engine.resolveAlmaRecovery(latestDataRef.current, almaAmount, distribution);
+    if ('error' in dryCheck) {
+      return { ok: false, error: dryCheck.error };
+    }
+    applySheetMutation((prev) => {
+      const applied = engine.resolveAlmaRecovery(prev, almaAmount, distribution);
+      return applied.ok ? applied.data : prev;
     });
     return { ok: true };
   };
@@ -1460,7 +1502,6 @@ export default function App() {
           onUpdateSkillKit={canEditActiveCharacter?keys=>applySheetMutation(prev=>({...prev,combatSkillKit:keys})):undefined}
           onUpdateCharacterHealth={(nextHealth: BodyHealth) => {if(canEditActiveCharacter)applySheetMutation(prev=>({...prev,health:nextHealth}))}}
           canEditCharacter={canEditActiveCharacter}
-          onSpendCharacterMana={spendCharacterMana}
           loggedUsername={authSession?.username}
           currentRole={authSession?.role || (isGmView ? 'gamemaster' : 'player')}
           onOpenRollBucket={() => setIsRollBucketOpen(true)}
@@ -1813,7 +1854,6 @@ export default function App() {
         gmModifiers={diceRollRequest?.headquarters?undefined:data.gmModifiers}
         characterData={diceRollRequest?.headquarters?undefined:data}
         canEditCharacter={canEditActiveCharacter}
-        onSpendCharacterMana={spendCharacterMana}
         rollerIdentity={{
           name: diceRollRequest?.headquarters?.name || data.identity?.name || authSession?.name || authSession?.username || 'Personagem',
           username: authSession?.username,
@@ -2140,8 +2180,8 @@ export default function App() {
         }}
       /></DeferredDialog></DockReturnContext.Provider>
 
-      {/* Calculadora de Magias (Arquiteto Arcano + Reservas + Handoff para Dano) */}
-      <DockReturnContext.Provider value={dockBack('spells')}><DeferredDialog key={JSON.stringify(['isSpellCalcOpen',authSession?.username,activeCharacterId])} open={isSpellCalcOpen} title="Calculadora de Magias" theme="violet" onClose={()=>{setIsSpellCalcOpen(false);setSpellCalcAbility(null);setSpellCalcSeed(undefined)}}>
+      {/* Calculadora de Magia por Passos (Editor de ordens, Grimório & Dano independente) */}
+      <DockReturnContext.Provider value={dockBack('spells')}><DeferredDialog key={JSON.stringify(['isSpellCalcOpen',authSession?.username,activeCharacterId])} open={isSpellCalcOpen} title="Calculadora de Magia por Passos" theme="violet" onClose={()=>{setIsSpellCalcOpen(false);setSpellCalcAbility(null);setSpellCalcSeed(undefined)}}>
         <SpellCalculatorModal
           isOpen={isSpellCalcOpen}
           onClose={()=>{setIsSpellCalcOpen(false);setSpellCalcAbility(null);setSpellCalcSeed(undefined)}}
@@ -2155,8 +2195,10 @@ export default function App() {
             color: activeChar?.color || '#a855f7',
             isGm: isGmView || authSession?.role === 'gamemaster',
           }}
-          onSpendMana={spendCharacterMana}
           onOpenDamageRoller={(req)=>setDiceRollRequest(req)}
+          onSaveAbilityToGrimoire={addAbility}
+          onSpendAtma={spendCharacterAtma}
+          onRecoverAlma={recoverCharacterAlma}
           onSendToRitual={(cfg)=>{
             setIsSpellCalcOpen(false);
             setRitualSpellSeed(cfg);
@@ -2165,7 +2207,7 @@ export default function App() {
         />
       </DeferredDialog></DockReturnContext.Provider>
 
-      {/* Calculadora de Rituais (Tabela 29/10/2026 + Participantes + Componentes + QG) */}
+      {/* Calculadora de Rituais (4 Fundamentos + Tabela 29/10/2026 + Participantes + Componentes + QG) */}
       <DockReturnContext.Provider value={dockBack('rituals')}><DeferredDialog key={JSON.stringify(['isRitualCalcOpen',authSession?.username,activeCharacterId])} open={isRitualCalcOpen} title="Calculadora de Rituais" theme="amber" onClose={()=>{setIsRitualCalcOpen(false);setRitualSpellSeed(undefined)}}>
         <RitualCalculatorModal
           isOpen={isRitualCalcOpen}
@@ -2183,7 +2225,6 @@ export default function App() {
           isGmView={isGmView}
           campaigns={authSession.role==='gamemaster'?campaignWorkspace.campaigns:campaignWorkspace.campaigns.filter(c=>c.characterUsernames.includes(cleanCharacterHandle(authSession.username)))}
           preferredCampaignId={(activeEnvironment==='headquarters'?headquartersRef.current?.getCampaignId():undefined)??(gmCampaignFilter!=='all'?gmCampaignFilter:campaignWorkspace.campaigns.find(c=>c.characterUsernames.includes(cleanCharacterHandle(activeChar?.username)))?.id)??campaignWorkspace.campaigns[0]?.id}
-          onSpendMana={spendCharacterMana}
           onConsumeCharacterItem={consumeCharacterInventoryItem}
           onOpenSpellCalculator={(seed)=>{
             setIsRitualCalcOpen(false);

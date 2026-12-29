@@ -1,0 +1,182 @@
+AURORA2 • BRUXO | CORREÇÃO V2 PARA O AI STUDIO
+Magia por passos, ritual, rolador genérico e tabela de conferência de Mana extra
+
+Esta instrução substitui o pedido anterior sobre essas quatro funcionalidades. Implemente no projeto atual. Se a versão anterior já estiver parcialmente pronta, reaproveite os componentes úteis e remova apenas os vínculos automáticos introduzidos por ela. Se ainda não começou, este texto é autossuficiente.
+
+1. PRIORIDADE DA CORREÇÃO
+
+Mantenha independentes três coisas.
+• O custo normal da magia ou do ritual é uma estimativa da calculadora.
+• Dice Growth é a tabela de progressão de dados já existente no Aurora2.
+• Mana extra é, por enquanto, uma tabela de conferência para a mesa. Todas as linhas são sugestões de balanceamento em teste.
+
+Elimine do pedido anterior a taxa de 1 Mana por estágio, a compra progressiva de estágios, a transformação de sucessos em crescimento de dano e qualquer aplicação automática da tabela de benefícios.
+
+Na resolução de dano, preserve a rolagem rápida e os controles manuais já existentes. Acrescente somente um atalho discreto “Consultar Mana extra”. Disponibilize a mesma consulta nas calculadoras e no rolador.
+
+Abrir, filtrar ou fechar a tabela não pode alterar a fórmula, selecionar outra variante, conceder vantagem, gastar recursos, criar uma rolagem, modificar o histórico ou mudar a ficha. Não criar botões “Comprar”, “Usar” ou “Aplicar”. Não implementar um motor de efeitos, nem campos de gasto adicional nas calculadoras. Não passar Mana como argumento de funções de Dice Growth.
+
+A vantagem por Mana que já existia no rolador antes deste pedido continua independente. Preserve-a. A tabela nova não a aciona. Se já houver uma prévia de dano com Mana criada pelo pedido anterior, retire essa integração sem apagar o Dice Growth manual.
+
+2. CALCULADORA DE MAGIA POR PASSOS
+
+O jogador descreve a intenção e explica como o personagem compreende o fenômeno. Cada passo é uma ordem que produz uma operação identificável sobre o Fluxo. Permita texto livre e sugestões de verbos como controlar, moldar, dividir, condensar, vincular, sustentar, selar e arremessar.
+
+Acesse pelo App Docker e pela ficha. Permita criar uma sequência improvisada, carregar uma habilidade ou salvar uma cópia no grimório sem sobrescrever a original.
+
+Campos gerais
+• Nome, intenção, paradigma ou tradição, conjurador, Domínio, Fluxo e fonte do recurso.
+• Alcance, área ou alvos, duração, magnitude, limitações e condições do ambiente.
+• Fórmula de dano ou efeito, quando houver, e resolução direta, resistida ou com acerto separado.
+• Modificador de dificuldade, custo e tempo com justificativa visível.
+
+Editor de passos
+• Adicionar, duplicar, remover e reordenar. Mostrar o resultado em frases numeradas.
+• Cada linha contém verbo, objeto, transformação pretendida, Domínio ou conhecimento pertinente e condição necessária.
+• Permitir repetição. Controlar três correntes independentes pode exigir três operações. O verbo repetido não deve ser deduplicado.
+• Uma operação composta pode ser reconhecida pelo mestre quando houver técnica estudada, especialização ou pesquisa registrada. Reescrever três ordens em uma frase não deve conceder desconto automático.
+• Se faltar uma condição, sinalizar a pendência. Exemplo com água ausente, o conjurador precisa obter água ou explicar como a cria.
+• A escala é independente da quantidade de ordens. Mover uma pedra e mover uma montanha podem ter os mesmos verbos. Mostre escala e fonte de energia para arbitragem do mestre. Não presumir que o custo básico torna qualquer magnitude possível.
+
+PREDEFINIÇÃO EXPERIMENTAL DE BALANCEAMENTO
+P = número de passos validados. M = ajuste de dificuldade do mestre, inicialmente 0.
+Dificuldade da magia = 6 + P + M
+Tempo sugerido = 3 + P em AP
+Mana base sugerida = P
+Execução = quantidade de d10 igual ao Domínio, somando Fluxo a cada face.
+
+Apresente os valores como sugestão editável. Preserve o custo real de uma habilidade cadastrada e mostre a diferença para a estimativa. Sem passos, mantenha a montagem incompleta. Não debite recursos. A tabela histórica de Pontos de Complexidade pode permanecer como referência opcional, sem converter PC automaticamente em passos, sucessos, custo ou dificuldade.
+
+Reutilize o Teste Universal existente, inclusive explosões, cancelamentos e modificadores. Faça uma rolagem de execução pela sequência inteira. O mestre decide quando há um teste de acerto ou resistência separado. Não exija um sucesso independente em cada verbo. Não duplique a operação arremessar quando ela já estiver representada no teste de acerto.
+
+Se houver falha, permita ao mestre apontar a operação comprometida e consultar possíveis consequências. No início, a manifestação se dissipa. No meio, a energia pode retornar ao conjurador. No fim, a manifestação pode atingir um destino involuntário. Não aplique dano ou condições automaticamente.
+
+Exemplo de validação
+Lança de gelo com água disponível. Controlar água, moldar uma lança, congelar. P = 3, DIF 9, 6 AP, 3 Mana. O lançamento contra um alvo pode usar o acerto do combate. Se o mestre considerar a propulsão mágica uma quarta operação, P = 4, DIF 10, 7 AP, 4 Mana. A fórmula de dano permanece a cadastrada em ambos os casos.
+
+3. CALCULADORA DE RITUAL
+
+Reutilize o editor de operações da magia. Organize o preparo segundo os quatro fundamentos recuperados dos registros do Bruxo.
+
+Corpo — espaço físico, geometria, materiais, desenho, instalações e posições.
+Espírito — origem, caminho, condução, canalizadores e destino da energia.
+Alma — intenção, beneficiários, vínculos, limites e finalidade.
+Troca — oferta, condição, compromisso, contraparte e aquilo que fica após o rito.
+
+Esses quatro fundamentos descrevem o preparo. Não some quatro passos automaticamente. A dança pode ser um canalizador, um círculo pode ser a estrutura física e uma promessa pode constituir a Troca.
+
+Registre condutor, participantes, responsáveis por operações, etapas simultâneas, ingredientes consumíveis e reutilizáveis, tempo, unidade de tempo e instalação do QG. Mostre o que falta preparar. Permita salvar e retomar sem repetir testes.
+
+PREDEFINIÇÃO EXPERIMENTAL DE BALANCEAMENTO
+P = operações mágicas validadas. Conte cada operação uma vez, inclusive as simultâneas. Permita ajuste justificado pelo mestre.
+Dificuldade do ritual = 5 + arredondar para cima(P / 2) + M
+Tempo sugerido = 3 + 2 × P, com unidade escolhida pelo mestre
+Mana base sugerida = 1 + arredondar para cima(P / 2), além dos componentes
+Operações simultâneas devem ficar visíveis. A redução de tempo por paralelismo fica a critério do mestre.
+
+Preparações auxiliares
+Use sucessos líquidos positivos do teste de perícia e o multiplicador correspondente ao nível da perícia usada.
+Níveis 1 a 3   ×0,5
+Níveis 4 e 5   ×1
+Nível 6        ×2
+Nível 7        ×4
+
+Preserve as frações e registre falhas separadamente. Exiba o total bruto e o bônus efetivamente autorizado em campos distintos. Uma mesma preparação não pode aparecer duplicada ao recarregar. Mantenha o apoio institucional do QG separado.
+
+Sugestão para teste de mesa, apenas como referência na interface
+A cada 2 pontos brutos de preparo, o mestre pode conceder +1 no modificador final, limitado a +3. Sem conversão automática. Pontos restantes não viram Mana nem estágios de dano. Registre o benefício manualmente aprovado. Teste final com Rituais, Ocultismo ou Domínio conforme a abordagem, somando Fluxo a cada dado e o ajuste aprovado uma única vez.
+
+Exemplo de validação
+Proteção da Casa do Tear. Corpo, inscrições nas fundações. Espírito, circulação de Anima. Alma, reconhecimento dos moradores. Troca, energia da Casa autorizada pelos responsáveis.
+Operações — identificar, vincular, delimitar, reconhecer, condicionar, repelir e sustentar.
+P = 7, DIF 9, tempo 17 unidades, 5 Mana e componentes. Uma perícia 3 com três sucessos gera 1,5. Uma perícia 6 com dois sucessos gera 4. Total bruto 5,5. Pela sugestão, o mestre poderia aprovar +2. Não somar 5,5 à rolagem.
+
+4. MANA EXTRA | TABELA DE CONFERÊNCIA PARA A MESA
+
+Apresente este conteúdo como uma tabela pesquisável, com filtros por reserva, atributo, custo e uso. Em telas pequenas, use cartões compactos. Mostrar o selo “Proposta em teste • resolução manual”. Armazene as entradas como texto de referência, sem efeitos executáveis.
+
+Como ler “2 de Força”
+A hipótese de trabalho é gastar 2 de Vigor por meio de Força. “2 de Inteligência” significa gastar 2 de Foco por meio de Inteligência. O atributo indica a origem do esforço e não perde pontos. Vigor, Foco e Graça são as reservas. Fluxo e Patrono aparecem como possibilidades opcionais de Alma, sujeitas à ficha e à decisão do mestre.
+
+Critérios sugeridos para o primeiro teste de mesa
+• 1 ponto compra um ajuste pequeno de posição, informação ou controle.
+• 2 pontos compram uma melhoria relevante em uma ação ou efeito.
+• 3 pontos protegem trabalho acumulado ou permitem uma intervenção excepcional com condição clara.
+• Um benefício por personagem por ação, declarado antes da rolagem afetada. Intervenções após falha só são permitidas quando a linha disser isso explicitamente.
+• Não combinar com outra compra de vantagem por Mana na mesma ação. Não repetir o mesmo benefício no mesmo efeito por meio de participantes diferentes.
+• O personagem precisa explicar como emprega o atributo. O gasto não cria conhecimento, matéria, alcance, acesso a um Domínio ou consentimento.
+• Para dano, uma única parcela, um alvo e uma ocorrência. Nunca ampliar todos os alvos de uma área ou todos os pulsos de um efeito sustentado pelo mesmo preço.
+• Nenhuma linha concede sucesso automático, ação gratuita, regeneração de Mana ou eliminação de Rachaduras.
+• As regras abaixo são para arbitragem humana. O app não fiscaliza nem executa os gastos.
+
+TABELA A — VIGOR | FÍSICO
+Atributo | Custo | Benefício | Condição e limite
+
+FOR • Força | 2 | Golpe reforçado | Suba um estágio na tabela de Dice Growth para o dano de um golpe movido por força muscular. Declare antes do dano. Preserve o bônus fixo.
+FOR • Força | 1 | Abrir espaço | Após um acerto, empurre o alvo de porte semelhante por um passo se houver espaço livre. Escolha esse efeito antes do ataque. Se houver oposição relevante, use a disputa normal.
+DES • Destreza | 2 | Ponta da lâmina | Receba +1 de Precisão para verificar cobertura em um ataque dirigido. Não acrescente sucessos nem ignore resistência.
+DES • Destreza | 1 | Mão firme | Ignore uma penalidade circunstancial de até −1 causada por tremor, vibração ou superfície em movimento em uma tarefa de precisão.
+AGI • Agilidade | 2 | Acompanhar o golpe | Ao concluir uma defesa bem-sucedida, reposicione-se um passo em espaço livre ao alcance. Preserve o custo da defesa e as regras de ameaças e reações.
+AGI • Agilidade | 1 | Recuperar o eixo | Ignore até −1 por desequilíbrio na próxima ação imediata. Não permite levantar gratuitamente ou escapar de imobilização.
+CON • Constituição | 2 | Sustentar o esforço | Suprima até −1 de penalidade física de dor ou fadiga por uma ação. A lesão e a fadiga continuam.
+CON • Constituição | 3 | Manter a condução | Após sofrer dano durante uma canalização, repita uma única vez o teste de concentração perdido. Aceite o segundo resultado. O dano permanece.
+
+TABELA B — FOCO | MENTAL
+
+INT • Inteligência | 2 | Concentração de potência | Suba um estágio no dano de uma manifestação cuja forma você compreende. Escolha um alvo e uma ocorrência antes de rolar o dano. Preserve o bônus fixo.
+INT • Inteligência | 2 | Geometria seletiva | Deixe uma pequena abertura fixa em uma área moldável para poupar um aliado identificado. A abertura não acompanha o aliado. Exige domínio da forma e não atravessa obstáculos.
+PER • Percepção | 1 | Ler a trajetória | Antes de disparar, identifique qual obstáculo visível interfere na trajetória ou qual cobertura aparente protege o alvo. Não revela atributos ocultos.
+PER • Percepção | 2 | Isolar o sinal | Ignore até −2 de interferência sensorial de uma única fonte ao rastrear algo que já seria perceptível. Não concede um sentido novo.
+RAC • Raciocínio | 2 | Reordenar comandos | Antes do teste, troque a ordem de duas operações ainda não executadas para reagir à cena. Preserve dependências, quantidade de passos, custo e tempo já gasto.
+RAC • Raciocínio | 1 | Plano de contingência | Antes do lançamento, nomeie um segundo destino válido e visível. Se o primeiro ficar indisponível antes da rolagem, use o segundo, recalculando a dificuldade. Não permite trocar após errar.
+SAB • Sabedoria | 1 | Conferir o fundamento | Antes de iniciar um rito, o mestre aponta um dos quatro fundamentos com risco perceptível, se houver. Descobrir a correção ainda exige investigação.
+SAB • Sabedoria | 3 | Dissipação dirigida | Após uma falha intermediária comum, encerre o efeito e descarregue o retorno em um canalizador preparado e compatível, que se perde. Não salva o ritual, não devolve custos e não neutraliza falha crítica.
+
+TABELA C — GRAÇA | SOCIAL
+
+EMP • Empatia | 1 | Ajustar o tom | Antes de uma abordagem, descubra se a reação emocional predominante e observável é medo, hostilidade, dúvida ou receptividade. O mestre pode informar que a leitura é inconclusiva.
+EMP • Empatia | 2 | Entrar no compasso | Em uma ação coordenada, remova até −2 de penalidade provocada exclusivamente por falta de sintonia com um aliado voluntário. Vale para um teste.
+MAN • Manipulação | 2 | Desviar a atenção | Ao criar uma distração plausível, imponha −1 à observação de um detalhe específico por um observador, em uma disputa. Não produz invisibilidade nem apaga memória.
+MAN • Manipulação | 1 | Testar uma oferta | Antes de fechar uma negociação, identifique qual de duas contrapartidas apresentadas desperta maior interesse aparente. O interlocutor conserva liberdade para recusar.
+EXP • Expressão | 2 | Marcar a entrada | Uma frase, batida ou gesto aprendido permite coordenar uma entrada simultânea apesar de até −2 de interferência de comunicação. Todos precisam perceber o sinal e conhecer sua função.
+EXP • Expressão | 1 | Projetar a voz | Faça uma instrução curta chegar a um aliado específico em ambiente ruidoso dentro do alcance plausível. Outros também podem ouvir.
+RES • Resiliência | 2 | Preservar a intenção | Ignore até −2 de pressão emocional externa em uma única negociação ou na condução de um rito. Não remove condições permanentes.
+RES • Resiliência | 3 | Sustentar a palavra | Após falhar por pressão social em manter um compromisso ritual, repita o teste uma vez e aceite o segundo resultado. A oferta continua devida. Não altera a vontade da contraparte.
+
+TABELA D — ALMA | OPCIONAL, SUJEITA À APROVAÇÃO DO MESTRE
+
+FLUX • Fluxo | 2 | Desviar o curso | Antes de liberar a manifestação, redirecione a energia para outro canalizador previamente vinculado e compatível. Preserve potência, distância permitida e custo.
+PATR • Patrono | 3 | Guardar o vínculo | Após a ruptura comum de uma conexão ritual, mantenha uma única ligação até a próxima ação do condutor. Ela precisa ser reparada nessa ação ou se rompe. Não recupera etapas perdidas nem cura Rachaduras.
+
+CONFERÊNCIA MANUAL DE DANO
+Na mesa, o jogador lê a sugestão, confere o estágio na tabela existente e faz a escolha manualmente. O app não liga as duas tabelas.
+
+Exemplo físico — espada com 1d8+3. A mesa autoriza 2 de Vigor por Força. Um estágio acima resulta em 1d10+3. A média passa de 7,5 para 8,5.
+Exemplo mágico — lança com 1d10+2. A mesa autoriza 2 de Foco por Inteligência. O próximo estágio permite 2d6+2 ou 1d12+2. As médias são 9 e 8,5, respectivamente, contra 7,5 na base.
+Exemplo de controle — a mesma conjuradora pode preferir gastar 2 de Foco para abrir uma lacuna na explosão e poupar alguém. Não recebe também o aumento de dano.
+Exemplo de limite — o teto 24 permite 4d6 ou 2d12 na tabela de crescimento. Não inventar 3d8 como variante. No rolador genérico, 3d8 é perfeitamente válido.
+Se a fórmula estiver fora da tabela ou já estiver no teto, o mestre precisa definir uma alternativa antes de autorizar o gasto.
+
+5. ROLADOR GENÉRICO
+
+Preserve Atributo, Perícia, iniciativa, dano e QG. Adicione Genérico sem exigir personagem selecionado quando a arquitetura permitir. Inclua d4, d6, d8, d10, d12, d20 e d100 simultaneamente, com controles individuais de quantidade, incremento, decremento e limpeza. Permita modificador inteiro positivo ou negativo. Cada d100 retorna de 1 a 100.
+
+Sincronize os seletores com uma fórmula editável. Use um parser seguro sem eval. Some faces por padrão, sem cancelamentos ou explosões do Teste Universal. Exiba resultados individuais, subtotais, total, quantidade, mínimo, média e máximo. Permita repetir, limpar, favoritar, nomear, copiar fórmula e resultado, desativar animações e registrar com a privacidade existente.
+
+Teste com faces controladas
+2d4 [3,4] + 3d6 [2,5,6] + 1d10 [8] + 2d20 [17,12] + 1d100 [73] + 5 = 135.
+
+6. INTEGRAÇÃO E CRITÉRIOS DE ACEITE
+
+Examine a versão atual de src/App.tsx, src/components/DiceRollerModal.tsx, src/components/dice/DamageRollPanel.tsx, src/data/diceGrowth.ts, src/data/auroraRulesCompendium.ts, src/utils/diceEngine.ts, src/utils/diceRollOperations.ts e os fluxos de combate e ficha. Reutilize a arquitetura atual, com TypeScript, componentes responsivos e cálculos separados da interface.
+
+Verifique em especial
+• Abrir a tabela com dano 1d8+3, filtrar por FOR e fechar mantém 1d8+3, o saldo e o histórico inalterados.
+• Trocar o custo sugerido de uma linha de 2 para 3 em teste não altera dano, vantagem, fórmula, Mana base, AP ou resultados.
+• Alterar manualmente o estágio de Dice Growth não altera nenhuma reserva. Alterar Mana não muda o dado. A vantagem antiga continua operando separadamente.
+• Aumentar sucessos de execução não altera a fórmula de dano.
+• Os exemplos de magia, ritual e dados genéricos acima passam em testes.
+• Retomar um ritual não duplica preparações. Nenhum fundamento adiciona passos automaticamente.
+• Desktop e celular permitem consultar as linhas sem perder a ação em andamento.
+
+Não execute migrações em produção nem altere RLS. Preserve dados existentes. Rode os testes, verificação de tipos e build disponíveis. Entregue um resumo dos arquivos alterados, acessos na interface, resultados e limitações. Destaque quais valores são experimentais e confirme que a tabela de Mana extra é somente de leitura.

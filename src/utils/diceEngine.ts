@@ -69,6 +69,13 @@ export function rollDiceFormula(formulaRaw:string,rng:()=>number=Math.random):Di
   };
 }
 
+export {
+  classifyCombatHitTier,
+  computeHitDifficulty,
+  computeInitiativeOffsets,
+  computeSizeDiffAdjustment,
+} from './bruxoCombatEngine';
+
 export interface InitiativeRollResult {
   velocidade: number;
   baseInit: number;
@@ -88,15 +95,18 @@ export function rollInitiativeCheck({
   reasoning,
   alertness,
   rawAdvantage = 0,
+  rng = Math.random,
 }: {
   agility: number;
   expression: number;
   reasoning: number;
   alertness: number;
   rawAdvantage?: number;
+  rng?: () => number;
 }): InitiativeRollResult {
   const velocidade = agility + expression + reasoning;
-  const baseInit = Math.floor(velocidade / 3);
+  // V5 Consolidada: Velocidade integral como base da Iniciativa (sem ÷3)
+  const baseInit = velocidade;
 
   const effAdv = alertness === 0 && rawAdvantage === 0 ? -1 : rawAdvantage;
   const basePool = Math.max(1, Math.min(7, alertness));
@@ -104,7 +114,7 @@ export function rollInitiativeCheck({
 
   const baseDice: { val: number; discarded: boolean }[] = [];
   for (let i = 0; i < initialCount; i++) {
-    baseDice.push({ val: Math.floor(Math.random() * 10) + 1, discarded: false });
+    baseDice.push({ val: Math.floor(rng() * 10) + 1, discarded: false });
   }
 
   if (effAdv > 0) {
@@ -135,7 +145,7 @@ export function rollInitiativeCheck({
   while (queue.length > 0 && safety < 50) {
     queue.shift();
     safety++;
-    const v = Math.floor(Math.random() * 10) + 1;
+    const v = Math.floor(rng() * 10) + 1;
     explosionRolls.push(v);
     if (v >= 7) hits += 1;
     if (v === 10) queue.push(1);
@@ -192,8 +202,7 @@ export function computeAccuracyBonus(netSuccesses: number): number {
   if (positiveHits <= 3) return 0;
   if (positiveHits === 4) return 1;
   if (positiveHits === 5) return 2;
-  if (positiveHits === 6) return 3;
-  return 3 + (positiveHits - 6);
+  return 3;
 }
 
 export function rollUniversalSkillCheck({
@@ -203,6 +212,7 @@ export function rollUniversalSkillCheck({
   rawAdvantage = 0,
   basePrecision = 0,
   targetCoverage = null,
+  rng = Math.random,
 }: {
   skillValue: number;
   attributeValue: number;
@@ -210,6 +220,7 @@ export function rollUniversalSkillCheck({
   rawAdvantage?: number;
   basePrecision?: number;
   targetCoverage?: number | null;
+  rng?: () => number;
 }): UniversalSkillCheckResult {
   const isZeroSkillPenalty = skillValue === 0 && rawAdvantage === 0;
   const effAdvantage = isZeroSkillPenalty ? -1 : rawAdvantage;
@@ -220,7 +231,7 @@ export function rollUniversalSkillCheck({
 
   const baseDice: UniversalBaseDie[] = [];
   for (let i = 0; i < totalInitialDice; i++) {
-    const raw = Math.floor(Math.random() * 10) + 1;
+    const raw = Math.floor(rng() * 10) + 1;
     baseDice.push({
       raw,
       adjusted: raw + attributeValue,
@@ -266,7 +277,7 @@ export function rollUniversalSkillCheck({
   while (explosionQueue.length > 0 && safetyCount < 50) {
     explosionQueue.shift();
     safetyCount++;
-    const raw = Math.floor(Math.random() * 10) + 1;
+    const raw = Math.floor(rng() * 10) + 1;
     const adjusted = raw + attributeValue;
     const isHit = adjusted >= difficulty;
     if (isHit) grossHits += 1;

@@ -3,7 +3,6 @@ import {
   type DiceGrowthLevel,
   type DiceGrowthOption,
 } from '../data/diceGrowth';
-import { getBruxoConfig } from './bruxoConfig';
 
 export interface ParsedBaseDamageFormula {
   ok: true;
@@ -48,27 +47,24 @@ export interface DamageStageStats {
   variability: string;
 }
 
-export interface DamageGrowthPreview {
+export interface ManualDiceGrowthPreview {
   ok: true;
   parsedBase: ParsedBaseDamageFormula;
   hasExactBaseMatch: boolean;
   needsBaseStageConfirmation: boolean;
   suggestedBaseStage: number;
   baseStage: number;
-  extraMana: number;
-  manaPerGrowthStage: number;
-  manaStages: number;
-  otherStageAdjustments: number;
+  stageDelta: number;
   rawFinalStage: number;
   finalStage: number;
   exceedsMaxStage: boolean;
   belowMinStage: boolean;
-  maxExtraManaAllowed: number;
+  maxStageDeltaAllowed: number;
   options: readonly DiceGrowthOption[];
   selectedOption: DiceGrowthOption;
   isRestoredToOriginal: boolean;
   baseStats: DamageStageStats;
-  empoweredStats: DamageStageStats;
+  adjustedStats: DamageStageStats;
   deltaMax: number;
   deltaMean: number;
 }
@@ -88,7 +84,14 @@ export function normalizeBaseDamageFormula(
   const sides = parseInt(match[2], 10);
   const flatBonus = match[3] ? parseInt(match[3], 10) : 0;
 
-  if (!Number.isSafeInteger(count) || count < 1 || count > 200 || !Number.isSafeInteger(sides) || sides < 2 || sides > 1000) {
+  if (
+    !Number.isSafeInteger(count) ||
+    count < 1 ||
+    count > 200 ||
+    !Number.isSafeInteger(sides) ||
+    sides < 2 ||
+    sides > 1000
+  ) {
     return {
       ok: false,
       error: `Dados fora do limite válido na fórmula "${rawFormula}".`,
@@ -159,26 +162,21 @@ function describeVariability(count: number, sides: number): string {
   return `Estável (${count} dados · curva concentrada na média)`;
 }
 
-export function computeDamageManaGrowthPreview(params: {
+/**
+ * Progressão estritamente MANUAL na tabela Dice Growth.
+ * Nunca recebe Mana como argumento e nunca altera reservas da ficha.
+ */
+export function computeManualDiceGrowthPreview(params: {
   baseFormula: string;
-  extraMana: number;
-  otherStageAdjustments?: number;
+  stageDelta?: number;
   selectedOptionDice?: string;
   confirmedBaseStage?: number | null;
-  manaPerGrowthStage?: number;
-}): DamageGrowthPreview | DamageFormulaParseError {
+}): ManualDiceGrowthPreview | DamageFormulaParseError {
   const parsed = normalizeBaseDamageFormula(params.baseFormula);
   if (!parsed.ok) return parsed as DamageFormulaParseError;
   const baseParsed = parsed as ParsedBaseDamageFormula;
 
-  const cfg = getBruxoConfig();
-  const manaPerGrowthStage =
-    typeof params.manaPerGrowthStage === 'number' && params.manaPerGrowthStage >= 1
-      ? Math.floor(params.manaPerGrowthStage)
-      : cfg.manaPerGrowthStage;
-  const extraMana = Math.max(0, Math.floor(params.extraMana || 0));
-  const otherStageAdjustments = Math.trunc(params.otherStageAdjustments || 0);
-
+  const stageDelta = Math.trunc(params.stageDelta || 0);
   const match = findGrowthStageForDice(baseParsed.dice, baseParsed.count, baseParsed.sides);
   const hasExactBaseMatch = match.exact;
   const suggestedBaseStage = 'suggestedLevel' in match ? match.suggestedLevel : match.level;
@@ -199,15 +197,12 @@ export function computeDamageManaGrowthPreview(params: {
     }
   }
 
-  const manaStages = extraMana * manaPerGrowthStage;
-  const rawFinalStage = baseStage + manaStages + otherStageAdjustments;
   const maxStage = DICE_GROWTH_LEVELS.length;
+  const rawFinalStage = baseStage + stageDelta;
   const exceedsMaxStage = rawFinalStage > maxStage;
   const belowMinStage = rawFinalStage < 1;
   const finalStage = Math.max(1, Math.min(maxStage, rawFinalStage));
-
-  const remainingStagesToCap = Math.max(0, maxStage - (baseStage + otherStageAdjustments));
-  const maxExtraManaAllowed = Math.floor(remainingStagesToCap / manaPerGrowthStage);
+  const maxStageDeltaAllowed = Math.max(0, maxStage - baseStage);
 
   const baseOption: DiceGrowthOption =
     'matchedOption' in match
@@ -221,7 +216,7 @@ export function computeDamageManaGrowthPreview(params: {
         };
 
   const finalLevelEntry = DICE_GROWTH_LEVELS[finalStage - 1];
-  const isRestoredToOriginal = extraMana === 0 && otherStageAdjustments === 0;
+  const isRestoredToOriginal = stageDelta === 0;
 
   let selectedOption: DiceGrowthOption = finalLevelEntry.options[0];
   if (isRestoredToOriginal) {
@@ -252,15 +247,12 @@ export function computeDamageManaGrowthPreview(params: {
     needsBaseStageConfirmation,
     suggestedBaseStage,
     baseStage,
-    extraMana,
-    manaPerGrowthStage,
-    manaStages,
-    otherStageAdjustments,
+    stageDelta,
     rawFinalStage,
     finalStage,
     exceedsMaxStage,
     belowMinStage,
-    maxExtraManaAllowed,
+    maxStageDeltaAllowed,
     options: isRestoredToOriginal && !match.exact ? [baseOption] : finalLevelEntry.options,
     selectedOption,
     isRestoredToOriginal,
@@ -275,7 +267,7 @@ export function computeDamageManaGrowthPreview(params: {
       probabilityOfMax: baseOption.probabilityOfMax,
       variability: describeVariability(baseOption.count, baseOption.sides),
     },
-    empoweredStats: {
+    adjustedStats: {
       formula: finalFormula,
       dice: selectedOption.dice,
       flatBonus: baseParsed.flatBonus,
@@ -289,46 +281,4 @@ export function computeDamageManaGrowthPreview(params: {
     deltaMax: empMax - baseMax,
     deltaMean: Math.round((empMean - baseMean) * 100) / 100,
   };
-}
-
-export function validateDamageGrowthCharge(params: {
-  preview: DamageGrowthPreview;
-  poolBalance: number;
-  prepaidAlreadyDeducted?: boolean;
-  canEditCharacter?: boolean;
-}): { ok: true } | { ok: false; error: string } {
-  const { preview, poolBalance, prepaidAlreadyDeducted = false, canEditCharacter = true } = params;
-
-  if (preview.exceedsMaxStage) {
-    return {
-      ok: false,
-      error: `O investimento ultrapassa o teto oficial da tabela Dice Growth (estágio ${DICE_GROWTH_LEVELS.length}). Reduza a Mana extra para no máximo ${preview.maxExtraManaAllowed}.`,
-    };
-  }
-
-  if (preview.extraMana > 0) {
-    if (preview.needsBaseStageConfirmation) {
-      return {
-        ok: false,
-        error: `A fórmula "${preview.parsedBase.dice}" não possui equivalência exata na tabela Dice Growth. Confirme o estágio-base antes de descontar Mana.`,
-      };
-    }
-
-    if (!prepaidAlreadyDeducted) {
-      if (!canEditCharacter) {
-        return {
-          ok: false,
-          error: 'Sem permissão para alterar a ficha ativa ao descontar Mana.',
-        };
-      }
-      if (preview.extraMana > poolBalance) {
-        return {
-          ok: false,
-          error: `Saldo insuficiente na reserva selecionada: disponível ${poolBalance}, necessário ${preview.extraMana}.`,
-        };
-      }
-    }
-  }
-
-  return { ok: true };
 }

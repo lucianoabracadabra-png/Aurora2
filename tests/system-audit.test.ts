@@ -69,12 +69,12 @@ test('1.1 extractCombatProfile lê atributos, perícias e gmModifiers diretament
   };
 
   const profile = extractCombatProfile(char);
-  // Velocidade = AGI(4+2) + EXP(3) + RAC(5) = 14 -> floor(14/3) = 4
+  // Velocidade integral V5 = AGI(4+2) + EXP(3) + RAC(5) = 14
   assert.equal(profile.agility, 6);
   assert.equal(profile.expression, 3);
   assert.equal(profile.reasoning, 5);
   assert.equal(profile.velocidade, 14);
-  assert.equal(profile.baseInitiative, 4);
+  assert.equal(profile.baseInitiative, 14);
   assert.equal(profile.alertness, 4); // 3 + 1 mod
   assert.equal(profile.melee, (char.skills.physical.melee || 0) + 2);
 });
@@ -109,7 +109,7 @@ test('1.3 regras de Teste Universal e Iniciativa calculam corretamente', () => {
     alertness: 2,
   });
   assert.equal(init.velocidade, 9);
-  assert.equal(init.baseInit, 3);
+  assert.equal(init.baseInit, 9);
   assert.equal(init.totalInitiative, init.baseInit + 2 * init.netSuccesses);
 });
 

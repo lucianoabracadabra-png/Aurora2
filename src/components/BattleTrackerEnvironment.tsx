@@ -46,8 +46,8 @@ import { Modal } from './ui/Modal';
 import { NumericInput } from './ui/NumericInput';
 import { InitiativePromptModal } from './InitiativePromptModal';
 import { DamageManaGrowthPanel } from './dice/DamageManaGrowthPanel';
-import { computeDamageManaGrowthPreview, validateDamageGrowthCharge } from '../utils/damageManaGrowth';
-import { getPoolSnapshot, type ManaPoolKey } from '../utils/manaPools';
+import { computeManualDiceGrowthPreview } from '../utils/damageManaGrowth';
+import { ExtraManaLookupButton } from './bruxo/ExtraManaReferenceModal';
 import { PlayerSummaryBox } from './battle/PlayerSummaryBox';
 import {
   AttackAttrKey,
@@ -76,6 +76,14 @@ import {
   normalizeEntityHandle,
   summarizeBodyHealth,
 } from '../utils/combatTrackerHelpers';
+import {
+  classifyCombatHitTier,
+  resolveArmorProtection,
+  resolveMagicDissipation,
+  resolveSustainedInterruption,
+  type ArmorDivisor,
+  type HitAttackMode,
+} from '../utils/bruxoCombatEngine';
 
 interface BattleTrackerEnvironmentProps {
   characterName?: string;
@@ -86,7 +94,6 @@ interface BattleTrackerEnvironmentProps {
   characterHandle?:string;
   onUpdateCharacterHealth?: (health: BodyHealth) => void;
   canEditCharacter?: boolean;
-  onSpendCharacterMana?: (poolKey: ManaPoolKey, amount: number) => { ok: boolean; error?: string };
   loggedUsername?: string;
   currentRole?: 'gamemaster' | 'player' | 'guest';
   onOpenRollBucket?: () => void;
@@ -119,7 +126,6 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   onUpdateSkillKit,characterHandle,
   onUpdateCharacterHealth,
   canEditCharacter = true,
-  onSpendCharacterMana,
   loggedUsername,
   onOpenRollBucket,
   rollsCount = 0, quickPanel, onCloseQuickPanel,
@@ -147,6 +153,24 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
   const [attackDifficulty, setAttackDifficulty] = useState<number>(10);
   const [targetCoverage, setTargetCoverage] = useState<number | null>(null);
   const [lastAttackFeedback, setLastAttackFeedback] = useState<AttackRollFeedback | null>(null);
+  const [isV5TacticalOpen, setIsV5TacticalOpen] = useState<boolean>(false);
+  const [v5NetHits, setV5NetHits] = useState<number>(3);
+  const [v5HitMode, setV5HitMode] = useState<HitAttackMode>('physical');
+  const [v5RawDamage, setV5RawDamage] = useState<number>(7);
+  const [v5BaseDivisor, setV5BaseDivisor] = useState<ArmorDivisor>(3);
+  const [v5Penetration, setV5Penetration] = useState<number>(0);
+  const [v5TotalPrecision, setV5TotalPrecision] = useState<number>(2);
+  const [v5TargetCoverage, setV5TargetCoverage] = useState<number>(3);
+  const [v5HasRealOpening, setV5HasRealOpening] = useState<boolean>(false);
+  const [v5Rompimento, setV5Rompimento] = useState<number>(1);
+  const [v5ArmorResistance, setV5ArmorResistance] = useState<number>(7);
+  const [v5InterruptBodyDmg, setV5InterruptBodyDmg] = useState<number>(4);
+  const [v5ImpactAp, setV5ImpactAp] = useState<number>(4);
+  const [v5EndAp, setV5EndAp] = useState<number>(6);
+  const [v5InterruptNetSuccesses, setV5InterruptNetSuccesses] = useState<string>('');
+  const [v5CurrentEff, setV5CurrentEff] = useState<number>(4);
+  const [v5OwnCounterDif, setV5OwnCounterDif] = useState<number>(6);
+  const [v5DissipSuccesses, setV5DissipSuccesses] = useState<number>(1);
   const [isRulesOpen, setIsRulesOpen] = useState<boolean>(false);
 
   // Modals
@@ -165,9 +189,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     damageFormula: string;
     basePrecision: number;
     skillOverride?: AttackSkillKey;
-    extraMana: number;
-    poolKey: ManaPoolKey;
-    otherAdjustments: number;
+    stageDelta: number;
     selectedOptionDice: string;
     confirmedBaseStage: number | null;
     error: string;
@@ -498,14 +520,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       basePrecision: number;
       skillOverride?: AttackSkillKey;
     },
-    growthMeta?: {
-      empoweredFormula: string;
-      extraMana: number;
-      poolLabel: string;
-      baseFormula: string;
-      baseStage: number;
-      finalStage: number;
-    }
+    adjustedDamageFormula?: string,
   ) => {
     const { targetEntity, weaponName, mode, apCost, damageFormula, basePrecision, skillOverride } = params;
     if (!canActOn(targetEntity.id)) return;
@@ -523,7 +538,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
     };
 
     const chosenAttr = attrMap[attackAttrKey];
-    const finalDamageFormula = growthMeta ? growthMeta.empoweredFormula : damageFormula;
+    const finalDamageFormula = adjustedDamageFormula || damageFormula;
 
     const check = rollUniversalSkillCheck({
       skillValue: chosenSkill.value,
@@ -548,11 +563,6 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
     advanceEntityAction(targetEntity.id, Math.max(1, apCost), { resetDefenseChain: true });
 
-    const hasManaGrowth = Boolean(growthMeta && growthMeta.extraMana > 0);
-    const manaSuffix = hasManaGrowth && growthMeta
-      ? ` · +${growthMeta.extraMana} Mana (${growthMeta.poolLabel}: ${growthMeta.baseFormula} → ${growthMeta.empoweredFormula})`
-      : '';
-
     void StorageApi.addRollToBucket({
       rollerName: targetEntity.name,
       rollerUsername: loggedUsername,
@@ -575,14 +585,6 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       ],
       totalValue: dmgRoll && dmgRoll.ok ? dmgRoll.total : check.netSuccesses,
       netSuccesses: check.netSuccesses,
-      manaDamageGrowthSpent: hasManaGrowth && growthMeta ? {
-        pool: growthMeta.poolLabel,
-        amount: growthMeta.extraMana,
-        baseFormula: growthMeta.baseFormula,
-        finalFormula: growthMeta.empoweredFormula,
-        baseStage: growthMeta.baseStage,
-        finalStage: growthMeta.finalStage,
-      } : undefined,
       outcomeLabel:
         dmgRoll && dmgRoll.ok
           ? `${check.outcomeLabel} · Dano ${dmgRoll.total}`
@@ -590,8 +592,8 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       outcomeTone: check.netSuccesses > 0 ? 'emerald' : check.netSuccesses < 0 ? 'rose' : 'slate',
       details:
         dmgRoll && dmgRoll.ok
-          ? `Dano [${dmgRoll.rolls.join(', ')}]${dmgRoll.spacedModifierStr} · Prec ${check.totalPrecision} · ${apCost} AP${manaSuffix}`
-          : `Prec ${check.totalPrecision} · ${apCost} AP${manaSuffix}`,
+          ? `Dano [${dmgRoll.rolls.join(', ')}]${dmgRoll.spacedModifierStr} · Prec ${check.totalPrecision} · ${apCost} AP`
+          : `Prec ${check.totalPrecision} · ${apCost} AP`,
     });
   };
 
@@ -625,9 +627,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       damageFormula: damageFormula.trim(),
       basePrecision,
       skillOverride,
-      extraMana: 0,
-      poolKey: 'vigor',
-      otherAdjustments: 0,
+      stageDelta: 0,
       selectedOptionDice: '',
       confirmedBaseStage: null,
       error: '',
@@ -636,10 +636,9 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
   const handleConfirmPendingAttack = () => {
     if (!pendingAttack || confirmingAttackRef.current) return;
-    const preview = computeDamageManaGrowthPreview({
+    const preview = computeManualDiceGrowthPreview({
       baseFormula: pendingAttack.damageFormula,
-      extraMana: pendingAttack.extraMana,
-      otherStageAdjustments: pendingAttack.otherAdjustments,
+      stageDelta: pendingAttack.stageDelta,
       selectedOptionDice: pendingAttack.selectedOptionDice,
       confirmedBaseStage: pendingAttack.confirmedBaseStage,
     });
@@ -649,21 +648,13 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       );
       return;
     }
-
-    const poolSnap = activeCharacterData
-      ? getPoolSnapshot(activeCharacterData, pendingAttack.poolKey)
-      : null;
-
-    const validation = validateDamageGrowthCharge({
-      preview,
-      poolBalance: poolSnap?.current ?? 0,
-      canEditCharacter,
-    });
-
-    if (!validation.ok) {
+    if (preview.exceedsMaxStage) {
       setPendingAttack((prev) =>
         prev
-          ? { ...prev, error: (validation as { error?: string }).error || 'Falha na validação.' }
+          ? {
+              ...prev,
+              error: `Estágio excede o limite oficial da tabela Dice Growth (máx +${preview.maxStageDeltaAllowed}).`,
+            }
           : null
       );
       return;
@@ -671,36 +662,9 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
 
     confirmingAttackRef.current = true;
     try {
-      if (pendingAttack.extraMana > 0) {
-        if (!onSpendCharacterMana) {
-          setPendingAttack((prev) =>
-            prev
-              ? { ...prev, error: 'Integração de reserva da ficha indisponível neste combate.' }
-              : null
-          );
-          confirmingAttackRef.current = false;
-          return;
-        }
-        const spendRes = onSpendCharacterMana(pendingAttack.poolKey, pendingAttack.extraMana);
-        if (!spendRes.ok) {
-          setPendingAttack((prev) =>
-            prev ? { ...prev, error: spendRes.error || 'Falha ao descontar Mana da ficha.' } : null
-          );
-          confirmingAttackRef.current = false;
-          return;
-        }
-      }
-
       const snapshot = pendingAttack;
       setPendingAttack(null);
-      executeResolvedWeaponAttack(snapshot, {
-        empoweredFormula: preview.empoweredStats.formula,
-        extraMana: snapshot.extraMana,
-        poolLabel: poolSnap?.shortLabel || snapshot.poolKey,
-        baseFormula: snapshot.damageFormula,
-        baseStage: preview.baseStage,
-        finalStage: preview.finalStage,
-      });
+      executeResolvedWeaponAttack(snapshot, preview.adjustedStats.formula);
     } finally {
       setTimeout(() => {
         confirmingAttackRef.current = false;
@@ -868,9 +832,57 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       'bt-equipment',
       'bt-combatants',
       ...(isGmView ? ['bt-gm'] : []),
+      'bt-v5-tactical',
       'bt-rules',
     ],
     [isGmView]
+  );
+
+  const v5HitTierPreview = useMemo(
+    () => classifyCombatHitTier(v5NetHits, v5HitMode),
+    [v5HitMode, v5NetHits],
+  );
+  const v5ArmorPreview = useMemo(
+    () =>
+      resolveArmorProtection({
+        rawDamage: v5RawDamage,
+        baseDivisor: v5BaseDivisor,
+        penetration: v5Penetration,
+        totalPrecision: v5TotalPrecision,
+        targetCoverage: v5TargetCoverage,
+        hasRealOpening: v5HasRealOpening,
+        rompimento: v5Rompimento,
+        armorResistance: v5ArmorResistance,
+      }),
+    [
+      v5ArmorResistance,
+      v5BaseDivisor,
+      v5HasRealOpening,
+      v5Penetration,
+      v5RawDamage,
+      v5Rompimento,
+      v5TargetCoverage,
+      v5TotalPrecision,
+    ],
+  );
+  const v5InterruptPreview = useMemo(() => {
+    const trimmed = v5InterruptNetSuccesses.trim();
+    const parsed = trimmed === '' ? null : Number(trimmed);
+    return resolveSustainedInterruption({
+      netBodyDamage: v5InterruptBodyDmg,
+      impactAp: v5ImpactAp,
+      actionEndAp: v5EndAp,
+      checkNetSuccesses: Number.isFinite(parsed) ? parsed : null,
+    });
+  }, [v5EndAp, v5ImpactAp, v5InterruptBodyDmg, v5InterruptNetSuccesses]);
+  const v5DissipationPreview = useMemo(
+    () =>
+      resolveMagicDissipation({
+        currentEfficiency: v5CurrentEff,
+        ownCounterDifficulty: v5OwnCounterDif,
+        netSuccesses: v5DissipSuccesses,
+      }),
+    [v5CurrentEff, v5DissipSuccesses, v5OwnCounterDif],
   );
 
   useEffect(() => {
@@ -1098,6 +1110,251 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
             <BattleGmControls advanceCurrentTick={advanceCurrentTick} jumpToNextAction={jumpToNextAction} stretchTimespan={stretchTimespan} resetBattle={resetBattle} addQuickPreset={addQuickPreset} setIsAddingEntity={setIsAddingEntity} initiativePrompt={state.initiativePrompt} completedPlayersCount={completedPlayersCount} playerEntitiesTotal={playerEntitiesTotal} initPromptNote={initPromptNote} setInitPromptNote={setInitPromptNote} handleGmRequestInitiative={handleGmRequestInitiative} handleGmRollNpcInitiatives={handleGmRollNpcInitiatives} handleGmCloseInitiativePrompt={handleGmCloseInitiativePrompt}/>
           )}
         </div>
+      </div>
+
+      {/* 5B. RESOLUÇÃO TÁTICA V5 (FAIXAS, ARMADURA, INTERRUPÇÃO E CONTRAMAGIA) */}
+      <div id="bt-v5-tactical" className="scroll-mt-20 snap-start">
+        <BentoBox
+          title="Resolução Tática V5 (Faixa, Proteção, Interrupção & Dissipação)"
+          titleClassName="text-violet-300"
+          icon={<Shield size={13} className="text-violet-400" />}
+          rightContent={
+            <button
+              type="button"
+              onClick={() => setIsV5TacticalOpen((v) => !v)}
+              className="min-h-[32px] px-2 text-[10px] font-semibold text-violet-300 hover:text-violet-200 flex items-center gap-1 cursor-pointer"
+            >
+              <span>{isV5TacticalOpen ? 'Ocultar' : 'Abrir'}</span>
+              {isV5TacticalOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            </button>
+          }
+        >
+          {isV5TacticalOpen && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+              {/* Bloco 1: Faixa de Acerto pós-deflexão */}
+              <div className="p-3 rounded-xl bg-black/45 border border-white/10 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-amber-300">1. Faixa de Acerto Pós-Deflexão</span>
+                  <div className="flex items-center gap-1">
+                    {(['physical', 'magic'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setV5HitMode(mode)}
+                        className={`min-h-[28px] px-2 rounded-lg border text-[10px] font-semibold cursor-pointer ${
+                          v5HitMode === mode
+                            ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+                            : 'bg-white/[0.03] border-white/10 text-white/60'
+                        }`}
+                      >
+                        {mode === 'physical' ? 'Físico' : 'Mágico'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <label className="flex items-center justify-between gap-2 text-[11px] text-white/75">
+                  <span>Acertos líquidos</span>
+                  <input
+                    type="number"
+                    value={v5NetHits}
+                    onChange={(e) => setV5NetHits(Math.trunc(Number(e.target.value) || 0))}
+                    className="w-20 rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white text-right"
+                  />
+                </label>
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] text-amber-100">
+                  {v5HitTierPreview.label}
+                </div>
+              </div>
+
+              {/* Bloco 2: Armadura, Penetração, Cobertura e Rompimento */}
+              <div className="p-3 rounded-xl bg-black/45 border border-white/10 flex flex-col gap-2">
+                <span className="font-bold text-cyan-300">2. Armadura, Cobertura & Desgaste</span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Dano Bruto</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v5RawDamage}
+                      onChange={(e) => setV5RawDamage(Math.max(0, Number(e.target.value) || 0))}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Divisor Base</span>
+                    <select
+                      value={v5BaseDivisor}
+                      onChange={(e) => setV5BaseDivisor(Number(e.target.value) as ArmorDivisor)}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    >
+                      <option value={2}>/2</option>
+                      <option value={3}>/3</option>
+                      <option value={4}>/4</option>
+                      <option value={5}>/5</option>
+                      <option value={0}>Sem absorção</option>
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Penetração</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v5Penetration}
+                      onChange={(e) => setV5Penetration(Math.max(0, Number(e.target.value) || 0))}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Precisão Total</span>
+                    <input
+                      type="number"
+                      value={v5TotalPrecision}
+                      onChange={(e) => setV5TotalPrecision(Number(e.target.value) || 0)}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Cobertura</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v5TargetCoverage}
+                      onChange={(e) => setV5TargetCoverage(Math.max(0, Number(e.target.value) || 0))}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Romp. / Resist.</span>
+                    <div className="flex gap-1">
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.5"
+                        value={v5Rompimento}
+                        onChange={(e) => setV5Rompimento(Math.max(0, Number(e.target.value) || 0))}
+                        className="w-1/2 rounded-lg bg-black/55 border border-white/15 px-1.5 py-1 text-xs font-mono text-white"
+                        aria-label="Rompimento"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        value={v5ArmorResistance}
+                        onChange={(e) => setV5ArmorResistance(Math.max(0, Number(e.target.value) || 0))}
+                        className="w-1/2 rounded-lg bg-black/55 border border-white/15 px-1.5 py-1 text-xs font-mono text-white"
+                        aria-label="Resistência"
+                      />
+                    </div>
+                  </label>
+                </div>
+                <label className="flex items-center gap-2 text-[11px] text-white/75 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={v5HasRealOpening}
+                    onChange={(e) => setV5HasRealOpening(e.target.checked)}
+                    className="rounded border-white/20 bg-black/50"
+                  />
+                  <span>Existe abertura física real na armadura (visor/brecha)</span>
+                </label>
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] text-cyan-100">
+                  {v5ArmorPreview.summary}
+                  {v5ArmorPreview.requiresRealOpening && (
+                    <span className="block text-[10px] text-amber-300 mt-0.5">
+                      Cobertura atingida, mas armadura fechada bloqueia travessia automática.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Bloco 3: Interrupção de Ação / Sustentação */}
+              <div className="p-3 rounded-xl bg-black/45 border border-white/10 flex flex-col gap-2">
+                <span className="font-bold text-rose-300">3. Interrupção por Dano Corporal</span>
+                <div className="grid grid-cols-4 gap-1.5">
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Dano Corp.</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v5InterruptBodyDmg}
+                      onChange={(e) => setV5InterruptBodyDmg(Math.max(0, Number(e.target.value) || 0))}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>AP Impacto</span>
+                    <input
+                      type="number"
+                      value={v5ImpactAp}
+                      onChange={(e) => setV5ImpactAp(Number(e.target.value) || 0)}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>AP Fim</span>
+                    <input
+                      type="number"
+                      value={v5EndAp}
+                      onChange={(e) => setV5EndAp(Number(e.target.value) || 0)}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Sucessos (opc.)</span>
+                    <input
+                      type="text"
+                      placeholder="vazio"
+                      value={v5InterruptNetSuccesses}
+                      onChange={(e) => setV5InterruptNetSuccesses(e.target.value)}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                </div>
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] text-rose-100">
+                  {v5InterruptPreview.reason}
+                </div>
+              </div>
+
+              {/* Bloco 4: Contramagia e Dissipação */}
+              <div className="p-3 rounded-xl bg-black/45 border border-white/10 flex flex-col gap-2">
+                <span className="font-bold text-violet-300">4. Contramagia & Dissipação (max(DIF própria, 3 + ef.))</span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Eficiência Atual</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v5CurrentEff}
+                      onChange={(e) => setV5CurrentEff(Math.max(0, Number(e.target.value) || 0))}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>DIF Contramagia</span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={v5OwnCounterDif}
+                      onChange={(e) => setV5OwnCounterDif(Math.max(1, Number(e.target.value) || 1))}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-0.5 text-[10px] text-white/60">
+                    <span>Sucessos Líq.</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={v5DissipSuccesses}
+                      onChange={(e) => setV5DissipSuccesses(Math.max(0, Number(e.target.value) || 0))}
+                      className="rounded-lg bg-black/55 border border-white/15 px-2 py-1 text-xs font-mono text-white"
+                    />
+                  </label>
+                </div>
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/10 text-[11px] text-violet-100">
+                  {v5DissipationPreview.summary}
+                </div>
+              </div>
+            </div>
+          )}
+        </BentoBox>
       </div>
 
       {/* 6. REFERÊNCIA RÁPIDA DE REGRAS (COLAPSÁVEL) */}
@@ -1343,36 +1600,27 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
       >
         {pendingAttack && (
           <div className="flex flex-col gap-3 text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                const snap = pendingAttack;
-                setPendingAttack(null);
-                executeResolvedWeaponAttack(snap);
-              }}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Dices size={15} />
-              <span>Rolagem rápida (sem Mana · {pendingAttack.damageFormula})</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const snap = pendingAttack;
+                  setPendingAttack(null);
+                  executeResolvedWeaponAttack(snap);
+                }}
+                className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Dices size={15} />
+                <span>Rolagem rápida ({pendingAttack.damageFormula})</span>
+              </button>
+              <ExtraManaLookupButton defaultUseFilter="Ataque/Dano" className="min-h-[44px]" />
+            </div>
 
             <DamageManaGrowthPanel
               baseFormula={pendingAttack.damageFormula}
-              characterData={activeCharacterData}
-              canEditCharacter={canEditCharacter}
-              extraMana={pendingAttack.extraMana}
-              onChangeExtraMana={(next) =>
-                setPendingAttack((prev) => (prev ? { ...prev, extraMana: next, error: '' } : null))
-              }
-              poolKey={pendingAttack.poolKey}
-              onChangePoolKey={(next) =>
-                setPendingAttack((prev) => (prev ? { ...prev, poolKey: next, error: '' } : null))
-              }
-              otherAdjustments={pendingAttack.otherAdjustments}
-              onChangeOtherAdjustments={(next) =>
-                setPendingAttack((prev) =>
-                  prev ? { ...prev, otherAdjustments: next, error: '' } : null
-                )
+              stageDelta={pendingAttack.stageDelta}
+              onChangeStageDelta={(next) =>
+                setPendingAttack((prev) => (prev ? { ...prev, stageDelta: next, error: '' } : null))
               }
               selectedOptionDice={pendingAttack.selectedOptionDice}
               onChangeSelectedOptionDice={(next) =>
@@ -1405,9 +1653,7 @@ export const BattleTrackerEnvironment: React.FC<BattleTrackerEnvironmentProps> =
                 onClick={handleConfirmPendingAttack}
                 className="min-h-[44px] px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider cursor-pointer"
               >
-                {pendingAttack.extraMana > 0
-                  ? `Confirmar Gasto (-${pendingAttack.extraMana} Mana) & Atacar`
-                  : 'Confirmar & Atacar'}
+                Confirmar & Atacar
               </button>
             </div>
           </div>

@@ -122,7 +122,7 @@ export function extractCombatProfile(data?: CharacterData): CombatVelocityProfil
   const athletics = getEffectiveStatValue(physSkills?.athletics, 'Atletismo', mods, 0);
 
   const velocidade = agility + expression + reasoning;
-  const baseInitiative = Math.floor(velocidade / 3);
+  const baseInitiative = velocidade;
 
   return {
     agility,
@@ -386,32 +386,32 @@ export const TACTICAL_CONDITION_PRESETS = [
 export const BRUXO_COMBAT_REFERENCE: { title: string; rule: string; status: 'consolidado' | 'pendente' }[] = [
   {
     title: 'Linha do Tempo & Ação (AP)',
-    rule: 'Combate contínuo em ticks/AP: cada ataque, defesa ou movimento avança o marcador na timeline conforme seu custo em AP.',
+    rule: 'Combate contínuo em ticks/AP: cada ataque, defesa ou movimento avança o marcador na timeline conforme seu custo em AP. Quem tem maior Iniciativa começa em AP 0 e os demais aguardam (Init Líder − Minha Init) AP.',
     status: 'consolidado',
   },
   {
-    title: 'Velocidade & Iniciativa',
-    rule: 'Velocidade = Agilidade + Expressão + Raciocínio. Iniciativa = ⌊Velocidade / 3⌋ + 2 × sucessos líquidos de Prontidão (d10 ≥ 7).',
+    title: 'Velocidade, Iniciativa & Acerto V5',
+    rule: 'Velocidade = Agilidade + Expressão + Raciocínio (integral). Iniciativa = Velocidade + 2 × sucessos líquidos de Prontidão (d10 ≥ 7). DIF de Acerto = Velocidade do alvo + Combate do alvo + porte + M.',
     status: 'consolidado',
   },
   {
-    title: 'Estocada, Balanço & Cobertura',
-    rule: 'Cada arma possui Estocada e Balanço com Dano, AP e Precisão. A cada 1 sucesso além de 3 no ataque (+1 Precisão). Para ignorar armadura e ferir carne nua, Precisão Total ≥ Cobertura (0–5) do alvo.',
+    title: 'Faixas de Acerto, Precisão & Cobertura',
+    rule: '1 acerto (físico dano mínimo / mágico dano normal, defensor escolhe); 2 (normal, defensor); 3 (normal, atacante); 4 (+1 Precisão); 5 (subdivisão +2 Precisão); 6 (ponto específico +3 Precisão +1 estágio de dano); 7+ (efeito extra em aberto). Cobertura só ignora armadura se houver abertura física real.',
     status: 'consolidado',
   },
   {
-    title: 'Defesas Consecutivas',
-    rule: 'Reações defensivas (Esquiva / Bloqueio) custam no mínimo 2 AP e acumulam +1 AP de penalidade para cada defesa seguida sem realizar ação ativa.',
+    title: 'Armadura, Penetração & Desgaste',
+    rule: 'Absorção = floor(danoBruto / divisor), onde Penetração desloca /2→/3→/4→/5→sem absorção. Desgaste: floor(danoBruto × rompimento); se ≤ Resistência, 0 desgaste; se maior, floor(impacto / Resistência).',
     status: 'consolidado',
   },
   {
-    title: 'Saúde Corporal & Saturação',
-    rule: 'Cada região (Cabeça 8, Torso 20, Braços 12, Pernas 16) satura na ordem: Vazio → Simples → Letal → Agravado.',
+    title: 'Magia por Passos & Ritualística V5',
+    rule: 'Magia: DIF 3+2P+M, Tempo 3+P AP, Atma P livres (+1 específico por preparo auxiliar). Ritual: DIF 3+P+faltas+M, Tempo 3+2L, Atma ceil(P/2), bônus integral de preparo sem /2 ou teto +3.',
     status: 'consolidado',
   },
   {
-    title: 'Desgaste, Deslocamento em AP & Limiar de KO',
-    rule: 'Custos exatos de Fôlego por ação, tabela completa de deslocamento em AP, taxa de desgaste de armadura e limiares exatos de nocaute aguardam definição no documento oficial.',
+    title: 'Parâmetros em Teste & Itens em Aberto',
+    rule: 'Fôlego por ação, movimentação completa por AP e limiares exatos de nocaute permanecem abertos; DIF de interrupção (10), piso de dissipação e capacidade de preparo ritual (Condução + Fluxo) são editáveis no bloco "em teste".',
     status: 'pendente',
   },
 ];

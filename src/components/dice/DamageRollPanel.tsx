@@ -1,24 +1,9 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Dices, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Dices, RotateCcw, SlidersHorizontal, Zap } from 'lucide-react';
 import type { DiceRollRequest } from '../DiceRollerModal';
-import type { CharacterData } from '../../types';
-import {
-  computeDamageManaGrowthPreview,
-  validateDamageGrowthCharge,
-} from '../../utils/damageManaGrowth';
-import { getPoolSnapshot, type ManaPoolKey } from '../../utils/manaPools';
+import { computeManualDiceGrowthPreview } from '../../utils/damageManaGrowth';
+import { ExtraManaLookupButton } from '../bruxo/ExtraManaReferenceModal';
 import { DamageManaGrowthPanel } from './DamageManaGrowthPanel';
-
-export interface DamageRollConfirmPayload {
-  formulaToRoll: string;
-  baseFormula: string;
-  extraMana: number;
-  poolKey: ManaPoolKey;
-  poolLabel: string;
-  baseStage: number;
-  finalStage: number;
-  alreadyDeducted: boolean;
-}
 
 type Props = {
   request: Extract<DiceRollRequest, { type: 'damage' }>;
@@ -27,11 +12,8 @@ type Props = {
   landedAnimationKey: number;
   isRolling: boolean;
   damageModifier: number;
-  executeDamageRoll: (formula: string, growthMeta?: DamageRollConfirmPayload) => void;
+  executeDamageRoll: (formula: string) => void;
   themeColors: { border: string; bgGlow: string; text: string; glow: string };
-  characterData?: CharacterData;
-  canEditCharacter?: boolean;
-  onSpendMana?: (poolKey: ManaPoolKey, amount: number) => { ok: boolean; error?: string };
 };
 
 export function DamageRollPanel({
@@ -43,149 +25,55 @@ export function DamageRollPanel({
   damageModifier,
   executeDamageRoll,
   themeColors,
-  characterData,
-  canEditCharacter = true,
-  onSpendMana,
 }: Props) {
-  const prepaid = request.prepaidManaGrowth;
-  const initialPoolKey: ManaPoolKey =
-    prepaid?.pool === 'Foco'
-      ? 'foco'
-      : prepaid?.pool === 'Graça'
-      ? 'graca'
-      : prepaid?.pool === 'Alma'
-      ? 'alma'
-      : prepaid?.pool === 'Água'
-      ? 'agua'
-      : prepaid?.pool === 'Ar'
-      ? 'ar'
-      : prepaid?.pool === 'Anima'
-      ? 'anima'
-      : prepaid?.pool === 'Fogo'
-      ? 'fogo'
-      : prepaid?.pool === 'Terra'
-      ? 'terra'
-      : 'vigor';
-
-  const [showManaConfig, setShowManaConfig] = useState<boolean>(Boolean(prepaid?.amount));
-  const [extraMana, setExtraMana] = useState<number>(prepaid?.amount || 0);
-  const [poolKey, setPoolKey] = useState<ManaPoolKey>(initialPoolKey);
-  const [otherAdjustments, setOtherAdjustments] = useState<number>(0);
+  const [showManualGrowth, setShowManualGrowth] = useState<boolean>(false);
+  const [stageDelta, setStageDelta] = useState<number>(0);
   const [selectedOptionDice, setSelectedOptionDice] = useState<string>('');
-  const [confirmedBaseStage, setConfirmedBaseStage] = useState<number | null>(
-    prepaid?.baseStage ?? null,
-  );
-  const [chargeError, setChargeError] = useState<string>('');
-  const [chargeApplied, setChargeApplied] = useState<boolean>(Boolean(prepaid?.alreadyDeducted));
+  const [confirmedBaseStage, setConfirmedBaseStage] = useState<number | null>(null);
+  const [localError, setLocalError] = useState<string>('');
   const [lastActiveFormula, setLastActiveFormula] = useState<string>(request.formula);
-  const confirmingRef = useRef<boolean>(false);
-
-  const baseFormula = prepaid?.baseFormula || request.formula;
 
   const preview = useMemo(
     () =>
-      computeDamageManaGrowthPreview({
-        baseFormula,
-        extraMana,
-        otherStageAdjustments: otherAdjustments,
+      computeManualDiceGrowthPreview({
+        baseFormula: request.formula,
+        stageDelta,
         selectedOptionDice,
         confirmedBaseStage,
       }),
-    [baseFormula, extraMana, otherAdjustments, selectedOptionDice, confirmedBaseStage],
+    [request.formula, stageDelta, selectedOptionDice, confirmedBaseStage],
   );
 
-  const effectiveFormula = prepaid?.alreadyDeducted
-    ? request.formula
-    : preview.ok
-    ? preview.empoweredStats.formula
-    : request.formula;
+  const effectiveFormula = preview.ok ? preview.adjustedStats.formula : request.formula;
 
   const handleQuickRoll = () => {
-    setChargeError('');
+    setLocalError('');
     setLastActiveFormula(request.formula);
-    executeDamageRoll(request.formula, undefined);
+    executeDamageRoll(request.formula);
   };
 
-  const handleConfirmAndRoll = () => {
-    if (confirmingRef.current || isRolling) return;
-    setChargeError('');
-
-    // Se veio pré-pago da Calculadora de Magias, rola direto sem dupla cobrança nem novo crescimento
-    if (prepaid?.alreadyDeducted) {
-      setLastActiveFormula(request.formula);
-      executeDamageRoll(request.formula, {
-        formulaToRoll: request.formula,
-        baseFormula,
-        extraMana: prepaid.amount || 0,
-        poolKey: initialPoolKey,
-        poolLabel: prepaid.pool || 'Vigor',
-        baseStage: prepaid.baseStage ?? (preview.ok ? preview.baseStage : 1),
-        finalStage: prepaid.finalStage ?? (preview.ok ? preview.finalStage : 1),
-        alreadyDeducted: true,
-      });
-      return;
-    }
-
+  const handleRollAdjusted = () => {
+    if (isRolling) return;
+    setLocalError('');
     if (!preview.ok) {
-      setChargeError((preview as { error?: string }).error || 'Fórmula inválida.');
+      setLocalError((preview as { error?: string }).error || 'Fórmula inválida.');
       return;
     }
-
-    const poolSnap = characterData ? getPoolSnapshot(characterData, poolKey) : null;
-    const validation = validateDamageGrowthCharge({
-      preview,
-      poolBalance: poolSnap?.current ?? 0,
-      prepaidAlreadyDeducted: chargeApplied,
-      canEditCharacter,
-    });
-
-    if (!validation.ok) {
-      setChargeError((validation as { error?: string }).error || 'Falha na validação.');
+    if (preview.exceedsMaxStage) {
+      setLocalError(
+        `O estágio ajustado excede o teto oficial da tabela Dice Growth (máx +${preview.maxStageDeltaAllowed}).`,
+      );
       return;
     }
-
-    confirmingRef.current = true;
-    try {
-      let paidNow = false;
-      if (extraMana > 0 && !chargeApplied) {
-        if (!onSpendMana) {
-          setChargeError('Integração de reserva da ficha indisponível neste contexto.');
-          confirmingRef.current = false;
-          return;
-        }
-        const spendRes = onSpendMana(poolKey, extraMana);
-        if (!spendRes.ok) {
-          setChargeError(spendRes.error || 'Falha ao descontar Mana da ficha.');
-          confirmingRef.current = false;
-          return;
-        }
-        setChargeApplied(true);
-        paidNow = true;
-      }
-
-      setLastActiveFormula(effectiveFormula);
-      executeDamageRoll(effectiveFormula, {
-        formulaToRoll: effectiveFormula,
-        baseFormula,
-        extraMana: paidNow || chargeApplied ? extraMana : 0,
-        poolKey,
-        poolLabel: poolSnap?.shortLabel || poolKey,
-        baseStage: preview.baseStage,
-        finalStage: preview.finalStage,
-        alreadyDeducted: chargeApplied && !paidNow,
-      });
-    } finally {
-      setTimeout(() => {
-        confirmingRef.current = false;
-      }, 250);
-    }
+    setLastActiveFormula(effectiveFormula);
+    executeDamageRoll(effectiveFormula);
   };
 
-  const activeError = chargeError || rollError;
+  const activeError = localError || rollError;
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Formula and type badge */}
+      {/* Fórmula e tipo */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-white/[0.02] border border-white/5 rounded-xl p-3 text-xs">
         <span className="text-white/60">Fórmula do Ataque:</span>
         <div className="flex items-center gap-2 font-mono">
@@ -204,7 +92,7 @@ export function DamageRollPanel({
         </div>
       </div>
 
-      {/* Pré-rolagem: Escolha entre Rolagem Rápida ou Investir Mana Extra */}
+      {/* Pré-rolagem: Rolar Rápido, Dice Growth Manual e Consulta passiva de Mana Extra */}
       {damageResults.length === 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -217,46 +105,32 @@ export function DamageRollPanel({
             <span>Rolar Rápido ({request.formula})</span>
           </button>
 
-          {!prepaid?.alreadyDeducted && (
-            <button
-              type="button"
-              onClick={() => setShowManaConfig((v) => !v)}
-              aria-expanded={showManaConfig}
-              className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                showManaConfig
-                  ? 'border-violet-400/60 bg-violet-500/20 text-violet-100'
-                  : 'border-white/15 bg-white/5 hover:bg-white/10 text-white/80'
-              }`}
-            >
-              <Sparkles size={14} />
-              <span>{showManaConfig ? 'Ocultar Mana Extra' : 'Investir Mana Extra'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowManualGrowth((v) => !v)}
+            aria-expanded={showManualGrowth}
+            className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+              showManualGrowth
+                ? 'border-amber-400/60 bg-amber-500/20 text-amber-100'
+                : 'border-white/15 bg-white/5 hover:bg-white/10 text-white/80'
+            }`}
+          >
+            <SlidersHorizontal size={14} />
+            <span>{showManualGrowth ? 'Ocultar Dice Growth' : 'Dice Growth (Manual)'}</span>
+          </button>
+
+          <ExtraManaLookupButton defaultUseFilter="Ataque/Dano" className="min-h-[42px]" />
         </div>
       )}
 
-      {/* Painel de Investimento de Mana antes da rolagem */}
-      {(showManaConfig || prepaid?.alreadyDeducted) && damageResults.length === 0 && (
+      {/* Painel manual de Dice Growth (sem Mana) */}
+      {showManualGrowth && damageResults.length === 0 && (
         <DamageManaGrowthPanel
-          baseFormula={baseFormula}
-          damageType={request.damageType}
-          characterData={characterData}
-          canEditCharacter={canEditCharacter}
-          prepaidManaGrowth={prepaid}
-          extraMana={extraMana}
-          onChangeExtraMana={(n) => {
-            setChargeError('');
-            setExtraMana(n);
-          }}
-          poolKey={poolKey}
-          onChangePoolKey={(k) => {
-            setChargeError('');
-            setPoolKey(k);
-          }}
-          otherAdjustments={otherAdjustments}
-          onChangeOtherAdjustments={(n) => {
-            setChargeError('');
-            setOtherAdjustments(n);
+          baseFormula={request.formula}
+          stageDelta={stageDelta}
+          onChangeStageDelta={(n) => {
+            setLocalError('');
+            setStageDelta(n);
           }}
           selectedOptionDice={selectedOptionDice}
           onChangeSelectedOptionDice={setSelectedOptionDice}
@@ -265,7 +139,7 @@ export function DamageRollPanel({
         />
       )}
 
-      {/* Main Result Display */}
+      {/* Exibição do resultado */}
       <div className="bg-black/30 border border-white/5 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[150px] relative overflow-hidden">
         <div className="absolute inset-0 bg-radial from-amber-500/10 via-transparent to-transparent pointer-events-none" />
 
@@ -279,9 +153,7 @@ export function DamageRollPanel({
               Antes de rolar os dados
             </span>
             <span className="text-lg font-mono text-white/75 font-bold">
-              {extraMana > 0
-                ? `Pronto: ${effectiveFormula} (+${extraMana} Mana)`
-                : `Pronto: ${request.formula}`}
+              Pronto: {effectiveFormula}
             </span>
           </div>
         ) : (
@@ -322,12 +194,6 @@ export function DamageRollPanel({
               </span>
             )}
 
-            {extraMana > 0 && (
-              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-lg border border-amber-400/35 bg-amber-500/10 text-amber-200">
-                Crescimento por Mana: {extraMana} ({prepaid?.pool || (characterData ? getPoolSnapshot(characterData, poolKey).shortLabel : poolKey)}) · {baseFormula} → {lastActiveFormula}
-              </span>
-            )}
-
             <div className="flex items-center gap-3 pt-1">
               <div className="flex items-center gap-1.5 text-xs bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 px-3 py-1 rounded-full">
                 <span className="text-[10px] uppercase tracking-wider font-bold">AP:</span>
@@ -342,13 +208,13 @@ export function DamageRollPanel({
         )}
       </div>
 
-      {/* Botão de Confirmação / Rerrolagem */}
+      {/* Botão de rolagem com estágio manual / Rerrolagem */}
       {damageResults.length === 0 ? (
-        (showManaConfig || prepaid?.alreadyDeducted) && (
+        showManualGrowth && (
           <button
             type="button"
             disabled={isRolling}
-            onClick={handleConfirmAndRoll}
+            onClick={handleRollAdjusted}
             className={`w-full min-h-[46px] py-3.5 rounded-xl border font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer ${
               isRolling
                 ? 'opacity-50 cursor-not-allowed border-white/10 text-white/40'
@@ -356,25 +222,22 @@ export function DamageRollPanel({
             }`}
           >
             <Dices size={15} />
-            <span>
-              {prepaid?.alreadyDeducted
-                ? `Rolar Magia Potencializada (${effectiveFormula})`
-                : extraMana > 0
-                ? `Confirmar Gasto (-${extraMana} Mana) e Rolar (${effectiveFormula})`
-                : `Rolar Dano (${effectiveFormula})`}
-            </span>
+            <span>Rolar Dano ({effectiveFormula})</span>
           </button>
         )
       ) : (
-        <button
-          type="button"
-          disabled={isRolling}
-          onClick={() => executeDamageRoll(lastActiveFormula, undefined)}
-          className="w-full min-h-[44px] py-3 rounded-xl border bg-white/5 border-white/10 hover:bg-white/10 text-white hover:border-white/20 font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <RotateCcw size={15} className={isRolling ? 'animate-spin' : ''} />
-          <span>Rolar Novamente ({lastActiveFormula}) — sem novo gasto</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={isRolling}
+            onClick={() => executeDamageRoll(lastActiveFormula)}
+            className="flex-1 min-h-[44px] py-3 rounded-xl border bg-white/5 border-white/10 hover:bg-white/10 text-white hover:border-white/20 font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <RotateCcw size={15} className={isRolling ? 'animate-spin' : ''} />
+            <span>Rolar Novamente ({lastActiveFormula})</span>
+          </button>
+          <ExtraManaLookupButton defaultUseFilter="Ataque/Dano" className="min-h-[44px]" />
+        </div>
       )}
     </div>
   );

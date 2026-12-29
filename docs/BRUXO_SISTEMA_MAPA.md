@@ -1,71 +1,47 @@
-# AURORA2 | SISTEMA BRUXO — Mapa de Implementação & Progresso
+# AURORA2 | SISTEMA BRUXO — Mapa de Implementação (Especificação V5 Consolidada)
 
-> **Origem da especificação:** `/public/assets/aistudio/Bruxo_Aurora2_AI_Studio_8605d2ff.txt`
-> **Escopo:** Calculadora de Magias, Calculadora de Rituais, Resolução de Dano com Mana Extra (Dice Growth) e Rolador Genérico.
-> **Restrições preservadas:** Sem alteração de RLS, sem migrations destrutivas de banco em produção, sem `eval()`, separação estrita entre **Regras Oficiais**, **Parâmetros Provisórios Configuráveis** e **Ajustes Manuais do Mestre**.
-
----
-
-## Checkpoint Atual
-
-- **Último item concluído:** **Fases 1 a 5 concluídas integralmente** (Rolador Genérico, Dano com Mana Extra + Dice Growth, Calculadora de Magias, Calculadora de Rituais com QG/Inventário, integração no App Docker / Ficha / Combate e suíte automatizada).
-- **Próximo ponto de início:** Nenhum item pendente do escopo atual. Próximos ajustes futuros de calibração de parâmetros provisórios podem ser feitos centralizadamente em `src/utils/bruxoConfig.ts`.
+> **Origem da especificação:** `/public/assets/aistudio/Bruxo_Aurora2_Antigravity_V5_8d0c8399.txt` (29/12/2026)  
+> **Escopo:** Consolidação completa da Spec V5 (iniciativa integral, DIF de acerto sem `+3`, faixas de acerto pós-deflexão, proteção/penetração/cobertura/desgaste, dispensa inata, `P_estrutural` vs `P_pago`, taxa auxiliar mental, conversão `1 Alma = 3 Atma`, refinamento 2:1 pré-acerto, DAG de passos com desfazer, 4 Fundamentos estruturados, preparo integral de rituais, armazenamento/sabotagem/ativação, dissipação e interrupção), preservando Dice Growth exclusivamente manual e Tabela de Mana Extra somente leitura.  
+> **Restrições preservadas:** Nenhuma migration de SQL, nenhuma alteração de RLS, nenhum simulador autônomo de duelos, sem `eval()` ou `new Function()`, sem `window.alert`/`open`/`confirm`/`prompt`.
 
 ---
 
-## Fases e Checklist de Implementação
+## Separação Estrita de Parâmetros
 
-### Fase 1 — Configuração Central Provisória & Rolador Genérico + Histórico Misto
-- [x] `src/utils/bruxoConfig.ts`: parâmetros provisórios e oficiais editáveis centralizados:
-  - `manaPerGrowthStage = 1` (**PROVISÓRIO**: `1 Mana extra = +1 estágio`)
-  - `defaultCastDifficulty = 10` (**PROVISÓRIO/EDITÁVEL**: Dificuldade sugerida quando marcada como `"Pendente"`)
-  - `ritualFractionalConversionRate = 0` (**OFICIAL**: sem conversão automática de frações residuais)
-  - `enableSafeMarginWarning = true` (**PROVISÓRIO**: aviso visual sem penalidade automática)
-  - `maxDiceGrowthStage = 100` (**OFICIAL**: teto da tabela em `src/data/diceGrowth.ts`)
-- [x] `src/utils/genericDiceEngine.ts`: parser seguro sem `eval()` (`d4`, `d6`, `d8`, `d10`, `d12`, `d20`, `d100`, múltiplos tipos simultâneos, modificador fixo `+/-`, mínimo/médio/máximo e destaques naturais).
-- [x] `src/types.ts`: `RollBucketEntry` expandido (`rollKind` incluindo `'generic'`, `diceFaces` com `sides`/`dieType`/`isNaturalMin`/`isNaturalMax`, `dieGroups`, `manaAdvantageSpent`, `manaDamageGrowthSpent`).
-- [x] `src/components/dice/GenericRollPanel.tsx`, `src/components/RollBucketModal.tsx` & `src/components/DiceRollerModal.tsx`: modo `"Genérico"` integrado sem violar auditorias de `tests/system-audit.test.ts`.
-- [x] Testes unitários da Fase 1 em `tests/bruxo-sistema.test.ts`.
+1. **Regras Consolidadas V5 (em `bruxoConfig.ts` & motores):**
+   - **Iniciativa:** Velocidade integral (`AGI + EXP + RAC`) e linha de AP por diferença para a maior iniciativa (`AP_inicio = maxInit - minhaInit`).
+   - **Dificuldade de Acerto (`computeHitDifficulty`):** `Velocidade_alvo + Combate_alvo + ajuste_porte + M` (removido o antigo `+3`).
+   - **Faixas de Acerto pós-deflexão (`classifyCombatHitTier`):** `<= 0` sem impacto; `1` defensor escolhe membro (mínimo físico / normal mágico); `2` normal defensor escolhe; `3` normal atacante escolhe; `4` `+1 Precisão`; `5` subdivisão `+2 Precisão`; `6` ponto específico `+3 Precisão + 1 estágio`; `7+` preserva 6 + arbitragem do Mestre.
+   - **Armadura & Cobertura (`resolveArmorProtection`):** penetração em degraus `/2 -> /3 -> /4 -> /5 -> 0`; abertura por Precisão Total `>= Cobertura` exige `hasRealOpening`; desgaste compara `floor(danoBruto * rompimento)` com Resistência (igualdade `===` resulta em `0` desgaste).
+   - **Magia (`spellCalculator.ts`):** `DIF = 3 + 2P + M`, `Tempo = 3 + P AP`, `Atma = P` (livres) + específicos (`+1 Foco` por perícia auxiliar mental); `1d6` ofensivo em `P >= 3`, `+1 estágio` por `Amplificar`, `+1 estágio` a cada `2` sucessos de execução no pré-acerto.
+   - **Ritual (`ritualCalculator.ts`):** `DIF = 3 + P + faltas + M`, `Tempo = 3 + 2L`, `Atma = ⌈P/2⌉` (sem taxa de perícia auxiliar), bônus de preparo entra integralmente no atributo uma única vez (sem `/2` e sem teto `+3`), 4 Fundamentos com estado/responsável/materiais/risco nunca somam passos em `P`.
+   - **Rolador Genérico (`genericDiceEngine.ts`):** 7 tipos simultâneos (`d4..d100`), modificador assinado, parser seguro sem `eval()`.
+   - **Consulta de Mana Extra (`extraManaTable.ts` & `ExtraManaReferenceModal.tsx`):** 100% somente leitura, sem botões de compra/aplicação e com `extraManaConsultiveStages = 0`.
+   - **Dice Growth (`damageManaGrowth.ts` & `DamageManaGrowthPanel.tsx`):** ajuste manual de estágios sem cobrança automática de Mana.
 
-### Fase 2 — Resolução de Dano com Mana Extra e Dice Growth
-- [x] `src/utils/manaPools.ts`: leitores e mutação imutável de `Vigor`, `Foco`, `Graça`, `Alma` e `Natureza` (`Água`, `Ar`, `Anima`, `Fogo`, `Terra`), além do cálculo da Margem Segura (`Domínio utilizado + Fluxo`).
-- [x] `src/utils/damageManaGrowth.ts`:
-  - Integração estrita com `DICE_GROWTH_LEVELS` (`src/data/diceGrowth.ts`, 100 estágios, sem `3d8`).
-  - Fórmula `Estágio final = estágio original + estágios por Mana + outros ajustes de estágio`.
-  - Validação e confirmação manual para fórmulas fora da tabela oficial; bloqueio acima do estágio 100; restauração ao retornar Mana para 0; proteção contra duplo clique e suporte a `prepaidManaGrowth`.
-- [x] `src/components/dice/DamageManaGrowthPanel.tsx`, `DamageRollPanel.tsx`, `DiceRollerModal.tsx`, `BattleTrackerEnvironment.tsx` & `App.tsx`:
-  - Investimento pré-rolagem na Ficha e no Combate, mantendo rolagem rápida sem gasto, validação de permissão/saldo e desconto atômico apenas ao confirmar.
-- [x] Testes unitários da Fase 2 em `tests/bruxo-sistema.test.ts` (`1d8+3` para Mana 0..5, teto 24 sem `3d8`, saldo insuficiente, teto 100, retorno a 0, fórmula fora da tabela).
-
-### Fase 3 — Calculadora de Magias
-- [x] `src/utils/spellCalculator.ts` & `src/components/bruxo/SpellCalculatorModal.tsx`:
-  - Tabela Arquiteto Arcano (Potência, Alvos/Área, Duração, Alcance, Natureza + ajuste separado do Mestre).
-  - Campos independentes editáveis (`Mana`, `Dificuldade`, `Ticks` = `"Pendente"` quando nulos).
-  - Reservas reais, Margem Segura informativa, resolução seletiva de etapas, importação não destrutiva de habilidades, persistência local (`localStorage`) e handoff sem dupla cobrança para o rolador de dano.
-- [x] Exposta no App Docker (`BottomNav.tsx` / `DockReturn.tsx`), na seção `Abilities.tsx` (barra superior, detalhes da habilidade e Grimório) e em `App.tsx`.
-- [x] Testes unitários da Fase 3 em `tests/bruxo-sistema.test.ts`.
-
-### Fase 4 — Calculadora de Rituais
-- [x] `src/utils/ritualCalculator.ts` & `src/components/bruxo/RitualCalculatorModal.tsx`:
-  - Condutor + participantes (função, atributo, perícia, nível, dificuldade, sucessos líquidos, multiplicador, bônus, Mana investida/descontada).
-  - **Tabela de Preparo 29/10/2026** (`1–3 => ×0.5`, `4–5 => ×1`, `6 => ×2`, `7 => ×4`), preservando frações exatas (`20.5`).
-  - Separação entre Bônus Bruto e Bônus Aplicado Manualmente pelo Mestre.
-  - Componentes e catalisadores integrados ao inventário da ficha (`consumeCharacterInventoryItem`) e ao depósito do QG (`readHeadquarters` / `saveHeadquarters` no Modo Mestre).
-  - Assistência institucional do QG isolada dos multiplicadores rituais.
-  - Salvar e retomar rituais em andamento (`localStorage`) sem repetir rolagens ou descontos já confirmados.
-- [x] Exposta no App Docker (`BottomNav.tsx` / `DockReturn.tsx`), em `Abilities.tsx`, no atalho da Calculadora de Magias e em `App.tsx`.
-- [x] Testes unitários da Fase 4 em `tests/bruxo-sistema.test.ts`.
+2. **Parâmetros "Em Teste" Configuráveis (em `src/utils/bruxoConfig.ts`, editáveis na aba de regras do Ritual sem reescrever histórico):**
+   - `ritualCostDivisor` (`2`) e `ritualRoundCostUp` (`true` — arredondamento de `P/2` para cima).
+   - `ritualPrepCapacityMode` (`skill_plus_fluxo` vs `unlimited` — limite de problemas distintos em preparo igual a `Perícia de Condução + Fluxo`).
+   - `missingFoundationDiffPenalty` (`3` — penalidade padrão por fundamento ausente).
+   - `dissipationFloorDiff` (`6` — piso mínimo da contramagia: `max(difPrópria, 3 + eficiênciaAtual)`).
+   - `interruptionDefaultDiff` (`10` — DIF padrão de Serenidade + Patrono em interrupções por dano corporal).
+   - `referencePersonalBarrierMaintenanceCost` (`1 Atma / 12 AP`) e `referenceConsciousActivationAp` (`4 AP`) exibidos como referência de mesa.
 
 ---
 
-## Notas de Persistência & Parâmetros Provisórios
+## Módulos e Pontos de Acesso na Interface
 
-- **Remoto (Supabase / Express):**
-  - Dedução real de Mana/Natureza/Itens gerais na ficha do personagem ativo (`applySheetMutation` -> `saveCharacter`).
-  - Dedução de estoque do QG quando em Modo Mestre ativo (`saveHeadquarters` com checagem de revisão).
-  - Histórico compartilhado de rolagens (`StorageApi.addRollToBucket`), separando `manaAdvantageSpent` vs `manaDamageGrowthSpent`, `rollKind` e `diceFaces`/`dieGroups`.
-- **Local (`localStorage` apenas — sem criação de novas tabelas nem alteração de RLS):**
-  - `aurora.bruxo.spellConfigs.v1` — Configurações salvas da Calculadora de Magias.
-  - `aurora.bruxo.rituals.v1` — Rascunhos e rituais em andamento/retomáveis da Calculadora de Rituais.
-  - `aurora.bruxo.genericFavorites.v1` / `aurora.bruxo.genericAnimDisabled.v1` — Favoritos e preferência de animação do Rolador Genérico.
-  - `aurora.bruxo.config.v1` — Eventuais ajustes locais aos parâmetros de `src/utils/bruxoConfig.ts`.
+- `src/utils/bruxoConfig.ts`: constantes consolidadas e persistência local de overrides `"em teste"` (`aurora.bruxo.config.v1`).
+- `src/utils/bruxoCombatEngine.ts`: cálculo V5 de acerto, porte, faixas, proteção/desgaste, interrupção, dissipação, offsets de iniciativa, conversão `Alma → Atma` (`1:3`) e gasto idempotente de Atma (`applyAtmaAllocationIdempotent`).
+- `src/utils/diceEngine.ts` & `src/utils/combatTrackerHelpers.ts`: iniciativa integral e remoção do antigo `÷3`.
+- `src/utils/spellCalculator.ts`, `src/components/bruxo/SpellStepEditor.tsx`, `src/components/bruxo/SpellCalculatorModal.tsx`: catálogo pesquisável de 11 famílias de verbos, desfazer, DAG de dependências, `"Repetir"` controlado, dispensa inata, `Amplificar`, pré-acerto, painel explícito de débito de Atma / conversão de Alma e leitura de rascunhos legados de PC (`isLegacyPcDraft`) com remoção de campos antigos de Mana extra automática.
+- `src/utils/ritualCalculator.ts` & `src/components/bruxo/RitualCalculatorModal.tsx`: 4 Fundamentos estruturados, cálculo de cadeia crítica `L` por operadores disponíveis, capacidade de preparo, bônus integral, pagamento/validade/sabotagem/ativação idempotente de ritos armazenados e painel de parâmetros `"em teste"`.
+- `src/components/battle/PlayerWeaponsBox.tsx` & `src/components/BattleTrackerEnvironment.tsx`: botão `"Calc. Alvo V5"` e bloco colapsável `"Resolução Tática V5 (Faixa, Proteção, Interrupção & Dissipação)"`.
+- `src/App.tsx`: callbacks `spendCharacterAtma` e `recoverCharacterAlma` com `applyAtmaAllocationIdempotent` / `resolveAlmaRecovery` ligados ao `SpellCalculatorModal`.
+- `src/data/auroraRulesCompendium.ts` & `src/utils/auroraTools.ts`: textos e ferramentas atualizados para V5.
+
+---
+
+## Persistência
+- **Supabase / Express (sem migrations/RLS):** histórico de rolagens (`StorageApi.addRollToBucket`), grimório (`addAbility`), inventário pessoal (`consumeCharacterInventoryItem`), reservas de Atma/Alma da ficha (`applySheetMutation`) e sincronização de batalha preservados integralmente.
+- **Local (`localStorage`):** `aurora.bruxo.spellConfigs.v2`, `aurora.bruxo.rituals.v2`, `aurora.bruxo.genericFavorites.v1`, `aurora.bruxo.genericAnimDisabled.v1`, `aurora.bruxo.config.v1`.

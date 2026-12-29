@@ -1,41 +1,17 @@
 import React, { useMemo } from 'react';
-import { AlertTriangle, ArrowRight, CheckCircle2, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowRight, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { DICE_GROWTH_LEVELS } from '../../data/diceGrowth';
-import type { CharacterData, Domains } from '../../types';
-import { computeDamageManaGrowthPreview, type DamageGrowthPreview } from '../../utils/damageManaGrowth';
-import {
-  computeSafeMargin,
-  getAllPoolSnapshots,
-  type ManaPoolKey,
-} from '../../utils/manaPools';
-
-export interface PrepaidManaGrowthInfo {
-  amount: number;
-  pool?: string;
-  alreadyDeducted?: boolean;
-  baseFormula?: string;
-  baseStage?: number;
-  finalStage?: number;
-}
+import { computeManualDiceGrowthPreview } from '../../utils/damageManaGrowth';
+import { ExtraManaLookupButton } from '../bruxo/ExtraManaReferenceModal';
 
 interface Props {
   baseFormula: string;
-  damageType?: string;
-  characterData?: CharacterData;
-  canEditCharacter?: boolean;
-  prepaidManaGrowth?: PrepaidManaGrowthInfo;
-  extraMana: number;
-  onChangeExtraMana: (next: number) => void;
-  poolKey: ManaPoolKey;
-  onChangePoolKey: (next: ManaPoolKey) => void;
-  otherAdjustments: number;
-  onChangeOtherAdjustments: (next: number) => void;
+  stageDelta: number;
+  onChangeStageDelta: (next: number) => void;
   selectedOptionDice: string;
   onChangeSelectedOptionDice: (next: string) => void;
   confirmedBaseStage: number | null;
   onChangeConfirmedBaseStage: (next: number | null) => void;
-  safeMarginDomain?: keyof Domains | 'highest';
-  previewOut?: DamageGrowthPreview | null;
 }
 
 function formatProb(p: number): string {
@@ -45,112 +21,75 @@ function formatProb(p: number): string {
   return `${pct.toExponential(1)}`;
 }
 
+/**
+ * Painel estritamente MANUAL de progressão na tabela Dice Growth.
+ * Não altera reservas de Mana, não recebe Mana como entrada e não aplica tabela automática.
+ */
 export const DamageManaGrowthPanel: React.FC<Props> = ({
   baseFormula,
-  characterData,
-  canEditCharacter = true,
-  prepaidManaGrowth,
-  extraMana,
-  onChangeExtraMana,
-  poolKey,
-  onChangePoolKey,
-  otherAdjustments,
-  onChangeOtherAdjustments,
+  stageDelta,
+  onChangeStageDelta,
   selectedOptionDice,
   onChangeSelectedOptionDice,
   confirmedBaseStage,
   onChangeConfirmedBaseStage,
-  safeMarginDomain = 'highest',
 }) => {
-  const isPrepaid = Boolean(prepaidManaGrowth?.alreadyDeducted);
-
-  const pools = useMemo(
-    () => (characterData ? getAllPoolSnapshots(characterData) : []),
-    [characterData],
-  );
-
-  const activePool = useMemo(
-    () => pools.find((p) => p.key === poolKey) || pools[0] || null,
-    [pools, poolKey],
-  );
-
-  const safeMargin = useMemo(
-    () => (characterData ? computeSafeMargin(characterData, activePool?.domainKey || safeMarginDomain) : null),
-    [characterData, activePool?.domainKey, safeMarginDomain],
-  );
-
   const preview = useMemo(
     () =>
-      computeDamageManaGrowthPreview({
+      computeManualDiceGrowthPreview({
         baseFormula,
-        extraMana,
-        otherStageAdjustments: otherAdjustments,
+        stageDelta,
         selectedOptionDice,
         confirmedBaseStage,
       }),
-    [baseFormula, extraMana, otherAdjustments, selectedOptionDice, confirmedBaseStage],
+    [baseFormula, stageDelta, selectedOptionDice, confirmedBaseStage],
   );
 
   if (!preview.ok) {
     return (
       <div role="alert" className="rounded-xl border border-rose-400/35 bg-rose-500/10 p-3 text-xs text-rose-200">
-        {(preview as { error?: string }).error || 'Fórmula inválida.'}
+        {(preview as { error?: string }).error || 'Fórmula de dano inválida.'}
       </div>
     );
   }
-
-  const availablePool = activePool?.current ?? 0;
-  const projectedPool = isPrepaid ? availablePool : Math.max(0, availablePool - extraMana);
-  const insufficientBalance = !isPrepaid && extraMana > 0 && (!characterData || extraMana > availablePool);
-  const exceedsSafeMargin = Boolean(safeMargin && extraMana > safeMargin.safeMargin);
 
   return (
     <div className="rounded-2xl border border-amber-400/25 bg-black/40 p-3.5 flex flex-col gap-3">
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sparkles size={15} className="text-amber-300" />
+          <SlidersHorizontal size={14} className="text-amber-300" />
           <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
-            Investimento de Mana (Dice Growth)
-          </span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-amber-400/30 bg-amber-500/10 text-amber-200">
-            Provisório: 1 Mana = +{preview.manaPerGrowthStage} estágio
+            Dice Growth (Ajuste Manual)
           </span>
         </div>
 
-        {(extraMana > 0 || otherAdjustments !== 0) && !isPrepaid && (
-          <button
-            type="button"
-            onClick={() => {
-              onChangeExtraMana(0);
-              onChangeOtherAdjustments(0);
-              onChangeSelectedOptionDice('');
-            }}
-            className="text-[11px] text-white/65 hover:text-amber-200 inline-flex items-center gap-1 cursor-pointer"
-          >
-            <RotateCcw size={11} />
-            <span>Restaurar original</span>
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {stageDelta !== 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                onChangeStageDelta(0);
+                onChangeSelectedOptionDice('');
+              }}
+              className="text-[11px] text-white/65 hover:text-amber-200 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw size={11} />
+              <span>Restaurar original</span>
+            </button>
+          )}
+          <ExtraManaLookupButton defaultUseFilter="Ataque/Dano" />
+        </div>
       </div>
 
-      {isPrepaid && (
-        <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200 flex items-center gap-2">
-          <CheckCircle2 size={14} className="shrink-0" />
-          <span>
-            Mana já descontada na etapa anterior ({prepaidManaGrowth?.amount ?? extraMana} em {prepaidManaGrowth?.pool || activePool?.shortLabel || 'reserva'}). Esta rolagem não aplicará dupla cobrança nem novo crescimento automático.
-          </span>
-        </div>
-      )}
-
-      {/* Alerta se fórmula não tem correspondência exata */}
+      {/* Alerta se fórmula não tem correspondência exata na tabela */}
       {!preview.hasExactBaseMatch && (
         <div className="rounded-xl border border-amber-400/40 bg-amber-500/10 p-2.5 text-xs text-amber-100 flex flex-col gap-2">
           <div className="flex items-start gap-2">
             <AlertTriangle size={14} className="text-amber-300 shrink-0 mt-0.5" />
             <div>
               <strong>Fórmula fora da tabela oficial ({preview.parsedBase.dice}).</strong>{' '}
-              Antes de investir Mana, confirme o estágio-base na tabela Dice Growth (sugerido pela aproximação por máximo: Estágio {preview.suggestedBaseStage}).
+              Confirme o estágio-base na tabela Dice Growth se desejar ajustar manualmente (sugerido por máximo: Estágio {preview.suggestedBaseStage}).
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -161,7 +100,13 @@ export const DamageManaGrowthPanel: React.FC<Props> = ({
               max={DICE_GROWTH_LEVELS.length}
               value={confirmedBaseStage ?? preview.suggestedBaseStage}
               onChange={(e) => {
-                const v = Math.max(1, Math.min(DICE_GROWTH_LEVELS.length, parseInt(e.target.value, 10) || preview.suggestedBaseStage));
+                const v = Math.max(
+                  1,
+                  Math.min(
+                    DICE_GROWTH_LEVELS.length,
+                    parseInt(e.target.value, 10) || preview.suggestedBaseStage,
+                  ),
+                );
                 onChangeConfirmedBaseStage(v);
               }}
               className="w-20 bg-black/60 border border-amber-400/40 rounded-lg px-2 py-1 font-mono text-xs text-white"
@@ -175,109 +120,52 @@ export const DamageManaGrowthPanel: React.FC<Props> = ({
                 Confirmar estágio {preview.suggestedBaseStage}
               </button>
             ) : (
-              <span className="text-[11px] text-emerald-300 font-semibold">Estágio {preview.baseStage} confirmado</span>
+              <span className="text-[11px] text-emerald-300 font-semibold">
+                Estágio {preview.baseStage} confirmado
+              </span>
             )}
           </div>
         </div>
       )}
 
-      {/* Reserva + Controle de Mana Extra + Outros Ajustes */}
-      {!isPrepaid && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {/* Reserva */}
-          <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
-              Reserva de Mana
-            </label>
-            {characterData ? (
-              <select
-                aria-label="Reserva de Mana para dano"
-                value={poolKey}
-                onChange={(e) => onChangePoolKey(e.target.value as ManaPoolKey)}
-                className="cosmic-field bg-black/60 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
-              >
-                {pools.map((p) => (
-                  <option key={p.key} value={p.key}>
-                    {p.label} — {p.current}/{p.max}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <div className="text-[11px] text-amber-300/80 bg-black/40 border border-white/10 rounded-xl px-2.5 py-2">
-                Ficha não vinculada
-              </div>
-            )}
-          </div>
-
-          {/* Quantidade de Mana extra */}
-          <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
-              Mana extra no dano
-            </label>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => onChangeExtraMana(Math.max(0, extraMana - 1))}
-                disabled={extraMana <= 0}
-                aria-label="Diminuir Mana extra no dano"
-                className="size-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-30 font-mono text-sm font-bold cursor-pointer"
-              >
-                -
-              </button>
-              <input
-                type="number"
-                min={0}
-                max={Math.max(0, preview.maxExtraManaAllowed)}
-                aria-label="Quantidade de Mana extra no dano"
-                value={extraMana}
-                onChange={(e) => onChangeExtraMana(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
-                className="w-full min-w-0 text-center bg-black/60 border border-white/15 rounded-lg py-1.5 font-mono tabular-nums text-sm font-bold text-amber-200 focus:outline-none focus:border-amber-400"
-              />
-              <button
-                type="button"
-                onClick={() => onChangeExtraMana(extraMana + 1)}
-                disabled={extraMana >= preview.maxExtraManaAllowed}
-                aria-label="Aumentar Mana extra no dano"
-                className="size-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-30 font-mono text-sm font-bold cursor-pointer"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          {/* Outros ajustes de estágio */}
-          <div className="flex flex-col gap-1">
-            <label className="text-[10px] uppercase tracking-wider text-white/50 font-semibold">
-              Outros ajustes de estágio
-            </label>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => onChangeOtherAdjustments(otherAdjustments - 1)}
-                aria-label="Diminuir ajuste de estágio"
-                className="size-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 font-mono text-sm font-bold cursor-pointer"
-              >
-                -
-              </button>
-              <input
-                type="number"
-                aria-label="Outros ajustes de estágio"
-                value={otherAdjustments}
-                onChange={(e) => onChangeOtherAdjustments(Math.trunc(Number(e.target.value) || 0))}
-                className="w-full min-w-0 text-center bg-black/60 border border-white/15 rounded-lg py-1.5 font-mono tabular-nums text-sm font-bold text-white focus:outline-none focus:border-amber-400"
-              />
-              <button
-                type="button"
-                onClick={() => onChangeOtherAdjustments(otherAdjustments + 1)}
-                aria-label="Aumentar ajuste de estágio"
-                className="size-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 font-mono text-sm font-bold cursor-pointer"
-              >
-                +
-              </button>
-            </div>
-          </div>
+      {/* Controle de deslocamento manual de estágio */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-black/35 border border-white/10 rounded-xl p-2.5">
+        <div className="flex flex-col">
+          <span className="text-[11px] font-semibold text-white/85">
+            Ajuste de estágio na tabela Dice Growth
+          </span>
+          <span className="text-[10px] text-white/50">
+            Escolha manual para a mesa · não altera nenhuma reserva de Mana
+          </span>
         </div>
-      )}
+        <div className="flex items-center gap-1.5 w-full sm:w-44">
+          <button
+            type="button"
+            onClick={() => onChangeStageDelta(stageDelta - 1)}
+            disabled={preview.finalStage <= 1 && stageDelta <= 0}
+            aria-label="Diminuir estágio Dice Growth"
+            className="size-9 shrink-0 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-30 font-mono text-sm font-bold cursor-pointer"
+          >
+            -
+          </button>
+          <input
+            type="number"
+            aria-label="Deslocamento de estágio Dice Growth"
+            value={stageDelta}
+            onChange={(e) => onChangeStageDelta(Math.trunc(Number(e.target.value) || 0))}
+            className="w-full min-w-0 text-center bg-black/60 border border-white/15 rounded-lg py-1.5 font-mono tabular-nums text-sm font-bold text-amber-200 focus:outline-none focus:border-amber-400"
+          />
+          <button
+            type="button"
+            onClick={() => onChangeStageDelta(stageDelta + 1)}
+            disabled={stageDelta >= preview.maxStageDeltaAllowed}
+            aria-label="Aumentar estágio Dice Growth"
+            className="size-9 shrink-0 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-30 font-mono text-sm font-bold cursor-pointer"
+          >
+            +
+          </button>
+        </div>
+      </div>
 
       {/* Seleção de variante empatada no estágio final */}
       {preview.options.length > 1 && !preview.isRestoredToOriginal && (
@@ -300,7 +188,9 @@ export const DamageManaGrowthPanel: React.FC<Props> = ({
                       : 'bg-white/5 border-white/10 text-white/70 hover:bg-white/10'
                   }`}
                 >
-                  {opt.dice}{preview.parsedBase.flatSuffix} · méd {opt.mean + preview.parsedBase.flatBonus} · P(máx) {formatProb(opt.probabilityOfMax)}
+                  {opt.dice}
+                  {preview.parsedBase.flatSuffix} · méd {opt.mean + preview.parsedBase.flatBonus} · P(máx){' '}
+                  {formatProb(opt.probabilityOfMax)}
                 </button>
               );
             })}
@@ -308,13 +198,18 @@ export const DamageManaGrowthPanel: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Comparativo Base vs Potencializado */}
+      {/* Comparativo Base vs Ajustado */}
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2 items-center bg-black/50 border border-white/10 rounded-xl p-2.5 text-xs">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] uppercase text-white/45 font-semibold">Base · Estágio {preview.baseStats.stage}</span>
-          <span className="font-mono text-base font-bold text-white/85">{preview.baseStats.formula}</span>
+          <span className="text-[10px] uppercase text-white/45 font-semibold">
+            Base · Estágio {preview.baseStats.stage}
+          </span>
+          <span className="font-mono text-base font-bold text-white/85">
+            {preview.baseStats.formula}
+          </span>
           <span className="font-mono tabular-nums text-[11px] text-white/55">
-            Mín {preview.baseStats.min} · Méd {preview.baseStats.mean} · Máx {preview.baseStats.max} · P(máx) {formatProb(preview.baseStats.probabilityOfMax)}
+            Mín {preview.baseStats.min} · Méd {preview.baseStats.mean} · Máx {preview.baseStats.max} ·
+            P(máx) {formatProb(preview.baseStats.probabilityOfMax)}
           </span>
           <span className="text-[10px] text-white/40">{preview.baseStats.variability}</span>
         </div>
@@ -323,59 +218,32 @@ export const DamageManaGrowthPanel: React.FC<Props> = ({
 
         <div className="flex flex-col gap-0.5">
           <span className="text-[10px] uppercase text-amber-300/85 font-semibold">
-            Potencializado · Estágio {preview.empoweredStats.stage}
+            Manual · Estágio {preview.adjustedStats.stage}
           </span>
-          <span className="font-mono text-base font-bold text-amber-300">{preview.empoweredStats.formula}</span>
+          <span className="font-mono text-base font-bold text-amber-300">
+            {preview.adjustedStats.formula}
+          </span>
           <span className="font-mono tabular-nums text-[11px] text-amber-100/80">
-            Mín {preview.empoweredStats.min} · Méd {preview.empoweredStats.mean} · Máx {preview.empoweredStats.max} · P(máx) {formatProb(preview.empoweredStats.probabilityOfMax)}
+            Mín {preview.adjustedStats.min} · Méd {preview.adjustedStats.mean} · Máx{' '}
+            {preview.adjustedStats.max} · P(máx){' '}
+            {formatProb(preview.adjustedStats.probabilityOfMax)}
           </span>
           <span className="text-[10px] text-amber-200/60">
-            {preview.deltaMax > 0 ? `+${preview.deltaMax} dano máx (${preview.deltaMean >= 0 ? '+' : ''}${preview.deltaMean} méd)` : preview.empoweredStats.variability}
+            {preview.deltaMax !== 0
+              ? `${preview.deltaMax > 0 ? '+' : ''}${preview.deltaMax} dano máx (${
+                  preview.deltaMean >= 0 ? '+' : ''
+                }${preview.deltaMean} méd)`
+              : preview.adjustedStats.variability}
           </span>
         </div>
       </div>
-
-      {/* Saldo projetado + Margem Segura + Avisos */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
-        {activePool && (
-          <span className={insufficientBalance ? 'text-rose-300 font-semibold' : 'text-white/75'}>
-            {activePool.shortLabel}: {availablePool} →{' '}
-            <strong className={insufficientBalance ? 'text-rose-300' : 'text-emerald-300'}>
-              {projectedPool}
-            </strong>
-          </span>
-        )}
-        {safeMargin && (
-          <span className="text-white/55">
-            Margem segura ref.: {safeMargin.safeMargin} (Dom {safeMargin.domainValue} + Fluxo {safeMargin.activeFluxo})
-          </span>
-        )}
-      </div>
-
-      {exceedsSafeMargin && !insufficientBalance && (
-        <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200 flex items-center gap-2">
-          <Zap size={13} className="shrink-0 text-amber-300" />
-          <span>
-            Excede a Margem Segura de referência ({safeMargin?.safeMargin}). Apenas aviso — nenhuma penalidade automática é aplicada.
-          </span>
-        </div>
-      )}
 
       {preview.exceedsMaxStage && (
-        <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-2 text-[11px] text-rose-200">
-          O crescimento excede o limite oficial de 100 estágios da tabela Dice Growth. Máximo permitido de Mana extra: {preview.maxExtraManaAllowed}.
-        </div>
-      )}
-
-      {insufficientBalance && (
-        <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-2 text-[11px] text-rose-200">
-          Saldo insuficiente em {activePool?.label || 'reserva'}: disponível {availablePool}, necessário {extraMana}.
-        </div>
-      )}
-
-      {!isPrepaid && extraMana > 0 && !canEditCharacter && (
-        <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-2 text-[11px] text-rose-200">
-          Você não possui permissão para descontar Mana da ficha ativa. Use rolagem rápida sem gasto.
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 py-2 text-[11px] text-rose-200"
+        >
+          O ajuste excede o limite oficial de {DICE_GROWTH_LEVELS.length} estágios da tabela Dice Growth. Deslocamento máximo a partir deste dado: +{preview.maxStageDeltaAllowed}.
         </div>
       )}
     </div>
