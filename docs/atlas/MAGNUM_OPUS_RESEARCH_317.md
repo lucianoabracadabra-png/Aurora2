@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 317
+
+18/12/2026 · rodada das 07h BRT (10h UTC). Retomada: [316](MAGNUM_OPUS_RESEARCH_316.md), com a pista de [314](MAGNUM_OPUS_RESEARCH_314.md). Mundus/Nexus: Tha’Gee, O líder e as relíquias da vida da terra.
+
+- O [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703) nomeia Tha’Gee em caverna de Porti (Portel) e lista separadamente um segundo Avatar da Terra na Floresta de Pedra. Em outra resposta, menciona que personagens de temporadas anteriores obtiveram relíquias do avatar que representava a vida da terra, sem nomeá-lo nem listar as peças. Nenhuma atribuição de relíquia ou custódia atual decorre desses trechos.
+- A [ficha de Tha’Gee](https://app.notion.com/p/99ff770e06854ef289d75b216c62162c) registra «O líder, oráculo da terra», Terra/Anima e harmonia e humildade. [EHIM ERIM](https://app.notion.com/p/b576228e5fc5431fb44bd0f6bd453924) associa Q♥ a Terra, Expressão, [O líder](https://app.notion.com/p/da37a24a959d4f6785ae23b178bb534b) e O mudo. [Os contos da terra](https://app.notion.com/p/b4f2d5c4285f4593946d77074aef0bbb) descreve O líder como Avatar Social e mantém O ferreiro (Constituição) e O enxadrista (Raciocínio) em papéis diferentes. A coincidência de título e tema sustenta uma pista de correspondência, não identidade, fusão ou transferência de domínio. A grafia «Expessão» da ficha foi preservada.
+- [Portel](https://app.notion.com/p/431da6a3ee2b8190a48fca8893d5277b) já relaciona a caverna sem nome e a distingue das cavernas da Escola de Verona e da bacia entre Portel e Lasos. O Presente da Terra é um boticário histórico em Delphi, não uma ocorrência documentada das relíquias.
+- Ficha de Tha’Gee enriquecida com os vínculos e limites de confirmação. Pós-leitura comparada verificou a alteração com propriedades e demais blocos intactos. Nenhuma fusão, regra, localização, código ou configuração alterada.
+
+Retomada: procurar sessão primária de obtenção das relíquias ou documento que associe explicitamente o nome Tha’Gee à Q♥; sem nova fonte, preservar a distinção.

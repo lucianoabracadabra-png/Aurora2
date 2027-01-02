@@ -1,0 +1,337 @@
+{
+  "date": "2026-12-09",
+  "status": "structured-readback-verified",
+  "entries": [
+    {
+      "id": "mereen-syndria-kaze-no-kami",
+      "name": "Dojo Kaze no Kami",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Dojo de treino marcial. Yu Kanda, Lâmina relâmpago, é associado ao grupo e ao dojo; especialidade registrada em espadadas rápidas. Não confundir a organização com a estrutura física. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b8124893bd738e7e6aa79"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b8124893bd738e7e6aa79"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nDojo de treino marcial. Yu Kanda, Lâmina relâmpago, é associado ao grupo e ao dojo; especialidade registrada em espadadas rápidas. Não confundir a organização com a estrutura física. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b8124893bd738e7e6aa79)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8154a3b3c0aaeab3a275"
+    },
+    {
+      "id": "mereen-syndria-beregue-edetes",
+      "name": "Artesanatos Beregue Edetes",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Estabelecimento de artesanato, ligado ao pintor Felipe Fernandes. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81fe8508edc7428e4fdd"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81fe8508edc7428e4fdd"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nEstabelecimento de artesanato, ligado ao pintor Felipe Fernandes. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81fe8508edc7428e4fdd)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81cbaa73d176f9b02362"
+    },
+    {
+      "id": "mereen-syndria-tic-tac",
+      "name": "Bugigangas Tic Tac",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Estabelecimento de bugigangas, vinculado a Mashid Van Dyke, descrito na lista como mecanóide humano. Não confundir a loja de Syndria com a instituição de bricabraques de Mashid em Onteori. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+      ],
+      "characterPages": [],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nEstabelecimento de bugigangas, vinculado a Mashid Van Dyke, descrito na lista como mecanóide humano. Não confundir a loja de Syndria com a instituição de bricabraques de Mashid em Onteori. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81399552d7310e6cf679"
+    },
+    {
+      "id": "mereen-syndria-del-rey",
+      "name": "Esotéricos Del Rey",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Estabelecimento esotérico. Alana Astley está vinculada à loja, sem função especificada; Darlenne, Amiga dos espíritos, consta no mesmo local e é amiga de Yaranaika. Não inferir sociedade comercial ou propriedade. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81a8a3a1fe408a35cd4e",
+        "https://app.notion.com/p/425da6a3ee2b811592f9f8681ae9456e"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81a8a3a1fe408a35cd4e",
+        "https://app.notion.com/p/425da6a3ee2b811592f9f8681ae9456e"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nEstabelecimento esotérico. Alana Astley está vinculada à loja, sem função especificada; Darlenne, Amiga dos espíritos, consta no mesmo local e é amiga de Yaranaika. Não inferir sociedade comercial ou propriedade. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81a8a3a1fe408a35cd4e)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b811592f9f8681ae9456e)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81e58a05dde9f33a706b"
+    },
+    {
+      "id": "mereen-syndria-armadura-pesada",
+      "name": "Forja Armadura Pesada",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Forja associada ao ferreiro Abel. O nome não determina a oferta exclusiva de armaduras nem qualidade de fabricação. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+      ],
+      "characterPages": [],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nForja associada ao ferreiro Abel. O nome não determina a oferta exclusiva de armaduras nem qualidade de fabricação. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81a789d1e1d2b82fa41a"
+    },
+    {
+      "id": "mereen-syndria-espeto-de-pau",
+      "name": "Forja Espeto de Pau",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Forja associada ao ferreiro Joaquim Nabuco. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81bc915ae66fbed1141e"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81bc915ae66fbed1141e"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nForja associada ao ferreiro Joaquim Nabuco. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81bc915ae66fbed1141e)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81228041f71ef2b69a4f"
+    },
+    {
+      "id": "mereen-syndria-olho-de-vidro",
+      "name": "Joalheria Olho de Vidro",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Joalheria associada ao mercador Manoel Macedo; não necessariamente proprietário. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81fd9b09f53f9a4a6cf4"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81fd9b09f53f9a4a6cf4"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nJoalheria associada ao mercador Manoel Macedo; não necessariamente proprietário. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81fd9b09f53f9a4a6cf4)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8100bcd8d72e367bc201"
+    },
+    {
+      "id": "mereen-syndria-pe-chato",
+      "name": "Taverna Pé Chato",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Taverna associada a Francisco Cortez, registrado como taverneiro, pintor e músico. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81ff8599f02ec97aaf72"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81ff8599f02ec97aaf72"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nTaverna associada a Francisco Cortez, registrado como taverneiro, pintor e músico. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81ff8599f02ec97aaf72)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8112b021fd0f94dbbeef"
+    },
+    {
+      "id": "mereen-syndria-basilica",
+      "name": "Basílica de Syndria",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-syndria",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Syndria, conforme Lista de Personagens histórica.",
+      "notes": "Estrutura citada como local de Jon Fournier, Meister do Grande Círculo especializado em antropologia. A lista também possui outros sacerdotes vinculados a uma basílica sem cidade especificada; não presumir que pertençam a esta. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81f7818fdaa35ffb7129"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81f7818fdaa35ffb7129"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Syndria, conforme Lista de Personagens histórica.\n\nEstrutura citada como local de Jon Fournier, Meister do Grande Círculo especializado em antropologia. A lista também possui outros sacerdotes vinculados a uma basílica sem cidade especificada; não presumir que pertençam a esta. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81f7818fdaa35ffb7129)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81178d47e3936a21d8e6"
+    },
+    {
+      "id": "mereen-lasos-catedral",
+      "name": "Catedral de Lasos",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-lasos",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Lasos, conforme Lista de Personagens histórica.",
+      "notes": "Estrutura religiosa associada aos sacerdotes Serafim, Alfredo e Manoel, da Divina Santidade. Não confundir com Catedral Universal de Delphi, nem identificar Alfredo com o comandante de Onteori. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35"
+      ],
+      "characterPages": [],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Lasos, conforme Lista de Personagens histórica.\n\nEstrutura religiosa associada aos sacerdotes Serafim, Alfredo e Manoel, da Divina Santidade. Não confundir com Catedral Universal de Delphi, nem identificar Alfredo com o comandante de Onteori. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b813ebeb7f81a9f3cdf44"
+    },
+    {
+      "id": "mereen-lasos-calcao-furado",
+      "name": "Taverna Calção Furado",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-lasos",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Lasos, conforme Lista de Personagens histórica.",
+      "notes": "Taverna associada ao taverneiro James Furnum. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81ff9b3aefa0c0aa0406"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81ff9b3aefa0c0aa0406"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Lasos, conforme Lista de Personagens histórica.\n\nTaverna associada ao taverneiro James Furnum. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81ff9b3aefa0c0aa0406)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b815baeb7ffc3c7a9b35a"
+    },
+    {
+      "id": "mereen-kana-mae-da-pinha",
+      "name": "Esotéricos Mãe da Pinha",
+      "atlasType": "Estrutura",
+      "territoryId": "kana",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Kana, conforme Lista de Personagens histórica.",
+      "notes": "Estabelecimento esotérico associado ao mercador Bené Figueira, em Kanta (atual Kana). Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81bd8ba0f95eaa4960ce"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81bd8ba0f95eaa4960ce"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Kana, conforme Lista de Personagens histórica.\n\nEstabelecimento esotérico associado ao mercador Bené Figueira, em Kanta (atual Kana). Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81bd8ba0f95eaa4960ce)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c3a781cfee5f4fdca9"
+    },
+    {
+      "id": "mereen-kana-manopla-endurecida",
+      "name": "Forja Manopla Endurecida",
+      "atlasType": "Estrutura",
+      "territoryId": "kana",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Kana, conforme Lista de Personagens histórica.",
+      "notes": "Forja associada a Higor Fiorde, ferreiro, em Kanta (atual Kana). Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81a0bb51fb17994dd52d"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81a0bb51fb17994dd52d"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Kana, conforme Lista de Personagens histórica.\n\nForja associada a Higor Fiorde, ferreiro, em Kanta (atual Kana). Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81a0bb51fb17994dd52d)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81d0bf1dcfe0d0ab0cf3"
+    },
+    {
+      "id": "mereen-kana-ensopado-bob",
+      "name": "Taverna Ensopado do Bob",
+      "atlasType": "Estrutura",
+      "territoryId": "kana",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Kana, conforme Lista de Personagens histórica.",
+      "notes": "Taverna associada a Bob e Linda Belcher e aos nomes Tina, Gene e Luise na mesma linha familiar, em Kanta (atual Kana). A referência visual externa não constitui biografia diegética. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81978903dd425ea3d053",
+        "https://app.notion.com/p/425da6a3ee2b8118821ce50ca268fc95"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81978903dd425ea3d053",
+        "https://app.notion.com/p/425da6a3ee2b8118821ce50ca268fc95"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Kana, conforme Lista de Personagens histórica.\n\nTaverna associada a Bob e Linda Belcher e aos nomes Tina, Gene e Luise na mesma linha familiar, em Kanta (atual Kana). A referência visual externa não constitui biografia diegética. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81978903dd425ea3d053)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b8118821ce50ca268fc95)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81c7b91be84e992765f7"
+    },
+    {
+      "id": "mereen-parsir-papo-furado",
+      "name": "Taverna Papo Furado",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-parsir",
+      "regionId": "mereen-region-moth",
+      "relativeLocation": "Em Parsir, conforme Lista de Personagens histórica.",
+      "notes": "Taverna associada a Egbard Senno. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81e5a2a3c025c74ae310"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81e5a2a3c025c74ae310"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Parsir, conforme Lista de Personagens histórica.\n\nTaverna associada a Egbard Senno. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81e5a2a3c025c74ae310)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8165840ecd59ba950cb6"
+    },
+    {
+      "id": "mereen-porti-mesa-redonda",
+      "name": "Taverna Mesa Redonda",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-porti",
+      "regionId": "mereen-region-montanha-vermelha",
+      "relativeLocation": "Em Portel, conforme Lista de Personagens histórica.",
+      "notes": "Taverna associada a Fabian Maradur, em Porti (atual Portel); Joaquina consta na observação, sem papel especificado. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Portel, conforme Lista de Personagens histórica.\n\nTaverna associada a Fabian Maradur, em Porti (atual Portel); Joaquina consta na observação, sem papel especificado. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b818096acf5818352ba3d"
+    },
+    {
+      "id": "mereen-semona-botina-furada",
+      "name": "Taverna Botina Furada",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-semona",
+      "regionId": "mereen-region-vermon",
+      "relativeLocation": "Em Semona, conforme Lista de Personagens histórica.",
+      "notes": "Taverna associada a Rafael Nensa. Semona está abandonada no cadastro atual, portanto não se presume funcionamento do estabelecimento. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b816aab3ee08cf4769357"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b816aab3ee08cf4769357"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Semona, conforme Lista de Personagens histórica.\n\nTaverna associada a Rafael Nensa. Semona está abandonada no cadastro atual, portanto não se presume funcionamento do estabelecimento. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b816aab3ee08cf4769357)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81169dd5c4b700eb4bbd"
+    },
+    {
+      "id": "mereen-vermon-peixe-escamoso",
+      "name": "Taverna Peixe Escamoso",
+      "atlasType": "Estrutura",
+      "territoryId": "mereen-vermon",
+      "regionId": "mereen-region-vermon",
+      "relativeLocation": "Em Vermon, conforme Lista de Personagens histórica.",
+      "notes": "Taverna associada a Siri Gueijo. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.",
+      "sources": [
+        "https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35",
+        "https://app.notion.com/p/425da6a3ee2b81b4b6c7cbb78843b30e"
+      ],
+      "characterPages": [
+        "https://app.notion.com/p/425da6a3ee2b81b4b6c7cbb78843b30e"
+      ],
+      "markdown": "## Identidade e vínculo territorial\n\nEm Vermon, conforme Lista de Personagens histórica.\n\nTaverna associada a Siri Gueijo. Registro histórico; funcionamento atual, propriedade legal, endereço, qualidade e instalações não confirmados.\n\n### Fontes\n- [Registro documental](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35)\n- [Registro documental](https://app.notion.com/p/425da6a3ee2b81b4b6c7cbb78843b30e)\n\nSem coordenadas ou níveis sistêmicos atribuídos.",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81328a97ccb0bdaadd62"
+    }
+  ],
+  "sourcePolicy": "A Lista de Personagens é fonte primária dos vínculos locais. As descrições visuais são propostas e não sustentam fatos novos. Não atribuir operação atual.",
+  "audit": {
+    "newEntries": 18,
+    "propertyComparisons": 180,
+    "mismatches": [],
+    "notionRows": 150,
+    "uniqueIds": 140,
+    "legacy": 10,
+    "cityIndexWrites": 7,
+    "characterBacklinkWrites": 9,
+    "note": "City indexes and nine character backlinks confirmed by update responses; their full content was not separately read back."
+  }
+}

@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 291
+
+17/12/2026 · 05h BRT. Retomada: [290](MAGNUM_OPUS_RESEARCH_290.md). Mundus/Nexus: extração regional e comércio identificado em Syndria.
+
+- [S.A.M. original](https://docs.google.com/document/d/1gaLDMrKPD1uZVwVyzzkDbR_fTTGjiuSzBlGPOrFJmPE/edit), §671, registra duas grandes joalherias e uma mineradora disputando extração na região de Syndria, Kanta e Lasos. [Gênesi](https://docs.google.com/document/d/1c9CWRTX28gNMqVxAFxUut6k5WdYilJNv00ioN6eLYgQ/edit), §136, repete a resposta, sem ser confirmação independente. A fonte não nomeia as empresas nem delimita a jazida, direitos, titularidade, escala produtiva ou situação atual.
+- [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35), linha Manoel Macedo: Mercador, Joalheria Olho de Vidro, Syndria. Uma ligação profissional local não demonstra posse da loja, participação numa disputa regional, oficina de lapidação ou fornecimento de minério. O número histórico de joalherias em disputa não é o número total de lojas na cidade.
+- [Syndria](https://app.notion.com/p/431da6a3ee2b810aab3cd9c9bfd5b44c) já distingue núcleo urbano e região. A [Montanha de Kanta](https://app.notion.com/p/431da6a3ee2b8191a927d61a9553420b) é nomeada em Pontos de Interesse; o nome da cidade no recorte minerador não basta para identificar a montanha ou jazida. Menções em rascunhos foram examinadas, mas não estabelecem os nomes das empresas em disputa ou uma concessão vigente.
+- Atualizei e reli [Cinturão da Montanha Vermelha](https://app.notion.com/p/431da6a3ee2b8191b683df0419734038) e [Joalheria Olho de Vidro](https://app.notion.com/p/431da6a3ee2b8100bcd8d72e367bc201), preservando dados técnicos e propriedades. Sem novo comércio, preço, entidade, geometrias, código, produção ou agenda.
+- Retomar quando aparecer fonte que nomeie os concorrentes ou relacione uma exploração específica a essas estruturas. Não preencher propriedades de produção por proximidade nominal.

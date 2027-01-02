@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 312
+
+18/12/2026 · rodada das 02h BRT (05h UTC). Retomada: [311](MAGNUM_OPUS_RESEARCH_311.md). Mechanica/Nexus: detecção, alerta e limiar de acerto em fichas legadas.
+
+- [Estrutura das fichas](https://app.notion.com/p/28eda6a3ee2b80a3ac67fa045662cba5) distingue Percepção (atributo de captação sensorial), Vigilância (perícia de alerta contra perigos e emboscadas) e Furtividade (silêncio e ocultação). [Bestiário 6.2](https://app.notion.com/p/28fda6a3ee2b8097ba5dfbc21c7632ff) usa esses conceitos separadamente no exemplo Lobo Cinzento: Percepção 5, Vigilância 3, Furtividade 4 e Faro Aguçado +2 dados apenas em testes de Percepção baseados no olfato. Não determina uma oposição universal, bônus geral de emboscada ou equivalência de perícias. O verbete repete o capítulo, não é confirmação independente.
+- O [Ritmo histórico](https://app.notion.com/p/28fda6a3ee2b80249bdafe0d6d0463c7) usa Vigilância no Teste de Reação; a [referência posterior](https://app.notion.com/p/427da6a3ee2b81268104f87909e7cfec) usa Prontidão para iniciativa, com fórmula ainda em auditoria. Disso não decorre renomeação global, conversão de pontos, nem transferência do Faro Aguçado. A [carta Chidra Patu](https://app.notion.com/p/05cb07ca89494599b27b4df067e5336c) associa furtividade e prontidão, sem estabelecer bônus ou condição de teste.
+- TN 13 é valor da ficha histórica, não recálculo da fórmula autoral atual Velocidade + Combate + 3, verificada na [265](MAGNUM_OPUS_RESEARCH_265.md) e já registrada na referência. A ficha do lobo não fornece valores de Velocidade e Combate para essa conversão. Não usar Vigilância, Briga ou Percepção para preencher a lacuna.
+- [Lobo Cinzento](https://app.notion.com/p/425da6a3ee2b81c089b6e8f705efb28b): nota integrada à abertura; releitura confirmou propriedades e blocos anteriores intactos. Nenhum número, regra, código, produção ou agenda foi alterado.
+
+Retomada: procurar evidência autoral sobre detecção em perseguições ou emboscadas antes de propor adaptação de exemplos; não reabrir iniciativa sem fonte nova.

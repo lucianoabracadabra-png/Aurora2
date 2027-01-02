@@ -1,0 +1,8 @@
+# Magnum Opus — Varredura 271
+
+16/12/2026 · 09h BRT. Retomada: [270](MAGNUM_OPUS_RESEARCH_270.md). Mundus: Lança de Vento, armada, barco e taverna.
+
+- [Coisas que aconteceram](https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a), seção “A armada do lança de vento”, descreve uma tropa pirata conhecida. A [Lista de Personagens](https://app.notion.com/p/243da6a3ee2b80679292d5f2550f0f35) registra “Capitão Lança de Vento” na linha de [Gaspar de Guzman](https://app.notion.com/p/0efaed9e85434c4180fe3363720a87cc), sem porto, sede ou base em Lasos.
+- [Ideias OLD](https://app.notion.com/p/c3953c0f50954e61befb69742ac704be) justapõe uma missão no barco tornado bar, Barba Cinza e Calção Furado. O rascunho não estabelece missão jogada, identidade do estabelecimento, conversão definitiva nem o papel de Barba Cinza.
+- A Lista atribui [a Taverna Calção Furado](https://app.notion.com/p/431da6a3ee2b815baeb7ffc3c7a9b35a), em Lasos, ao trabalho de James Furnum. Egberto Neves é taverneiro do Caldeirão Furado, na Cidade de Verona. Valores de serviço, propriedade e funcionamento atuais não se deduzem dessas linhas. A anotação de 01/08/2023 em [Anotações aleatórias](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43) cita o barco em outro contexto e não documenta conversão em taverna.
+- Atualizei [Lança de vento](https://app.notion.com/p/4e63baf33bd54285b0677beda4d12118) no corpo já existente. Texto, menções e propriedades relidos, inclusive referência visual. Sem alteração nas tavernas, no cânone, na cartografia, no código, na produção ou na agenda. Retomar com relato de sessão ou decisão autoral que identifique o bar do barco ou situe a armada.

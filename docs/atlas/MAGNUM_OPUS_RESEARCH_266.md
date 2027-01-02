@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 266
+
+16/12/2026 · 04h BRT · rodada agendada. Retomada: [265](MAGNUM_OPUS_RESEARCH_265.md). Mechanica — origem e escopo do modelo de iniciativa usado como referência de itens.
+
+A [especificação V1 fornecida pelo autor para alimentar as tabelas de PA](https://chatgpt.com/c/6b0058c2-3b8c-83ea-85ca-dd548b0ad745?messageId=089061c8-9929-46e7-ba82-35204a1db160) já define Velocidade como soma de Agilidade, Expressão e Raciocínio naquele recorte; a fórmula de iniciativa é piso(Velocidade / 3) + 2 por sucesso de Prontidão. Portanto a expressão da V2 já existia na V1 e não é confirmação independente. O texto chama iniciativa e custos mínimos defensivos de parâmetros de teste aceitos pelo grupo; diz que a prioridade inicial ainda não foi convertida em posições temporais e preserva AP-base de arma independente de Velocidade. Isso dá precedência documental para o gerador, não homologação geral para toda a mesa.
+
+No mesmo recorte, Prontidão rola tantos d10 quanto o nível e conta resultados de 7 em diante. A especificação não explicita a interação de atributo, 10 explosivo e 1 que cancela com essa rolagem. A escolha importa: com Prontidão 2, ignorando críticos para isolar o limiar, 2d10 puros com 7+ dão 64% de ao menos um acerto; 2d10+3 com o mesmo limiar dão 91%. São leituras hipotéticas, não regras. Não somar atributo nem suprimir críticos por omissão documental. Busca de código indexado não trouxe arquivo conclusivo; não fiz validação em execução.
+
+Registrei a precedência e as lacunas na seção de pendências da [referência de combate](https://app.notion.com/p/427da6a3ee2b81268104f87909e7cfec). Reli a página, confirmei a preservação das propriedades e da fórmula homologada para acertar. Sem mudança de regra, agenda, código ou produção. Próxima evidência útil: exemplo autoral com dados individuais de Prontidão e posição inicial, ou teste rastreável de uma implementação identificada.

@@ -1,0 +1,690 @@
+{
+  "date": "2026-12-09",
+  "sources": [
+    {
+      "database": "Grupos DB",
+      "view": "view://0101599f-0ba8-4ade-a79b-99f002c4b759",
+      "total": 183,
+      "hasMore": false,
+      "matching": 2,
+      "entries": [
+        {
+          "name": "Mercadores de Xan’Dorai",
+          "url": "https://app.notion.com/p/425da6a3ee2b81dc94e3ede97b0368f0",
+          "matches": [
+            "onteori"
+          ]
+        },
+        {
+          "name": "Os Papatuk",
+          "url": "https://app.notion.com/p/425da6a3ee2b8172b3dcc58544bd1ae9",
+          "matches": [
+            "papatuk"
+          ]
+        }
+      ],
+      "scope": "Properties only; page bodies and visual concepts not fully inspected. Matches are references, not confirmed domicile."
+    },
+    {
+      "database": "Personagens DB",
+      "view": "view://413da6a3-ee2b-803c-983e-000cc36eff4b",
+      "total": 525,
+      "hasMore": false,
+      "matching": 93,
+      "entries": [
+        {
+          "name": "James Lopes de Onteori",
+          "url": "https://app.notion.com/p/51bce561d4c846a3ae1814d858a02bd7",
+          "matches": [
+            "onteori"
+          ]
+        },
+        {
+          "name": "Agin",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ffb2a7cbd07187f43f",
+          "matches": [
+            "commonare"
+          ]
+        },
+        {
+          "name": "Linda Belcher",
+          "url": "https://app.notion.com/p/425da6a3ee2b8118821ce50ca268fc95",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Tina",
+          "url": "https://app.notion.com/p/425da6a3ee2b815282d4e29404fa32fe",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Gene",
+          "url": "https://app.notion.com/p/425da6a3ee2b81569d96da04a557b4f9",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Raimundo Masung",
+          "url": "https://app.notion.com/p/425da6a3ee2b818fbb0ef8ddff2b500e",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Bob Belcher",
+          "url": "https://app.notion.com/p/425da6a3ee2b81978903dd425ea3d053",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Zenodoros Salem",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a99a22f52c642278f9",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Carmin Lheops",
+          "url": "https://app.notion.com/p/425da6a3ee2b81adb1ede69c156cadb5",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Luise",
+          "url": "https://app.notion.com/p/425da6a3ee2b81e1a79dc223efaae2d7",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Sabó Goiat",
+          "url": "https://app.notion.com/p/425da6a3ee2b81fcaf81ff45c7819d2b",
+          "matches": [
+            "parsir"
+          ]
+        },
+        {
+          "name": "Morgana Magistrus",
+          "url": "https://app.notion.com/p/425da6a3ee2b81fd8c8dd11bfec305bf",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Francisco Cortez",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ff8599f02ec97aaf72",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "James Furnum",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ff9b3aefa0c0aa0406",
+          "matches": [
+            "lasos"
+          ]
+        },
+        {
+          "name": "Darlenne",
+          "url": "https://app.notion.com/p/425da6a3ee2b811592f9f8681ae9456e",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Yandará Saraíba",
+          "url": "https://app.notion.com/p/425da6a3ee2b81399f0fe633ade53fd1",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Yara Raoni",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ac8450e8b188ab6dc1",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "El'Ok",
+          "url": "https://app.notion.com/p/425da6a3ee2b8101b4e2d0cccec0231c",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Teçá Pitangui",
+          "url": "https://app.notion.com/p/425da6a3ee2b8121b859eb55631136fe",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Kauane Jaguaribe",
+          "url": "https://app.notion.com/p/425da6a3ee2b8124b04ccfb81b4420af",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Anahí Pará",
+          "url": "https://app.notion.com/p/425da6a3ee2b812cbeadd144e3811853",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Inaiê Suaçuna",
+          "url": "https://app.notion.com/p/425da6a3ee2b81589d69c36b792ef6b5",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Iberê Cairu",
+          "url": "https://app.notion.com/p/425da6a3ee2b8162b898ce6bdb450cfe",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Aruana Itagiba",
+          "url": "https://app.notion.com/p/425da6a3ee2b818a9393e1a28bcf1486",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Porã Itaú",
+          "url": "https://app.notion.com/p/425da6a3ee2b818c8e0fc4dc65638770",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Cauê Jatobá",
+          "url": "https://app.notion.com/p/425da6a3ee2b818cbef0f4e8ab9ed37e",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Jaciara Porã",
+          "url": "https://app.notion.com/p/425da6a3ee2b819ba0d6d154dcd646ca",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Janaina Anchieta",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a6a2a2ed1bfb9c8422",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Peri Araripe",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a9bb14f5d3f89b2cfb",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Caiuá Tabajara",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ac8432f665a9207106",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Iraê Tibiriçá",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ca8b62c10043799f0f",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Mayara Cairu",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ceb41ae7fea872f038",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Kauã Murici",
+          "url": "https://app.notion.com/p/425da6a3ee2b81dbaa24f381c3a3db1d",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Raíra Macunaíma",
+          "url": "https://app.notion.com/p/425da6a3ee2b81e38072c7ccbfa4f6a2",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Kaique Capiperibe",
+          "url": "https://app.notion.com/p/425da6a3ee2b81f69805f98c92b8fd07",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Yacamim Iramaia",
+          "url": "https://app.notion.com/p/425da6a3ee2b81fc98a0c89dc24dd1d5",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Clauss Bertrand",
+          "url": "https://app.notion.com/p/425da6a3ee2b810b8cf1d7a1a83f1901",
+          "matches": [
+            "naseth"
+          ]
+        },
+        {
+          "name": "Nagius Walsh",
+          "url": "https://app.notion.com/p/425da6a3ee2b81118ce0cc3100ad19f8",
+          "matches": [
+            "kirin"
+          ]
+        },
+        {
+          "name": "Scarlett Tuzumir",
+          "url": "https://app.notion.com/p/425da6a3ee2b8119897fd2ebf6886ede",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Mariane Barbossa",
+          "url": "https://app.notion.com/p/425da6a3ee2b811bad06c62edd9c43df",
+          "matches": [
+            "lasos"
+          ]
+        },
+        {
+          "name": "Ayô Arizandar",
+          "url": "https://app.notion.com/p/425da6a3ee2b811eac60f8eb5271af74",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Felicia Martinez",
+          "url": "https://app.notion.com/p/425da6a3ee2b812c9230f7256baf49ce",
+          "matches": [
+            "basin"
+          ]
+        },
+        {
+          "name": "Janesse Seban",
+          "url": "https://app.notion.com/p/425da6a3ee2b8132a26afd8fd9fa11da",
+          "matches": [
+            "porti"
+          ]
+        },
+        {
+          "name": "Matias Martin",
+          "url": "https://app.notion.com/p/425da6a3ee2b813e9aa0d0b309a37694",
+          "matches": [
+            "delphi"
+          ]
+        },
+        {
+          "name": "Marian Martin",
+          "url": "https://app.notion.com/p/425da6a3ee2b813f984ffabb1e7c1016",
+          "matches": [
+            "moth"
+          ]
+        },
+        {
+          "name": "Felipe Spinoza",
+          "url": "https://app.notion.com/p/425da6a3ee2b8165971af58c9255067e",
+          "matches": [
+            "bristol"
+          ]
+        },
+        {
+          "name": "Rosetti Martinelli",
+          "url": "https://app.notion.com/p/425da6a3ee2b8182af49c1c6bc164b65",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Sinbad Saibó",
+          "url": "https://app.notion.com/p/425da6a3ee2b818d8a41de073ed1d2b6",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Tomas Steiner",
+          "url": "https://app.notion.com/p/425da6a3ee2b8196ba31e72979bb6ef1",
+          "matches": [
+            "eudora"
+          ]
+        },
+        {
+          "name": "Robert Morse",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a0ab0cf18161929573",
+          "matches": [
+            "elasim"
+          ]
+        },
+        {
+          "name": "Tuomi Dupin",
+          "url": "https://app.notion.com/p/425da6a3ee2b81b1840ae0d99823bba0",
+          "matches": [
+            "porti"
+          ]
+        },
+        {
+          "name": "Siri Gueijo",
+          "url": "https://app.notion.com/p/425da6a3ee2b81b4b6c7cbb78843b30e",
+          "matches": [
+            "vermon"
+          ]
+        },
+        {
+          "name": "Ceban Moser",
+          "url": "https://app.notion.com/p/425da6a3ee2b81c5bc1fdfac6b630d1e",
+          "matches": [
+            "parsir"
+          ]
+        },
+        {
+          "name": "Costa Serra",
+          "url": "https://app.notion.com/p/425da6a3ee2b81c68acbf6983c6b6cd5",
+          "matches": [
+            "naseth"
+          ]
+        },
+        {
+          "name": "Marcus Mayer",
+          "url": "https://app.notion.com/p/425da6a3ee2b81d2a358e44562558208",
+          "matches": [
+            "semona"
+          ]
+        },
+        {
+          "name": "Leto Lumpert",
+          "url": "https://app.notion.com/p/425da6a3ee2b81e496f0d450ae6b4dc2",
+          "matches": [
+            "lasos"
+          ]
+        },
+        {
+          "name": "Mariani Ricci",
+          "url": "https://app.notion.com/p/425da6a3ee2b81eeb83fe308301e9e71",
+          "matches": [
+            "vermon"
+          ]
+        },
+        {
+          "name": "Jon Fournier",
+          "url": "https://app.notion.com/p/425da6a3ee2b81f7818fdaa35ffb7129",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Bruno Barbieri",
+          "url": "https://app.notion.com/p/425da6a3ee2b81f79a2beef0de7f066f",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Gregori Platypus",
+          "url": "https://app.notion.com/p/425da6a3ee2b811aa838e97b7ffae267",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Yu Kanda",
+          "url": "https://app.notion.com/p/425da6a3ee2b8124893bd738e7e6aa79",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Vincent St. Clair",
+          "url": "https://app.notion.com/p/425da6a3ee2b8127bf17e103b54b6b5a",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Tupã",
+          "url": "https://app.notion.com/p/425da6a3ee2b812b858aec36d1f57b20",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Adelaide Tudor",
+          "url": "https://app.notion.com/p/425da6a3ee2b813087d6f6c323e5a84b",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Valentin Zorita",
+          "url": "https://app.notion.com/p/425da6a3ee2b81369109d9a84549687f",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Finn St. Clair",
+          "url": "https://app.notion.com/p/425da6a3ee2b813a96b8c53ce8b4d4e3",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Serafim",
+          "url": "https://app.notion.com/p/425da6a3ee2b8153aa56fdcdd8c38a62",
+          "matches": [
+            "lasos"
+          ]
+        },
+        {
+          "name": "Antonio Alcabú",
+          "url": "https://app.notion.com/p/425da6a3ee2b8153b768c341027d3174",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Rafael Nensa",
+          "url": "https://app.notion.com/p/425da6a3ee2b816aab3ee08cf4769357",
+          "matches": [
+            "semona"
+          ]
+        },
+        {
+          "name": "Teobaldo Castiglioni",
+          "url": "https://app.notion.com/p/425da6a3ee2b81769cc5d18263d46da7",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Hisdon Batur",
+          "url": "https://app.notion.com/p/425da6a3ee2b817e867ce5b678983544",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Doris Abasto",
+          "url": "https://app.notion.com/p/425da6a3ee2b817f8263c5e353f30fc3",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Rafar Martinno",
+          "url": "https://app.notion.com/p/425da6a3ee2b8186a14be0e726029cb0",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Ata-Kaan",
+          "url": "https://app.notion.com/p/425da6a3ee2b818e97bef41cd0dbdcba",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Fabian Maradur",
+          "url": "https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d",
+          "matches": [
+            "porti"
+          ]
+        },
+        {
+          "name": "Taipó",
+          "url": "https://app.notion.com/p/425da6a3ee2b81909a64fdd2245dca74",
+          "matches": [
+            "papatuk"
+          ]
+        },
+        {
+          "name": "Manoel",
+          "url": "https://app.notion.com/p/425da6a3ee2b819f8150debc03693f45",
+          "matches": [
+            "lasos"
+          ]
+        },
+        {
+          "name": "Higor Fiorde",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a0bb51fb17994dd52d",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Theodoro Magistrus",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a49c56db390a6809b8",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Alana Astley",
+          "url": "https://app.notion.com/p/425da6a3ee2b81a8a3a1fe408a35cd4e",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Latif Seline",
+          "url": "https://app.notion.com/p/425da6a3ee2b81ae9bf9eb49eb7aaddf",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Ariadne Ferlita",
+          "url": "https://app.notion.com/p/425da6a3ee2b81b083d8e406bc98c7b1",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Joaquim Nabuco",
+          "url": "https://app.notion.com/p/425da6a3ee2b81bc915ae66fbed1141e",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Bené Figueira",
+          "url": "https://app.notion.com/p/425da6a3ee2b81bd8ba0f95eaa4960ce",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Antony Daeneru",
+          "url": "https://app.notion.com/p/425da6a3ee2b81c49261c6a2daa01f08",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Nassar Ferrant",
+          "url": "https://app.notion.com/p/425da6a3ee2b81c69cbbf95952f3385e",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Alfredo",
+          "url": "https://app.notion.com/p/425da6a3ee2b81d5a239ca9bb0d3c8f9",
+          "matches": [
+            "lasos"
+          ]
+        },
+        {
+          "name": "Adelamir",
+          "url": "https://app.notion.com/p/425da6a3ee2b81df9a67f150b79ab3fc",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Levi Calder",
+          "url": "https://app.notion.com/p/425da6a3ee2b81e1947ce81c25e392b6",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Egbard Senno",
+          "url": "https://app.notion.com/p/425da6a3ee2b81e5a2a3c025c74ae310",
+          "matches": [
+            "parsir"
+          ]
+        },
+        {
+          "name": "Marcus Barnabus",
+          "url": "https://app.notion.com/p/425da6a3ee2b81edbd8bf275d48d2a00",
+          "matches": [
+            "kanta"
+          ]
+        },
+        {
+          "name": "Manoel Macedo",
+          "url": "https://app.notion.com/p/425da6a3ee2b81fd9b09f53f9a4a6cf4",
+          "matches": [
+            "syndria"
+          ]
+        },
+        {
+          "name": "Felipe Fernandes",
+          "url": "https://app.notion.com/p/425da6a3ee2b81fe8508edc7428e4fdd",
+          "matches": [
+            "syndria"
+          ]
+        }
+      ],
+      "scope": "Properties only; page bodies and visual concepts not fully inspected. Matches are references, not confirmed domicile."
+    }
+  ]
+}

@@ -1,0 +1,821 @@
+{
+  "version": 1,
+  "date": "2026-12-09",
+  "batch": 1,
+  "scope": "25 primeiras entidades por ordem de registro V1 (linha histórica)",
+  "registry": "src/data/mereenCanonicalRegister.v1.json",
+  "status": "written-and-readback-verified",
+  "sourcePolicy": "Datas de edição não são datas diegéticas; não converter esboços em acontecimentos; manter níveis atuais e histórico separado. Dossiês em Markdown são espelho do Notion; preservar conteúdo anterior.",
+  "entries": [
+    {
+      "order": 1,
+      "id": "mereen-keipu",
+      "name": "Keipu",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8120b162c6a6f1b0c260",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nO perfil antigo descreve um pequeno núcleo em pântano gelado com importância excepcional de boticários e relevância de artefatos, escribas e igreja. A pouca variedade econômica coexistia com serviços especializados. A condição atual de ruína não autoriza supor que os acervos tenham sobrevivido.\n\n### Identidade e geografia\nRegião: Terras de Vermon. Geografia histórica: Pântano gelado. Registro cartográfico: mapa mereen_arikaue, (1258, 130). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAutoridade histórica não identificada na tabela. Escala original de importância (1–5): riqueza 1, variedade 1, tamanho 1, alinhamento N/C. Serviços registrados: Porto 1; Boticário 5; Artefatos 4; Escriba 4; Igreja 4. Outros códigos preservados: Ferraria -; Joalheria -; Bugigangas -; Coliseu -; Estábulo -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nNenhum personagem, instalação nominal ou acontecimento individual adicional localizado na busca de Keipu.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 2,
+      "id": "mereen-as-mohan",
+      "name": "As'Mohan",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81d683d8deecf3deb522",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Auditoria aprofundada",
+          "url": "https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/docs/atlas/AS_MOHAN_AUDIT.md"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Jornal de Mereen",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        },
+        {
+          "title": "Dra Veshin",
+          "url": "https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a"
+        }
+      ],
+      "developmentArchive": [
+        [
+          "F#PLOT 3: projeto As'Mohan–rachadura–Delphi",
+          "https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8"
+        ]
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nIlha rochosa elevada, polo de tecnologia mágica. Biblioteca cavernícola entre as estruturas humanas mais antigas; Torre dos Magos com estudos gerais e salas secretas. Dra Veshin é a denominação registrada dos sábios trabalhadores do Fluxo e magos locais. Jornal de Mereen recomenda Delphi ou As'Mohan para tratar doenças pós-Tormenta. S.A.M. localiza a Espada da Dama da Água, guardada pela múmia de Vivian e por sua sobrinha Morgana após o assassinato de Vivian por Isidoro. Onteori fornece conexão marítima documentada. Não identificar Morgana com Morgana Magistrus por homonímia. A âncora atual é de acesso costeiro, não posição exata da ilha.\n\n### Identidade e geografia\nRegião: Corredor de Delphi. Geografia histórica: Ilha rochosa alta. Registro cartográfico: mapa mereen_arikaue, (1250, 554). Âncora de acesso costeiro, não localização insular. Ocupação no cadastro vigente: ativa. \n\n### Sociedade e economia histórica\nAssociação histórica: Belmont; não equivale automaticamente a soberania atual. Elemento registrado: Torre dos magos. Escala original de importância (1–5): riqueza 5, variedade 3, tamanho 1, alinhamento N/O. Serviços registrados: Porto 1; Ferraria 1; Boticário 5; Joalheria 5; Artefatos 5; Escriba 5; Igreja 5. Outros códigos preservados: Bugigangas -; Coliseu -; Estábulo -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: esoterismo; ensino mágico. Tiers de população 2/7 e infraestrutura 4/7. Perfil editorial do ciclo 06: produção 2/7; mercado 3/7; conectividade 2/7; resiliência 3/7; capital 2/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nGeometria da ilha, vigência das estruturas, autoridades e oferta atual. Planejamento de túneis não publicado como acontecimento.\n\n### Arquivo de desenvolvimento (fora do cânone narrativo)\n- [F#PLOT 3: projeto As'Mohan–rachadura–Delphi](https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8)\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Auditoria aprofundada](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/docs/atlas/AS_MOHAN_AUDIT.md)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Jornal de Mereen](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n- [Dra Veshin](https://app.notion.com/p/778743ac46b748f0b9d4f034f447ef6a)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 3,
+      "id": "mereen-baogum",
+      "name": "Baogum",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81a1b30bd6a2a31112b3",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Anotações aleatórias: história de Bearer",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        },
+        {
+          "title": "Bearer",
+          "url": "https://app.notion.com/p/236da6a3ee2b806f8fe4ff0efbf8034c"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nRegistro de campanha: no primeiro ano da caravana O Cão que Lata, Bearer retornou a Baogum, descrita como cidade macabra, para confrontar faces semelhantes às que o atormentavam. A anotação deixa a interseção com Constância Matti por escrever; não se pode afirmar esse encontro. A associação histórica Duvivier e as atividades de porto, ferraria, boticário e escriba são anteriores ao estado atual de ruína.\n\n### Identidade e geografia\nRegião: Cinturão da Montanha Vermelha. Geografia histórica: Estepes. Registro cartográfico: mapa mereen_arikaue, (1106, 402). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAssociação histórica: Duvivier; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 1, variedade 3, tamanho 1, alinhamento B/C. Serviços registrados: Porto 2; Ferraria 1; Boticário 2; Escriba 1. Outros códigos preservados: Joalheria -; Bugigangas -; Artefatos -; Coliseu -; Estábulo -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nData da passagem e circunstâncias da destruição não registradas.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Anotações aleatórias: história de Bearer](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n- [Bearer](https://app.notion.com/p/236da6a3ee2b806f8fe4ff0efbf8034c)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 4,
+      "id": "mereen-azimar",
+      "name": "Azimar",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8144b522d62118f504c4",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [
+        [
+          "F#PLOT: associação planejada avareza/vida/Azimar",
+          "https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8"
+        ],
+        [
+          "Versão paralela",
+          "https://app.notion.com/p/3d5cacde3e3b4c16bcaf21c3beb37832"
+        ]
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nAntiga localidade da caatinga associada a Laplace; o registro indica pequenas atividades de porto, ferraria, coliseu, estábulo e escriba. Atualmente abandonada na distribuição territorial adotada.\n\n### Identidade e geografia\nRegião: Terras de Évora. Geografia histórica: Caatinga. Registro cartográfico: mapa mereen_arikaue, (746, 842). Ocupação no cadastro vigente: abandonada. \n\n### Sociedade e economia histórica\nAssociação histórica: Laplace; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 1, variedade 1, tamanho 1, alinhamento B/C. Serviços registrados: Porto 1; Ferraria 1; Coliseu 1; Estábulo 1; Escriba 2. Outros códigos preservados: Boticário -; Joalheria -; Bugigangas -; Artefatos -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nNão há evento narrado de avareza ou ritual confirmado; não atribuir a Azimar um culto com base no planejamento.\n\n### Arquivo de desenvolvimento (fora do cânone narrativo)\n- [F#PLOT: associação planejada avareza/vida/Azimar](https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8)\n- [Versão paralela](https://app.notion.com/p/3d5cacde3e3b4c16bcaf21c3beb37832)\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 5,
+      "id": "mereen-bilierge",
+      "name": "Belierge",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81cc9b91f61ae74e3bee",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nBelierge (Bilierge no registro antigo) possuía mina de joias em campo aberto, associada a Lestrange. A ferraria tinha importância 3 e joalheria 2. A ruína atual preserva o sítio geográfico da atividade antiga, não a garantia de jazida explorável ou produção.\n\n### Identidade e geografia\nRegião: Corredor de Delphi. Geografia histórica: Campo aberto. Registro cartográfico: mapa mereen_arikaue, (1042, 602). Ocupação no cadastro vigente: em ruínas. Grafias históricas: Bilierge.\n\n### Sociedade e economia histórica\nAssociação histórica: Lestrange; não equivale automaticamente a soberania atual. Elemento registrado: Mina de jóias. Escala original de importância (1–5): riqueza 1, variedade 1, tamanho 1, alinhamento N/N. Serviços registrados: Porto 1; Ferraria 3; Joalheria 2. Outros códigos preservados: Boticário -; Bugigangas -; Artefatos -; Coliseu -; Estábulo -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nTipo de minério, extensão da mina, proprietário e estado físico atuais não definidos.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 6,
+      "id": "mereen-grestin",
+      "name": "Gresta",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81979b39f588ac1016bd",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "P11 — Grestin",
+          "url": "https://app.notion.com/p/c5026dd6e7d34d308bf9c5ef4882b819"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nGresta (Grestin) era um pequeno núcleo em campo aberto associado a Lestrange. O registro antigo destaca artefatos (3), estábulo (2), ferraria, boticário e coliseu. A lista de nomes guarda o identificador P11 — Grestin, sem conteúdo narrativo.\n\n### Identidade e geografia\nRegião: Corredor de Delphi. Geografia histórica: Campo aberto. Registro cartográfico: mapa mereen_arikaue, (1010, 506). Ocupação no cadastro vigente: em ruínas. Grafias históricas: Grestin.\n\n### Sociedade e economia histórica\nAssociação histórica: Lestrange; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 2, variedade 1, tamanho 1, alinhamento N/N. Serviços registrados: Ferraria 1; Boticário 1; Artefatos 3; Coliseu 1; Estábulo 2. Outros códigos preservados: Porto -; Joalheria -; Bugigangas -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nP11 não é coordenada moderna nem nome de distrito confirmado.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [P11 — Grestin](https://app.notion.com/p/c5026dd6e7d34d308bf9c5ef4882b819)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 7,
+      "id": "mereen-onteori",
+      "name": "Onteori",
+      "notionPage": "https://app.notion.com/p/896e62efc7b84571bd566e257cd08894",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Ficha original e conciliação de Onteori",
+          "url": "https://app.notion.com/p/896e62efc7b84571bd566e257cd08894"
+        },
+        {
+          "title": "Recap de 2022",
+          "url": "https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Anotações antigas",
+          "url": "https://drive.google.com/file/d/1R0vWDx0Pmxnf_FkxagpFfIbpC88UWdfT/view"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nA antiga Onteori, de floresta temperada e atividade madeireira, foi destruída e reconstruída; a reocupação pelos jogadores e o posto mercantil contemporâneo foram confirmados em 01/12/2026. O recap registra bandeira da antiga cidade, castelo elevado afastado e fazendas no entorno. O S.A.M. descreve o castelo, área produtiva e rota marítima abreviada até As'Mohan. A ficha original conserva estabelecimentos e patronos: Dente de Alho, Dois Irmãos, Libus Liberius, Pé Esquerdo, Pé Direito, Apotheker de Gaudi, Língua de Polvo, O Segredo da Terra, Tempo Precioso Tempo, G.C. Xan'Dorei, Fio de Prata, O Grande Candelário, Instituição de Bricabraques do Mashid, Pseudonimus e Carne de Domingo. Sebastian administra o posto; Joaquim III de Onteori Pretigiaris é registrado como general, Alfredo e Álvaro comandam forças subordinadas. Casa Onteori (plantio e extração florestal) não equivale à associação histórica Lestrange da localidade.\n\n### Identidade e geografia\nRegião: Corredor de Delphi. Geografia histórica: Floresta temperada. Registro cartográfico: mapa mereen_arikaue, (1186, 618). Ocupação no cadastro vigente: reocupada. \n\n### Sociedade e economia histórica\nAssociação histórica: Lestrange; não equivale automaticamente a soberania atual. Elemento registrado: Madereira. Escala original de importância (1–5): riqueza 2, variedade 2, tamanho 1, alinhamento N/N. Serviços registrados: Joalheria 3. Outros códigos preservados: Porto -; Ferraria -; Boticário -; Bugigangas -; Artefatos -; Coliseu -; Estábulo -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: entreposto; extração florestal. Tiers de população 2/7 e infraestrutura 2/7. Perfil editorial do ciclo 06: produção 2/7; mercado 2/7; conectividade 3/7; resiliência 2/7; capital 2/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nVigência individual de lojas, níveis de Core e instalações e data civil exata da reconstrução não estabelecidos.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Ficha original e conciliação de Onteori](https://app.notion.com/p/896e62efc7b84571bd566e257cd08894)\n- [Recap de 2022](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Anotações antigas](https://drive.google.com/file/d/1R0vWDx0Pmxnf_FkxagpFfIbpC88UWdfT/view)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 8,
+      "id": "mereen-ziore",
+      "name": "Ziore",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81189c01c7ea00de6736",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nNúcleo antigo de campo aberto, associado a Lestrange; riqueza e variedade 3 com tamanho 1, ferraria 3 e estábulo 2. A importância econômica em relação ao porte não define número de minas ou população. Atualmente em ruínas.\n\n### Identidade e geografia\nRegião: Corredor de Delphi. Geografia histórica: Campo aberto. Registro cartográfico: mapa mereen_arikaue, (1098, 690). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAssociação histórica: Lestrange; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 3, variedade 3, tamanho 1, alinhamento N/N. Serviços registrados: Ferraria 3; Estábulo 2. Outros códigos preservados: Porto -; Boticário -; Joalheria -; Bugigangas -; Artefatos -; Coliseu -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nNão localizar mina específica ou recurso sem fonte individual.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 9,
+      "id": "mereen-tokau",
+      "name": "Tokau",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81afa9f9c8ac69311b34",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nNúcleo em floresta tropical ligado historicamente a Rudá. O perfil antigo destaca boticário 3, escriba e igreja 2 e artefatos 1. A relação com Rudá não basta para transformar Tokau em sede de uma autoridade ou identificar sua população inteira como Papatuk.\n\n### Identidade e geografia\nRegião: Terras de Évora. Geografia histórica: Floresta tropical. Registro cartográfico: mapa mereen_arikaue, (914, 834). Ocupação no cadastro vigente: abandonada. \n\n### Sociedade e economia histórica\nAssociação histórica: Rudá; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 2, variedade 2, tamanho 1, alinhamento B/C. Serviços registrados: Boticário 3; Artefatos 1; Escriba 2; Igreja 2. Outros códigos preservados: Porto -; Ferraria -; Joalheria -; Bugigangas -; Coliseu -; Estábulo -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nNão encontrado relato individual além da tabela; abandonada no cadastro corrente.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 10,
+      "id": "mereen-eudora",
+      "name": "Eudora",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81b38374c745e7ba0b6b",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Tomas Steiner",
+          "url": "https://app.notion.com/p/425da6a3ee2b8196ba31e72979bb6ef1"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nNúcleo de tundra associado a Sayer, conhecido pelo estábulo de animais do gelo. O barão Tomas Steiner, dos Seguidores do Rei, é registrado em Eudora como político e crafter famoso; isso estabelece vínculo de personagem com a localidade, não governo atual. O cadastro posterior a classifica como ruína.\n\n### Identidade e geografia\nRegião: Terras de Vermon. Geografia histórica: Tundra. Registro cartográfico: mapa mereen_arikaue, (1098, 130). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAssociação histórica: Sayer; não equivale automaticamente a soberania atual. Elemento registrado: Estábulo de animais do gelo. Escala original de importância (1–5): riqueza 1, variedade 1, tamanho 1, alinhamento B/C. Serviços registrados: Porto 1; Ferraria 1; Boticário 1; Artefatos 1; Estábulo 3; Escriba 2. Outros códigos preservados: Joalheria -; Bugigangas -; Coliseu -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nEspécies efetivamente criadas, destino de Steiner e das instalações após a Tormenta não definidos.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Tomas Steiner](https://app.notion.com/p/425da6a3ee2b8196ba31e72979bb6ef1)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 11,
+      "id": "mereen-marrakati",
+      "name": "Marrakati",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81208f4fc4872ac66b7d",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nLocalidade de ambiente árido com mina, ligada a Trevisan. Ferraria de importância 4, joalheria 2 e artefatos 1 contrastam com baixa variedade. Em ruínas no registro corrente; a mina não deve ser contabilizada como produção ativa.\n\n### Identidade e geografia\nRegião: Bacia de Moth. Geografia histórica: Árido. Registro cartográfico: mapa mereen_arikaue, (402, 770). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAssociação histórica: Trevisan; não equivale automaticamente a soberania atual. Elemento registrado: Mina. Escala original de importância (1–5): riqueza 3, variedade 1, tamanho 1, alinhamento O/N. Serviços registrados: Ferraria 4; Joalheria 2; Artefatos 1. Outros códigos preservados: Porto -; Boticário -; Bugigangas -; Coliseu -; Estábulo -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nRecurso extraído, extensão e condição da mina não registrados.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 12,
+      "id": "mereen-lamorra",
+      "name": "Lamorra",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b816a8c1bf94dd85f8cb4",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nLocalidade árida associada a Valieri, com mina e ferraria de importância 4. Boticário e joalheria de importância 1. Em ruínas; não inferir que a mina produzia o mesmo minério de Marrakati.\n\n### Identidade e geografia\nRegião: Bacia de Moth. Geografia histórica: Árido. Registro cartográfico: mapa mereen_arikaue, (482, 786). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAssociação histórica: Valieri; não equivale automaticamente a soberania atual. Elemento registrado: Mina. Escala original de importância (1–5): riqueza 3, variedade 2, tamanho 1, alinhamento O/N. Serviços registrados: Ferraria 4; Boticário 1; Joalheria 1. Outros códigos preservados: Porto -; Bugigangas -; Artefatos -; Coliseu -; Estábulo -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nSem descrição de mina, operadores ou história individual adicional.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 13,
+      "id": "mereen-porti",
+      "name": "Portel",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8190a48fca8893d5277b",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Anotações de 31/07/2023",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        },
+        {
+          "title": "Fabian Maradur",
+          "url": "https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d"
+        },
+        {
+          "title": "Tuomi Dupin",
+          "url": "https://app.notion.com/p/425da6a3ee2b81b1840ae0d99823bba0"
+        },
+        {
+          "title": "Janesse Seban",
+          "url": "https://app.notion.com/p/425da6a3ee2b8132a26afd8fd9fa11da"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nPortel (Porti) é um porto ativo do cinturão da Montanha Vermelha. O Gênesi situa Porti, Kanta, Syndria e Lasos no avanço industrial liderado por Sinbad; registra Tha'gee, Avatar da Terra, em uma caverna de Porti, e outro Avatar da Água na bacia entre Porti e Lasos. Anotação de 31/07/2023 caracteriza Porti no pós-Tormenta pela pirataria. Fabian Maradur é taverneiro da Mesa Redonda; Joaquina é mencionada em sua ficha. Tuomi Dupin, Meister do Grande Círculo, é ligado à pesca, geografia marítima e treinamento de albatrozes. Janesse Seban, baronesa dos Seguidores do Rei, é musicista renomada. Essas relações não comprovam a permanência de cargos no presente.\n\n### Identidade e geografia\nRegião: Cinturão da Montanha Vermelha. Geografia histórica: Estepes. Registro cartográfico: mapa mereen_arikaue, (994, 426). Ocupação no cadastro vigente: ativa. Grafias históricas: Porti, PORTI.\n\n### Sociedade e economia histórica\nAssociação histórica: Duvivier; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 3, variedade 2, tamanho 2, alinhamento N/C. Serviços registrados: Porto 4; Ferraria 2; Boticário 1; Igreja 1. Outros códigos preservados: Joalheria -; Bugigangas -; Artefatos -; Coliseu -; Estábulo -; Escriba -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: porto; logística. Tiers de população 3/7 e infraestrutura 4/7. Perfil editorial do ciclo 06: produção 3/7; mercado 3/7; conectividade 4/7; resiliência 3/7; capital 3/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nAutoridades portuárias, extensão da pirataria e vigência da taverna e dos Avatares.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Anotações de 31/07/2023](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n- [Fabian Maradur](https://app.notion.com/p/425da6a3ee2b818f8ec6d528f2e5f57d)\n- [Tuomi Dupin](https://app.notion.com/p/425da6a3ee2b81b1840ae0d99823bba0)\n- [Janesse Seban](https://app.notion.com/p/425da6a3ee2b8132a26afd8fd9fa11da)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 14,
+      "id": "mereen-aramoor",
+      "name": "Aramoor",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81df9336f6430dd25069",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nLocalidade de caatinga historicamente associada a Laplace. O extra da tabela registra coiotes; ferraria e estábulo têm importância 2, porto, coliseu e escriba 1. Atualmente abandonada. Não há fundamento para transformar os coiotes em facção ou espécie mágica.\n\n### Identidade e geografia\nRegião: Terras de Évora. Geografia histórica: Caatinga. Registro cartográfico: mapa mereen_arikaue, (730, 746). Ocupação no cadastro vigente: abandonada. \n\n### Sociedade e economia histórica\nAssociação histórica: Laplace; não equivale automaticamente a soberania atual. Elemento registrado: Coiotes. Escala original de importância (1–5): riqueza 1, variedade 1, tamanho 2, alinhamento B/C. Serviços registrados: Porto 1; Ferraria 2; Coliseu 1; Estábulo 2; Escriba 1. Outros códigos preservados: Boticário -; Joalheria -; Bugigangas -; Artefatos -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nIdentidade dos coiotes e circunstância do abandono não descritas.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 15,
+      "id": "mereen-bristol",
+      "name": "Bristol",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8131b74bfc89b98709b5",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "S.A.M. perguntas 30 e 60",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Felipe Spinoza",
+          "url": "https://app.notion.com/p/425da6a3ee2b8165971af58c9255067e"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nAntiga cidade-estado do Corpus, associada a Laplace, descrita como cidade aberta em contato com floresta tropical. O S.A.M. registra o Festival da Chuva de Lágrimas na primeira semana de lua cheia após o solstício de inverno, e o Bolinho da Chuva da Grande Noite, feito com fibra de jasmim-cidreira que floresce na chuva durante essa lua cheia. Felipe Spinoza, conde dos Seguidores do Rei, é registrado como político ligado aos jogos de azar. A tradição e a associação histórica são distintas de soberania vigente. Bristol permanece ativa no cadastro.\n\n### Identidade e geografia\nRegião: Terras de Évora. Geografia histórica: Cidade aberta floresta tropical contato. Registro cartográfico: mapa mereen_arikaue, (818, 722). Ocupação no cadastro vigente: ativa. \n\n### Sociedade e economia histórica\nAssociação histórica: Laplace; não equivale automaticamente a soberania atual. Cidade-estado do Corpus antes da Tormenta. Escala original de importância (1–5): riqueza 3, variedade 5, tamanho 2, alinhamento B/C. Serviços registrados: Ferraria 2; Boticário 2; Bugigangas 1; Artefatos 4; Igreja 3. Outros códigos preservados: Porto -; Joalheria -; Coliseu -; Estábulo -; Escriba -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: manufaturas; intercâmbio florestal. Tiers de população 4/7 e infraestrutura 4/7. Perfil editorial do ciclo 06: produção 4/7; mercado 4/7; conectividade 3/7; resiliência 3/7; capital 3/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nVigência contemporânea do festival e dos estabelecimentos, regime político e organização do mercado.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [S.A.M. perguntas 30 e 60](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Felipe Spinoza](https://app.notion.com/p/425da6a3ee2b8165971af58c9255067e)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 16,
+      "id": "mereen-haran",
+      "name": "Haran",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8185af01c1cb1b875588",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nNúcleo de floresta tropical ligado historicamente a Laplace, com variedade 4 e tamanho 2 na escala original; boticário e artefatos destacavam-se (3), porto, estábulo e escriba (2). A distribuição recente registra reocupação e função de produtos florestais.\n\n### Identidade e geografia\nRegião: Terras de Évora. Geografia histórica: Floresta tropical. Registro cartográfico: mapa mereen_arikaue, (778, 650). Ocupação no cadastro vigente: reocupada. \n\n### Sociedade e economia histórica\nAssociação histórica: Laplace; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 2, variedade 4, tamanho 2, alinhamento N/C. Serviços registrados: Porto 2; Boticário 3; Artefatos 3; Estábulo 2; Escriba 2; Igreja 1. Outros códigos preservados: Ferraria -; Joalheria -; Bugigangas -; Coliseu -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: produtos florestais. Tiers de população 2/7 e infraestrutura 2/7. Perfil editorial do ciclo 06: produção 2/7; mercado 2/7; conectividade 2/7; resiliência 2/7; capital 2/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nNão foi localizada descrição independente do evento de reconstrução, nem lista de estruturas atuais.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 17,
+      "id": "mereen-delphi",
+      "name": "Delphi",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b814684baee4f62dd54ec",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "S.A.M. perguntas 13, 30, 39",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "Jornal de Mereen",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        },
+        {
+          "title": "Recap de 2022",
+          "url": "https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit"
+        },
+        {
+          "title": "Sideseason #01",
+          "url": "https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4"
+        },
+        {
+          "title": "Matias Martin",
+          "url": "https://app.notion.com/p/425da6a3ee2b813e9aa0d0b309a37694"
+        }
+      ],
+      "developmentArchive": [
+        [
+          "F#PLOT 2: porões e ganchos",
+          "https://app.notion.com/p/d2f937ae8f924d49bba93322591d0c7a"
+        ]
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nAntiga cidade-estado, aglomerado de vilas em campo aberto associado a Lestrange. Catedral Universal esculpida diretamente em uma montanha a partir de antigo acampamento, com vasta coleção de livros sobre povos e culturas; ali surgiu a Cidade Povo, assentamento orgânico autossubsistente sem patrocínio real individual direto. O Gênesi cita Oxford como escola renomada e Ruína dos Ratos como mercado clandestino. O Jornal de Mereen atribui a estudiosos de Delphi a descoberta de doenças pós-Tormenta e indica tratamento ali. O recap de 13/09/2022 narra chegada por caravana ao deserto, casa de entrada, Gaitai e cidade percebida em plano mágico sob as dunas por meio da intervenção de Raddin, seguida de chegada à casta alta e hospital. Isto é evento de campanha registrado, não prova de que toda a Delphi geográfica do Corpus esteja deslocada hoje. Sideseason #01 registra Malkovich abrigado na Biblioteca de Delphi por um Meister amigo. Matias Martin, barão dos Seguidores do Rei, é registrado como escritor e mago de runas. Registro recente: cidade reocupada, polo religioso e de cultura escrita.\n\n### Identidade e geografia\nRegião: Corredor de Delphi. Geografia histórica: Aglomerado de vilas em Campo aberto. Registro cartográfico: mapa mereen_arikaue, (1066, 546). Ocupação no cadastro vigente: reocupada. \n\n### Sociedade e economia histórica\nAssociação histórica: Lestrange; não equivale automaticamente a soberania atual. Cidade-estado do Corpus antes da Tormenta. Elemento registrado: Catedral universal. Escala original de importância (1–5): riqueza 3, variedade 3, tamanho 2, alinhamento O/N. Serviços registrados: Ferraria 3; Boticário 4; Bugigangas 2; Artefatos 2; Estábulo 2; Escriba 3; Igreja 5. Outros códigos preservados: Porto -; Joalheria -; Coliseu -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: religião; cultura escrita. Tiers de população 3/7 e infraestrutura 3/7. Perfil editorial do ciclo 06: produção 2/7; mercado 3/7; conectividade 3/7; resiliência 3/7; capital 3/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nSeparar cidade física, acesso por Gaitai, casta alta e estado pós-Tormenta em cartografia por plano; não canonizar esgotos e túneis de planejamento.\n\n### Arquivo de desenvolvimento (fora do cânone narrativo)\n- [F#PLOT 2: porões e ganchos](https://app.notion.com/p/d2f937ae8f924d49bba93322591d0c7a)\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [S.A.M. perguntas 13, 30, 39](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [Jornal de Mereen](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n- [Recap de 2022](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit)\n- [Sideseason #01](https://app.notion.com/p/279da6a3ee2b804496faeb3c0c8025d4)\n- [Matias Martin](https://app.notion.com/p/425da6a3ee2b813e9aa0d0b309a37694)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 18,
+      "id": "mereen-tuscam",
+      "name": "Tuscam",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b8158b61dec8820c7d563",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Gênesi: Avatar da Terra e Floresta de Pedra",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nNúcleo árido rochoso ligado historicamente a Rudá, com pilar místico. O Gênesi situa a Floresta de Pedra ao norte do deserto do vulcão de Moth, perto de Papatuk; formações verticais lembram pinheiros e as menores folhas e gramíneas. A região é palco de guerras e embates entre os Papatuk e os povos do continente e abriga referência a Avatar da Terra. O registro de Tuscam em ruínas não determina que a floresta ou pilar tenham sido destruídos.\n\n### Identidade e geografia\nRegião: Bacia de Moth. Geografia histórica: Árido rochoso. Registro cartográfico: mapa mereen_arikaue, (298, 658). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAssociação histórica: Rudá; não equivale automaticamente a soberania atual. Elemento registrado: Pilar místico. Escala original de importância (1–5): riqueza 2, variedade 2, tamanho 2, alinhamento M/O. Serviços registrados: Porto 1; Ferraria 2; Escriba 2; Igreja 2. Outros códigos preservados: Boticário -; Joalheria -; Bugigangas -; Artefatos -; Coliseu -; Estábulo -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nPilar e Avatar precisam de fichas próprias; localização da floresta não deve ser confundida com centro urbano.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Gênesi: Avatar da Terra e Floresta de Pedra](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 19,
+      "id": "mereen-iakare",
+      "name": "Iakaré",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b811c9a34c9f2c65d7ad0",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "Gênesi",
+          "url": "https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Anotações de 01/08/2023",
+          "url": "https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43"
+        },
+        {
+          "title": "Culto Iakaré",
+          "url": "https://app.notion.com/p/425da6a3ee2b811d98aec5a27d2c5123"
+        },
+        {
+          "title": "A ilha Iakaré",
+          "url": "https://app.notion.com/p/83e1e16b4542429b8674201c28e3dbd9"
+        }
+      ],
+      "developmentArchive": [
+        [
+          "F#PLOT: heresia/Iakaré/anima e vazio",
+          "https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8"
+        ]
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nCidade perdida dos Iakaré, registrada no oceano e descrita no Gênesi como situada no fundo do mar; a antiga tabela usa 'Atlantis' como referência. S.A.M. descreve civilização ancestral em bolha mágica no oceano. Distinguir a cidade do povo Iakaré, do culto Iakaré (culto indígena Papatuk original) e da ilha Ari-Ka-Uè, origem dos Iakaré; Papatuk descende desse povo por decisão autoral de 01/12/2026. O relato de Teriyaki, herdeiro de tribo Iakaré perdida, e do massacre ligado ao barco Lança de Vento documenta história de povo, não prova localização da cidade. Não há coordenada definitiva.\n\n### Identidade e geografia\nRegião ainda sem atribuição. Geografia histórica: Tropical. Localização relativa: Cidade perdida registrada no oceano de Mereen.. Ocupação não registrada. \n\n### Sociedade e economia histórica\nAssociação histórica: Rudá; não equivale automaticamente a soberania atual. Elemento registrado: Atlantis. Escala original de importância (1–5): riqueza 1, variedade 2, tamanho 2, alinhamento B/O. Serviços registrados: Ferraria 1; Boticário 5; Joalheria 5; Artefatos 3; Escriba 5; Igreja 5. Outros códigos preservados: Porto *; Bugigangas -; Coliseu -; Estábulo -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nRelação cidade–ilha, estado de ocupação e localização subaquática exata não definidos.\n\n### Arquivo de desenvolvimento (fora do cânone narrativo)\n- [F#PLOT: heresia/Iakaré/anima e vazio](https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8)\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [Gênesi](https://app.notion.com/p/243da6a3ee2b807984bdf1c9951a7703)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Anotações de 01/08/2023](https://app.notion.com/p/229da6a3ee2b8052b1c0d04d5aafed43)\n- [Culto Iakaré](https://app.notion.com/p/425da6a3ee2b811d98aec5a27d2c5123)\n- [A ilha Iakaré](https://app.notion.com/p/83e1e16b4542429b8674201c28e3dbd9)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 20,
+      "id": "mereen-elami",
+      "name": "Elami",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b819eb575ec72269e8f24",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [
+        [
+          "F#PLOT: soberba/Elami/ar",
+          "https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8"
+        ]
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nAntigo núcleo de tundra ligado a Sayer, com importância 2 em riqueza, variedade e tamanho; porto, ferraria e escriba 2, bugigangas e igreja 1. Atualmente abandonado.\n\n### Identidade e geografia\nRegião: Terras de Vermon. Geografia histórica: Tundra. Registro cartográfico: mapa mereen_arikaue, (1002, 202). Ocupação no cadastro vigente: abandonada. \n\n### Sociedade e economia histórica\nAssociação histórica: Sayer; não equivale automaticamente a soberania atual. Escala original de importância (1–5): riqueza 2, variedade 2, tamanho 2, alinhamento N/C. Serviços registrados: Porto 2; Ferraria 2; Bugigangas 1; Escriba 2; Igreja 1. Outros códigos preservados: Boticário -; Joalheria -; Artefatos -; Coliseu -; Estábulo -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nO plano de aventura não comprova rito ou catástrofe ocorrido em Elami.\n\n### Arquivo de desenvolvimento (fora do cânone narrativo)\n- [F#PLOT: soberba/Elami/ar](https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8)\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 21,
+      "id": "mereen-torin",
+      "name": "Torin",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b819680cbd700197c621f",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Concílio das Estrelas — decisão de 01/12/2026",
+          "url": "https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nIlha rodeada por rochas e membro da Confederação das Três Estrelas com Kirin e Basin. O perfil original a especializa em envolvimentos sociais, com escribas e igrejas de importância 5, porto 4, riqueza e variedade 5. S.A.M. descreve as três ilhas mercantes como polo econômico de neutralidade política, formação, bibliotecas, teatro, bordéis e cassinos; as atividades coletivas não devem ser todas atribuídas individualmente a Torin. A instituição Concílio da Lua/Estrela regula ingresso e economia em períodos históricos; sua sede documentada é Kirin, não Torin.\n\n### Identidade e geografia\nRegião: Três Estrelas. Geografia histórica: Ilha rodeada por rochas. Registro cartográfico: mapa mereen_arikaue, (226, 362). Ocupação no cadastro vigente: ativa. \n\n### Sociedade e economia histórica\nAssociação histórica: Três estrelas; não equivale automaticamente a soberania atual. Elemento registrado: Todos os envolvimentos sociais. Escala original de importância (1–5): riqueza 5, variedade 5, tamanho 2, alinhamento N/O. Serviços registrados: Porto 4; Escriba 5; Igreja 5. Outros códigos preservados: Ferraria -; Boticário -; Joalheria -; Bugigangas -; Artefatos -; Coliseu -; Estábulo -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: negociação; sociabilidade. Tiers de população 3/7 e infraestrutura 4/7. Perfil editorial do ciclo 06: produção 3/7; mercado 4/7; conectividade 4/7; resiliência 3/7; capital 4/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nEstabelecimentos, autoridades locais e legislação individual de Torin ainda sem documentação suficiente.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Concílio das Estrelas — decisão de 01/12/2026](https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 22,
+      "id": "mereen-basin",
+      "name": "Basin",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b811d99a1d4bdc5cc4238",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "S.A.M.",
+          "url": "https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3"
+        },
+        {
+          "title": "Concílio das Estrelas",
+          "url": "https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e"
+        },
+        {
+          "title": "Felicia Martinez",
+          "url": "https://app.notion.com/p/425da6a3ee2b812c9230f7256baf49ce"
+        },
+        {
+          "title": "Guardiões da Rainha Dragão",
+          "url": "https://app.notion.com/p/425da6a3ee2b812486b0ecf8cff8be61"
+        },
+        {
+          "title": "Recap",
+          "url": "https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit"
+        }
+      ],
+      "developmentArchive": [
+        [
+          "F#PLOT: inveja/morte e Torre Corpo",
+          "https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8"
+        ]
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nIlha rodeada por rochas, membro da Confederação das Três Estrelas e especializada historicamente em treinamentos. Coliseu e estábulo 5, porto 3, riqueza e variedade 5. Felicia Martinez, Meister do Grande Círculo, é vinculada a Basin em manufatura e economia. Guardiões da Rainha Dragão: registro antigo menciona armadura da rainha e 'esposa do Basin'; não define se Basin nessa frase é pessoa, título ou metonímia da ilha. Recap registra templo de Sala'Basin, sem demonstrar identidade geográfica com a ilha.\n\n### Identidade e geografia\nRegião: Três Estrelas. Geografia histórica: Ilha rodeada por rochas. Registro cartográfico: mapa mereen_arikaue, (402, 330). Ocupação no cadastro vigente: ativa. \n\n### Sociedade e economia histórica\nAssociação histórica: Três estrelas; não equivale automaticamente a soberania atual. Elemento registrado: Todos os treinamentos. Escala original de importância (1–5): riqueza 5, variedade 5, tamanho 2, alinhamento N/O. Serviços registrados: Porto 3; Coliseu 5; Estábulo 5. Outros códigos preservados: Ferraria -; Boticário -; Joalheria -; Bugigangas -; Artefatos -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nFunções registradas: formação; treinamento. Tiers de população 3/7 e infraestrutura 4/7. Perfil editorial do ciclo 06: produção 3/7; mercado 3/7; conectividade 4/7; resiliência 4/7; capital 3/7. Os números não foram recalibrados nesta varredura. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nLocalização do templo e significado de 'Basin' no registro da rainha; não fundir entidades.\n\n### Arquivo de desenvolvimento (fora do cânone narrativo)\n- [F#PLOT: inveja/morte e Torre Corpo](https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8)\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [S.A.M.](https://app.notion.com/p/243da6a3ee2b8026821cd413e0a5a2c3)\n- [Concílio das Estrelas](https://app.notion.com/p/36011b751d6e42c5a3e393e5a146441e)\n- [Felicia Martinez](https://app.notion.com/p/425da6a3ee2b812c9230f7256baf49ce)\n- [Guardiões da Rainha Dragão](https://app.notion.com/p/425da6a3ee2b812486b0ecf8cff8be61)\n- [Recap](https://docs.google.com/document/d/1eFryqjlCasRA-nOQulG7lBM5-Ng3KdkOw902qqCwogs/edit)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    },
+    {
+      "order": 23,
+      "id": "mereen-borsat",
+      "name": "Borsat",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b810db5facfa96a045187",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nLocalidade de savana associada a Trevisan, caracterizada como criadagem. O estábulo de importância 5 contrasta com riqueza e variedade 1; porto e ferraria 2, escriba 1. Abandonada no cadastro atual. O dado antigo não define o tipo de rebanho.\n\n### Identidade e geografia\nRegião: Bacia de Moth. Geografia histórica: Savana. Registro cartográfico: mapa mereen_arikaue, (362, 882). Ocupação no cadastro vigente: abandonada. \n\n### Sociedade e economia histórica\nAssociação histórica: Trevisan; não equivale automaticamente a soberania atual. Elemento registrado: Criadagem. Escala original de importância (1–5): riqueza 1, variedade 1, tamanho 2, alinhamento M/O. Serviços registrados: Porto 2; Ferraria 2; Estábulo 5; Escriba 1. Outros códigos preservados: Boticário -; Joalheria -; Bugigangas -; Artefatos -; Coliseu -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nEspécies criadas, proprietários e remanescentes não identificados.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 24,
+      "id": "mereen-panshaw",
+      "name": "Pansar",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b81b8bf9cd52455ab8f36",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        }
+      ],
+      "developmentArchive": [
+        [
+          "F#PLOT: correspondência de magos, rachadura e ritual planejado",
+          "https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8"
+        ],
+        [
+          "Versão paralela do planejamento",
+          "https://app.notion.com/p/3d5cacde3e3b4c16bcaf21c3beb37832"
+        ]
+      ],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nPansar (Panshaw) foi registrado como anexo a Verona em estepes, associado a Belmont. Tamanho 3, riqueza e variedade 1; atividades de porto, ferraria, boticário, artefatos, estábulo, escriba e igreja com importância 1. Abandonado no cadastro atual; isso não implica extinção de Verona.\n\n### Identidade e geografia\nRegião: Corredor de Delphi. Geografia histórica: Estepes. Registro cartográfico: mapa mereen_arikaue, (1170, 506). Ocupação no cadastro vigente: abandonada. Grafias históricas: Panshaw.\n\n### Sociedade e economia histórica\nAssociação histórica: Belmont; não equivale automaticamente a soberania atual. Elemento registrado: Anexo a Verona. Escala original de importância (1–5): riqueza 1, variedade 1, tamanho 3, alinhamento B/O. Serviços registrados: Porto 1; Ferraria 1; Boticário 1; Artefatos 1; Estábulo 1; Escriba 1; Igreja 1. Outros códigos preservados: Joalheria -; Bugigangas -; Coliseu -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nNão há comprovação de que o ritual, a rachadura local ou conexão subterrânea planejados ocorreram.\n\n### Arquivo de desenvolvimento (fora do cânone narrativo)\n- [F#PLOT: correspondência de magos, rachadura e ritual planejado](https://app.notion.com/p/5cde359c0c7e4d52872170d2cbfdedc8)\n- [Versão paralela do planejamento](https://app.notion.com/p/3d5cacde3e3b4c16bcaf21c3beb37832)\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": false
+    },
+    {
+      "order": 25,
+      "id": "mereen-kotor",
+      "name": "Kotor",
+      "notionPage": "https://app.notion.com/p/431da6a3ee2b817196bce473e1d07a42",
+      "sources": [
+        {
+          "title": "O Mundo antigo — tabela reproduzida em 19/11/2026",
+          "url": "https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15"
+        },
+        {
+          "title": "Cópia da planilha — 19/11/2026",
+          "url": "https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit"
+        },
+        {
+          "title": "Conciliação regional — 01/12/2026",
+          "url": "https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce"
+        },
+        {
+          "title": "J12 — Kotor",
+          "url": "https://app.notion.com/p/d928e1194a614e249e7acb28dba5194e"
+        }
+      ],
+      "developmentArchive": [],
+      "wikiMarkdown": "## Dossiê territorial — varredura 01 (09/12/2026)\n\nLocalidade de terreno árido rochoso associada a Deville (De Ville), com mina subterrânea. Porto 3, ferraria, boticário e joalheria 2, estábulo 1. A lista antiga de nomes contém J12 — Kotor, sem texto adicional. Estado atual de ruína.\n\n### Identidade e geografia\nRegião: Bacia de Moth. Geografia histórica: Árido rochoso. Registro cartográfico: mapa mereen_arikaue, (458, 706). Ocupação no cadastro vigente: em ruínas. \n\n### Sociedade e economia histórica\nAssociação histórica: Deville; não equivale automaticamente a soberania atual. Elemento registrado: Mina subterrânea. Escala original de importância (1–5): riqueza 2, variedade 2, tamanho 3, alinhamento O/N. Serviços registrados: Porto 3; Ferraria 2; Boticário 2; Joalheria 2; Estábulo 1. Outros códigos preservados: Bugigangas -; Artefatos -; Coliseu -; Escriba -; Igreja -. Não equivalem a níveis atuais de perícia, quantidade nem população.\n\n### Estado sistêmico atual\nNão existe perfil econômico contemporâneo preenchido; ocupação e vestígios antigos não permitem inferir oferta. Níveis de serviço e preços não foram inventados.\n\n### Lacunas documentais\nProduto mineral e condições subterrâneas atuais sem registro; J12 não é coordenada moderna.\n\n### Fontes\n- [O Mundo antigo — tabela reproduzida em 19/11/2026](https://app.notion.com/p/243da6a3ee2b8032baa9fe6f0deb1f15)\n- [Cópia da planilha — 19/11/2026](https://docs.google.com/spreadsheets/d/1nPGTsQhdqI9kZfiknfuxXD_Ah-OBSCtW/edit)\n- [Conciliação regional — 01/12/2026](https://app.notion.com/p/428da6a3ee2b815d96fbcb89e10f11ce)\n- [J12 — Kotor](https://app.notion.com/p/d928e1194a614e249e7acb28dba5194e)\n\n---\n## Registros anteriores preservados\n",
+      "coverage": "Primeira varredura por nome/grafias, fontes comuns, evidência específica recuperada; lacunas explícitas; não exaustiva.",
+      "extraEvidence": true
+    }
+  ],
+  "audit": {
+    "notionWritesConfirmed": 25,
+    "notionReadbacksConfirmed": 25,
+    "verification": "Heading present in all 25 pages; content generated from same Git Markdown. Not a byte-for-byte comparison of Notion normalized markup.",
+    "specificAdditionalEvidence": 13,
+    "exhaustive": false
+  }
+}

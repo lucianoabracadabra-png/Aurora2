@@ -1,0 +1,10 @@
+# Magnum Opus — Varredura 318
+
+18/12/2026 · rodada das 08h BRT (11h UTC). Retomada: [317](MAGNUM_OPUS_RESEARCH_317.md). Nexus/Mechanica: a carta 8♣ como fonte de conhecimento, não bônus automático.
+
+- A [carta 8♣](https://app.notion.com/p/9e240af9fb5c4e9eb9098e5f5e2a7875) indica Terra, conhecimento acadêmico e medicina. [Os contos da terra](https://app.notion.com/p/b4f2d5c4285f4593946d77074aef0bbb) situa o livro no eixo mental e o chama fonte de conhecimento. [As regalias do brilho](https://app.notion.com/p/8a5c6e17a2164fe0bc047e0bb8239a5b) o nomeia Buku Buuga, usa Emer e atribui caráter ancestral ao conhecimento. O [índice de Ehim Erim](https://app.notion.com/p/b576228e5fc5431fb44bd0f6bd453924) converge na identificação da carta, mas é índice, não uma aprovação independente de efeitos.
+- A anotação sobre os [Chwingas](https://app.notion.com/p/425da6a3ee2b814484cdef55237510a7) é ambígua entre roubo e feitura conjunta. Não identifica autor, posse atual ou habitat e não pode ser transferida aos Chikiwi. A busca pelo título, variantes Emer/Emerin e Buku Buuga não retornou fonte primária de obtenção que o associe às relíquias da vida da terra citadas no Gênesi.
+- [Estrutura das fichas](https://app.notion.com/p/28eda6a3ee2b80a3ac67fa045662cba5) descreve Acadêmicos como retenção, pesquisa e consulta; [QG V1, §8](https://app.notion.com/p/429da6a3ee2b812eb824fea8bd05689f) condiciona Acervo raro a coleção temática adquirida. O livro, se encontrado e acessível, é candidato a fonte bibliográfica: a carta não estabelece cura, bônus, treinamento, instalação, incorporação a acervo ou aplicação automática. A associação médica descreve tema, não resultado clínico.
+- Ficha do livro enriquecida com distinção explícita entre as camadas documental e mecânica. Pós-leitura confirmou propriedades e demais blocos preservados. Nenhum efeito, grafia, autoria ou regra homologado; sem mudanças em código, produção ou agenda.
+
+Retomada: se houver registro primário de leitura, aquisição ou emprego em jogo, distinguir testemunho, posse e efeito efetivamente demonstrado. Sem fonte adicional, alternar para outra frente.

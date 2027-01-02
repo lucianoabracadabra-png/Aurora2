@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 260
+
+15/12/2026 · 22h BRT · rodada agendada. Retomada: [259](MAGNUM_OPUS_RESEARCH_259.md). Mundus/Nexus — distinguir circulação regional de traçado e estações de rota.
+
+A [ficha do Corredor Verde](https://app.notion.com/p/432da6a3ee2b810b9cdaf6b87b39f301) e o [cadastro estático do Atlas, linhas 39–48](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasTerritories.ts#L39-L48) registram um eixo entre [Iseon](https://app.notion.com/p/431da6a3ee2b815abdabe6d3586dded3) (2.2) e [Ra’Kama](https://app.notion.com/p/c57c75acb34c4971b235ef9b5729c5c1) (5.1). O cadastro classifica o eixo como rota; a ficha deixa o tipo vazio por falta dessa opção. Não se trata de conflito de geografia ou motivo para mudar a estrutura do banco. O código consultado é referência documental; não foi executado.
+
+[Karak-Iseon](https://app.notion.com/p/432da6a3ee2b81a0b34fcfb794da15c4) consta dos contatos de Iseon e tem referência regional própria. Nada do trecho consultado o posiciona como estação, terminal ou passagem do Corredor. Os [Montes Kuzdine](https://app.notion.com/p/432da6a3ee2b81a6bf54d505aebf54f4) separam ambientes, mas não identificam um passo de montanha concreto nem uma fronteira jurídica. A circulação geocultural não fornece distância, tempo de travessia ou produto específico transportado. A busca no Drive pelos dois títulos citados nas fichas não localizou os originais, por isso não a usei como evidência de ausência de traçado.
+
+Integrei os links regionais e a distinção entre contatos e pontos de passagem ao corpo da ficha do Corredor; reli e preservei propriedades, marcador e referência documental. Não atribuí geometria, economia, classificação nova ou itinerário. Nenhum registro da sessão em curso foi alterado; não houve edição de código, produção ou agenda. Para avançar, buscar mapa ou fonte primária que nomeie uma passagem ou sequência de postos.

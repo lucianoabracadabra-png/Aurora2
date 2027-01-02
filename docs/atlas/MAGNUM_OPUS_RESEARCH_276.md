@@ -1,0 +1,7 @@
+# Magnum Opus — Varredura 276
+
+16/12/2026 · 14h BRT. Retomada: [275](MAGNUM_OPUS_RESEARCH_275.md). Mundus: intercâmbio regional e terminais marítimos.
+
+- Atlas_Geocultural_Mereen.docx (19/11, pp. 5–7, linhas 311–313, 412–414 e 442–444) atribui a Porto Mei-Huon parte da circulação insular meridional, apresenta Porto Tobata como exemplo de centro naval da ponte marítima entre Mei-Huon e Abudonga, e registra Dongi-Aba como ponto de contato externo sem capitalidade geral.
+- O [cadastro geocultural](https://github.com/lucianoabracadabra-png/Aurora2/blob/atlas-consolidation-cycle-07/src/data/atlasMereenData.ts), linhas 532, 875–884, 905–913 e 932–943, registra contatos e rotas em escala regional. As versões são relacionadas, não relatos independentes de viagem. Confirmam contexto de intercâmbio, não a ligação direta Porto Mei-Huon–Porto Tobata, o percurso Porto Tobata–Dongi-Aba, o porto específico dos entrepostos nem a frequência de travessias. A rede marítima também não prolonga automaticamente o Corredor Verde.
+- Integrei a distinção e os vínculos em [Mei-Huon](https://app.notion.com/p/9f9c4af81d534d768e6bd6dc310d3353) e [Porto Tobata](https://app.notion.com/p/432da6a3ee2b813d8613c6c32cf02883). Conteúdo e propriedades relidos. Nenhuma nova ficha, coordenada, linha de rota, regra, alteração de código, produção ou agenda. Retomar mediante diário de navegação ou traçado autoral com portos de origem e destino explícitos.

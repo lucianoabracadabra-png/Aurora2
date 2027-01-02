@@ -1,0 +1,8 @@
+# Magnum Opus — Varredura 294
+
+17/12/2026 · 08h BRT. Retomada: [293](MAGNUM_OPUS_RESEARCH_293.md). Nexus: barganha individual e usos distintos do sal.
+
+- A [biografia de Dahl Nasser](https://app.notion.com/p/236da6a3ee2b80aea55de31333ed1566), passagem do Burgo da Ferradura, diz que o nobre da casa de Vondor aceitou a barganha por um tapete. A biografia descreve a joia de sal como não encantada, separando o item do relato de venda. A baía de Lasos aparece nessa história contada pelo personagem, não como procedência demonstrada. O episódio não dá preço em moeda, valor de referência ou mercado regular, nem confirma que a casa de Vondor governasse o burgo.
+- [Terras de Évora](https://app.notion.com/p/431da6a3ee2b81db976ee94cb3bd2cdf) lista sal entre importações regionais. Esse campo não prova fornecimento ao burgo ou procedência da joia. [Saco de sal](https://app.notion.com/p/427da6a3ee2b81bcb256c7cb28fbf8e0) é linha referencial de consumível para preservação e limites. A entrada «Sal de Anima» em [Materiais](https://app.notion.com/p/957fd6adddf348df8e663d6bf8e9f667) tem somente a classificação legada «Pedra de elemento nv1», preservada sem homologação em [Pedras de elemento](https://app.notion.com/p/432da6a3ee2b81f39c0bdc418dfdeca1). Não equiparar os três nem concluir substituição ritual ou composição.
+- Atualizei e reli [Burgo da Ferradura](https://app.notion.com/p/431da6a3ee2b813b90d8ec0516ea0bf9) e Saco de sal, preservando propriedades e descrição visual. O registro biográfico desta rodada foi o texto no Notion, não uma sessão ouvida nem uma confirmação de preço contemporâneo.
+- Retomar com documento de comércio regular ou composição/uso do material legado. Nada mudou em cânone, regras, exportações, código, produção ou agenda.

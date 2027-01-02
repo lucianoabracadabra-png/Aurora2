@@ -1,0 +1,9 @@
+# Magnum Opus — Varredura 255
+
+15/12/2026 · 17h BRT · rodada agendada. Retomada: [254](MAGNUM_OPUS_RESEARCH_254.md). Mechanica/Nexus — fronteiras entre instrumentos, consumíveis e instalações.
+
+- [Bálsamo restaurador](https://app.notion.com/p/427da6a3ee2b81c7a75cc62b1c51e085): o catálogo remete às trilhas de ferimento, mas não dá sequência de aplicação ou recuperação. [Maleta de medicamentos](https://app.notion.com/p/427da6a3ee2b81a79a29dd5d41c0b64b): instrumentos para procedimentos; a ficha não dá cura automática, bônus fixo ou usos. [Poção de cura (D&D)](https://app.notion.com/p/427da6a3ee2b812cad3ac82eb910772a): referência externa sem tradução homologada para as trilhas. Uma ilustração de frasco na maleta não estabelece seu inventário.
+- [Farmacopéia](https://app.notion.com/p/41dda6a3ee2b8069a433e2cddcec66ab): alívio da dor atribuído ao lenço de Malkovich não equivale a cura; uso narrado da lasca de árvore-pedra no cuidado de Nikaido não prova recuperação de pontos. Nenhum caso identifica esses materiais com o bálsamo.
+- [Modelo de QG](https://app.notion.com/p/429da6a3ee2b812eb824fea8bd05689f): Enfermaria, Boticário e Alojamento podem contribuir para a mesma perícia institucional, mas com funções e requisitos distintos. Na [Casa do Tear, Ano 3](https://app.notion.com/p/42ada6a3ee2b81849b9eed2e9a7aceca), Recuperação2 vem dos dormitórios, não de uma enfermaria já instalada. Repouso protegido é apoio de playtest condicionado a leito e teste pertinente, não restauração automática. Nem o tratamento em cena nem o nome da perícia, por si, alteram a trilha.
+
+Integrei remissões e explicitei os limites no verbete do Bálsamo; reli a mudança e confirmei a ficha e a descrição visual preservadas. Não alterei a Casa, não estabeleci estoques ou tratamentos realizados e não tomei ensaios de sessão por acontecimentos jogados. Mecânicas de aplicação, tempo e efeito do consumível seguem sem confirmação. Nenhuma mudança de regra, código, produção ou agenda.
